@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original per-save-dialog settings procedure and scoped-view choice updates, without a document mutation.</summary>
+/// <summary>Исходная процедура настроек каждого диалога сохранения и обновления выбора в ограниченном представлении без изменения документа.</summary>
 /// <remarks>Used by DocumentSavePreferencesService. The existing procedure owns settings defaults/activity effects;
 /// the original UPDATE owns exactly two or three save-choice columns. No SID/default/audit assignment, outer
 /// transaction or retry is introduced. DataAccess owns connection/readers and finite deadlines. Actor preflight
@@ -63,7 +63,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Checks the captured operator before the original SID-scoped call; grants no durable write permission.</summary>
+    /// <summary>Проверяет зафиксированного оператора перед исходным вызовом в области SID; устойчивых прав записи не даёт.</summary>
     private async Task<bool> IsCurrentActorAsync(int actorId, CancellationToken token)
     {
         var rows = await database.QueryAsync<int>("Save.Preferences.Actor", """
@@ -74,7 +74,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         return rows.Count == 1 && rows[0] == actorId;
     }
 
-    /// <summary>Only original save-choice fields from the existing procedure's result are mapped.</summary>
+    /// <summary>Сопоставляются только исходные поля выбора сохранения из результата существующей процедуры.</summary>
     private sealed class SettingsRow
     {
         public bool? СохранениеДобавитьВРаботу { get; set; }
@@ -82,6 +82,6 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         public bool? СохранениеПослатьСообщение { get; set; }
     }
 
-    /// <summary>Number of rows reported by the original settings update; not a document save receipt.</summary>
+    /// <summary>Число строк исходного обновления настроек, а не квитанция сохранения документа.</summary>
     private sealed record Receipt(int ChangedCount);
 }

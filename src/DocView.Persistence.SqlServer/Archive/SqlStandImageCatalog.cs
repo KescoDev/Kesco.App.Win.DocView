@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only main-image catalog for archives physically hosted on the current Windows stand.</summary>
+/// <summary>Каталог основных изображений только для чтения для архивов, физически размещённых на текущем стенде Windows.</summary>
 /// <remarks>
 /// Preserves authorized views, folder membership and one-based stored rotations. Does not call legacy
 /// local-server discovery, which requires missing master procedures and starts replication. Remote archive

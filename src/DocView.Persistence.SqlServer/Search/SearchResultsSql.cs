@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 source-membership predicates shared by search cards, images, messages, people and links.</summary>
+/// <summary>Условия принадлежности источнику SQL 2008 R2, общие для поисковых карточек, изображений, сообщений, лиц и связей.</summary>
 /// <remarks>Never uses raw XML as SQL. The original saved XML is only an exact optimistic comparison parameter.
 /// Root Found uses SID-restricted vwДокументыНайденные; saved queries use vwЗапросы's existing substitution rights.</remarks>
 internal static class SearchResultsSql
 {
-    /// <summary>Builds one read context against authorized document alias d; caller adds any requested document ID.</summary>
+    /// <summary>Строит контекст чтения для разрешённого псевдонима документа d; вызывающая сторона добавляет запрошенный идентификатор документа.</summary>
     internal static (string Prelude, string Predicate) For(SearchResultsContext context, Dictionary<string, object?> parameters)
     {
         if (context is SearchLinkedPreviewContext related)
@@ -57,7 +57,7 @@ internal static class SearchResultsSql
             """);
     }
 
-    /// <summary>Source GetFoundDocs/GetQueryDocs metadata; owner affects read marks, organization only accounting badges.</summary>
+    /// <summary>Исходные метаданные GetFoundDocs/GetQueryDocs; владелец влияет на прочтение, организация — только на бухгалтерские отметки.</summary>
     internal const string Columns = """
         d.КодДокумента AS DocumentId,
         COALESCE(NULLIF(d.НазваниеДокумента,N''),CASE WHEN @SearchLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'') AS Title,

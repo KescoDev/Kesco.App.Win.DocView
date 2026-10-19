@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL 2008 R2-compatible read-mark adapter preserving legacy ranges, authorization, work flags, audit and notification procedures.</summary>
+/// <summary>Адаптер отметок прочтения SQL 2008 R2 с сохранением прежних диапазонов, доступа, рабочих признаков, аудита и процедур уведомлений.</summary>
 /// <remarks>DataAccess owns each write transaction. Authorization rows and the target recipient range are locked before
 /// invoking NOLOCK legacy procedures. No DDL, global batch transaction or retry. UDP remains an external, nontransactional effect.</remarks>
 public sealed class SqlMessageReadStore(ITransactionalDatabaseExecutor database) : IMessageReadStore

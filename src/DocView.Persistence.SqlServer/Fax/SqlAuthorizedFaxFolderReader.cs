@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original SID-visible fax folder view, paged without dropping folders beyond the first configured ID.</summary>
+/// <summary>Исходное представление папок факсов, видимых по SID, с разбиением на страницы без отбрасывания папок после первого настроенного идентификатора.</summary>
 public sealed class SqlAuthorizedFaxFolderReader(IDatabaseExecutor database) : IAuthorizedFaxFolderReader
 {
     private const string Identity = """

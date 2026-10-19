@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 read adapter for legacy form-type and auto-payment service-contract editor handoffs.</summary>
+/// <summary>Адаптер чтения SQL 2008 R2 для прежних передач редакторам типов форм и договоров автоматической оплаты.</summary>
 /// <remarks>Uses original authorized views, form-present type predicate and URLs code 14. Never writes data,
 /// copies form bodies or discovers production addresses. DataAccess owns connections/readers/deadlines.
 /// A page has at most 100 visible rows plus one look-ahead; every read rechecks login and exact source context.</remarks>
@@ -106,7 +106,7 @@ public sealed class SqlElectronicFormCreationReader(IDatabaseExecutor database) 
         return id == contractId ? Contract(id) : null;
     }
 
-    /// <summary>Calls the original GetSlaveType scalar query; an unordered first result is not expanded into candidate browsing.</summary>
+    /// <summary>Вызывает исходный скалярный запрос GetSlaveType; неупорядоченный первый результат не расширяется до просмотра кандидатов.</summary>
     /// <remarks>Called for initial child-form handoff and explicit recheck. Scope guards are read-only;
     /// no metadata join, new ordering, transaction or write is introduced. Caller owns cancellation/task.</remarks>
     private async Task<int> ReadOriginalContractIdAsync(DocumentReadContext context, int documentId, CancellationToken token)

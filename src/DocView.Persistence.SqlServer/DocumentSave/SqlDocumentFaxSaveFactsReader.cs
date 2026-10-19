@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original fax acquisition and person-default reads without registering or modifying a fax.</summary>
+/// <summary>Исходное чтение полученного факса и лиц по умолчанию без регистрации и изменения факса.</summary>
 /// <remarks>Used by DocumentFaxSaveCaptureService before the common save review. Preserves the original
 /// fax/association LEFT JOIN and separate sender-contact/folder-person queries, including unordered TOP1,
 /// NOLOCK and raw-address suffix matching. Current-employee/direction checks are supplemental read-only
@@ -92,17 +92,17 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Maps original optional defaults; unknown people remain zero and never become guessed identities.</summary>
+    /// <summary>Сопоставляет исходные необязательные значения; неизвестные лица остаются нулём и не превращаются в угаданные идентификаторы.</summary>
     private static DocumentFaxSaveFacts Create(DocumentReadContext origin, int actorId, DocumentSaveFax fax,
         FaxRow row, string address, PersonRow? sender, PersonRow? recipient) =>
         new(origin, actorId, fax, row.FolderId, row.TransferEndedAt, row.AssociatedImageId, address,
             sender?.PersonId ?? 0, sender?.Name ?? string.Empty, recipient?.PersonId ?? 0, recipient?.Name ?? string.Empty)
         { SourceFileName = row.SourceFileName ?? "" };
 
-    /// <summary>Minimal original row; file names and transport metadata are not content authority.</summary>
+    /// <summary>Минимальная исходная строка; имена файлов и метаданные передачи не дают полномочий содержимого.</summary>
     private sealed record FaxRow(int FaxId, int FolderId, int Direction, DateTime? TransferEndedAt,
         string? SenderAddress, int? AssociatedImageId, string? SourceFileName);
 
-    /// <summary>Private person defaults for the editable requisites draft; not diagnostics or journal data.</summary>
+    /// <summary>Закрытые исходные лица редактируемого черновика реквизитов, а не диагностика и данные журнала восстановления.</summary>
     private sealed record PersonRow(int PersonId, string? Name);
 }

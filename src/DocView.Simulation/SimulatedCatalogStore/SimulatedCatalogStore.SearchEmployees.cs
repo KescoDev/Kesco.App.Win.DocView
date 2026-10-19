@@ -3,15 +3,15 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit employee directory facts for source name permutations and historical state eligibility.</summary>
+/// <summary>Явные сведения справочника сотрудников для исходных перестановок имени и допустимости исторического состояния.</summary>
 /// <remarks>Russian name fields are supplied unnormalized; the simulator derives their RL copies with the
 /// shared Fold rule. Caption is the simulated operator-language name. No SQL collation/authorization is emulated.</remarks>
 public sealed record SimulatedSearchEmployee(int Id, string Caption, int State, string Last, string First, string Middle, string LastLatin, string FirstLatin);
-/// <summary>Historical employee criterion directory over copied explicit facts, separate from active send recipients.</summary>
+/// <summary>Справочник исторических критериев сотрудников по скопированным явным сведениям, отдельный от активных получателей отправки.</summary>
 public sealed partial class SimulatedCatalogStore : ISearchEmployeeReader
 {
     private IReadOnlyList<SimulatedSearchEmployee> searchEmployeeDirectory = [];
-    /// <summary>Composition-only facts; returned values are immutable records and the collection is defensively copied.</summary>
+    /// <summary>Только сведения сборки зависимостей; результат — неизменные записи, набор защищён копированием.</summary>
     public IReadOnlyList<SimulatedSearchEmployee> SearchEmployeeDirectory
     { get => searchEmployeeDirectory; init => searchEmployeeDirectory = Array.AsReadOnly(value.ToArray()); }
     /// <inheritdoc />

@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>One bounded current type-property read replacing the original process-wide full type-table cache.</summary>
+/// <summary>Одно ограниченное чтение текущих свойств типа вместо прежнего кэша всей таблицы типов на процесс.</summary>
 /// <remarks>Original NameExist, НаличиеФормы and СоздаватьЗащищеным fields retain their meanings. Used by B13
 /// DocumentCreationTypeService on any context, without SQL writes/settings initialization/new columns. DataAccess
 /// owns connection/reader/deadline/cancellation; current observation is not an atomic dispatch permission.</remarks>
@@ -44,6 +44,6 @@ public sealed class SqlDocumentCreationTypeReader(IDatabaseExecutor database) : 
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Original SQL bit protection and tinyint form fields; DIV-124 fixes the original byte/bool mismatch.</summary>
+    /// <summary>Исходные SQL-поля защиты bit и формы tinyint с исправленным прежним несовпадением byte и bool.</summary>
     private sealed record Row(int TypeId, bool HasCustomName, bool? DefaultProtection, byte? FormPresent);
 }

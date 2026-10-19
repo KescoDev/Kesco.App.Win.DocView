@@ -4,10 +4,10 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Finite synthetic scanner pages/error/disconnect; never invokes a TWAIN/WIA or legacy-empty handler.</summary>
+/// <summary>Ограниченные искусственные страницы сканера, ошибка и отключение; не вызывает TWAIN/WIA и прежний пустой обработчик.</summary>
 public sealed class SimulatedScannerSource : IScannerSource
 {
-    /// <summary>Injects a deterministic device failure before this one-based page; null means normal completion.</summary>
+    /// <summary>Вставляет однозначную ошибку устройства перед указанной страницей с нумерацией от единицы; null означает нормальное завершение.</summary>
     public int? FailAtPage { get; set; }
     /// <inheritdoc />
     public async IAsyncEnumerable<ScannerPage> ScanAsync(int maximumPages, [EnumeratorCancellation] CancellationToken token)

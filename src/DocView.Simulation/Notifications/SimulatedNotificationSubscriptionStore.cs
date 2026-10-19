@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit stand substitute for registration rows, trust decay and document-usage insertion side effects.</summary>
+/// <summary>Явная стендовая подмена строк регистрации, уменьшения trust и вставки использования документа.</summary>
 /// <remarks>No database calls or native sender. Tests drive Sent() to model the original trust decrement/removal.
 /// One lock protects snapshots and counts; no timers. The session uses this port with loopback receivers.</remarks>
 public sealed class SimulatedNotificationSubscriptionStore : INotificationSubscriptionStore
@@ -10,13 +10,13 @@ public sealed class SimulatedNotificationSubscriptionStore : INotificationSubscr
     private readonly object gate = new();
     private readonly Dictionary<NotificationEndpoint, (NotificationSubscription Request, int Trust)> rows = [];
     private readonly Dictionary<int, int> usage = [];
-    /// <summary>Allows capability/unregistered-login scenarios without touching a real server.</summary>
+    /// <summary>Позволяет проверять возможности и незарегистрированный вход без обращения к реальному серверу.</summary>
     public NotificationSubscriptionContext? Context { get; set; } = new(1, true);
-    /// <summary>Optional authorization rejection exercised after a document was opened.</summary>
+    /// <summary>Необязательный отказ доступа, проверяемый после открытия документа.</summary>
     public int? DeniedDocument { get; set; }
-    /// <summary>Owned snapshot for simulator assertions; contains only synthetic identities.</summary>
+    /// <summary>Собственный снимок проверок имитатора только с искусственными идентификаторами.</summary>
     public IReadOnlyList<NotificationSubscription> Registrations { get { lock (gate) return rows.Values.Select(v => v.Request).ToArray(); } }
-    /// <summary>Number of INSERT-like document openings; renewal does not increment it.</summary>
+    /// <summary>Число открытий документа, подобных INSERT; продление его не увеличивает.</summary>
     public int UsageCount(int documentId) { lock (gate) return usage.GetValueOrDefault(documentId); }
     /// <inheritdoc />
     public Task<NotificationSubscriptionContext?> GetContextAsync(CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public sealed class SimulatedNotificationSubscriptionStore : INotificationSubscr
         lock (gate) if (rows.TryGetValue(subscription.Endpoint, out var row) && row.Request == subscription) rows.Remove(subscription.Endpoint);
         return Task.CompletedTask;
     }
-    /// <summary>Models emission rather than delivery: three unrenewed sends remove a registration, even if every packet was dropped.</summary>
+    /// <summary>Моделирует отправку, а не доставку: три отправки без продления удаляют регистрацию, даже если все пакеты потеряны.</summary>
     public void Sent(NotificationEndpoint endpoint)
     {
         lock (gate)

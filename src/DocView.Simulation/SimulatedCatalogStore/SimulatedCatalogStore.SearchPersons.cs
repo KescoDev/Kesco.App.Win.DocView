@@ -3,19 +3,19 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit person caption and source RL search field; membership in recents is a separate fact.</summary>
+/// <summary>Явное название лица и исходное поисковое поле RL; принадлежность недавним является отдельным сведением.</summary>
 public sealed record SimulatedPersonDirectoryEntry(int Id, string Caption, string NameRl);
-/// <summary>Source recent-person simulator: exact captured facts, serial recent-use updates and a 200-item LRU cap.</summary>
+/// <summary>Имитатор исходных недавних лиц: точные зафиксированные сведения, последовательные обновления использования и предел LRU 200 элементов.</summary>
 /// <remarks>Uses the store gate to serialize recent writes against reads. No production trigger/permission claim.
 /// A cancelled prepublication operation leaves membership unchanged; caller owns every task and store lifetime.</remarks>
 public sealed partial class SimulatedCatalogStore : ISearchPersonDirectory
 {
     private IReadOnlyList<SimulatedPersonDirectoryEntry> searchPersonDirectory = [];
     private List<int> recentPersons = [];
-    /// <summary>Authorized synthetic person directory, copied at composition time.</summary>
+    /// <summary>Разрешённый искусственный справочник лиц, скопированный при сборке зависимостей.</summary>
     public IReadOnlyList<SimulatedPersonDirectoryEntry> SearchPersonDirectory
     { get => searchPersonDirectory; init => searchPersonDirectory = Array.AsReadOnly(value.ToArray()); }
-    /// <summary>Initial oldest-to-newest history for the simulated current operator, independent of document facts.</summary>
+    /// <summary>Начальная история от старого к новому для имитируемого текущего оператора, независимая от сведений документов.</summary>
     public IReadOnlyList<int> InitialRecentPersons
     { init => recentPersons = value.Distinct().TakeLast(200).ToList(); }
     /// <inheritdoc />

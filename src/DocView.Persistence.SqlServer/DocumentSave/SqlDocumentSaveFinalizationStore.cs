@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source-compatible B13 persons, general-link and fax writes through their original SQL boundaries.</summary>
+/// <summary>Совместимые с источником записи лиц, общих связей и факса при сохранении через исходные границы SQL.</summary>
 /// <remarks>Used by DocumentSaveFinalization only after independently confirmed native content. DataAccess owns all
 /// connections/commands/readers and finite deadlines. Read-only full-revision preflights are not atomic server CAS;
 /// no outer transaction, retry, client audit assignment, graph substitution or master/file action is introduced.
@@ -131,7 +131,7 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
             current!.HasSameRevision(after) ? new(DocumentSaveIssue.None, after) : new(DocumentSaveIssue.InvalidReceipt);
     }
 
-    /// <summary>Reads the bounded existing B11 canonical projection under the exact B13 destination or new pinned scope.</summary>
+    /// <summary>Читает существующее ограниченное достоверное представление под точным назначением сохранения либо новой закреплённой областью.</summary>
     private async Task<DocumentPropertySnapshot?> ReadCurrentAsync(DocumentReadContext scope, int documentId, CancellationToken token)
     {
         var values = SqlDocumentPropertyStore.Parameters(scope, documentId, out var prelude, out var filter);
@@ -143,7 +143,7 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         return SqlDocumentPropertyStore.Snapshot(rows, documentId);
     }
 
-    /// <summary>Original any-field direct-link check; no client graph traversal or hidden relation details leave the provider.</summary>
+    /// <summary>Исходная проверка прямой связи любого поля; клиентский обход графа и скрытые подробности связей не выходят из поставщика.</summary>
     private async Task<bool> HasLinkAsync(int parentId, int childId, CancellationToken token, bool confirmedRead = false)
     {
         var rows = await database.QueryAsync<int>("Save.Finalize.LinkExists", $$"""
@@ -156,7 +156,7 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         return rows.Count == 1;
     }
 
-    /// <summary>Reads at most two association identities solely to detect exact completion or a conflicting original fax choice.</summary>
+    /// <summary>Читает не более двух идентификаторов связи только для выявления точного завершения и конфликта исходного выбора факса.</summary>
     private async Task<IReadOnlyList<int>> ReadFaxImagesAsync(int faxId, CancellationToken token, bool confirmedRead = false)
     {
         var rows = await database.QueryAsync<int>("Save.Finalize.FaxImages", $$"""
@@ -168,23 +168,23 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         return rows;
     }
 
-    /// <summary>New actual document identities obtain only their existing authorized pinned scope, never synthetic work membership.</summary>
+    /// <summary>Новые фактические документы получают только существующую разрешённую закреплённую область, а не искусственную рабочую принадлежность.</summary>
     private static DocumentReadContext SavedScope(DocumentSaveRequest request, DocumentSaveIdentities identities) =>
         request.Intent.DocumentId is null ? new DocumentNodeContext(identities.DocumentId) : request.DestinationOrigin!;
 
-    /// <summary>Checks the current exact revision without pretending that a separate read holds authority through the write.</summary>
+    /// <summary>Проверяет точную текущую версию без утверждения, что отдельное чтение удерживает полномочия до записи.</summary>
     private static DocumentSaveIssue Check(DocumentPropertySnapshot? current, DocumentPropertySnapshot expected) =>
         current is null || current.ActorId != expected.ActorId || current.AllowedFields != DocumentPropertyFields.All ? DocumentSaveIssue.Denied :
         current.HasSameRevision(expected) ? DocumentSaveIssue.None : DocumentSaveIssue.Conflict;
 
-    /// <summary>Person triggers may change person/audit/rights rows; document requisites themselves must remain unchanged.</summary>
+    /// <summary>Триггеры лиц могут менять строки лиц, аудита и прав; сами реквизиты документа должны остаться неизменными.</summary>
     private static bool SameMetadata(DocumentPropertySnapshot before, DocumentPropertySnapshot after) =>
         before.DocumentId == after.DocumentId && before.ActorId == after.ActorId && before.Values == after.Values &&
         before.PersistedDate == after.PersistedDate && before.SavedBy == after.SavedBy && before.SavedAt == after.SavedAt &&
         before.ModifiedBy == after.ModifiedBy && before.ModifiedAt == after.ModifiedAt &&
         before.HasElectronicData == after.HasElectronicData && before.HasCustomName == after.HasCustomName && before.AutoNumberMode == after.AutoNumberMode;
 
-    /// <summary>Rejects fabricated/mixed identities before any SQL; physical confirmation remains the server probe's responsibility.</summary>
+    /// <summary>Отклоняет выдуманные и смешанные идентификаторы до SQL; физическое подтверждение остаётся ответственностью серверной проверки.</summary>
     private static void Validate(DocumentSaveRequest request, DocumentSaveIdentities identities, DocumentPropertySnapshot expected)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); ArgumentNullException.ThrowIfNull(identities); identities.Validate();
@@ -195,14 +195,14 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
             throw new ArgumentException("Invalid native finalization identities.");
     }
 
-    /// <summary>A normal batch response must be observed before any post-read can claim this step was dispatched successfully.</summary>
+    /// <summary>Нормальный ответ набора должен наблюдаться до утверждения последующего чтения об успешной отправке шага.</summary>
     private static void RequireResponse(IReadOnlyList<Receipt> rows)
     {
         if (rows.Count != 1 || rows[0].Responded != 1) throw new InvalidDataException("Unconfirmed original finalization response.");
     }
 
-    /// <summary>Read-only normal completion sentinel appended after the original ordered writes.</summary>
+    /// <summary>Признак нормального завершения только для чтения, добавляемый после исходных упорядоченных записей.</summary>
     private sealed record Receipt(int Responded);
-    /// <summary>Current authorized fax direction and exact visible saved-image identity; no fax bodies or contacts are transferred.</summary>
+    /// <summary>Текущие разрешённые направление факса и точный видимый идентификатор сохранённого изображения; тела факсов и контакты не передаются.</summary>
     private sealed record FaxFact(int Direction, bool HasImage);
 }

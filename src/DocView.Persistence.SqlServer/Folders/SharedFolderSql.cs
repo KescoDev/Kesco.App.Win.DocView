@@ -2,10 +2,10 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2-compatible shared-scope authorization; direct work reads require this guard and independent document views.</summary>
+/// <summary>Совместимая с SQL 2008 R2 проверка общей области; прямое рабочее чтение требует этой защиты и независимых представлений документов.</summary>
 internal static class SharedFolderSql
 {
-    /// <summary>Checks unique actor and locks common/substitution mappings for writes without impersonating the folder owner.</summary>
+    /// <summary>Проверяет единственного исполнителя и блокирует сопоставления общего доступа и замещения для записи без подмены владельца папки.</summary>
     internal static string Actor(bool write) => write ? """
         DECLARE @Actor int,
         @Common int,
@@ -30,7 +30,7 @@ internal static class SharedFolderSql
             
             """;
 
-    /// <summary>Only physical memberships in this currently shared folder satisfy a shared-origin document read.</summary>
+    /// <summary>Только физическая принадлежность текущей общей папке удовлетворяет чтению документа из общего источника.</summary>
     internal const string MembershipFilter = """
         EXISTS(SELECT 1 FROM dbo.ДокументыВРаботе sw
           WHERE sw.КодДокумента=d.КодДокумента AND sw.КодСотрудника=@SharedOwner AND sw.КодПапкиДокументов=@SharedFolder)
@@ -49,7 +49,7 @@ internal static class SharedFolderSql
         
         """;
 
-    /// <summary>Protects ancestor ranges and explicit grants through commit, then rechecks effective FullAccess.</summary>
+    /// <summary>Защищает диапазоны предков и явные разрешения до фиксации, затем перепроверяет действующий FullAccess.</summary>
     internal static string MembershipWriteGuard => Actor(true) + """
         SELECT @AuthorizationLock = КодПапкиДокументов
         FROM dbo.ПапкиДокументов WITH (HOLDLOCK);

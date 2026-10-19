@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source PrintDataDALC/GetDocPrintTypes reads against vwПечатныеФормы; no printing or document writes.</summary>
+/// <summary>Исходные чтения PrintDataDALC/GetDocPrintTypes из vwПечатныеФормы без печати и записи документов.</summary>
 /// <remarks>The view controls form availability; SQL2008R2-compatible paging and escaped LIKE are isolated here.
 /// Exact names use binary collation and length so distinct case/trailing-space values are not collapsed.
 /// DataAccess owns connections, cancellation, errors and timeouts; actual production view rights remain external.</remarks>

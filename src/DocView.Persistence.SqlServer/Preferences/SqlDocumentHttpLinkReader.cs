@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original URLsDALC.DocumentUrl (15), through the common SQL executor and timeout policy.</summary>
+/// <summary>Исходный URLsDALC.DocumentUrl, код 15, через общий исполнитель SQL и правила времени ожидания.</summary>
 public sealed class SqlDocumentHttpLinkReader(IDatabaseExecutor documents) : IDocumentHttpLinkReader
 {
     /// <inheritdoc />

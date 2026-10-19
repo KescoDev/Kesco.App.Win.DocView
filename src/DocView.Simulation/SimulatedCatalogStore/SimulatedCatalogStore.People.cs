@@ -3,14 +3,14 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Bounded synthetic document-person menu; callers must explicitly supply any authorized Work memberships.</summary>
+/// <summary>Ограниченное искусственное меню лиц документа; вызывающая сторона явно предоставляет разрешённые принадлежности Work.</summary>
 public sealed partial class SimulatedCatalogStore : IDocumentPeopleReader
 {
-    /// <summary>Borrowed stand Work source, owned by composition; absence denies Work reads rather than inventing placement.</summary>
+    /// <summary>Заимствованный источник Work стенда во владении сборки зависимостей; отсутствие запрещает чтение Work вместо выдуманной принадлежности.</summary>
     public IArchiveReader? WorkSource {get;init;}
-    /// <summary>Borrowed search reader wired by composition before navigation; absent means no search-context access.</summary>
+    /// <summary>Заимствованное чтение поиска, подключённое сборкой зависимостей до навигации; отсутствие означает недоступность контекста поиска.</summary>
     public ISearchResultsReader? SearchSource {get;set;}
-    /// <summary>Borrowed shared stand source; each card/lookup rechecks its separate shared scope.</summary>
+    /// <summary>Заимствованный общий источник стенда; каждая карточка и поиск перепроверяют его отдельную общую область.</summary>
     public ISharedFolderStore? SharedSource {get;set;}
     /// <inheritdoc />
     public async Task<LookupPage> ReadDocumentPeopleAsync(DocumentReadContext context,int documentId,PageRequest page,CancellationToken token)

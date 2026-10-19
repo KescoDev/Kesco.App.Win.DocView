@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original master merge/delete and electronic-data delete, with source full facts and server-owned cascades.</summary>
+/// <summary>Исходные объединение и удаление master и удаление электронных данных с полными исходными сведениями и каскадными действиями сервера.</summary>
 /// <remarks>No mode-zero 'test' dispatch, client cascades, audit writes, outer transaction, new procedure or retry.</remarks>
 public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabaseExecutor database, INonQueryDatabaseExecutor procedures,
     string machineName) : INativeArchiveMutationRepository

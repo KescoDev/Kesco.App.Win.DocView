@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit development/test archive; never reads production data or claims to reproduce database authorization.</summary>
+/// <summary>Явный архив разработки и тестов; рабочие данные не читает и не заявляет воспроизведение прав БД.</summary>
 /// <remarks>Deterministic synthetic rows exercise paging, empty folders, metadata and cancellation using the real browsing port.</remarks>
 public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageReader, IMessageReadStore, IFolderWriter, IFolderCreator, IFolderDeleter, IFolderMover, IDocumentWorkStore, IWorkBatchStore
 {
@@ -21,7 +21,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
     // Receipt overrides share folderLock; end-work and explicit/history marks observe the same synthetic state.
     private readonly Dictionary<(int Document, int Message), bool> messageMarks = [];
     private readonly Dictionary<int,List<DocumentMessage>> sentMessages=[];
-    /// <summary>Records confirmed demo dispatch for the real synthetic sender only; no external recipient delivery is implied.</summary>
+    /// <summary>Записывает подтверждённую демонстрационную отправку только фактического искусственного отправителя; внешняя доставка получателю не подразумевается.</summary>
     internal void RecordSentMessage(int id,MessageSubmission message)
     {
         lock(folderLock)
@@ -31,7 +31,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
             RouteSentFolderRules(message);
         }
     }
-    /// <summary>Explicit simulator setting: disabled in existing manual GUI scenarios; auto-read tests opt into a positive delay.</summary>
+    /// <summary>Явная настройка имитатора, отключённая в существующих ручных сценариях интерфейса; тесты автоматического прочтения явно задают положительную задержку.</summary>
     public int ReadDelayMilliseconds { get; set; }
     private static readonly DateTime Epoch = new(2026, 9, 30, 12, 0, 0);
     private static readonly WorkFolderKey Root = new(1);
@@ -80,7 +80,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
 
     private static WorkDocument? Lookup(int documentId) => documentId == Unassigned.DocumentId ? Unassigned : Documents.FirstOrDefault(x => x.DocumentId == documentId);
 
-    /// <summary>Returns a short simulator snapshot under folderLock; base archive rows survive removal of work-folder memberships.</summary>
+    /// <summary>Возвращает краткий снимок имитатора под folderLock; базовые архивные строки сохраняются после удаления рабочих принадлежностей папок.</summary>
     private IReadOnlyList<WorkDocument> VisibleDocuments(WorkFolderKey folder)
     {
         if (folder.EmployeeId != 1 || (folder.FolderId is int id && !folders.ContainsKey(id))) return [];
@@ -90,7 +90,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
             .Select(x => x with { IsRead = IsDocumentRead(x.DocumentId) }).ToArray();
     }
 
-    /// <summary>Reads a consistent synthetic batch under the same lock as hierarchy/membership mutations; not production authorization.</summary>
+    /// <summary>Читает согласованный искусственный набор под той же блокировкой, что изменения иерархии и принадлежностей; не рабочая проверка доступа.</summary>
     public async Task<WorkBatchSnapshot?> ReadBatchAsync(int employeeId, IReadOnlyList<int> documentIds, CancellationToken token)
     {
         await Task.Delay(80,token).ConfigureAwait(false);
@@ -105,7 +105,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
         }
     }
 
-    /// <summary>Atomically simulates explicit changes/end-work; archive metadata and unrelated memberships survive.</summary>
+    /// <summary>Атомарно имитирует явные изменения и завершение работы; архивные метаданные и посторонние принадлежности сохраняются.</summary>
     public async Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request,CancellationToken token)
         => await ApplyCoreAsync(request, null, token).ConfigureAwait(false);
 
@@ -113,7 +113,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
     public Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
         => ApplyCoreAsync(new(changes[0].Folder.EmployeeId, changes.Select(x => x.DocumentId).Distinct().ToArray(), []), changes, token);
 
-    /// <summary>Captures actual transitions under folderLock so no-op commands cannot undo another action's memberships.</summary>
+    /// <summary>Фиксирует фактические переходы под folderLock, чтобы команды без изменений не отменяли принадлежности другого действия.</summary>
     private async Task<WorkBatchReceipt?> ApplyCoreAsync(WorkBatchRequest request, IReadOnlyList<WorkMembershipChange>? exact, CancellationToken token)
     {
         await Task.Delay(100,token).ConfigureAwait(false);
@@ -158,7 +158,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
                 { var rows = VisibleDocuments(key); return new FolderCounter(key, rows.Count, rows.Count(d => !d.IsRead)); }).ToArray() };
     }
 
-    /// <summary>Deterministic synthetic messages for paging and cancellation; shares work visibility/read state, never models production roles.</summary>
+    /// <summary>Воспроизводимые искусственные сообщения для страниц и отмены с общей рабочей видимостью и прочтением, без моделирования рабочих ролей.</summary>
     public async Task<MessagePage?> ReadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
     {
         await Task.Delay(80, cancellationToken).ConfigureAwait(false);
@@ -185,7 +185,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
     /// <inheritdoc />
     public Task<MessageReadOptions> GetOptionsAsync(CancellationToken token)
     { token.ThrowIfCancellationRequested(); return Task.FromResult(new MessageReadOptions(ReadDelayMilliseconds)); }
-    /// <summary>Simulates the exact original range/max-only initial unread behavior under folderLock.</summary>
+    /// <summary>Имитирует точные прежние правила диапазона и начального непрочтения только максимума под folderLock.</summary>
     public async Task<MessageReadReceipt?> MarkAsync(int employeeId,int documentId,bool read,CancellationToken token)
     {
         await Task.Delay(80,token).ConfigureAwait(false);
@@ -198,7 +198,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
             MarkRange(documentId,read ? min : max,max,read);return new(1,documentId,min,max,read);
         }
     }
-    /// <summary>Replays the whole captured range without restoring an earlier snapshot; synthetic archive survives end-work.</summary>
+    /// <summary>Повторяет весь зафиксированный диапазон без восстановления прежнего снимка; искусственный архив сохраняется после завершения работы.</summary>
     public async Task<bool> ReplayAsync(MessageReadReceipt receipt,bool read,CancellationToken token)
     {
         await Task.Delay(80,token).ConfigureAwait(false);
@@ -212,7 +212,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
     private void MarkRange(int document,int min,int max,bool read)
     {foreach(var message in MessageRows(document).Where(m=>m.Id>=min && m.Id<=max).ToArray())messageMarks[(document,message.Id)]=read;}
 
-    /// <summary>In-memory rename simulator; enforces owner/root/missing checks and resets on application restart.</summary>
+    /// <summary>Имитатор переименования в памяти; проверяет владельца, корень и отсутствие и сбрасывается при перезапуске приложения.</summary>
     public async Task<WorkFolder?> RenameAsync(WorkFolderKey folder, string name, CancellationToken cancellationToken)
     {
         await Task.Delay(100, cancellationToken).ConfigureAwait(false);
@@ -224,7 +224,7 @@ public sealed partial class SimulatedArchiveReader : IArchiveReader, IMessageRea
         }
     }
 
-    /// <summary>Creates an empty synthetic last child; permits duplicate names and never reinterprets a missing parent as root.</summary>
+    /// <summary>Создаёт пустого искусственного последнего потомка; разрешает повторные имена и не считает отсутствующего родителя корнем.</summary>
     public async Task<WorkFolder?> CreateAsync(WorkFolderKey parent, string name, CancellationToken cancellationToken)
     {
         await Task.Delay(100, cancellationToken).ConfigureAwait(false);

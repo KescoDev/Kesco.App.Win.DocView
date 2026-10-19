@@ -7,7 +7,7 @@ namespace DocView.Persistence.SqlServer;
 
 internal static partial class SqlArchiveImageProcedure
 {
-    /// <summary>Builds the original SavePart old-image full insert/update descriptors, never the reduced file-update matrix.</summary>
+    /// <summary>Строит исходные полные описания вставки и обновления старого изображения SavePart, а не сокращённую матрицу обновления файла.</summary>
     /// <remarks>Source DocControl.SaveNew2125 calls DocImageInsert with positive original image/document,
     /// type zero, empty requisites, DateTime.Now and original main choice. The wrapper omits storage/printed
     /// parameters for zero and never sends scanDate. Caller captures the local date without truncating time

@@ -2,11 +2,11 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Signature metadata only; actual/represented authors remain distinct, and nullable image/stamp references are preserved.</summary>
+/// <summary>Только метаданные подписей; фактические и представленные авторы различаются, ссылки изображений и штампов с допустимым null сохраняются.</summary>
 public sealed record SimulatedSearchSignature(int Type, int? ImageId, int? Author, int? RepresentedAuthor,
     DateTime? Date, int? StampId = null);
 
-/// <summary>Owned B08 signature search snapshot including authorized image/form visibility and the separate main pointer.</summary>
+/// <summary>Собственный снимок поиска подписей с разрешённой видимостью изображений и форм и отдельным основным указателем.</summary>
 /// <remarks>Accepts inconsistent records to reproduce legacy searches and DIV-027 without repairing data.
 /// Stores no signed content/native resource. New tests must independently compare this evaluator to SQL predicates.</remarks>
 public sealed class SimulatedSignatureSearchFacts
@@ -15,14 +15,14 @@ public sealed class SimulatedSignatureSearchFacts
     private readonly int[] visibleImages;
     private readonly bool hasForm;
     private readonly bool hasMainImage;
-    /// <summary>Copies fixture inputs; an image can exist with no main-image pointer, as in legacy.</summary>
+    /// <summary>Копирует тестовый ввод; изображение может существовать без основного указателя, как в прежней реализации.</summary>
     public SimulatedSignatureSearchFacts(IEnumerable<SimulatedSearchSignature> signatures,
         IEnumerable<int> visibleImages, bool hasForm, bool hasMainImage)
     {
         this.signatures = signatures.ToArray(); this.visibleImages = visibleImages.Distinct().ToArray();
         this.hasForm = hasForm; this.hasMainImage = hasMainImage;
     }
-    /// <summary>Evaluates aggregate signature matching with no I/O or allocation of image content.</summary>
+    /// <summary>Проверяет совокупные условия подписей без ввода-вывода и выделения содержимого изображений.</summary>
     internal bool Matches(SignatureSearchCriterion criterion)
     {
         if (criterion.RequireMainImage && !hasMainImage) return false;

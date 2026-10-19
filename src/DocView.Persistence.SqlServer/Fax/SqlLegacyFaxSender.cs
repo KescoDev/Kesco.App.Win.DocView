@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Exact FaxDALC.SendFax stored-procedure call; disabled until configured telephony/test destination is authorized.</summary>
+/// <summary>Точный вызов хранимой процедуры FaxDALC.SendFax; отключён до разрешения настроенной телефонии и тестового назначения.</summary>
 /// <remarks>Legacy returns only a status integer, not a fax job ID or original-intent correlation. A zero return cannot
 /// satisfy DeliveryReceipt's required external identity: this adapter honestly leaves Unknown. No status/cancel SQL
 /// or correlation column is invented. Extend with a source-backed server receipt contract before native UI activation.</remarks>
@@ -39,7 +39,7 @@ public sealed class SqlLegacyFaxSender(INonQueryDatabaseExecutor database, int a
         return new(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
     }
 
-    /// <summary>No legacy original-intent query is established; never infer success from a later similarly named file/number.</summary>
+    /// <summary>Прежний запрос исходного намерения не установлен; позднейший похожий файл и номер не подтверждают успех.</summary>
     public ValueTask<DeliveryReceipt> ReconcileAsync(Guid id, int actor, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -48,7 +48,7 @@ public sealed class SqlLegacyFaxSender(INonQueryDatabaseExecutor database, int a
             : new DeliveryReceipt(id, DeliveryState.NotStarted, DeliveryIssue.Denied));
     }
 
-    /// <summary>No established cancel procedure exists in FaxDALC.SendFax; false never means the call had no effects.</summary>
+    /// <summary>В FaxDALC.SendFax нет установленной процедуры отмены; false не означает отсутствие последствий звонка.</summary>
     public ValueTask<bool> CancelAsync(string remoteId, CancellationToken token)
     { token.ThrowIfCancellationRequested(); return ValueTask.FromResult(false); }
 }

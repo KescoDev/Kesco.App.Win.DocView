@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Creates, renames, moves and deletes own folders through the authorized view, retaining audit/nested-set/UDP trigger behavior.</summary>
+/// <summary>Создаёт, переименовывает, перемещает и удаляет собственные папки через разрешённое представление, сохраняя аудит, вложенные множества и UDP-триггеры.</summary>
 /// <remarks>
 /// This own-folder scope excludes substituted owners even if the view permits their reads. Recheck SID ownership in the write
 /// transaction and lock the selected folder for rename or the global nested set for creation/move/deletion until commit.
@@ -30,7 +30,7 @@ public sealed class SqlFolderWriter(ITransactionalDatabaseExecutor database) : I
         catch (DatabaseFailureException error) { throw new FolderWriteException(error.OperationId.ToString("N")); }
     }
 
-    /// <summary>Preserves legacy Parent-only / Parent-and-L updates; the existing trigger owns all nested-set shifts and audit.</summary>
+    /// <summary>Сохраняет прежние обновления только Parent либо Parent и L; все сдвиги вложенного множества и аудит выполняет существующий триггер.</summary>
     /// <remarks>
     /// Locks the same global hierarchy as create/delete before reading source/target. Rejects hidden/inconsistent descendants
     /// and cycles. Verifies placement before the executor commits. One batch, no per-descendant network calls or copied trigger algorithm.
@@ -230,7 +230,7 @@ public sealed class SqlFolderWriter(ITransactionalDatabaseExecutor database) : I
         AND КодСотрудника = @CurrentEmployeeId;
         """;
 
-    /// <summary>Serializes the global nested-set shift and preserves the legacy INSTEAD OF INSERT/audit/notification triggers.</summary>
+    /// <summary>Последовательно выполняет общий сдвиг вложенного множества, сохраняя прежние триггеры INSTEAD OF INSERT, аудита и уведомлений.</summary>
     /// <remarks>
     /// A physical table lock through the authorized view protects L/R across owners, including legacy writers which do not use app locks.
     /// It is held only for this transaction, with the executor's cancellation/timeout. No other owner's names are returned.
@@ -285,7 +285,7 @@ public sealed class SqlFolderWriter(ITransactionalDatabaseExecutor database) : I
 
     private sealed record FolderRow(int Id, int EmployeeId, int? ParentId, string Name, int SortOrder);
 
-    /// <summary>Preserves WorkFolderNode.DeleteAll child-first membership/folder deletion in one executor-owned transaction.</summary>
+    /// <summary>Сохраняет удаление принадлежностей и папок WorkFolderNode.DeleteAll от потомков к родителю одной транзакцией исполнителя.</summary>
     /// <remarks>
     /// Lock the global nested set before discovering the subtree, using the same order as creation. Capture IDs and original R
     /// so trigger shifts cannot change traversal. Reject incomplete/hidden/cross-owner descendants instead of partial deletion.

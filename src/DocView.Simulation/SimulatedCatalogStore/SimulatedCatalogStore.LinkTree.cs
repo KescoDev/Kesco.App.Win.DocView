@@ -3,19 +3,19 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit synthetic direct relation for source MenuList field/type grouping and stable leaf identity.</summary>
+/// <summary>Явная искусственная прямая связь для исходной группировки MenuList по полю и типу и постоянного идентификатора листа.</summary>
 public sealed record SimulatedDocumentLink(int Id,int Basis,int Result,int? FieldId=null,int Order=0);
-/// <summary>Named synthetic document field; never inferred from production metadata.</summary>
+/// <summary>Именованное искусственное поле документа, не выведенное из рабочих метаданных.</summary>
 public sealed record SimulatedDocumentField(int Id,int TypeId,string Caption,int Order=0);
 
-/// <summary>Stand-only paged MenuList grouping over explicit authorized documents and direct link facts.</summary>
+/// <summary>Постраничная группировка MenuList только стенда по явным разрешённым документам и прямым связям.</summary>
 public sealed partial class SimulatedCatalogStore : IDocumentLinkTreeReader
 {
     private IReadOnlyList<SimulatedDocumentLink> linkFacts=[];
     private IReadOnlyList<SimulatedDocumentField> fields=[];
-    /// <summary>Optional full link facts; when supplied they replace pair-only graph facts for the same stand.</summary>
+    /// <summary>Необязательные полные сведения связей; при наличии заменяют парные сведения графа того же стенда.</summary>
     public IReadOnlyList<SimulatedDocumentLink> LinkFacts {get=>linkFacts;init=>linkFacts=Array.AsReadOnly(value.ToArray());}
-    /// <summary>Owned field catalog for popup grouping; omitted fixtures have no field links.</summary>
+    /// <summary>Собственный каталог полей группировки всплывающего списка; при отсутствии тестовых данных связей полей нет.</summary>
     public IReadOnlyList<SimulatedDocumentField> Fields {get=>fields;init=>fields=Array.AsReadOnly(value.ToArray());}
     private IReadOnlyList<SimulatedDocumentLink> EffectiveLinks=>LinkFacts.Count>0?LinkFacts:pairLinkFacts;
     /// <inheritdoc />

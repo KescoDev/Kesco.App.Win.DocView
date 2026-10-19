@@ -5,7 +5,7 @@ namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlSharedFolderStore
 {
-    /// <summary>Preserves original per-document writable-view operations; a shared grant never bypasses the view's own refusal.</summary>
+    /// <summary>Сохраняет исходные операции записываемого представления каждого документа; общий доступ не обходит собственный отказ представления.</summary>
     /// <remarks>Called by SharedFolderService. Advisory observations do not hold a write lease. Each admitted
     /// command has independent effects; later failure retains a verified prefix and never retries or claims rollback.
     /// The caller owns the task; independent receipts use the central SQL timeout despite late cancellation after a normal response.</remarks>
@@ -85,7 +85,7 @@ public sealed partial class SqlSharedFolderStore
         catch (Exception) when (dispatched) { throw new SharedFolderException(Guid.NewGuid().ToString("N"), true, confirmed); }
     }
 
-    /// <summary>Reads current FullAccess, document visibility and exact physical placement; creates no lock or mutation authority.</summary>
+    /// <summary>Читает текущие FullAccess, видимость документа и точное физическое размещение; не создаёт блокировку и полномочия изменения.</summary>
     private async Task<MembershipObservation?> ReadMembershipAsync(Dictionary<string, object?> values, CancellationToken token)
     {
         var rows = await grantDatabase.QueryAsync<MembershipObservation>("Shared.MembershipObservation", SharedFolderSql.FolderGuard + """

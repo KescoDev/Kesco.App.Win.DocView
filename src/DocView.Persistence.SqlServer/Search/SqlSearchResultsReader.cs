@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only source FoundNode adapter; direct saved-query reads never replace the persisted found set.</summary>
+/// <summary>Исходный адаптер FoundNode только для чтения; прямое чтение сохранённых запросов не заменяет сохранённое найденное.</summary>
 /// <remarks>SQL2008R2 ROW_NUMBER pages and original authorization views only. DataAccess owns connections/readers;
 /// calls are not a transaction snapshot. Every content read repeats the exact source scope. No DDL or implicit retry.</remarks>
 public sealed class SqlSearchResultsReader(ITransactionalDatabaseExecutor database) : ISearchResultsReader

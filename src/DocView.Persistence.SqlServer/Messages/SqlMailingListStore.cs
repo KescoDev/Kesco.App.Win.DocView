@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2-compatible list manager preserving authorized views, owner-only UI actions and existing FK/trigger effects.</summary>
+/// <summary>Управление списками SQL 2008 R2 с сохранением разрешённых представлений, действий интерфейса только владельца и существующих внешних ключей и триггеров.</summary>
 /// <remarks>All execution/transactions belong to DataAccess. Writes lock the own header and replace only the
 /// requested member or sharing set. There is no optimistic version in legacy: last committed save wins.
 /// Reads are bounded/materialized, cancellation propagates, and no provider operation retries or changes schema.</remarks>

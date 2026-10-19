@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only existing stamp adapter using legacy image visibility rather than new-stamp placement rights.</summary>
+/// <summary>Адаптер чтения существующего штампа по прежней видимости изображения, а не правам размещения нового штампа.</summary>
 /// <remarks>Exact origin/document/image guards and parameterized SQL2008R2, no DDL. One page metadata projection
 /// or one bounded appearance per call. DataAccess owns connection/reader disposal; caller owns deadlines.
 /// The original TVF uses NOLOCK internally; Application cross-checks persisted signatures but does not claim
@@ -94,7 +94,7 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         catch (DatabaseFailureException error) { throw new DocumentSignatureException(error.OperationId.ToString(), false); }
     }
 
-    /// <summary>Read permission is deliberately independent of property editing and chooser placement ACL.</summary>
+    /// <summary>Разрешение чтения намеренно независимо от редактирования свойств и доступа размещения в выборе.</summary>
     private static Dictionary<string, object?> Parameters(DocumentSignatureScope scope, int page, out string guard)
     {
         ArgumentNullException.ThrowIfNull(scope); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
@@ -124,7 +124,7 @@ public sealed class SqlDocumentStampOverlayReader(IDatabaseExecutor database) : 
         s.Page,s.X,s.Y,s.Zoom,s.Rotate AS Rotation,CONVERT(bigint,DATALENGTH(s.Изображение)) AS ImageBytes
         """;
 
-    /// <summary>Private nullable LEFT JOIN transfer; null identity denotes only an empty page, never a synthetic stamp.</summary>
+    /// <summary>Закрытая передача LEFT JOIN с допустимым null; null в идентификаторе означает только пустую страницу, а не искусственный штамп.</summary>
     private sealed class OverlayRow
     {
         public bool IsAnnulled { get; set; }

@@ -8,7 +8,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>B11 exact-origin property persistence; DataAccess alone owns connections, readers, transactions and SQL diagnostics.</summary>
+/// <summary>Сохранение свойств точного источника; только DataAccess владеет соединениями, чтением, транзакциями и диагностикой SQL.</summary>
 /// <remarks>SQL2008R2 syntax and original vwДокументы/vwЛицаДокументов write targets. Full-revision/rights checks are
 /// read-only preflights, followed by separate original autocommit commands and independent receipts under the central SQL timeout.
 /// Server triggers own normalization/audit/rights. Partial effects are retained in safe exceptions; no outer
@@ -146,7 +146,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
         }
     }
 
-    /// <summary>Observes normal original completion independently of late caller cancellation; no raw write response is canonical proof.</summary>
+    /// <summary>Наблюдает нормальное исходное завершение независимо от поздней отмены вызывающей стороны; исходный ответ записи не является достоверным подтверждением.</summary>
     private async Task<DocumentPropertySnapshot> ObserveAsync(DocumentReadContext origin, int id, int actorId, string operation)
     {
         // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
@@ -160,23 +160,23 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
             throw new InvalidDataException("Original property operation lacks an authorized receipt.");
     }
 
-    /// <summary>Navigation filters may change through the action; Work/Shared never acquire broader receipt authority.</summary>
+    /// <summary>Действие может изменить фильтры навигации; Work и Shared не получают расширенных полномочий квитанции.</summary>
     private static DocumentReadContext ReceiptOrigin(DocumentReadContext origin, int id) => origin switch
     { CatalogDocumentContext or SearchResultsContext => new DocumentNodeContext(id), _ => origin };
 
-    /// <summary>Persons triggers own their rows; document metadata and signature facts must survive unchanged.</summary>
+    /// <summary>Триггеры лиц управляют своими строками; метаданные документа и сведения подписей должны остаться неизменными.</summary>
     private static bool SameMetadata(DocumentPropertySnapshot before, DocumentPropertySnapshot after) =>
         before.Values == after.Values && before.PersistedDate == after.PersistedDate && before.SavedBy == after.SavedBy &&
         before.SavedAt == after.SavedAt && before.ModifiedBy == after.ModifiedBy && before.ModifiedAt == after.ModifiedAt &&
         before.HasElectronicData == after.HasElectronicData && before.HasCustomName == after.HasCustomName && before.AutoNumberMode == after.AutoNumberMode;
 
-    /// <summary>Only a complete normal response to every original statement may begin independent receipt observation.</summary>
+    /// <summary>Только полный нормальный ответ каждого исходного оператора разрешает независимое наблюдение квитанции.</summary>
     private static void RequireResponse(IReadOnlyList<WriteResponse> rows)
     { if (rows.Count != 1 || rows[0].Responded != 1) throw new InvalidDataException("Missing original property response."); }
 
     private sealed record WriteResponse(int Responded);
 
-    /// <summary>Shared B11 provider helper for exact-origin read parameters; returned values contain no connection/transaction.</summary>
+    /// <summary>Общее вспомогательное средство поставщиков для параметров чтения точного источника; результат не содержит соединения и транзакции.</summary>
     internal static Dictionary<string, object?> Parameters(DocumentReadContext context, int documentId, out string prelude, out string filter)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
@@ -184,7 +184,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
         (prelude, filter) = DocumentReadSql.For(context, values); return values;
     }
 
-    /// <summary>Binds complete original metadata/person/signature revisions for property and signature conditional batches.</summary>
+    /// <summary>Связывает полные исходные версии метаданных, лиц и подписей для условных наборов свойств и подписей.</summary>
     internal static void AddExpected(Dictionary<string, object?> values, DocumentPropertySnapshot original)
     {
         Put(values, "Expected", original.Values, original.PersistedDate);
@@ -226,7 +226,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
     private static XAttribute? Attribute(string name, int? value) => value is { } number ? new(name, number) : null;
     private static string Stamp(DateTime value) => value.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture);
 
-    /// <summary>Reads bounded provider-generated XML with prohibited DTDs; rows remain detached from disposed SQL resources.</summary>
+    /// <summary>Читает ограниченный XML поставщика с запрещёнными DTD; строки отделены от освобождённых ресурсов SQL.</summary>
     internal static ImmutableArray<T> Parse<T>(string xml, string root, string item, int maximum, Func<XElement, T> map)
     {
         using var input = new StringReader(xml);
@@ -237,7 +237,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
         return elements.Select(map).ToImmutableArray();
     }
 
-    /// <summary>Materializes detached property/signature read rows; complete stage stores share this exact bounded revision mapping.</summary>
+    /// <summary>Создаёт отделённые строки чтения свойств и подписей; полные хранилища используют это же ограниченное сопоставление версии.</summary>
     internal static DocumentPropertySnapshot? Snapshot(IReadOnlyList<PropertyRow> rows, int documentId)
     {
         if (rows.Count == 0) return null;
@@ -256,7 +256,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
     }
 
     private sealed record FactRow(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, bool PersonsAuthorized);
-    /// <summary>SQL projection contract reused by the B11 signature projection; never leaves the provider assembly.</summary>
+    /// <summary>Контракт SQL-представления, используемый также представлением подписей; не выходит из сборки поставщика.</summary>
     internal class PropertyRow
     {
         public int Outcome { get; set; }

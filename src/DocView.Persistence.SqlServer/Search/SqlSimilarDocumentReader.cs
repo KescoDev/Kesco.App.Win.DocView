@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original Similar RPC for the persisted property editor, after read-only exact-origin/current-person authorization.</summary>
+/// <summary>Исходный RPC Similar редактора сохранённых свойств после проверки точного источника и текущего лица только чтением.</summary>
 /// <remarks>Original wire types/current exclusion ID/omissions and server normalization are shared with B13 creation.
 /// CSV100/result4096 overflow is explicit; hidden rows never leave the provider. Visual pages slice a deterministic
 /// bounded visible result, without replacing the original server matcher. DataAccess owns all database resources.</remarks>
@@ -62,6 +62,6 @@ public sealed class SqlSimilarDocumentReader(IBoundedProcedureQueryExecutor data
         catch (OriginalSimilarCapacityException) { throw new SimilarDocumentCapacityException(); }
     }
 
-    /// <summary>Actor language only; authorization was checked in the same read-only preflight.</summary>
+    /// <summary>Только язык исполнителя; полномочия проверены в той же предварительной проверке чтением.</summary>
     private sealed record ActorRow(string? Language);
 }

@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SettingsDALC remaining original view fields; no extra audit/default writes, procedure or transaction.</summary>
+/// <summary>Остальные исходные поля представления SettingsDALC; без лишнего аудита, записи значений по умолчанию, процедуры и транзакции.</summary>
 public sealed class SqlWorkflowPreferenceStore(ITextNonQueryDatabaseExecutor database) : IWorkflowPreferenceStore
 {
     private sealed class Row

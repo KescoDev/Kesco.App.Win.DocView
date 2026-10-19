@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Maps legacy authorized work-folder views into neutral browsing models, using only the database execution assembly.</summary>
+/// <summary>Преобразует прежние разрешённые представления рабочих папок в независимые модели просмотра, используя только сборку выполнения БД.</summary>
 /// <remarks>
 /// No connections, Dapper calls, writes or implicit retries here. Each executor call owns its own connection;
 /// navigation reads are not a transactional snapshot. Concurrent hierarchy changes surface as a reloadable validation error.
@@ -42,14 +42,14 @@ public sealed class SqlArchiveReader(IDatabaseExecutor database, IDatabaseExecut
         return rows.SingleOrDefault();
     });
 
-    /// <summary>Translates the centralized execution failure into the application-facing error contract.</summary>
+    /// <summary>Переводит централизованную ошибку выполнения в контракт ошибок слоя приложения.</summary>
     private static async Task<T> TranslateAsync<T>(Func<Task<T>> operation)
     {
         try { return await operation().ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw new ArchiveAccessException(error.OperationId.ToString(), error.Kind == DatabaseFailureKind.Timeout); }
     }
 
-    /// <summary>Provider-only shape for Dapper mapping; never a presentation contract.</summary>
+    /// <summary>Структура только поставщика для сопоставления Dapper; не контракт представления.</summary>
     private sealed record FolderRow(int Id, int EmployeeId, int? ParentId, string Name, int SortOrder);
     private sealed record CounterRow(int EmployeeId, int FolderId, int Total, int Unread);
 }

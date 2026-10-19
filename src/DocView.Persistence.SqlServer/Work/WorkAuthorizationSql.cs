@@ -1,6 +1,6 @@
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Authorizes the captured work employee separately from own-only folder administration.</summary>
+/// <summary>Проверяет полномочия зафиксированного рабочего сотрудника отдельно от управления папками только собственника.</summary>
 /// <remarks>Mirrors fn_ТекущийСотрудник: unique SID, optional common employee and one level of current substitutions.
 /// Write locks protect the authorization rows until DataAccess commits. Time is checked when the action starts;
 /// an expired/revoked context cannot be rescued by a previously loaded UI snapshot. No SQL role is granted.</remarks>

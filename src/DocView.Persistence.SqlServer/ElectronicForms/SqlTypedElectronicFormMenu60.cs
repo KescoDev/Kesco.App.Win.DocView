@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Legacy type links and answer type, admitted on document selection; never on page/focus navigation.</summary>
+/// <summary>Прежние связи типов и тип ответа, допускаемые при выборе документа, а не переходе страницы и возврате фокуса.</summary>
 public sealed class SqlTypedElectronicFormMenu60(IDatabaseExecutor database) : ITypedElectronicFormMenuReader60
 {
     private const string Language = """

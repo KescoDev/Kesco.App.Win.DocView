@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original HideForm.CheckSimilar/DocumentDALC.GetSimilarDocs wire contract, Documents role.</summary>
+/// <summary>Исходный контракт передачи HideForm.CheckSimilar и DocumentDALC.GetSimilarDocs с ролью Documents.</summary>
 /// <remarks>Uses the existing read-only RPC/result mapper unchanged; no save/root mutation adapter is borrowed.</remarks>
 public sealed class SqlLegacySimilarLaunchReader(IBoundedProcedureQueryExecutor documents) : ILegacySimilarLaunchReader
 {

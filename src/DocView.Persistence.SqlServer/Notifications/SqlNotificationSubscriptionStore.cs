@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Preserves legacy IPv4 subscription rows and triggers using SQL Server 2008 R2-compatible parameterized DML.</summary>
+/// <summary>Сохраняет прежние строки подписок IPv4 и триггеры параметризованными операторами изменения, совместимыми с SQL Server 2008 R2.</summary>
 /// <remarks>
 /// DataAccess owns connections, transactions, cancellation and errors. Sessions exclusively reserve each endpoint
 /// before calling this store and keep it bound through cleanup; the legacy schema has no client ownership token.

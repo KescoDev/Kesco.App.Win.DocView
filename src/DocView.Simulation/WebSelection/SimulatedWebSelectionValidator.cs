@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit web-selection validator over a captured synthetic directory and independently checked draft/origin.</summary>
+/// <summary>Явная проверка веб-выбора по зафиксированному искусственному справочнику и независимо проверенным черновику и источнику.</summary>
 /// <remarks>Demo/contract fixtures supply selectable IDs and context validation; there is no production-directory fallback.</remarks>
 public sealed class SimulatedWebSelectionValidator:IWebSelectionValidator
 {
     private readonly IReadOnlySet<int> persons,employees;
     private readonly Func<WebSelectionContext,CancellationToken,Task<bool>> current;
-    /// <summary>Copies fixture IDs and borrows an asynchronous current-context check owned by the scenario/composition.</summary>
+    /// <summary>Копирует тестовые идентификаторы и заимствует асинхронную проверку текущего контекста, принадлежащую сценарию и сборке зависимостей.</summary>
     public SimulatedWebSelectionValidator(IEnumerable<int> persons,IEnumerable<int> employees,
         Func<WebSelectionContext,CancellationToken,Task<bool>> current)
     {this.persons=persons.ToHashSet();this.employees=employees.ToHashSet();this.current=current;}

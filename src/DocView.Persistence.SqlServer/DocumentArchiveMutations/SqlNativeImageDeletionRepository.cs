@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original image-delete procedure and guards, retaining server-owned deleted history/main/audit.</summary>
+/// <summary>Исходная процедура удаления изображения и проверки с сохранением серверных истории удаления, основного указателя и аудита.</summary>
 /// <remarks>No direct image/table/audit writes, new parameters, outer transaction, physical cleanup or retry.
 /// Fresh reads are preflights; the original procedure remains authority and keeps its original commit boundaries.</remarks>
 public sealed class SqlNativeImageDeletionRepository(INonTransactionalDatabaseExecutor database,

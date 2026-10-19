@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original local server discovery is attempted once per owned catalog, including failures and cancellation.</summary>
+/// <summary>Исходный поиск локального сервера выполняется один раз для собственного каталога, включая ошибки и отмену.</summary>
 /// <remarks>Preserves the source's five positional columns. Never substitutes archive table reads for original replication effects.</remarks>
 public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, IOriginalArchiveDiscoveryExecutor discovery) : IExternalArchiveServerReader
 {

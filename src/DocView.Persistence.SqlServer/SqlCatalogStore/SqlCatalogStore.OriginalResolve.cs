@@ -19,7 +19,7 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
         return new CatalogResolution(result.Route[^1], null, result.Route) { ReconciledSession = session };
     });
 
-    /// <summary>Runs one original path RPC and independently observes source settings under the central SQL timeout after normal completion.</summary>
+    /// <summary>Выполняет исходный RPC пути и независимо наблюдает исходные настройки с центральным сроком SQL после нормального завершения.</summary>
     /// <remarks>Kod0 is source saved-path restoration, not an invented document identity. Original matching,
     /// unordered person choice and date reset remain server-owned. No client transaction/settings write/retry.
     /// Caller owns the task; receipt token survives late caller cancellation. A failed receipt cannot undo the RPC.</remarks>
@@ -55,7 +55,7 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
         catch (Exception) { throw new CatalogAccessException(response.OperationId, true); }
     }
 
-    /// <summary>Decodes the original bounded space-separated expansion route without recomputing hierarchy or choosing another person.</summary>
+    /// <summary>Декодирует исходный ограниченный маршрут раскрытия через пробелы без повторного вычисления иерархии и выбора другого лица.</summary>
     private static IReadOnlyList<CatalogPath> DecodeOriginalRoute(string text, CatalogPreferences preferences)
     {
         if (text.Length > 2000 || text.Any(char.IsControl)) throw new InvalidDataException("Invalid original full path.");
@@ -68,6 +68,6 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
         return Array.AsReadOnly(route);
     }
 
-    /// <summary>Private original output plus actual read-only settings receipt; never diagnostic data.</summary>
+    /// <summary>Закрытый исходный результат и фактическая квитанция настроек только для чтения; не диагностические данные.</summary>
     private sealed record OriginalPathReceipt(byte Valid, IReadOnlyList<CatalogPath> Route, CatalogSession Session);
 }

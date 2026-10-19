@@ -4,16 +4,16 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit synthetic mail preparation; performs no LogEmail/Download writes or account changes.</summary>
+/// <summary>Явная искусственная подготовка почты без записей LogEmail/Download и изменения учётной записи.</summary>
 public sealed class SimulatedMailPreparation : IMailPreparation
 {
     private readonly ImmutableArray<OutputItemFacts> facts;
     private readonly ImmutableArray<byte> attachment;
-    /// <summary>Transforms actual captured simulator facts for revocation/source-change scenarios only.</summary>
+    /// <summary>Меняет фактические зафиксированные сведения имитатора только для сценариев отзыва доступа и смены источника.</summary>
     public Func<OutputItemFacts, OutputItemFacts>? CurrentFacts { get; set; }
-    /// <summary>Counts retained source holds; zero after completion proves simulator lease cleanup only.</summary>
+    /// <summary>Подсчитывает удерживаемые источники; ноль после завершения доказывает только очистку заимствований имитатора.</summary>
     public int Held { get; private set; }
-    /// <summary>Creates a bounded independent fixture from supplied synthetic bytes and exact capture facts.</summary>
+    /// <summary>Создаёт ограниченный независимый тестовый набор из переданных искусственных байтов и точных исходных сведений.</summary>
     public SimulatedMailPreparation(ImmutableArray<OutputItemFacts> facts, ImmutableArray<byte> attachment)
     {
         if (facts.IsDefault || attachment.IsDefaultOrEmpty || attachment.Length > 1024 * 1024) throw new ArgumentException("Bounded synthetic fixtures are required.");
@@ -44,7 +44,7 @@ public sealed class SimulatedMailPreparation : IMailPreparation
         }
     }
 }
-/// <summary>Fake EWS counterpart; consumes borrowed attachments before returning, never sends to an address.</summary>
+/// <summary>Подмена EWS; использует заимствованные вложения до возврата и не отправляет на адрес.</summary>
 public sealed class SimulatedMailTransport(SimulatedDeliveryEndpoint endpoint) : IMailTransport
 {
     /// <inheritdoc />
@@ -61,13 +61,13 @@ public sealed class SimulatedMailTransport(SimulatedDeliveryEndpoint endpoint) :
     /// <inheritdoc />
     public ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token) => endpoint.ReconcileAsync(intentId, token);
 }
-/// <summary>Lazy deterministic Mails history with an owned replacement subscription; no EWS connection.</summary>
+/// <summary>Отложенная воспроизводимая история Mails с собственной заменяемой подпиской без соединения EWS.</summary>
 public sealed class SimulatedMailConversations : IMailConversationSource
 {
     private Action<MailConversationEvent>? callback;
-    /// <summary>Observed lazy reads; constructing/connecting the session does not preload history.</summary>
+    /// <summary>Наблюдаемые отложенные чтения; создание и подключение сеанса не загружают историю заранее.</summary>
     public int Reads { get; private set; }
-    /// <summary>Observed separate lazy message reads; history summaries do not increment it.</summary>
+    /// <summary>Наблюдаемые отдельные отложенные чтения сообщений; краткие записи истории счётчик не увеличивают.</summary>
     public int MessageReads { get; private set; }
     /// <inheritdoc />
     public ValueTask<MailMessage> ReadMessageAsync(int actorId, int imageId, MailConversation selection, CancellationToken token)
@@ -78,7 +78,7 @@ public sealed class SimulatedMailConversations : IMailConversationSource
         MessageReads++; return ValueTask.FromResult(new MailMessage(selection.ConversationId, selection.ItemId, "Synthetic conversation",
             "<p>Synthetic lazy message</p>", [new("SIM-ATTACHMENT", "Synthetic attachment.pdf", 128)]));
     }
-    /// <summary>Live subscription ownership, bounded to one per simulator source.</summary>
+    /// <summary>Владение действующей подпиской с пределом одна на источник имитатора.</summary>
     public int Subscriptions { get; private set; }
     /// <inheritdoc />
     public ValueTask<MailConversationPage> ReadAsync(int actorId, int imageId, string? continuation, CancellationToken token)
@@ -90,7 +90,7 @@ public sealed class SimulatedMailConversations : IMailConversationSource
         callback = invalidate; Subscriptions++;
         return ValueTask.FromResult<IMailConversationSubscription>(new Subscription(() => { callback = null; Subscriptions--; }));
     }
-    /// <summary>Emits one deterministic notification to the currently owned subscription.</summary>
+    /// <summary>Выдаёт однозначное уведомление текущей собственной подписке.</summary>
     public void Emit(MailConversationEvent value) => callback?.Invoke(value);
     private sealed class Subscription(Action release) : IMailConversationSubscription
     { private bool closed; public ValueTask DisposeAsync() { if (!closed) { closed = true; release(); } return ValueTask.CompletedTask; } }

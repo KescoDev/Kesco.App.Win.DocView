@@ -5,10 +5,10 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Catalog mutations retain original server ownership; preferences use guarded updates, share uses its original RPC.</summary>
+/// <summary>Изменения каталога сохраняют исходное серверное владение; настройки используют защищённые обновления, общий доступ — исходный RPC.</summary>
 public sealed partial class SqlCatalogStore
 {
-    /// <summary>Observes the principal/settings before original autocommit view updates; this is not a write lease.</summary>
+    /// <summary>Наблюдает пользователя и настройки перед исходными обновлениями представления с автоматической фиксацией; не удерживает право записи.</summary>
     private const string WritePrelude = """
         IF (
             SELECT COUNT (*)
@@ -78,7 +78,7 @@ public sealed partial class SqlCatalogStore
             """, parameters, token).ConfigureAwait(false);
     });
 
-    /// <summary>Owns one original settings command; an uncertain response requires explicit reconciliation, never retry.</summary>
+    /// <summary>Владеет одной исходной командой настроек; неопределённый ответ требует явной сверки, а не повтора.</summary>
     /// <remarks>Used by preferences and pins after advisory read checks. No client/ambient transaction is created.
     /// Cancellation before admission has no effect; cancellation or malformed response after admission cannot prove rollback.</remarks>
     private async Task<CatalogWriteReceipt> ExecuteSettingsWriteAsync(string operation, string sql, object values, CancellationToken token)

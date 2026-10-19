@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source EmployeeParser(EmpData,true) directory, with historical state scope and explicit escaped prefix parameters.</summary>
+/// <summary>Исходный справочник EmployeeParser(EmpData,true) с исторической областью состояния и явными экранированными параметрами начала строки.</summary>
 /// <remarks>Russian RL and English name permutations follow EmployeeParser, not the message recipient catalog.
 /// Selected names have no active-state restriction. DataAccess owns connections, deadlines and failure translation.
 /// XML integer batches and ROW_NUMBER use SQL2008R2 syntax; production collation/driver verification is separate.</remarks>

@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Synthetic owner-scoped DocumentNode settings and direct-link visibility, separate from work/catalog membership.</summary>
+/// <summary>Искусственные настройки DocumentNode владельца и видимость прямых связей, отдельные от принадлежности работе и каталогу.</summary>
 public sealed partial class SimulatedCatalogStore : IPinnedDocumentStore
 {
     private PinnedDocumentSettings? pins;

@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit in-memory mailing-list/employee substitute for GUI and Application tests; never selected on SQL failure.</summary>
+/// <summary>Явная подмена списков рассылки и сотрудников в памяти для тестов интерфейса и приложения; при ошибке SQL не выбирается.</summary>
 /// <remarks>One short lock protects list contents/identity allocation. No external sends, persistence or production ACL simulation.
 /// Caller-provided substitution state controls visibility of the synthetic employee-2 list; only employee 1 owns writable lists.</remarks>
 public sealed class SimulatedMailingListStore(Func<bool>? hasSubstitution=null) : IMailingListStore

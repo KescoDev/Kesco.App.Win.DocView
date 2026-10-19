@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source DocImageDALC.GetRow identity lookup through its original SID-visible view, with no writes.</summary>
+/// <summary>Исходный поиск идентификатора DocImageDALC.GetRow через исходное представление видимости SID без записи.</summary>
 public sealed class SqlLegacyLaunchTargetReader(IDatabaseExecutor database) : ILegacyLaunchTargetReader
 {
     /// <inheritdoc />

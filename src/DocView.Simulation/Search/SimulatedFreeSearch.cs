@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>In-memory counterpart of catalog-aware free-search interpretation for the synthetic authorized catalog.</summary>
+/// <summary>Аналог трактовки свободного поиска с учётом каталога в памяти для искусственного разрешённого каталога.</summary>
 /// <remarks>Owns type-name pairs, borrows immutable store-owned documents/search copies. Additional type names
 /// allow tests to model types without visible documents. OrdinalIgnoreCase approximates, but does not reproduce,
 /// SQL collation. Candidate sets never escape this adapter; caller serializes access through the store queue.</remarks>
@@ -19,7 +19,7 @@ internal sealed class SimulatedFreeSearch
         this.documents = documents; this.copies = copies;
         types = documents.Select(x => (x.Value.TypeName, copies[x.Key].EnglishType)).Concat(additionalTypes ?? []).ToHashSet();
     }
-    /// <summary>Resolves the original ordered terms against the whole authorized catalog before other AND criteria apply.</summary>
+    /// <summary>Определяет исходные упорядоченные элементы по всему разрешённому каталогу до применения остальных критериев AND.</summary>
     internal HashSet<int> Match(FreeSearchCriterion criterion)
     {
         var input = criterion.Input; int? explicitId = null;

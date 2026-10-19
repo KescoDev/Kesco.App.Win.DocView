@@ -2,7 +2,7 @@ namespace DocView.Persistence.SqlServer;
 
 internal static partial class FolderRuleSql
 {
-    /// <summary>Read-only source-compatible manual preview; the original procedure remains mutation authority.</summary>
+    /// <summary>Ручной просмотр только для чтения по исходным правилам; полномочия изменения остаются у исходной процедуры.</summary>
     /// <remarks>Source: unchanged sp_ПрименитьПравилоПапкиДокументов snapshot, body before membership INSERT/DELETE.
     /// Preserves authorized-view scope and original negative-link defect (DIV-057/059 correction superseded).
     /// The sample/counts are advisory, not a CAS or causally attributed undo receipt. No physical table writes.</remarks>
@@ -70,7 +70,7 @@ internal static partial class FolderRuleSql
             ORDER BY m.КодДокумента;
             """;
 
-    /// <summary>Original read-only matching contract without server mutation statements or client-side corrections.</summary>
+    /// <summary>Исходный контракт сопоставления только для чтения без серверных операторов изменения и клиентских поправок.</summary>
     private const string OriginalMatching = """
         DECLARE @КодПапкиДокументов int
         DECLARE @Режим tinyint,

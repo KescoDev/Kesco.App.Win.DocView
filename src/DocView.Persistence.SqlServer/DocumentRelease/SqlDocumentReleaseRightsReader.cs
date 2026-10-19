@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original single scalar send-rights call for a positive archive ID or explicit unsaved null input.</summary>
+/// <summary>Исходный единственный скалярный вызов прав отправки для положительного архивного идентификатора либо явного null несохранённого ввода.</summary>
 /// <remarks>Future A release composition uses the finite Application owner. No cached/batch/employee/edit right,
 /// view join, source observation or write. Existing DataAccess owns connection/results/timeouts and safe SQL logs.
 /// SQL syntax targets SQL2008R2; actual driver/server compatibility remains a separate runtime gate.</remarks>
@@ -38,14 +38,14 @@ public sealed class SqlDocumentReleaseRightsReader(IDatabaseExecutor database) :
     }
 }
 
-/// <summary>Provider-only scalar mapping that retains original types instead of coercing malformed text into valid data.</summary>
+/// <summary>Скалярное сопоставление только поставщика с сохранением исходных типов вместо превращения неверного текста в допустимые данные.</summary>
 internal sealed class DocumentReleaseScalarRow
 {
-    /// <summary>Dapper maps its single Value column; each primitive validates cardinality and exact scalar type.</summary>
+    /// <summary>Dapper сопоставляет единственный столбец Value; каждая простая операция проверяет количество и точный скалярный тип.</summary>
     public object? Value { get; set; }
 }
 
-/// <summary>Maps existing sanitized database categories without publishing SQL/input or changing the executor.</summary>
+/// <summary>Сопоставляет существующие безопасные категории БД без выдачи SQL и ввода и без изменения исполнителя.</summary>
 internal static class DocumentReleaseSqlFailures
 {
     internal static DocumentReleaseIssue Classify(DatabaseFailureException failure) => failure.Kind switch

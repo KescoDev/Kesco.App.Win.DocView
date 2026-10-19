@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only complete content catalog and copy locations using the captured origin plus legacy document/image views.</summary>
+/// <summary>Полный каталог содержимого и места копий только для чтения через зафиксированный источник и прежние представления документов и изображений.</summary>
 /// <remarks>Used by B10 content controllers, separately from SqlStandImageCatalog's established main-preview port.
 /// Does not execute local discovery/replication procedures. Local machine matching is an explicit stand policy;
 /// remaining copies use their configured network root. SQL uses features available in SQL2008R2, not runtime-verified there.

@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source fn_ПечатныеФормы and actual electronic-data revision under the captured visible document.</summary>
+/// <summary>Исходная fn_ПечатныеФормы и фактическая версия электронных данных в области зафиксированного видимого документа.</summary>
 /// <remarks>Reads only existing source/audit fields; no schema checks, artificial language/version or Email rights gate.</remarks>
 public sealed class SqlElectronicFormPrintReader(INonTransactionalDatabaseExecutor database) : IElectronicFormPrintFactsReader
 {

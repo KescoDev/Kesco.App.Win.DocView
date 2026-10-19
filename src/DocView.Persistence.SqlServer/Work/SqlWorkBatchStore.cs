@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL Server 2008 R2-compatible XML batch adapter for authorized-work edits/end-work; execution belongs to DataAccess.</summary>
+/// <summary>Совместимый с SQL Server 2008 R2 адаптер XML-наборов разрешённых рабочих правок и завершения работы; выполнением владеет DataAccess.</summary>
 /// <remarks>One transaction rechecks all access and locks membership ranges. No DDL or automatic retry.
 /// Existing message procedures retain authorization/audit/UDP contracts; external UDP is not transactional.
 /// Input is typed, bounded by Application and encoded as XML parameters, never SQL text. Runtime verified on SQL 2022 only.</remarks>
@@ -34,7 +34,7 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
     public Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
         => ApplyCoreAsync(changes[0].Folder.EmployeeId, changes.Select(x => x.DocumentId).Distinct().Order().ToArray(), changes, false, false, token);
 
-    /// <summary>Shares one transaction path for user edits and exact-pair history replay; snapshots are captured after authorization and range locks.</summary>
+    /// <summary>Использует единый транзакционный путь пользовательских правок и повтора точных пар истории; снимки фиксируются после проверки доступа и диапазонных блокировок.</summary>
     private async Task<WorkBatchReceipt?> ApplyCoreAsync(int employeeId, IReadOnlyList<int> ids,
         IReadOnlyList<WorkMembershipChange> changes, bool endWork, bool readMessages, CancellationToken token)
     {
@@ -50,7 +50,7 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
         catch (DatabaseFailureException error) { throw new DocumentWorkException(error.OperationId.ToString("N")); }
     }
     private static string EncodeIds(IEnumerable<int> ids) => new XElement("docs", ids.Select(x => new XElement("d", new XAttribute("id", x)))).ToString(SaveOptions.DisableFormatting);
-    /// <summary>Reads every captured authorized document, including zero placements, without a query per document/folder.</summary>
+    /// <summary>Читает каждый зафиксированный разрешённый документ, включая отсутствие размещений, без запроса на каждую пару документа и папки.</summary>
     internal const string ReadSql = WorkAuthorizationSql.Read + """
         DECLARE @Xml xml = CONVERT (xml, @Documents);
         DECLARE @Ids table (Id int PRIMARY KEY);
@@ -87,7 +87,7 @@ public sealed class SqlWorkBatchStore(ITransactionalDatabaseExecutor database) :
         ORDER BY i.Id,
         w.КодДокументаВРаботе;
         """;
-    /// <summary>Applies additions before removals; root is null. End-work optionally invokes the existing message procedures per document.</summary>
+    /// <summary>Применяет добавления перед удалениями; корень обозначается null. Завершение работы при необходимости вызывает существующие процедуры сообщений для каждого документа.</summary>
     internal const string ApplySql = WorkAuthorizationSql.Write + """
         SET NOCOUNT ON;
         DECLARE @Xml xml = CONVERT (xml, @Documents),

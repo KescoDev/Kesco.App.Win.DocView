@@ -6,7 +6,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original single archive download audit with exactly five client targets and actual positive identity.</summary>
+/// <summary>Исходный единичный архивный аудит выгрузки с ровно пятью клиентскими параметрами и фактическим положительным идентификатором.</summary>
 /// <remarks>Used only through future A admission composition after successful reason projection, before mark/output.
 /// No current wiring. DataAccess owns autocommit connection/command/results and native timeout; no transaction,
 /// retry, rights read, employee/time parameter/readback, compensation or local-source audit. Unknown prevents replay.
@@ -48,7 +48,7 @@ public sealed class SqlArchiveDownloadAuditWriter(INonTransactionalDatabaseExecu
         catch (Exception) { return DocumentReleaseAuditResult.Unknown(DocumentReleaseIssue.ExecutionFailure); }
     }
 
-    /// <summary>Checks actual scalar identity without rounding, overflowing, parsing strings or admitting zero.</summary>
+    /// <summary>Проверяет фактический скалярный идентификатор без округления, переполнения, разбора строк и допуска нуля.</summary>
     private static bool TryIdentity(object? value, out int identity)
     {
         decimal number = value switch { decimal d => d, int i => i, long l => l, short s => s, byte b => b, _ => 0m };

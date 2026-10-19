@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Explicit --stand-message-delivery adapter for the isolated synthetic stand, emulating the missing master launcher.</summary>
+/// <summary>Явный адаптер --stand-message-delivery изолированного искусственного стенда, имитирующий отсутствующий запуск из master.</summary>
 /// <remarks>Executes the hash-pinned original outgoing body, replacing only the absent launcher with the existing
 /// delivery procedure. No stored object is created/altered. Delivery completes inline here, unlike production.
 /// Refuses other datasets, UDP registrations or unrelated queued messages. Errors can leave partial effects;
@@ -45,7 +45,7 @@ public sealed class SqlStandMessageDispatcher(INonTransactionalDatabaseExecutor 
         }
         catch(DatabaseFailureException error){throw new MessageSendException(error.OperationId.ToString("N"));}
     }
-    /// <summary>Restricts the global legacy delivery procedure to the authorized synthetic stand with no external notification registrations.</summary>
+    /// <summary>Ограничивает общую прежнюю процедуру доставки разрешённым искусственным стендом без регистраций внешних уведомлений.</summary>
     internal const string Guard="""
         SET NOCOUNT ON;
         IF DB_NAME () <> N'Документы'

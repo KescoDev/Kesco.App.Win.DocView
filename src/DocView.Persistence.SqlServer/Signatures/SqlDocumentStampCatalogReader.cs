@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>B12 image-specific chooser using the existing stamp ACL function rather than the unrestricted lookup table.</summary>
+/// <summary>Выбор конкретного изображения через существующую функцию доступа штампов, а не неограниченную таблицу поиска.</summary>
 /// <remarks>SQL2008R2-compatible parameterized read; no DDL or transaction mutation. DataAccess owns readers/
 /// connections, deadline/cancellation is caller-owned. Exact-origin and image membership guards precede the
 /// original function, which derives actor, substitution/type/person/approval rules on the server. Chooser reads
@@ -59,7 +59,7 @@ public sealed class SqlDocumentStampCatalogReader(IDatabaseExecutor database) : 
         catch (DatabaseFailureException error) { throw new DocumentSignatureException(error.OperationId.ToString(), false); }
     }
 
-    /// <summary>Shares exact-origin checks for metadata and private bytes; a caller-provided image ID is never sufficient.</summary>
+    /// <summary>Разделяет проверки точного источника для метаданных и закрытых байтов; одного переданного идентификатора изображения недостаточно.</summary>
     private static Dictionary<string, object?> Parameters(DocumentSignatureScope scope, out string guard)
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -85,7 +85,7 @@ public sealed class SqlDocumentStampCatalogReader(IDatabaseExecutor database) : 
         return values;
     }
 
-    /// <summary>Bounded private transfer row, never included in logs or full chooser enumeration.</summary>
+    /// <summary>Ограниченная закрытая строка передачи, не включаемая в журналы и полное перечисление выбора.</summary>
     private sealed class AppearanceRow
     {
         public int Id { get; set; }

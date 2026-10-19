@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Actual SID-visible legacy folder and fax capability envelope, without grants or permission introspection.</summary>
+/// <summary>Фактическая область прежних папки и возможностей факса, видимая по SID, без выдачи прав и исследования разрешений.</summary>
 /// <remarks>Legacy FaxFolderDALC reads vwПапкиФаксов.Путь and the authenticated fax view; its save/edit commands
 /// rely on existing view/RPC permissions and filesystem ACLs. Visibility is not proof that a future write will
 /// succeed. This adapter preserves that envelope; each operation still uses the original SQL/held-file path and
@@ -25,7 +25,7 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConf
         RETURN;
         """;
 
-    /// <summary>Reads the original folder path for the exact actor/direction; no guessed path or name-derived identity.</summary>
+    /// <summary>Читает исходный путь папки для точных исполнителя и направления; без угаданного пути и идентификатора из имени.</summary>
     public async Task<string?> ReadFolderPathAsync(int actorId, int folderId, FaxDirection direction, CancellationToken token)
     {
         if (actorId <= 0 || folderId <= 0 || !Enum.IsDefined(direction)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);

@@ -4,7 +4,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original LanguageDALC catalog/read/update, scoped exclusively by the connection's Windows SID.</summary>
+/// <summary>Исходные каталог, чтение и обновление LanguageDALC исключительно в области Windows SID соединения.</summary>
 /// <remarks>SQL2008R2-compatible; no language default, audit field, client transaction or retry is introduced.
 /// SQL captions remain owned by their existing providers. Connections and dispatch uncertainty belong to DataAccess.</remarks>
 public sealed class SqlOperatorLanguageStore(ITextNonQueryDatabaseExecutor database, ITextNonQueryDatabaseExecutor? documentPreferences = null) : IOperatorLanguageStore, IOperatorMessagePreferences, IOperatorFaxPreferences, IOperatorWorkflowPreferences

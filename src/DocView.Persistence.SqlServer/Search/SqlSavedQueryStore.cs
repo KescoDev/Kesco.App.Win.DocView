@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Saved queries through the original current-operator view and independent save/rename/delete commands.</summary>
+/// <summary>Сохранённые запросы через исходное представление текущего оператора и независимые команды сохранения, переименования и удаления.</summary>
 /// <remarks>Original Save writes name/employee/XML; Rename writes only name. Conflict deletion precedes Save
 /// and follows Rename. Read-only preflight and individual snapshot predicates do not create a multi-command
 /// transaction or promise global name uniqueness across legacy clients. DataAccess owns all connections,
@@ -127,7 +127,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         catch (Exception) { throw new SavedQueryException(operationId, dispatched); }
     }
 
-    /// <summary>One original DELETE with its own captured-row predicate; no transaction spans a later save/rename.</summary>
+    /// <summary>Один исходный DELETE с условием собственной зафиксированной строки; транзакция не охватывает последующее сохранение и переименование.</summary>
     private async Task<SavedQueryReceipt> DeleteOriginalAsync(SavedQuerySnapshot expected, CancellationToken token)
     {
         var rows = await database.ExecuteNonAtomicAsync<WriteRow>("SavedQuery.Delete", Identity + """
@@ -158,7 +158,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         return Written(rows);
     }
 
-    /// <summary>Original Save three-column DML/identity or one-column Rename; never writes XML/owner merely to rename.</summary>
+    /// <summary>Исходный трёхстолбцовый Save с изменением данных и идентификатором либо одностолбцовый Rename; переименование не пишет XML и владельца.</summary>
     private async Task<SavedQueryReceipt> WriteOriginalAsync(SavedQueryWrite request, int employee, CancellationToken token)
     {
         string mutation = request.Source is null ? """
@@ -201,7 +201,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         HAVING COUNT (*) = 1;
         """;
 
-    /// <summary>Read-only source/conflict/encoding observations; does not serialize server writers or mutate rows.</summary>
+    /// <summary>Исходные наблюдения источника, конфликта и кодировки только для чтения; не упорядочивают серверных писателей и не меняют строки.</summary>
     private static string Preflight => Identity + """
         IF @Employee IS NULL
         BEGIN
@@ -287,10 +287,10 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         @Employee AS Employee;
         """;
 
-    /// <summary>Closed partial failure with confirmed earlier effects, without private XML/name data or inferred new IDs.</summary>
+    /// <summary>Частичная ошибка из замкнутого набора с подтверждёнными ранними последствиями без закрытых XML, имён и выведенных новых идентификаторов.</summary>
     private static SavedQueryException Partial(Guid operationId, SavedQueryConfirmedSteps steps, int? sourceId) => new(operationId, true, steps, sourceId);
 
-    /// <summary>Validates a normal original command's observed identity/outcome, never maps a missing response to success.</summary>
+    /// <summary>Проверяет наблюдаемые идентификатор и результат нормально завершившейся исходной команды; отсутствующий ответ не становится успехом.</summary>
     private static SavedQueryReceipt Written(IReadOnlyList<WriteRow> rows)
     {
         if (rows.Count != 1 || !Enum.IsDefined(typeof(SavedQueryOutcome), rows[0].Outcome) ||
@@ -299,7 +299,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         return new((SavedQueryOutcome)rows[0].Outcome, rows[0].Id);
     }
 
-    /// <summary>Maps one bounded preflight conflict; oversized XML cannot authorize deleting it.</summary>
+    /// <summary>Сопоставляет один ограниченный конфликт предварительной проверки; чрезмерный XML не разрешает его удаление.</summary>
     private static SavedQueryReceipt Receipt(PreflightRow row)
     {
         if (!Enum.IsDefined(typeof(SavedQueryOutcome), row.Outcome)) throw new InvalidDataException("Invalid query preflight outcome.");
@@ -309,14 +309,14 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         return new((SavedQueryOutcome)row.Outcome, Conflict: conflict);
     }
 
-    /// <summary>Preflight/read failures expose safe metadata only; reads themselves do not dispatch mutations.</summary>
+    /// <summary>Ошибки предварительной проверки и чтения раскрывают только безопасные метаданные; само чтение не отправляет изменения.</summary>
     private static async Task<T> TranslateRead<T>(Func<Task<T>> action)
     {
         try { return await action().ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw new SavedQueryException(error.OperationId, false); }
     }
 
-    /// <summary>Branch-specific read-only preflight mapping; never leaves the provider.</summary>
+    /// <summary>Сопоставление предварительной проверки чтением для конкретной ветви; не выходит из поставщика.</summary>
     private sealed class PreflightRow
     {
         public int Outcome { get; set; }
@@ -325,7 +325,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
         public string? ConflictName { get; set; }
         public string? ConflictXml { get; set; }
     }
-    /// <summary>Read-only observation appended to each original single mutation.</summary>
+    /// <summary>Наблюдение только для чтения, добавляемое к каждому исходному единичному изменению.</summary>
     private sealed class WriteRow
     {
         public int Outcome { get; set; }

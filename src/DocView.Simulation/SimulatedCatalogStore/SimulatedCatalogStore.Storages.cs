@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit storage hierarchy facts; Order corresponds to source L and is independent of identity or caption.</summary>
+/// <summary>Явная иерархия хранилищ; Order соответствует исходному L и независим от идентификатора и названия.</summary>
 public sealed record SimulatedStorageDirectoryEntry(int Id, int? ParentId, string Caption, int Order);
-/// <summary>Stand-only storage directory with bounded pages and guarded route traversal; no SQL permission emulation.</summary>
+/// <summary>Справочник хранилищ только стенда с ограниченными страницами и проверяемым обходом пути, без имитации прав SQL.</summary>
 public sealed partial class SimulatedCatalogStore : IStorageLookupReader
 {
     private IReadOnlyList<SimulatedStorageDirectoryEntry> storageDirectory = [];
-    /// <summary>Composition-time hierarchy, defensively copied; missing fixtures do not become invented entries.</summary>
+    /// <summary>Иерархия сборки зависимостей с защитным копированием; отсутствующие данные не превращаются в выдуманные записи.</summary>
     public IReadOnlyList<SimulatedStorageDirectoryEntry> StorageDirectory
     { get => storageDirectory; init => storageDirectory = Array.AsReadOnly(value.ToArray()); }
     /// <inheritdoc />

@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Legacy DocumentEnvironment.ReportingServiceURLString / URLsDALC.URLsCode.ReportingServiceURL (12).</summary>
+/// <summary>Прежний DocumentEnvironment.ReportingServiceURLString и URLsDALC.URLsCode.ReportingServiceURL, код 12.</summary>
 public sealed class SqlReportServiceConfigurationReader(IDatabaseExecutor documents) : IReportServiceConfigurationReader
 {
     /// <inheritdoc />

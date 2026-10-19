@@ -23,7 +23,7 @@ public sealed partial class SqlDocumentSignatureStore
         return Mutate(expected, intent, null, false, token, guard);
     }
 
-    /// <summary>Reuses a whole caller-owned immutable array when possible; only sliced/custom memory needs a bounded ADO binary copy.</summary>
+    /// <summary>По возможности повторно использует полный неизменный массив вызывающей стороны; только срезы и особая память требуют ограниченной двоичной копии ADO.</summary>
     private static void AddStampGuardValues(Dictionary<string, object?> values, DocumentStampWriteGuard guard)
     {
         values["ExpectedPageRotation"] = guard.StoredPageRotation;
@@ -34,7 +34,7 @@ public sealed partial class SqlDocumentSignatureStore
             segment.Offset == 0 && segment.Array is { } array && segment.Count == array.Length ? array : guard.DefinitionBytes.ToArray();
     }
 
-    /// <summary>Read-only artwork/page/permission preflight after the full B11 review and before the original INSERT.</summary>
+    /// <summary>Предварительная проверка оформления, страницы и прав чтением после полной проверки подписания и до исходного INSERT.</summary>
     /// <remarks>Binary length plus exact content supports image LOBs on SQL2008R2 without HASHBYTES's 8 KiB input
     /// limit or collation/padding ambiguity. Original triggers remain authoritative; this observation does not lock
     /// definition/rotation through insertion or turn the separate command into an atomic compare-and-swap.</remarks>

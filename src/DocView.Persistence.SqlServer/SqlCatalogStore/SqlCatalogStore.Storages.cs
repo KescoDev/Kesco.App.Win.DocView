@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only storage tree from the same table/Parent relation as source DTree, without FullLoad.</summary>
+/// <summary>Дерево хранилищ только для чтения из той же таблицы и связи Parent, что исходный DTree, без FullLoad.</summary>
 /// <remarks>SQL2008R2-compatible recursive route lookup is limited to 128 nodes; cycles and orphans fail rather
 /// than becoming roots. L/ID supplies stable sibling order. DataAccess owns connections, errors and cancellation.</remarks>
 public sealed partial class SqlCatalogStore : IStorageLookupReader

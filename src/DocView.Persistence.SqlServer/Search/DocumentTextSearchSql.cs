@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Compiles title/number rules against authorized document rows, including the existing RL/type-name contract.</summary>
+/// <summary>Формирует правила названия и номера для разрешённых строк документов, включая существующий контракт RL и имени типа.</summary>
 /// <remarks>Only generates parameterized SQL2008R2 syntax. The owning found-store transaction executes it through
 /// DataAccess. The existing database function normalizes one input copy, not each indexed document RL value.</remarks>
 internal static class DocumentTextSearchSql
 {
-    /// <summary>Returns one parenthesized predicate so title fallback or number suffix cannot bypass other conditions.</summary>
+    /// <summary>Возвращает условие в скобках, чтобы подстановка названия и окончание номера не обходили остальные условия.</summary>
     internal static string Compile(DocumentTextCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         if (criterion.Value.Length == 0)
@@ -26,7 +26,7 @@ internal static class DocumentTextSearchSql
         return $"({own} OR (d.НазваниеДокументаRL=N'' AND EXISTS(SELECT 1 FROM dbo.ТипыДокументов t WHERE t.КодТипаДокумента=d.КодТипаДокумента AND ({native} OR {english}))))";
     }
 
-    /// <summary>Escapes the normalized parameter copy once, retaining long literals through position comparison.</summary>
+    /// <summary>Однократно экранирует нормализованную копию параметра, сохраняя длинные буквальные значения сравнением позиций.</summary>
     internal static string Match(string field, string input, string key, DocumentTextPosition position, string original,
         List<string> declarations, string? reversedField = null)
     {

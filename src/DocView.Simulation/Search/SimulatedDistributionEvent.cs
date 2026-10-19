@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Synthetic visible image-log row for search contract tests; no real email, printer or fax is invoked.</summary>
+/// <summary>Искусственная видимая строка журнала изображения для проверки поисковых контрактов без реальной почты, принтера и факса.</summary>
 /// <remarks>Successful/Outgoing filter outgoing distribution searches, matching the combined log view.
 /// IncomingFaxCriterion instead requires Fax and !Outgoing regardless of Successful (DIV-021).
 /// Rows represent events already linked to authorized images; an unlinked fax has no row here.
@@ -10,10 +10,10 @@ namespace DocView.Simulation;
 public sealed record SimulatedDistributionEvent(int DocumentId, int ImageId, ImageDistributionChannel Channel,
     int? EmployeeId, DateTime? At, string Destination, bool Successful = true, bool Outgoing = true);
 
-/// <summary>In-memory counterpart of distribution predicates, including same-image/same-channel employee conjunction.</summary>
+/// <summary>Аналог условий распространения в памяти, включая объединение сотрудников внутри одного изображения и канала.</summary>
 internal sealed class SimulatedDistributionMatcher(ImageDistributionCriterion criterion)
 {
-    /// <summary>Evaluates one visible document snapshot; absence of a matching event satisfies the negative criterion.</summary>
+    /// <summary>Проверяет видимый снимок документа; отсутствие подходящего события удовлетворяет отрицательному критерию.</summary>
     internal bool Matches(IReadOnlyList<SimulatedDistributionEvent> events)
     {
         bool positive = events.GroupBy(x => x.ImageId).Any(image =>

@@ -2,15 +2,15 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Preserves legacy Image.Image correlation: all positive metadata conditions refer to the same image.</summary>
+/// <summary>Сохраняет прежнюю связь Image.Image: все положительные условия метаданных относятся к одному изображению.</summary>
 /// <remarks>Used only by SqlFoundSearchStore inside its existing transaction. Uses SQL2008R2 EXISTS,
 /// fixed identifiers and integer parameters; catalog expansion is server-side, with no image-file access.</remarks>
 internal static class ImageMetadataSearchSql
 {
-    /// <summary>Identifies predicates belonging to the same-image group; exclusion/distribution remain document predicates.</summary>
+    /// <summary>Определяет условия группы одного изображения; исключение и распространение остаются условиями документа.</summary>
     internal static bool IsMember(DocumentCriterion criterion) => criterion is ImageRangeCriterion or ImageFormatCriterion or ImageActorCriterion or ImageDateCriterion or ImageStorageCriterion { Excluded: false };
 
-    /// <summary>Compiles a nonempty closed group; each bound and format is a separate parameter.</summary>
+    /// <summary>Формирует непустую замкнутую группу; каждая граница и формат передаются отдельным параметром.</summary>
     internal static string Compile(IReadOnlyList<DocumentCriterion> criteria, IDictionary<string,object?> parameters)
     {
         var conditions = new List<string>();

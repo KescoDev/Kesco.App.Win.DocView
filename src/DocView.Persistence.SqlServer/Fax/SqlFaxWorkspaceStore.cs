@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original vwФаксы reads and incoming Description/Spam/Read writes through DataAccess only.</summary>
+/// <summary>Исходные чтения vwФаксы и записи входящих Description, Spam и Read только через DataAccess.</summary>
 /// <remarks>Source: FaxDALC.GetFolderFaxes/MarkSpam and MainForm captured SetField commands. Preserves
 /// original fax-image EXISTS association, NOLOCK list reads, DATEADD(hour,@Diff,transfer date) and single
 /// autocommit column write to the existing view. No server audit/editor/default fields are assigned, no

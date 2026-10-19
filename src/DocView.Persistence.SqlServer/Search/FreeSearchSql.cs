@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Catalog-aware free-search interpretation and matching in SqlFoundSearchStore's single transaction.</summary>
+/// <summary>Трактовка свободного поиска с учётом каталога и сопоставление в единственной транзакции SqlFoundSearchStore.</summary>
 /// <remarks>Preserves legacy recognition order and last-recognized-date behavior. Candidate type/title sets stay
 /// server-side; no document contents or potentially huge ID lists travel to Presentation. All literals are parameters.
 /// SQL2008R2 table variables/EXISTS replace legacy per-word synchronous client queries. No DDL or NOLOCK reads.</remarks>
 internal static class FreeSearchSql
 {
-    /// <summary>Registers bounded input parameters and interpretation statements, returning one grouped predicate.</summary>
+    /// <summary>Регистрирует ограниченные входные параметры и операторы трактовки, возвращая сгруппированное условие.</summary>
     internal static string Compile(FreeSearchCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         declarations.Add($$"""

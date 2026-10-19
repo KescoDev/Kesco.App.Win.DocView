@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Namespaces provider-owned SQL variables so two independently captured document origins cannot share parameters.</summary>
+/// <summary>Разделяет пространства SQL-переменных поставщика, чтобы независимо зафиксированные источники документов не разделяли параметры.</summary>
 /// <remarks>Used by B11 endpoint checks. Input is fixed SQL from this assembly, never user-supplied SQL. Quoted strings,
 /// bracketed identifiers and comments are preserved, including XML attribute names and server @@ variables. Values remain
 /// separately bound by DataAccess; this helper is not escaping or permission validation.</remarks>

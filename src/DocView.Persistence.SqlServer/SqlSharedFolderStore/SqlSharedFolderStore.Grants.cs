@@ -20,7 +20,7 @@ public sealed partial class SqlSharedFolderStore
     public Task<SharedGrantReceipt> EditGrantsAsync(WorkFolderKey folder, IReadOnlyList<SharedGrantEdit> edits, CancellationToken token) =>
         TranslateAsync(() => EditOriginalAsync(folder, edits.ToArray(), token));
 
-    /// <summary>Preflights the captured set then preserves original input-order autocommit writes and independent receipts.</summary>
+    /// <summary>Предварительно проверяет зафиксированный набор, затем сохраняет исходные записи с автоматической фиксацией в порядке ввода и независимые квитанции.</summary>
     /// <remarks>Individual preflight is not atomic with a later write. Same-value rights updates still execute the
     /// original trigger/audit. Partial failures retain the independently verified prefix and never resend a command.</remarks>
     private async Task<SharedGrantReceipt> EditOriginalAsync(WorkFolderKey folder, SharedGrantEdit[] edits, CancellationToken token)
@@ -126,7 +126,7 @@ public sealed partial class SqlSharedFolderStore
         }
     }
 
-    /// <summary>Reads a single current/receipt recipient under actual-owner authority; an authorized missing row is distinct from denial.</summary>
+    /// <summary>Читает единственного текущего получателя или получателя квитанции с полномочиями фактического владельца; разрешённое отсутствие строки отличается от отказа.</summary>
     private async Task<SharedFolderGrant?> ReadIndividualAsync(WorkFolderKey folder, int recipientId, string operation, CancellationToken token)
     {
         string sql = OwnerGuard + """
@@ -152,7 +152,7 @@ public sealed partial class SqlSharedFolderStore
         return grant.RecipientId == recipientId ? grant : throw new InvalidDataException("Unexpected grant recipient.");
     }
 
-    /// <summary>Caption changes do not change grant authority; identity/access and server audit are the original revision.</summary>
+    /// <summary>Изменение названий не меняет полномочия выдачи доступа; исходную версию составляют идентичность, доступ и серверный аудит.</summary>
     private static SharedGrantOutcome Check(SharedGrantEdit edit, SharedFolderGrant? current) => edit.Original is null ?
         current is null ? SharedGrantOutcome.Completed : SharedGrantOutcome.Duplicate :
         current is not null && current.Id == edit.Original.Id && current.Folder == edit.Original.Folder &&
@@ -163,7 +163,7 @@ public sealed partial class SqlSharedFolderStore
     private static SharedFolderGrant Grant(GrantRow row, WorkFolderKey folder) =>
         new(row.Id!.Value, folder, row.RecipientId, row.RecipientName ?? "", (SharedFolderAccess)row.Access, row.ModifiedBy, row.ModifiedUtc);
 
-    /// <summary>Rejects corrupt or unbounded owner snapshots before they can authorize a subsequent command.</summary>
+    /// <summary>Отклоняет повреждённые и чрезмерные снимки владельца до использования для разрешения следующей команды.</summary>
     private static void ValidateGrants(IReadOnlyList<SharedFolderGrant> rows)
     {
         if (rows.Count > 10000 || rows.Any(row => row.Id <= 0 || row.RecipientId <= 0 || !Enum.IsDefined(row.Access)) ||
@@ -171,7 +171,7 @@ public sealed partial class SqlSharedFolderStore
             throw new InvalidDataException("Invalid original grant snapshot.");
     }
 
-    /// <summary>Read-only actual SID owner guard covers DELETE; original grant trigger has no delete authorization check.</summary>
+    /// <summary>Проверка фактического владельца SID чтением охватывает DELETE; исходный триггер разрешений не проверяет право удаления.</summary>
     private static string OwnerGuard => SharedFolderSql.Actor(false) + """
         IF NOT EXISTS (
             SELECT 1

@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Read-only SelectTypeDialog directory; preserves direct Parent and unnamed-parent synonym rules of DocTypeDALC.</summary>
+/// <summary>Справочник SelectTypeDialog только для чтения с сохранением правил прямого Parent и синонимов безымянного родителя DocTypeDALC.</summary>
 /// <remarks>No catalog organization/date/document predicate. DataAccess owns connections/deadlines/errors.
 /// ROW_NUMBER, CASE and fixed predicates work on SQL2008R2; the SQL2022 stand is separately tested.</remarks>
 public sealed partial class SqlCatalogStore : ITypeLookupReader

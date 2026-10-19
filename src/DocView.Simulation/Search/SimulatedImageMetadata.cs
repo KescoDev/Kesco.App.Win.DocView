@@ -2,15 +2,15 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>One authorized synthetic image's stored metadata; only Tiff/Pdf formats are valid storage facts.</summary>
+/// <summary>Сохранённые метаданные разрешённого искусственного изображения; допустимы только сведения хранения форматов Tiff/Pdf.</summary>
 /// <remarks>Does not own a file, bitmap or decoder. SizeBytes is the recorded compressed file size.</remarks>
 public sealed record SimulatedImageMetadata(int StorageId, int SizeBytes, int Pages, StoredImageFormatSelection Format,
     int Creator=0,int Editor=0,int StorageEditor=0,DateTime? Archived=null,DateTime? Modified=null,DateTime? StorageModified=null);
 
-/// <summary>Builds same-image matchers once per search rather than resolving subtrees for every document.</summary>
+/// <summary>Строит сопоставления одного изображения один раз на поиск вместо определения поддеревьев для каждого документа.</summary>
 internal static class SimulatedImageMetadataSearch
 {
-    /// <summary>Captures positive storage sets, inclusive ranges and formats; the returned predicate borrows immutable facts.</summary>
+    /// <summary>Фиксирует положительные множества хранилищ, включительные диапазоны и форматы; возвращённое условие заимствует неизменные сведения.</summary>
     internal static Func<int,SimulatedImageMetadata?,bool> Compile(IReadOnlyList<DocumentCriterion> criteria, SimulatedStorageCatalog? catalog)
     {
         var storages = criteria.OfType<ImageStorageCriterion>().Select(storage => (storage,

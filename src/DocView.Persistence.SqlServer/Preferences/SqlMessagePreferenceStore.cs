@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SettingsDALC original view/fields with parameterized changed-field updates; no initializer or retry.</summary>
+/// <summary>Исходные представление и поля SettingsDALC с параметризованными обновлениями изменённых полей, без инициализатора и повторов.</summary>
 public sealed class SqlMessagePreferenceStore(ITextNonQueryDatabaseExecutor database) : IMessagePreferenceStore
 {
     private sealed class Row

@@ -6,13 +6,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Shared original Similar RPC/result mapping for the persisted property editor and new-document review.</summary>
+/// <summary>Общее исходное сопоставление RPC Similar и результата для редактора сохранённых свойств и проверки нового документа.</summary>
 /// <remarks>No XML matcher, client normalization, writes or retry. The existing procedure owns every matching rule.
 /// Original input-only wire descriptors/omissions are preserved. Hidden metadata remains private; bounded output
 /// is materialized by DataAccess and sorted by visible actual identity before visual pagination.</remarks>
 internal static class OriginalSimilarProcedure
 {
-    /// <summary>Rejects oversized original CSV before any RPC; raw number and person IDs are neither truncated nor normalized here.</summary>
+    /// <summary>Отклоняет чрезмерный исходный CSV до RPC; исходные номер и идентификаторы лиц здесь не обрезаются и не нормализуются.</summary>
     internal static string PersonList(ImmutableArray<int> ids)
     {
         string csv = string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
@@ -20,7 +20,7 @@ internal static class OriginalSimilarProcedure
         return csv;
     }
 
-    /// <summary>Runs one finite original read and projects only allowed rows, never a partial success or save permission.</summary>
+    /// <summary>Выполняет одно ограниченное исходное чтение и возвращает только разрешённые строки, а не частичный успех и право сохранения.</summary>
     internal static async Task<ImmutableArray<SimilarDocument>> ReadAsync(IBoundedProcedureQueryExecutor database, string operation,
         int typeId, string number, DateOnly? date, string people, int excludedDocumentId, SimilarDocumentMode mode, bool russian, CancellationToken token)
     {
@@ -46,7 +46,7 @@ internal static class OriginalSimilarProcedure
             x.ДатаДокумента is { } at ? DateOnly.FromDateTime(at) : null, x.Описание ?? "", x.ЕстьДанные == 1)).ToImmutableArray();
     }
 
-    /// <summary>Exact original result columns, kept private even for denied candidates; never diagnostic data.</summary>
+    /// <summary>Точные исходные столбцы результата, закрытые даже для запрещённых кандидатов; не диагностические данные.</summary>
     private sealed class OriginalRow
     {
         public int КодДокумента { get; set; }
@@ -62,5 +62,5 @@ internal static class OriginalSimilarProcedure
     }
 }
 
-/// <summary>Provider-private all-or-error capacity refusal; carries no criterion/result values or hidden counts.</summary>
+/// <summary>Закрытый отказ поставщика по ёмкости по правилу «всё или ошибка»; без значений критериев и результатов и скрытых количеств.</summary>
 internal sealed class OriginalSimilarCapacityException : Exception;

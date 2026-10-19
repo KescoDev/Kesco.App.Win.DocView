@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Preserves sp_Сообщения receipt priority, language, personal/observer and substitution semantics.</summary>
+/// <summary>Сохраняет приоритет квитанций sp_Сообщения, язык и правила личных сообщений, наблюдателей и замещения.</summary>
 /// <remarks>Uses SQL 2008 R2 table variables/ROW_NUMBER. The existing procedure materializes all messages server-side;
 /// only a bounded page crosses DataAccess. Each call owns no connections and performs no persistent writes.
 /// Access is rechecked before invoking the procedure, which itself does not check document visibility.</remarks>

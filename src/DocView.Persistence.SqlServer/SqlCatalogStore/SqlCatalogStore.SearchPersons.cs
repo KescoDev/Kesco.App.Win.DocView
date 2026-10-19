@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source PersonBlock recent directory and its explicit UsePerson side effect over original authorized views.</summary>
+/// <summary>Исходный справочник недавних лиц PersonBlock и его явное действие UsePerson через исходные разрешённые представления.</summary>
 /// <remarks>No DDL. The existing trigger owns SID resolution, code validation, UTC timestamps and the 200-item cap.
 /// Each explicit Remember runs in DataAccess's transaction; no retry or raw exception exposure. All query text is
 /// SQL2008R2-compatible; literal patterns/ID batches are parameters and connections never leave DataAccess.</remarks>

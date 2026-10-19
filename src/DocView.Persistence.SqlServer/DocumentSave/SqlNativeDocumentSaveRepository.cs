@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Executable original B13 image RPC and authorized reads, with no filesystem writes or simulator fallback.</summary>
+/// <summary>Выполняемый исходный RPC изображения реального сохранения и разрешённые чтения без записи файловой системы и подмены имитатором.</summary>
 /// <remarks>DataAccess owns finite connection/command lifetimes. Each dispatch rechecks current facts, then calls
 /// the original unqualified procedure exactly once without an enclosing transaction. Server-owned timestamps,
 /// audit, replication, notifications and master file movement remain in the original procedure.</remarks>
@@ -196,6 +196,6 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         return new(archive, image, images!.MainImageId, after);
     }
 
-    /// <summary>Small trusted catalog projection; no properties, document content or diagnostics.</summary>
+    /// <summary>Небольшое доверенное представление каталога без свойств, содержимого документа и диагностики.</summary>
     private sealed record ArchiveRow(int ArchiveId, int ActorId, string Server, string LocalRoot, string NetworkRoot, bool LocalNetworkMatched);
 }

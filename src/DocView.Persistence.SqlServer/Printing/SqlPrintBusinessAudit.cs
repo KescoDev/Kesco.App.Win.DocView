@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source-compatible LogPrintDALC.Log(image) business audit; no client assignment of employee/time fields.</summary>
+/// <summary>Предметный аудит LogPrintDALC.Log(image) по исходным правилам без клиентского присваивания сотрудника и времени.</summary>
 /// <remarks>Native B14 Print preparation owns current rights/source/mark and invokes this original single-image
 /// contract. Autocommit INSERT is not a submission receipt or a transport retry. The historical malformed
 /// multi-image overload is not silently replaced here. All connections/errors/deadlines belong to DataAccess.</remarks>

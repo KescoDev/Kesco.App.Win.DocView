@@ -3,13 +3,13 @@ using System.Text;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Original DocumentDALC.SetDocPersons ordered view writes shared by properties and save finalization.</summary>
+/// <summary>Исходные упорядоченные записи представления DocumentDALC.SetDocPersons, общие для свойств и завершения сохранения.</summary>
 /// <remarks>Only document/person columns are inserted; position/audit/rights/replication remain server-owned.
 /// This is an autocommit batch, not an atomic action. The caller must preflight rights and reconcile partial
 /// effects. Empty selection preserves the original unguarded delete branch and must be admitted separately.</remarks>
 internal static class DocumentPersonSql
 {
-    /// <summary>Builds parameterized original DELETE followed by individual IF NOT EXISTS(NOLOCK) INSERT statements.</summary>
+    /// <summary>Строит параметризованный исходный DELETE, затем отдельные IF NOT EXISTS(NOLOCK) INSERT.</summary>
     internal static (string Sql, Dictionary<string, object?> Values) Build(int documentId, ImmutableArray<int> selected)
     {
         if (documentId <= 0 || selected.IsDefault || selected.Length > 1024 || selected.Any(id => id <= 0) ||

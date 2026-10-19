@@ -3,19 +3,19 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Deterministic synthetic submission outcomes; none touches a mailbox, printer or telephone number.</summary>
+/// <summary>Однозначные искусственные результаты отправки; не обращаются к ящику, принтеру и номеру телефона.</summary>
 public enum SimulatedDeliveryBehavior
 {
-    /// <summary>Accepts one operation and returns its synthetic receipt.</summary>
+    /// <summary>Принимает операцию и возвращает её искусственную квитанцию.</summary>
     Accept,
-    /// <summary>Accepts then loses the reply; explicit reconciliation can find it without a second effect.</summary>
+    /// <summary>Принимает, затем теряет ответ; явная сверка находит результат без повторного действия.</summary>
     AcceptThenLoseReply,
-    /// <summary>Known no-effect refusal.</summary>
+    /// <summary>Известный отказ без последствий.</summary>
     Refuse,
-    /// <summary>Waits under the caller's finite cancellation deadline, then fails without an acceptance receipt.</summary>
+    /// <summary>Ожидает в пределах отмены вызывающей стороны, затем завершается ошибкой без квитанции принятия.</summary>
     WaitForCancellation
 }
-/// <summary>Bounded in-memory journal for deterministic tests only; not a durable native send barrier.</summary>
+/// <summary>Ограниченный журнал в памяти только для воспроизводимых тестов; не устойчивый барьер реальной отправки.</summary>
 public sealed class SimulatedDeliveryAttemptStore : IDeliveryAttemptStore
 {
     private readonly object sync = new();
@@ -39,16 +39,16 @@ public sealed class SimulatedDeliveryAttemptStore : IDeliveryAttemptStore
         }
     }
 }
-/// <summary>Single synthetic effect owner reused by mail/print/fax simulators, with bounded receipts and no external effects.</summary>
+/// <summary>Единый владелец искусственного действия для имитаторов почты, печати и факсов с ограниченными квитанциями без внешних последствий.</summary>
 public sealed class SimulatedDeliveryEndpoint
 {
     private readonly object sync = new();
     private readonly Dictionary<Guid, DeliveryReceipt> accepted = [];
-    /// <summary>Configured deterministic next submission behavior.</summary>
+    /// <summary>Настроенное однозначное поведение следующей отправки.</summary>
     public SimulatedDeliveryBehavior Behavior { get; set; }
-    /// <summary>Actual synthetic acceptance count, independent of how often status is queried.</summary>
+    /// <summary>Фактическое число искусственных принятий независимо от числа запросов статуса.</summary>
     public int Effects { get; private set; }
-    /// <summary>Performs one bounded simulator submission; response loss never removes stored acceptance evidence.</summary>
+    /// <summary>Выполняет одну ограниченную отправку имитатора; потеря ответа не удаляет сохранённое подтверждение принятия.</summary>
     public async ValueTask<DeliveryReceipt> SubmitAsync(Guid id, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -67,7 +67,7 @@ public sealed class SimulatedDeliveryEndpoint
         if (behavior == SimulatedDeliveryBehavior.AcceptThenLoseReply) throw new IOException("Synthetic response loss.");
         return receipt;
     }
-    /// <summary>Reads only known synthetic acceptance, never performs another submission.</summary>
+    /// <summary>Читает только известное искусственное принятие, не выполняя новую отправку.</summary>
     public ValueTask<DeliveryReceipt> ReconcileAsync(Guid id, CancellationToken token)
     { token.ThrowIfCancellationRequested(); lock (sync) return ValueTask.FromResult(accepted.GetValueOrDefault(id) ?? new(id, DeliveryState.Unknown, DeliveryIssue.Unconfirmed)); }
 }

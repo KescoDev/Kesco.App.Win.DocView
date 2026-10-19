@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2-compatible message/queue commit and read-only subscriber adapter; all execution belongs to DataAccess.</summary>
+/// <summary>Совместимая с SQL 2008 R2 фиксация сообщения и очереди и чтение подписчиков; всё выполнение принадлежит DataAccess.</summary>
 /// <remarks>Preserves original insert triggers, sender SID attribution and personal/common fields. DIV-003 checks
 /// every recipient under HOLDLOCK before inserting, including saved inactive recipients that still exist.
 /// Dispatch remains separate from commit, through an explicit production or stand adapter. No DDL or retry.</remarks>
@@ -90,7 +90,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
         WHERE SID = SUSER_SID ();
         
         """;
-    /// <summary>Locks operator/document/recipient identities, rejects any missing ID, then lets original triggers perform business/audit rules.</summary>
+    /// <summary>Блокирует идентификаторы оператора, документов и получателей, отклоняет любой отсутствующий, затем передаёт предметные правила и аудит исходным триггерам.</summary>
     internal const string PrepareSql="""
         SET NOCOUNT ON;
         DECLARE @Current int,

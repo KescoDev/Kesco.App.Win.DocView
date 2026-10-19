@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Compiles legacy completion predicates over authorized content views; never executes database operations.</summary>
+/// <summary>Формирует прежние условия завершения по разрешённым представлениям содержимого; операции БД не выполняет.</summary>
 /// <remarks>SQL2008R2 XML/table variables bound employee lists without thousands of scalar parameters.
 /// DIV-015 quantifies the complete per-author predicate. Signature authors retain legacy КодСотрудника semantics.
 /// Missing physical content/form diagnostics remain separate in SqlFoundSearchStore; no records are excluded here.</remarks>
 internal static class DocumentCompletionSearchSql
 {
-    /// <summary>Returns one grouped predicate and registers bounded employee data for SqlFoundSearchStore's transaction.</summary>
+    /// <summary>Возвращает сгруппированное условие и регистрирует ограниченные данные сотрудников для транзакции SqlFoundSearchStore.</summary>
     internal static string Compile(DocumentCompletionCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         const string form = "EXISTS(SELECT 1 FROM dbo.vwДокументыДанные e WHERE e.КодДокумента=d.КодДокумента)";

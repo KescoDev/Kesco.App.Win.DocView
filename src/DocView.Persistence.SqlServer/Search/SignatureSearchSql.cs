@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 signature/stamp search compiler, retaining legacy raw signatures under an authorized candidate document.</summary>
+/// <summary>Построение поиска подписей и штампов SQL 2008 R2 с сохранением прежних исходных подписей разрешённого документа-кандидата.</summary>
 /// <remarks>Used only inside SqlFoundSearchStore's transaction. No signature bodies/resources are materialized.
 /// Authorized forms/images are used where required by the original contract. No schema or signature changes.</remarks>
 internal static class SignatureSearchSql
 {
-    /// <summary>Compiles a whole predicate with bounded XML identity parameters and correctly grouped negative rules.</summary>
+    /// <summary>Формирует полное условие с ограниченными XML-параметрами идентификаторов и правильно сгруппированными отрицаниями.</summary>
     internal static string Compile(SignatureSearchCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string body;

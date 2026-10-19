@@ -2,13 +2,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Compiles printed-form existence using authorized images and the operator-language catalog view.</summary>
+/// <summary>Формирует наличие печатных форм по разрешённым изображениям и представлению каталога языка оператора.</summary>
 /// <remarks>DataAccess executes this SQL2008R2 expression in the found transaction. DIV-020 combines individual
 /// absence predicates; it never requires one catalog name to equal several different names. No image/file loading,
 /// SQL concatenation of user values, alphabet normalization or replacement of OR inside names.</remarks>
 internal static class PrintedFormSearchSql
 {
-    /// <summary>Builds a grouped AND/OR predicate; an empty list retains the legacy positive-ID test.</summary>
+    /// <summary>Строит сгруппированное условие AND/OR; пустой список сохраняет прежнюю проверку положительного идентификатора.</summary>
     internal static string Compile(PrintedFormCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string Exists(string condition) => $"{(criterion.Exists ? "" : "NOT ")}EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов image WHERE image.КодДокумента=d.КодДокумента AND {condition})";

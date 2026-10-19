@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source MenuList's field/type/direct-leaf grouping, paged through authorized root/target views.</summary>
+/// <summary>Исходная группировка MenuList по полям, типам и прямым листьям с разбиением на страницы через разрешённые представления корня и цели.</summary>
 public sealed partial class SqlCatalogStore : IDocumentLinkTreeReader
 {
     /// <inheritdoc />

@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 predicate compiler for image distribution, shared by positive/negative searches (DIV-010).</summary>
+/// <summary>Построение условий распространения изображений SQL 2008 R2, общее для положительного и отрицательного поиска.</summary>
 /// <remarks>Called only by SqlFoundSearchStore. Produces owned SQL and parameter values, never executes queries.
 /// Metadata stays in SQL. Every-employee uses relational division rather than one SQL fragment per employee.
 /// DIV-011 preserves destination text; LIKE metacharacters are escaped only in the parameter copy.</remarks>
 internal static class DistributionSearchSql
 {
-    /// <summary>Appends bounded parameters/declarations to the owning found-search batch and returns its correlated predicate.</summary>
+    /// <summary>Добавляет ограниченные параметры и объявления в набор поиска найденного и возвращает связанное условие.</summary>
     internal static string Compile(ImageDistributionCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         if (criterion.Employees.Count > 0)

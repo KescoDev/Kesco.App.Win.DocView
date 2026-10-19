@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 property-person name/role/dated-card viewport preserving source From inclusive/To exclusive rules.</summary>
+/// <summary>Область имён, ролей и датированных карточек лиц свойств SQL 2008 R2 с исходными включительным From и исключительным To.</summary>
 /// <remarks>DataAccess owns all readers/connections. Original document origin and person/card views reauthorize each
 /// request. No raw directory name fallback, implicit recent-use DML, schema changes or whole-directory materialization.</remarks>
 public sealed class SqlDocumentPropertyPersonsReader(IDatabaseExecutor database) : IDocumentPropertyPersonsReader

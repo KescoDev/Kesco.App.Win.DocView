@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit demo sender: no external delivery; confirms synthetic commits and adds sent messages to the operator's demo view.</summary>
+/// <summary>Явный демонстрационный отправитель без внешней доставки; подтверждает искусственные фиксации и добавляет отправленные сообщения в демонстрационное представление оператора.</summary>
 /// <remarks>One lock protects queue identity/state. MissingEmployeeId simulates disappearance before prepare for DIV-003 tests.
 /// SQL integration tests, not this adapter, establish trigger, rule, recipient-work and authorization behavior.</remarks>
 public sealed class SimulatedMessageSendStore(IWorkBatchStore work,SimulatedArchiveReader owner) : IMessageSendStore,IMessageComposeReader
@@ -12,7 +12,7 @@ public sealed class SimulatedMessageSendStore(IWorkBatchStore work,SimulatedArch
     private readonly Dictionary<int,MessageSubmission> queued=[];
     private readonly HashSet<int> dispatched=[];
     private int nextId=2000;
-    /// <summary>Test-only event removes an employee from future preparations; no polling.</summary>
+    /// <summary>Событие только теста удаляет сотрудника из последующих подготовок без периодического опроса.</summary>
     public int? MissingEmployeeId {get;set;}
     /// <inheritdoc />
     public async Task<MessageComposeContext?> LoadAsync(IReadOnlyList<int> documents,CancellationToken token)

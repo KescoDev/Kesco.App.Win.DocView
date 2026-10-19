@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Source AppEnvironment.ShowHelpFirstTimeString, using its original Documents role/table/key.</summary>
+/// <summary>Исходный AppEnvironment.ShowHelpFirstTimeString с исходными ролью Documents, таблицей и ключом.</summary>
 public sealed class SqlStartupNewsReader(IDatabaseExecutor documents) : IStartupNewsReader
 {
     /// <inheritdoc />

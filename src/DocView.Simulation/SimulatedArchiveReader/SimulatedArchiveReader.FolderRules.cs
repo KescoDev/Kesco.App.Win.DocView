@@ -16,15 +16,15 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
     { [1] = (null, false), [2] = (1, false), [3] = (null, true), [4] = (3, false), [5] = (3, false) };
     private bool ruleAccess = true;
 
-    /// <summary>Explicit simulator event revokes/restores rule access; production permissions are not inferred.</summary>
+    /// <summary>Явное событие имитатора отзывает и восстанавливает доступ к правилам; рабочие разрешения не предполагаются.</summary>
     public void SetFolderRuleAccess(bool granted) { lock (folderLock) ruleAccess = granted; }
-    /// <summary>Optional deterministic precommit fault for rollback/cancellation scenarios; no mutation precedes this callback.</summary>
+    /// <summary>Необязательная однозначная ошибка до фиксации для сценариев отката и отмены; до обработчика изменения не выполняются.</summary>
     public Action? BeforeFolderRuleCommit { get; set; }
-    /// <summary>Before each original-order simulated deletion; may inject concurrent state/rights changes or cancellation.</summary>
+    /// <summary>Вызывается перед каждым имитируемым удалением в исходном порядке; может внести одновременное изменение состояния, прав и отмену.</summary>
     public Action<int>? BeforeFolderRuleDelete { get; set; }
-    /// <summary>After one row removal but before its normal acknowledgement; throwing models a lost response, not rollback.</summary>
+    /// <summary>Вызывается после удаления строки до нормального подтверждения; исключение моделирует потерю ответа, а не откат.</summary>
     public Action<int>? AfterFolderRuleDelete { get; set; }
-    /// <summary>Replaces one synthetic fact record for integration-free rule scenarios; ownership is captured by copying lists/sets.</summary>
+    /// <summary>Заменяет искусственную запись сведений для правил без интеграции; владение фиксируется копированием списков и множеств.</summary>
     public void SetFolderRuleFacts(FolderRuleMatchFacts facts)
     {
         lock (folderLock) ruleFacts[facts.DocumentId] = facts with
@@ -34,10 +34,10 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
             Persons = facts.Persons.ToHashSet()
         };
     }
-    /// <summary>Adds a synthetic directed edge, including cycles, without changing archive data or permissions.</summary>
+    /// <summary>Добавляет искусственную направленную связь, включая циклы, без изменения архивных данных и разрешений.</summary>
     public void AddFolderRuleLink(int basis, int result) { lock (folderLock) ruleLinks.Add((basis, result)); }
 
-    /// <summary>Injects one received message and emulates existing receiver server routing in the own simulator workspace.</summary>
+    /// <summary>Вставляет полученное сообщение и имитирует существующую серверную маршрутизацию получателя в собственной области имитатора.</summary>
     /// <remarks>Single-message conditions differ from manual matching. Matching rules add all their destinations;
     /// an otherwise unplaced document falls back to root, like sp_ДоставкаСообщений. Publishes only after the
     /// explicit cancellation/fault point. No network delivery, production recipients or SQL audit is claimed.</remarks>
@@ -177,7 +177,7 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
         (rule.TypeId is null || ruleTypes.ContainsKey(rule.TypeId.Value)) &&
         new[] { rule.RelatedDocumentId, rule.UnrelatedDocumentId }.All(x => x is null || Lookup(x.Value) is not null);
 
-    /// <summary>Expands only the chosen owner's source hierarchy, excluding destination but retaining a root scope.</summary>
+    /// <summary>Раскрывает только исходную иерархию выбранного владельца, исключая назначение, но сохраняя корневую область.</summary>
     private (FolderRuleOutcome State, int[] Matches) Matches(FolderRuleApplyRequest request)
     {
         if (!CanUseRules(request.Rule.Destination) || request.Source.EmployeeId != 1 || request.Source.FolderId is int source && !folders.ContainsKey(source))
@@ -224,7 +224,7 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
             foreach (var pair in ruleTypes.Where(x => x.Value.Parent == parentId)) set.Add(pair.Key);
         return set;
     }
-    /// <summary>Independent directed traversals, not an undirected connected component; visited sets terminate cycles.</summary>
+    /// <summary>Независимые направленные обходы, а не ненаправленная компонента связности; посещённые множества завершают циклы.</summary>
     private HashSet<int> Related(int? anchor)
     {
         var result = new HashSet<int>(); if (anchor is not int start) return result;
@@ -264,7 +264,7 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
         else { addedWork.Remove(key); removedWork.Add(key); }
     }
 
-    /// <summary>Emulates existing sender automatic routing, whose SQL procedure intentionally does not test message text.</summary>
+    /// <summary>Имитирует существующую автоматическую маршрутизацию отправителя, чья SQL-процедура намеренно не проверяет текст сообщения.</summary>
     /// <remarks>Called while folderLock is held when synthetic dispatch is recorded. Only the simulator's own
     /// operator workspace is modeled; real recipient delivery remains the SQL/server contract, not a claimed simulation.</remarks>
     private void RouteSentFolderRules(MessageSubmission submission)

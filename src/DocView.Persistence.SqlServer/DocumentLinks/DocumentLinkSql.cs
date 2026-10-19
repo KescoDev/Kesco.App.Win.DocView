@@ -1,6 +1,6 @@
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 relation projections and read-only exact-row comparisons; original procedures own graph semantics.</summary>
+/// <summary>Представления связей SQL 2008 R2 и сравнение точных строк чтением; правила графа принадлежат исходным процедурам.</summary>
 /// <remarks>Used by native B11 link reads and original autocommit order/delete commands. No custom graph walk or
 /// client graph locks remain. Property/signature/link preflights are read-only and preserve original command boundaries.</remarks>
 internal static class DocumentLinkSql
@@ -11,7 +11,7 @@ internal static class DocumentLinkSql
         link.Изменил AS ModifiedBy,link.Изменено AS ModifiedAt
         """;
 
-    /// <summary>Compares the exact captured selected row before its original mutation; separate observations are not atomic CAS.</summary>
+    /// <summary>Сравнивает точную зафиксированную выбранную строку до исходного изменения; отдельные наблюдения не являются атомарным сравнением с заменой.</summary>
     internal static string Compare(string prefix) => $$"""
         IF NOT EXISTS (
             SELECT 1

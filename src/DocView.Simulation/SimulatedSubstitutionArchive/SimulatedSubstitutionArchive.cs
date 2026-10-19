@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Opt-in stand adapter with independent own and substituted work placements for the same synthetic archive.</summary>
+/// <summary>Явно подключаемый адаптер стенда с независимыми собственными и замещаемыми размещениями одного искусственного архива.</summary>
 /// <remarks>Used by --demo-substitution and MVVM tests. The owner handles folder administration;
 /// employee 2 only has work permissions. Each underlying simulator owns its bounded in-memory state.
 /// Revocation is explicit, without polling/timers. SQL date, audit and locking semantics require integration tests.</remarks>
@@ -11,7 +11,7 @@ public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader 
 {
     private readonly SimulatedArchiveReader substitute = new();
     private volatile bool granted = true;
-    /// <summary>Explicit test event invalidates later reads/writes; an already accepted simulator call may finish.</summary>
+    /// <summary>Явное тестовое событие аннулирует последующие чтения и записи; уже принятый вызов имитатора может завершиться.</summary>
     public bool Granted { get => granted; set => granted = value; }
     private SimulatedArchiveReader? Store(int employee) => employee == 1 ? owner : employee == 2 && Granted ? substitute : null;
     private static WorkFolderKey Local(WorkFolderKey key) => new(1, key.EmployeeId != 2 || key.FolderId is null
@@ -30,7 +30,7 @@ public sealed partial class SimulatedSubstitutionArchive(SimulatedArchiveReader 
             own.Folders.Concat(other.Folders.Select(f => new WorkFolder(External(f.Key), f.ParentId + 1000, f.Name, f.SortOrder))).ToArray())
         { Counters = own.Counters.Concat(other.Counters.Select(c => c with { Key = External(c.Key) })).ToArray() };
     }
-    /// <summary>Routes synthetic messages through the same explicit substitution grant as work navigation.</summary>
+    /// <summary>Направляет искусственные сообщения через то же явное разрешение замещения, что рабочая навигация.</summary>
     public async Task<MessagePage?> ReadAsync(WorkFolderKey folder, int id, PageRequest page, CancellationToken token) =>
         Store(folder.EmployeeId) is { } store ? await store.ReadAsync(Local(folder), id, page, token).ConfigureAwait(false) : null;
     /// <inheritdoc />

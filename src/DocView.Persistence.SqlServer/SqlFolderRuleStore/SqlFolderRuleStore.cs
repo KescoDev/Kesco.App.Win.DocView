@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Authorized legacy-table folder-rule adapter; connections, transactions and sanitized failures belong to DataAccess.</summary>
+/// <summary>Разрешённый адаптер правил папок прежних таблиц; соединения, транзакции и безопасные ошибки принадлежат DataAccess.</summary>
 /// <remarks>Uses original folder/rule views and audit triggers, no DDL. Read-only revision/authorization checks
 /// are not atomic with the separate original autocommit commands. Independent finite post-trigger receipts
 /// preserve verified partial deletion prefixes; failures never replay writes or claim rollback.
@@ -40,7 +40,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
         return await DeleteOriginalAsync(originals.ToArray(), token).ConfigureAwait(false);
     }
 
-    /// <summary>Fixed field/value mapping; user input is always a database parameter or XML text, never an identifier.</summary>
+    /// <summary>Постоянное сопоставление полей и значений; пользовательский ввод всегда параметр БД или текст XML, а не идентификатор.</summary>
     private static void AddDefinition(Dictionary<string, object?> values, FolderRuleDefinition d)
     {
         values["Name"] = d.Name; values["Mode"] = (byte)d.Mode; values["TypeExpansion"] = (byte)d.TypeExpansion;
@@ -50,7 +50,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
         values["NotPersonId"] = d.NotPersonId; values["UnrelatedDocumentId"] = d.UnrelatedDocumentId;
     }
 
-    /// <summary>Serializes complete immutable originals for read-only preflight, not a stored XML rule or atomic CAS.</summary>
+    /// <summary>Сериализует полные неизменные исходные записи для предварительной проверки чтением, а не сохранённое правило XML и атомарную условную замену.</summary>
     private static Dictionary<string, object?> Parameters(WorkFolderKey destination, IReadOnlyList<FolderRuleSnapshot>? originals = null)
     {
         var result = new Dictionary<string, object?> { ["EmployeeId"] = destination.EmployeeId, ["FolderId"] = destination.FolderId };
@@ -73,7 +73,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
             (FolderRuleTypeExpansion)r.TypeExpansion, r.PersonId, r.RelatedDocumentId, r.MessageText,
             r.NotSignerId, r.NotPersonId, r.UnrelatedDocumentId), r.ModifiedBy, r.ModifiedUtc);
 
-    /// <summary>Owns no connection or retry; converts sanitized database failures to the Application contract.</summary>
+    /// <summary>Не владеет соединением и повтором; преобразует безопасные ошибки БД в контракт слоя приложения.</summary>
     private async Task<IReadOnlyList<Row>> ReadRowsAsync(string action, string sql, object values, CancellationToken token)
     {
         try

@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Simulation;
 
-/// <summary>Explicit demo-only fax preferences; not a native persistence fallback.</summary>
+/// <summary>Явные демонстрационные настройки факсов, а не запасная реальная запись.</summary>
 public sealed class SimulatedFaxPreferenceStore : IFaxPreferenceStore
 {
     private FaxPreferences current = new();

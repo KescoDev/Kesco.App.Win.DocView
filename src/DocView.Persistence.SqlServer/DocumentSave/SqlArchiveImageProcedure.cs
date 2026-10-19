@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Builds the original image-save wire descriptors without executing SQL or granting native capability.</summary>
+/// <summary>Строит исходные описания передачи сохранения изображения без выполнения SQL и выдачи реальных возможностей.</summary>
 /// <remarks>Source references: DocImageDALC.DocImageInsert/DocImageFileUpdate and DALC.AddParam at legacy cda8bc4.
 /// Used by the future capability-gated B13 provider after owned staging/admission. Keeps the unqualified procedure
 /// name, parameter types, optional omissions and driver size inference. It does not normalize private values,
@@ -14,10 +14,10 @@ namespace DocView.Persistence.SqlServer;
 /// source-defined routes; this builder does not claim that they share the image-insert protocol.</remarks>
 internal static partial class SqlArchiveImageProcedure
 {
-    /// <summary>Exact active wrapper procedure name; its original SQL schema resolution remains unchanged.</summary>
+    /// <summary>Точное имя процедуры действующей оболочки; исходное определение схемы SQL неизменно.</summary>
     internal const string Name = "sp_ИзображенияДокументов_InsUpd";
 
-    /// <summary>Captures the insert or file-update descriptors for a sealed owned stage, preserving all original omissions.</summary>
+    /// <summary>Фиксирует описания вставки и обновления файла защищённого промежуточного результата во владении, сохраняя все исходные пропуски.</summary>
     /// <remarks>No database call, source deletion, receipt or authorization is performed here. The physical basename
     /// must be resolved by trusted Infrastructure from the supplied opaque stage, never supplied by a UI textbox.</remarks>
     internal static ImmutableArray<DatabaseProcedureParameter> Build(DocumentSaveRequest request, DocumentSaveStage stage, string basename)
@@ -66,7 +66,7 @@ internal static partial class SqlArchiveImageProcedure
         return parameters.ToImmutable();
     }
 
-    /// <summary>Checks finite closed-stage shape and the original ~GUID extension, without opening files or authorizing SQL.</summary>
+    /// <summary>Проверяет конечную структуру закрытого промежуточного результата и исходное расширение ~GUID без открытия файлов и разрешения SQL.</summary>
     private static string ValidateOwnedStage(DocumentSaveStage stage, string basename)
     {
         ArgumentNullException.ThrowIfNull(stage); stage.Artifact.Validate();
@@ -78,7 +78,7 @@ internal static partial class SqlArchiveImageProcedure
         return format;
     }
 
-    /// <summary>Reads only actual positive Int32 observations as the legacy wrapper did, without inventing missing IDs.</summary>
+    /// <summary>Читает только фактические положительные результаты Int32, как прежняя оболочка, не выдумывая отсутствующие идентификаторы.</summary>
     /// <remarks>On a failed RPC these values may still be the original target inputs. They support reconciliation,
     /// not automatic finalization or a successful file-save receipt. No numeric/string conversion is permitted.</remarks>
     internal static DocumentSaveIdentities? ObserveIdentities(ImmutableArray<DatabaseParameterObservation> outputs)

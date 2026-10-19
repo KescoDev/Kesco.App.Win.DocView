@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>SQL2008R2 catalog query composition; fixed identifiers only, all context values parameterized.</summary>
+/// <summary>Построение запросов каталога SQL 2008 R2 только с постоянными идентификаторами; все значения контекста параметризованы.</summary>
 /// <remarks>Original tree/display calls are separate; these predicates guard captured cards and related workflows.
 /// No connections/DDL. Filter2Date remains database-owned; PostgreSQL needs a separate implementation.</remarks>
 internal static class CatalogSql
 {
-    /// <summary>Maps a captured immutable context to provider parameters, never an executing employee supplied by UI.</summary>
+    /// <summary>Сопоставляет зафиксированный неизменный контекст параметрам поставщика, а не исполнителю, переданному интерфейсом.</summary>
     internal static Dictionary<string, object?> Parameters(CatalogPath path, CatalogPreferences prefs, PageRequest? page = null) => new()
     {
         ["Organization"] = prefs.CurrentOrganizationId,
@@ -20,40 +20,40 @@ internal static class CatalogSql
         ["Offset"] = page?.Offset ?? 0,
         ["EndRow"] = (page?.Offset ?? 0) + (page?.Size ?? 100) + 1
     };
-    /// <summary>Current context must still equal the captured snapshot before a read or grant can use it.</summary>
+    /// <summary>Текущий контекст должен совпадать с зафиксированным снимком до использования чтением и выдачей разрешения.</summary>
     internal const string MatchesPreferences = """
         EXISTS(SELECT 1 FROM dbo.Настройки settings WHERE settings.SID=SUSER_SID()
           AND ISNULL(settings.КодЛица,0)=ISNULL(@Organization,0) AND settings.ПорядокГруппировки=@Grouping
           AND settings.ДокументыПодуровней=@Sublevels AND settings.ФильтрДатыДокумента=@DocumentFilter
           AND settings.ФильтрДатыАрхивирования=@ArchiveFilter)
         """;
-    /// <summary>Read-only validation has no settings initialization or implicit preference reset.</summary>
+    /// <summary>Проверка чтением не инициализирует настройки и не сбрасывает предпочтения неявно.</summary>
     internal static string ReadGuard => $"IF NOT ({MatchesPreferences}) BEGIN RAISERROR('Catalog context changed; refresh required',16,1); RETURN; END;";
-    /// <summary>Consistent calendar cutoffs evaluated once per command with server UTC.</summary>
+    /// <summary>Согласованные календарные границы, однократно определяемые каждой командой по серверному UTC.</summary>
     internal const string Dates = """
         DECLARE @DocumentFrom smalldatetime = dbo.Filter2Date (@DocumentFilter, GETUTCDATE ()),
         @ArchiveFrom smalldatetime = dbo.Filter2Date (@ArchiveFilter, GETUTCDATE ());
         """;
-    /// <summary>Shared rights/organization/dates predicate, independent of grouped person/type constraints.</summary>
+    /// <summary>Общее условие прав, организации и дат, независимое от ограничений группировки лица и типа.</summary>
     internal const string BaseFilter = """
         (@Organization IS NULL OR EXISTS(SELECT 1 FROM dbo.vwЛицаДокументов organization WHERE organization.КодДокумента=d.КодДокумента AND organization.КодЛица=@Organization))
         AND (@DocumentFilter=0 OR d.ДатаДокумента>=@DocumentFrom)
         AND (@ArchiveFilter=0 OR EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов image WHERE image.КодДокумента=d.КодДокумента AND image.Сохранено>=@ArchiveFrom))
         """;
-    /// <summary>Preserves L:0 no-person/internal meaning relative to the current organization.</summary>
+    /// <summary>Сохраняет смысл L:0 как отсутствия лица или внутреннего документа относительно текущей организации.</summary>
     internal const string PersonFilter = """
         (@Person IS NULL OR (@Person>0 AND EXISTS(SELECT 1 FROM dbo.vwЛицаДокументов person WHERE person.КодДокумента=d.КодДокумента AND person.КодЛица=@Person))
          OR (@Person=0 AND NOT EXISTS(SELECT 1 FROM dbo.vwЛицаДокументов otherPerson WHERE otherPerson.КодДокумента=d.КодДокумента AND (@Organization IS NULL OR otherPerson.КодЛица<>@Organization))))
         """;
-    /// <summary>Current type filter, exact for leaf mode and nested-set for documents-under-sublevels mode.</summary>
+    /// <summary>Текущий фильтр типа: точный для листьев и по вложенному множеству для документов подуровней.</summary>
     internal const string TypeFilter = """
         (@Type IS NULL OR (@Sublevels=0 AND d.КодТипаДокумента=@Type) OR (@Sublevels=1 AND EXISTS(
           SELECT 1 FROM dbo.ТипыДокументов child JOIN dbo.ТипыДокументов parent ON child.L>=parent.L AND child.R<=parent.R
           WHERE parent.КодТипаДокумента=@Type AND child.КодТипаДокумента=d.КодТипаДокумента)))
         """;
-    /// <summary>Whole document selection reused by lists, cards and type-8 folder grants.</summary>
+    /// <summary>Полный выбор документов, общий для списков, карточек и разрешений папок типа 8.</summary>
     internal static string DocumentFilter => $"{BaseFilter} AND {PersonFilter} AND {TypeFilter}";
-    /// <summary>Catalog title/read/accounting presentation facts from the original list contract.</summary>
+    /// <summary>Сведения отображения названия, прочтения и бухгалтерии каталога из исходного контракта списка.</summary>
     internal const string DocumentColumns = """
         d.КодДокумента AS DocumentId,d.КодТипаДокумента AS TypeId,
         COALESCE(CASE WHEN @Language='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'') AS TypeName,
@@ -69,7 +69,7 @@ internal static class CatalogSql
           AND ((@AccountingType>0 AND EXISTS(SELECT 1 FROM dbo.БухПараметрыДокумента posted WHERE posted.КодДокумента=d.КодДокумента AND posted.ТипБазы=1 AND (@Organization IS NULL OR posted.КодБухгалтерии=@Organization)))
             OR (@AccountingDirectory>0 AND EXISTS(SELECT 1 FROM dbo.БухПараметрыДоговоров posted WHERE posted.КодДокумента=d.КодДокумента AND posted.ТипБазы=1 AND (@Organization IS NULL OR posted.КодБухгалтерии=@Organization)))) THEN N'Р' ELSE N'' END AS AccountingMarks
         """;
-    /// <summary>Principal and selected-type accounting scope, evaluated once before paged metadata projection.</summary>
+    /// <summary>Пользователь и бухгалтерская область выбранного типа, определяемые однократно до постраничного получения метаданных.</summary>
     internal const string DocumentPrelude = """
         DECLARE @Employee int,
         @Language char (2),

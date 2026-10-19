@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Bounded SQL2008R2 property projections and shared provider comparison fragments; original triggers own normalization.</summary>
+/// <summary>Ограниченные представления свойств SQL 2008 R2 и общие фрагменты сравнения поставщика; нормализацию выполняют исходные триггеры.</summary>
 /// <remarks>Property reads/B13 receipts share detached mapping. Original metadata/person writes are separate
 /// commands in SqlDocumentPropertyStore/DocumentPersonSql, without these lock fragments or an outer transaction.
 /// Signature providers also preflight read-only snapshots and preserve original separate commands/receipts.
@@ -26,7 +26,7 @@ internal static class DocumentPropertySql
           WHERE КодСотрудника=@SharedOwner AND КодПапкиДокументов=@SharedFolder AND Права=1) THEN 127 ELSE 0 END
         """ : "127";
 
-    /// <summary>Canonical post-trigger receipt can leave the original catalog/filter by intentional edit; read permission never broadens.</summary>
+    /// <summary>Достоверная квитанция после триггеров может намеренно выйти за исходный каталог и фильтр после правки; право чтения не расширяется.</summary>
     internal static string Snapshot(DocumentReadContext context, string filter, bool receipt = false, string extraColumns = "") => $$"""
         SELECT TOP (2) @PropertyOutcome AS Outcome,
         d.КодДокумента AS DocumentId,
@@ -76,7 +76,7 @@ internal static class DocumentPropertySql
         WHERE d.КодДокумента = @DocumentId{{(receipt ? "" : $" AND ({filter})")}};
         """;
 
-    /// <summary>Current selections include immutable derived/signed rows, so a draft cannot conceal them from country policy.</summary>
+    /// <summary>Текущий выбор включает неизменные производные и подписанные строки, поэтому черновик не скрывает их от правил страны.</summary>
     internal const string Selections = """
         DECLARE @Input xml = CONVERT (xml, @PersonsXml);
         DECLARE @Selected table (PersonId int PRIMARY KEY);
@@ -130,7 +130,7 @@ internal static class DocumentPropertySql
         END;
         """;
 
-    /// <summary>Null-safe and binary field equality plus bidirectional EXCEPT on all captured person/signature revisions.</summary>
+    /// <summary>Сравнение полей с учётом null и двоичных значений и двусторонний EXCEPT всех зафиксированных версий лиц и подписей.</summary>
     internal const string Compare = """
         DECLARE @OldPersons xml = CONVERT (xml, @ExpectedPersonsXml),
         @OldSigns xml = CONVERT (xml, @ExpectedSignaturesXml);

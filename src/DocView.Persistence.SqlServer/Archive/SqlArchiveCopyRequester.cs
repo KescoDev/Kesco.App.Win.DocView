@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Explicit production replication queue command; disabled on the imported development stand.</summary>
+/// <summary>Явная команда рабочей очереди репликации, отключённая на импортированном стенде разработки.</summary>
 /// <remarks>Composition must affirm the external native/master capability before enabling this adapter. Disabled means
 /// no database/native procedure call. Enabled calls the original RPC with Int InputOutput Wait=1; the server
 /// owns copy/queue selection. Read-only preflight and subsequent receipt are not atomic with that original call.

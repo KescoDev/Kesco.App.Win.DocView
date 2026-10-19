@@ -2,14 +2,14 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>One authorized electronic form's search-only facts, including whether its type declares the payment field.</summary>
+/// <summary>Только поисковые сведения разрешённой электронной формы, включая наличие поля платежа у типа.</summary>
 public sealed record SimulatedFormSearchData(int Editor, bool EditorExists, decimal? Money1,
     bool DeclaresPaymentDate, DateTime? PaymentDate);
 
-/// <summary>One authorized financial operation's participation in the candidate document.</summary>
+/// <summary>Участие разрешённой финансовой операции в документе-кандидате.</summary>
 public sealed record SimulatedFinancialOperation(int TypeId, DateTime? Date, bool Basis, bool Confirmation);
 
-/// <summary>Owned facts for form/accounting/financial predicates, not a simulator for accounting-server integration.</summary>
+/// <summary>Собственные сведения условий форм, бухгалтерии и финансов, а не имитатор интеграции бухгалтерского сервера.</summary>
 /// <remarks>Used by B08 synthetic searches. Collections are copied; contract curators represent authorized
 /// basis contracts already resolved to the legacy family. Posting IDs include only type-zero entries from both sources.</remarks>
 public sealed class SimulatedFormFinancialFacts
@@ -22,7 +22,7 @@ public sealed class SimulatedFormFinancialFacts
     private readonly int[] postingAccountingIds;
     private readonly SimulatedFinancialOperation[] operations;
 
-    /// <summary>Captures explicitly supplied fixture facts; absence means no form, contract, posting or financial operation.</summary>
+    /// <summary>Фиксирует явно переданные тестовые сведения; отсутствие означает отсутствие формы, договора, проводки и финансовой операции.</summary>
     public SimulatedFormFinancialFacts(int documentEditor, bool documentEditorExists = true,
         IEnumerable<SimulatedFormSearchData>? forms = null, IEnumerable<int?>? contractCurators = null,
         bool accountingDocument = false, IEnumerable<int>? postingAccountingIds = null,
@@ -34,7 +34,7 @@ public sealed class SimulatedFormFinancialFacts
         this.operations = (operations ?? []).ToArray();
     }
 
-    /// <summary>Evaluates one independent predicate; owns no resources and performs no I/O.</summary>
+    /// <summary>Проверяет одно независимое условие без владения ресурсами и ввода-вывода.</summary>
     internal bool Matches(DocumentCriterion criterion)
     {
         static bool DateMatches(DateTime? value, DocumentDateCriterion date) => date.Missing ? value is null : value.HasValue &&
