@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Explicit archive-copy action owned by one viewport; selection/close cancellation never retries a queued request.</summary>
+/// <summary>Явное копирование в архив, принадлежащее одной области просмотра; отмена выбора или закрытия никогда не повторяет запрос очереди.</summary>
 public sealed partial class PreviewViewModel
 {
     private readonly LatestOperation copyLoading = new();
@@ -13,19 +13,19 @@ public sealed partial class PreviewViewModel
     private (DocumentReadContext Context, DocumentImageMetadata Image)? copyStatusOwner;
     private string copyStatus = "";
     private bool copyBusy;
-    /// <summary>True when composition provided a trusted destination; provider capability may still return Unsupported.</summary>
+    /// <summary>Истина, когда композиция предоставила доверенное назначение; возможности поставщика всё ещё могут вернуть Unsupported.</summary>
     public bool CanRequestCopy => copies is not null && destinationArchiveId > 0;
-    /// <summary>Current view-owned finite copy request/wait.</summary>
+    /// <summary>Текущий конечный запрос копирования и ожидание, принадлежащие представлению.</summary>
     public bool IsCopyBusy { get => copyBusy; private set => Set(ref copyBusy, value); }
-    /// <summary>Safe result tied to the exact authorized image revision; same-revision refresh preserves it, switching/revocation clears it.</summary>
+    /// <summary>Безопасный результат, связанный с точной разрешённой версией изображения; обновление той же версии сохраняет его, переключение и отзыв доступа очищают.</summary>
     public string CopyStatus { get => copyStatus; private set => Set(ref copyStatus, value); }
-    /// <summary>Composition configures this once before exposing the preview; workflow remains borrowed.</summary>
+    /// <summary>Композиция настраивает это однократно до предоставления просмотра; процесс остаётся заимствованным.</summary>
     public void ConfigureArchiveCopies(ArchiveCopyWorkflow workflow, int destination)
     {
         if (copies is not null) throw new InvalidOperationException("Archive copy workflow already configured."); ArgumentNullException.ThrowIfNull(workflow);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(destination); copies = workflow; destinationArchiveId = destination;
     }
-    /// <summary>Requests the selected exact image; caller awaits this task. Completion refreshes only its current viewport and retains its result.</summary>
+    /// <summary>Запрашивает выбранное точное изображение; вызывающий код ждёт эту задачу. Завершение обновляет только текущую область просмотра и сохраняет результат.</summary>
     public async Task RequestArchiveCopyAsync(CancellationToken token = default)
     {
         if (copies is null || folder is null || selectedMetadata is null || IsContentBusy || IsCopyBusy) return;

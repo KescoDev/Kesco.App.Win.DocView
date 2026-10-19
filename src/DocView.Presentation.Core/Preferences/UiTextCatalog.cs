@@ -1,6 +1,6 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Reviewed UI captions only; SQL captions, document values and wire serialization never pass through this catalog.</summary>
+/// <summary>Только проверенные подписи интерфейса; подписи SQL, значения документов и передаваемые сериализованные данные не проходят через каталог.</summary>
 public static class UiTextCatalog
 {
     private static readonly IReadOnlyDictionary<string, Dictionary<string,string>> Legacy = LoadLegacy();
@@ -780,7 +780,7 @@ public static class UiTextCatalog
             ["Архив документов — тестовые данные"] = ("Document archive — test data", "Dokumentide arhiiv — testiandmed")
         };
 
-    /// <summary>Translates an explicitly identified static UI caption; missing resources retain the source text.</summary>
+    /// <summary>Переводит явно определённую статическую подпись интерфейса; отсутствующие ресурсы сохраняют исходный текст.</summary>
     public static string Translate(string source, string? language) => Captions.TryGetValue(source, out var value)
         ? language switch { "en" => value.English, "et" => value.Estonian, _ => source }
         : language is "en" or "et" && Legacy.TryGetValue(source,out var translations) && translations.TryGetValue(language,out string? text) ? text : source;

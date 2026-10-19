@@ -5,23 +5,23 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owned explicit merge-conflict interaction; only Yes returns true, never No/Cancel/window close.</summary>
+/// <summary>Принадлежащее владельцу явное подтверждение конфликтов объединения; только согласие возвращает true, отказ, отмена и закрытие окна — нет.</summary>
 /// <remarks>Platform adapter honors caller cancellation/deadline and returns after actual prompt close.
 /// It performs no SQL, property save, transfer or file mutation.</remarks>
 public interface IDocumentMergeChoiceInteraction
 {
-    /// <summary>Confirms exactly these captured source conflicts, or returns false without changing input.</summary>
+    /// <summary>Подтверждает именно эти зафиксированные исходные конфликты или возвращает false без изменения ввода.</summary>
     Task<bool> ConfirmAsync(ImmutableArray<DocumentMergeWarning> warnings, CancellationToken token);
 }
 
-/// <summary>Accepted immutable user choice; separate execution must recheck captures, full inventory and original server capability.</summary>
+/// <summary>Принятый неизменяемый выбор пользователя; отдельное выполнение должно повторно проверить зафиксированные данные, полный состав и исходные серверные возможности.</summary>
 public sealed record DocumentMergeSelection(DocumentMergeFacts First, DocumentMergeFacts Second, DocumentMergePlan Plan)
 {
-    /// <summary>Prevents private metadata/description from entering accidental diagnostics.</summary>
+    /// <summary>Не допускает случайного попадания закрытых метаданных и описания в диагностику.</summary>
     public override string ToString() => nameof(DocumentMergeSelection);
 }
 
-/// <summary>Portable legacy removed-document/description/conflict choice, with no database or merge execution.</summary>
+/// <summary>Переносимый выбор удаляемого документа, описания и конфликтов по правилам прежней системы без базы данных и выполнения объединения.</summary>
 /// <remarks>Source automatic signed/EForm preference and first removed radio default are preserved. The model
 /// returns only an input intent; Accepted never means successful merge or complete transfer preview. Composition
 /// must not call unavailable master or write properties from this selection. One owned two-minute confirmation
@@ -38,7 +38,7 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
     private Task? shutdown;
     private bool closing;
 
-    /// <summary>Captures source baselines and original default choice without IO or reading unknown transfer metadata.</summary>
+    /// <summary>Фиксирует исходные состояния и начальный исходный выбор без ввода-вывода и чтения неизвестных метаданных передачи.</summary>
     public DocumentMergeSelectionViewModel(DocumentMergeFacts first, DocumentMergeFacts second,
         IDocumentMergeChoiceInteraction interaction, ILogger<DocumentMergeSelectionViewModel> logger, string? firstDescriptionInput = null)
     {
@@ -53,28 +53,28 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Current detached choice; issue/warnings do not imply current server permission.</summary>
+    /// <summary>Текущий отдельный выбор; проблема или предупреждения не подразумевают текущего разрешения сервера.</summary>
     public DocumentMergePlan Candidate { get; private set; }
-    /// <summary>Accepted immutable user intent only, never a persisted merge receipt or complete transfer inventory.</summary>
+    /// <summary>Только принятое неизменяемое намерение пользователя, а не сохранённое подтверждение объединения или полный состав передачи.</summary>
     public DocumentMergeSelection? Selection { get; private set; }
-    /// <summary>Raw choices may change only while idle and before accepted selection/owner close.</summary>
+    /// <summary>Исходный выбор можно менять только в покое до принятия выбора или закрытия владельца.</summary>
     public bool CanEdit => !closing && Selection is null && !ApproveCommand.IsRunning;
-    /// <summary>Safe concise status; source captions/description remain private view data.</summary>
+    /// <summary>Безопасное краткое состояние; исходные подписи и описание остаются закрытыми данными представления.</summary>
     public string Status { get; private set; } = "Выберите удаляемый документ и описание.";
-    /// <summary>Owns the exact conflict confirmation and publishes an input intent without executing a mutation.</summary>
+    /// <summary>Владеет точным подтверждением конфликтов и публикует намерение ввода без выполнения изменения.</summary>
     public AsyncUiCommand ApproveCommand { get; }
 
-    /// <summary>Changes only the removed-document radio; automatic source survivor cannot be overridden.</summary>
+    /// <summary>Меняет только переключатель удаляемого документа; автоматически определённый сохраняемый источник нельзя переопределить.</summary>
     public void ChooseRemoved(int documentId)
     {
         if (!CanEdit || !Candidate.RequiresRemovedChoice) return;
         if (documentId != first.Properties.DocumentId && documentId != second.Properties.DocumentId) throw new ArgumentOutOfRangeException(nameof(documentId));
         removed = documentId; Refresh();
     }
-    /// <summary>Captures an explicit raw description choice without concatenation, trimming or truncation.</summary>
+    /// <summary>Фиксирует явный вариант исходного описания без конкатенации, удаления пробелов и усечения.</summary>
     public void ChooseDescription(string value)
     { ArgumentNullException.ThrowIfNull(value); if (!CanEdit) return; description = value; Refresh(); }
-    /// <summary>Restores a bound historical choice for recovery display, without prompting or granting mutation authority.</summary>
+    /// <summary>Восстанавливает связанный исторический выбор для показа восстановления без запросов и выдачи полномочий на изменение.</summary>
     public void RestoreHistoricalSelection(DocumentMergePlan plan)
     {
         if (!CanEdit) throw new InvalidOperationException("Merge choice already submitted.");
@@ -84,7 +84,7 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
             throw new ArgumentException("Historical merge choice does not match captures.");
         Candidate = plan; Selection = new(first, second, plan); Status = "Сохранён исходный выбор. Доступна только проверка исхода."; Changed();
     }
-    /// <summary>Requests cooperative cancellation; owner still observes prompt/command closure.</summary>
+    /// <summary>Запрашивает согласованную отмену; владелец всё равно наблюдает закрытие запроса и команды.</summary>
     public void CancelCurrent() => active?.Cancel();
 
     private void Refresh()
@@ -99,7 +99,7 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
         _ => "Проверьте выбор удаляемого документа."
     };
 
-    /// <summary>Confirms the immutable warnings once; No/Cancel/timeout retain choices and publish no accepted intent.</summary>
+    /// <summary>Однократно подтверждает неизменяемые предупреждения; отказ, отмена и истечение времени сохраняют выбор и не публикуют принятое намерение.</summary>
     private async Task ApproveAsync(CancellationToken token)
     {
         var captured = Candidate;
@@ -124,7 +124,7 @@ public sealed class DocumentMergeSelectionViewModel : INotifyPropertyChanged, IA
     { ApproveCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Publishes one reentrant cancellation/drain observation; immutable source documents remain untouched.</summary>
+    /// <summary>Публикует одно наблюдение отмены и завершения с поддержкой повторного входа; неизменяемые исходные документы остаются нетронутыми.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);

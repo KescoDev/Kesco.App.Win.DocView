@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One recursive metadata watcher with coalesced directory invalidations and an awaited owner.</summary>
+/// <summary>Один рекурсивный наблюдатель метаданных с объединёнными уведомлениями о недействительности каталогов и ожидаемым завершением владельца.</summary>
 public sealed class ScannerTreeWatchSession : IAsyncDisposable
 {
     private readonly IIncomingFileSource source;

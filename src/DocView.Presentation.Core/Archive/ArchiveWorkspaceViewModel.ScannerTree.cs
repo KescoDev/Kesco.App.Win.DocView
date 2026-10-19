@@ -33,7 +33,7 @@ public sealed partial class ArchiveWorkspaceViewModel
     }
     private static string ScannerCaption(string path, int index, int count) => count == 1 ? "Сканер" :
         $"Сканер {index + 1} · {Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))}";
-    /// <summary>Installs metadata beneath the existing Scanner identity without an extra UNC root or pixel work.</summary>
+    /// <summary>Устанавливает метаданные под существующим идентификатором «Сканер» без дополнительного корня UNC или работы с пикселями.</summary>
     public LocalFileNavigationNode InstallScannerTree(ExternalDirectoryTreeSnapshot snapshot, bool replaceRoot = true)
     {
         var candidates = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner).ToArray();

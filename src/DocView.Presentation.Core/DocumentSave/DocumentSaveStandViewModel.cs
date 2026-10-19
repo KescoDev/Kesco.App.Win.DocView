@@ -5,79 +5,79 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Platform-owned standalone save/editor interactions, without runtime/provider or WPF types.</summary>
+/// <summary>Платформенные взаимодействия автономного сохранения и редактора без типов среды выполнения, поставщика или WPF.</summary>
 /// <remarks>Methods/events run on the caller's serialized presentation context. Implementation owns child
 /// windows and dependency disposal; ViewModel owns every request. Results are actual save observations,
 /// never guessed success from positive IDs. No simulator receipt grants native workflow permission.</remarks>
 public interface IDocumentSaveStandInteraction : IAsyncDisposable
 {
-    /// <summary>Displayed acquisition can currently capture SaveAll.</summary>
+    /// <summary>Отображаемый полученный материал сейчас позволяет зафиксировать SaveAll.</summary>
     bool CanSaveFax { get; }
-    /// <summary>Current archived editor can capture a proper subset and no prior remainder awaits disposition.</summary>
+    /// <summary>Текущий архивный редактор позволяет зафиксировать неполное подмножество, и никакой прежний остаток не ожидает решения.</summary>
     bool CanSavePart => false;
-    /// <summary>An exact completed subset receipt has an unresolved retained remainder.</summary>
+    /// <summary>Точное подтверждение завершённого сохранения подмножества содержит сохранённый остаток без принятого решения.</summary>
     bool CanOpenRemainder => false;
-    /// <summary>Actual subset observation retained even when window cleanup fails after submission.</summary>
+    /// <summary>Фактическое наблюдение подмножества, сохраняемое даже при ошибке очистки окна после отправки.</summary>
     DocumentSaveResult? SubsetResult => null;
-    /// <summary>Last actual originating local/fax/subset observation, captured before child cleanup; recovery preserves its exact identity.</summary>
+    /// <summary>Последнее фактическое исходное наблюдение локального материала, факса или подмножества, зафиксированное до очистки дочернего окна; восстановление сохраняет его точную идентичность.</summary>
     DocumentSaveResult? SaveObservation => null;
-    /// <summary>A subset companion still needs explicit disposition, including unknown first/second results and failed cleanup.</summary>
+    /// <summary>Для сопутствующего остатка подмножества ещё требуется явное решение, включая неизвестные первый или второй результаты и ошибку очистки.</summary>
     bool HasPendingRemainder => false;
-    /// <summary>Readonly current content reloaded after an actual completed standalone save; never a success or permission grant.</summary>
+    /// <summary>Текущее содержимое только для чтения, повторно загруженное после фактически завершённого автономного сохранения; не означает успеха или выдачи прав.</summary>
     DocumentContentSnapshot? CommittedContent => null;
-    /// <summary>Initialized composition remains available for new actions.</summary>
+    /// <summary>Инициализированная композиция остаётся доступной для новых действий.</summary>
     bool IsAvailable { get; }
-    /// <summary>Current availability changed on the owning presentation context.</summary>
+    /// <summary>Текущая доступность изменилась в контексте представления владельца.</summary>
     event EventHandler? Changed;
-    /// <summary>Opens standalone dependencies without a native database executor.</summary>
+    /// <summary>Открывает зависимости автономного режима без собственного исполнителя запросов базы данных.</summary>
     Task InitializeAsync(CancellationToken token);
-    /// <summary>Owns new-document review until actual close and returns its observed result.</summary>
+    /// <summary>Владеет проверкой нового документа до фактического закрытия и возвращает наблюдаемый результат.</summary>
     Task<DocumentSaveResult?> SaveLocalAsync(CancellationToken token);
-    /// <summary>Displays a registered shared fax; false means explicit picker cancel.</summary>
+    /// <summary>Показывает зарегистрированный общий факс; false означает явную отмену выбора.</summary>
     Task<bool> OpenFaxAsync(CancellationToken token);
-    /// <summary>Captures displayed acquisition and observes save review until actual close.</summary>
+    /// <summary>Фиксирует отображаемый полученный материал и наблюдает проверку сохранения до фактического закрытия.</summary>
     Task<DocumentSaveResult?> SaveFaxAsync(CancellationToken token);
-    /// <summary>Owns an existing-target rendition review authorized by the exact completed stand receipt.</summary>
+    /// <summary>Владеет проверкой представления существующей цели, разрешённой точным завершённым подтверждением стенда.</summary>
     Task<DocumentSaveResult?> SaveRenditionAsync(DocumentSaveResult original, bool printedForm, CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Owns rendition/printed review for a freshly chosen catalog target, without inventing an originating save receipt.</summary>
+    /// <summary>Владеет проверкой представления или печатной формы для только что выбранной цели каталога, не создавая вымышленного подтверждения исходного сохранения.</summary>
     Task<DocumentSaveResult?> SaveSelectedRenditionAsync(bool printedForm, CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Opens only the exact image supplied by a complete originating standalone receipt.</summary>
+    /// <summary>Открывает только точное изображение из полного исходного подтверждения автономной операции.</summary>
     Task<bool> OpenSavedAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Owns stable-page selection and the existing save review, retaining the actual first result.</summary>
+    /// <summary>Владеет выбором постоянных страниц и существующей проверкой сохранения, удерживая фактический первый результат.</summary>
     Task<DocumentSaveResult?> SavePartAsync(CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Owns the exact first-operation remainder decision; closure alone does not discard it.</summary>
+    /// <summary>Владеет решением об остатке точной первой операции; само закрытие его не отбрасывает.</summary>
     Task OpenRemainderAsync(CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Observes exact-result recovery; null means no new coordinator observation, preserving the root's historical handle.</summary>
+    /// <summary>Наблюдает восстановление точного результата; null означает отсутствие нового наблюдения координатора и сохраняет исторический дескриптор корневого владельца.</summary>
     Task<DocumentSaveResult?> RecoverAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Recovery view is unavailable.");
-    /// <summary>Reopens the same captured runtime scope after draft review; never submits content or discovers operations.</summary>
+    /// <summary>Повторно открывает ту же зафиксированную область среды выполнения после проверки черновика; не отправляет содержимое и не обнаруживает операции.</summary>
     Task<bool> ReopenAsync(CancellationToken token) => throw new NotSupportedException("Runtime reopen is unavailable.");
-    /// <summary>Resolves shared drafts before teardown; refusal preserves their owners/windows.</summary>
+    /// <summary>Разрешает общие черновики до завершения работы; отказ сохраняет их владельцев и окна.</summary>
     Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token);
-    /// <summary>Exact current target chosen through the bounded stand browser, separate from operation recovery.</summary>
+    /// <summary>Точная текущая цель, выбранная ограниченным обозревателем стенда отдельно от восстановления операции.</summary>
     DocumentSaveTargetSelection? SelectedTarget => null;
-    /// <summary>Live archived shared editor has a capture-capable current graph.</summary>
+    /// <summary>Действующий общий архивный редактор имеет текущий граф, позволяющий зафиксировать содержимое.</summary>
     bool CanSaveAll => false;
-    /// <summary>Chosen current image is the exact live editor source for supported standalone replacement.</summary>
+    /// <summary>Выбранное текущее изображение является точным источником действующего редактора для поддерживаемой автономной замены.</summary>
     bool CanReplaceImage => false;
-    /// <summary>Last deletion observation retained before failed window cleanup.</summary>
+    /// <summary>Последнее наблюдение удаления, сохранённое до ошибки очистки окна.</summary>
     DocumentImageDeletionResult? DeletionObservation => null;
-    /// <summary>Owns lazy target selection; Cancel leaves previous selection unchanged.</summary>
+    /// <summary>Владеет отложенным выбором цели; отмена сохраняет предыдущий выбор.</summary>
     Task<bool> ChooseTargetAsync(CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Opens the selected exact current image through the shared editing host.</summary>
+    /// <summary>Открывает выбранное точное текущее изображение через общий узел редактирования.</summary>
     Task<bool> OpenTargetAsync(CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Captures all included pages once for new-document save or supported same-image stand replacement.</summary>
+    /// <summary>Один раз фиксирует все включённые страницы для сохранения нового документа или поддерживаемой замены того же изображения на стенде.</summary>
     Task<DocumentSaveResult?> SaveAllAsync(bool replace, CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Owns the exact selected deletion view, confirmation, reservation and actual response.</summary>
+    /// <summary>Владеет точным выбранным представлением удаления, подтверждением, резервированием и фактическим ответом.</summary>
     Task<DocumentImageDeletionResult?> DeleteTargetAsync(CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Reopens the original deletion request and observes only exact historical proof, never another mutation.</summary>
+    /// <summary>Повторно открывает исходный запрос удаления и наблюдает только точное историческое доказательство, не выполняя нового изменения.</summary>
     Task<DocumentImageDeletionResult?> RecoverDeletionAsync(DocumentImageDeletionResult original, CancellationToken token) => throw new NotSupportedException();
-    /// <summary>Connected review is available; this never grants an unavailable master mutation capability.</summary>
+    /// <summary>Проверка с подключением доступна; это не даёт недоступных полномочий изменения основных данных.</summary>
     bool CanReviewArchiveMutations => false;
-    /// <summary>Reviews exact selected targets and returns a review-only observation without archive writes.</summary>
+    /// <summary>Проверяет точно выбранные цели и возвращает наблюдение только проверки без записи в архив.</summary>
     Task<DocumentArchiveReviewOutcome> ReviewArchiveMutationAsync(DocumentArchiveReviewKind kind, CancellationToken token) => throw new NotSupportedException();
 }
 
-/// <summary>Portable development desktop commands/status and retryable close, independent of WPF and runtime implementations.</summary>
+/// <summary>Переносимые команды, состояние и повторяемое закрытие рабочего стола разработки, независимые от WPF и реализаций среды выполнения.</summary>
 /// <remarks>One active command owns a fifteen-minute interaction scope. Close cancels/joins commands before
 /// finite draft review and disposes composition only after approval. Refusal restores admission. Caller
 /// owns tasks and closes the actual view only after success; no automatic source discard/checkpoint.</remarks>
@@ -89,7 +89,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
     private bool initialized, closing, closed;
     private Task<bool>? shutdown;
 
-    /// <summary>Creates state without opening any dependencies/windows.</summary>
+    /// <summary>Создаёт состояние, не открывая зависимостей и окон.</summary>
     public DocumentSaveStandViewModel(IDocumentSaveStandInteraction interaction, ILogger<DocumentSaveStandViewModel> logger)
     {
         this.interaction = interaction ?? throw new ArgumentNullException(nameof(interaction)); this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -131,7 +131,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
         interaction.Changed += InteractionChanged;
     }
 
-    /// <summary>Validates exact monotonic recovery, including an observation returned only through failed platform cleanup.</summary>
+    /// <summary>Проверяет точное монотонное восстановление, включая наблюдение, возвращённое только через неудачную очистку платформы.</summary>
     private void ObserveRecovery(DocumentSaveResult captured, DocumentSaveResult? observed)
     {
         if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend ||
@@ -142,43 +142,43 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Concise safe status, without paths/raw errors/document data.</summary>
+    /// <summary>Краткое безопасное состояние без путей, исходных ошибок и данных документа.</summary>
     public string Status { get; private set; } = "Подготовка стенда…";
-    /// <summary>Finite startup, retryable before successful initialization.</summary>
+    /// <summary>Конечная процедура запуска, допускающая повтор до успешной инициализации.</summary>
     public AsyncUiCommand InitializeCommand { get; }
-    /// <summary>Owns new-document save review and actual close.</summary>
+    /// <summary>Владеет проверкой сохранения нового документа и фактическим закрытием.</summary>
     public AsyncUiCommand SaveLocalCommand { get; }
-    /// <summary>Owns fixture selection or registered editor reuse.</summary>
+    /// <summary>Владеет выбором образца или повторным использованием зарегистрированного редактора.</summary>
     public AsyncUiCommand OpenFaxCommand { get; }
-    /// <summary>Owns current shared acquisition capture and save review.</summary>
+    /// <summary>Владеет фиксацией текущего общего полученного материала и проверкой сохранения.</summary>
     public AsyncUiCommand SaveFaxCommand { get; }
-    /// <summary>Adds a rendition through the common execution gate; unresolved handles cannot be displaced.</summary>
+    /// <summary>Добавляет представление через общий механизм допуска выполнения; неразрешённые дескрипторы нельзя вытеснить.</summary>
     public AsyncUiCommand SaveRenditionCommand { get; }
-    /// <summary>Owns first printed insertion or explicit all-matching replacement through the same gate.</summary>
+    /// <summary>Владеет первой вставкой печатной формы или явной заменой всех совпадений через тот же механизм допуска.</summary>
     public AsyncUiCommand SavePrintedFormCommand { get; }
-    /// <summary>Opens the exact complete result in the shared stand editor, never an assumed positive ID.</summary>
+    /// <summary>Открывает точный полный результат в общем редакторе стенда, не полагаясь на предполагаемый положительный идентификатор.</summary>
     public AsyncUiCommand OpenSavedCommand { get; }
-    /// <summary>Owns the source page chooser and first subset save through actual window closure.</summary>
+    /// <summary>Владеет выбором страниц источника и первым сохранением подмножества до фактического закрытия окна.</summary>
     public AsyncUiCommand SavePartCommand { get; }
-    /// <summary>Opens or reopens the retained remainder without repeating the first save.</summary>
+    /// <summary>Открывает или повторно открывает сохранённый остаток, не повторяя первое сохранение.</summary>
     public AsyncUiCommand RemainderCommand { get; }
-    /// <summary>One captured actual observation, retained across cancelled windows and runtime reopening.</summary>
+    /// <summary>Одно зафиксированное фактическое наблюдение, сохраняемое при отмене окон и повторном открытии среды выполнения.</summary>
     public DocumentSaveResult? LastSaveResult { get; private set; }
-    /// <summary>Latest actual complete target receipt; a cancelled/rejected next review does not erase target selection.</summary>
+    /// <summary>Последнее фактическое полное подтверждение цели; отменённая или отклонённая следующая проверка не стирает выбор цели.</summary>
     /// <remarks>Separate from LastSaveResult's mandatory uncertainty hold. Every action still requires a current exact probe.
     /// This is one presentation selection, not a second journal or an authority inferred from an integer ID.</remarks>
     public DocumentSaveResult? ExistingTargetResult { get; private set; }
-    /// <summary>Lazy scalar captions for the current committed rendition list; source bytes are never loaded here.</summary>
+    /// <summary>Отложенные скалярные подписи текущего списка зафиксированных представлений; байты источника здесь никогда не загружаются.</summary>
     public IReadOnlyList<string> CommittedImageCaptions => interaction.CommittedContent is { } current
         ? current.Images.Select(image => $"Изображение {image.ImageId}: {image.Pages} стр., {image.Format}" +
             (image.PrintedFormId is { } form ? $", печатная форма {form}" : "") +
             (current.MainImageId == image.ImageId ? " — основное" : "")).ToArray() : [];
-    /// <summary>Opens checking for the original result, without a new source/save request.</summary>
+    /// <summary>Открывает проверку исходного результата без нового запроса источника или сохранения.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Owned runtime restart retains the original handle and private evidence.</summary>
+    /// <summary>Перезапуск принадлежащей модели среды выполнения сохраняет исходный дескриптор и закрытые доказательства.</summary>
     public AsyncUiCommand ReopenCommand { get; }
 
-    /// <summary>True only for a confirmed complete or proven no-effect observation; positive identities/Cancel alone never release recovery.</summary>
+    /// <summary>Истина только для подтверждённого полного результата или доказанного отсутствия изменений; положительные идентификаторы и сама отмена не снимают обязанность восстановления.</summary>
     /// <remarks>Shared by the portable root and stand adapter's direct-call admission. Does not probe or mutate a journal.
     /// A subset companion has its own explicit resolution requirement in addition to this originating result.</remarks>
     public static bool IsResolvedObservation(DocumentSaveResult? result) => result is null || !result.CleanupRequired && (result.IsComplete ||
@@ -188,7 +188,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
             Phase: DocumentSavePhase.Accepted or DocumentSavePhase.Aborted, Identities: null, Completed: DocumentSaveRequiredSteps.None
         });
 
-    /// <summary>Refuses displacement before invoking any platform write; every returned/late observation is retained before cleanup errors propagate.</summary>
+    /// <summary>Запрещает вытеснение до вызова любой платформенной записи; все возвращённые и запоздавшие наблюдения сохраняются до распространения ошибок очистки.</summary>
     /// <remarks>Runs on the serialized presentation context. Recovery/reopen/close bypass this admission gate;
     /// no new owner, publication or retry is created while an originating result/companion needs resolution.</remarks>
     private async Task WriteAsync(Func<CancellationToken, Task<DocumentSaveResult?>> write, CancellationToken token, bool subset = false)
@@ -239,11 +239,11 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
         foreach (var command in new[] { InitializeCommand, SaveLocalCommand, OpenFaxCommand, SaveFaxCommand, SaveRenditionCommand, SavePrintedFormCommand, OpenSavedCommand, SavePartCommand, RemainderCommand, RecoverCommand, ReopenCommand })
             if (command is not null) ObserveNotification(command.NotifyCanExecuteChanged);
     }
-    /// <summary>View callback failures cannot leave admission busy forever or bypass the root's owned close observation.</summary>
+    /// <summary>Ошибки обратных вызовов представления не могут навсегда оставить допуск занятым или обойти наблюдение закрытия корневым владельцем.</summary>
     private void ObserveNotification(Action notify) { try { notify(); } catch (Exception error) { Failure(error); } }
     private void Failure(Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Standalone desktop action failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
-    /// <summary>Shares one close observation; rejection/error permits a subsequent explicit attempt.</summary>
+    /// <summary>Совместно использует одно наблюдение закрытия; отказ или ошибка позволяют следующую явную попытку.</summary>
     public Task<bool> PrepareCloseAsync()
     {
         if (closed) return Task.FromResult(true);
@@ -254,7 +254,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
         catch (Exception failure) { closing = false; Failure(failure); completion.TrySetException(failure); }
         return shutdown;
     }
-    /// <summary>Joins commands and reviews drafts before accepted platform disposal; every failure resolves its completion.</summary>
+    /// <summary>Объединяет команды и проверяет черновики до принятого освобождения платформы; каждая ошибка завершает соответствующее ожидание.</summary>
     private async Task CloseCoreAsync(TaskCompletionSource<bool> completion)
     {
         bool allowed = false;
@@ -283,7 +283,7 @@ public sealed partial class DocumentSaveStandViewModel : INotifyPropertyChanged,
             finally { completion.TrySetResult(allowed); }
         }
     }
-    /// <summary>Observed disposal refuses unresolved drafts instead of translating close into discard.</summary>
+    /// <summary>Наблюдаемое освобождение отказывает при неразрешённых черновиках, не превращая закрытие в отбрасывание.</summary>
     public async ValueTask DisposeAsync()
     { if (!await PrepareCloseAsync()) throw new InvalidOperationException("Standalone close was refused."); }
 }

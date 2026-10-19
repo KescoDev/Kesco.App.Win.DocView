@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Lazy Mails context for a captured operator/image; owns one finite subscription session.</summary>
+/// <summary>Контекст Mails с загрузкой по требованию для зафиксированных оператора и изображения; владеет одним конечным сеансом подписки.</summary>
 public sealed class MailHistoryViewModel : OwnedFeatureViewModel
 {
     private readonly MailConversationSession session;
@@ -14,7 +14,7 @@ public sealed class MailHistoryViewModel : OwnedFeatureViewModel
     private MailConversation? selected;
     private bool closed;
     private int invalidationPosted;
-    /// <summary>Captures the presentation dispatcher; the session owns network work, this owner only publishes view state.</summary>
+    /// <summary>Фиксирует диспетчер представления; сеанс владеет сетевой работой, этот владелец только публикует состояние просмотра.</summary>
     public MailHistoryViewModel(MailConversationSession session, int imageId, IMailAttachmentPublisher? publisher = null,
         Func<MailResponseContext, CancellationToken, Task>? respond = null)
     {
@@ -23,21 +23,21 @@ public sealed class MailHistoryViewModel : OwnedFeatureViewModel
         this.respond = respond;
         session.Invalidated += Invalidate;
     }
-    /// <summary>Subscription changes require an explicit bounded reload, not a whole-mailbox background fetch.</summary>
+    /// <summary>Изменения подписки требуют явной ограниченной повторной загрузки вместо фонового получения всего почтового ящика.</summary>
     public bool IsStale { get; private set; }
-    /// <summary>Current conversation page; constructing the view does not fetch history or message attachments.</summary>
+    /// <summary>Текущая страница переписки; создание представления не получает историю или вложения сообщений.</summary>
     public MailConversationPage? Page { get; private set; }
-    /// <summary>Captured summary selection, independent of later list refreshes.</summary>
+    /// <summary>Зафиксированный выбор сводки, независимый от последующих обновлений списка.</summary>
     public MailConversation? Selected
     {
         get => selected;
         set { if (selected == value) return; selected = value; Cancel(); Message = null; Changed(); }
     }
-    /// <summary>One lazily loaded message; attachment bodies remain unrequested.</summary>
+    /// <summary>Одно сообщение, загружаемое по требованию; содержимое вложений остаётся незапрошенным.</summary>
     public MailMessage? Message { get; private set; }
-    /// <summary>A configured owner may create an authorized response composer; this never sends automatically.</summary>
+    /// <summary>Настроенный владелец может создать разрешённый составитель ответа; это никогда не отправляет ответ автоматически.</summary>
     public bool CanRespond => respond is not null && !IsBusy && Selected is not null;
-    /// <summary>Rechecks current membership/body metadata and captures the native response source before opening a composer.</summary>
+    /// <summary>Повторно проверяет текущую принадлежность и метаданные содержимого и фиксирует исходный источник ответа собственного механизма до открытия составителя.</summary>
     public Task RespondAsync(bool forward)
     {
         var capture = Selected;
@@ -55,10 +55,10 @@ public sealed class MailHistoryViewModel : OwnedFeatureViewModel
             await respond(context, token);
         });
     }
-    /// <summary>Explicit lazy load, including an opaque continuation; no full mailbox preload.</summary>
+    /// <summary>Явная загрузка по требованию, включая непрозрачное продолжение; без предварительной загрузки всего ящика.</summary>
     public Task LoadAsync(string? continuation = null) => RunAsync(async token =>
     { var page = await session.ReadAsync(imageId, continuation, token); token.ThrowIfCancellationRequested(); selected = null; Message = null; Page = page; IsStale = false; Status = "Переписка: " + page.Items.Length + "."; });
-    /// <summary>Loads only the selected captured message and checks that the selection came from the current authorized page.</summary>
+    /// <summary>Загружает только выбранное зафиксированное сообщение и проверяет происхождение выбора из текущей разрешённой страницы.</summary>
     public Task OpenAsync()
     {
         var selected = Selected;
@@ -69,9 +69,9 @@ public sealed class MailHistoryViewModel : OwnedFeatureViewModel
             if (Selected != selected) return; Message = message; Status = "Письмо загружено.";
         });
     }
-    /// <summary>Explicit subscription reconnect, draining its previous owner rather than adding another connection.</summary>
+    /// <summary>Явное переподключение подписки с завершением прежнего владельца вместо добавления ещё одного соединения.</summary>
     public Task ReconnectAsync() => RunAsync(async token => { await session.ReconnectAsync(token); Status = "Обновление переписки подключено."; });
-    /// <summary>Saves only a selected message attachment; the publisher owns private staging and no-overwrite publication.</summary>
+    /// <summary>Сохраняет только выбранное вложение сообщения; издатель владеет закрытой подготовкой и публикацией без перезаписи.</summary>
     public Task SaveAttachmentAsync(string attachmentId, string destination)
     {
         var capture = Selected;
@@ -84,7 +84,7 @@ public sealed class MailHistoryViewModel : OwnedFeatureViewModel
             Status = "Вложение сохранено.";
         });
     }
-    /// <summary>Drains pending history I/O then closes the subscription/callback owner.</summary>
+    /// <summary>Дожидается ожидающего ввода-вывода истории, затем закрывает владельца подписки и обратных вызовов.</summary>
     public override async ValueTask DisposeAsync()
     { closed = true; session.Invalidated -= Invalidate; await base.DisposeAsync(); await session.DisposeAsync(); }
 

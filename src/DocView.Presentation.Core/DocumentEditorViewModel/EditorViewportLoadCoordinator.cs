@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One event-driven consumer for current-page metadata/frame and realized editor thumbnails.</summary>
+/// <summary>Один событийный потребитель метаданных и кадра текущей страницы и созданных миниатюр редактора.</summary>
 /// <remarks>The View owns this coordinator, publishes resize/scroll demands on the editor's serialized
 /// presentation context, and awaits disposal before releasing the borrowed editor. Capacity-one wakeups
 /// coalesce input; one active operation is observed/cancelled/drained. No timer, IO/native API, global cache
@@ -36,7 +36,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     private bool stopping;
     private Task? disposal;
 
-    /// <summary>Attaches state events without starting native work until an actual viewport is supplied.</summary>
+    /// <summary>Подключает события состояния без запуска собственного механизма до передачи фактической области просмотра.</summary>
     public EditorViewportLoadCoordinator(DocumentEditorViewModel editor, ILogger<EditorViewportLoadCoordinator> logger)
     {
         this.editor = editor ?? throw new ArgumentNullException(nameof(editor));
@@ -46,12 +46,12 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>One owned inspection/render/thumbnail operation is active; queued coalesced demand is not parallel work.</summary>
+    /// <summary>Активна одна принадлежащая модели операция исследования, отрисовки или миниатюр; объединённый ожидающий запрос не является параллельной работой.</summary>
     public bool IsWorking => active is not null || thumbnailPending;
-    /// <summary>Safe failure text, cleared by a changed demand or explicit refresh; no automatic retry loop.</summary>
+    /// <summary>Безопасный текст ошибки, очищаемый изменившимся запросом или явным обновлением; автоматического цикла повторов нет.</summary>
     public string Status { get; private set; } = "";
 
-    /// <summary>Publishes bounded render dimensions and at most 128 realized stable page IDs; performs no decode on the input event.</summary>
+    /// <summary>Публикует ограниченные размеры отрисовки и не более 128 постоянных идентификаторов созданных страниц; событие ввода не выполняет декодирования.</summary>
     /// <remarks>The View already translates viewport/DPI/zoom to requested pixel caps. Empty rows suppress
     /// thumbnails but still allow the active frame. Invisible/excluded pages never trigger eager metadata loads.</remarks>
     public void SetViewport(int maxWidth, int maxHeight, IReadOnlyList<Guid> realizedPages, Guid? resizeOperation = null,
@@ -73,12 +73,12 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         width = maxWidth; height = maxHeight; visible = realizedPages.ToImmutableArray(); detail = detailViewport;
         editor.SetDetailViewport(detailViewport); Reconcile(resizeOperation);
     }
-    /// <summary>Retries current demand explicitly, without turning a render error notification into an automatic reload.</summary>
+    /// <summary>Явно повторяет текущий запрос, не превращая уведомление об ошибке отрисовки в автоматическую загрузку.</summary>
     public void Refresh()
     { if (stopping) return; refresh++; externalThumbnailIntent++; Reconcile(); }
 
     private void EditorChanged(object? sender, PropertyChangedEventArgs args) => Reconcile();
-    /// <summary>Coalesces identity changes, cancels stale/user-preempted work and resumes only unsettled demand after busy ends.</summary>
+    /// <summary>Объединяет изменения идентификаторов, отменяет устаревшую или вытесненную пользователем работу и после занятости возобновляет только незавершённые запросы.</summary>
     private void Reconcile(Guid? resizeOperation = null)
     {
         if (stopping) return;
@@ -106,7 +106,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         if (next is not null && (changed || active is null && Ready && NeedsWork(next))) wakeups.Writer.TryWrite(true);
     }
     private bool Ready => editor.CanEdit;
-    /// <summary>Immediate publication gate precedes asynchronous indexing; unloaded/stale scopes wait for a later state event.</summary>
+    /// <summary>Немедленная проверка допуска публикации предшествует асинхронному индексированию; незагруженные или устаревшие области ждут следующего события состояния.</summary>
     private Demand? Capture()
     {
         if (width == 0 || editor.ActivePage is not { IsIncluded: true } page || editor.State is not { } state ||
@@ -116,13 +116,13 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         return new(pageKey, thumbnails, Detail: detail is null ? null : new(pageKey, detail));
     }
     private bool NeedsPage(PageKey target) => refusedPage != target && !HasPublishedFrame(target);
-    /// <summary>A past publication is reusable only while its actual current, authorized frame still exists.</summary>
+    /// <summary>Прежнюю публикацию можно использовать повторно только при наличии её фактического текущего разрешённого кадра.</summary>
     private bool HasPublishedFrame(PageKey target) => publishedPage == target &&
         editor.CurrentRenderedPage is { } frame && frame.Page == target.Page && frame.GraphRevision == target.Revision;
     private bool NeedsDetail(Demand target) => target.Detail is not null && attemptedDetail != target.Detail;
     private bool NeedsWork(Demand target) => NeedsPage(target.Page) || NeedsDetail(target);
 
-    /// <summary>Separate bounded base demand; main-page cancellation cannot cancel retained thumbnail pages.</summary>
+    /// <summary>Отдельный ограниченный базовый запрос; отмена основной страницы не отменяет сохранённые страницы миниатюр.</summary>
     private void QueueThumbnails(ThumbnailKey target)
     {
         if (!editor.IsThumbnailProjectionReady) return; // A transient index must not settle demand before its real publication.
@@ -146,7 +146,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         }
     }
 
-    /// <summary>Owns every returned task; metadata first, active frame before thumbnails, no retry unless demand changed.</summary>
+    /// <summary>Владеет каждой возвращённой задачей; сначала метаданные, затем активный кадр, затем миниатюры; без повтора при неизменном запросе.</summary>
     private async Task ConsumeAsync()
     {
         try
@@ -217,7 +217,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         left.Refresh == right.Refresh && left.ExternalIntent == right.ExternalIntent && left.Pages.AsSpan().SequenceEqual(right.Pages.AsSpan());
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
 
-    /// <summary>Detaches producers, cancels active native demand and awaits the one consumer before editor teardown.</summary>
+    /// <summary>Отсоединяет производителей, отменяет активный запрос собственного механизма и ожидает единственного потребителя до завершения редактора.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {
@@ -227,9 +227,9 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     }
 
     private enum Phase { None, Metadata, Page, Detail }
-    /// <summary>Metadata identity for the active rendition; current display pixels can be reused when only the thumbnail viewport scrolls.</summary>
+    /// <summary>Идентификатор метаданных активного представления; текущие пиксели отображения можно использовать повторно при прокрутке только области миниатюр.</summary>
     private sealed record PageKey(Guid Page, long Revision, long FilterRevision, int Width, int Height, long Refresh);
-    /// <summary>Bounded viewport identity; sequence equality is at most 128 IDs, independent of total page count.</summary>
+    /// <summary>Ограниченная идентичность области просмотра; сравниваются последовательности не более 128 идентификаторов независимо от общего числа страниц.</summary>
     private sealed record ThumbnailKey(long Revision, long FilterRevision, ImmutableArray<Guid> Pages, long Refresh, long ExternalIntent);
     private sealed record DetailKey(PageKey Page, EditorDetailViewport Viewport);
     private sealed record Demand(PageKey Page, ThumbnailKey Thumbnails, Guid? ResizeOperation = null, DetailKey? Detail = null);

@@ -5,51 +5,51 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Source link picker/delete confirmation interaction; it receives frozen identities, never SQL or WPF objects.</summary>
+/// <summary>Взаимодействие исходной формы выбора связи и подтверждения удаления; получает неизменяемые идентификаторы, а не SQL или объекты WPF.</summary>
 public interface IDocumentLinkInteraction
 {
-    /// <summary>Confirms exact endpoints/direction/field; cancellation dismisses the owned prompt.</summary>
+    /// <summary>Подтверждает точные концы, направление и поле; отмена закрывает принадлежащий владельцу запрос.</summary>
     Task<bool> ConfirmCreateAsync(DocumentLinkReview review, CancellationToken token);
-    /// <summary>Confirms deletion of a general link; field deletion is never silently offered by the popup.</summary>
+    /// <summary>Подтверждает удаление общей связи; всплывающее окно никогда не предлагает незаметное удаление полевой связи.</summary>
     Task<bool> ConfirmDeleteAsync(DocumentLinkSnapshot snapshot, CancellationToken token);
 }
 
-/// <summary>Read-only source document picker and frozen role chooser; neither interaction performs a database write.</summary>
+/// <summary>Исходная форма выбора документа только для чтения и неизменяемый выбор роли; оба взаимодействия не пишут в базу данных.</summary>
 public interface IDocumentLinkCreationInteraction
 {
-    /// <summary>Returns the revalidated selected anchor's captured origin or null on cancel.</summary>
+    /// <summary>Возвращает зафиксированный источник повторно проверенного выбранного опорного документа или null при отмене.</summary>
     Task<DocumentLinkScope?> ChooseTargetAsync(DocumentLinkScope root, CancellationToken token);
-    /// <summary>Selects source basis/result role for the two immutable current baselines.</summary>
+    /// <summary>Выбирает исходную роль основания или результата для двух неизменяемых текущих исходных состояний.</summary>
     Task<CatalogLinkDirection?> ChooseDirectionAsync(DocumentPropertySnapshot root, DocumentPropertySnapshot target, CancellationToken token);
 }
 
-/// <summary>Exact visible leaf selection with its source field/type group; captions are not identities.</summary>
+/// <summary>Точный выбор видимого листа с исходной группой поля или типа; подписи не являются идентификаторами.</summary>
 public sealed record DocumentLinkSelection(int LinkId, DocumentLinkNodeKey? Group = null);
 
-/// <summary>Lifecycle of link commands, independent of the separate lazy read-only tree viewport.</summary>
+/// <summary>Жизненный цикл команд связей, независимый от отдельной области дерева только для чтения, загружаемой по требованию.</summary>
 public enum DocumentLinkEditorState
 {
-    /// <summary>No relation is selected; creation may start from an authorized external picker proposal.</summary>
+    /// <summary>Связь не выбрана; создание может начаться с предложения разрешённой внешней формы выбора.</summary>
     Idle,
-    /// <summary>One exact selected relation is loading.</summary>
+    /// <summary>Загружается одна точно выбранная связь.</summary>
     Loading,
-    /// <summary>Current relation can drive delete/order commands subject to fresh server checks.</summary>
+    /// <summary>Текущая связь может использоваться для удаления и изменения порядка после свежих серверных проверок.</summary>
     Viewing,
-    /// <summary>A frozen create/delete confirmation is open.</summary>
+    /// <summary>Открыто неизменяемое подтверждение создания или удаления.</summary>
     Confirming,
-    /// <summary>One conditional write is active.</summary>
+    /// <summary>Выполняется одна условная запись.</summary>
     Writing,
-    /// <summary>Captured facts changed; explicit reselection/review is required.</summary>
+    /// <summary>Зафиксированные сведения изменились; требуется явный повторный выбор или проверка.</summary>
     Conflict,
-    /// <summary>The mutation may have committed; reconcile before creating/deleting/reordering again.</summary>
+    /// <summary>Изменение могло быть зафиксировано; перед новым созданием, удалением или изменением порядка требуется согласование состояния.</summary>
     Uncertain,
-    /// <summary>Current card/relation authority is unavailable.</summary>
+    /// <summary>Полномочия текущей карточки или связи недоступны.</summary>
     Unavailable,
-    /// <summary>Owner drained all tasks and released subscriptions.</summary>
+    /// <summary>Владелец дождался всех задач и освободил подписки.</summary>
     Closed
 }
 
-/// <summary>B11 portable commands for the source link picker and grouped popup, with shared-history exclusion.</summary>
+/// <summary>Переносимые команды исходной формы выбора связей и сгруппированного всплывающего окна с исключительным доступом к общей истории.</summary>
 /// <remarks>Scope never follows selection implicitly. The separate DocumentLinkPopupViewModel owns bounded lazy tree reads;
 /// this owner accepts only frozen proposal/leaf/neighbor identities, rechecks them and records actual receipts before
 /// signalling refresh. No UI controls, graph implementation, timers, coordinate actions, retries or arbitrary-ID deletion.
@@ -63,34 +63,34 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
     private Task? disposal;
     private bool stopping;
     private bool commandCommitted;
-    /// <summary>Captured source card and authority for every command.</summary>
+    /// <summary>Зафиксированные исходная карточка и полномочия для каждой команды.</summary>
     public DocumentLinkScope Scope { get; }
-    /// <summary>Exact currently selected relation; never resolved from a row index after an await.</summary>
+    /// <summary>Точная текущая выбранная связь; после await никогда не определяется по индексу строки.</summary>
     public DocumentLinkSnapshot? Selected { get; private set; }
-    /// <summary>Actual last write receipt, registered before any cancellable refresh.</summary>
+    /// <summary>Фактическое последнее подтверждение записи, зарегистрированное до любого отменяемого обновления.</summary>
     public DocumentLinkReceipt? LastReceipt { get; private set; }
-    /// <summary>State drives command availability without WPF CommandManager or periodic requery.</summary>
+    /// <summary>Состояние управляет доступностью команд без WPF CommandManager и периодического опроса.</summary>
     public DocumentLinkEditorState State { get; private set; }
-    /// <summary>Safe user-visible operation status; no hidden cycle metadata is included.</summary>
+    /// <summary>Безопасное видимое состояние операции; скрытые метаданные циклов не включаются.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Owning tree/view must refresh after any attempted write, including uncertain outcomes.</summary>
+    /// <summary>Владеющее дерево или представление должно обновиться после любой попытки записи, включая неопределённые результаты.</summary>
     public bool NeedsRefresh { get; private set; }
-    /// <summary>One selection/confirmation/write owns this panel's state.</summary>
+    /// <summary>Один выбор, подтверждение или запись владеет состоянием этой панели.</summary>
     public bool IsBusy => State is DocumentLinkEditorState.Loading or DocumentLinkEditorState.Confirming or DocumentLinkEditorState.Writing;
-    /// <summary>Parameter is a leaf's exact ID/group; explicit selection also reconciles previous uncertain state.</summary>
+    /// <summary>Параметр содержит точные идентификатор и группу листа; явный выбор также согласует прежнее неопределённое состояние.</summary>
     public AsyncUiCommand SelectCommand { get; }
-    /// <summary>Parameter is a complete captured picker proposal with the same root scope.</summary>
+    /// <summary>Параметр содержит полное зафиксированное предложение формы выбора с той же корневой областью.</summary>
     public AsyncUiCommand AddCommand { get; }
-    /// <summary>Deletes only Selected's exact general relation after confirmation.</summary>
+    /// <summary>Удаляет только точную общую связь Selected после подтверждения.</summary>
     public AsyncUiCommand DeleteCommand { get; }
-    /// <summary>Parameter is the frozen visible neighbor ID/group from a source order-sorted sibling section.</summary>
+    /// <summary>Параметр содержит неизменяемые идентификатор и группу видимого соседа из раздела соседних элементов, отсортированного по исходному порядку.</summary>
     public AsyncUiCommand SwapCommand { get; }
-    /// <summary>Runs read-only selection and source roles before the normal fresh guarded add workflow.</summary>
+    /// <summary>Выполняет выбор только для чтения и определение исходных ролей до обычного добавления со свежими защитными проверками.</summary>
     public AsyncUiCommand CreateCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Creates commands without I/O; the opener captures scope and the View translates source leaf/picker input.</summary>
+    /// <summary>Создаёт команды без ввода-вывода; открывающий код фиксирует область, а View преобразует ввод исходного листа или формы выбора.</summary>
     public DocumentLinksViewModel(DocumentLinkService service, IDocumentLinkInteraction interaction,
         WorkHistoryViewModel history, DocumentLinkScope scope, ILogger<DocumentLinksViewModel> logger,
         IDocumentLinkCreationInteraction? creation = null)
@@ -134,7 +134,7 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
     }
 
     private bool CanMutate => !stopping && !IsBusy && State is DocumentLinkEditorState.Idle or DocumentLinkEditorState.Viewing && !history.IsBusy && !history.IsUncertain;
-    /// <summary>Captures intent, reserves shared history and executes exactly one conditional action after required confirmation.</summary>
+    /// <summary>Фиксирует намерение, резервирует общую историю и выполняет ровно одно условное действие после необходимого подтверждения.</summary>
     private async Task MutateAsync(DocumentLinkProposal? proposal, DocumentLinkSelection? neighbor, bool delete, CancellationToken token)
     {
         using var reservation = history.TryBeginDocumentAction(); if (reservation is null) return;
@@ -207,7 +207,7 @@ public sealed class DocumentLinksViewModel : INotifyPropertyChanged, IAsyncDispo
     }
     private void HistoryChanged(object? sender, PropertyChangedEventArgs args) { if (!stopping) foreach (var command in commands) command.NotifyCanExecuteChanged(); }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
-    /// <summary>Stops confirmation/I/O commands and drains them before releasing the owning popup/picker window.</summary>
+    /// <summary>Останавливает команды подтверждения и ввода-вывода и ожидает их завершения до освобождения владеющего окна выбора или всплывающего окна.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync() { stopping = true; history.PropertyChanged -= HistoryChanged; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask())); State = DocumentLinkEditorState.Closed; PropertyChanged = null; }
 }

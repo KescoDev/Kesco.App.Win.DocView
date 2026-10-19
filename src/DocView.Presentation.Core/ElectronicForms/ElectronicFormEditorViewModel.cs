@@ -5,20 +5,20 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>View-owned browser/variant interaction for AddEForm; no browser object enters portable state.</summary>
+/// <summary>Принадлежащее представлению взаимодействие браузера и вариантов для AddEForm; объекты браузера не входят в переносимое состояние.</summary>
 public interface IElectronicFormEditorInteraction
 {
-    /// <summary>Selects the actual electronic variant through the normal B10 content workflow.</summary>
+    /// <summary>Выбирает фактический электронный вариант через обычный процесс содержимого.</summary>
     Task SelectExistingAsync(int documentId, CancellationToken token);
-    /// <summary>Displays an already resolved allowed server editor; implementation owns Chromium/navigation resources.</summary>
+    /// <summary>Показывает уже определённый разрешённый серверный редактор; реализация владеет ресурсами Chromium и навигации.</summary>
     Task ShowEditorAsync(Uri address, CancellationToken token);
-    /// <summary>Refreshes persisted document variants after explicit database observation, never from a page-loaded guess.</summary>
+    /// <summary>Обновляет сохранённые варианты документа после явного наблюдения базы данных, а не по предположению из загрузки страницы.</summary>
     Task RefreshContentAsync(int documentId, CancellationToken token);
-    /// <summary>Clears the owned editor and observes its bounded browser shutdown; does not undo server-side saves.</summary>
+    /// <summary>Очищает принадлежащий модели редактор и наблюдает ограниченное завершение браузера; не отменяет серверные сохранения.</summary>
     Task ClearAsync(CancellationToken token);
 }
 
-/// <summary>B11 existing-document electronic editor state, keeping page opening and persisted-data observation separate.</summary>
+/// <summary>Состояние электронного редактора существующего документа с раздельными открытием страницы и наблюдением сохранённых данных.</summary>
 /// <remarks>One observed command at a time, explicit origin/ID, no fabricated metadata write, automatic work placement,
 /// guessed history or URL-derived document identity. A loaded page does not mean a saved form. Production editor URLs
 /// remain configuration gates; the same Chromium adapter serves real and explicitly marked test transport pages.
@@ -38,24 +38,24 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
     private Task? disposal;
     private bool stopping, busy;
     private Uri? acceptedAddress;
-    /// <summary>Safe operation status; addresses and form contents never become diagnostics.</summary>
+    /// <summary>Безопасное состояние операции; адреса и содержимое форм не попадают в диагностику.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>An allowed external editor has opened; this alone is not evidence of stored electronic data.</summary>
+    /// <summary>Разрешённый внешний редактор открыт; само по себе это не доказывает сохранение электронных данных.</summary>
     public bool EditorOpened { get; private set; }
-    /// <summary>Only a fresh authorized database read can confirm persisted data.</summary>
+    /// <summary>Только свежее разрешённое чтение базы данных может подтвердить сохранённые данные.</summary>
     public bool PersistedFormObserved { get; private set; }
-    /// <summary>Actual completed route, never inferred from window visibility.</summary>
+    /// <summary>Фактически завершённый маршрут, не выводимый из видимости окна.</summary>
     public ElectronicFormRouteResult LastRouteResult { get; private set; } = new(ElectronicFormRouteState.Pending);
-    /// <summary>Selects an existing form or launches the configured server editor; never inserts placeholder form data.</summary>
+    /// <summary>Выбирает существующую форму или запускает настроенный серверный редактор; никогда не вставляет фиктивные данные формы.</summary>
     public AsyncUiCommand OpenCommand { get; }
-    /// <summary>Explicit response to save/notification input: re-read the fixed document and refresh real content if data exists.</summary>
+    /// <summary>Явный ответ на сохранение или уведомление: повторно прочитать фиксированный документ и обновить фактическое содержимое при наличии данных.</summary>
     public AsyncUiCommand ObserveSavedCommand { get; }
-    /// <summary>Rechecks an already owned route without replacing an unchanged browser or repeating Save.</summary>
+    /// <summary>Повторно проверяет уже принадлежащий модели маршрут без замены неизменившегося браузера или повторного сохранения.</summary>
     public AsyncUiCommand RecheckRouteCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Captures configuration and document identity; no I/O or browser starts until OpenCommand.</summary>
+    /// <summary>Фиксирует настройки и идентификатор документа; ввод-вывод и браузер не запускаются до OpenCommand.</summary>
     public ElectronicFormEditorViewModel(ElectronicFormEditorService service, IElectronicFormEditorInteraction interaction,
         DocumentReadContext context, int documentId, bool mainWindow, bool showWebPanel, Guid subscription,
         Uri? fallback, IReadOnlySet<string> origins, ILogger<ElectronicFormEditorViewModel> logger)
@@ -142,10 +142,10 @@ public sealed class ElectronicFormEditorViewModel : INotifyPropertyChanged, IAsy
         finally { busy = false; Changed(); }
     }
     private void Failed() { if (!stopping) { busy = false; LastRouteResult = new(ElectronicFormRouteState.Failed); Status = "Не удалось завершить открытие или обновление формы."; Changed(); } }
-    /// <summary>Owned display reports a late native failure; opening remains distinct from server persistence.</summary>
+    /// <summary>Принадлежащее владельцу отображение сообщает позднюю ошибку собственного механизма; открытие остаётся отдельным от серверного сохранения.</summary>
     public void NotifyEditorFailure() { if (!stopping) { EditorOpened = false; LastRouteResult = new(ElectronicFormRouteState.Failed); Status = "Редактор электронной формы недоступен."; Changed(); } }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
-    /// <summary>Cancels/joins commands, then clears the borrowed browser adapter with a finite shutdown deadline.</summary>
+    /// <summary>Отменяет и дожидается команд, затем очищает заимствованный адаптер браузера с конечным сроком завершения.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

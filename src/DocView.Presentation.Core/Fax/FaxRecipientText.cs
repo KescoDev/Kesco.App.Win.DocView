@@ -1,8 +1,8 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Fax captions use the existing shared catalog; missing keys are an exact resource handoff to its owner.</summary>
+/// <summary>Подписи факсов используют существующий общий каталог; отсутствующие ключи точно передаются его владельцу как запрос ресурсов.</summary>
 public static class FaxRecipientText
 {
-    /// <summary>Translates static captions only; missing shared resources retain original Russian text.</summary>
+    /// <summary>Переводит только статические подписи; при отсутствии общих ресурсов сохраняется исходный русский текст.</summary>
     public static string Get(string source, string? language) => UiTextCatalog.Translate(source, language);
 }

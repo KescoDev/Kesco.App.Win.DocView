@@ -4,28 +4,28 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owns confirmed global message preferences, detached edits and one bounded read/save operation.</summary>
+/// <summary>Владеет подтверждёнными глобальными настройками сообщений, отдельными изменениями и одной ограниченной операцией чтения или сохранения.</summary>
 /// <remarks>No navigation, retry or fallback write. An uncertain save requires explicit reread before another Apply.</remarks>
 public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILogger logger) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
     private Task? operation, disposal;
     private bool closed;
-    /// <summary>Last confirmed immutable settings; null until an existing operator row was read.</summary>
+    /// <summary>Последние подтверждённые неизменяемые настройки; null до чтения существующей строки оператора.</summary>
     public MessagePreferences? Current { get; private set; }
-    /// <summary>Read/save owns this model until the actual operation finishes.</summary>
+    /// <summary>Чтение или сохранение владеет моделью до фактического завершения операции.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Blocks duplicate/retry after an unknown outcome, until a successful explicit read.</summary>
+    /// <summary>Блокирует дублирование и повтор после неизвестного результата до успешного явного чтения.</summary>
     public bool RequiresReload { get; private set; }
-    /// <summary>Safe resource code, never a provider exception or operator value.</summary>
+    /// <summary>Безопасный код ресурса, никогда не исключение поставщика или значение оператора.</summary>
     public string Issue { get; private set; } = "";
-    /// <summary>Whether the last failed read/save already went through the common SQL diagnostic owner.</summary>
+    /// <summary>Указывает, прошла ли последняя ошибка чтения или сохранения через общего владельца диагностики SQL.</summary>
     public bool SqlDiagnosticPublished { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Confirmed read/change only, on the owner's presentation context.</summary>
+    /// <summary>Только подтверждённое чтение или изменение в контексте представления владельца.</summary>
     public event EventHandler? Changed;
-    /// <summary>Reads once per explicit request; overlapping reads share ownership.</summary>
+    /// <summary>Читает один раз на явный запрос; перекрывающиеся чтения используют общее владение.</summary>
     public Task ReloadAsync()
     {
         if (closed) return Task.CompletedTask;
@@ -44,7 +44,7 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
         catch (Exception error) { RequiresReload = true; Fail(error, "Preferences.ReadFailed"); }
         finally { IsBusy = false; Notify(); }
     }
-    /// <summary>Applies one detached, validated draft; Cancel/defaults do not call this method.</summary>
+    /// <summary>Применяет один отдельный проверенный черновик; отмена и исходные значения не вызывают этот метод.</summary>
     public Task<bool> SaveAsync(MessagePreferences next)
     {
         next.Validate();
@@ -81,7 +81,7 @@ public sealed class MessageSettingsViewModel(IMessagePreferenceStore store, ILog
             catch (Exception error) { logger.LogWarning("Preferences observer failed ({ExceptionType})", error.GetType().Name); }
     }
     private void Notify() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Cancels/joins only this owner's operation, retaining confirmed outcomes and no background work.</summary>
+    /// <summary>Отменяет и дожидается только операции этого владельца, сохраняя подтверждённые результаты и не оставляя фоновой работы.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
