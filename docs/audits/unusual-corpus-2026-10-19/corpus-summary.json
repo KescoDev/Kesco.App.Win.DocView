@@ -1,0 +1,86 @@
+{
+  "BeforeNative": {
+    "test_pdf_stamps": {
+      "Files": 5,
+      "Prepared": 5,
+      "InspectedPages": 7,
+      "Checks": {
+        "Page:UnsupportedContent": 5,
+        "Thumbnail:UnsupportedContent": 5,
+        "Layers:OK": 7,
+        "Page:OK": 2,
+        "Thumbnail:OK": 2
+      },
+      "PartialPageFrames": 0,
+      "OriginalsUnchanged": true
+    },
+    "tiff_problem": {
+      "Files": 42,
+      "Prepared": 38,
+      "InspectedPages": 84,
+      "Checks": {
+        "Page:DecodeFailed": 35,
+        "Thumbnail:DecodeFailed": 35,
+        "Layers:OK": 84,
+        "Page:OK": 53,
+        "Thumbnail:OK": 53
+      },
+      "PartialPageFrames": 0,
+      "OriginalsUnchanged": true
+    }
+  },
+  "Native": {
+    "test_pdf_stamps": {
+      "Files": 5,
+      "Prepared": 5,
+      "InspectedPages": 7,
+      "Checks": {
+        "Page:OK": 7,
+        "Thumbnail:OK": 7,
+        "Layers:OK": 7
+      },
+      "PartialPageFrames": 0,
+      "OriginalsUnchanged": true
+    },
+    "tiff_problem": {
+      "Files": 42,
+      "Prepared": 42,
+      "InspectedPages": 88,
+      "Checks": {
+        "Page:OK": 88,
+        "Thumbnail:OK": 88,
+        "Layers:OK": 88
+      },
+      "PartialPageFrames": 33,
+      "OriginalsUnchanged": true
+    }
+  },
+  "Managed": {
+    "test_pdf_stamps": {
+      "Files": 5,
+      "Prepared": 5,
+      "InspectedPages": 7,
+      "Checks": {
+        "Page:OK": 7,
+        "Thumbnail:OK": 7,
+        "Layers:OK": 7
+      },
+      "PartialPageFrames": 0,
+      "OriginalsUnchanged": true
+    },
+    "tiff_problem": {
+      "Files": 42,
+      "Prepared": 37,
+      "InspectedPages": 83,
+      "Checks": {
+        "Page:OK": 83,
+        "Thumbnail:OK": 83,
+        "Layers:OK": 83,
+        "Page:DecodeFailed": 5,
+        "Thumbnail:DecodeFailed": 5
+      },
+      "PartialPageFrames": 33,
+      "OriginalsUnchanged": true
+    }
+  }
+}
