@@ -22,8 +22,8 @@ public sealed class ElectronicFormNavigationPolicy:IElectronicFormNavigationPoli
             ||BrowserOrigins.EnforceNavigationOrigins&&!(template.Length>0&&navigation.AuthorizeDocumentTypeOrigin)
                 &&!navigation.AllowedOrigins.Contains(source.GetLeftPart(UriPartial.Authority)))
             throw new DocumentContentException("Адрес электронной формы не настроен или не разрешён на этом стенде.");
-        // DocControl.cs:5671-5689. The normal branch uses "1" even in a separate
-        // window when Subscribe is empty; IsMain only participates in the legacy catch.
+        // DocControl.cs:5671-5689. Обычная ветвь использует "1" даже в отдельном
+        // окне при пустом Subscribe; IsMain участвует только в прежнем catch.
         string address=template.Length==0?source.OriginalString:template;
         string identity="id="+navigation.Metadata.DocumentId.ToString(CultureInfo.InvariantCulture)+"&docview="+
             (navigation.Subscription!=Guid.Empty?navigation.Subscription.ToString("D"):"1");

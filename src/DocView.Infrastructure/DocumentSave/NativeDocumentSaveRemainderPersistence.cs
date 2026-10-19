@@ -47,7 +47,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
                 DocumentSaveRemainderPersistenceState.Intent);
         }
         finally { CryptographicOperations.ZeroMemory(plain); CryptographicOperations.ZeroMemory(encrypted); }
-        // Intent is durable before the first byte copy. Any lost acknowledgment requires readonly verification.
+        // Намерение устойчиво сохранено до копирования первого байта. Потеря любого подтверждения требует проверки только чтением.
         await journal.WriteRemainderAsync(entry, null, ct).ConfigureAwait(false);
         await artifacts.RetainAsync(capture.RetentionOperationId, capture.Remainder, ct).ConfigureAwait(false);
         await artifacts.VerifyAsync(capture.RetentionOperationId, capture.Remainder, ct).ConfigureAwait(false);
@@ -103,7 +103,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         Match(entry, capture);
         if (entry.State == DocumentSaveRemainderPersistenceState.Released) return true;
-        // Independently enforce the first fence even if a caller bypasses the Application owner.
+        // Независимо обеспечиваем первый барьер, даже если вызывающий обходит владельца Application.
         var first = await journal.ReadAsync(capture.First.OperationId, ct).ConfigureAwait(false);
         if (first is null || first.ActorId != actorId || first.Backend != capture.First.Backend ||
             first.OperationId != capture.First.OperationId || first.Mode != capture.First.Mode ||

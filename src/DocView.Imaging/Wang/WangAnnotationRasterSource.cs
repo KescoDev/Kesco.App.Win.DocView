@@ -98,8 +98,8 @@ internal static class WangAnnotationRasterSource
                 try { image = WangDibDecoder.Decode(values.Original.BorrowPayload(dib), token); }
                 catch (UnsupportedDocumentFeaturesException error) when (error.Diagnostic is not null)
                 { throw new UnsupportedDocumentFeaturesException() { Diagnostic = error.Diagnostic with { MarkOrdinal = mark.Ordinal, MarkKind = attributes.Kind, CodePage = values.SourceCodePage } }; }
-            // Source draws the embedded DIB after the known primitive; known line/other branches have no
-            // independent drawing in this legacy path. An image mark without embedded bytes is incomplete.
+            // Источник рисует встроенный DIB после известного примитива; известные ветви линий и прочих объектов не имеют
+            // независимой отрисовки в этом прежнем пути. Пометка изображения без встроенных байтов неполна.
             if (kind is 1 or 2 && image is null) throw WangReadFailure.Refuse("WangRaster", "EmbeddedDibMissing", mark: mark);
             yield return new(kind, bounds, item.Edit?.Style ?? new(attributes.PrimaryColor, attributes.SecondaryColor, attributes.LineWidth, font),
                 rotation, mark.Text?.Orientation ?? 0, item.Edit is null ? mark.Text?.Value : item.Edit.Text, image);

@@ -56,8 +56,8 @@ public sealed partial class StandDocumentSaveBoundary
             }
             catch when (observed is not null)
             {
-                // Allocated private identities were independently observed before file dispatch. They permit
-                // exact reconciliation, never a content-success claim, rollback, cleanup or another dispatch.
+                // Выделенные частные идентификаторы независимо наблюдались до отправки файла. Они допускают
+                // точную сверку, но не утверждение успешного содержимого, откат, очистку или повторную отправку.
                 throw new DocumentSaveDispatchException(observed);
             }
             finally
@@ -93,7 +93,7 @@ public sealed partial class StandDocumentSaveBoundary
         {
             var type = Volatile.Read(ref directory).Types.Single(x => x.TypeId == intent.Properties.Values.TypeId);
             var values = intent.Properties.Values;
-            // Stand clock/defaults are explicit simulator facts, not a reproduction of server trigger internals.
+            // Часы и значения по умолчанию стенда являются явными данными имитатора, не воспроизведением внутреннего устройства серверных триггеров.
             var properties = new DocumentPropertySnapshot(ids.DocumentId, actorId, values,
                 values.Date?.ToDateTime(TimeOnly.MinValue), actorId, actorId, now, now, [], [], false,
                 type.HasCustomName, 0, DocumentPropertyFields.All);

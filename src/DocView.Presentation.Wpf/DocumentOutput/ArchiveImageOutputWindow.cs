@@ -121,8 +121,8 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         try
         {
             await model.DisposeAsync(); allowClose = true;
-            // Even synchronous cleanup must leave the original cancelled OnClosing before calling Close again.
-            // WPF refuses a reentrant Close, otherwise leaving allowClose=true with an uncompleted closed receipt.
+            // Даже синхронная очистка должна выйти из исходного отменённого OnClosing до повторного Close.
+            // WPF отказывает при повторном входе в Close, иначе оставляя allowClose=true с незавершённым подтверждением закрытия.
             await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
         }
         catch (Exception error)

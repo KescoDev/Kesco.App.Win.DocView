@@ -53,8 +53,8 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
             if (thumbnail && source is not null && sourceImage is { } loaded && loaded.ImageId == image.ImageId &&
                 loaded.DocumentId == image.DocumentId && loaded.Pages == image.DeclaredPages && loaded.Bytes == image.DeclaredBytes && loaded.Format == image.Format)
             {
-                // This immutable working lease was prepared during this image load. Thumbnail decode does not
-                // reenter the generic guarded full-page path or poll stand metadata for every visible page.
+                // Это неизменяемое рабочее право удержания подготовлено при загрузке изображения. Декодирование миниатюры не
+                // входит повторно в общий защищённый путь полной страницы и не опрашивает метаданные стенда для каждой видимой страницы.
                 var native = source.NativePages[pageIndex];
                 var preparedPage = new EditingPage(Guid.NewGuid(), source.Id, pageIndex, native, new(quarterTurns), native.Bounds);
                 return await artifacts.RenderThumbnailAsync(source, preparedPage, maxWidth, maxHeight, linked.Token).ConfigureAwait(false);
@@ -77,8 +77,8 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
                 bool transferred = false;
                 try
                 {
-                    // OpenSource already observed canonical ownership and independently hashed its guarded copy.
-                    // A second full file verification here would needlessly reread the compressed document.
+                    // OpenSource уже проверил каноническое владение и независимо вычислил хеш защищённой копии.
+                    // Вторая полная проверка файла здесь без необходимости перечитала бы сжатый документ.
                     var captured = await owner.ReadEditingSourceBindingAsync(access, linked.Token).ConfigureAwait(false);
                     if (!string.Equals(prepared.Sha256, captured.Artifact.Sha256, StringComparison.OrdinalIgnoreCase) ||
                         !await owner.RecheckEditingSourceAsync(access, captured, linked.Token).ConfigureAwait(false))
@@ -106,7 +106,7 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         { throw new DocumentContentException("Изображение изменилось. Обновите список вариантов."); }
         catch (Exception error)
         {
-            // Common default-deny logging admits the fixed operation/outcome and reviewed CLR type only.
+            // Общее журналирование с запретом по умолчанию допускает только фиксированные операцию, исход и проверенный тип CLR.
             logger.LogWarning("Standalone preview failed with {ExceptionType}", error.GetType().Name);
             throw new PreviewException("Не удалось открыть текущую страницу документа стенда. Обновите список вариантов.");
         }

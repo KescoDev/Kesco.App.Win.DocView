@@ -62,7 +62,7 @@ internal static class PdfEditableAnnotation
     /// <summary>Записывает только поддерживаемый нами профиль и обычные подписи в закрытую аннотацию вызывающей стороны.</summary>
     internal static void Write(FpdfAnnotationT annotation, NativeAnnotationEdit edit, NativePdfBox nativeBounds, int pageTurns)
     {
-        // JSON escaping must never silently replace an invalid surrogate in private style/index metadata.
+        // Экранирование JSON не должно неявно подменять недопустимый суррогат в частных метаданных стиля и индекса.
         foreach (string? text in new[] { edit.Style.Font?.Family, edit.IndexLabel, edit.Group, edit.Text })
             if (text is not null) _ = Unicode.GetByteCount(text);
         var value = JsonSerializer.Serialize(new Profile(1, edit.Kind, edit.Style, edit.IndexLabel, pageTurns, nativeBounds), Options);
@@ -70,7 +70,7 @@ internal static class PdfEditableAnnotation
         SetString(annotation, Key, value);
         SetString(annotation, "T", edit.Group ?? string.Empty);
         SetString(annotation, "Contents", edit.Text ?? string.Empty);
-        // TIFF conversion supplies the original first-save instant. Ordinary edits leave an existing PDF date untouched.
+        // Преобразование TIFF предоставляет исходный момент первого сохранения. Обычные правки не меняют существующую дату PDF.
         if (edit.CreationUnixSeconds is { } created) SetString(annotation, "CreationDate", CreationDate(created));
     }
 

@@ -144,7 +144,7 @@ public sealed class MailingListViewModel(MailingListService service, bool sortBy
                 MailingListEditMode.Delete => await service.DeleteAsync(id!.Value, token),
                 _ => false
             };
-            // Confirmation is retained before any cancellation-sensitive refresh; closing the editor performs no second write.
+            // Подтверждение сохраняется до обновления, чувствительного к отмене; закрытие редактора не выполняет вторую запись.
             LastWriteSucceeded = saved; Status = saved ? "Изменения сохранены." : "Список недоступен или право владельца утрачено. Обновите список.";
             if (!saved) RequiresRefresh = true;
         }, true);

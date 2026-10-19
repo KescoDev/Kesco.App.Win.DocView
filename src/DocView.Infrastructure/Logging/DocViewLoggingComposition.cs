@@ -15,11 +15,11 @@ public static class DocViewLoggingComposition
     /// <summary>Создаёт собственную стандартную фабрику; вызывающая сторона также ожидает ограниченное завершение приёмника вне интерфейса.</summary>
     public static ILoggerFactory CreateFactory(JsonFileLoggerProvider sink) => LoggerFactory.Create(builder =>
     {
-        // Console snapshots are captured by the provider before its closed file projection.
-        // Applying erasure in the factory would irreversibly erase the authorized live projection.
+        // Снимки консоли фиксируются поставщиком до его закрытого файлового представления.
+        // Удаление данных в фабрике необратимо очистило бы разрешённое действующее представление.
         builder.Services.AddSingleton<IRedactorProvider>(NullRedactorProvider.Instance);
-        // Generated classified events require an explicit pass-through provider in readable mode;
-        // simply omitting EnableRedaction silently erases their values in the generated fallback.
+        // Созданные классифицированные события требуют явного пропускающего поставщика в читаемом режиме;
+        // простое отсутствие EnableRedaction неявно удаляет их значения в созданном запасном пути.
         builder.EnableRedaction(redaction => redaction.ApplyDiscriminator = false);
         builder.SetMinimumLevel(LogLevel.Trace).AddProvider(sink);
     });

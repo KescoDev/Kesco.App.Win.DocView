@@ -34,7 +34,7 @@ internal static class AnnotationInspectionHost
                 UnsupportedDocumentFeaturesException or NotSupportedException => "UnsupportedContent",
                 _ => "InspectionFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Closing parent pipe owns cancellation. */ }
+            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Закрытие родительского канала управляет отменой. */ }
             return 4;
         }
     }

@@ -38,7 +38,7 @@ internal sealed partial class NativeFaxDesktop
             });
             subscriptions.SelectFaxFolders([folder]);
         }
-        // Only invalidation is produced here. Authorized SQL reread remains in the model/service.
+        // Здесь создаётся только сигнал сброса. Перечитывание SQL с проверкой доступа остаётся в модели и службе.
         watching = Task.Run(async () =>
         {
             var token = invalidationLifetime.Token;

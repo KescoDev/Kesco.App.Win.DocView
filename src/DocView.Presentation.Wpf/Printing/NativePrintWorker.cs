@@ -108,7 +108,7 @@ public static class NativePrintWorker
         if (command.Operation != "submit" || command.Copies is < 1 or > 999) throw new InvalidDataException();
         var orientation = command.Orientation == PrintOrientation.Auto ? PrintOrientation.Portrait : command.Orientation;
         var surface = Surface(queue, orientation);
-        // The driver configuration may have changed while pages were being prepared. Never silently re-layout them.
+        // Конфигурация драйвера могла измениться при подготовке страниц. Не меняем их компоновку неявно.
         if (surface != command.Surface) return new(DeliveryIssue.SourceChanged);
         if (command.Orientation == PrintOrientation.Auto && Surface(queue, PrintOrientation.Landscape) != command.LandscapeSurface)
             return new(DeliveryIssue.SourceChanged);
@@ -134,7 +134,7 @@ public static class NativePrintWorker
         var ticket = Ticket(queue, orientation, 1);
         var capabilities = queue.GetPrintCapabilities(ticket);
         var area = capabilities.PageImageableArea ?? throw new InvalidDataException();
-        // Resolution is inherited from the actual driver ticket, as in legacy, never replaced by an arbitrary new DPI.
+        // Разрешение наследуется из фактических параметров драйвера, как в исходной системе, без подмены произвольным новым DPI.
         var resolution = ticket.PageResolution ?? throw new InvalidDataException();
         var surface = new PrintSurface(capabilities.OrientedPageMediaWidth ?? 0, capabilities.OrientedPageMediaHeight ?? 0,
             area.OriginWidth, area.OriginHeight, area.ExtentWidth, area.ExtentHeight, resolution.X ?? 0, resolution.Y ?? 0);
@@ -156,7 +156,7 @@ public static class NativePrintWorker
         failureStage = NativePrintFailureStage.RenderOpen;
         using var document = new XpsDocument(output, FileAccess.ReadWrite);
         var writer = XpsDocument.CreateXpsDocumentWriter(document);
-        // Copies belong to the final spooler ticket, not to repeated raster content in the prepared XPS.
+        // Копии относятся к окончательным параметрам диспетчера печати, а не к повторённому растровому содержимому подготовленного XPS.
         var renderTicket = ticket?.Clone();
         if (renderTicket is not null) renderTicket.CopyCount = null;
         int nextPageTicket = 0;

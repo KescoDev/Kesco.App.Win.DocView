@@ -56,7 +56,7 @@ internal sealed partial class PdfTiffOutputSource
         if (!intent.Edits.IsDefaultOrEmpty)
             foreach (var edit in intent.Edits.Where(edit => edit.SourceOrdinal is null)) result.Add(Project(edit, intent, window));
         if (result.Count > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
-        // Wang paints stable numeric index order. Renumbering historical PDF labels would change note identity.
+        // Wang рисует в постоянном порядке числовых индексов. Перенумерация прежних меток PDF изменила бы идентификатор заметки.
         int? previous = null;
         foreach (var note in result)
         {

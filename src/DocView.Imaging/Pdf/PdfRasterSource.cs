@@ -88,7 +88,7 @@ internal static class PdfRasterSource
                     double right = (intent.Crop.X + intent.Crop.Width) / intent.Page.Width * nativeWidth;
                     double top = intent.Crop.Y / intent.Page.Height * nativeHeight;
                     double bottom = (intent.Crop.Y + intent.Crop.Height) / intent.Page.Height * nativeHeight;
-                    // Only ROI samples are embedded; full coordinate space keeps note AP/font geometry independent of crop.
+                    // Встраиваются только отсчёты области интереса; полное пространство координат сохраняет независимость геометрии AP и шрифта заметки от обрезки.
                     if (nativeWidth <= 0 || nativeHeight <= 0 ||
                         fpdf_edit.FPDFImageObjSetMatrix(image, right - left, 0, 0, bottom - top, left, nativeHeight - bottom) == 0)
                         throw new IOException("Raster PDF physical matrix failed.");

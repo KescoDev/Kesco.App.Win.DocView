@@ -114,8 +114,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            // A failed storage location is shared by all pages/images in this renderer.
-            // Retry only on later demand, never once per thumbnail or in a background loop.
+            // Недоступное место хранения общее для всех страниц и изображений этого средства отрисовки.
+            // Повторяем только по последующему запросу, не для каждой миниатюры и не в фоновом цикле.
             if (notificationClock.GetUtcNow() < notificationRetryAfter) return;
             try
             {
@@ -124,7 +124,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                // Cancellation wins even if the interrupted filesystem operation reports IO failure.
+                // Отмена имеет приоритет, даже если прерванная операция файловой системы сообщает ошибку ввода-вывода.
                 linked.Token.ThrowIfCancellationRequested();
                 notificationRetryAfter = notificationClock.GetUtcNow().AddMinutes(1);
                 logger.LogError(new EventId(2119, "ArchiveMetadataNotificationWriteFailed"),

@@ -38,7 +38,7 @@ internal sealed partial class NativeDocumentSaveDesktop
             { AcquiredFaxSource = source, CaptureFaxOperationId = operation };
             DocumentSaveWindow? window = null;
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
-            // Acquisition namespace authorizes the fax source; saved document reads use the actor's native Work origin.
+            // Пространство имён получения документов разрешает источник факса; сохранённые документы читаются с исходным происхождением Work действующего лица.
             var model = new DocumentSaveViewModel(review, saves!, interaction, actor, selected.ArchiveId, new WorkDocumentContext(new(actor, null)),
                 DocumentSaveBackend.NativeArchive, new(new(0, "", "", null, false, ""), false, false, []),
                 defaults, logging.CreateLogger<DocumentSaveViewModel>());
@@ -50,7 +50,7 @@ internal sealed partial class NativeDocumentSaveDesktop
             }
             finally { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }
             if (request is null) return Cancelled();
-            pinOperation(operation); // Before any awaited admission/dispatch: a lost result must not allocate another save.
+            pinOperation(operation); // До любого ожидаемого допуска или отправки: потерянный результат не должен выделять новое сохранение.
             return await new FaxSaveWorkflow(store, saves!).SaveAsync(request, ct);
         }
         static DocumentSaveResult Cancelled() => new(Guid.NewGuid(), DocumentSaveOutcome.NotStarted, DocumentSavePhase.Accepted,

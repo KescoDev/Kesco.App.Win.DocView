@@ -88,11 +88,11 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
         string reason = Regex.Replace(safe.Reason.Trim(), @"\s+", " ", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         string fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", safe.DatabaseKey,
             safe.Kind, safe.Operation, safe.CommandType, safe.Number, safe.State, safe.Severity, safe.ProviderType, safe.HResult, reason))));
-        // Callbacks serialize with close/admission; callbacks must only enqueue and never synchronously invoke UI.
+        // Обратные вызовы последовательны относительно закрытия и приёма; должны только ставить работу в очередь, не вызывая интерфейс синхронно.
         lock (gate)
         {
             if (closed) return false;
-            // File records every actual publication. Only the human notification uses cooldown.
+            // Файл фиксирует каждую фактическую публикацию. Пауза применяется только к уведомлению человека.
             try { log(new(readable ? safe : safe with { Reason = "[REDACTED]" }, 0, fingerprint)); }
             catch { deliveryFailures++; }
             long now = time.GetTimestamp(), suppressed = 0;

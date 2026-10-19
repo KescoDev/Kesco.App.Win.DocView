@@ -101,7 +101,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     /// <summary>Файловые правила категорий применяются до очереди; включение Debug-консоли не расширяет сбор на диск.</summary>
     private bool FileAllows(LogEvent value)
     {
-        return true; // Trace..Critical file admission is independent of all human display settings.
+        return true; // Допуск в файл Trace..Critical независим от всех настроек отображения человеку.
     }
     /// <summary>Проверяет начальное назначение до WPF; недоступный сборщик не должен препятствовать запуску приложения.</summary>
     private bool PrepareFile()

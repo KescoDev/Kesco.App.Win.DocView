@@ -28,7 +28,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         if (owner is null) return new();
         width = double.IsFinite(available.Width) ? Math.Max(1, available.Width) : Math.Max(MinimumWidth, ActualWidth);
         height = double.IsFinite(available.Height) ? Math.Max(0, available.Height) : Math.Max(TileHeight, ActualHeight);
-        // The bound covers every visible tile even in a tall viewport.
+        // Ограничение покрывает все видимые плитки даже в высокой области просмотра.
         int rowsVisible = Math.Max(1, (int)Math.Ceiling(height / TileHeight) + 1);
         int nextColumns = Math.Max(1, Math.Min(Math.Min(8, 128 / rowsVisible), (int)Math.Floor(width / MinimumWidth)));
         if (!ImageResizeGesture.IsDeferred(this) && columns != nextColumns) { offset = Math.Floor(offset / TileHeight) * columns / nextColumns * TileHeight; columns = nextColumns; }
@@ -36,7 +36,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
         offset = Math.Clamp(offset, 0, Math.Max(0, extent - height));
         int first = Math.Min(owner.Items.Count, (int)Math.Floor(offset / TileHeight) * columns);
         int last = Math.Min(owner.Items.Count - 1, (int)Math.Ceiling((offset + height) / TileHeight) * columns - 1);
-        // Accessing children initializes the items host's generator on its first measure.
+        // Доступ к потомкам инициализирует генератор узла размещения элементов при первом измерении.
         var children = InternalChildren;
         var generator = ItemContainerGenerator;
         for (int i = InternalChildren.Count - 1; i >= 0; i--)
@@ -56,7 +56,7 @@ internal sealed class ThumbnailTilePanel : VirtualizingPanel, IScrollInfo
                 for (int index = first; index <= last; index++, childIndex++)
                 {
                     var child = (UIElement)generator.GenerateNext(out bool created);
-                    // Recycled containers can be returned with created=false while detached from this panel.
+                    // Повторно используемые контейнеры могут возвращаться с created=false, будучи отсоединёнными от панели.
                     if (created || !children.Contains(child))
                     {
                         if (childIndex >= InternalChildren.Count) AddInternalChild(child); else InsertInternalChild(childIndex, child);

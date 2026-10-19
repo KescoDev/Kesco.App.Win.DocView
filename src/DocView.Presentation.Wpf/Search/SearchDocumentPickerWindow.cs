@@ -65,7 +65,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         root.RowDefinitions.Add(new() { Height = new GridLength(1) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 100 });
         root.RowDefinitions.Add(new() { Height = new GridLength(48) });
-        // Keeps source query/actions above DocGrid while making both commands visible at the legacy minimum width.
+        // Сохраняет исходные запрос и действия над DocGrid, оставляя обе команды видимыми при прежней минимальной ширине.
         var header = new Grid { Margin = new Thickness(8) }; root.Children.Add(header);
         header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
@@ -153,8 +153,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }; DialogCaptions.Name(vertical, "Изменить размер панелей"); Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
-        // The read-only nested picker borrows the same viewer composition as main/standalone windows.
-        // Its exact query/relation scope remains owned by the portable picker surface.
+        // Вложенный диалог выбора только для чтения заимствует ту же сборку просмотра, что и главное и отдельные окна.
+        // Его точная область запроса и отношений остаётся у независимого от среды представления выбора.
         if (surface.Preview is { } previewModel)
         {
             contentSurface = contentFactory?.Invoke(previewModel) ?? new DocumentContentSurface(previewModel, this.logger);
@@ -286,7 +286,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
         try
         {
-            // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
+            // Неуправляемый браузер и привязки миниатюр должны завершить операции до освобождения заимствованного права удержания предпросмотра.
             await SearchWindowShutdown.DrainAllAsync(
                 () => notifications?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 () => contentSurface?.DisposeAsync().AsTask() ?? Task.CompletedTask,

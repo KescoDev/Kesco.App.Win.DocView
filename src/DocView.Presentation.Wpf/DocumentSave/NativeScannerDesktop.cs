@@ -24,7 +24,7 @@ internal static class NativeScannerDesktop
         {
             if (!parent.Dispatcher.CheckAccess())
             { await parent.Dispatcher.InvokeAsync(() => ReviewAsync(batch, token)).Task.Unwrap(); return; }
-            // The scanner model retains batch ownership across this entire await, including failed close.
+            // Модель сканера сохраняет владение пакетом на протяжении всего await, включая ошибку закрытия.
             string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "DocView", "NativeScanner", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
             await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(directory); }, token);

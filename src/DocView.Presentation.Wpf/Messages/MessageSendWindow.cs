@@ -116,7 +116,7 @@ internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
     internal Task CloseOwnedAsync()
     {
         if (closeTask is not null) return closeTask;
-        // Publish before cancellation callbacks can reenter the owner or the post-save completion observer.
+        // Публикуем до того, как обратные вызовы отмены смогут повторно войти во владельца или наблюдатель завершения после сохранения.
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); closeTask = completion.Task;
         _ = CloseObservedAsync(completion); return closeTask;
     }

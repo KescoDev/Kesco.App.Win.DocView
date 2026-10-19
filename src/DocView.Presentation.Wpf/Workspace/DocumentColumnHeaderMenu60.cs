@@ -18,7 +18,7 @@ internal static class DocumentColumnHeaderMenu60
             style.Setters.Add(new EventSetter(FrameworkElement.ContextMenuOpeningEvent,
                 new ContextMenuEventHandler((sender, args) =>
                 {
-                    // Stop the bubbling header event before the grid's row-menu producer sees it.
+                    // Останавливаем всплывающее событие заголовка до его получения источником меню строки таблицы.
                     args.Handled = true;
                     if (sender is not DataGridColumnHeader header || current?.Invoke() == false) return;
                     var captured = grid.Columns.ToArray();

@@ -45,7 +45,7 @@ public sealed class DocumentSavePreferencesService(IDocumentSavePreferencesStore
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
             T value = await action(linked.Token).ConfigureAwait(false);
-            // A confirmed write receipt survives cancellation arriving after its provider response.
+            // Подтверждение записи переживает отмену, поступившую после ответа поставщика.
             if (!write) linked.Token.ThrowIfCancellationRequested();
             outcome = value is false || value is null ? "Unavailable" : "Completed"; return value;
         }

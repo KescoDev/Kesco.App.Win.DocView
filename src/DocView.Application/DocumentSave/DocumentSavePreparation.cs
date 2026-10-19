@@ -66,8 +66,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             if (entries.Count >= MaximumOperations) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             if (request.Selection.RetainPageRemainder) RemainderOwner.Reserve(request);
             var entry = new Entry(this, request); entries.Add(request.OperationId, entry);
-            // The owned task also builds potentially 100,000 page metadata records away from a caller's UI context.
-            // It always runs its completion handler, including cancellation before the first native request.
+            // Собственная задача также строит потенциально 100,000 записей метаданных страниц вне контекста интерфейса вызывающего.
+            // Она всегда выполняет обработчик завершения, включая отмену до первого запроса неуправляемого кода.
             entry.Execution = Task.Run(() => PrepareOwnedAsync(entry, token));
             return entry.Completion.Task;
         }
@@ -190,7 +190,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             token.ThrowIfCancellationRequested();
             if (entry.Request.Source is PreparedRemainderDocumentSaveSource)
             {
-                // Loan from the separate remainder owner; entry.Leases must never dispose this borrowed file.
+                // Заимствование у отдельного владельца остатка; entry.Leases не должен освобождать этот заимствованный файл.
                 var borrowed = RemainderOwner.LendReplacementArtifact(entry.Request);
                 token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(borrowed); return;
             }
@@ -235,7 +235,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
         catch (Exception error)
         {
-            // The coordinator owns observation/classification. Never log the import path or an unreviewed error message.
+            // Координатор владеет наблюдением и классификацией. Не журналируем путь импорта и непроверенное сообщение ошибки.
             entry.Completion.TrySetException(error);
         }
     }
@@ -283,7 +283,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
     private async Task ReleaseOwnedAsync(Entry entry)
     {
         await entry.Execution.ConfigureAwait(false);
-        // Observe a failed preparation even if its original caller switched directly to owned cleanup.
+        // Наблюдаем ошибку подготовки, даже если исходный вызывающий сразу перешёл к собственной очистке.
         if (entry.Completion.Task.IsFaulted) _ = entry.Completion.Task.Exception;
         IEditingArtifactLease[] leases;
         lock (sync) leases = entry.Leases.AsEnumerable().Reverse().ToArray();

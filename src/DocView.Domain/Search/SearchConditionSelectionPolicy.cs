@@ -53,7 +53,7 @@ public static class SearchConditionSelectionPolicy
         var additions = new List<string>(); var removals = new List<int>();
         if (selected)
         {
-            // An explicitly activated dependent needs its real owner and sibling fields, not an orphan XML node.
+            // Явно включённой зависимости нужны настоящий владелец и соседние поля, а не отдельный осиротевший узел XML.
             while (rule.Main is { } main) rule = SearchConditionRules.Find(main)!;
             AddFamily(rule.Name);
             AddFamily(name);

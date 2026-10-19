@@ -47,7 +47,7 @@ internal sealed partial class EditingWorkerTransport
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
         logger.LogInformation("Stamp composition result {Width}x{Height}, pages {PageCount}, source evidence {SourceEvidencePresent}, source geometry {SourceGeometryPresent}, stamp view {StampViewPresent}",
             reply.Width, reply.Height, reply.PageCount, false, frame.SourceGeometry is not null, frame.StampView is not null);
-        // A base file stamp does not describe DB overlays. Never forward base-only evidence into rendition reuse.
+        // Отметка базового файла не описывает наложения базы данных. Не передаём свидетельства только базового слоя для повторного использования отображения.
         return new PageFrame(frame.PageCount, frame.Width, frame.Height, pixels, checked(frame.DecodeMilliseconds + reply.ElapsedMilliseconds),
             SourceEvidence: null, StampView: frame.StampView) { SourceGeometry = frame.SourceGeometry, PdfDiagnostics = frame.PdfDiagnostics, HasMissingRasterBlocks = frame.HasMissingRasterBlocks };
     }, TimeSpan.FromSeconds(30), token);

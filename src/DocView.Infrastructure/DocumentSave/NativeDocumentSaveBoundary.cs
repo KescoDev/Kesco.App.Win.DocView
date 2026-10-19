@@ -48,7 +48,7 @@ public sealed class NativeDocumentSaveBoundary(INativeDocumentSaveRepository rep
         if (after is null || before.Archive != after.Archive || before.Image != after.Image ||
             before.MainImageId != after.MainImageId || !before.Properties.HasSameRevision(after.Properties))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-        // Completed groups come solely from the trusted original journal, never inference from arbitrary server rows.
+        // Завершённые группы берутся только из доверенного исходного журнала, не выводятся из произвольных серверных строк.
         return new(entry.Identities, entry.ArchiveId, entry.Artifact, true, entry.Completed,
             DocumentSaveBackend.NativeArchive, after.Image, after.MainImageId, after.Properties);
     }

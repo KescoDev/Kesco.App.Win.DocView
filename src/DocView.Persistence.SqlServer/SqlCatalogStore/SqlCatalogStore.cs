@@ -39,7 +39,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
             }
             catch (Exception error) { completion.TrySetException(error); }
         }
-        // Awaiting the owner's completed task also observes failed initialization; never detach a faulted producer.
+        // Ожидание завершённой задачи владельца также наблюдает ошибку инициализации; не оставляем источник с ошибкой без владельца.
         if (owner) await completion.Task.ConfigureAwait(false);
         else await completion.Task.WaitAsync(token).ConfigureAwait(false);
     }

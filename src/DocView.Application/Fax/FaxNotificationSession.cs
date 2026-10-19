@@ -17,7 +17,7 @@ public sealed class FaxNotificationSession : IDisposable
         lock (sync)
         {
             if (closed || messageType != 12 || folder != folderId) return;
-            try { Invalidated?.Invoke(); } catch { /* A hint never initiates a write here. */ }
+            try { Invalidated?.Invoke(); } catch { /* Подсказка здесь никогда не запускает запись. */ }
         }
     }
     /// <summary>Закрывает допуск и освобождает ссылки наблюдателей; не завершает внешние процессы и транспорт.</summary>

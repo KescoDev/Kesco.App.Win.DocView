@@ -65,7 +65,7 @@ public sealed partial class DocumentEditingSession
             var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
             if (confirmed != DocumentEditingAvailability.Available)
             { availability = confirmed; return null; }
-            // Sole-consumer publication is atomic with this cancellation check; no graph or dirty checkpoint changes.
+            // Публикация единственного обработчика атомарна с этой проверкой отмены; граф и контрольная точка изменений не меняются.
             var descriptor = new EditingPreparedOutput(candidate.Id, snapshot.Revision, snapshot.Format, candidate.Bytes, included.Length);
             preparedOutput = new(candidate, descriptor); accepted = true; return descriptor;
         }

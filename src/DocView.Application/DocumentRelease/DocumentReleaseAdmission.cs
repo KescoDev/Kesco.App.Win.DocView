@@ -74,7 +74,7 @@ public sealed class DocumentReleaseAdmission
             linked.Token.ThrowIfCancellationRequested(); enteredWriter = true;
             var result = await audits.WriteAsync(request, linked.Token).ConfigureAwait(false)
                 ?? DocumentReleaseAuditResult.Unknown(DocumentReleaseIssue.ProtocolFailure);
-            // A confirmed write is retained even if the caller/deadline was cancelled after its acknowledgment.
+            // Подтверждённая запись сохраняется, даже если вызывающий или срок отменены после её подтверждения.
             if (result.Status != DocumentReleaseAuditStatus.Admitted && result.Issue == DocumentReleaseIssue.Cancelled &&
                 !token.IsCancellationRequested && deadline.IsCancellationRequested)
                 result = result.Status == DocumentReleaseAuditStatus.Unknown
@@ -131,6 +131,6 @@ public sealed class DocumentReleaseAdmission
                 "Release primitive {Primitive}: {OperationId}; {Outcome}; {Issue}; elapsed {ElapsedMs} ms; thread {ThreadId}",
                 operation, operationId, outcome, issue, elapsed, Environment.CurrentManagedThreadId);
         }
-        catch (Exception) { /* Logging cannot replace the owned dependency outcome or cancellation. */ }
+        catch (Exception) { /* Журналирование не может подменить исход собственной зависимости или отмену. */ }
     }
 }

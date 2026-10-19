@@ -57,8 +57,8 @@ internal sealed partial class DocumentSaveStandDesktop
         }
         finally
         {
-            // Capture actual first/local/fax recovery before failed close can prevent its return.
-            // A pinned second belongs to the remainder owner and must never replace the root's first handle.
+            // Фиксируем фактическое восстановление первого, локального сохранения и факса до того, как ошибка закрытия помешает возврату.
+            // Закреплённая вторая операция принадлежит владельцу остатка и не должна подменять первый дескриптор корня.
             try
             {
                 var observed = model.HasCurrentResult ? model.Result : null;
@@ -84,7 +84,7 @@ internal sealed partial class DocumentSaveStandDesktop
         try { await DrainRuntimeAsync(); }
         catch
         {
-            // An early proof/ownership refusal must preserve exact-result recovery, not strand the live coordinator behind a UI flag.
+            // Ранний отказ проверки или владения должен сохранять восстановление точного результата, не оставляя действующий координатор недоступным за флагом интерфейса.
             stopping = runtime?.IsOperational != true;
             if (!stopping && host is null) host = CreateEditingHost(runtime!);
             Changed?.Invoke(this, EventArgs.Empty); throw;

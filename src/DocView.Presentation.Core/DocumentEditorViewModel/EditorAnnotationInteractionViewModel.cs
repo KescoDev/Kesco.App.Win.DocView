@@ -112,7 +112,7 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
             _ => new EditingRectangle(Math.Clamp(original.X + dx, 0, page.Geometry.Width - original.Width),
                 Math.Clamp(original.Y + dy, 0, page.Geometry.Height - original.Height), original.Width, original.Height)
         };
-        // Native floating edges are validated without inventing a persisted epsilon or clipping a future Domain request.
+        // Исходные вещественные границы проверяются без вымышленного сохраняемого допуска и обрезки будущего запроса Domain.
         if (!page.Geometry.AllowsCrop(next)) return false;
         candidate = next; Changed(); return true;
     }
@@ -146,7 +146,7 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
                 var grid = StampGeometry.PdfPageSpace(page.Geometry.Width, page.Geometry.Height);
                 scale = new(grid.Width / page.Geometry.Width, grid.Height / page.Geometry.Height);
             }
-            catch (NotSupportedException) { /* No guessed grid for an otherwise viewable native PDF. */ }
+            catch (NotSupportedException) { /* Не угадываем сетку для PDF, который и без того можно просмотреть собственными средствами. */ }
         }
         var layers = EditingAnnotationOrder.BackToFront(annotations.Marks).Where(editor.AnnotationView.Includes)
             .Where(mark => mark.Bounds is { IsFinite: true, Width: > 0, Height: > 0 }).Reverse().ToImmutableArray();

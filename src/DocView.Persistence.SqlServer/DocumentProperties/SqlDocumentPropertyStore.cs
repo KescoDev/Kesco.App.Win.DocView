@@ -112,7 +112,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
                 dispatched = true;
                 RequireResponse(await database.ExecuteNonAtomicAsync<WriteResponse>("Properties.Metadata", sql, values, token).ConfigureAwait(false));
                 var after = await ObserveAsync(receiptOrigin, original.DocumentId, original.ActorId, "Properties.Metadata.Receipt").ConfigureAwait(false);
-                // Original tДокументы_InsUpd normalizes only SQL spaces in the persisted number.
+                // Исходная процедура вставки и обновления нормализует только пробелы SQL в сохраняемом номере.
                 string number = candidate.TypeId is 2140 or 2144 ? candidate.Number.Replace(" ", "", StringComparison.Ordinal) : candidate.Number;
                 var normalized = candidate with { Number = number.Trim(' ') };
                 if (after.Values != normalized || after.PersistedDate != newDate ||
@@ -149,7 +149,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
     /// <summary>Наблюдает нормальное исходное завершение независимо от поздней отмены вызывающей стороны; исходный ответ записи не является достоверным подтверждением.</summary>
     private async Task<DocumentPropertySnapshot> ObserveAsync(DocumentReadContext origin, int id, int actorId, string operation)
     {
-        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        // Независимое подтверждение SQL использует срок ожидания исполнителя, переживая позднюю отмену вызывающего.
         var values = Parameters(origin, id, out var prelude, out var filter);
         var rows = await database.QueryAsync<PropertyRow>(operation, DocumentPropertySql.Actor + prelude +
             """

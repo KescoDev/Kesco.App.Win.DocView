@@ -35,11 +35,11 @@ internal static class LegacyHostFatal59
             using (var file = new FileStream(Path.Combine(Root, Interlocked.Increment(ref sequence) + ".json"), FileMode.CreateNew,
                 FileAccess.Write, FileShare.Read, 4096, FileOptions.WriteThrough))
             { byte[] bytes = System.Text.Encoding.UTF8.GetBytes(json); file.Write(bytes); file.Flush(true); }
-            // The durable record is complete before touching stderr; a dead pipe cannot erase fatal evidence.
+            // Устойчивая запись завершена до обращения к stderr; неработающий канал не сотрёт свидетельства неустранимой ошибки.
             try { Console.Error.WriteLine(json); Console.Error.Flush(); } catch (IOException) { }
         }
         catch (Exception loggingError) when (loggingError is IOException or UnauthorizedAccessException or System.Security.SecurityException or RegexMatchTimeoutException)
-        { /* Evidence collection cannot replace the original terminating exception. */ }
+        { /* Сбор свидетельств не может подменить исходное исключение завершения. */ }
     }
     private static string Safe(string text, int limit)
     {

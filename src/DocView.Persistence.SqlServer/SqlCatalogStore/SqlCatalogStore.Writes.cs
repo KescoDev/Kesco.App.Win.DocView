@@ -26,8 +26,8 @@ public sealed partial class SqlCatalogStore
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Translate(async () =>
     {
-        // Original procedure owns SID/default creation. A cold explicit preference choice compares the
-        // initialized canonical row; ordinary UI edits already supply their captured non-null baseline.
+        // Исходная процедура владеет созданием SID и значений по умолчанию. Первый явный выбор настройки сравнивает
+        // инициализированную каноническую строку; обычная правка интерфейса уже предоставляет зафиксированную непустую основу.
         var session = await ReadSessionAsync(token).ConfigureAwait(false);
         if (session?.Preferences is null) return new CatalogWriteReceipt(CatalogWriteOutcome.ContextChanged, 0);
         expected ??= session.Preferences;
@@ -104,7 +104,7 @@ public sealed partial class SqlCatalogStore
             throw new ArgumentException("Invalid captured catalog share request.", nameof(request));
         await EnsureSettingsLoadedAsync(token).ConfigureAwait(false);
         var parameters = CatalogSql.Parameters(request.Path, request.Preferences); parameters["Recipient"] = request.RecipientId;
-        // Read-only preflight detects known conflicts; it cannot promise CAS across the original procedure call.
+        // Предварительная проверка только чтением выявляет известные конфликты; не гарантирует сравнение с заменой на всём вызове исходной процедуры.
         string sql = $$"""
             IF (
                 SELECT COUNT (*)
@@ -154,7 +154,7 @@ public sealed partial class SqlCatalogStore
         var result = await commands.ExecuteProcedureAsync("Catalog.Share", "sp_ПередатьАрхивнуюПапку",
             [new("@Path",SqlDbType.VarChar,request.Path.Value),new("@КодСотрудника",SqlDbType.Int,request.RecipientId),
              new("@ReturnValue",SqlDbType.Int,null,ParameterDirection.ReturnValue)], token).ConfigureAwait(false);
-        // The original procedure's RETURN is the grant count; NOCOUNT's affected-row result is deliberately ignored.
+        // RETURN исходной процедуры — число разрешений; результат числа затронутых строк NOCOUNT намеренно игнорируется.
         var counts = result.Outputs.Where(value => value.Name == "@ReturnValue").ToArray();
         if (counts.Length != 1 || counts[0].Value is not int count || count < 0)
             throw new DocView.Application.CatalogAccessException(result.OperationId, true);

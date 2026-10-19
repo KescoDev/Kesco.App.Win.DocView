@@ -30,7 +30,7 @@ internal sealed partial class MainWindow
         finally
         {
             await window.CloseOwnedAsync();
-            // The editor has joined its send attempt. Retain a confirmed placement receipt before any refresh/cancellation.
+            // Редактор дождался своей попытки отправки. Сохраняем подтверждение размещения до любого обновления и отмены.
             if (operation.Result?.WorkRemoval is { } removal) history?.RecordBatch(removal);
             if (ReferenceEquals(workWindow, window)) { workWindow = null; workViewModel = null; }
             if (!closing) { if (operation.RequiresOwnerRefresh) PublishDocumentMutation(documentId); UpdateState(); }

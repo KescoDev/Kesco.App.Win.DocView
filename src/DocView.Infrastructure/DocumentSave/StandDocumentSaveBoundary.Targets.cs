@@ -11,7 +11,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveTargetCatal
     {
         if (origin is not SimulatorDocumentContext stand || offset < 0 || offset > 256 || offset % 32 != 0)
             throw new ArgumentException("Invalid standalone target page.");
-        // The existing strict private catalog is bounded to256 documents; no separate list store or file read.
+        // Существующий строгий частный каталог ограничен 256 документами; без отдельного хранилища списков и чтения файла.
         var documents = await ReadDocumentsAsync(stand, token).ConfigureAwait(false);
         return new(documents.Skip(offset).Take(32).ToImmutableArray(), offset, documents.Length > offset + 32);
     }

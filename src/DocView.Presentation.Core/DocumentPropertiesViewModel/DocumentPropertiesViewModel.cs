@@ -165,8 +165,8 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         if (field == DocumentPropertyFields.Date) DateInputError = false;
         if (field == DocumentPropertyFields.Type) TypeCaption = $"#{TypeId}";
         if (field is DocumentPropertyFields.Persons or DocumentPropertyFields.Date) Persons.Invalidate();
-        // A newly selected type requires a server fact read at review; allow its name draft provisionally,
-        // while independent signature/origin restrictions still protect original readonly fields.
+        // Новый выбранный тип требует серверного чтения сведений при проверке; предварительно разрешаем черновик имени,
+        // пока независимые ограничения подписи и происхождения защищают исходные поля только для чтения.
         if (field == DocumentPropertyFields.Type && Original is { } original)
             EditableFields = DocumentPropertyRules.EditableFields(original, new(TypeId, true, false, true));
         Changed();

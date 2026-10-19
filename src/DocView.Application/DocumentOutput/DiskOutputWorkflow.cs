@@ -200,7 +200,7 @@ public sealed partial class DiskOutputWorkflow : IAsyncDisposable
             {
                 if (!MatchesReceipt(preparation, preparedLength, published.File!))
                     return Unknown(DiskOutputIssue.ProtocolViolation);
-                // Preserve an actual confirmed file even when a broken adapter omitted the final guard.
+                // Сохраняем фактический подтверждённый файл, даже если неисправный адаптер пропустил окончательную проверку.
                 if (!guard.Allowed)
                     workflowIssue = DiskOutputIssue.ProtocolViolation;
             }

@@ -159,8 +159,8 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private async Task ChildAsync(CancellationToken token)
     {
-        // Contract discovery and reauthorization belong to the still-visible chooser.
-        // InstallAsync switches to Browser only when handing off/clearing that surface.
+        // Поиск договоров и повторная проверка доступа принадлежат всё ещё видимому диалогу выбора.
+        // InstallAsync переключается в Browser только при передаче или очистке этой области.
         using var panelRoute = DatabaseActivity.RoutePanel(this, "List");
         var scope = childScope!; int? chosen = contractId; State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Status = "Подготовка дочерней формы…"; Changed();
         try { await InstallAsync(await service.PrepareChildAsync(scope.Origin, scope.DocumentId, chosen, origins, token), token); }
@@ -195,7 +195,7 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private async Task RecheckAsync(CancellationToken token)
     {
         var scope = childScope!; var previous = acceptedPlan;
-        // Once accepted, the browser is visible; before that, the contract chooser is visible.
+        // После принятия виден браузер; до него виден диалог выбора договора.
         using var panelRoute = DatabaseActivity.RoutePanel(this, previous is null ? "List" : "Browser");
         State = ElectronicFormCreationState.Preparing; LastRouteResult = new(ElectronicFormRouteState.Pending); Changed();
         try

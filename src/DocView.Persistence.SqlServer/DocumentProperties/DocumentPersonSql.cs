@@ -41,7 +41,7 @@ internal static class DocumentPersonSql
                 """)
                 .Append(name).Append(") INSERT INTO vwЛицаДокументов(КодДокумента,КодЛица) VALUES(@DocID,")
                 .Append(name).Append(");");
-        // Observation after all original statements; it grants no transaction/rollback guarantee.
+        // Наблюдение после всех исходных операторов; не даёт гарантий транзакции или отката.
         sql.Append("SELECT 1 AS Responded;"); return (sql.ToString(), values);
     }
 }

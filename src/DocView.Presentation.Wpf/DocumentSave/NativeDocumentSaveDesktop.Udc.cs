@@ -92,8 +92,8 @@ internal sealed partial class NativeDocumentSaveDesktop
                 {
                     logger.LogError(new EventId(2436, "UdcReturnCleanupRequired"), error,
                         "UDC return {Step} ended with {Outcome}", "ReleaseCapture", "CleanupRequired");
-                    // Cleanup cannot erase an actual Save/recovery receipt or authorize a second dispatch.
-                    // Failed owners remain in their original fields for observed shutdown/retry.
+                    // Очистка не может стереть фактическое подтверждение Save или восстановления и разрешить вторую отправку.
+                    // Владельцы с ошибкой остаются в исходных полях для наблюдаемого завершения и повтора.
                     if (observed is not null) observed = observed with { CleanupRequired = true };
                     else stopped ??= error;
                 }
@@ -108,7 +108,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         if (!owner.Dispatcher.CheckAccess())
             return await owner.Dispatcher.InvokeAsync(() => ReviewUdcAsync(owner, callback, source, token)).Task.Unwrap();
         if (await ReadActorAsync(token) != callback.ActorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        // Explicit original document lookup; neither current selection nor a newly guessed Work membership is authority.
+        // Явный исходный поиск документа; ни текущий выбор, ни вновь угаданная принадлежность к Work не дают полномочий.
         var context = new DocumentNodeContext(callback.DocumentId);
         var facts = await ReadAcquisitionTargetAsync(context, callback.DocumentId, callback.ActorId, token);
         if (!facts.Properties.Signatures.IsEmpty) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);

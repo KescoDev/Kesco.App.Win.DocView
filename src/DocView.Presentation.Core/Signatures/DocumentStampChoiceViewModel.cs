@@ -155,7 +155,7 @@ public sealed class DocumentStampChoiceViewModel : INotifyPropertyChanged, IAsyn
     {
         stopping = true; lifetime.Cancel(); ResetSelection(); LoadCommand.PropertyChanged -= LoadingChanged;
         await LoadCommand.DisposeAsync(); await AcceptCommand.DisposeAsync(); await CancelCommand.DisposeAsync(); await preview.DisposeAsync();
-        // Accepted draft ownership transfers to the parent; closing the chooser must not erase its result.
+        // Владение принятым черновиком передаётся родителю; закрытие диалога выбора не должно стирать результат.
         if (Result is null) IsCancelled = true;
         Definitions = []; review = null; prepared = null; PropertyChanged = null; lifetime.Dispose();
     }

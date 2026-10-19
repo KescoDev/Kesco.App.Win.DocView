@@ -122,8 +122,8 @@ public sealed class SqlFaxWorkspaceStore(INonTransactionalDatabaseExecutor datab
                 return new(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
             if (row.Version != target.Version) return new(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.SourceChanged);
         }
-        // Original DALC.SetField(ids) makes one autocommit UPDATE, not multiple independently committing writes.
-        // Version rereads are admission/invalidation, not atomic CAS; triggers/editor timestamps stay server-owned.
+        // Исходный DALC.SetField(ids) выполняет один UPDATE с автоматической фиксацией, а не несколько независимых записей.
+        // Перечитывание версий служит допуску и сбросу, а не атомарному сравнению с заменой; триггеры и отметки времени редактора остаются у сервера.
         var parameters = new Dictionary<string, object?> { ["ActorId"] = batch.ActorId, ["Value"] = batch.Value };
         var names = batch.Targets.Select((target, index) => { string name = "Fax" + index; parameters.Add(name, target.Id); return "@" + name; }).ToArray();
         token.ThrowIfCancellationRequested();

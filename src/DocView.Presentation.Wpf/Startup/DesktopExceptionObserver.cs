@@ -47,8 +47,8 @@ internal sealed class DesktopExceptionObserver : IDisposable
     }
     private void FirstChance(object? sender, FirstChanceExceptionEventArgs args)
     {
-        // Capture the initiating managed caller before HwndSubclass catches/unwinds it.
-        // Only this UI thread and this exact framework throw qualify; never inspect user data.
+        // Фиксируем исходного управляемого вызывающего до перехвата и разворачивания стека в HwndSubclass.
+        // Подходит только этот поток интерфейса и именно это исключение среды; пользовательские данные не исследуем.
         if (Environment.CurrentManagedThreadId != dispatcherThread || Volatile.Read(ref disposed) != 0 ||
             args.Exception is not InvalidOperationException error ||
             error.TargetSite?.Name != "WndProcHook" ||
@@ -64,18 +64,18 @@ internal sealed class DesktopExceptionObserver : IDisposable
                 "Paused dispatcher origin {IncidentId}; UI thread {FailureThreadId}, HResult {FailureHResult}, stack length {OriginLength}, truncated {OriginTruncated}; DB {DatabaseActiveCount}, page scopes {ViewPageCount}; shutdown {DispatcherShutdownStarted}/{DispatcherShutdownFinished}",
                 incident, dispatcherThread, error.HResult, origin.Length, truncated, DatabaseActivity.ActiveCount,
                 DesktopPageLoadObservation.Count, application.Dispatcher.HasShutdownStarted, application.Dispatcher.HasShutdownFinished);
-            // SafeLogState caps each primitive string at 1024 characters, even in local JSONL.
+            // SafeLogState ограничивает каждую простую строку 1024 символами, в том числе в локальном JSONL.
             int chunks = (origin.Length + 1023) / 1024;
             for (int index = 0; index < chunks; index++)
                 logger.LogError(new EventId(1016, "DispatcherPausedOriginDetail"),
                     "Paused dispatcher {IncidentId} origin chunk {ChunkIndex}/{ChunkCount}: {OriginDetail}", incident, index, chunks,
                     origin.Substring(index * 1024, Math.Min(1024, origin.Length - index * 1024)));
         }
-        catch { /* A first-chance observer must never change exception handling. */ }
+        catch { /* Наблюдатель первого возникновения исключения не должен менять его обработку. */ }
     }
     private void UiFailure(object sender, DispatcherUnhandledExceptionEventArgs args)
     {
-        // Handled transfers ownership to terminal shutdown, never back to ordinary work.
+        // Handled передаёт владение окончательному завершению, никогда не возвращая его обычной работе.
         args.Handled = true; ReportUiFailure(args.Exception);
     }
     internal void ReportUiFailure(Exception error)
@@ -115,17 +115,17 @@ internal sealed class DesktopExceptionObserver : IDisposable
                 ImageResizeGesture.Operation(main), ImageResizeGesture.Generation(main), DatabaseActivity.ActiveCount,
                 (main as MainWindow)?.FatalPageLoading ?? false, DesktopPageLoadObservation.Count, DesktopPageLoadObservation.ScopeIds,
                 (main as MainWindow)?.FatalContext ?? "Unavailable");
-            // Match the common primitive-string bound; larger chunks silently lose their middle.
+            // Соблюдаем общий предел простой строки; у более длинных фрагментов середина неявно теряется.
             int chunks = (chain.Length + 1023) / 1024;
             for (int index = 0; index < chunks; index++)
                 logger.LogError(new EventId(1008, "DesktopExceptionDetail"), "Desktop {IncidentId} failure {FailureNumber}, exception chunk {ChunkIndex}/{ChunkCount}: {ExceptionDetail}",
                     incident, number, index, chunks, chain.Substring(index * 1024, Math.Min(1024, chain.Length - index * 1024)));
         }
-        catch { /* Diagnostics cannot restart terminal shutdown or suppress its fallback. */ }
+        catch { /* Диагностика не может перезапускать окончательное завершение или подавлять его запасной путь. */ }
     }
     private void LogErrorContext(Exception error, int number, string stage)
     {
-        // Snapshot only on failure. No hooks, queue polling, layout updates or foreground changes.
+        // Снимаем состояние только при ошибке. Без перехватчиков, опроса очереди, обновления компоновки и смены активного окна.
         try
         {
             logger.LogError(new EventId(1017, "DispatcherFailureContext"),
@@ -144,7 +144,7 @@ internal sealed class DesktopExceptionObserver : IDisposable
                 main.WindowState.ToString(), Keyboard.FocusedElement?.GetType().FullName ?? "None",
                 Mouse.Captured?.GetType().FullName ?? "None", ImageResizeGesture.IsDeferred(main),
                 (main as MainWindow)?.FatalContext ?? "Unavailable");
-            // Separate event stays below the shared 32-field bound; every field is a scalar.
+            // Отдельное событие не превышает общий предел 32 полей; каждое поле — скалярное.
             var memory = GC.GetGCMemoryInfo();
             logger.LogError(new EventId(1018, "DispatcherFailureWorkContext"),
                 "Dispatcher error work {IncidentId}, stage {FailureStage}, failure {FailureNumber}; first fatal {FirstFatalType}, HResult {FailureHResult}; DB {DatabaseActiveCount}, main page loading {PageLoading}, view pages {ViewPageCount}, page scopes {ViewPageScopeIds}, resize {ResizeOperationId}/{ResizeGeneration}; managed bytes {ManagedBytes}, heap {HeapBytes}, memory load {MemoryLoadBytes}, high load threshold {HighMemoryLoadThresholdBytes}",
@@ -154,7 +154,7 @@ internal sealed class DesktopExceptionObserver : IDisposable
                 ImageResizeGesture.Operation(main), ImageResizeGesture.Generation(main), GC.GetTotalMemory(false),
                 memory.HeapSizeBytes, memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes);
         }
-        catch { /* Error diagnostics cannot alter the original exception or terminal ownership. */ }
+        catch { /* Диагностика ошибки не может менять исходное исключение и владение окончательным завершением. */ }
     }
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
     private async Task FallbackAsync()
@@ -188,6 +188,6 @@ internal sealed class DesktopExceptionObserver : IDisposable
         AppDomain.CurrentDomain.UnhandledException -= ProcessFailure;
         TaskScheduler.UnobservedTaskException -= TaskFailure;
         main.Closed -= Closed;
-        // The single fallback observes cancellation; never block this dispatcher during cleanup.
+        // Единственный запасной путь учитывает отмену; не блокируем этот диспетчер при очистке.
     }
 }

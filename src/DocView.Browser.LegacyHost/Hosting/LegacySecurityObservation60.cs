@@ -12,7 +12,7 @@ internal static class LegacySecurityObservation60
         if (args.Exception.HResult != unchecked((int)0x8013150A)
             || Interlocked.CompareExchange(ref recorded, 1, 0) != 0) return;
 
-        // Set the latch before logging: a security error in the logger must not recurse.
+        // Устанавливаем защёлку до журналирования: ошибка безопасности журнала не должна вызывать рекурсию.
         LegacyHostFatal59.Record("FirstChanceSecurityObserved_NotNecessarilyFatal", args.Exception,
             Environment.StackTrace);
     }

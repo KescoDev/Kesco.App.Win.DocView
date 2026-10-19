@@ -39,7 +39,7 @@ internal sealed class GrayAreaCoverage
                 int ix = sx - x, gray = bits == 8 ? bytes[offset + ix] :
                     ((bytes[offset + ix / 8] >> (msb ? 7 - ix % 8 : ix % 8)) & 1) * 255;
                 if (invert) gray = 255 - gray;
-                // Accumulate ink coverage: document whitespace contributes zero, without changing the exact mean.
+                // Накапливаем покрытие краской: пробелы документа дают ноль, не меняя точное среднее.
                 gray = 255 - gray;
                 if (gray == 0) continue;
                 var col = columns[sx - sourceX]; int destination = row.Index * width + col.Index;

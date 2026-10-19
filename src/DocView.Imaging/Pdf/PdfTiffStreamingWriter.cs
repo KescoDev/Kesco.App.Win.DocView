@@ -31,7 +31,7 @@ internal static class PdfTiffStreamingWriter
         try
         {
             ClassicTiffOutputSource Source(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
-            // Admission precedes file creation; no fallback after writing begins.
+            // Допуск предшествует созданию файла; после начала записи запасного пути нет.
             foreach (var intent in plan.Pages)
             {
                 var source = Source(intent.Source); var directory = source.ReadDirectory(intent.Page.SourcePageIndex, token);
@@ -69,7 +69,7 @@ internal static class PdfTiffStreamingWriter
                             int image = writer.Reserve(); images.Add(image);
                             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                             int startY = y;
-                            // One compressed stream is written directly; only a row and the TIFF block cache remain resident.
+                            // Один сжатый поток записывается напрямую; в памяти остаются только строка и кэш блоков TIFF.
                             writer.Compressed(image, $"/Type /XObject /Subtype /Image /Width {width} /Height {rows} /ColorSpace /{(channels == 1 ? "DeviceGray" : "DeviceRGB")} /BitsPerComponent 8 /Interpolate false /DecodeParms << /Predictor 2 /Colors {channels} /BitsPerComponent 8 /Columns {width} >>", compressed =>
                             {
                                 Span<byte> rgba = stackalloc byte[4];
@@ -86,7 +86,7 @@ internal static class PdfTiffStreamingWriter
                                         if (channels == 3) { row[x * 3 + 1] = rgba[1]; row[x * 3 + 2] = rgba[0]; }
                                     }
                                     hash.AppendData(row);
-                                    // TIFF horizontal predictor is lossless; it avoids source-gradient expansion in a plain RGB Flate stream.
+                                    // Горизонтальный предиктор TIFF работает без потерь; предотвращает разрастание градиентов источника в простом потоке RGB Flate.
                                     for (int b = row.Length - 1; b >= channels; b--) row[b] = unchecked((byte)(row[b] - row[b - channels]));
                                     compressed.Write(row);
                                 }
@@ -149,7 +149,7 @@ internal static class PdfTiffStreamingWriter
         var metadata = ImmutableArray.CreateBuilder<NativeEditingPage>(proofs.Count);
         try
         {
-            // Closing/reopening per page bounds PDFium's parsed image/decoded stream retention across a long document.
+            // Закрытие и повторное открытие для каждой страницы ограничивает удержание разобранных изображений и декодированных потоков PDFium в длинном документе.
             for (int index = 0; index < proofs.Count; index++)
             {
                 token.ThrowIfCancellationRequested(); var proof = proofs[index];

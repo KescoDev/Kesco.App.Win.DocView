@@ -54,7 +54,7 @@ public sealed class EditorPrintPreparation(EditorOutputFactsOwner capture, IEdit
                 _ = Dimensions(page, surface.DpiX, surface.DpiY);
             }
             await RequireAsync(request, deadline.Token).ConfigureAwait(false);
-            attempted.Add(request.IntentId); // before original effectful audit: a lost reply cannot repeat this INSERT.
+            attempted.Add(request.IntentId); // До исходного аудита с побочными эффектами: потерянный ответ не может повторить этот INSERT.
             int id = await audit.CreateAsync(capture.Source.Baseline.Image.ImageId, machine, request.Printer, request.Selection.RawReason, deadline.Token).ConfigureAwait(false);
             if (id <= 0) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
             try { NativeOutputDiagnosticEvents.PrintAudit(log, request.IntentId, Selection.Items[0].CapturedFacts.ItemId, id); } catch { }

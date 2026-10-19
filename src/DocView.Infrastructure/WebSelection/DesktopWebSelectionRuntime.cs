@@ -28,7 +28,7 @@ public sealed class DesktopWebSelectionRuntime : IAsyncDisposable
     {
         origins = new HashSet<string>(configuration.AllowedOrigins, StringComparer.Ordinal); logger = logging.CreateLogger<DesktopWebSelectionRuntime>();
         Broker = new(validator, logger: logging.CreateLogger<WebSelectionBroker>());
-        // Legacy selectors answer through cookies/stdin only. HTTP.sys and a configured port are unnecessary.
+        // Прежние средства выбора отвечают только через cookie и stdin. HTTP.sys и настроенный порт не нужны.
     }
     /// <summary>Однократно пытается запуститься без блокировки интерфейса; недоступная конфигурация и привязка явно дают false.</summary>
     public async Task<bool> StartAsync(CancellationToken token = default)

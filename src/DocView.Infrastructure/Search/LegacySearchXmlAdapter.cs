@@ -54,8 +54,8 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
                 MaxCharactersInDocument = MaximumCharacters
             };
-            // Preflight bounds nesting before materializing a tree; no recursive traversal
-            // of attacker-controlled depth is needed for shape validation or serialization.
+            // Предварительно ограничиваем вложенность до создания дерева; для проверки формы и сериализации
+            // не нужен рекурсивный обход глубины, управляемой злоумышленником.
             using (var source = new StringReader(xml))
             using (var reader = XmlReader.Create(source, settings))
                 while (reader.Read())
@@ -77,16 +77,16 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
 
         var changes = new List<SearchXmlDiagnostic>();
         var warnings = new List<SearchXmlDiagnostic>();
-        // DIV-009: preserve an explicit employee, unlike the old saved-query editor
-        // that replaced it with CurEmp.ID. Empty remains dynamic until provider execution.
+        // Сохраняем явно указанного сотрудника, в отличие от прежнего редактора сохранённых запросов,
+        // который заменял его на CurEmp.ID. Пустое значение остаётся динамическим до выполнения поставщиком.
         for (int i = 0; i < options.Length; i++)
             if ((string?)options[i].Attribute("name") == "находится в Работе")
             {
                 options[i].SetAttributeValue("name", "ВРаботе");
                 changes.Add(new("WorkCriterionRenamed", i));
             }
-        // Lookup stays tied to original nodes/positions, so positive and negative upgrades
-        // do not accidentally reinterpret nodes synthesized by an earlier family.
+        // Поиск привязан к исходным узлам и позициям, чтобы положительные и отрицательные обновления
+        // случайно не переосмысливали узлы, созданные предыдущим семейством.
         var lookup = options.ToLookup(x => (string?)x.Attribute("name"), StringComparer.Ordinal);
         foreach (var polarity in Families.GroupBy(x => x.Negative))
         {
@@ -103,8 +103,8 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
                     warnings.Add(new("AmbiguousDistributionFamily", index));
                     continue;
                 }
-                // Legacy has no insertion anchor for a lone Where/How. Keep that partial
-                // family intact until the editor can establish its intended meaning.
+                // В исходной системе нет опоры вставки для одиночного Where/How. Сохраняем это неполное
+                // семейство, пока редактор не сможет определить его предполагаемый смысл.
                 var anchor = lookup[family.Main].FirstOrDefault() ?? lookup[family.Who].FirstOrDefault()
                     ?? lookup[family.When].FirstOrDefault();
                 if (anchor is null) { warnings.Add(new("IncompleteDistributionFamily", index)); continue; }

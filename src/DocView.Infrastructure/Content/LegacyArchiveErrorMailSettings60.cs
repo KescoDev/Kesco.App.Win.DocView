@@ -17,7 +17,7 @@ public sealed record LegacyArchiveErrorMailSettings60(string? SmtpServer, string
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            // Missing/inaccessible settings leave the durable item pending for a later configured launch.
+            // Отсутствующие или недоступные настройки оставляют устойчиво сохранённый элемент в ожидании следующего настроенного запуска.
             return new(null, null);
         }
     }

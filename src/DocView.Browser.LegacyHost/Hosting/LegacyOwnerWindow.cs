@@ -28,13 +28,13 @@ internal sealed class LegacyOwnerWindow : Form
     private int droppedDiagnostics;
     protected override void WndProc(ref Message message)
     {
-        // MSHTML may direct its close request to the containing native child window.
+        // MSHTML может направить запрос закрытия содержащему его дочернему окну операционной системы.
         if (message.Msg == 0x10 && !Disposing && !IsDisposed)
         {
             if (selectionSession is not null) ReadCookieReply(this, EventArgs.Empty);
             Observe("NativeWindowCloseRequested", browser.Url?.AbsoluteUri, true, "EmbeddedChildRetainedForDesktopOwner");
-            // Keep the document/transport alive until Application receives and validates the cookie result.
-            // Actual owner Close/disposal still releases the native window normally.
+            // Сохраняем документ и транспорт до получения и проверки Application результата cookie.
+            // Фактические Close и освобождение владельца по-прежнему штатно освобождают окно операционной системы.
             message.Result = IntPtr.Zero; return;
         }
         base.WndProc(ref message);
@@ -48,8 +48,8 @@ internal sealed class LegacyOwnerWindow : Form
         this.publish = publish;
         archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon.Original;
         origins = new(owner.Origins!, StringComparer.Ordinal);
-        // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
-        // WinForms must also know this is a child; setting only the native style is insufficient.
+        // Иначе Form.Show повторно назначает владельца верхнего уровня после OnHandleCreated/SetParent.
+        // WinForms также должен знать, что окно дочернее; одного системного стиля недостаточно.
         TopLevel = false;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -61,8 +61,8 @@ internal sealed class LegacyOwnerWindow : Form
             AllowWebBrowserDrop = false,
             IsWebBrowserContextMenuEnabled = false,
             WebBrowserShortcutsEnabled = false,
-            // Preserve legacy native-dialog behavior. Errors are observed separately,
-            // including MSHTML's DOM onerror event which is independent of this flag.
+            // Сохраняем поведение системных диалогов исходной системы. Ошибки наблюдаются отдельно,
+            // включая событие DOM onerror в MSHTML, не зависящее от этого флага.
             ScriptErrorsSuppressed = true
         };
         browser.BeforeNavigation59 += DenyNavigation59;
@@ -162,7 +162,7 @@ internal sealed class LegacyOwnerWindow : Form
                     if (!captured.CookieResponseOnly || captured.Intent is null || !origins.Contains(captured.Origin) ||
                         BrowserOrigins.Origin(new Uri(command.Address!)) != captured.Origin)
                         return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "LegacyCookieSessionDenied");
-                    // Host-private session context. Never post this capability/callback to MSHTML.
+                    // Закрытый контекст сеанса узла размещения. Не передаём эту возможность или обратный вызов в MSHTML.
                     selectionSession = captured;
                 }
                 if (!BrowserOrigins.AllowsNavigation(command.Address!, origins))
@@ -174,7 +174,7 @@ internal sealed class LegacyOwnerWindow : Form
                 Observe("MainDocumentStart", command.Address, true);
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready, "NavigationAccepted");
             case BrowserCommandKind.SelectionReply:
-                // Application acknowledgement only; there is no page-facing JavaScript acknowledgement bridge.
+                // Подтверждение только для Application; перехода подтверждения JavaScript со стороны страницы нет.
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Resize:
                 ResizeNative(command.Width, command.Height);
@@ -256,7 +256,7 @@ internal sealed class LegacyOwnerWindow : Form
         {
             if (!string.Equals(element.TagName, "A", StringComparison.OrdinalIgnoreCase)) continue;
             string address = element.GetAttribute("href");
-            // Script actions run in the form. A user window.open is handled by NewWindow3 below.
+            // Действия сценариев выполняются в форме. Пользовательский window.open обрабатывается ниже в NewWindow3.
             if (userLinkDispatched) { args.ReturnValue = false; break; }
             if (element.GetAttribute("onclick").Length == 0 && userLinkGesture != Guid.Empty &&
                 TryExternalLink(address, browser.Url?.AbsoluteUri, "Anchor")) args.ReturnValue = false;
@@ -279,7 +279,7 @@ internal sealed class LegacyOwnerWindow : Form
     private bool TryExternalLink(string address, string? context, string input)
     {
         if (userLinkDispatched || !BrowserWebLinks59.TryResolve(address, context, out var uri)) return false;
-        // Preserve the exact Application callback route; it is an internal selection exchange.
+        // Сохраняем точный маршрут обратного вызова Application; это внутренний обмен выбором.
         if (BrowserWebLinks59.IsSelectionCallback(uri, selectionSession)) return false;
         if (userLinkGesture == Guid.Empty) userLinkGesture = Guid.NewGuid();
         userLinkDispatched = true;
@@ -337,7 +337,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void DenyNavigation59(string address, bool main, nint frame, bool post, ref bool cancel)
     {
-        // An iframe's initial empty document belongs to the current page, not a new top-level destination.
+        // Начальный пустой документ iframe относится к текущей странице, а не к новому назначению верхнего уровня.
         bool blank = address == "about:blank" && (initializing || !main);
         cancel = !blank && !BrowserOrigins.AllowsNavigation(address, origins);
         if (!initializing) Observe("FrameNavigation", address, main,
@@ -348,7 +348,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void OpenPopup(ref object dispatch, ref bool cancel, uint flags, string context, string address)
     {
-        // NWMF_USERINITED / NWMF_USERREQUESTED indicate a real user activation, not a transport frame.
+        // NWMF_USERINITED / NWMF_USERREQUESTED означают реальное действие пользователя, а не транспортный кадр.
         if ((flags & 0x82) != 0)
         {
             userLinkGesture = Guid.NewGuid(); userLinkDispatched = false;
@@ -356,8 +356,8 @@ internal sealed class LegacyOwnerWindow : Form
         }
         if (BrowserWebLinks59.TryResolve(address, context, out _))
         { cancel = true; Observe("PopupDenied", reason: "NoUserWebLinkIntent"); return; }
-        // The legacy source permits MSHTML's new-window path. Keep it native (ppDisp/opener),
-        // but owned/bounded; never ShellExecute every link or allow an arbitrary page bridge.
+        // Исходная система разрешает открытие нового окна MSHTML. Сохраняем системный путь (ppDisp/opener),
+        // но с владельцем и ограничениями; не вызываем ShellExecute для каждой ссылки и не разрешаем произвольное взаимодействие страницы.
         if (selectionSession is not null || popups.Count >= 2 || !Uri.TryCreate(context, UriKind.Absolute, out var origin) ||
             !BrowserOrigins.IsHttp(origin) || !origins.Contains(BrowserOrigins.Origin(origin)) ||
             !Uri.TryCreate(address, UriKind.Absolute, out var target) ||
@@ -372,7 +372,7 @@ internal sealed class LegacyOwnerWindow : Form
             dispatch = popup.NativeBrowser;
             cancel = false;
             Observe("PopupOpened", address, false, "NativePpDisp;Flags=" + flags);
-            // Navigation is performed by MSHTML after NewWindow3 returns, preserving opener/cookies.
+            // MSHTML выполняет навигацию после возврата NewWindow3, сохраняя opener и cookie.
             popup.Show();
         }
         catch (Exception error) when (error is COMException or InvalidOperationException or System.ComponentModel.Win32Exception)

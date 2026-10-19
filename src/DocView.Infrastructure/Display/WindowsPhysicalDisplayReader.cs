@@ -49,7 +49,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
     private static PhysicalDisplayDensity? Read(PhysicalDisplayRegion region, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (Native.GetSystemMetrics(0x1000) != 0) return null; // A remote session is not the local panel's physical viewport.
+        if (Native.GetSystemMetrics(0x1000) != 0) return null; // Удалённый сеанс не является физической областью просмотра локальной панели.
         var bounds = new Native.Rectangle(region.Left, region.Top, region.Left + region.Width, region.Top + region.Height);
         nint handle = Native.MonitorFromRect(ref bounds, 0);
         if (handle == 0 || !TryBinding(handle, bounds, token, out var first)) return null;
@@ -58,7 +58,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         string hardware = match.Groups[1].Value, instance = match.Groups[2].Value;
         using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Enum\DISPLAY\{hardware}\{instance}\Device Parameters", writable: false);
         if (key is null) return null;
-        // Driver overrides can supersede raw EDID or preferred mode. This adapter declines rather than ignoring them.
+        // Настройки драйвера могут переопределять исходный EDID и предпочтительный режим. Адаптер отказывает, а не игнорирует их.
         using var overrides = key.OpenSubKey("EDID_OVERRIDE", writable: false);
         if (overrides is not null) return null;
         token.ThrowIfCancellationRequested(); var data = ReadBinary(key.Handle);

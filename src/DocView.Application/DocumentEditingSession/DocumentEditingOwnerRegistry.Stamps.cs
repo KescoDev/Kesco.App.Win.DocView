@@ -52,14 +52,14 @@ public sealed partial class DocumentEditingOwnerRegistry
             }
             else
             {
-                // Signed-read-only opening has no draft. The stamp workflow checks its own capability, not physical edit permission.
+                // Открытие подписанного документа только для чтения не имеет черновика. Процесс штампа проверяет собственную возможность, а не разрешение физической правки.
                 result = await executor.WriteReservedAsync(request, token).ConfigureAwait(false);
             }
             return result;
         }
         finally
         {
-            // Cleanup may not replace a confirmed receipt, and reservation remains until an unpublished source has drained.
+            // Очистка не подменяет подтверждённый результат; резервирование сохраняется до завершения операций неопубликованного источника.
             if (entry is not null)
             {
                 try { await ReleaseWaiterAsync(entry).ConfigureAwait(false); }

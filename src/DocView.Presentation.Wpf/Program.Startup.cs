@@ -31,8 +31,8 @@ internal static partial class Program
         Task? run = null;
         application.Startup += (_, _) => run = StartAsync();
         int result = application.Run();
-        // StartAsync owns all resources until Shutdown. A queued async continuation
-        // must not escape the application's lifetime or dispose its borrowed logger later.
+        // StartAsync владеет всеми ресурсами до Shutdown. Асинхронное продолжение в очереди
+        // не должно пережить приложение или позднее освободить заимствованный журнал.
         if (run is { IsCompleted: false }) throw new InvalidOperationException("StartupOwnerNotDrained");
         run?.GetAwaiter().GetResult();
         return result;
@@ -65,8 +65,8 @@ internal static partial class Program
                 if (showSplash && !standaloneSave)
                 {
                     splash = new(application.Dispatcher, observe: Observe);
-                    // Closing during first paint cancels initialization; normal ready
-                    // completion detaches this before closing its own cabinet.
+                    // Закрытие при первой отрисовке отменяет инициализацию; штатное успешное
+                    // завершение отсоединяет этот обработчик до закрытия собственного окна кабинета.
                     await splash.PresentAsync(lifetime.Token);
                     if (splash.Window is { } cabinet) cabinet.Closed += SplashCancelled;
                 }
@@ -119,8 +119,8 @@ internal static partial class Program
                 databaseWaitCursor.AttachLogger(null);
                 if (sink is not null) await sink.DisposeAsync();
                 logging?.Dispose();
-                // Queue Shutdown after this task is completed, retaining a running
-                // Dispatcher for every awaited owned cleanup and final continuation.
+                // Ставим Shutdown в очередь после завершения этой задачи, сохраняя работающий
+                // Dispatcher для каждой ожидаемой собственной очистки и окончательного продолжения.
                 _ = application.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => application.Shutdown(exit)));
             }
             void SplashCancelled(object? sender, EventArgs args)
@@ -145,9 +145,9 @@ internal static partial class Program
         main.Closed += Closed;
         main.ContentRendered += Ready;
         application.MainWindow = main;
-        // A splash close may race the final synchronous window construction. Keep
-        // owning/draining that window even after startup has reached the Show join.
-        // Cancellation is marshalled to its Dispatcher; no window/service is abandoned.
+        // Закрытие заставки может совпасть с окончательным синхронным созданием окна. Сохраняем
+        // владение окном и ожидаем его операции, даже когда запуск дошёл до ожидания Show.
+        // Отмена передаётся его Dispatcher; ни окно, ни служба не остаются без владельца.
         using var cancellation = startupToken.Register(() =>
         {
             if (!application.Dispatcher.HasShutdownStarted)

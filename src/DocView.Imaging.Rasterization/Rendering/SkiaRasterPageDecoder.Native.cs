@@ -26,7 +26,7 @@ public sealed partial class SkiaRasterPageDecoder
         using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException("Raster codec unavailable.");
         if (Inspect(codec, expectedFormat) != expected || codec.Info.AlphaType != SKAlphaType.Opaque)
             throw new InvalidDataException("Native raster geometry or opacity changed.");
-        // Null destination color space retains the admitted device sample values; no profile conversion.
+        // Пустое цветовое пространство назначения сохраняет допущенные значения отсчётов устройства без преобразования профиля.
         var info = new SKImageInfo(expected.Width, expected.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
         using var pin = target.Pin();
         if (codec.GetPixels(info, (IntPtr)pin.Pointer) != SKCodecResult.Success)

@@ -37,7 +37,7 @@ public sealed class OwnedWindowLifetime(Func<Task> completion, Func<Task> close,
         var failures = new List<Exception>();
         void Record(Exception error)
         {
-            // Both completion and close may expose the same shutdown fault; observe it as one outcome.
+            // И завершение, и закрытие могут выявить одну ошибку завершения; наблюдаем её как один исход.
             if (!failures.Any(previous => ReferenceEquals(previous, error))) failures.Add(error);
         }
         try { await completion(); } catch (Exception error) { Record(error); }

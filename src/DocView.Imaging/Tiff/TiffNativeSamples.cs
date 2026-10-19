@@ -53,7 +53,7 @@ internal sealed class TiffNativeSamples : IDisposable
             layout.SampleFormat != 1 || layout.Planes != 1 || file.GetField(TiffTag.EXTRASAMPLES) is not null ||
             new[] { 290, 291, 301, 318, 319, 342, 34675 }.Any(tag => file.GetField((TiffTag)tag) is not null)) return null;
         try { return new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true); }
-        catch (NotSupportedException) when (rgb) { return null; } // Retain the existing RGBA block capability/budget.
+        catch (NotSupportedException) when (rgb) { return null; } // Сохраняем существующие возможности и лимит блоков RGBA.
     }
 
     /// <summary>Обходит каждый нужный блок один раз в порядке источника; байты доступны только во время вызова обработчика.</summary>
@@ -69,7 +69,7 @@ internal sealed class TiffNativeSamples : IDisposable
                 var block = Decode(by * across + bx, token);
                 visit(block.Bytes, bx * blockWidth, by * blockHeight, Math.Min(blockWidth, width - bx * blockWidth),
                     Math.Min(blockHeight, height - by * blockHeight), stride, Bits, msb, Layout.Photometric == 0);
-                // Coverage is sequential, not random access: do not retain an already consumed block band.
+                // Покрытие последовательное, не произвольный доступ: не удерживаем уже потреблённую полосу блоков.
                 cache.Clear(); bytes = 0; last = -1; lastBlock = null;
             }
     }
@@ -194,7 +194,7 @@ internal sealed class TiffNativeSamples : IDisposable
             var red = map[0].ToUShortArray(); var green = map[1].ToUShortArray(); var blue = map[2].ToUShortArray();
             if (red is null || green is null || blue is null || red.Length != count || green.Length != count || blue.Length != count)
                 throw new UnsupportedDocumentFeaturesException();
-            // Same historical all-eight-bit palette recognition as LibTiff's RGBA path; do not scale one channel independently.
+            // То же прежнее распознавание полностью восьмибитной палитры, что и в пути RGBA LibTiff; не масштабируем один канал независимо.
             bool eightBit = !red.Any(value => value > 255) && !green.Any(value => value > 255) && !blue.Any(value => value > 255);
             int shift = eightBit ? 0 : 8; palette = new uint[count];
             for (int index = 0; index < count; index++) palette[index] =
@@ -311,7 +311,7 @@ internal sealed class TiffNativeSamples : IDisposable
         int read;
         if (missing)
         {
-            // Only preview borrows opt into this path. Native output/physical edits still decode strictly.
+            // Этот путь включён только для заимствований предпросмотра. Неуправляемый вывод и физическая правка по-прежнему строго декодируют данные.
             Array.Fill(data, Layout.Photometric == 0 ? (byte)0 : (byte)255);
             HasMissingRasterBlocks = true; read = required;
         }

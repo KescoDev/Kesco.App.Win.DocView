@@ -83,8 +83,8 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         if (closed) return;
         if (!ReferenceEquals(controller, preview.Thumbnails))
         {
-            // A document replacement is independent of the geometry gesture; never
-            // attribute its fresh demand to the previous document's resize.
+            // Замена документа независима от жеста изменения геометрии; не приписываем
+            // её новый запрос изменению размера прежнего документа.
             resizeOperation = Guid.Empty;
             request?.Cancel(); generation++;
             if (controller is not null) controller.PropertyChanged -= Changed;
@@ -125,7 +125,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     }
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
-        // The current controller is invoked on this Dispatcher; detach before its off-context resource teardown.
+        // Текущий контроллер вызывается в этом Dispatcher; отсоединяемся до освобождения его ресурсов вне контекста.
         Dispatcher.VerifyAccess(); if (closed) return;
         if (args.PropertyName == nameof(ViewportThumbnailViewModel.Visible)) BindRows();
         status.Text = controller?.Error ?? "";
@@ -139,14 +139,14 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private void QueueViewport()
     {
         if (closed) return;
-        // Context replacement still cancels obsolete work through Update; geometry itself waits for release.
+        // Замена контекста по-прежнему отменяет устаревшую работу через Update; сама геометрия ожидает отпускания.
         if (preview.IsDetailPending) { if (request is not null) { request.Cancel(); wanted = null; } return; }
         if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         var origin = resizeOperation; resizeOperation = Guid.Empty;
         var visible = IsVisible && IsLoaded ? pages.Realized.Where(row => row.ActualHeight > 0 && row.IsVisible)
             .Where(row => { double top = row.TranslatePoint(new Point(), pages).Y; return top < pages.ActualHeight && top + row.ActualHeight > 0; })
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
-        // Core updates the affected row in place. A page angle is not a new source for the entire lane.
+        // Core обновляет затронутую строку на месте. Угол страницы не является новым источником всей полосы миниатюр.
         var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = 0;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
         if (wanted is { } old && (old.Image != image || old.Context != scope || old.Rotation != rotation)) request?.Cancel();
@@ -161,7 +161,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         {
             await foreach (var viewport in changes.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
-                // Update the desired set while a retained page is loading; Core completes the superseded demand.
+                // Обновляем желаемый набор при загрузке сохранённой страницы; Core завершает вытесненный запрос.
                 Task next = await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport));
                 await previous.ConfigureAwait(false); previous = next;
             }

@@ -66,8 +66,8 @@ public static class NetworkDiskOutputWorker
                     if (request.Collision == DiskOutputCollisionIntent.Cancel) { await Reply(new("result", DiskOutputIssue.Cancelled, DiskOutputStatus.Cancelled)); break; }
                     if ((File.GetAttributes(candidate) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
                     { await Reply(new("result", DiskOutputIssue.UnsupportedCapability)); break; }
-                    // MoveFileEx may return access-denied for an already locked target. A delete-access open
-                    // gives its actual share/ACL admission code without changing or deleting that target.
+                    // MoveFileEx может вернуть отказ доступа для уже заблокированного назначения. Открытие с правом удаления
+                    // даёт фактический код допуска совместного доступа или ACL без изменения и удаления назначения.
                     using var targetAdmission = WindowsNetworkOutputTargetGuard.Open(candidate);
                 }
                 await Reply(new("review", Name: name, Digest: digest));
@@ -94,7 +94,7 @@ public static class NetworkDiskOutputWorker
                 }
             }
             if (!resultSent) await Reply(new("result", DiskOutputIssue.CollisionExhausted));
-            // One held remote identity survives an uncertain response; reconciliation never repeats File.Move.
+            // Один удерживаемый удалённый идентификатор переживает неизвестный ответ; сверка никогда не повторяет File.Move.
             while (true)
             {
                 var command = await NativePrintProtocol.ReadAsync<NetworkOutputCommand>(pipe, lifetime.Token);
@@ -118,7 +118,7 @@ public static class NetworkDiskOutputWorker
         }
         catch (Exception error)
         {
-            // A broken parent pipe is not a reason to leave a known pre-commit owned staging file behind.
+            // Обрыв родительского канала не оправдывает оставление известного собственного промежуточного файла до записи.
             if (pipe.IsConnected) try { await Reply(new("terminal", uncertain ? DiskOutputIssue.PublicationUnconfirmed : Classify(error), uncertain ? DiskOutputStatus.Unknown : DiskOutputStatus.Failed, NativeErrorCode: Code(error))); } catch { }
             return uncertain ? 3 : 0;
         }

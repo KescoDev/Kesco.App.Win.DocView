@@ -32,7 +32,7 @@ public static class StampGeometry
         int turns = placement.SavedPageRotation / 90;
         var (width, height) = PhysicalSize(page, bitmap, turns);
         double x = placement.X, y = placement.Y;
-        // Undo the stored page rotation before correcting which source corner the displayed top-left represented.
+        // Отменяем сохранённый поворот страницы перед исправлением соответствия исходного угла отображавшемуся верхнему левому.
         (x, y) = turns switch
         {
             1 => (y, page.Height - x - height),
@@ -73,7 +73,7 @@ public static class StampGeometry
         if (!double.IsFinite(sourceX) || !double.IsFinite(sourceY) || sourceX < int.MinValue || sourceX > int.MaxValue ||
             sourceY < int.MinValue || sourceY > int.MaxValue) throw new ArgumentException("Stamp pointer exceeds source coordinates.");
         var (width, height) = PhysicalSize(view.Page, bitmap, view.QuarterTurns);
-        // Long intermediates avoid overflow before the legacy corner clamp for large outside-page pointer positions.
+        // Промежуточные значения long предотвращают переполнение до прежнего ограничения углов при далёком положении указателя вне страницы.
         long x = (int)sourceX, y = (int)sourceY;
         if (view.QuarterTurns is 2 or 3) x -= width;
         if (view.QuarterTurns is 1 or 2) y -= height;

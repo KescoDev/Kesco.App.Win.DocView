@@ -123,8 +123,8 @@ internal sealed partial class FoundSearchWindow : Window
             if (!ReferenceEquals(e.Source, inputTabs)) return;
             controller.InvalidateXmlReview();
             var selectedTab = inputTabs.SelectedItem;
-            // UI Automation finishes selection by focusing the tab. Defer loading until that
-            // operation returns; starting a busy load here would disable its focus target.
+            // Автоматизация интерфейса завершает выбор фокусировкой вкладки. Откладываем загрузку до возврата этой
+            // операции; запуск занятой загрузки здесь отключил бы её цель фокуса.
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
             if (closing || !ReferenceEquals(inputTabs.SelectedItem, selectedTab)) return;
             if (ReferenceEquals(inputTabs.SelectedItem, xmlTab)) EnsureXmlEditor();
@@ -250,9 +250,9 @@ internal sealed partial class FoundSearchWindow : Window
         integrityError.Text = controller.IntegrityError;
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
-        // Selecting a tab includes UIA's later focus operation. Do not disable
-        // its header while that operation finishes; only mutable content/actions
-        // become busy. The controller owns read replacement and write exclusion.
+        // Выбор вкладки включает последующую фокусировку UIA. Не отключаем
+        // заголовок до завершения операции; занятыми становятся только изменяемое содержимое и действия.
+        // Контроллер владеет заменой чтения и взаимным исключением записей.
         inputTabs.IsEnabled = !closing && documentWindow is null;
         if (xmlInput is not null) xmlInput.IsEnabled = !controller.IsBusy;
         if (controller.XmlReview.Length > 0 || controller.CanConfirmXml) EnsureXmlReview();

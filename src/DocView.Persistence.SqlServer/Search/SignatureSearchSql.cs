@@ -60,7 +60,7 @@ internal static class SignatureSearchSql
                     ? $"signature.КодСотрудника={identity}" : $"(signature.КодСотрудника={identity} OR signature.КодСотрудникаЗА={identity})";
                 if (criterion.RequireAll && criterion.OneSignature)
                 {
-                    // Explicit nullable comparisons make relational division obey the same truth contract as AND.
+                    // Явные сравнения допускающих null значений приводят реляционное деление к тем же правилам истинности, что и AND.
                     string nonMatch = criterion.Kind == SignatureSearchKind.Stamp ? $"(signature.КодШтампа IS NULL OR signature.КодШтампа<>{identity})"
                         : criterion.Kind == SignatureSearchKind.Restriction ? $"(signature.КодСотрудника IS NULL OR signature.КодСотрудника<>{identity})"
                         : $"((signature.КодСотрудника IS NULL OR signature.КодСотрудника<>{identity}) AND (signature.КодСотрудникаЗА IS NULL OR signature.КодСотрудникаЗА<>{identity}))";

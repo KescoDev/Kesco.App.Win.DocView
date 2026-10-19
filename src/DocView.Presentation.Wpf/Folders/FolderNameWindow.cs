@@ -71,7 +71,7 @@ internal sealed class FolderNameWindow : Window
         if (closing) return;
         closing = true; IsEnabled = false;
         await FinishAsync(); model.PropertyChanged -= ModelChanged;
-        // Dispose can complete synchronously. Queue the final Close after WPF leaves its current Closing callback.
+        // Dispose может завершиться синхронно. Ставим окончательный Close в очередь после выхода WPF из текущего обратного вызова Closing.
         await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
     }
 }

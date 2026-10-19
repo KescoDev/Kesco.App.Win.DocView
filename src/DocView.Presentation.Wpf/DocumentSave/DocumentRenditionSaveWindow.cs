@@ -67,7 +67,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         };
         recovery.Command = model.RecoverCommand; cancel.Click += (_, _) => Close();
 
-        // Expanded AddDB's recognizable two columns, with no requisites-edit RPC masquerading as image insertion.
+        // Узнаваемые две колонки расширенного AddDB без выдачи RPC правки реквизитов за вставку изображения.
         var body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(365) }); root.Children.Add(body);
         var left = new StackPanel(); var right = new StackPanel { Margin = new Thickness(6, 0, 0, 0) };
         body.Children.Add(left); Grid.SetColumn(right, 1); body.Children.Add(right);
