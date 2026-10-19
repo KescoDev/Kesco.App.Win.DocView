@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One bounded folder read/watch owner; never imports, writes or deletes a file.</summary>
+/// <summary>Один владелец ограниченного чтения и наблюдения папки; никогда не импортирует, не пишет и не удаляет файл.</summary>
 public sealed class LocalFolderSession : IAsyncDisposable
 {
     private readonly IIncomingFileSource source;
@@ -43,7 +43,7 @@ public sealed class LocalFolderSession : IAsyncDisposable
         watch = WatchAsync(); consumer = ConsumeAsync();
     }
     public Task RefreshAsync(CancellationToken token) => ReadAsync(false, token);
-    /// <summary>Retains the explicitly opened file even when it falls beyond the first bounded page.</summary>
+    /// <summary>Сохраняет явно открытый файл, даже если он выходит за пределы первой ограниченной страницы.</summary>
     public async Task SelectFileAsync(string relativeName, CancellationToken token)
     {
         if (Path.GetFileName(relativeName) != relativeName) throw new ArgumentException("Immediate filename required.", nameof(relativeName));

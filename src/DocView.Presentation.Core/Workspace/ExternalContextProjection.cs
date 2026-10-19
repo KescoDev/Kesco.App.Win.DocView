@@ -4,66 +4,66 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One lazy external location; SQL folder IDs and filesystem paths remain distinct.</summary>
+/// <summary>Одно внешнее местоположение с загрузкой по требованию; идентификаторы папок SQL и пути файловой системы различаются.</summary>
 public sealed record ExternalContextLocation(LegacyWorkspaceContext Kind, string? Path = null, int Offset = 0, string? Continuation = null);
-/// <summary>Visible source row, never a fabricated archive document.</summary>
+/// <summary>Видимая исходная строка, никогда не вымышленный архивный документ.</summary>
 public sealed record ExternalContextEntry(string Caption, string? DirectoryName = null, AuthorizedFaxFolder? Fax = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(ExternalContextEntry);
 }
-/// <summary>Bounded folder page; actual file/preview/mutation capabilities belong to the existing child feature.</summary>
+/// <summary>Ограниченная страница папки; фактические возможности файлов, просмотра и изменения принадлежат существующей дочерней функции.</summary>
 public sealed record ExternalContextPage(ImmutableArray<ExternalContextEntry> Items, string? ResolvedPath, bool HasMore, string? Continuation = null);
 
-/// <summary>Owned lazy navigation/back/refresh with captured row identity and no background Save or mail effects.</summary>
+/// <summary>Принадлежащие модели навигация по требованию, возврат и обновление с зафиксированным идентификатором строки без фоновых сохранений и почтовых действий.</summary>
 public sealed class ExternalContextProjection : OwnedFeatureViewModel
 {
     private readonly Func<ExternalContextLocation, CancellationToken, Task<ExternalContextPage>> read;
     private readonly Func<ExternalContextLocation, ExternalContextEntry?, CancellationToken, Task> open;
     private readonly Stack<ExternalContextLocation> history = [];
     private ExternalContextEntry? selected;
-    /// <summary>Creates one independent location owner; construction does not enumerate SQL or files.</summary>
+    /// <summary>Создаёт одного независимого владельца местоположения; конструктор не перечисляет SQL или файлы.</summary>
     public ExternalContextProjection(ExternalContextLocation location,
         Func<ExternalContextLocation, CancellationToken, Task<ExternalContextPage>> read,
         Func<ExternalContextLocation, ExternalContextEntry?, CancellationToken, Task> open)
     {
         Validate(location.Kind); Location = location; this.read = read; this.open = open;
     }
-    /// <summary>Current confirmed location, not a delayed tree selection.</summary>
+    /// <summary>Текущее подтверждённое местоположение, а не запоздалый выбор дерева.</summary>
     public ExternalContextLocation Location { get; private set; }
-    /// <summary>Last complete authorized bounded page; failed refresh clears stale rows before reporting failure.</summary>
+    /// <summary>Последняя полная разрешённая ограниченная страница; неудачное обновление очищает устаревшие строки до сообщения об ошибке.</summary>
     public ExternalContextPage? Page { get; private set; }
-    /// <summary>Independent current source row; stale instances are never admitted.</summary>
+    /// <summary>Независимая текущая исходная строка; устаревшие экземпляры не допускаются.</summary>
     public ExternalContextEntry? Selected
     {
         get => selected;
         set { if (IsBusy || value is not null && Page?.Items.Any(row => ReferenceEquals(row, value)) != true) return; selected = value; Changed(); }
     }
-    /// <summary>Previous confirmed source location is available.</summary>
+    /// <summary>Предыдущее подтверждённое исходное местоположение доступно.</summary>
     public bool CanBack => !IsBusy && history.Count > 0;
-    /// <summary>Current source page permits another lazy page.</summary>
+    /// <summary>Текущая исходная страница допускает следующую загрузку по требованию.</summary>
     public bool CanNext => !IsBusy && Page?.HasMore == true;
-    /// <summary>Source-specific child opening is available only for a current fax row or confirmed directory.</summary>
+    /// <summary>Открытие дочернего элемента источника доступно только для текущей строки факса или подтверждённого каталога.</summary>
     public bool CanOpen => !IsBusy && Page is not null && (IsFax(Location.Kind) ? Selected?.Fax is not null : Page.ResolvedPath is not null);
-    /// <summary>A selected immediate filesystem child can be navigated without opening/importing files.</summary>
+    /// <summary>Можно перейти в выбранный непосредственный дочерний каталог файловой системы без открытия и импорта файлов.</summary>
     public bool CanNavigate => !IsBusy && Page?.ResolvedPath is not null && Selected?.DirectoryName is not null;
-    /// <summary>Reloads only the current source, retaining no revoked selection.</summary>
+    /// <summary>Повторно загружает только текущий источник без сохранения выбора с отозванным доступом.</summary>
     public Task RefreshAsync() => RunAsync(token => LoadAsync(Location, token));
-    /// <summary>Moves to one bounded next page; a failure never changes the confirmed location.</summary>
+    /// <summary>Переходит на одну ограниченную следующую страницу; ошибка никогда не меняет подтверждённое местоположение.</summary>
     public Task NextAsync()
     {
         if (!CanNext) return Task.CompletedTask;
         var next = Location with { Offset = checked(Location.Offset + 100), Continuation = Page!.Continuation };
         return RunAsync(token => LoadAsync(next, token));
     }
-    /// <summary>Restores a confirmed location through a fresh provider read, including revocation checks.</summary>
+    /// <summary>Восстанавливает подтверждённое местоположение свежим чтением поставщика, включая проверку отзыва прав.</summary>
     public Task BackAsync()
     {
         if (!CanBack) return Task.CompletedTask;
         var previous = history.Peek();
         return RunAsync(async token => { await LoadAsync(previous, token); history.Pop(); Changed(); });
     }
-    /// <summary>Captures one current child row and root, rejecting arbitrary paths and excessive navigation depth.</summary>
+    /// <summary>Фиксирует одну текущую дочернюю строку и корень, отклоняя произвольные пути и чрезмерную глубину навигации.</summary>
     public Task NavigateAsync()
     {
         if (!CanNavigate) return Task.CompletedTask;
@@ -72,7 +72,7 @@ public sealed class ExternalContextProjection : OwnedFeatureViewModel
         string path = ExternalFolderCatalog.WithinRoot(Page!.ResolvedPath!, Selected!.DirectoryName!);
         return RunAsync(async token => { await LoadAsync(new(current.Kind, path), token); history.Push(current); Changed(); });
     }
-    /// <summary>Starts only the existing owned child feature, from an immutable current source capture.</summary>
+    /// <summary>Запускает только существующую дочернюю функцию с владельцем из неизменяемого текущего снимка источника.</summary>
     public Task OpenAsync()
     {
         if (!CanOpen) return Task.CompletedTask;

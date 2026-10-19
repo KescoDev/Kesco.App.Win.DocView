@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Borrowed unarchived draft/revision and SaveAll recipe for the common new-document review.</summary>
+/// <summary>Заимствованные неархивированные черновик и версия и рецепт SaveAll для общей проверки нового документа.</summary>
 /// <remarks>The original registered fax supplies defaults and association identity; edited bytes are prepared
 /// only by its actual shared owner. Capture performs no IO, grants no permission and transfers no lease.
 /// Explicit fragments/subsets/remainders are unavailable until their acquisition contract is assigned.</remarks>
 public sealed record EditorAcquisitionSaveIntent(EditedAcquiredFaxDocumentSaveSource Source, DocumentSaveSelection Selection)
 {
-    /// <summary>Validates finite capture shape before any review or output; an empty page list means all included pages.</summary>
+    /// <summary>Проверяет конечную структуру фиксации до проверки или вывода; пустой список страниц означает все включённые страницы.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Selection);
@@ -19,6 +19,6 @@ public sealed record EditorAcquisitionSaveIntent(EditedAcquiredFaxDocumentSaveSo
             throw new ArgumentException("Acquisition editing supports SaveAll only.");
     }
 
-    /// <summary>Excludes original fax metadata and document fingerprints from record diagnostics.</summary>
+    /// <summary>Исключает исходные метаданные факса и отпечатки документа из диагностики записи.</summary>
     public override string ToString() => nameof(EditorAcquisitionSaveIntent);
 }

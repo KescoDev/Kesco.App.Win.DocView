@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable local image-folder output, with explicit review, submission and reconciliation commands.</summary>
+/// <summary>Переносимый вывод локальных изображений в папку с явными командами проверки, отправки и согласования.</summary>
 /// <remarks>One command owns work at a time. Ordered receipts survive cancellation and cleanup failures.
 /// No command retries publication, settings persistence or archive audit. The interaction owns all technical
 /// dependencies and is retained after a failed close. Row edits only affect a later immutable capture.</remarks>
@@ -22,7 +22,7 @@ public sealed class LocalImageDiskOutputViewModel : INotifyPropertyChanged, IAsy
     private bool confirmed;
     private LocalImageOutputRow? selectedRow;
     private int originalReceiptCount;
-    /// <summary>Creates a metadata-only model; platform owners remain lazy until an explicit command.</summary>
+    /// <summary>Создаёт модель только метаданных; платформенные владельцы создаются по требованию явной команды.</summary>
     public LocalImageDiskOutputViewModel(ILocalImageDiskOutput output, ILocalImageDiskOutputInteraction interaction, ILogger logger)
     {
         this.output = output; this.interaction = interaction;
@@ -38,35 +38,35 @@ public sealed class LocalImageDiskOutputViewModel : INotifyPropertyChanged, IAsy
             new((_, token) => RunAsync(action, token), logger, _ => !busy && !closing && allowed(),
                 () => { status = "Действие не завершено. Проверьте результаты; повторная отправка не выполнялась."; Changed(); });
     }
-    /// <summary>Bounded explicit source order; unchecked items remain visible.</summary>
+    /// <summary>Ограниченный явный порядок источников; неотмеченные элементы остаются видимыми.</summary>
     public ObservableCollection<LocalImageOutputRow> Items { get; } = [];
-    /// <summary>Original per-item effects plus separately appended reconciliation observations.</summary>
+    /// <summary>Исходные последствия для каждого элемента и отдельно добавленные наблюдения согласования.</summary>
     public ObservableCollection<string> Receipts { get; } = [];
-    /// <summary>Raw reason, preserved until Domain validation.</summary>
+    /// <summary>Исходная причина, сохраняемая до проверки Domain.</summary>
     public string Reason { get => reason; set { reason = value; Changed(); } }
-    /// <summary>User-entered destination for technical validation; not an authorized path token.</summary>
+    /// <summary>Введённое пользователем назначение для технической проверки; не признак разрешённого пути.</summary>
     public string Destination { get => destination; set { destination = value; Changed(); } }
-    /// <summary>Explicit assertion that the chosen folder is local and outside sync roots.</summary>
+    /// <summary>Явное утверждение, что выбранная папка локальна и находится вне корней синхронизации.</summary>
     public bool ConfirmedUnsyncedLocal { get => confirmed; set { confirmed = value; Changed(); } }
-    /// <summary>Selected UI row for explicit attachment ordering.</summary>
+    /// <summary>Выбранная строка интерфейса для явного упорядочения вложений.</summary>
     public LocalImageOutputRow? SelectedRow { get => selectedRow; set { selectedRow = value; Changed(); } }
-    /// <summary>Inputs freeze during an owned operation or quarantine.</summary>
+    /// <summary>Ввод блокируется во время принадлежащей модели операции или запрета из-за неопределённости.</summary>
     public bool CanEdit => !busy && !closing && !cleanup;
-    /// <summary>Safe operation state, without raw exception text.</summary>
+    /// <summary>Безопасное состояние операции без исходного текста исключения.</summary>
     public string Status => status;
-    /// <summary>Explicit import.</summary>
+    /// <summary>Явный импорт.</summary>
     public AsyncUiCommand Add { get; }
-    /// <summary>Fresh review without output.</summary>
+    /// <summary>Свежая проверка без вывода.</summary>
     public AsyncUiCommand Review { get; }
-    /// <summary>One explicit new submission; no replay.</summary>
+    /// <summary>Одна явная новая отправка без повторного воспроизведения.</summary>
     public AsyncUiCommand Save { get; }
-    /// <summary>Reconciliation/cleanup only.</summary>
+    /// <summary>Только согласование и очистка.</summary>
     public AsyncUiCommand Recover { get; }
-    /// <summary>Cooperative cancellation; committed receipts remain intact.</summary>
+    /// <summary>Согласованная отмена; зафиксированные подтверждения сохраняются.</summary>
     public AsyncUiCommand Cancel { get; }
-    /// <summary>Moves the selected source earlier.</summary>
+    /// <summary>Перемещает выбранный источник раньше.</summary>
     public AsyncUiCommand MoveUp { get; }
-    /// <summary>Moves the selected source later.</summary>
+    /// <summary>Перемещает выбранный источник позже.</summary>
     public AsyncUiCommand MoveDown { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -146,7 +146,7 @@ public sealed class LocalImageDiskOutputViewModel : INotifyPropertyChanged, IAsy
         if (SelectedRow is { } row) { int index = Items.IndexOf(row); Items.Move(index, index + delta); }
         return Task.CompletedTask;
     }
-    /// <summary>Cancels and drains commands, then closes the retained composition owner. Failure is retryable.</summary>
+    /// <summary>Отменяет и дожидается команд, затем закрывает сохранённого владельца композиции. Ошибку можно повторно обработать.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true; active?.Cancel(); Changed();

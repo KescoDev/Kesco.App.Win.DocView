@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Latest-selection work membership admission; menu reads are synchronous and never execute SQL.</summary>
+/// <summary>Допуск принадлежности к заданиям для последнего выбора; чтения меню синхронны и никогда не выполняют SQL.</summary>
 public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
 {
     private readonly WorkBatchService service;
@@ -19,14 +19,14 @@ public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
     private bool closed;
     private WorkBatchSnapshot? snapshot;
 
-    /// <summary>Caller owns this controller and drains it before disposing the borrowed service.</summary>
+    /// <summary>Вызывающий код владеет контроллером и дожидается его завершения до освобождения заимствованной службы.</summary>
     public DocumentMenuWorkAdmission60(WorkBatchService service)
     { this.service = service; consumer = ConsumeAsync(); }
 
-    /// <summary>Raised on the captured presentation context after admission state changes.</summary>
+    /// <summary>Вызывается в зафиксированном контексте представления после изменения состояния допуска.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>Admits only a changed set of immutable identities; focus and page navigation reuse the snapshot.</summary>
+    /// <summary>Допускает только изменившийся набор неизменяемых идентификаторов; фокус и переходы страниц используют снимок повторно.</summary>
     public void Select(int? employeeId, IReadOnlyList<int> documentIds)
         => SelectCore(employeeId, documentIds, false);
 
@@ -44,7 +44,7 @@ public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Unknown, pending and failed reads remain null, never an invented absence of membership.</summary>
+    /// <summary>Неизвестные, ожидающие и неудачные чтения остаются null, а не вымышленным отсутствием принадлежности.</summary>
     public bool? Membership(int documentId)
     {
         lock (gate)
@@ -52,7 +52,7 @@ public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
                 ? document.Placements.Count > 0 : null;
     }
 
-    /// <summary>After a work mutation, explicitly re-admits the current selection.</summary>
+    /// <summary>После изменения задания явно повторно допускает текущий выбор.</summary>
     public void Invalidate()
     {
         int? capturedEmployee; int[] capturedIds;
@@ -88,7 +88,7 @@ public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
         }
     }
 
-    /// <summary>Cancels the owned read and waits for its provider operation to finish.</summary>
+    /// <summary>Отменяет принадлежащее модели чтение и ждёт завершения операции поставщика.</summary>
     public async ValueTask DisposeAsync()
     {
         lock (gate) { closed = true; snapshot = null; active?.Cancel(); queue.Writer.TryComplete(); }

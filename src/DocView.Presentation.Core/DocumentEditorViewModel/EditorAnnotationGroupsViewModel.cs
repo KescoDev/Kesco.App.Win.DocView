@@ -6,22 +6,22 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Local visibility choice bound to the original page/revision, including asynchronous dialog closure.</summary>
+/// <summary>Локальный выбор видимости, связанный с исходной страницей и версией, включая асинхронное закрытие диалога.</summary>
 public sealed record EditorAnnotationViewIntent(Guid? Page, long Revision, EditingAnnotationView View);
 
-/// <summary>One detached visible-author label choice; captions are document metadata and never logged.</summary>
+/// <summary>Один отдельный вариант видимой подписи автора; подписи являются метаданными документа и не журналируются.</summary>
 public sealed class EditorAnnotationGroupChoice(string group, bool selected) : INotifyPropertyChanged
 {
     private bool selected = selected;
-    /// <summary>Exact ordinal nonempty source label, without trimming or case normalization.</summary>
+    /// <summary>Точная непустая исходная подпись с порядковым сравнением без удаления пробелов и изменения регистра.</summary>
     public string Group { get; } = group;
-    /// <summary>Local checkbox only; changing it does not delete, save or authorize a mark.</summary>
+    /// <summary>Только локальный флажок; его изменение не удаляет, не сохраняет и не разрешает отметку.</summary>
     public bool Selected { get => selected; set { if (selected == value) return; selected = value; PropertyChanged?.Invoke(this, new(nameof(Selected))); } }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Portable all/hidden/current-author/checked-group dialog state for one editor view.</summary>
+/// <summary>Переносимое состояние диалога всех, скрытых, собственных или отмеченных групп для одного представления редактора.</summary>
 /// <remarks>Owns local filter choices and one finite authenticated-author read; borrowed editor owns no
 /// new history/pixels here. One observed load resolves the authenticated author and complete metadata-only
 /// document catalog; no partial list is exposed as complete. The View owns disposal and actual dialog closure.</remarks>
@@ -35,7 +35,7 @@ public sealed class EditorAnnotationGroupsViewModel : INotifyPropertyChanged, IA
     private bool completed, disposed, catalogComplete;
     private string error = "";
     private IReadOnlyList<EditorAnnotationGroupChoice> rows = [];
-    /// <summary>Captures page/revision and view preferences; native group metadata loads only when the dialog opens.</summary>
+    /// <summary>Фиксирует страницу, версию и настройки просмотра; собственные метаданные групп загружаются только при открытии диалога.</summary>
     public EditorAnnotationGroupsViewModel(DocumentEditorViewModel editor, IEditingAnnotationAuthorReader authors, ILogger<EditorAnnotationGroupsViewModel> logger)
     {
         this.editor = editor ?? throw new ArgumentNullException(nameof(editor)); ArgumentNullException.ThrowIfNull(authors);
@@ -78,25 +78,25 @@ public sealed class EditorAnnotationGroupsViewModel : INotifyPropertyChanged, IA
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Complete metadata-only rows for the captured document, including recoverable pages; never a partial success.</summary>
+    /// <summary>Полные строки только метаданных зафиксированного документа, включая восстанавливаемые страницы; частичный успех не допускается.</summary>
     public IReadOnlyList<EditorAnnotationGroupChoice> Groups => !disposed && !completed && IsCurrent && catalogComplete ? rows : [];
-    /// <summary>Local filter mode, unrelated to persisted output intent or edit rights.</summary>
+    /// <summary>Локальный режим фильтра, не связанный с сохраняемым намерением вывода или правами редактирования.</summary>
     public EditingAnnotationViewMode Mode
     {
         get => mode;
         set { if (!Enum.IsDefined(value)) throw new ArgumentException("Invalid group mode."); if (disposed || completed) return; mode = value; Changed(); }
     }
-    /// <summary>Observed finite author/full-catalog read; missing identity never borrows a UI-selected employee.</summary>
+    /// <summary>Наблюдаемое конечное чтение автора или полного каталога; отсутствующий идентификатор никогда не заменяется сотрудником, выбранным в интерфейсе.</summary>
     public AsyncUiCommand LoadCommand { get; }
     private bool IsCurrent => editor.IsRevisionCurrent(revision) && editor.ActivePage?.Id == page;
-    /// <summary>Only the reviewed scope and a known actor for Own mode can be confirmed.</summary>
+    /// <summary>Подтвердить можно только проверенную область и известного исполнителя для режима Own.</summary>
     public bool CanConfirm => !disposed && !completed && IsCurrent && (mode != EditingAnnotationViewMode.CurrentGroup || author is not null) &&
         (mode != EditingAnnotationViewMode.SelectedGroups || catalogComplete);
-    /// <summary>Safe validation/error text without group labels or reader exception messages.</summary>
+    /// <summary>Безопасный текст проверки или ошибки без подписей групп и сообщений исключений чтения.</summary>
     public string Status => !IsCurrent ? "Страница или права изменились. Откройте диалог заново." : error.Length > 0 ? error :
         LoadCommand.IsRunning ? "Читаются группы заметок документа…" :
         mode == EditingAnnotationViewMode.CurrentGroup && author is null ? "Текущий автор заметок недоступен." : "";
-    /// <summary>Returns a local visibility intent without modifying graph/output; the surface applies only after actual closure.</summary>
+    /// <summary>Возвращает локальное намерение видимости без изменения графа или вывода; поверхность применяет его только после фактического закрытия.</summary>
     public bool TryAccept(out EditorAnnotationViewIntent? result)
     {
         result = null; if (!CanConfirm) return false;
@@ -107,7 +107,7 @@ public sealed class EditorAnnotationGroupsViewModel : INotifyPropertyChanged, IA
     }
     private void Changed(object? sender = null, PropertyChangedEventArgs? args = null)
     { if (!disposed) PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Cancels/joins the owned author read and releases every borrowed editor/row listener before the View completes closure.</summary>
+    /// <summary>Отменяет и дожидается принадлежащего модели чтения автора и освобождает все заимствованные обработчики редактора и строк до завершения закрытия View.</summary>
     public async ValueTask DisposeAsync()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;

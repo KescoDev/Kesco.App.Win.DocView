@@ -3,10 +3,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Legacy dialog defaults and pure source-grid width mapping, with no drawing or machine font ownership.</summary>
+/// <summary>Исходные настройки диалога прежней системы и чистое сопоставление толщины исходной сетке без рисования и владения шрифтами компьютера.</summary>
 public sealed partial class EditorAnnotationDialogViewModel
 {
-    /// <summary>Preserves the four source toolbar defaults, including physical Arial size and separate foreground/background.</summary>
+    /// <summary>Сохраняет четыре исходные настройки панели инструментов, включая физический размер Arial и отдельные цвета текста и фона.</summary>
     private static EditingAnnotationStyle Defaults(EditingAnnotationKind kind, EditingPageGeometry geometry, EditingRectangle bounds)
     {
         if (kind is not (EditingAnnotationKind.Marker or EditingAnnotationKind.Frame or EditingAnnotationKind.Text or EditingAnnotationKind.Note))
@@ -25,7 +25,7 @@ public sealed partial class EditorAnnotationDialogViewModel
             _ => new(0x80FFFF00u, 0xFF000000u, width, new("Arial", 12))
         };
     }
-    /// <summary>Uses the legacy full-source grid, never viewport pixels, render request size or a guessed physical DPI.</summary>
+    /// <summary>Использует полную исходную сетку прежней системы, а не пиксели области просмотра, размер запроса отрисовки или предполагаемое физическое DPI.</summary>
     /// <remarks>PDF grid edges may have unequal rounding scales, so bounds use both actual grid dimensions;
     /// scalar stroke width converts back to native points using the selected physical PDF render DPI.</remarks>
     private static (double BasePixels, double SourceUnitsPerPixel) ThicknessGrid(EditingPageGeometry geometry, EditingRectangle bounds)
@@ -36,7 +36,7 @@ public sealed partial class EditorAnnotationDialogViewModel
         if (!double.IsFinite(length) || length <= 0) throw new ArgumentException("Invalid annotation width grid.");
         return (length, 72.0 / grid.DpiX);
     }
-    /// <summary>Legacy integer source width with two-pixel minimum, independently of display zoom or dialog layout.</summary>
+    /// <summary>Целочисленная исходная толщина прежней системы с минимумом в два пикселя независимо от масштаба отображения и компоновки диалога.</summary>
     private static double SourceWidth(int relative, double basePixels, double sourceUnitsPerPixel) =>
         Math.Max(2, Math.Floor(relative * basePixels / 1000)) * sourceUnitsPerPixel;
 }

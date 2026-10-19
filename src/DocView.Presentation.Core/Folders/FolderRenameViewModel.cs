@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owned by one modeless rename dialog; captures the target before the user can select another tree node.</summary>
+/// <summary>Принадлежит одному немодальному диалогу переименования; фиксирует цель до возможного выбора другого узла дерева пользователем.</summary>
 /// <remarks>
 /// Called on the owning UI context. At most one save runs; duplicate submissions share that Task.
 /// Closing cancels and observes the save. A confirmed result survives late cancellation. Failed/cancelled writes
@@ -17,34 +17,34 @@ public sealed class FolderRenameViewModel : IFolderNameEditor
     private Task active = Task.CompletedTask;
     private bool disposed;
     private Task? disposal;
-    /// <summary>Owns one immutable target; a root/read-only workspace is rejected before a dialog opens.</summary>
+    /// <summary>Владеет одной неизменяемой целью; корень или рабочая область только для чтения отклоняются до открытия диалога.</summary>
     public FolderRenameViewModel(FolderNode folder, FolderRenamer renamer)
     {
         if (!folder.CanRename) throw new ArgumentException("Folder cannot be renamed.", nameof(folder));
         Target = folder.Key; OriginalName = folder.Name; this.renamer = renamer;
     }
-    /// <summary>Captured folder, independent of subsequent archive selection.</summary>
+    /// <summary>Зафиксированная папка, независимая от последующего выбора архива.</summary>
     public WorkFolderKey Target { get; }
-    /// <summary>Initial caption used to populate the entry field.</summary>
+    /// <summary>Начальная подпись для заполнения поля ввода.</summary>
     public string OriginalName { get; }
     /// <inheritdoc />
     public string InitialName => OriginalName;
     /// <inheritdoc />
     public bool IsComplete => SavedFolder is not null || Unchanged;
-    /// <summary>Prevents overlapping writes and keeps the dialog open while a save settles.</summary>
+    /// <summary>Предотвращает перекрывающиеся записи и сохраняет диалог открытым до определения результата сохранения.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Prevents retry until the window closes and the archive is refreshed.</summary>
+    /// <summary>Запрещает повтор до закрытия окна и обновления архива.</summary>
     public bool RequiresRefresh { get; private set; }
-    /// <summary>Provider-confirmed result; applied to the archive tree only after commit.</summary>
+    /// <summary>Подтверждённый поставщиком результат; применяется к дереву архива только после фиксации.</summary>
     public WorkFolder? SavedFolder { get; private set; }
-    /// <summary>Closes the dialog without a write when its normalized input exactly matches the original caption.</summary>
+    /// <summary>Закрывает диалог без записи, когда нормализованный ввод точно совпадает с исходной подписью.</summary>
     public bool Unchanged { get; private set; }
-    /// <summary>Validation or sanitized dependency message, never the raw server exception.</summary>
+    /// <summary>Сообщение проверки или безопасное сообщение зависимости, никогда не исходное серверное исключение.</summary>
     public string Error { get; private set; } = "";
-    /// <summary>One notification after each coherent state transition; the dialog reads all properties.</summary>
+    /// <summary>Одно уведомление после каждого согласованного перехода состояния; диалог читает все свойства.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Validates on the calling context and owns the asynchronous save until it finishes.</summary>
+    /// <summary>Проверяет в контексте вызывающего кода и владеет асинхронным сохранением до завершения.</summary>
     public Task SaveAsync(string input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -76,7 +76,7 @@ public sealed class FolderRenameViewModel : IFolderNameEditor
 
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
 
-    /// <summary>Cancels the sole owned request and waits asynchronously for commit/rollback observation before releasing its token.</summary>
+    /// <summary>Отменяет единственный принадлежащий модели запрос и асинхронно ждёт наблюдения фиксации или отката до освобождения признака отмены.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
 
     private async Task DisposeCoreAsync()

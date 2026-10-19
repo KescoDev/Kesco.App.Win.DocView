@@ -6,48 +6,48 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One captured actual image/page rendition for a user-initiated stamp action; never a movable current-selection reference.</summary>
+/// <summary>Одно зафиксированное фактическое изображение или представление страницы для пользовательского действия со штампом; никогда не ссылка на изменяемый текущий выбор.</summary>
 public sealed record DocumentStampTarget(DocumentReadContext Context, DocumentImageMetadata Image, int PageIndex,
     int ViewQuarterTurns, PageFrame Frame);
 
-/// <summary>Owned desktop interactions around the portable chooser/pointer models, replaceable for a different UI framework.</summary>
+/// <summary>Принадлежащие владельцу взаимодействия рабочего стола вокруг переносимых моделей выбора и указателя, заменяемые для другой библиотеки интерфейса.</summary>
 public interface IDocumentStampInteraction
 {
-    /// <summary>Runs the metadata/selected-only chooser; null means cancel. Adapter owns/dismisses its window and awaits its model disposal.</summary>
+    /// <summary>Выполняет выбор по метаданным или только выбранным элементам; null означает отмену. Адаптер владеет окном, закрывает его и ожидает освобождения модели.</summary>
     Task<DocumentStampPlacementDraft?> ChooseAsync(DocumentSignatureSnapshot baseline, CancellationToken token);
-    /// <summary>Returns one captured pointer proposal or null; target changes/cancellation dismiss the transient layer and interaction.</summary>
+    /// <summary>Возвращает одно зафиксированное предложение указателя или null; смена цели и отмена закрывают временный слой и взаимодействие.</summary>
     Task<DocumentStampPlacementProposal?> PlaceAsync(DocumentStampPlacementDraft draft, DocumentStampPageReview page,
         DocumentStampTarget target, CancellationToken token);
 }
 
-/// <summary>Explicit phases of one stamp action; an uncertain write and an unsaved-image refusal are distinct from cancellation.</summary>
+/// <summary>Явные фазы одного действия со штампом; неопределённая запись и отказ из-за несохранённого изображения отличаются от отмены.</summary>
 public enum DocumentStampWorkflowState
 {
-    /// <summary>Captured owner has not started work.</summary>
+    /// <summary>Зафиксированный владелец ещё не начал работу.</summary>
     Ready,
-    /// <summary>Current source/rights are being read.</summary>
+    /// <summary>Читаются текущий источник и права.</summary>
     Reviewing,
-    /// <summary>Ordinary stamp choice or DSP preview preparation is pending.</summary>
+    /// <summary>Ожидается обычный выбор штампа или подготовка просмотра DSP.</summary>
     Choosing,
-    /// <summary>One prepared transient bitmap follows the pointer.</summary>
+    /// <summary>Одно подготовленное временное растровое изображение следует за указателем.</summary>
     Placing,
-    /// <summary>One history/source-reserved write is pending.</summary>
+    /// <summary>Ожидается одна запись с резервированием истории и источника.</summary>
     Writing,
-    /// <summary>An actual server receipt has been retained.</summary>
+    /// <summary>Фактическое серверное подтверждение сохранено.</summary>
     Committed,
-    /// <summary>User/context cancellation completed without an uncertain write.</summary>
+    /// <summary>Отмена пользователем или контекстом завершена без неопределённой записи.</summary>
     Cancelled,
-    /// <summary>The source review changed or a current action is unavailable.</summary>
+    /// <summary>Проверка источника изменилась или текущее действие недоступно.</summary>
     Conflict,
-    /// <summary>An existing private draft requires a real save before another stamp action.</summary>
+    /// <summary>Существующий закрытый черновик требует реального сохранения до следующего действия со штампом.</summary>
     NeedsSave,
-    /// <summary>The external write may have committed; no repeat before explicit review.</summary>
+    /// <summary>Внешняя запись могла зафиксироваться; повтор запрещён до явной проверки.</summary>
     Uncertain,
-    /// <summary>A safe preparation/admission failure ended the action.</summary>
+    /// <summary>Безопасная ошибка подготовки или допуска завершила действие.</summary>
     Failed
 }
 
-/// <summary>Portable owner of the complete clean-image stamp action, including actual receipt/history before any refresh notification.</summary>
+/// <summary>Переносимый владелец полного действия со штампом на чистом изображении, включая фактическое подтверждение и историю до любого уведомления об обновлении.</summary>
 /// <remarks>Parent creates one model per captured user action, serializes calls on its presentation context, invalidates
 /// on source/page/viewport changes and drains disposal before releasing dependencies. Prompts are cancellable owned user
 /// interactions, not background work or DB transactions. Application deadlines bound I/O. Only the final write holds
@@ -68,22 +68,22 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
     private bool invalidated, stopping;
     private Task? disposal;
 
-    /// <summary>Current action phase; a confirmed write is never overwritten by late cancellation.</summary>
+    /// <summary>Текущая фаза действия; подтверждённая запись никогда не перезаписывается поздней отменой.</summary>
     public DocumentStampWorkflowState State { get; private set; }
-    /// <summary>Safe user-facing outcome, without raw SQL/native errors or private contents.</summary>
+    /// <summary>Безопасный результат для пользователя без исходных ошибок SQL, собственного механизма или закрытого содержимого.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Retained actual server receipt, also available after this model releases its frame during disposal.</summary>
+    /// <summary>Сохранённое фактическое серверное подтверждение, доступное и после освобождения моделью своего кадра.</summary>
     public DocumentSignatureReceipt? LastReceipt { get; private set; }
-    /// <summary>Original document identity whose views must refresh after commit/conflict/uncertainty.</summary>
+    /// <summary>Исходный идентификатор документа, представления которого должны обновиться после фиксации, конфликта или неопределённости.</summary>
     public int DocumentId { get; }
-    /// <summary>One observed action; parameter is ordinary Stamp or Internal, never a substitute actor.</summary>
+    /// <summary>Одно наблюдаемое действие; параметр содержит обычный Stamp или Internal, а не замещающего исполнителя.</summary>
     public AsyncUiCommand BeginCommand { get; }
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Parent publishes invalidation for DocumentId, even if another document is now selected.</summary>
+    /// <summary>Родитель публикует недействительность для DocumentId, даже если теперь выбран другой документ.</summary>
     public event EventHandler? RefreshRequested;
 
-    /// <summary>Captures the actual rendered image without performing I/O or starting a prompt.</summary>
+    /// <summary>Фиксирует фактически отображённое изображение без ввода-вывода и открытия запроса.</summary>
     public DocumentStampWorkflowViewModel(DocumentStampTarget target, DocumentContentCatalog content, DocumentSignatureService signatures,
         DocumentStampOverlayService overlays, DocumentStampPlacementService placement, DocumentStampCommitService commits,
         IDocumentStampInteraction interaction, WorkHistoryViewModel history, ILogger<DocumentStampWorkflowViewModel> logger,
@@ -102,7 +102,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
                 parameter is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal);
     }
 
-    /// <summary>Observes all prompts/reads/writes; successful receipt/history registration precedes every later callback.</summary>
+    /// <summary>Наблюдает все запросы, чтения и записи; регистрация успешного подтверждения и истории предшествует любому последующему обратному вызову.</summary>
     private async Task BeginAsync(DocumentSignatureKind kind, CancellationToken commandToken)
     {
         var captured = target!;
@@ -190,7 +190,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
         }
     }
 
-    /// <summary>Retires this captured target on owner navigation; cancellation never erases a confirmed receipt.</summary>
+    /// <summary>Выводит зафиксированную цель из обращения при навигации владельца; отмена никогда не стирает подтверждённый результат.</summary>
     public void Invalidate()
     {
         if (invalidated || stopping) return;
@@ -208,7 +208,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
         try { PropertyChanged?.Invoke(this, new(null)); BeginCommand.NotifyCanExecuteChanged(); }
         catch (Exception error) { try { logger.LogWarning("Stamp state notification failed with {ExceptionType}", error.GetType().Name); } catch { } }
     }
-    /// <summary>Cancels pending interactions and drains the owned command before releasing borrowed frame/dependencies.</summary>
+    /// <summary>Отменяет ожидающие взаимодействия и дожидается принадлежащей модели команды до освобождения заимствованного кадра и зависимостей.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable source AddDBDoc new-document review/save state, detached from WPF, files and database providers.</summary>
+/// <summary>Переносимое состояние проверки и сохранения нового документа по правилам AddDBDoc, независимое от WPF, файлов и поставщиков базы данных.</summary>
 /// <remarks>Composition supplies current creation review, the owned save queue and UI interaction ports.
 /// One observed command owns each action; input freezes while active. Normalization captures a separate candidate.
 /// Local registration stays alive through submission, then requires fresh selection. Unknown outcomes permit
@@ -31,7 +31,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     private Task? shutdown;
     private bool closing;
 
-    /// <summary>Captures an explicit native or same-catalog simulator scope; no source file or worker is opened.</summary>
+    /// <summary>Фиксирует явную область собственного механизма или имитатора того же каталога; исходный файл и рабочий процесс не открываются.</summary>
     public DocumentSaveViewModel(DocumentCreationReviewService review, DocumentSaveCoordinator saves,
         IDocumentSaveInteraction interaction, int actorId, int archiveId, DocumentReadContext origin,
         DocumentSaveBackend backend, DocumentPropertyDraft initial, DocumentSaveDialogServices defaults,
@@ -91,49 +91,49 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Private raw input; UI edits replace the whole detached draft and never overwrite it with normalization.</summary>
+    /// <summary>Закрытый исходный ввод; изменения интерфейса заменяют весь отдельный черновик и никогда не перезаписывают его нормализованными данными.</summary>
     public DocumentPropertyDraft Input { get; private set; }
-    /// <summary>Captured optional source choices; absent capture never invents Work/mail/form actions.</summary>
+    /// <summary>Зафиксированные необязательные действия источника; отсутствие фиксации не создаёт действий заданий, почты или форм.</summary>
     public DocumentSavePostSaveOptions? PostSave { get; private set; }
-    /// <summary>Explicit PDF/TIF output for the next action; choosing it performs no conversion.</summary>
+    /// <summary>Явный формат PDF/TIF следующего действия; выбор не выполняет преобразования.</summary>
     public EditingOutputFormat Format { get; private set; } = EditingOutputFormat.Tiff;
-    /// <summary>Distinct lifecycle phase used to freeze input and expose recovery separately.</summary>
+    /// <summary>Отдельная фаза жизненного цикла для блокировки ввода и отдельного предоставления восстановления.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
-    /// <summary>Concise safe user status, never a provider error, filename or document content.</summary>
+    /// <summary>Краткое безопасное состояние для пользователя без ошибки поставщика, имени файла или содержимого документа.</summary>
     public string Status { get; private set; } = "Выберите файл документа.";
-    /// <summary>Actual last result or lowest local uncertainty observation; only IsComplete of the expected backend completes this dialog.</summary>
+    /// <summary>Фактический последний результат или минимальное локальное наблюдение неопределённости; диалог завершается только при IsComplete ожидаемого механизма.</summary>
     public DocumentSaveResult? Result { get; private set; }
-    /// <summary>Confirmed detached requisites in capture-only mode; null on cancellation and never a save receipt.</summary>
+    /// <summary>Подтверждённые отдельные реквизиты в режиме одной фиксации; null при отмене, никогда не подтверждение сохранения.</summary>
     public DocumentSaveRequest? CapturedRequest { get; private set; }
-    /// <summary>The outer acquisition owns the registered input and subsequent submission.</summary>
+    /// <summary>Внешний процесс получения владеет зарегистрированным вводом и последующей отправкой.</summary>
     public bool UsesCapturedSource => defaults.CaptureSource is not null;
-    /// <summary>An unconsumed picker registration, shared graph or registered acquisition is available for this action.</summary>
+    /// <summary>Для действия доступна неиспользованная регистрация выбора, общий граф или зарегистрированное получение.</summary>
     public bool HasSource => picked is not null || (editingSource is not null || defaults.AcquiredFaxSource is not null || defaults.CaptureSource is not null) && !editingSourceConsumed;
-    /// <summary>The review borrows registered acquisition metadata; it cannot substitute a user-picked file.</summary>
+    /// <summary>Проверка заимствует метаданные зарегистрированного получения и не может заменить их выбранным пользователем файлом.</summary>
     public bool UsesAcquiredFaxSource => defaults.AcquiredFaxSource is not null;
-    /// <summary>Actual transfer time for the separate scan label, never the editable document date.</summary>
+    /// <summary>Фактическое время передачи для отдельной подписи сканирования, а не редактируемая дата документа.</summary>
     public DateTime? FaxTransferEndedAt => defaults.AcquiredFaxSource?.Capture.Facts.TransferEndedAt;
-    /// <summary>This dialog borrows an exact shared editing graph; it cannot substitute a picked local file.</summary>
+    /// <summary>Диалог заимствует точный общий граф редактирования и не может заменить его выбранным локальным файлом.</summary>
     public bool UsesEditingSource => editingSource is not null || acquisitionEditingSource is not null;
-    /// <summary>Captured optional paper-original location; it is not a filesystem archive path or authority.</summary>
+    /// <summary>Зафиксированное необязательное местоположение бумажного оригинала; не путь файлового архива и не полномочие.</summary>
     public int? OriginalStorageId { get; private set; }
-    /// <summary>Complete private ordered base/result targets and baselines; changed targets require current admission.</summary>
+    /// <summary>Полные закрытые упорядоченные цели оснований и результатов с исходными состояниями; изменение целей требует актуального допуска.</summary>
     public ImmutableArray<DocumentSaveLink> Links { get; private set; } = [];
-    /// <summary>Explicit stand provenance shown at entry; it cannot grant native save/checkpoint permission.</summary>
+    /// <summary>Явные сведения о происхождении стенда при открытии; не дают разрешений собственного механизма на сохранение или контрольную точку.</summary>
     public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
-    /// <summary>True until the owning command actually completes, including picker and confirmation close.</summary>
+    /// <summary>Истина до фактического завершения команды владельца, включая закрытие выбора и подтверждения.</summary>
     public bool IsBusy => PickSourceCommand.IsRunning || SaveCommand.IsRunning || RecoverCommand.IsRunning ||
         LoadDefaultsCommand.IsRunning || RefreshTypeCommand.IsRunning || ReviewRequisitesCommand.IsRunning || FindSimilarCommand.IsRunning;
-    /// <summary>Permits raw draft changes only while idle, excluding unknown outcomes and shutdown.</summary>
+    /// <summary>Разрешает менять исходный черновик только в покое, исключая неизвестные результаты и завершение работы.</summary>
     public bool CanEdit => !closing && DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy;
-    /// <summary>Owns one picker and transfers only a validated opaque registration to this dialog.</summary>
+    /// <summary>Владеет одной формой выбора и передаёт диалогу только проверенную непрозрачную регистрацию.</summary>
     public AsyncUiCommand PickSourceCommand { get; }
-    /// <summary>Owns exact creation review/confirmation and one accepted file-save request.</summary>
+    /// <summary>Владеет точной проверкой и подтверждением создания и одним принятым запросом сохранения файла.</summary>
     public AsyncUiCommand SaveCommand { get; }
-    /// <summary>Observes the last known operation identity; never resubmits its source request.</summary>
+    /// <summary>Наблюдает последний известный идентификатор операции; никогда не отправляет её исходный запрос повторно.</summary>
     public AsyncUiCommand RecoverCommand { get; }
 
-    /// <summary>Accepts user edits only while idle; never changes a draft already captured by review or dispatch.</summary>
+    /// <summary>Принимает изменения пользователя только в покое; не меняет черновик, уже зафиксированный проверкой или отправкой.</summary>
     public void UpdateInput(DocumentPropertyDraft input)
     {
         ArgumentNullException.ThrowIfNull(input); ArgumentNullException.ThrowIfNull(input.Values);
@@ -141,10 +141,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         if (Input.Values.TypeId != input.Values.TypeId) TypeOptions = null;
         Input = input; ClearRequisites(); Changed();
     }
-    /// <summary>Captures an explicit output choice for the next accepted action; no conversion or file IO here.</summary>
+    /// <summary>Фиксирует явный формат вывода для следующего принятого действия; здесь нет преобразования или файлового ввода-вывода.</summary>
     public void ChooseFormat(EditingOutputFormat format)
     { if (!Enum.IsDefined(format)) throw new ArgumentOutOfRangeException(nameof(format)); if (!CanEdit) return; Format = format; Changed(); }
-    /// <summary>Captures source checkbox choices without writing settings or starting optional actions.</summary>
+    /// <summary>Фиксирует флажки действий источника без записи настроек и запуска необязательных действий.</summary>
     public void UpdatePostSave(DocumentSavePostSaveOptions? options)
     {
         options?.Validate(); if (!CanEdit) return;
@@ -152,10 +152,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             throw new ArgumentException("Message choice is forced for this route.");
         PostSave = options; Changed();
     }
-    /// <summary>Captures a paper-original directory identity; current provider facts are rechecked before save.</summary>
+    /// <summary>Фиксирует идентификатор каталога бумажного оригинала; текущие сведения поставщика повторно проверяются до сохранения.</summary>
     public void ChooseOriginalStorage(int? value)
     { if (value is <= 0) throw new ArgumentOutOfRangeException(nameof(value)); if (!CanEdit) return; OriginalStorageId = value; Changed(); }
-    /// <summary>Captures complete direct-link targets without query/write or converting a field relationship to a general link.</summary>
+    /// <summary>Фиксирует полные цели прямых связей без запросов и записи и без преобразования полевой связи в общую.</summary>
     public void UpdateLinks(ImmutableArray<DocumentSaveLink> values)
     {
         if (!CanEdit) return;
@@ -168,7 +168,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             throw new ArgumentException("Invalid captured creation links.");
         Links = values; Changed();
     }
-    /// <summary>Requests cooperative cancellation; owner close must still await observed command completion.</summary>
+    /// <summary>Запрашивает согласованную отмену; закрытие владельца всё равно должно дождаться наблюдаемого завершения команды.</summary>
     public void CancelCurrent() => active?.Cancel();
 
     private async Task PickAsync(CancellationToken token)
@@ -198,7 +198,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Captures one raw draft, verifies current decisions, then awaits the single coordinator action with retained source ownership.</summary>
+    /// <summary>Фиксирует один исходный черновик, проверяет актуальные решения и ожидает единственное действие координатора с сохранением владения источником.</summary>
     private async Task SaveAsync(CancellationToken token)
     {
         var choice = picked;
@@ -264,7 +264,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         }
     }
 
-    /// <summary>Observes the same known operation only; no original user request is reconstructed or resent.</summary>
+    /// <summary>Наблюдает только ту же известную операцию; исходный пользовательский запрос не восстанавливается и не пересылается.</summary>
     private async Task RecoverAsync(CancellationToken token)
     {
         if (Result is not { } previous) return;
@@ -277,7 +277,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Publishes only verified complete expected-backend success; all uncertain/partial results keep recovery-only state.</summary>
+    /// <summary>Публикует только проверенный полный успех ожидаемого механизма; неопределённые и частичные результаты сохраняют режим одного восстановления.</summary>
     private void Accept(DocumentSaveResult result)
     {
         bool recovering = State == DocumentSaveDialogState.Recovering;
@@ -300,7 +300,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             ? "Сохранение в выбранный архив пока недоступно." : "Документ не сохранён. Проверьте данные и заново выберите файл.");
     }
 
-    /// <summary>Retains only the local operation identity after an unexpected submitted-task failure; no fake saved identity is invented.</summary>
+    /// <summary>После неожиданной ошибки отправленной задачи сохраняет только локальный идентификатор операции; вымышленный идентификатор сохранённого результата не создаётся.</summary>
     private void Unknown(Guid operation)
     {
         // Accepted is the lowest local observation, not a fabricated durable DispatchIntent or server effect.
@@ -323,10 +323,10 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         ReviewRequisitesCommand.NotifyCanExecuteChanged(); FindSimilarCommand.NotifyCanExecuteChanged();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
-    /// <summary>Publishes busy/input availability after actual command completion, without a requery timer.</summary>
+    /// <summary>Публикует занятость и доступность ввода после фактического завершения команды без таймера повторного опроса.</summary>
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Cancels/drains only this view's commands and unused selection; durable save evidence remains adapter-owned.</summary>
+    /// <summary>Отменяет и завершает только команды этого представления и неиспользованный выбор; долговременные доказательства сохранения остаются у адаптера.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);
@@ -336,7 +336,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         _ = DrainObservedAsync(completion);
         return new(shutdown);
     }
-    /// <summary>Owns the sole drain and translates every failure into the already published observation task.</summary>
+    /// <summary>Владеет единственным ожиданием завершения и передаёт каждую ошибку в уже опубликованную задачу наблюдения.</summary>
     private async Task DrainObservedAsync(TaskCompletionSource completion)
     {
         try { await DrainAsync(); completion.TrySetResult(); }

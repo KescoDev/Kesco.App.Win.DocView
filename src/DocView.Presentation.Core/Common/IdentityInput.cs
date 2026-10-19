@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Bounded positive-identity input for shared-folder drafts and serialized lookup results, independent of controls.</summary>
+/// <summary>Ограниченный ввод положительных идентификаторов для черновиков общих папок и сериализованных результатов поиска, независимый от элементов управления.</summary>
 public static class IdentityInput
 {
-    /// <summary>Preserves first-seen order, validates the original token count before de-duplication and returns no partial selection.</summary>
+    /// <summary>Сохраняет порядок первого появления, проверяет исходное число элементов до удаления повторов и не возвращает частичного выбора.</summary>
     public static bool TryParse(string? text, int maximum, out int[] identities, out string error)
     {
         if (maximum is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(maximum));

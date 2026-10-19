@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable MVVM owner for one web lookup/draft, independent of the embedded engine or external HTTP browser.</summary>
+/// <summary>Переносимый владелец MVVM одного веб-поиска или черновика, независимый от встроенного механизма и внешнего HTTP-браузера.</summary>
 /// <remarks>The desktop draft calls RunAsync with trusted context and an adapter that returns an owned View lease.
 /// Its terminal result applies once only while that draft generation remains current. Edit/close calls Invalidate;
 /// a late HTTP/stdio reply cannot modify a subsequent draft. Runtime work is serialized by LatestOperation.
@@ -18,15 +18,15 @@ public sealed class WebSelectionViewModel(WebSelectionBroker broker) : INotifyPr
     private string status = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>True while the current draft is opening or waiting for a finite web selection.</summary>
+    /// <summary>Истина при открытии текущего черновика или ожидании конечного веб-выбора.</summary>
     public bool IsBusy { get => busy; private set => Set(ref busy, value); }
-    /// <summary>Safe visible pending/cancel/expiry/error state, without page/transport diagnostics.</summary>
+    /// <summary>Безопасное видимое состояние ожидания, отмены, истечения срока или ошибки без диагностики страницы и транспорта.</summary>
     public string Status { get => status; private set => Set(ref status, value); }
-    /// <summary>True after an adapter/validation failure, so the owning draft can report it instead of treating it as Cancel.</summary>
+    /// <summary>Истина после ошибки адаптера или проверки, чтобы владелец черновика мог сообщить о ней, а не считать отменой.</summary>
     public bool HasError { get => hasError; private set => Set(ref hasError, value); }
-    /// <summary>Last terminal Application outcome, or null before completion/after an adapter failure.</summary>
+    /// <summary>Последний конечный результат Application или null до завершения либо после ошибки адаптера.</summary>
     public WebSelectionState? Outcome { get => outcome; private set => Set(ref outcome, value); }
-    /// <summary>Opens an adapter-owned selector then applies an authorized terminal selection to the captured current draft.</summary>
+    /// <summary>Открывает принадлежащую адаптеру форму выбора, затем применяет разрешённый конечный выбор к зафиксированному текущему черновику.</summary>
     /// <param name="context">Trusted draft revision/lookup/document authority captured by the desktop owner.</param>
     /// <param name="open">Creates and returns an owned view/endpoint lease. It must clean partial creation on failure.</param>
     /// <param name="apply">Synchronous draft update only; database saves remain their separate use case.</param>
@@ -53,9 +53,9 @@ public sealed class WebSelectionViewModel(WebSelectionBroker broker) : INotifyPr
             else Status = result.State == WebSelectionState.Expired ? "Время ожидания выбора истекло." : "Выбор отменён.";
         }, _ => { HasError = true; Status = "Не удалось получить выбор с веб-страницы."; }, value => IsBusy = value, token);
     }
-    /// <summary>Invalidates the current draft/session immediately; no callback channel may keep the old intent alive.</summary>
+    /// <summary>Немедленно делает текущий черновик и сеанс недействительными; ни один канал обратных вызовов не может сохранить прежнее намерение.</summary>
     public void Invalidate() { operation.Cancel(); current?.Cancel(); Status = "Выбор отменён."; }
-    /// <summary>Cancels and drains the owned workflow/View before the draft owner closes; does not dispose the shared broker.</summary>
+    /// <summary>Отменяет и дожидается принадлежащего модели процесса и View до закрытия владельца черновика; не освобождает общего посредника.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; Invalidate(); await operation.DisposeAsync(); PropertyChanged = null; }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; PropertyChanged?.Invoke(this, new(name)); }

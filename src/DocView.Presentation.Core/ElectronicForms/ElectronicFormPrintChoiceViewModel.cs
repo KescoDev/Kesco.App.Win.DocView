@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Actual source print-template chooser, separate from viewer route and persisted form creation.</summary>
+/// <summary>Фактическая исходная форма выбора шаблона печати, отдельная от маршрута просмотра и создания сохранённой формы.</summary>
 public sealed class ElectronicFormPrintChoiceViewModel(ImmutableArray<ElectronicFormPrintTemplate> templates,
     Func<ElectronicFormPrintTemplate, bool> supported, Func<ElectronicFormPrintTemplate, CancellationToken, Task> open,
     Func<ElectronicFormPrintTemplate, string?>? unavailableReason = null)
@@ -11,9 +11,9 @@ public sealed class ElectronicFormPrintChoiceViewModel(ImmutableArray<Electronic
 {
     private ElectronicFormPrintTemplate? selected;
     private bool opened;
-    /// <summary>Exact captured source rows. Empty catalog stays unavailable rather than manufacturing a template.</summary>
+    /// <summary>Точные зафиксированные исходные строки. Пустой каталог остаётся недоступным без создания вымышленного шаблона.</summary>
     public ImmutableArray<ElectronicFormPrintTemplate> Templates => templates;
-    /// <summary>User-selected actual source template; selection does not grant transport rights.</summary>
+    /// <summary>Фактический исходный шаблон, выбранный пользователем; выбор не даёт прав транспорта.</summary>
     public ElectronicFormPrintTemplate? Selected
     {
         get => selected;
@@ -25,9 +25,9 @@ public sealed class ElectronicFormPrintChoiceViewModel(ImmutableArray<Electronic
                 : unavailableReason?.Invoke(value) ?? "Для этой формы не подключён исходный renderer. HTML требует print-template adapter; настройте Report2005 для отчётной формы."; Changed();
         }
     }
-    /// <summary>No busy double-submit or unsupported enabled no-op.</summary>
+    /// <summary>Без повторной отправки при занятости и без разрешённого неподдерживаемого действия, не дающего результата.</summary>
     public bool CanOpen => !IsBusy && !opened && selected is not null && supported(selected);
-    /// <summary>Captures the selected row before awaiting; close/cancel joins actual rendering and construction.</summary>
+    /// <summary>Фиксирует выбранную строку до ожидания; закрытие и отмена дожидаются фактической отрисовки и создания.</summary>
     public Task OpenAsync()
     {
         if (!CanOpen || selected is not { } captured) return Task.CompletedTask;

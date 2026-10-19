@@ -1,6 +1,6 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Owns one active load and cancels superseded requests; a stale completion can never update presentation state.</summary>
+/// <summary>Владеет одной активной загрузкой и отменяет вытесненные запросы; устаревшее завершение не может обновить состояние представления.</summary>
 /// <remarks>
 /// Used separately for navigation, metadata and image preview. The gate bounds adapter concurrency to one per slot.
 /// New requests cancel the preceding queued/active request; providers that ignore cancellation still
@@ -16,13 +16,13 @@ public sealed class LatestOperation : IAsyncDisposable
     private long revision;
     private bool closed;
 
-    /// <summary>Cancels the current operation and invalidates even a cancellation-ignoring provider's result.</summary>
+    /// <summary>Отменяет текущую операцию и делает недействительным даже результат поставщика, игнорирующего отмену.</summary>
     public void Cancel()
     {
         lock (sync) { revision++; current?.Cancel(); }
     }
 
-    /// <summary>Invalidates and observes the active provider without closing the slot, so a refused leave can resume.</summary>
+    /// <summary>Делает активного поставщика недействительным и наблюдает его без закрытия места запроса, позволяя возобновление после отказа ухода.</summary>
     public async Task CancelAndDrainAsync(CancellationToken token = default)
     {
         Cancel();
@@ -30,7 +30,7 @@ public sealed class LatestOperation : IAsyncDisposable
         gate.Release();
     }
 
-    /// <summary>Runs a request and reports only its still-current outcome; optional owner-phase cancellation also invalidates late results without reporting an error.</summary>
+    /// <summary>Выполняет запрос и сообщает только ещё актуальный результат; необязательная отмена фазы владельца также делает поздние результаты недействительными без сообщения ошибки.</summary>
     public async Task RunAsync<T>(Func<CancellationToken, Task<T>> load, Action<T> apply,
         Action<Exception> failed, Action<bool> busy, CancellationToken cancellationToken = default)
     {
@@ -68,7 +68,7 @@ public sealed class LatestOperation : IAsyncDisposable
         }
     }
 
-    /// <summary>Rejects new requests, invalidates completions and waits asynchronously for the active provider to finish.</summary>
+    /// <summary>Отклоняет новые запросы, делает завершения недействительными и асинхронно ждёт завершения активного поставщика.</summary>
     public async ValueTask DisposeAsync()
     {
         lock (sync) { if (closed) return; closed = true; revision++; current?.Cancel(); }

@@ -6,19 +6,19 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One visible page's thumbnail state; created only when the viewport requests it.</summary>
+/// <summary>Состояние миниатюры одной видимой страницы; создаётся только по запросу области просмотра.</summary>
 public sealed class PageThumbnail : INotifyPropertyChanged
 {
-    /// <summary>Zero-based document page; never an image/document identity.</summary>
+    /// <summary>Страница документа с нуля; никогда не идентификатор изображения или документа.</summary>
     public int PageIndex { get; }
-    /// <summary>One-based page label for a virtualized View.</summary>
+    /// <summary>Подпись страницы с единицы для виртуализированного View.</summary>
     public int PageNumber => PageIndex + 1;
-    /// <summary>Borrowed immutable cache frame, or null while pending/offscreen/unavailable.</summary>
+    /// <summary>Заимствованный неизменяемый кадр кэша или null при ожидании, за пределами экрана либо недоступности.</summary>
     public PageFrame? Frame { get; private set; }
     internal int ViewQuarterTurns { get; set; }
-    /// <summary>Safe page-level error; no filenames or provider exception text.</summary>
+    /// <summary>Безопасная ошибка страницы без имён файлов и текста исключений поставщика.</summary>
     public string Error { get; private set; } = "";
-    /// <summary>Accessible state for the realized thumbnail; loading is distinct from a decoded page or failure.</summary>
+    /// <summary>Доступное вспомогательным средствам состояние созданной миниатюры; загрузка отличается от декодированной страницы и ошибки.</summary>
     public string AccessibleDescription => Frame is not null ? $"Миниатюра страницы {PageNumber} загружена" :
         Error.Length > 0 ? Error : $"Миниатюра страницы {PageNumber} загружается";
     /// <inheritdoc />
@@ -28,7 +28,7 @@ public sealed class PageThumbnail : INotifyPropertyChanged
     { if (ReferenceEquals(Frame, frame) && Error == error) return; Frame = frame; Error = error; PropertyChanged?.Invoke(this, new(nameof(Frame))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(AccessibleDescription))); }
 }
 
-/// <summary>Window-owned serialized viewport work: visible pages first, bounded optional prefetch and managed-pixel cache.</summary>
+/// <summary>Последовательная работа области просмотра, принадлежащая окну: сначала видимые страницы, затем ограниченная необязательная предзагрузка и кэш управляемых пикселей.</summary>
 /// <remarks>The View calls/awaits SetViewportAsync on its presentation context. One incremental consumer retains
 /// overlapping work and cancels obsolete sources/pages; at most128 visible and two prefetch pages are requested.
 /// It does not queue every document page or create a polling timer. A selected-image load prepares authority,
@@ -51,13 +51,13 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private ThumbnailImageLoad? loadedImage;
     private Task<ThumbnailImageLoad>? imagePreparation;
     private long imageGeneration;
-    /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
+    /// <summary>Подготавливает источник при выборе независимо от числа видимых миниатюр.</summary>
     public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
         => _ = await PrepareImageLoadAsync(context, image, token);
-    /// <summary>Whether this exact image source was already prepared; long-lived knowledge is only for base thumbnails.</summary>
+    /// <summary>Указывает, подготовлен ли уже именно этот источник изображения; долговременное знание относится только к базовым миниатюрам.</summary>
     public bool HasPreparedImage(DocumentReadContext context, DocumentImageMetadata image) =>
         source?.Context == context && source.Image == image && loadedImage is not null;
-    /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
+    /// <summary>Возвращает загрузку выбранного изображения; повторное использование начальной полной страницы требует исходного признака запроса.</summary>
     public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(closed, this);
@@ -80,15 +80,15 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         }
         catch { if (ReferenceEquals(imagePreparation, pending)) imagePreparation = null; throw; }
     }
-    /// <summary>Actual prepared source loads, independent of visible page count.</summary>
+    /// <summary>Фактические загрузки подготовленного источника независимо от числа видимых страниц.</summary>
     public long ImageLoadCount { get; private set; }
-    /// <summary>Actual base decodes; cache hits and unchanged layouts do not increment this.</summary>
+    /// <summary>Фактические базовые декодирования; попадания в кэш и неизменившаяся компоновка не увеличивают счётчик.</summary>
     public long DecodeCount { get; private set; }
-    /// <summary>Ready cached frames restored synchronously before viewport notifications, without IO.</summary>
+    /// <summary>Готовые кадры кэша, синхронно восстановленные до уведомлений области просмотра без ввода-вывода.</summary>
     public long WarmRestoreCount { get; private set; }
     private Guid sourceIdentity;
     private long suppressed;
-    /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
+    /// <summary>Счётчик допуска; подавленные геометрические запросы не читают метаданные и не декодируют.</summary>
     public long RetrySuppressedCount => suppressed;
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? currentRead;
@@ -105,18 +105,18 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private long generation;
     private bool closed, busy;
     private string error = "";
-    /// <summary>Current viewport only, in caller order; offscreen frames lose their display references.</summary>
+    /// <summary>Только текущая область просмотра в порядке вызывающего кода; кадры вне экрана теряют ссылки отображения.</summary>
     public IReadOnlyList<PageThumbnail> Visible => visible;
-    /// <summary>Current bounded request generation is still loading.</summary>
+    /// <summary>Текущее ограниченное поколение запросов ещё загружается.</summary>
     public bool IsBusy => busy;
-    /// <summary>Safe authority/revision error for the current generation.</summary>
+    /// <summary>Безопасная ошибка полномочий или версии для текущего поколения.</summary>
     public string Error => error;
-    /// <summary>Byte-accounted cache size for performance validation.</summary>
+    /// <summary>Размер кэша с учётом байтов для проверки производительности.</summary>
     public long CachedBytes => cache.Bytes;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Loads requested visible pages sequentially and optional prefetch afterwards; a new viewport cancels obsolete work.</summary>
+    /// <summary>Последовательно загружает запрошенные видимые страницы, затем необязательную предзагрузку; новая область просмотра отменяет устаревшую работу.</summary>
     public Task SetViewportAsync(DocumentReadContext context, DocumentImageMetadata image, IReadOnlyList<int> pages,
         int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false,
         IReadOnlyDictionary<int,int>? pageViewRotations = null)
@@ -284,7 +284,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         // The cache holds only file pixels: signatures/artwork can change without a new image revision.
         return frame!;
     }
-    /// <summary>Updates one current image's page intent without retiring other rows or their cache entries.</summary>
+    /// <summary>Обновляет намерение страницы одного текущего изображения, не выводя из обращения другие строки или их записи кэша.</summary>
     public Task SetPageRotationAsync(DocumentReadContext context, DocumentImageMetadata image, int page, int rotation)
     {
         if (closed || source?.Context != context || source.Image != image || demand is not { } current) return Task.CompletedTask;
@@ -306,11 +306,11 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         frame = null;
         return false;
     }
-    /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
+    /// <summary>Прерывает ожидающее декодирование и предзагрузку, сохраняя уже разрешённые видимые кадры и кадры кэша.</summary>
     public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }
-    /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
+    /// <summary>Немедленно очищает отображение и кэш прежних полномочий до возможного завершения нового выбора.</summary>
     public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = ""; Changed(); }
-    /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>
+    /// <summary>Отменяет и наблюдает завершение всех принадлежащих модели операций до освобождения кэшированных пикселей.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await lifetime.CancelAsync(); try { await pump; } finally { lifetime.Dispose(); } }
     private void Changed() { PropertyChanged?.Invoke(this, new(nameof(Visible))); PropertyChanged?.Invoke(this, new(nameof(IsBusy))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(CachedBytes))); }
 }

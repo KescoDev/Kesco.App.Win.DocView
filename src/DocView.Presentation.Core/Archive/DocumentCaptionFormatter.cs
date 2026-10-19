@@ -4,16 +4,16 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable presentation formatting corresponding to legacy DocDisplay.MakeRepresentation.</summary>
+/// <summary>Переносимое форматирование представления, соответствующее DocDisplay.MakeRepresentation прежней системы.</summary>
 /// <remarks>Used by pinned roots (standard) and link-popup leaves (full with code/description).
 /// Original fields are not normalized or mutated; formatting carries no search, permissions or SQL behavior.</remarks>
 public static class DocumentCaptionFormatter
 {
-    /// <summary>Legacy standard title/number/date for a pinned DocumentNode.</summary>
+    /// <summary>Стандартные заголовок, номер и дата прежней системы для закреплённого DocumentNode.</summary>
     public static string Standard(DocumentCaptionData data)=>Format(data,false,false,false);
-    /// <summary>Legacy full caption: [code] title / type №number от date (description).</summary>
+    /// <summary>Полная подпись прежней системы: [код] заголовок / тип, номер, дата (описание).</summary>
     public static string Full(DocumentCaptionData data)=>Format(data,true,true,true);
-    /// <summary>Keeps source fields intact while appending source representation parts once, avoiding database-side UI formatting.</summary>
+    /// <summary>Сохраняет исходные поля, однократно добавляя части исходного представления без форматирования интерфейса в базе данных.</summary>
     private static string Format(DocumentCaptionData data,bool full,bool code,bool description)
     {
         var result=new StringBuilder();

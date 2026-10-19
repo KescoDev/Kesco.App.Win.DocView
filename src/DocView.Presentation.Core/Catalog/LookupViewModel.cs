@@ -6,43 +6,43 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Serialization form owned by an existing editor field; picking never changes it before explicit Apply.</summary>
+/// <summary>Формат хранения существующего поля редактора; выбор не меняет его до явного применения.</summary>
 public enum LookupValueFormat
 {
-    /// <summary>Comma-separated integer identities.</summary>
+    /// <summary>Целочисленные идентификаторы через запятую.</summary>
     Ids,
-    /// <summary>Type identities with individually retained S/C expansion flags.</summary>
+    /// <summary>Идентификаторы типов с отдельно сохраняемыми признаками раскрытия S/C.</summary>
     Types,
-    /// <summary>Legacy semicolon ID/caption pairs.</summary>
+    /// <summary>Пары идентификатора и подписи через точку с запятой по правилам прежней системы.</summary>
     Pairs,
-    /// <summary>Exact printed-form names separated by semicolons.</summary>
+    /// <summary>Точные имена печатных форм через точку с запятой.</summary>
     Names
 }
-/// <summary>One selected picker value; missing entries remain explicit instead of being replaced by the first result.</summary>
+/// <summary>Одно выбранное значение; отсутствующие записи остаются явными и не заменяются первым результатом.</summary>
 public sealed class LookupSelection : INotifyPropertyChanged
 {
     private bool descendants, similar;
     private string caption;
-    /// <summary>Original identity, absent only for a name-only criterion whose catalog entry is unavailable.</summary>
+    /// <summary>Исходный идентификатор; отсутствует только у критерия по одному имени, когда запись каталога недоступна.</summary>
     public int? Id { get; }
-    /// <summary>Catalog name or preserved unknown identity/name; no names enter operational logging.</summary>
+    /// <summary>Имя из каталога или сохранённый неизвестный идентификатор либо имя; имена не попадают в рабочий журнал.</summary>
     public string Caption { get => caption; internal set { if (caption == value) return; caption = value; PropertyChanged?.Invoke(this, new(nameof(Caption))); PropertyChanged?.Invoke(this, new(nameof(DisplayCaption))); } }
-    /// <summary>Source type-list sentence including this row's explicit expansion choices.</summary>
+    /// <summary>Исходное выражение списка типов с явными вариантами раскрытия этой строки.</summary>
     public string DisplayCaption => Caption + (Descendants ? " (c уточнениями)" : "") + (Similar ? " (включая похожие типы)" : "");
-    /// <summary>The currently loaded catalog page contains this selected value; absence is not proof of deletion.</summary>
+    /// <summary>Текущая загруженная страница каталога содержит выбранное значение; отсутствие не доказывает удаление.</summary>
     public bool Observed { get; internal set; }
-    /// <summary>Include nested document types; retained per ID rather than applying one flag to all choices.</summary>
+    /// <summary>Включает вложенные типы документов; признак сохраняется для каждого идентификатора отдельно.</summary>
     public bool Descendants { get => descendants; set { descendants = value; PropertyChanged?.Invoke(this, new(nameof(Descendants))); PropertyChanged?.Invoke(this, new(nameof(DisplayCaption))); } }
-    /// <summary>Include type synonyms, independent of descendants.</summary>
+    /// <summary>Включает синонимы типа независимо от потомков.</summary>
     public bool Similar { get => similar; set { similar = value; PropertyChanged?.Invoke(this, new(nameof(Similar))); PropertyChanged?.Invoke(this, new(nameof(DisplayCaption))); } }
-    /// <summary>Captures original selector flags for a detached picker draft.</summary>
+    /// <summary>Фиксирует исходные признаки выбора для отдельного черновика.</summary>
     public LookupSelection(int? id, string caption, bool descendants = false, bool similar = false)
     { Id = id; this.caption = caption; this.descendants = descendants; this.similar = similar; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Reusable portable picker with bounded lazy search and a detached selection draft.</summary>
+/// <summary>Повторно используемая переносимая форма выбора с ограниченным поиском по требованию и отдельным черновиком выбора.</summary>
 /// <remarks>Used by B08 criteria and B09 preferences/share. No editor mutation occurs until BuildValue/Apply.
 /// Original text survives untouched drafts and cancellation. Each new read cancels/replaces its predecessor;
 /// errors cannot masquerade as empty catalogs. The owning dialog awaits tasks and disposes this load slot.</remarks>
@@ -54,35 +54,35 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
     private readonly string original;
     private bool dirty;
     private string search = "";
-    /// <summary>Catalog read contract, separate from field encoding.</summary>
+    /// <summary>Контракт чтения каталога, отдельный от кодирования поля.</summary>
     public LookupKind Kind { get; }
-    /// <summary>Existing criterion serialization contract.</summary>
+    /// <summary>Существующий контракт сериализации критерия.</summary>
     public LookupValueFormat Format { get; }
-    /// <summary>Single-value pickers replace only after an explicit choice.</summary>
+    /// <summary>Формы выбора одного значения заменяют его только после явного выбора.</summary>
     public bool Multiple { get; }
-    /// <summary>One bounded catalog page; no full directory is loaded for a popup.</summary>
+    /// <summary>Одна ограниченная страница каталога; для всплывающего окна полный справочник не загружается.</summary>
     public IReadOnlyList<LookupEntry> Items { get; private set; } = [];
-    /// <summary>Detached values including unavailable IDs/names from the original criterion.</summary>
+    /// <summary>Отдельные значения, включая недоступные идентификаторы и имена исходного критерия.</summary>
     public ObservableCollection<LookupSelection> Selected { get; } = [];
-    /// <summary>Current name-page offset.</summary>
+    /// <summary>Текущее смещение страницы имён.</summary>
     public int Offset { get; private set; }
-    /// <summary>Look-ahead capability for catalog names.</summary>
+    /// <summary>Возможность просмотра следующей страницы имён каталога.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Current replacement load is active.</summary>
+    /// <summary>Выполняется текущая заменяющая загрузка.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Safe error/selection information; ambiguous input remains original until explicitly edited.</summary>
+    /// <summary>Безопасные сведения об ошибке или выборе; неоднозначный ввод остаётся исходным до явного редактирования.</summary>
     public string Status { get; private set; } = "Выберите значение. Недоступные исходные коды сохраняются.";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Creates a detached picker seeded from a field; does not access the database.</summary>
+    /// <summary>Создаёт отдельную форму выбора из поля без обращения к базе данных.</summary>
     public LookupViewModel(CatalogBrowser browser, LookupKind kind, string value, LookupValueFormat format = LookupValueFormat.Ids, bool multiple = true)
     {
         this.browser = browser; Kind = kind; Format = format; Multiple = multiple; original = value;
         foreach (var item in Parse(value)) Attach(item);
     }
-    /// <summary>Requests the first bounded literal search page; a newer request invalidates stale completion.</summary>
+    /// <summary>Запрашивает первую ограниченную страницу буквального поиска; более новый запрос делает устаревшее завершение недействительным.</summary>
     public Task SearchAsync(string text) { search = text; return ReadAsync(0); }
-    /// <summary>Moves through names without changing the selected draft or original input.</summary>
+    /// <summary>Перемещается по именам, не меняя черновик выбора или исходный ввод.</summary>
     public Task PageAsync(int direction) => direction is -1 or 1 ? ReadAsync(direction < 0 ? Math.Max(0, Offset - 100) : HasMore ? checked(Offset + 100) : Offset) : Task.CompletedTask;
     private Task ReadAsync(int offset) => load.RunAsync(token => browser.LookupAsync(Kind, search, new(offset), token), page =>
     {
@@ -95,7 +95,7 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
         Status = "Справочник загружен. Выбор ещё не применён."; Changed();
     }, _ => { Status = "Справочник недоступен. Исходный выбор сохранён."; Changed(); }, busy => { IsBusy = busy; Changed(); });
-    /// <summary>Explicitly chooses a currently visible identity; a page reset never chooses its first row automatically.</summary>
+    /// <summary>Явно выбирает видимый идентификатор; сброс страницы никогда не выбирает первую строку автоматически.</summary>
     public void Add(LookupEntry item)
     {
         if (!Items.Contains(item)) throw new ArgumentException("Value is not in current lookup page.");
@@ -104,10 +104,10 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (Selected.Any(x => Format == LookupValueFormat.Names ? x.Caption == item.Caption : x.Id == item.Id)) return;
         Attach(new(item.Id, item.Caption) { Observed = true }); dirty = true; Changed();
     }
-    /// <summary>Creates the owned source type chooser; its result is a detached directory observation, not an authorization grant.</summary>
+    /// <summary>Создаёт принадлежащую модели форму выбора исходного типа; результат является отдельным наблюдением справочника, а не выдачей прав.</summary>
     public DocumentTypePickerViewModel CreateTypePicker()
     { if (Kind != LookupKind.DocumentType || Format != LookupValueFormat.Types) throw new InvalidOperationException("Not a document-type field."); return new(browser); }
-    /// <summary>Appends a returned ID/flag triple without regex substring edits or dropping broader duplicate selections.</summary>
+    /// <summary>Добавляет возвращённую тройку идентификатора и признаков без правки подстрок регулярными выражениями и без потери более широких дублирующих выборов.</summary>
     /// <remarks>Called only after the owned chooser closes with OK. Search execution re-resolves types authoritatively;
     /// exact duplicates are no-ops and retain the original XML spelling until another explicit edit.</remarks>
     public void AddType(DocumentTypeLookupChoice choice)
@@ -118,7 +118,7 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (!Multiple) { foreach (var old in Selected) old.PropertyChanged -= Edited; Selected.Clear(); }
         Attach(new(choice.Entry.Id, choice.Entry.Caption, choice.Descendants, choice.Similar) { Observed = true }); dirty = true; Changed();
     }
-    /// <summary>Resolves only visible selected type names (maximum 100); errors/removed IDs preserve their explicit original draft entries.</summary>
+    /// <summary>Определяет только имена видимых выбранных типов, не более 100; ошибки и удалённые идентификаторы сохраняют явные исходные записи черновика.</summary>
     public Task ResolveTypeNamesAsync(IEnumerable<LookupSelection> visible)
     {
         if (Kind != LookupKind.DocumentType || Format != LookupValueFormat.Types) throw new InvalidOperationException("Not a document-type field.");
@@ -130,11 +130,11 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
         },
         _ => { Status = "Имена типов недоступны. Исходные коды сохранены."; Changed(); }, _ => { });
     }
-    /// <summary>Explicitly removes one captured value, including a missing ID; no editor field is changed yet.</summary>
+    /// <summary>Явно удаляет одно зафиксированное значение, включая отсутствующий идентификатор; поле редактора пока не меняется.</summary>
     public void Remove(LookupSelection item) { if (Selected.Remove(item)) { item.PropertyChanged -= Edited; dirty = true; Changed(); } }
-    /// <summary>Explicit empty selection; cancellation instead returns the caller's untouched original field.</summary>
+    /// <summary>Явный пустой выбор; отмена возвращает вызывающему неизменённое исходное поле.</summary>
     public void Clear() { foreach (var item in Selected) item.PropertyChanged -= Edited; Selected.Clear(); dirty = true; Changed(); }
-    /// <summary>Serializes only after explicit Apply; unchanged drafts return the exact original input.</summary>
+    /// <summary>Сериализует только после явного применения; неизменённый черновик возвращает точный исходный ввод.</summary>
     public string BuildValue()
     {
         if (!dirty) return original;
@@ -148,7 +148,7 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
     private void Attach(LookupSelection item) { item.PropertyChanged += Edited; Selected.Add(item); }
     private void Edited(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is not (nameof(LookupSelection.Descendants) or nameof(LookupSelection.Similar))) return; dirty = true; Changed(); }
-    /// <summary>Preserves stale IDs, flags and malformed tokens as visible removable draft entries; untouched input returns the exact original.</summary>
+    /// <summary>Сохраняет устаревшие идентификаторы, признаки и неверные элементы как видимые удаляемые записи черновика; нетронутый ввод возвращается точно в исходном виде.</summary>
     private IEnumerable<LookupSelection> Parse(string value)
     {
         if (value.Length == 0) yield break;
@@ -174,10 +174,10 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
 }
 
-/// <summary>Criterion-to-picker metadata; field parsing/execution stays in the existing Application/XML pipeline.</summary>
+/// <summary>Метаданные соответствия критерия форме выбора; разбор и исполнение поля остаются в существующем конвейере Application/XML.</summary>
 public static class SearchLookupCatalog
 {
-    /// <summary>Closed mapping for ID/name fields; text/date fields intentionally have no catalog picker.</summary>
+    /// <summary>Закрытое соответствие полей идентификаторов и имён; у текстовых полей и дат намеренно нет выбора из каталога.</summary>
     public static (LookupKind Kind, LookupValueFormat Format, bool Multiple)? Find(string name, string attribute)
     {
         if (name == "ЛицаКонтрагенты") return attribute switch
