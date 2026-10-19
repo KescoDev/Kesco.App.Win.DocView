@@ -2,16 +2,16 @@
 
 namespace DocView.DataAccess;
 
-/// <summary>Совместимые имена фабрик используют единое определение прежних ключей; значений по умолчанию для стенда и домена нет.</summary>
+/// <summary>Compatibility factory names use the single legacy-key resolver; no stand or domain defaults.</summary>
 public static class SqlStandConfiguration
 {
-    /// <summary>Обязательный DS_doc с исходным определением рабочего места.</summary>
+    /// <summary>Required DS_doc with original workstation discovery.</summary>
     public static SqlDatabaseExecutor CreateExecutor(ILogger<SqlDatabaseExecutor> logger)
         => LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Documents).CreateExecutor(logger);
-    /// <summary>Обязательный DS_doc для потребителя только метаданных, без рабочего TestConnection.</summary>
+    /// <summary>Required DS_doc, metadata-only caller, no product TestConnection.</summary>
     public static SqlDatabaseExecutor CreateReadOnlyProbeExecutor(ILogger<SqlDatabaseExecutor> logger)
         => LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Documents).CreateExecutor(logger, readOnlyMetadataProbe: true);
-    /// <summary>Только отсутствие DS_buh отключает необязательную роль; неверная конфигурация вызывает исключение.</summary>
+    /// <summary>Only absence of DS_buh disables this optional role; invalid configuration throws.</summary>
     public static SqlDatabaseExecutor? CreateAccountingExecutor(ILogger<SqlDatabaseExecutor> logger)
     {
         var value = LegacyDatabaseConnections.Resolve(LegacyDatabaseRole.Accounting);

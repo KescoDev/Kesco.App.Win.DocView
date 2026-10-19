@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходные поля факсов SettingsDALC; остальные настройки и серверные столбцы не записывает.</summary>
+/// <summary>SettingsDALC original fax targets; writes no other settings or server-owned columns.</summary>
 public sealed class SqlFaxPreferenceStore(ITextNonQueryDatabaseExecutor database) : IFaxPreferenceStore
 {
     private sealed class Row

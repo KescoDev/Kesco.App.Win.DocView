@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Точное удаление и устойчивое восстановление результата под управлением поставщика; SQL и очистка файлов от вызывающей стороны не принимаются.</summary>
+/// <summary>Provider-owned exact deletion and durable recovery; no caller-supplied SQL/file cleanup is accepted.</summary>
 /// <remarks>Boundary rechecks current facts and records its operation proof, has finite bounded
 /// concurrency, and never repeats a mutation on recovery. Native preflight/local reservations are not
 /// cross-client CAS: the original procedure remains final authority. Native implementation preserves the original
@@ -12,29 +12,29 @@ namespace DocView.Application;
 /// explicit and never claims SQL or physical deletion parity.</remarks>
 public interface IDocumentImageDeletionBoundary
 {
-    /// <summary>Явное происхождение; совпадение числовых идентификаторов имитатора не разрешает действия в реальном архиве.</summary>
+    /// <summary>Explicit provenance; a simulator cannot authorize native actions by matching numeric IDs.</summary>
     DocumentSaveBackend Backend { get; }
-    /// <summary>Признак полноты контракта удаления, намерения и подтверждения данного поставщика; недоступность запрещает запись.</summary>
+    /// <summary>Whether this exact provider has a complete deletion/intent/proof contract; unavailable means no writes.</summary>
     bool CanDeleteImages { get; }
-    /// <summary>Читает полные текущие разрешённые сведения без файлов, побочных эффектов и загрузки архивных байтов.</summary>
+    /// <summary>Reads current full authorized facts without files, side effects or archive byte loading.</summary>
     Task<DocumentMergeFacts?> ReadDeletionFactsAsync(DocumentReadContext origin, int documentId, CancellationToken token);
-    /// <summary>Принимает одно неизменное подтверждённое намерение; повтор с тем же идентификатором возвращает точное подтверждение без повторения действий.</summary>
+    /// <summary>Consumes one immutable confirmed intent; same-ID duplicates return exact proof, never repeat effects.</summary>
     Task<DocumentImageDeletionResult> DeleteImageOnceAsync(DocumentImageDeletionRequest request, CancellationToken token);
-    /// <summary>Читает историческое подтверждение только точного источника и операции; не повторяет запись и не угадывает идентификаторы.</summary>
+    /// <summary>Reads historical evidence for this exact origin/operation only; never retries a write or guesses IDs.</summary>
     Task<DocumentImageDeletionReceipt?> RecoverImageDeletionAsync(DocumentReadContext origin, Guid operationId, CancellationToken token);
 }
 
-/// <summary>Необязательное чтение сохранённых результатов, включая удержанный отказ до отправки.</summary>
+/// <summary>Optional read-only durable outcomes, including a retained refusal before dispatch.</summary>
 /// <remarks>The provider checks the exact actor/origin/document/image/operation against its retained capture.
 /// Missing evidence returns null; recovery never invokes deletion or infers success from current absence.</remarks>
 public interface IDocumentImageDeletionRecoveryOutcomeReader
 {
-    /// <summary>Читает один точный исторический результат без получения полномочий записи и повторного изменения.</summary>
+    /// <summary>Reads one exact historical result without acquiring write authority or replaying a mutation.</summary>
     Task<DocumentImageDeletionResult?> ReadImageDeletionOutcomeAsync(DocumentReadContext origin, Guid operationId,
         int documentId, int imageId, CancellationToken token);
 }
 
-/// <summary>Независимая от БД операция удаления изображения с ограниченным сроком для переносимого состояния подтверждённой цели.</summary>
+/// <summary>DB-neutral finite image-deletion workflow used by B13 portable confirmed-target state.</summary>
 /// <remarks>One active and sixteen waiting caller-owned tasks; two-minute deadline includes queueing. UI
 /// confirmation stays outside this service. Provider rechecks facts and owns durable intent/proof. Missing
 /// response, cancellation or recovery evidence is unknown, never replay. No UI context, physical deletion,
@@ -52,7 +52,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
     private readonly HashSet<Task> observations = [];
     private readonly CancellationTokenSource lifetime = new();
     private Task? shutdown;
-    /// <summary>Связывает поставщика с ограниченным сроком, журнал и фактический корневой реестр редактирования; сборка без интерфейса может не включать реестр.</summary>
+    /// <summary>Binds one finite provider/logger and the root's actual editing registry; headless compositions may omit the registry.</summary>
     public DocumentImageDeletionService(IDocumentImageDeletionBoundary boundary, ILogger<DocumentImageDeletionService> logger,
         DocumentEditingOwnerRegistry? editingOwners = null)
     {
@@ -61,12 +61,12 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         this.editingOwners = editingOwners;
         if (!Enum.IsDefined(boundary.Backend)) throw new ArgumentException("Unknown deletion backend.");
     }
-    /// <summary>Явная текущая возможность поставщика, независимая от просмотра источника и чтения метаданных.</summary>
+    /// <summary>Explicit current provider capability, independent of a source preview or metadata read.</summary>
     public bool CanDeleteImages => Volatile.Read(ref shutdown) is null && boundary.CanDeleteImages;
-    /// <summary>Происхождение, ожидаемое владельцем представления и каждым результатом.</summary>
+    /// <summary>Provenance expected by the owning view and every result.</summary>
     public DocumentSaveBackend Backend => boundary.Backend;
 
-    /// <summary>Читает текущие сведения для подтверждения в той же очереди и с тем же сроком, не создавая операцию удаления.</summary>
+    /// <summary>Reads current confirmation facts under the same queue/deadline, without creating a deletion operation.</summary>
     public Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token) =>
         OwnedAsync(Guid.NewGuid(), async ct =>
         {
@@ -79,7 +79,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
             return facts;
         }, token);
 
-    /// <summary>Однократно отправляет точную подтверждённую цель; любой неопределённый результат сохраняет идентификатор этой операции.</summary>
+    /// <summary>Submits the confirmed exact target once; every uncertain outcome retains this operation identity.</summary>
     public async Task<DocumentImageDeletionResult> DeleteAsync(DocumentImageDeletionRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); CheckOrigin(request.Original.Origin);
@@ -90,7 +90,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
                 if (!boundary.CanDeleteImages) return Rejected(request.OperationId, DocumentSaveIssue.CapabilityUnavailable);
                 if (DocumentMergeRules.ReviewImageDeletion(request.Original, request.ImageId) != DocumentArchiveMutationIssue.None)
                     return Rejected(request.OperationId, DocumentSaveIssue.Denied);
-                // Присоединяем сохранённое точное доказательство до резервирования записи; позднейшая работа редактора не может превратить завершённый дубликат в новое изменение.
+                // Join retained exact evidence before acquiring a write reservation; later editor activity cannot turn a completed duplicate into another mutation.
                 var prior = await boundary.RecoverImageDeletionAsync(request.Original.Origin, request.OperationId, ct).ConfigureAwait(false);
                 if (prior is not null) return Validate(new(request.OperationId, Backend, DocumentImageDeletionOutcome.Completed, DocumentSaveIssue.None, prior),
                     request.OperationId, request.Original.Origin, request.ImageId, request.Original);
@@ -102,7 +102,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         catch (Exception error) { return Unknown(request.OperationId, Issue(error, token)); }
     }
 
-    /// <summary>Выполняет только восстановление чтением по точному идентификатору; представление сохраняет зафиксированную цель для проверки.</summary>
+    /// <summary>Performs only exact-ID read-only recovery; the view retains its captured target for validation.</summary>
     public async Task<DocumentImageDeletionResult> RecoverAsync(DocumentReadContext origin, Guid operationId,
         int documentId, int imageId, CancellationToken token)
     {
@@ -129,14 +129,14 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         catch (Exception error) { return Unknown(operationId, Issue(error, token)); }
     }
 
-    /// <summary>Отклоняет смешанное происхождение до внешнего вызова; числовое равенство целей не расширяет область доступа.</summary>
+    /// <summary>Rejects mixed provenance before a boundary call; numeric target equality cannot widen this scope.</summary>
     private void CheckOrigin(DocumentReadContext origin)
     {
         ArgumentNullException.ThrowIfNull(origin);
         if ((Backend == DocumentSaveBackend.SimulatorArchive) != (origin is SimulatorDocumentContext))
             throw new ArgumentException("Mixed deletion provider origin.");
     }
-    /// <summary>Проверяет все точные подтверждения результата и исходных данных; исторические квитанции не дают текущих полномочий интерфейсу.</summary>
+    /// <summary>Checks all exact result/capture evidence; historical receipts never become current UI authority.</summary>
     private DocumentImageDeletionResult Validate(DocumentImageDeletionResult result, Guid operationId,
         DocumentReadContext origin, int imageId, DocumentMergeFacts? before)
     {
@@ -165,7 +165,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         ArgumentException or InvalidDataException => DocumentSaveIssue.InvalidReceipt,
         _ => DocumentSaveIssue.DependencyFailed
     };
-    /// <summary>Регистрирует наблюдение вызывающей стороны до ожидания; завершение отменяет и дожидается каждой принятой задачи очереди.</summary>
+    /// <summary>Registers a caller-owned observation before awaiting; shutdown cancels and joins every accepted queue task.</summary>
     private async Task<T> OwnedAsync<T>(Guid operationId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -181,7 +181,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
             completion.TrySetResult();
         }
     }
-    /// <summary>Управляет ограниченным допуском и наблюдением ошибок; журнал не раскрывает закрытые метаданные и не скрывает ошибку операции.</summary>
+    /// <summary>Owns finite admission/error observation; logging never exposes private metadata or masks the operation failure.</summary>
     private async Task<T> OwnedCoreAsync<T>(Guid operationId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17) { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
@@ -204,7 +204,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         }
     }
 
-    /// <summary>Однократно сообщает о завершении, отменяет допуск и работу поставщика, дожидается их до освобождения синхронизации.</summary>
+    /// <summary>Publishes one shutdown observation, cancels admission/provider work and joins it before disposing synchronization.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion; Task[] pending;
@@ -216,7 +216,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
         }
         _ = DrainObservedAsync(completion, pending); return new(shutdown);
     }
-    /// <summary>Наблюдает обработчики отмены и завершение очереди; каждая вызывающая сторона отдельно сохраняет свой фактический результат или ошибку.</summary>
+    /// <summary>Observes cancellation callbacks and queue completion; each caller retains its actual result/error separately.</summary>
     private async Task DrainObservedAsync(TaskCompletionSource completion, Task[] pending)
     {
         Exception? failure = null;

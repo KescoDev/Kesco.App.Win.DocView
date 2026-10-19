@@ -58,8 +58,8 @@ public sealed partial class StandDocumentSaveBoundary
             }
             catch (Exception error)
             {
-                // Сохраняем фактическую независимо наблюдаемую устойчивую начальную часть при поздней отмене или ошибке. Недостающие группы
-                // не предполагаются и не повторяются; восстановление только проверяет эту точную частную операцию.
+                // Keep the actual independently observed durable prefix on late cancellation/fault. Missing groups
+                // are never inferred or retried; recovery only probes this exact private operation.
                 throw new DocumentSaveFinalizationException(completed, error switch
                 {
                     DocumentSaveOperationException issue => issue.Issue,
@@ -71,7 +71,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Публикует выбранных редактируемых лиц с сохранением производных и подписанных строк и монотонных фактических идентификаторов строк.</summary>
+    /// <summary>Publishes selected editable persons while retaining derived/signed rows and monotonic actual row IDs.</summary>
     private async Task<StandCatalogRevision> CompletePersonsAsync(StandCatalogRevision current, StandCatalogOperation operation,
         DocumentPropertyDraft draft, ImmutableArray<DocumentPropertyIssue> confirmations, CancellationToken token)
     {
@@ -87,8 +87,8 @@ public sealed partial class StandDocumentSaveBoundary
             if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage && (draft.Values != actual.Properties.Values ||
                 !draft.EditablePersonIds.SequenceEqual(actual.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
-            // Исходная сокращённая замена файла и пустое выделение полной вставки не вызывают SetDocPersons.
-            // Сохраняем только сведения наблюдения; изменения имитируемого аудита ролей и документов здесь не выполняются.
+            // Source reduced file replacement and an empty full-insert selection never invoke SetDocPersons.
+            // Persist only observation evidence; no simulated role/document audit mutation is performed here.
             return await PublishOperationAsync(current, operation with
             {
                 Completed = operation.Completed | DocumentSaveRequiredSteps.PropertiesAndPersons,
@@ -125,7 +125,7 @@ public sealed partial class StandDocumentSaveBoundary
         return await repository.WriteObservedAsync(current, nextState, token).ConfigureAwait(false);
     }
 
-    /// <summary>Перепроверяет каждую зафиксированную цель и публикует только явные прямые связи: основания перед результатами.</summary>
+    /// <summary>Rechecks each captured target and publishes only explicit direct relations, bases before results.</summary>
     private async Task<StandCatalogRevision> CompleteLinksAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token,
         ImmutableArray<StandCatalogLinkIntent>? approvedLinks = null)
     {
@@ -151,7 +151,7 @@ public sealed partial class StandDocumentSaveBoundary
         { Completed = operation.Completed | DocumentSaveRequiredSteps.Links, Proof = operation.Proof with { Links = expected.ToImmutable() } }, token).ConfigureAwait(false);
     }
 
-    /// <summary>Публикует одну монотонную закрытую версию операции относительно точного наблюдаемого хеша каталога.</summary>
+    /// <summary>Publishes one monotonic private operation revision against the exact observed catalog digest.</summary>
     private Task<StandCatalogRevision> PublishOperationAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token) =>
         repository.WriteObservedAsync(current, current.State with
         { Revision = checked(current.State.Revision + 1), Operations = current.State.Operations.SetItem(Index(current.State.Operations, x => x.OperationId == operation.OperationId), operation) }, token);

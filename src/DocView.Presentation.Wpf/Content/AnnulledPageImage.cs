@@ -6,7 +6,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежний TitleModel: красный Arial высотой 2,5% диагонали страницы, повторяемый от левого верхнего к правому нижнему углу.</summary>
+/// <summary>Legacy TitleModel: red Arial, height 2.5% of the page diagonal, repeated left-top to right-bottom.</summary>
 /// <remarks>Display projection only. The immutable frame/cache bytes and saved source are never changed.
 /// Source-space mapping keeps the detail viewport continuous with the overview instead of repeating a new title in each crop.</remarks>
 internal static class AnnulledPageImage

@@ -1,0 +1,14 @@
+{
+  "Status": "RESTORED_ORIGINAL_ENGLISH_COMMENTS",
+  "EnglishSourceCommit": "1c0be4c40e2a20e67ced80a2ac5892132ff45281",
+  "RestoredCSharpFiles": 1363,
+  "ExecutableTokensUnchanged": true,
+  "TextOutsideCommentsUnchanged": true,
+  "NativeTiffFixRetained": true,
+  "RussianLanguageRulesRemoved": true,
+  "UntrackedHostUnchanged": true,
+  "UntrackedHostSha256": "3ebe6fe72d69e16ce8ace151578c25e84b334c952d39a038ab8c54fdde48a9aa",
+  "SourceLinksChecked": 41,
+  "SourceLinkAnchorsUpdated": 1,
+  "InheritedTrailingWhitespaceCleanedInCommentLines": 12
+}

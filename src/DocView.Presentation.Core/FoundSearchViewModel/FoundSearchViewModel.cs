@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимый от интерфейсной среды владелец MVVM редактора поиска по идентификаторам и страниц сохранённых найденных результатов.</summary>
+/// <summary>MVVM owner of the ID-search editor and paged persisted found results, reusable by any UI framework.</summary>
 /// <remarks>One capacity-one queue/consumer, started on the owning presentation context; caller awaits every
 /// command. Duplicate actions share the accepted task. Mutation errors require explicit read reconciliation before
 /// another search. Close cancels/drains I/O. A confirmed receipt is retained across late cancellation; no auto retry.</remarks>
@@ -22,14 +22,14 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
     private SearchXmlAnalysis? pendingXml;
     private FoundSearchMode pendingMode;
     private bool pendingReadOnly;
-    /// <summary>Проверенные условия вложенного выбора документа только для просмотра; не сохраняются в Found.</summary>
+    /// <summary>Completed review-only predicates for a nested document chooser; never materialized into persisted Found.</summary>
     public FoundCriteriaSearch? ReviewedReadQuery { get; private set; }
     private int xmlRevision;
-    /// <summary>Предоставляет ли сборка зависимостей реализованный анализатор условий XML.</summary>
+    /// <summary>Whether composition supplies the implemented XML criterion analyzer.</summary>
     public bool SupportsXml => xmlAnalyzer is not null;
-    /// <summary>Предоставляет ли сборка зависимостей удаление принадлежности к найденным.</summary>
+    /// <summary>Whether composition supplies found-membership removal.</summary>
     public bool SupportsRemoval => service.SupportsRemoval;
-    /// <summary>Удаляет только зафиксированную строку текущей страницы, сохраняя одиночный выбор исходной системы.</summary>
+    /// <summary>Removes only a captured row present on the current page, preserving legacy single-selection semantics.</summary>
     public Task RemoveFromFoundAsync(int documentId)
     {
         if (!CanSearch || !SupportsRemoval || !Items.Any(x => x.DocumentId == documentId)) return Task.CompletedTask;
@@ -42,7 +42,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
             Status = Receipt is null ? "Текущий сотрудник не определён. Список не изменён." : "Документ удалён из найденных. Сам документ сохранён.";
         });
     }
-    /// <summary>Удаление из общего DocGrid: повторно проверяет зафиксированную принадлежность к Found без опоры на иначе упорядоченную страницу диалога.</summary>
+    /// <summary>Shared DocGrid removal: rechecks captured Found membership without relying on this dialog's differently ordered page.</summary>
     /// <remarks>Only a typed persisted Found root is accepted. Browser/provider retain SID restrictions;
     /// a saved query never supplies this context. The existing queue owns the write and unknown-outcome quarantine.
     /// Source MainFormDialog.On_DeleteFromFound removes one membership, not the document or its work placements.</remarks>
@@ -61,37 +61,37 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
             Status = Receipt is null ? "Текущий сотрудник не определён. Список не изменён." : "Документ удалён из найденных. Сам документ сохранён.";
         });
     }
-    /// <summary>Обзор исправлений, сохранённых условий и предлагаемых пропусков; этот видимый пользователю текст нельзя журналировать.</summary>
+    /// <summary>Review of repairs, retained conditions and proposed omissions. Never log this user-visible text.</summary>
     public string XmlReview { get; private set; } = "";
-    /// <summary>Ожидает ли зафиксированный запрос XML явного подтверждения пропуска условий или поиска без ограничений.</summary>
+    /// <summary>Whether a captured XML query is awaiting explicit DIV-008 skip/unrestricted confirmation.</summary>
     public bool CanConfirmXml => pendingXml is not null && CanSearch;
-    /// <summary>Позволяет представлению обозначить подтверждение как поиск без ограничений только при отсутствии действующих условий.</summary>
+    /// <summary>Lets the View label the confirmation as unrestricted only when no effective predicates remain.</summary>
     public bool IsUnrestrictedXmlConfirmation => pendingXml is { Criteria.Count: 0 };
-    /// <summary>Сохраняет предупреждение SearchOptionsDialog для запроса только с отрицательными условиями распределения.</summary>
+    /// <summary>Preserves SearchOptionsDialog's warning when the query contains only negative distribution conditions.</summary>
     public bool IsBroadXmlConfirmation => pendingXml is { Criteria.Count: > 0 } review &&
         review.Criteria.All(x => x is ImageDistributionCriterion { Negated: true });
-    /// <summary>Только текущая страница, а не весь набор найденного.</summary>
+    /// <summary>Only the current page, never the full found set.</summary>
     public IReadOnlyList<FoundDocument> Items { get; private set; } = [];
-    /// <summary>Смещение текущей страницы с отсчётом от нуля.</summary>
+    /// <summary>Zero-based current page offset.</summary>
     public int Offset { get; private set; }
-    /// <summary>Признак наличия данных для перехода на следующую страницу.</summary>
+    /// <summary>Look-ahead indicator for next-page navigation.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Владеет ли принятая команда очередью.</summary>
+    /// <summary>Whether an accepted command owns the queue.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Неизвестный исход или ошибка записи требуют обновления перед следующим изменением.</summary>
+    /// <summary>Unknown/failed write requires refresh before another mutation.</summary>
     public bool RequiresReconciliation { get; private set; }
-    /// <summary>Последняя наблюдаемая подтверждённая запись, сохраняемая при ошибке последующего чтения страницы.</summary>
+    /// <summary>Last observed confirmed write, preserved when a later page read fails.</summary>
     public FoundSearchReceipt? Receipt { get; private set; }
-    /// <summary>Безопасное видимое состояние результата, отмены или ошибки.</summary>
+    /// <summary>Safe visible result/cancellation/error state.</summary>
     public string Status { get; private set; } = "Введите коды документов через запятую.";
-    /// <summary>Ошибка данных, независимая от состояния операции; повреждённые строки остаются видимыми, перелистывание доступно.</summary>
+    /// <summary>DIV-013 error independent of operation status; damaged rows remain visible and pagination stays available.</summary>
     public string IntegrityError { get; private set; } = "";
-    /// <summary>Доступность на стороне контроллера; одного отключения элемента интерфейса недостаточно.</summary>
+    /// <summary>Controller-side availability; disabling a UI control alone is insufficient.</summary>
     public bool CanSearch => !disposed && !IsBusy && !RequiresReconciliation;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Проверяет явный ввод идентификаторов, фиксирует один запрос и атомарно изменяет сохранённый набор.</summary>
+    /// <summary>Validates explicit ID input, captures one request and atomically changes the persisted set.</summary>
     public Task SearchAsync(string text, FoundSearchMode mode)
     {
         if (IsBusy) return active;
@@ -116,14 +116,14 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
             Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
         });
     }
-    /// <summary>Исправляет и анализирует зафиксированный запрос XML, затем выполняет допустимые условия либо готовит явное подтверждение пропусков.</summary>
+    /// <summary>Repairs/analyzes one captured XML query, then executes valid conditions or stages explicit omission confirmation.</summary>
     /// <remarks>Pure bounded parsing runs off the UI thread on the sole owned command task, not an I/O wrapper.
     /// No overlapping analysis or writes. Cancellation/editing invalidates its result before publication.
     /// Today is captured once; confirmation executes that same reviewed calendar snapshot, even after midnight.</remarks>
     public Task SearchXmlAsync(string xml, FoundSearchMode mode)
         => ReviewXmlAsync(xml, mode, readOnly: false);
 
-    /// <summary>Проверяет запрос вложенного выбора документа по тем же правилам предупреждения и подтверждения без изменения Found.</summary>
+    /// <summary>Reviews a nested document-picker query using the same warning/confirmation rules without executing any Found mutation.</summary>
     /// <remarks>Caller awaits the existing owned queue, then consumes ReviewedReadQuery. Editing XML invalidates
     /// both the result and pending confirmation. Today is captured once for review, including deferred confirmation.</remarks>
     public Task ReviewXmlForSelectionAsync(string xml) => ReviewXmlAsync(xml, FoundSearchMode.Replace, readOnly: true);
@@ -160,7 +160,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         });
     }
 
-    /// <summary>Выполняет только текущие проверенные снимок и режим после отдельного явного действия пользователя.</summary>
+    /// <summary>Executes only the currently reviewed snapshot/mode after a separate explicit user action.</summary>
     public Task ConfirmXmlSearchAsync()
     {
         if (IsBusy) return active;
@@ -175,11 +175,11 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         });
     }
 
-    /// <summary>Вызывается при правке XML, смене режима ввода и отмене проверки; устаревшее подтверждение не разрешает запись.</summary>
+    /// <summary>Called on XML edits, input-mode changes or review cancellation; no stale confirmation may authorize a write.</summary>
     public void InvalidateXmlReview()
     { xmlRevision++; pendingXml = null; pendingReadOnly = false; ReviewedReadQuery = null; XmlReview = ""; Changed(); }
 
-    /// <summary>Использует существующую блокировку изменений с неизвестным исходом и достоверное чтение после записи для всех типизированных поисков XML.</summary>
+    /// <summary>Uses the existing mutation quarantine and post-commit authoritative read for all typed XML searches.</summary>
     private async Task ExecuteCriteriaAsync(FoundCriteriaSearch request, CancellationToken token)
     {
         RequiresReconciliation = true; Receipt = null;
@@ -189,7 +189,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         Status = Receipt is null ? "Текущий сотрудник не определён. Поиск не выполнен." : $"Найденные обновлены: {Receipt.Count}.";
     }
 
-    /// <summary>Строит ограниченное представление каждого условия для проверки; значения остаются только в представлении, не в журналах.</summary>
+    /// <summary>Builds a bounded UI review of every condition; values remain exclusively in presentation, never logs.</summary>
     private static string DescribeReview(SearchXmlAnalysis analysis)
     {
         var lines = new List<string> { $"Исправлений старого формата: {analysis.Normalization.Changes.Count}. Рабочих условий: {analysis.Criteria.Count}." };
@@ -232,7 +232,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         return string.Join(Environment.NewLine, lines);
     }
 
-    /// <summary>Показывает полную логическую группу перед выполнением или подтверждением, не раскрывая SQL поставщика.</summary>
+    /// <summary>Shows the complete logical group before execution/confirmation without exposing provider SQL.</summary>
     private static string DescribeDistribution(ImageDistributionCriterion criterion)
     {
         var channels = new[] { (ImageDistributionChannel.Email, "email"), (ImageDistributionChannel.Download, "выгрузка"),
@@ -242,9 +242,9 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
             $"с {criterion.From?.ToString("dd.MM.yyyy") ?? "начала"} по {criterion.Until?.AddDays(-1).ToString("dd.MM.yyyy") ?? "конец"}; " +
             $"куда ({(criterion.ContainsText ? "содержит" : "начинается с")}): {(criterion.Destination.Length == 0 ? "без ограничения" : criterion.Destination)}";
     }
-    /// <summary>Явное достоверное чтение; снимает защиту от записи с неизвестным исходом только после успешного завершения.</summary>
+    /// <summary>Explicit authoritative read, also clears the uncertain-write guard only after successful completion.</summary>
     public Task RefreshAsync() => Submit(token => ReadPageAsync(0, token));
-    /// <summary>Читает следующую ограниченную порцию; не выполняет условия поиска и не изменяет Found.</summary>
+    /// <summary>Reads one additional bounded portion; does not execute search criteria or mutate Found.</summary>
     public Task LoadMoreAsync() => disposed || IsBusy || !HasMore ? Task.CompletedTask : Submit(async token =>
     {
         int next = checked(Offset + 100);
@@ -252,7 +252,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         Items = Items.Concat(page.Items).DistinctBy(row => row.DocumentId).ToArray();
         Offset = next; HasMore = page.HasMore; ShowIntegrityError(null); Status = $"Найденные: {Items.Count}.";
     });
-    /// <summary>Перелистывает ограниченные результаты без повторного выполнения и изменения условий поиска.</summary>
+    /// <summary>Moves through bounded results; does not rerun or change search criteria.</summary>
     public Task ChangePageAsync(int direction)
     {
         if (IsBusy) return active;
@@ -261,10 +261,10 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         int next = direction < 0 ? Math.Max(0, Offset - 100) : checked(Offset + 100);
         return Submit(token => ReadPageAsync(next, token));
     }
-    /// <summary>Отменяет текущую зависимую операцию; никогда не повторяет поиск, который мог уже записаться.</summary>
+    /// <summary>Cancels the current dependency; it never retries a possibly committed search.</summary>
     public void Cancel() => current?.Cancel();
 
-    /// <summary>Публикует проверенную страницу только после успешного чтения; служит точкой восстановления после записи с неизвестным исходом.</summary>
+    /// <summary>Publishes a validated page only after successful read; this is the recovery point for uncertain writes.</summary>
     private async Task ReadPageAsync(int offset, CancellationToken token)
     {
         var page = await service.ReadAsync(new(offset), token); token.ThrowIfCancellationRequested();
@@ -272,7 +272,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         ShowIntegrityError(null);
         Status = Items.Count == 0 ? "Найденных документов нет." : $"Найденные: {Offset + 1}–{Offset + Items.Count}.";
     }
-    /// <summary>Показывает ограниченный набор идентификаторов текущей страницы либо число всего набора из подтверждения поиска.</summary>
+    /// <summary>Shows bounded identifiers from the current page, or a whole-set count from the confirmed search receipt.</summary>
     /// <remarks>Refresh/page reads replace stale diagnostics. No modal synchronization or omission of legacy rows.</remarks>
     private void ShowIntegrityError(FoundSearchReceipt? receipt)
     {
@@ -288,7 +288,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
                 (ids.Length > 0 ? $"Коды на этой странице: {string.Join(", ", ids.Take(20))}{(ids.Length > 20 ? " …" : "")}." : ""));
         }
     }
-    /// <summary>Фиксирует одну наблюдаемую команду; повторные вызовы разделяют её завершение вместо новой записи.</summary>
+    /// <summary>Captures one observed command; repeated invocations share its completion instead of another write.</summary>
     private Task Submit(Func<CancellationToken, Task> action)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -297,7 +297,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         if (!queue.Writer.TryWrite(action)) throw new InvalidOperationException("Found queue invariant violated.");
         consumer ??= ConsumeAsync(); Changed(); return active;
     }
-    /// <summary>Единственный обработчик контекста представления; наблюдает ошибки и отмену и завершает каждую принятую задачу.</summary>
+    /// <summary>Single presentation-context consumer; observes errors/cancellation and completes each accepted task.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var action in queue.Reader.ReadAllAsync())
@@ -319,7 +319,7 @@ public sealed partial class FoundSearchViewModel(FoundSearchService service, ISe
         }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Прекращает приём команд, отменяет единственный обработчик и наблюдает его завершение до освобождения токена времени жизни.</summary>
+    /// <summary>Stops new commands, cancels and observes the sole consumer before releasing its lifetime token.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }

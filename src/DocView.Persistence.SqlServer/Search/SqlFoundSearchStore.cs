@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Совместимая с SQL 2008 R2 реализация найденного текущего оператора и атомарной замены.</summary>
+/// <summary>SQL2008R2-compatible implementation of current-operator found sets and DIV-007 atomic replacement.</summary>
 /// <remarks>DataAccess owns every connection/transaction. One locked employee row serializes new-client mutations
 /// even when the found set is empty. Legacy clients do not share that protocol: cross-client concurrency still needs
 /// production validation. Existing views/INSTEAD OF INSERT retain SID authorization and deduplication; no DDL.
@@ -110,7 +110,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
         return rows.SingleOrDefault();
     });
 
-    /// <summary>Перед записью проверяет только запрошенные зависимости прежней иерархии; отсутствующие представления не расширяют запрос.</summary>
+    /// <summary>Checks only requested legacy hierarchy dependencies before writing; missing views cannot broaden the query.</summary>
     /// <remarks>The imported stand lacks these two views. Do not invent a replacement hierarchy, alter schema,
     /// or silently drop the filter. Ordinary searches make no capability query.</remarks>
     internal async Task EnsureHierarchyAsync(FoundCriteriaSearch request, CancellationToken token)
@@ -148,7 +148,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
         if (rows.Single() != 1) throw new FoundSearchDependencyException();
     }
 
-    /// <summary>Формирует только замкнутый типизированный набор условий; значения параметров не становятся текстом и идентификаторами SQL.</summary>
+    /// <summary>Compiles only the closed typed predicate set; parameter values never become SQL text or identifiers.</summary>
     /// <remarks>XML ID parameters avoid SQL2008R2's scalar-parameter limit. Date bounds retain legacy half-open days.
     /// All matches remain server-side within the same transaction as result replacement; SQL authorization stays in vwДокументы.</remarks>
     internal static (string Declarations, string Predicate, Dictionary<string, object?> Parameters) Compile(FoundCriteriaSearch request)
@@ -219,8 +219,8 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     predicates.Add(ImageStorageSearchSql.Compile(storage, key, parameters));
                     break;
                 case IncomingFaxCriterion:
-                    // Восстанавливаем отключённый критерий прежней системы без отсутствующей зависимости vwlogFax.
-                    // Сопоставление разрешённых изображений включает фильтр доступа этого представления. Статус не ограничивался.
+                    // DIV-021 restores the disabled legacy criterion without the missing vwlogFax dependency.
+                    // Authorized image correlation subsumes that view's access filter. Status was unrestricted.
                     predicates.Add("""
                         EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов image
                         INNER JOIN dbo.Факсы_ИзображенияДокументов link ON link.КодИзображенияДокумента=image.КодИзображенияДокумента
@@ -272,7 +272,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
             { ContentMissing = r.ContentMissing, SignatureWithoutForm = r.SignatureWithoutForm }).ToArray(), rows.Count > page.Size);
     });
 
-    /// <summary>Проверяет физическое наличие содержимого только идентификаторов, уже выбранных разрешённым представлением документов.</summary>
+    /// <summary>Checks physical content existence only for IDs already selected by an authorized document view.</summary>
     /// <remarks>Base-table EXISTS avoids confusing content-view filtering with corruption; no contents are returned.
     /// Never call for unverified input IDs. A missing main-image pointer or file is a different failure.</remarks>
     internal static string MissingContent(string authorizedId) => $"""
@@ -280,7 +280,7 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
         AND NOT EXISTS(SELECT 1 FROM dbo.ИзображенияДокументов i WHERE i.КодДокумента={authorizedId})
         """;
 
-    /// <summary>Проверка физического наличия формы в области разрешённых идентификаторов, как MissingContent.</summary>
+    /// <summary>DIV-014 physical existence check, scoped to authorized IDs just like MissingContent.</summary>
     /// <remarks>Only a document-level type-1 completion signature refers to the electronic form here.
     /// Image annulment, ordinary signatures and stamps do not satisfy this diagnostic.</remarks>
     internal static string SignatureWithoutForm(string authorizedId) => $"""
@@ -289,11 +289,11 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
             AND s.ТипПодписи=1 AND s.КодИзображенияДокумента IS NULL)
         """;
 
-    /// <summary>Представление поставщика отделяет создание Dapper от переносимой модели результата.</summary>
+    /// <summary>Provider projection keeps Dapper construction separate from the portable result model.</summary>
     private sealed record FoundRow(int DocumentId, string Title, string TypeName, string Number, DateTime? DocumentDate,
         bool ContentMissing, bool SignatureWithoutForm);
 
-    /// <summary>Сохраняет признак неопределённой фиксации исполнителя, не передавая исключения поставщика представлению.</summary>
+    /// <summary>Preserves the executor's uncertain-commit flag while keeping provider exceptions out of presentation.</summary>
     private static async Task<T> Translate<T>(Func<Task<T>> action)
     {
         try { return await action().ConfigureAwait(false); }

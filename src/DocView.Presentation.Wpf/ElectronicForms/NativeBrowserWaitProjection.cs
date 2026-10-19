@@ -5,7 +5,7 @@ using DocView.Browser.Wpf;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Передаёт состояние единственного общего владельца курсора собственному внешнему HWND; общими счётчиками занятости не владеет и не сбрасывает.</summary>
+/// <summary>Projects the sole shared cursor writer into an owned foreign HWND; never owns/reset global busy counts.</summary>
 internal sealed class NativeBrowserWaitProjection : IDisposable
 {
     private readonly NativeBrowserView browser;
@@ -30,7 +30,7 @@ internal sealed class NativeBrowserWaitProjection : IDisposable
     private Task RefreshAsync()
     {
         if (browser.Dispatcher.HasShutdownStarted || browser.Dispatcher.HasShutdownFinished) return Task.CompletedTask;
-        // PageEnd ставится в очередь заимствованной арендой до выхода из этой диагностической области.
+        // PageEnd is queued by the borrowed B lease before this diagnostic scope leaves.
         return browser.Dispatcher.InvokeAsync(() =>
         {
             if (disposed || pending is { Status: DispatcherOperationStatus.Pending }) return;

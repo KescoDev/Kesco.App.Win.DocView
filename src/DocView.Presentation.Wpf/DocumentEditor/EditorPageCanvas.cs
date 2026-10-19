@@ -14,14 +14,14 @@ using System.Windows.Media.Imaging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Одно ограниченное отображение текущей страницы с переносимым состоянием перетаскивания фрагмента и аннотаций.</summary>
+/// <summary>One bounded current-page display with portable fragment and annotation drag state.</summary>
 /// <remarks>The surface owns this visual and its two metadata-only interaction models. Native units
 /// are obtained from the current DisplayLayout exactly once; source inverse transforms remain in Core.
 /// The only pixels owned here are the changed frame's frozen WPF copy. Capture loss/Esc cancel local
 /// gestures; one observed move command commits after mouse-up. No native/file/DB operations live here.</remarks>
 internal sealed class EditorPageCanvas : Grid, IDisposable
 {
-    /// <summary>Предоставляет страницу как фокусируемую цель клавиатуры и контекстного меню без раскрытия пикселей документа.</summary>
+    /// <summary>Exposes the page as a focusable keyboard/context-menu target without exposing document pixels.</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new PagePeer(this);
     private sealed class PagePeer(EditorPageCanvas owner) : FrameworkElementAutomationPeer(owner)
     {
@@ -60,7 +60,7 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Refresh();
 
-    /// <summary>Читает текущие разрешённые свойства при каждом изменении метаданных; устаревшие изображения не сохраняются в представлении.</summary>
+    /// <summary>Reads current-authorized getters on every metadata change; stale images cannot survive in the visual.</summary>
     internal void Refresh()
     {
         if (disposed) return;
@@ -161,7 +161,7 @@ internal sealed class EditorPageCanvas : Grid, IDisposable
         Canvas.SetLeft(outline, start.X); Canvas.SetTop(outline, start.Y);
         outline.Width = Math.Max(0, end.X - start.X); outline.Height = Math.Max(0, end.Y - start.Y); outline.Visibility = Visibility.Visible;
     }
-    /// <summary>Отключает визуальные обработчики и освобождает ссылки взаимодействия и пикселей до завершения команд редактором-владельцем.</summary>
+    /// <summary>Detaches visual listeners and releases interaction/pixel references before the owning editor drains commands.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true; CancelGesture();

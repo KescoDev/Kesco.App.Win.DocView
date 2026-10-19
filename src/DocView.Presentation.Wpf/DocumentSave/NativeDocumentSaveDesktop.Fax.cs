@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeDocumentSaveDesktop
 {
-    /// <summary>Заимствует фактическое чтение факса на время фиксации; внешнее окно факса владеет освобождением и неизменной идентичностью отправки.</summary>
+    /// <summary>Borrows one actual fax read through capture; the outer fax window owns disposal and immutable dispatch identity.</summary>
     internal Task<DocumentSaveResult> SaveFaxAsync(Window owner, int actor, FaxSummary fax, IIncomingFileRead read,
         IFaxWorkspaceStore store, Action<Guid> pinOperation, CancellationToken token)
     {
@@ -38,7 +38,7 @@ internal sealed partial class NativeDocumentSaveDesktop
             { AcquiredFaxSource = source, CaptureFaxOperationId = operation };
             DocumentSaveWindow? window = null;
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
-            // Пространство имён получения документов разрешает источник факса; сохранённые документы читаются с исходным происхождением Work действующего лица.
+            // Acquisition namespace authorizes the fax source; saved document reads use the actor's native Work origin.
             var model = new DocumentSaveViewModel(review, saves!, interaction, actor, selected.ArchiveId, new WorkDocumentContext(new(actor, null)),
                 DocumentSaveBackend.NativeArchive, new(new(0, "", "", null, false, ""), false, false, []),
                 defaults, logging.CreateLogger<DocumentSaveViewModel>());
@@ -50,7 +50,7 @@ internal sealed partial class NativeDocumentSaveDesktop
             }
             finally { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }
             if (request is null) return Cancelled();
-            pinOperation(operation); // До любого ожидаемого допуска или отправки: потерянный результат не должен выделять новое сохранение.
+            pinOperation(operation); // Before any awaited admission/dispatch: a lost result must not allocate another save.
             return await new FaxSaveWorkflow(store, saves!).SaveAsync(request, ct);
         }
         static DocumentSaveResult Cancelled() => new(Guid.NewGuid(), DocumentSaveOutcome.NotStarted, DocumentSavePhase.Accepted,
@@ -58,7 +58,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         { Backend = DocumentSaveBackend.NativeArchive };
     }
 
-    /// <summary>Читает и сверяет только закреплённую исходную операцию без фиксации источника, воссоздания реквизитов и повторной отправки.</summary>
+    /// <summary>Read/reconcile the pinned original operation only, with no source capture, requisites recreation or resubmission.</summary>
     internal Task<DocumentSaveResult> RecoverFaxAsync(int actor, Guid operation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

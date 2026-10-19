@@ -9,7 +9,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Системная заставка WPF с прежним шкафом: один владелец Dispatcher без SQL, таймеров, DoEvents и вспомогательного процесса.</summary>
+/// <summary>Native WPF legacy cabinet splash; one Dispatcher owner, no SQL, timers, DoEvents or helper process.</summary>
 public sealed class StartupSplashPresenter : IStartupSplashLifecycle
 {
     private readonly Dispatcher dispatcher;
@@ -20,15 +20,15 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     private TextBlock? caption;
     private bool terminal, started;
     private string language;
-    /// <summary>Наблюдаемое ContentRendered, а не только Show и создание объекта.</summary>
+    /// <summary>Observed ContentRendered, not only Show/object creation.</summary>
     public bool HasFirstPaint { get; private set; }
-    /// <summary>Число фактических закрытий собственного системного окна, не более одного.</summary>
+    /// <summary>Actual owned native-window closure count, at most one.</summary>
     public int ClosedCount { get; private set; }
-    /// <summary>Первая конечная причина имеет приоритет среди готовности, ошибки, отмены и завершения.</summary>
+    /// <summary>First terminal reason wins across ready/error/cancel/shutdown.</summary>
     public StartupSplashCompletion? Completion { get; private set; }
-    /// <summary>Текущая собственная заставка; проверка разрешена только в её Dispatcher.</summary>
+    /// <summary>Current owned splash; inspection is allowed only on its Dispatcher.</summary>
     public Window? Window => window;
-    /// <summary>Необязательное наблюдение содержит только ограниченные метаданные стадий, а не значения пользователя и поставщика.</summary>
+    /// <summary>Optional observation is bounded stage metadata only, never user/provider values.</summary>
     public StartupSplashPresenter(Dispatcher dispatcher, string? language = "ru", Action<string>? observe = null)
     {
         dispatcher.VerifyAccess(); this.dispatcher = dispatcher; this.language = Normalize(language); this.observe = observe;
@@ -50,7 +50,7 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     {
         dispatcher.VerifyAccess(); if (terminal) throw new ObjectDisposedException(nameof(StartupSplashPresenter));
         if (started) return; started = true;
-        // Точные данные GIF являются встроенным ресурсом WPF: без зависимости от прежней папки, GDI и времени жизни потока.
+        // The exact GIF payload is an embedded WPF Resource: no legacy folder/GDI/stream lifetime dependency.
         var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/DocView.Presentation.Wpf;component/Assets/Startup/LegacyCabinet.gif"))
             ?? throw new InvalidDataException("Startup cabinet resource unavailable.");
         BitmapSource bitmap;
@@ -114,7 +114,7 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     }
     private void Release() { if (cabinet is not null) cabinet.Source = null; if (window is not null) window.Content = null; cabinet = null; caption = null; window = null; }
     private void DispatcherShutdown(object? sender, EventArgs args) => Close(StartupSplashCompletion.Shutdown);
-    private void Observe(string stage) { try { observe?.Invoke(stage); } catch { /* Наблюдение не может заменить результат запуска. */ } }
+    private void Observe(string stage) { try { observe?.Invoke(stage); } catch { /* Observation cannot replace startup outcome. */ } }
     private static string Normalize(string? value) => value?.ToLowerInvariant() is "en" or "et" ? value.ToLowerInvariant() : "ru";
     private static string Caption(string value) => value switch { "en" => "Archive of documents", "et" => "Dokumentide arhiiv", _ => "Архив документов" };
     /// <inheritdoc />

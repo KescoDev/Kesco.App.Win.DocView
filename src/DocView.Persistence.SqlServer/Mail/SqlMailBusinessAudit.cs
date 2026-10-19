@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходная матрица записи LogEmailDALC и связь EWS без администрирования адресов отправителя и записи новых столбцов.</summary>
+/// <summary>Original LogEmailDALC write matrix and EWS correlation; no sender-address administration or new column writes.</summary>
 /// <remarks>B14 native mail preparation calls only after current Email/source validation. Inserts each original
 /// image/recipient pair sequentially under existing autocommit behavior; partial audit failure prevents send
 /// but does not invent rollback of earlier legacy rows. Sender/name/body are required private BUSINESS audit

@@ -22,7 +22,7 @@ internal sealed partial class MainWindow
     private Func<Task>? simulateNotificationAction;
     private MenuItem createItem = null!, renameItem = null!, deleteItem = null!, moveItem = null!;
 
-    /// <summary>Строит основное окно по исходнику: меню и панель, общие дерево, сообщения и список, документ и строка состояния.</summary>
+    /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
     /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
     /// Tree and message dimensions retain the existing persisted layout contract. The source Flow toolbar wraps at narrow widths.
     /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
@@ -53,7 +53,7 @@ internal sealed partial class MainWindow
         }
         Add(searchDocuments, "Найти документ в архиве (F3)");
         Borrow("Menu.NewWindow", "Toolbar.NewWindow", "Открыть в новом окне (Ctrl+W)"); Separate();
-        // Элементы scanButton/openFolder/navigation/profile были явно скрыты в ресурсе прежнего приложения.
+        // scanButton/openFolder/navigation/profile controls were explicitly hidden in the legacy resource.
         Borrow("Menu.Properties", "Toolbar.Properties", "Свойства документа");
         Borrow("Menu.Save", "Menu.Save", "Сохранить документ в архив (F2)");
         foreach (var (commandId, iconId, caption) in new[] {
@@ -89,7 +89,7 @@ internal sealed partial class MainWindow
         linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
-        // Навигация изображения принадлежит отдельной полосе, а не составу прежних основных команд.
+        // Image navigation belongs to its own band, not the legacy main command composition.
         if (contentSurface?.HostCommandBand is { } viewerCommands)
         { DockPanel.SetDock(viewerCommands, Dock.Top); root.Children.Add(viewerCommands); }
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
@@ -116,7 +116,7 @@ internal sealed partial class MainWindow
         AddSplitter(legacyBody, true, 1, "Layout.DocumentSplitter"); AddSplitter(legacyBody, true, 3, "Layout.MessageSideSplitter");
         AddSplitter(legacyLeft, false, 3, "Layout.MessageListSplitter");
         legacyRight = new Grid(); AutomationProperties.SetAutomationId(legacyRight, "Layout.Document");
-        // Тот же минимум, зарезервированный подгонкой области просмотра, ограничивает изменение размера указателем и клавиатурой.
+        // The same minimum reserved by viewport fitting also bounds live pointer/keyboard resizing.
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 160 });
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 });
         var document = new DockPanel(); card.FontSize = 11; card.LineHeight = double.NaN; card.Margin = new Thickness(2); card.MaxHeight = 36;
@@ -127,7 +127,7 @@ internal sealed partial class MainWindow
         return root;
     }
 
-    /// <summary>Определяет фактические соседние панели, а не необязательную скрытую область сообщений.</summary>
+    /// <summary>Identifies the actual neighboring panels rather than an optional hidden message track.</summary>
     private void AddSplitter(Grid owner, bool vertical, int track, string id)
     {
         int first = track - 1;
@@ -137,7 +137,7 @@ internal sealed partial class MainWindow
         owner.Children.Add(splitter);
     }
 
-    /// <summary>Перемещает существующее представление сообщений в исходные положения 0/1/2; скрытие освобождает выделенную область.</summary>
+    /// <summary>Moves the existing message View into source placements 0/1/2; hiding releases its allocated track.</summary>
     private void ApplyMessagePlacement()
     {
         if (legacyBody is null || legacyLeft is null || legacyRight is null || messagePane is null) return;
@@ -145,8 +145,8 @@ internal sealed partial class MainWindow
         bool visible = model.Messages?.IsVisible == true;
         var layout = display.Current.Layout;
         if (displayReady && layout.MessagesVisible != visible) display.SetLayout(layout with { MessagesVisible = visible });
-        // Современная панель включает перелистывание высотой 18 DIP. Обе строки заголовка и содержимого должны оставаться прокручиваемыми и читаемыми.
-        // Это только визуальный минимум; скрытые размещения сохраняют отдельно зафиксированные локальные размеры.
+        // The modern pane includes an 18-DIP pager. Its two header/body rows must remain scrollable and readable.
+        // This is a visual minimum only; hidden placements retain their separately captured local dimensions.
         legacyLeft.RowDefinitions[2].MinHeight = visible && messagePlacement == 0 ? 64 : 0;
         legacyBody.ColumnDefinitions[2].MinWidth = visible && messagePlacement == 1 ? 100 : 0;
         legacyRight.RowDefinitions[2].MinHeight = visible && messagePlacement == 2 ? 64 : 0;
@@ -166,7 +166,7 @@ internal sealed partial class MainWindow
         FitWorkspaceTracks();
     }
 
-    /// <summary>Вписывает постоянные панели в текущее тело окна, сохраняя отдельно записанное ручное намерение.</summary>
+    /// <summary>Fits fixed panels to the current body while preserving the separately saved manual intent.</summary>
     /// <remarks>Only outer geometry/placement invokes this adapter. Temporary minimum-window fitting is never
     /// captured as a new preference; only a completed pointer/keyboard splitter gesture commits its named track.</remarks>
     private void FitWorkspaceTracks()
@@ -180,7 +180,7 @@ internal sealed partial class MainWindow
         legacyRight.RowDefinitions[2].Height = new(fitted.BottomMessageHeight);
     }
 
-    /// <summary>Строит исходный порядок верхнего меню и помещает перенесённые команды в исходные группы.</summary>
+    /// <summary>Builds the original top-menu order and places migrated commands in their original groups.</summary>
     /// <remarks>Unavailable feature commands remain disabled and named in the migration plan. Icon/font parity is unverified.</remarks>
     private Menu CreateLegacyMenu()
     {
@@ -273,11 +273,11 @@ internal sealed partial class MainWindow
         return menu;
     }
 
-    /// <summary>Открывает исходный редактор группировки; изменения настроек проходят условную запись каталога.</summary>
+    /// <summary>Opens the source-shaped grouping editor; settings changes go through the catalog's CAS write.</summary>
     private Task OpenCatalogGroupingAsync() => OpenCatalogPreferencesAsync(CatalogPreferencesPage.Grouping);
-    /// <summary>Открывает исходный редактор выбора даты документа; нетронутая архивная дата сохраняется.</summary>
+    /// <summary>Opens the source-shaped document-date radio editor; untouched archive date is preserved.</summary>
     private Task OpenCatalogFilterAsync() => OpenCatalogPreferencesAsync(CatalogPreferencesPage.DocumentDate);
-    /// <summary>Открывает исходную операцию MenuList; добавление применяется только после завершения и фактического закрытия всплывающего окна.</summary>
+    /// <summary>Opens the source MenuList workflow; add is applied only after the popup has drained and actually closed.</summary>
     private Task OpenLinksAsync() => OpenLinksCoreAsync(false);
     private readonly Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory;
     private async Task OpenLinksCoreAsync(bool create)
@@ -306,7 +306,7 @@ internal sealed partial class MainWindow
         finally { catalogDialog = null; UpdateState(); }
     }
 
-    /// <summary>Использует прежний выбор архива из контекста корня; чтение каталога не создаёт строку настроек.</summary>
+    /// <summary>Uses the legacy root-context archive selector; no settings row is created by catalog reads.</summary>
     private async Task OpenCurrentOrganizationAsync()
     {
         if (closing || catalogDialog is not null || workWindow is not null || workspace.Catalog.IsBusy) return;
@@ -326,7 +326,7 @@ internal sealed partial class MainWindow
         finally { catalogDialog = null; UpdateState(); }
     }
 
-    /// <summary>Использует исходную команду выбора архива корня и команду общего доступа папок типов.</summary>
+    /// <summary>Uses the archive root's original Select archive command and typed folders' Share command.</summary>
     private void PrepareCatalogContextMenu(ContextMenu menu, CatalogNavigationNode node)
     {
         menu.Items.Clear();
@@ -339,7 +339,7 @@ internal sealed partial class MainWindow
         if (node.Offset > 0) Add("Предыдущие элементы", "Catalog.PreviousChildren", () => workspace.Catalog.ChildrenAsync(node, Math.Max(0, node.Offset - 100)), idle);
         if (node.HasMore) Add("Следующие элементы", "Catalog.NextChildren", () => workspace.Catalog.ChildrenAsync(node, node.Offset + 100), idle);
     }
-    /// <summary>Фиксирует папку до отделённого выбора получателя, затем запрашивает подтверждение точно этого снимка.</summary>
+    /// <summary>Captures the folder before the detached recipient picker, then asks to confirm precisely that snapshot.</summary>
     private async Task OpenCatalogShareAsync(CatalogNavigationNode node)
     {
         if (closing || catalogDialog is not null || workspace.Catalog.IsBusy || workspace.Catalog.Preferences is not { } prefs) return;

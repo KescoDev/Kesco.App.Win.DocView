@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Один отделённый черновик отображения связей; только явный Apply подтверждает его через заимствованного локального владельца.</summary>
+/// <summary>One detached link-display draft; only explicit Apply confirms it through the borrowed local owner.</summary>
 internal sealed class DocumentLinkSettingsWindow : Window
 {
     private readonly DocumentLinkSettingsDraft draft;

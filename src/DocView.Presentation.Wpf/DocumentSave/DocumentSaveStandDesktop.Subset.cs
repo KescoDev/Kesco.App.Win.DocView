@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Подключает существующие отдельные протоколы подмножества и остатка к собственным представлениям приложения без включения реального адаптера.</summary>
+/// <summary>Composes the existing standalone subset/remainder protocols into owned desktop views; no native adapter is activated.</summary>
 internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderCopyHost, IDocumentSaveRemainderReplacementInteraction
 {
     private DocumentEditorWindow? savedEditor;
@@ -22,7 +22,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
     private readonly SubsetResponseLoss subsetResponseLoss = ReadSubsetResponseLoss();
     private bool subsetFirstActive, subsetSecondActive;
     private enum SubsetResponseLoss { None, First, Second }
-    /// <summary>Явная тестовая область только отдельного стенда, а не произвольный файловый корень и реальный контекст.</summary>
+    /// <summary>Explicit standalone-only test scope, never an arbitrary filesystem root or a native context.</summary>
     private static string? ReadSubsetScope()
     {
         var value = Environment.GetEnvironmentVariable("DOCVIEW_SAVE_SUBSET_SCOPE");
@@ -30,7 +30,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
         return Guid.TryParseExact(value, "N", out var id) && id != Guid.Empty ? id.ToString("N") :
             throw new ArgumentException("Invalid standalone subset scope.");
     }
-    /// <summary>Замкнутый явно включаемый выбор ошибок существующей точки CatalogPublished стенда; обычный запуск этот адаптер не создаёт.</summary>
+    /// <summary>Closed opt-in fault selector for the existing stand CatalogPublished seam; ordinary startup does not construct this adapter.</summary>
     private static SubsetResponseLoss ReadSubsetResponseLoss()
     {
         var value = Environment.GetEnvironmentVariable("DOCVIEW_SAVE_SUBSET_RESPONSE_LOSS");
@@ -84,7 +84,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
         return await OpenArchivedEditorAsync(image, token);
     }
 
-    /// <summary>Разделяет точного текущего владельца редактора и окна между открытием квитанции и свежим выбором каталога.</summary>
+    /// <summary>Shares the exact current editor/window owner between receipt opening and fresh catalog selection.</summary>
     private async Task<bool> OpenArchivedEditorAsync(DocumentImageMetadata image, CancellationToken token)
     {
         var current = runtime ?? throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
@@ -199,7 +199,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
         {
             await OwnedWindowRequest.ObserveAsync(window, window.ReviewAsync(), request.Token);
             if (!window.Accepted) return false;
-            // Существующая проверка изменений и отмены обязательна: подтверждение сохранения не создаёт контрольную точку общего редактора.
+            // Existing dirty/Cancel review is mandatory: a save receipt never checkpoints the shared editor.
             if (savedEditor is not null) { await savedEditor.CloseOwnedAsync(); savedEditor = null; }
             request.Token.ThrowIfCancellationRequested(); subsetSecondActive = parent.IsVisible; return subsetSecondActive;
         }
@@ -229,7 +229,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
             { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }
         }
     }
-    /// <summary>Дожидается дочерних окон, пока среда и поставщик доступны; неуспешное закрытие сохраняет соответствующего владельца для повтора.</summary>
+    /// <summary>Joins children while runtime/provider are alive; failed close retains the corresponding owner for retry.</summary>
     private async Task DrainSubsetViewsAsync()
     {
         if (pageChooser is not null) { await pageChooser.CloseOwnedAsync(); pageChooser = null; }

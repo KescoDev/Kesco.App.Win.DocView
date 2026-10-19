@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Выполняемый исходный RPC изображения реального сохранения и разрешённые чтения без записи файловой системы и подмены имитатором.</summary>
+/// <summary>Executable original B13 image RPC and authorized reads, with no filesystem writes or simulator fallback.</summary>
 /// <remarks>DataAccess owns finite connection/command lifetimes. Each dispatch rechecks current facts, then calls
 /// the original unqualified procedure exactly once without an enclosing transaction. Server-owned timestamps,
 /// audit, replication, notifications and master file movement remain in the original procedure.</remarks>
@@ -95,7 +95,7 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             return Refuse(DocumentSaveIssue.Denied);
         if (request.Source.CapturedEditingBaseline() is { } source)
         {
-            // Полномочия подготовленного графа не могут пережить исходную версию источника или документа.
+            // Prepared graph authority cannot outlive its original source/document revision.
             var before = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
             var images = await content.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
             var after = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
@@ -107,13 +107,13 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         }
         if (request.Intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             return Refuse(DocumentSaveIssue.CapabilityUnavailable);
-        // ADR0007: исходное обновление файла не принимает ожидаемую версию; клиентские чтения не обеспечивают CAS.
-        // Собственное копирование — отдельная вставка нового представления, а не замена на месте или запрос репликации.
+        // ADR0007: original file-update has no expected revision argument; client reads do not establish CAS.
+        // Native copy is a distinct new-rendition insert, never an in-place replacement or replication request.
         if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) return Refuse(DocumentSaveIssue.CapabilityUnavailable);
         if (request.Source.CapturedAcquisition() is { } acquisition)
         {
-            // Тот же исходный запрос строки и значения по умолчанию, что при фиксации: связь может измениться при проверке или работе кодека.
-            // Отдельное свежее чтение не является серверным захватом или CAS; завершение всё равно проверяет фактическую связь.
+            // Same original row/default query as capture: association can change during the review or codec work.
+            // A separate fresh read is not a server claim/CAS; finalization still checks the actual association.
             var captured = acquisition.Capture.Facts;
             var current = await new SqlDocumentFaxSaveFactsReader(database).ReadAsync(captured.Origin,
                 request.ActorId, captured.Fax, token).ConfigureAwait(false);
@@ -131,8 +131,8 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             if (!current.HasSameRevision(request.DestinationBaseline!)) return Refuse(DocumentSaveIssue.Conflict);
             if (request.Intent.Mode == DocumentSaveMode.PrintedForm)
             {
-                // Исходный RPC может удалить прежние печатные изображения до неатомарного файлового этапа.
-                // Замена существующей печатной формы требует собственного зафиксированного состава, а не полномочий нового изображения.
+                // The original RPC can delete previous printed images before the non-atomic file phase.
+                // Existing printed replacement needs its own captured inventory, not new-image authority.
                 var imageSet = await content.ReadAsync(request.DestinationOrigin!, documentId, token).ConfigureAwait(false);
                 if (imageSet is null) return Refuse(DocumentSaveIssue.Denied);
                 if (imageSet.Images.Any(image => image.PrintedFormId == request.Intent.PrintedFormId))
@@ -157,7 +157,7 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         try
         {
             var result = await procedures.ExecuteProcedureAsync("Save.Native.Image", SqlArchiveImageProcedure.Name, parameters, token).ConfigureAwait(false);
-            // Штатный RPC всё равно требует независимых текущих метаданных и физического подтверждения.
+            // A normal RPC still requires independent current metadata and physical confirmation.
             return new(SqlArchiveImageProcedure.ObserveIdentities(result.Outputs), false);
         }
         catch (DatabaseNonQueryException failure)
@@ -196,6 +196,6 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         return new(archive, image, images!.MainImageId, after);
     }
 
-    /// <summary>Небольшое доверенное представление каталога без свойств, содержимого документа и диагностики.</summary>
+    /// <summary>Small trusted catalog projection; no properties, document content or diagnostics.</summary>
     private sealed record ArchiveRow(int ArchiveId, int ActorId, string Server, string LocalRoot, string NetworkRoot, bool LocalNetworkMatched);
 }

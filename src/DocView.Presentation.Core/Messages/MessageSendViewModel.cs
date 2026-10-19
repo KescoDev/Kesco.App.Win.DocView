@@ -6,25 +6,25 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Редактируемая строка получателя; подписчика нельзя удалить, а личный текст не зависит от общего выбора.</summary>
+/// <summary>One editable recipient row; subscriber rows cannot be removed, and personal text is independent of the common selection.</summary>
 public sealed class MessageRecipientRow(MessageEmployee employee, bool subscriber, bool selected) : INotifyPropertyChanged
 {
     private bool common = selected; private string personal = "";
-    /// <summary>Постоянный идентификатор сотрудника для проверки при итоговой транзакции.</summary>
+    /// <summary>Stable employee identity used for the eventual transaction check.</summary>
     public int Id => employee.Id;
-    /// <summary>Локализованное имя в списке получателей; никогда не используется для проверки полномочий.</summary>
+    /// <summary>Localized name shown in the recipient list, never used for authorization.</summary>
     public string Name => employee.Name;
-    /// <summary>Исходные строки подписчиков документа остаются видимыми и при снятых флажках.</summary>
+    /// <summary>Original document subscriber rows remain visible even when unchecked.</summary>
     public bool Subscriber => subscriber;
-    /// <summary>Получает ли сотрудник общее сообщение; оператор может явно выбрать себя.</summary>
+    /// <summary>Whether this employee receives the common message; the operator can explicitly select themselves.</summary>
     public bool Common { get => common; set { common = value; PropertyChanged?.Invoke(this, new(nameof(Common))); } }
-    /// <summary>Личный черновик, доступный только при составлении сообщения по одному документу.</summary>
+    /// <summary>Personal draft, available only for a single-document composer.</summary>
     public string PersonalText { get => personal; set { personal = value; PropertyChanged?.Invoke(this, new(nameof(PersonalText))); } }
-    /// <summary>Наблюдается программными привязками WPF.</summary>
+    /// <summary>Observed by programmatic WPF bindings.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Контроллер MVVM одного зафиксированного диалога отправки, выбора получателей, списков и одной попытки отправки.</summary>
+/// <summary>MVVM controller for one captured send dialog, its recipient picker, lists and one send attempt.</summary>
 /// <remarks>One capacity-one Channel consumer runs on the owning presentation context. Duplicate commands share
 /// the current task; inputs are captured before enqueue. Close cancels and drains accepted I/O without polling.
 /// Confirmed/uncertain sends cannot be repeated from this draft. A known pre-write access loss permits correction.</remarks>
@@ -36,17 +36,17 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
     private readonly Func<IReadOnlyList<int>, CancellationToken, Task<IReadOnlyList<LookupEntry>>>? launchEmployees;
     private ComposeMessageLaunch? launchDraft;
     private bool personalMessagesEnabled = true;
-    /// <summary>Фиксирует локальную настройку оператора для одного документа перед открытием черновика.</summary>
+    /// <summary>Captures the operator's local single-document preference before opening the draft.</summary>
     public void ConfigurePersonalMessages(bool enabled)
     { if (consumer is not null || disposed) throw new InvalidOperationException("MessageDraftAlreadyStarted"); personalMessagesEnabled = enabled; }
     private readonly MessageComposeService compose; private readonly MessageSendService sender; private readonly MailingListService mailing;
     private readonly Channel<Func<CancellationToken, Task>> queue = Channel.CreateBounded<Func<CancellationToken, Task>>(new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = true });
     private readonly CancellationTokenSource lifetime = new(); private Task? consumer, disposal; private Task active = Task.CompletedTask;
     private TaskCompletionSource? completion; private bool disposed;
-    /// <summary>Фиксирует контекст до того, как навигация изменит назначение отправки или удаления.</summary>
+    /// <summary>Captures context before navigation can change the send/removal destination.</summary>
     public MessageSendViewModel(WorkFolderKey source, IReadOnlyList<int> documents, MessageComposeService compose, MessageSendService sender, MailingListService mailing)
     { this.source = source; this.documents = documents.ToArray(); this.compose = compose; this.sender = sender; this.mailing = mailing; }
-    /// <summary>Фиксирует выбор независимо от источника и фактические полномочия чтения и действующего лица.</summary>
+    /// <summary>Captures a source-neutral selection and its actual read/actor authority.</summary>
     public MessageSendViewModel(CapturedMessageDocumentSelection capture, MessageDocumentSelectionController authority,
         MessageComposeService compose, MessageSendService sender, MailingListService mailing,
         Func<IReadOnlyList<int>, CancellationToken, Task<IReadOnlyList<LookupEntry>>>? launchEmployees = null)
@@ -54,7 +54,7 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         this.capture = capture; selectionAuthority = authority; source = capture.RemovalSource;
         documents = capture.DocumentIds.ToArray(); this.compose = compose; this.sender = sender; this.mailing = mailing; this.launchEmployees = launchEmployees;
     }
-    /// <summary>Настраивает проверенный начальный черновик перед загрузкой; не отправляет его и не добавляет вымышленных сотрудников.</summary>
+    /// <summary>Configures an authenticated launch draft before loading; never sends or adds invented employees.</summary>
     public void ConfigureLaunchDraft(ComposeMessageLaunch request)
     {
         request.Validate();
@@ -63,47 +63,47 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         if (!request.EmployeeIds.IsEmpty && launchEmployees is null) throw new LegacyLaunchException("LaunchMessageEmployeeAdapterUnavailable");
         launchDraft = request; CommonText = request.Message;
     }
-    /// <summary>Удаление относится только к фактически зафиксированному источнику Work.</summary>
+    /// <summary>Removal belongs only to the actual captured Work source.</summary>
     public bool CanRemoveWork => source is not null;
-    /// <summary>Наблюдаемые строки черновика; создаются только загрузкой поставщика и явными командами выбора.</summary>
+    /// <summary>Observable draft rows; provider loads and explicit selection commands are the only producers.</summary>
     public ObservableCollection<MessageRecipientRow> Recipients { get; } = [];
-    /// <summary>Простой текст черновика; нормализацией и проверкой управляет сценарий отправки.</summary>
+    /// <summary>Plain draft body; the send use case owns normalization/validation.</summary>
     public string CommonText { get; set; } = "";
-    /// <summary>Реальный текущий оператор, независимый от подставленного владельца рабочей папки.</summary>
+    /// <summary>Real current operator, independent of a substituted work-folder owner.</summary>
     public int CurrentEmployeeId { get; private set; }
-    /// <summary>Исходная система разрешает личные сообщения только для одного выбранного документа.</summary>
+    /// <summary>Legacy permits personal messages only for one selected document.</summary>
     public bool CanUsePersonal => documents.Length == 1 && personalMessagesEnabled;
-    /// <summary>Зафиксированная настройка текущего оператора для архива после подтверждённой отправки без удаления.</summary>
+    /// <summary>Captured current-operator preference, used by the archive after confirmed Send without removal.</summary>
     public bool GoToNext { get; private set; } = true;
-    /// <summary>Одна принятая команда владеет состоянием и вводом интерфейса.</summary>
+    /// <summary>One accepted command owns state and UI inputs.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Неизвестная или частичная запись требует сверки; у этого черновика нет кнопки повторной отправки.</summary>
+    /// <summary>Unknown/partial commit requires reconciliation; there is no resend button on this draft.</summary>
     public bool RequiresReconciliation { get; private set; }
-    /// <summary>Архив владельца обновляется после любой попытки отправки, включая неизвестный исход.</summary>
+    /// <summary>Owning archive refreshes after any attempted send, including an uncertain result.</summary>
     public bool RequiresOwnerRefresh { get; private set; }
-    /// <summary>Последний полный или частичный результат отправки, сохраняющий идентификаторы без раскрытия исключений базы данных.</summary>
+    /// <summary>Last complete/partial send result, retaining IDs but never exposing database exceptions.</summary>
     public MessageSendResult? Result { get; private set; }
-    /// <summary>Правка блокируется на время команд и после подтверждённой отправки либо отправки с неизвестным исходом.</summary>
+    /// <summary>Edits are blocked during commands and after a confirmed or uncertain send.</summary>
     public bool CanEdit => !disposed && !IsBusy && CurrentEmployeeId > 0 && !RequiresReconciliation && Result?.Status != MessageSendStatus.Completed;
-    /// <summary>Безопасное видимое состояние, включая число частично подготовленных и отправленных сообщений.</summary>
+    /// <summary>Safe visible status, including partial preparation/dispatch counts.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Текущая ограниченная страница поиска.</summary>
+    /// <summary>Current bounded search page.</summary>
     public IReadOnlyList<MessageEmployee> SearchResults { get; private set; } = [];
-    /// <summary>Состояние поиска для явных кнопок перелистывания.</summary>
+    /// <summary>Search state used by explicit page buttons.</summary>
     public string SearchText { get; private set; } = "";
-    /// <summary>Текущее смещение поиска.</summary>
+    /// <summary>Current search offset.</summary>
     public int SearchOffset { get; private set; }
-    /// <summary>Наличие следующей ограниченной страницы сотрудников.</summary>
+    /// <summary>Whether another bounded employee page exists.</summary>
     public bool SearchHasMore { get; private set; }
-    /// <summary>Текущая ограниченная страница списков; участники загружаются только при явном выборе.</summary>
+    /// <summary>Current bounded list page, with members loaded only when explicitly chosen.</summary>
     public IReadOnlyList<MailingListSummary> Lists { get; private set; } = [];
-    /// <summary>Текущее смещение списков рассылки.</summary>
+    /// <summary>Current mailing-list offset.</summary>
     public int ListOffset { get; private set; }
-    /// <summary>Наличие следующей страницы списков рассылки.</summary>
+    /// <summary>Whether another mailing-list page exists.</summary>
     public bool ListsHaveMore { get; private set; }
-    /// <summary>Вызывается в контексте представления; родитель владеет подписками и временем жизни.</summary>
+    /// <summary>Raised on the presentation context; the parent owns subscriptions and lifetime.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Первичный поиск добавляет невыбранных неудаляемых подписчиков без отметки или отправки сообщений.</summary>
+    /// <summary>Initial lookup populates unchecked, nonremovable subscribers without marking or sending messages.</summary>
     public Task LoadAsync() => Submit(async token =>
     {
         CurrentEmployeeId = 0;
@@ -129,15 +129,15 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         CurrentEmployeeId = context.CurrentEmployeeId;
         Status = "Выберите адресатов и введите сообщение.";
     });
-    /// <summary>Явное событие поиска или перелистывания; без таймера на каждое нажатие и предварительной загрузки всего справочника.</summary>
+    /// <summary>Explicit search/page event; no per-keystroke timer or full directory preload.</summary>
     public Task SearchAsync(string query, int offset = 0) => CanEdit ? Submit(async token =>
     { var page = await mailing.SearchAsync(query, new(offset), token); SearchText = query; SearchOffset = offset; SearchResults = page.Items; SearchHasMore = page.HasMore; }) : active;
-    /// <summary>Загружает следующую страницу списков, не меняя черновик получателей.</summary>
+    /// <summary>Loads another list page without changing the recipient draft.</summary>
     public Task ListsAsync(int offset) => CanEdit ? Submit(async token =>
     { var page = await mailing.ListAsync(new(offset), false, token); Lists = page.Items; ListOffset = offset; ListsHaveMore = page.HasMore; }) : active;
-    /// <summary>Добавляет сотрудника из текущих проверенных результатов; повторный выбор повторно отмечает только общих получателей, кроме самого оператора.</summary>
+    /// <summary>Adds an employee from the current validated search results; duplicate selection rechecks only non-self common recipients.</summary>
     public void AddEmployee(int id) { if (CanEdit && SearchResults.FirstOrDefault(x => x.Id == id) is { } employee) { Add(employee); Changed(); } }
-    /// <summary>Сохраняет подписку и личное состояние, а повторный выбор другого сотрудника включает общее сообщение, как в исходной системе.</summary>
+    /// <summary>Preserves subscriber/personal state while repeated non-self selection enables the common message, as in legacy.</summary>
     private void Add(MessageEmployee employee, int? actor = null)
     {
         int current = actor ?? CurrentEmployeeId;
@@ -146,20 +146,20 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         if (Recipients.Count >= 10000) throw new ArgumentException("Слишком много адресатов.");
         Recipients.Add(new(employee, false, employee.Id != current));
     }
-    /// <summary>Повторно проверяет видимость списка при выборе; добавляет участников без замены подписчиков и личных черновиков.</summary>
+    /// <summary>Rechecks list visibility at selection time; adds members without replacing subscribers or personal drafts.</summary>
     public Task AddListAsync(int id) => CanEdit ? Submit(async token =>
     {
         var details = await mailing.GetAsync(id, token); if (details is null) { Status = "Список больше недоступен."; return; }
         if (Recipients.Select(x => x.Id).Union(details.Members.Select(x => x.Id)).Count() > 10000) throw new ArgumentException("Слишком много адресатов.");
         foreach (var employee in details.Members) Add(employee); Status = "Адресаты списка добавлены.";
     }) : active;
-    /// <summary>Удаляются только добавленные вручную строки; флажки подписчиков всегда можно снять.</summary>
+    /// <summary>Only manually added rows are removable; subscriber checkboxes can always be cleared.</summary>
     public void Remove(int id) { if (CanEdit && Recipients.FirstOrDefault(x => x.Id == id && !x.Subscriber) is { } row) { Recipients.Remove(row); Changed(); } }
-    /// <summary>Общий выбор исходной системы исключает текущего оператора; ручной выбор себя остаётся возможным.</summary>
+    /// <summary>Legacy check-all explicitly excludes the current operator; manual self-selection remains possible.</summary>
     public void CheckAll(bool selected) { if (CanEdit) { foreach (var row in Recipients) row.Common = selected && row.Id != CurrentEmployeeId; Changed(); } }
-    /// <summary>Возвращает отмеченных общих получателей для отдельного редактора создания списка рассылки.</summary>
+    /// <summary>Returns checked common recipients for the separately owned mailing-list creation editor.</summary>
     public IReadOnlyList<MessageEmployee> SelectedEmployees() => Recipients.Where(x => x.Common).Select(x => new MessageEmployee(x.Id, x.Name)).ToArray();
-    /// <summary>Однократно фиксирует весь черновик; ошибки проверки допускают правку и никогда не приводят к записи.</summary>
+    /// <summary>Captures the complete draft once; validation errors remain editable and never reach any write.</summary>
     public Task SendAsync(bool removeWork)
     {
         if (IsBusy) return active; if (!CanEdit) return Task.CompletedTask;
@@ -180,7 +180,7 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
                 $"Отправка не завершена. Создано: {Result.Prepared.Count}; запуск подтверждён: {Result.Dispatched}. Требуется сверка; повтор отключён.";
         });
     }
-    /// <summary>Принимает одну наблюдаемую команду; повторные вызовы разделяют её завершение, не ставя в очередь новое изменение.</summary>
+    /// <summary>Accepts one observed command; duplicates share its completion rather than queueing another mutation.</summary>
     private Task Submit(Func<CancellationToken, Task> action)
     {
         ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active; IsBusy = true;
@@ -188,7 +188,7 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         if (!queue.Writer.TryWrite(action)) throw new InvalidOperationException("Composer queue invariant violated.");
         consumer ??= ConsumeAsync(); Changed(); return active;
     }
-    /// <summary>Единственный обработчик контекста представления публикует безопасные результаты и всегда завершает принятую задачу вызывающего.</summary>
+    /// <summary>Single presentation-context consumer publishes safe outcomes and always completes the accepted caller task.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var action in queue.Reader.ReadAllAsync())
@@ -202,7 +202,7 @@ public sealed class MessageSendViewModel : INotifyPropertyChanged, IAsyncDisposa
         }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Останавливает источники команд, отменяет ввод-вывод и ожидает единственный обработчик; поздняя отмена не теряет подтверждённые результаты отправки.</summary>
+    /// <summary>Stops producers, cancels I/O and awaits the only consumer; confirmed send results survive late cancellation.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync() { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }
 }

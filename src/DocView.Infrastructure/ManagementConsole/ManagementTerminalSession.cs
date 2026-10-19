@@ -4,26 +4,26 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Прикрепляет только вспомогательный процесс к консоли родителя либо создаёт собственный терминал.</summary>
+/// <summary>Attaches only the auxiliary process to its parent's console, or creates its own terminal.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class ManagementTerminalSession : IDisposable
 {
     private bool attached;
     private SafeFileHandle? ownedInput, ownedOutput;
-    /// <summary>Перенаправленные стандартные потоки остаются доступны; окно WPF и резидентное окно не создаются.</summary>
+    /// <summary>Redirected standard streams remain usable; no WPF or resident window is created.</summary>
     public ManagementTerminalSession(bool dedicatedWindow = false)
     {
         if (dedicatedWindow)
         {
-            // Наблюдатель владеет терминалом, даже если его графический интерфейс унаследовал перенаправленные дескрипторы.
-            // Отсоединение дочернего процесса не отсоединяет и не отменяет постоянно работающий процесс.
-            // Консоль CREATE_NO_WINDOW может оставаться подключённой при нулевом HWND.
-            // FreeConsole и в этом случае отсоединяет только этот процесс.
+            // The observer owns a terminal even when its GUI inherited redirected handles.
+            // Detaching this child never detaches or cancels the resident process.
+            // A CREATE_NO_WINDOW console can still be attached while its HWND is
+            // zero. FreeConsole detaches this process only, also in that case.
             FreeConsole();
             attached = AllocConsole();
             if (!attached) throw new IOException("ManagementTerminalAllocationFailed");
-            // STARTF_USESTDHANDLES может сохранить унаследованные каналы или неверные дескрипторы даже
-            // после AllocConsole. Привязываем наблюдатель к фактическому принадлежащему ему терминалу.
+            // STARTF_USESTDHANDLES can preserve inherited pipes/invalid handles even
+            // after AllocConsole. Bind this observer to its actual owned terminal.
             ownedInput = CreateFile("CONIN$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             ownedOutput = CreateFile("CONOUT$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (ownedInput.IsInvalid || ownedOutput.IsInvalid || !SetStdHandle(-10, ownedInput.DangerousGetHandle())

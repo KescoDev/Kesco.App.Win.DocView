@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Одно зафиксированное реальное архивное изображение с независимыми правами Print и исходным единичным LogPrint.</summary>
+/// <summary>One captured native archive image under independent Print rights and original single-image LogPrint.</summary>
 /// <remarks>The window owns the immutable source lease. Prepared deliveries borrow it until awaited driver
 /// completion; close must drain DeliveryCoordinator before disposal. No Download audit, source modification,
 /// full-page cache, fabricated printer/job or automatic print retry. Each read/render has a finite deadline.
@@ -54,10 +54,10 @@ public sealed class ArchivePrintPreparation : IPrintPreparation, IAsyncDisposabl
             [new(lease.Id, pages.Length)], OutputPageChoice.All, [])]);
     }
 
-    /// <summary>Точный неизменный перечень страниц до открытия окна настроек; не транспортные полномочия.</summary>
+    /// <summary>Exact immutable page inventory captured before the settings window opens; not transport authority.</summary>
     public OutputSelection Selection { get; }
 
-    /// <summary>Читает текущее реальное изображение и передаёт удерживаемый источник владельцу; ошибка очищает только это удержание.</summary>
+    /// <summary>Reads a current native image and transfers one held source into this owner; failure cleans only that hold.</summary>
     public static async Task<ArchivePrintPreparation> OpenAsync(IEditingArtifactProvider provider,
         IEditingArtifactRenderer renderer, IEditingArtifactCacheValidator validator,
         IDocumentContentReader content, DocumentPropertyService properties, DocumentReleaseAdmission admission,
@@ -151,7 +151,7 @@ public sealed class ArchivePrintPreparation : IPrintPreparation, IAsyncDisposabl
                 RequireRenderBudget(page, surface.DpiX, surface.DpiY);
             }
             await RequireAsync(request, deadline.Token).ConfigureAwait(false);
-            // Записываем до исходного вызова аудита: потерянный ответ аудита не разрешает новый INSERT.
+            // Record before the original audit call: a lost audit reply never authorizes another INSERT.
             attempted.Add(request.IntentId);
             Stage(request.IntentId, NativeOutputDiagnosticStep.ReleaseAudit);
             int auditId = await audit.CreateAsync(image.ImageId, machine, request.Printer, request.Selection.RawReason, deadline.Token).ConfigureAwait(false);

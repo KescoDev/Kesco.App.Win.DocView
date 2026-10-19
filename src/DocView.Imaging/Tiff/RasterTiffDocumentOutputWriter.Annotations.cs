@@ -4,10 +4,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Явные правила новых заметок канонического преобразования BMP с общей сериализацией Wang и плиточной композицией TIFF.</summary>
+/// <summary>Explicit new-note policy for canonical BMP conversion, sharing Wang serialization and the TIFF tile compositor.</summary>
 public static partial class RasterTiffDocumentOutputWriter
 {
-    /// <summary>Отклоняет выдуманные исходные номера и неполное намерение до допуска; пределы охватывают весь запрос рабочего процесса.</summary>
+    /// <summary>Rejects invented source ordinals and incomplete intent before admission; budgets cover the entire worker request.</summary>
     private static void ValidateAnnotations(NativeOutputPlan plan)
     {
         int edits = 0; long characters = 0;
@@ -28,7 +28,7 @@ public static partial class RasterTiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Записывает ограниченные данные Keep с локальной регистрацией собственного тега; после страницы остаются только длина и хеш.</summary>
+    /// <summary>Writes one bounded Keep payload using instance-local custom tag registration; only length/digest survive this page.</summary>
     private static TagEvidence? WriteAnnotations(Tiff file, NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
     {
         if (page.Annotations != NativeAnnotationOutput.Keep || page.Edits.IsDefaultOrEmpty) return null;
@@ -39,7 +39,7 @@ public static partial class RasterTiffDocumentOutputWriter
         return new(tag.Length, SHA256.HashData(tag));
     }
 
-    /// <summary>Проверяет исходные байты данных без глобальной регистрации тегов читателя; Burn, Remove и пустой Keep не должны иметь тега аннотаций.</summary>
+    /// <summary>Checks raw payload bytes without registering reader-global tags; Burn/Remove and empty Keep must have no annotation tag.</summary>
     private static void VerifyAnnotations(Stream guard, long directory, TagEvidence? expected, CancellationToken token)
     {
         byte[]? actual = WangTiffTagReader.ReadDirectory(guard, directory, token);
@@ -51,7 +51,7 @@ public static partial class RasterTiffDocumentOutputWriter
             throw new FileMetadataMismatchException();
     }
 
-    /// <summary>Собирает только текущую непрозрачную плитку; исходные и общие координаты исключают швы, заполнение краёв не становится содержимым документа.</summary>
+    /// <summary>Composes the current opaque tile only; source/global coordinates prevent seams and padding never becomes document content.</summary>
     private static void BurnTile(TiffBurnAnnotations annotations, PageFrame frame, byte[] pixels,
         int left, int top, int columns, int rows, CancellationToken token)
     {
@@ -78,6 +78,6 @@ public static partial class RasterTiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Небольшое постраничное подтверждение закрытого результата без удержания текста заметок и буферов тегов всего документа.</summary>
+    /// <summary>Small per-page closed-output evidence; never retains note text or the document-wide tag buffers.</summary>
     private sealed record TagEvidence(int Bytes, byte[] Digest);
 }

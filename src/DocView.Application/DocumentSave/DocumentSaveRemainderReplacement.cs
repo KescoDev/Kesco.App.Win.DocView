@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Свежая проверка источника для отдельной замены остатком только на стенде, независимо от первого сохранённого документа.</summary>
+/// <summary>Fresh source review for a distinct stand-only remainder replacement, separate from the first saved document.</summary>
 /// <remarks>Private current/source facts remain UI review data, never operational log content or server authority.
 /// ChangedRequisites calls for explicit review; preparation still lends only the owner's exact pinned request.</remarks>
 public sealed record DocumentSaveRemainderReplacementReview(DocumentSaveRemainder Remainder,
     DocumentSaveRequest Request, bool ChangedRequisites)
 {
-    /// <summary>Исключает закрытые реквизиты и отпечатки источника из случайной диагностики.</summary>
+    /// <summary>Excludes private requisites/source fingerprints from accidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderReplacementReview);
 }
 
-/// <summary>Проверка исходного изображения, единственная вторая отправка и точное восстановление для явно изолированного архива стенда.</summary>
+/// <summary>Original-image review, one second submit and exact recovery for an explicitly isolated stand archive.</summary>
 /// <remarks>Created only by StandDocumentSaveRuntime after coordinator construction. Native/local source writes
 /// remain unavailable: this cannot select the reduced native RPC instead of the full remainder matrix.
 /// Fresh access requires the original exact image revision; a changed document gets a new immutable review.
@@ -31,7 +31,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     private readonly DocumentSaveCoordinator coordinator = saves ?? throw new ArgumentNullException(nameof(saves));
     private readonly DocumentEditingOwnerRegistry owners = editingOwners ?? throw new ArgumentNullException(nameof(editingOwners));
 
-    /// <summary>Читает первое завершение и текущие сведения исходного изображения, затем закрепляет новый второй запрос без промежуточного размещения и записи.</summary>
+    /// <summary>Reads first completion and current original-image facts, then pins a new second request without staging or writing.</summary>
     public async Task<DocumentSaveRemainderReplacementReview> ReviewAsync(Guid firstOperationId, CancellationToken token)
     {
         var remainder = await ownership.ReadConfirmedAsync(firstOperationId, token).ConfigureAwait(false);
@@ -44,14 +44,14 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
         return new(remainder, request, !remainder.Source.Baseline.Properties.HasSameRevision(current.Properties));
     }
 
-    /// <summary>Признак уже состоявшейся второй отправки; вызывающие стороны должны использовать восстановление чтением, а не создавать новую проверку.</summary>
+    /// <summary>Whether a second submit has happened; callers must use readonly recovery instead of creating another review.</summary>
     public bool HasSubmitted(Guid firstOperationId) => ownership.HasSubmittedReplacement(firstOperationId);
-    /// <summary>Фактический сохранённый второй ответ для повторно открытого окна решения; null после отправки требует точного восстановления.</summary>
+    /// <summary>Actual retained second response for a reopened decision window; null requires exact recovery after submit.</summary>
     public DocumentSaveResult? LastObserved(Guid firstOperationId) => ownership.LastReplacementResult(firstOperationId);
-    /// <summary>Признак подтверждённого права очистки при фактическом отказе до допуска; догадка по отсутствующему журналу всегда даёт false.</summary>
+    /// <summary>Whether actual pre-admission rejection has confirmed cleanup permission; missing-journal guesses always return false.</summary>
     public bool HasConfirmedNoEffects(Guid firstOperationId) => ownership.HasConfirmedReplacementNoEffects(firstOperationId);
 
-    /// <summary>Повторно проверяет явно одобренную проверку и резервирует изображение без владельца до единственной наблюдаемой второй отправки.</summary>
+    /// <summary>Rechecks an explicitly approved review and reserves an owner-free image before its one observed second submit.</summary>
     public Task<DocumentSaveResult> SubmitAsync(DocumentSaveRemainderReplacementReview review, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(review); review.Request.Validate();
@@ -72,7 +72,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
         }, token);
     }
 
-    /// <summary>Читает только закреплённую точную вторую операцию; без резервирования владельца, перезаписи источника, очистки и повторной отправки.</summary>
+    /// <summary>Reads only the pinned exact second operation; no owner reservation, source overwrite, cleanup or dispatch replay.</summary>
     public Task<DocumentSaveResult> RecoverAsync(Guid firstOperationId, CancellationToken token) =>
         ownership.RunReplacementAsync(firstOperationId, async ct =>
         {
@@ -104,7 +104,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied),
         _ => throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict)
     };
-    /// <summary>Проверяет фактические идентичность и происхождение второго результата; одного возвращённого идентификатора недостаточно для очистки остатка.</summary>
+    /// <summary>Checks actual second result identity/provenance; a returned ID alone can never clear the remainder.</summary>
     private static void ValidateResult(DocumentSaveRequest request, DocumentSaveResult result)
     {
         if (result.OperationId != request.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive || result.Required != request.Required ||
@@ -113,7 +113,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
     }
 
-    /// <summary>Проверяет данные перезапуска только для наблюдения, включая фактические сохранённые цели, не создавая исполняемого запроса.</summary>
+    /// <summary>Checks observation-only restart capture, including actual saved targets, without manufacturing an executable request.</summary>
     private static void ValidateRecoveredResult(DocumentSaveRemainderSecondCapture capture, DocumentSaveResult result)
     {
         if (result.OperationId != capture.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||

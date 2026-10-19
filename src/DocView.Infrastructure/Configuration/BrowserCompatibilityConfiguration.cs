@@ -2,7 +2,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Неизменная маршрутизация форм; Legacy — совместимое значение стенда по умолчанию, Chromium выбирается явно.</summary>
+/// <summary>Immutable form routing; Legacy is the compatible stand default and Chromium remains an explicit override.</summary>
 /// <remarks>Composition reads the bounded environment engine mapping once. Optional strict origin checks,
 /// no engine changes during redirects and no executable paths accepted from a page. Unknown values fail closed.</remarks>
 public sealed class BrowserCompatibilityConfiguration
@@ -14,11 +14,11 @@ public sealed class BrowserCompatibilityConfiguration
         Dictionary<string, ElectronicFormBrowserEngine> engines)
     { this.allowedOrigins = allowedOrigins; this.engines = engines; }
 
-    /// <summary>Читает записи origin=Chromium и origin=Legacy через точку с запятой; пустое значение означает Legacy.</summary>
+    /// <summary>Reads origin=Chromium or origin=Legacy entries, separated by semicolons; empty means Legacy.</summary>
     public static BrowserCompatibilityConfiguration FromEnvironment(IReadOnlySet<string> allowedOrigins) =>
         Parse(Environment.GetEnvironmentVariable("DOCVIEW_WEB_FORM_ENGINES"), allowedOrigins);
 
-    /// <summary>Фиксирует точные источники по схеме, узлу и порту без удержания изменяемых наборов вызывающей стороны.</summary>
+    /// <summary>Captures exact scheme/host/port origins without retaining caller-owned mutable collections.</summary>
     public static BrowserCompatibilityConfiguration Parse(string? mapping, IReadOnlySet<string> allowedOrigins)
     {
         ArgumentNullException.ThrowIfNull(allowedOrigins);
@@ -44,7 +44,7 @@ public sealed class BrowserCompatibilityConfiguration
         return new(captured, entries);
     }
 
-    /// <summary>Отклоняет запрещённый переход до выбора движка, включая сопоставления вне AllowedOrigins.</summary>
+    /// <summary>Rejects disallowed navigation before engine selection, including mappings outside AllowedOrigins.</summary>
     public ElectronicFormBrowserEngine EngineFor(Uri address)
     {
         ArgumentNullException.ThrowIfNull(address);
@@ -53,7 +53,7 @@ public sealed class BrowserCompatibilityConfiguration
         return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Legacy);
     }
 
-    /// <summary>Выбирает только установленные соседние процессы из доверенного пути Chromium, заданного сборкой зависимостей.</summary>
+    /// <summary>Chooses only installed sibling host paths from composition's trusted Chromium executable.</summary>
     /// <remarks>Missing Legacy never silently falls back to Chromium. Selection applies to the initial form only;
     /// the chosen host is responsible for denying redirects/resources outside its captured origin set.</remarks>
     public string SelectExecutable(Uri address, string chromiumExecutable)
@@ -61,7 +61,7 @@ public sealed class BrowserCompatibilityConfiguration
         return Executable(EngineFor(address), chromiumExecutable);
     }
 
-    /// <summary>Направляет заново разрешённый шаблон документа; ненастроенные источники сохраняют прежний движок MSHTML.</summary>
+    /// <summary>Routes a freshly authorized document template; unconfigured origins retain the legacy MSHTML engine.</summary>
     public ElectronicFormBrowserEngine EngineForDocument(Uri address)
     {
         if (!BrowserOrigins.IsHttp(address) || address.AbsoluteUri.Length > 4096 ||
@@ -70,7 +70,7 @@ public sealed class BrowserCompatibilityConfiguration
         return engines.GetValueOrDefault(BrowserOrigins.Origin(address), ElectronicFormBrowserEngine.Legacy);
     }
 
-    /// <summary>Выбирает установленные процессы для маршрута документа без расширения прав выбора.</summary>
+    /// <summary>Selects installed hosts for the document-scoped route without expanding selector permissions.</summary>
     public string SelectDocumentExecutable(Uri address, string chromiumExecutable) => Executable(EngineForDocument(address), chromiumExecutable);
 
     private static string Executable(ElectronicFormBrowserEngine engine, string chromiumExecutable)
@@ -86,11 +86,11 @@ public sealed class BrowserCompatibilityConfiguration
     }
 }
 
-/// <summary>Выбор совместимости только инфраструктуры; Domain и Application не используют перечисление движков.</summary>
+/// <summary>Infrastructure-only compatibility choice; Domain/Application never consume an engine enum.</summary>
 public enum ElectronicFormBrowserEngine
 {
-    /// <summary>Неизменный движок браузера и выбора по умолчанию.</summary>
+    /// <summary>The unchanged default browser and selector engine.</summary>
     Chromium,
-    /// <summary>Временный явно сопоставленный собственный процесс MSHTML; приёмка исполнения и безопасности проводится отдельно.</summary>
+    /// <summary>The temporary, explicitly mapped owned MSHTML host; runtime/security acceptance is separate.</summary>
     Legacy
 }

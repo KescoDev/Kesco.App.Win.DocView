@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Искусственное сведение иерархии типов; безымянная группа раскрывает S в потомков, остальные узлы — в соседей.</summary>
+/// <summary>Synthetic type hierarchy fact; an unnamed group resolves S to its children, other nodes to siblings.</summary>
 public sealed record SimulatedDocumentType(int Id, int? ParentId, bool IsUnnamedGroup = false);
 
-/// <summary>Собственная проверенная искусственная иерархия типов для прежнего контракта поиска S/C и согласованных правил объединения.</summary>
+/// <summary>Owned, validated synthetic type hierarchy for the legacy S/C search contract and DIV-018/019.</summary>
 /// <remarks>Uses parent traversal instead of database nested-set coordinates. Valid trees must agree with SQL L/R;
 /// malformed production catalogs are not simulated. No display names or document authorization are inferred here.</remarks>
 internal sealed class SimulatedTypeCatalog
 {
     private readonly IReadOnlyDictionary<int, SimulatedDocumentType> types;
     private readonly IReadOnlyDictionary<int, SimulatedDocumentType[]> children;
-    /// <summary>Копирует тестовый набор и отклоняет отсутствующих родителей и циклы до выполнения поиска.</summary>
+    /// <summary>Copies the fixture and rejects missing parents/cycles before any searches can run.</summary>
     internal SimulatedTypeCatalog(IEnumerable<SimulatedDocumentType> source)
     {
         types = source.ToDictionary(x => x.Id);
@@ -29,7 +29,7 @@ internal sealed class SimulatedTypeCatalog
             }
         }
     }
-    /// <summary>Объединяет все варианты выбора; отсутствующие корни ничего не добавляют и не становятся неограниченным совпадением.</summary>
+    /// <summary>Unions each selector; missing roots contribute nothing and cannot become an unrestricted match.</summary>
     internal HashSet<int> Resolve(DocumentTypeCriterion criterion)
     {
         var selected = new HashSet<int>();

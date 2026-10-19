@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Зафиксированный реальный архивный источник Email: независимые права, исходная матрица аудита и удерживаемые готовые файлы с отметками.</summary>
+/// <summary>Captured native archive Email source: independent rights, original audit matrix and marked finished holds.</summary>
 /// <remarks>Borrowed technical/SQL ports; this owner retains every original/partial output and transfer through awaited
 /// send or cleanup. One durable audit intent precedes #E preparation; failed/unknown SQL/send is never repeated here.
 /// No Download audit, paths in consumer contracts, source mutation, second store or mailbox operation. Current facts
@@ -35,10 +35,10 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         this.artifacts = artifacts; this.content = content; this.properties = properties; this.admission = admission;
         this.origin = origin; this.audit = audit; this.actor = actor; this.logger = logger;
     }
-    /// <summary>Точный исходный архивный перечень; признаки выбора могут меняться, идентификаторы источников и страниц — нет.</summary>
+    /// <summary>Exact original archive inventory; selected flags may change, source/page identities cannot.</summary>
     public OutputSelection Selection { get; private set; } = new(OutputTransport.Email, "", []);
 
-    /// <summary>Фиксирует до шестнадцати реальных изображений до составления сообщения без аудита, отметки и отправки.</summary>
+    /// <summary>Captures up to sixteen native images before compose; does not audit, mark or send.</summary>
     public static async Task<ArchiveMailPreparation> OpenAsync(IArchiveMailArtifactAccess artifacts,
         IDocumentContentReader content, DocumentPropertyService properties, DocumentReleaseAdmission admission,
         DocumentReadContext origin, ImmutableArray<DocumentImageMetadata> images, FileMailAuditIntentStore audit,
@@ -141,7 +141,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         try
         {
             var plan = await ReviewAsync(request.Draft, deadline.Token).ConfigureAwait(false);
-            // План строится заново из точного неизменяемого снимка окна; подменённые подготовленные имена, страницы и аннотации отклоняются.
+            // Plan is rebuilt from the exact immutable window capture; reject substituted prepared names/pages/annotations.
             if (System.Text.Json.JsonSerializer.Serialize(plan) != System.Text.Json.JsonSerializer.Serialize(request.Plan))
                 throw new DeliveryRefusalException(DeliveryIssue.Invalid);
             Stage(request.Draft.IntentId, NativeOutputDiagnosticStep.ReleaseAudit);
@@ -151,7 +151,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
             {
                 await ReviewAsync(request.Draft, deadline.Token).ConfigureAwait(false);
                 var captured = captures[item.ReviewedFacts.ItemId];
-                // Прежнее приложение перезаписывает attachment.LogId для каждого получателя: строка последнего получателя помечает вложение.
+                // Legacy overwrites attachment.LogId for each recipient: the final recipient's row marks that attachment.
                 int logId = rows.Where(row => row.ItemId == item.ReviewedFacts.ItemId).OrderBy(row => row.RecipientIndex).Last().LogEmailId;
                 try
                 {
@@ -184,7 +184,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         public ValueTask ReleaseAsync(CancellationToken token) => hold.ReleaseAsync(token);
     }
 
-    /// <summary>Дожидается и освобождает исходные, частичные и готовые удержания; неудачная очистка сохраняет того же владельца для повтора.</summary>
+    /// <summary>Drains original and partial/finished owned holds; failed cleanup retains the same owner for retry.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;
@@ -195,7 +195,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
             bool failed = false;
             foreach (var hold in holds.ToArray())
                 try { await hold.ReleaseAsync(deadline.Token).ConfigureAwait(false); holds.Remove(hold); } catch (Exception error) { Failure(captureId, NativeOutputDiagnosticStep.Close, error); failed = true; }
-            // Не удаляем готовые байты, пока хотя бы один транспорт ещё не завершил их заимствованное использование.
+            // Do not delete finished bytes while any transport borrow still failed to drain.
             if (failed) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
             foreach (var lease in outputs.Concat(originals).ToArray())
                 try { await lease.DisposeAsync().ConfigureAwait(false); outputs.Remove(lease); originals.Remove(lease); }

@@ -7,7 +7,7 @@ using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Реальный архивный дисковый вывод с существующими источниками, полномочиями Download, аудитом, отметкой и публикатором.</summary>
+/// <summary>Native archive disk composition using existing source leases, Download authority, audit/mark and publisher.</summary>
 /// <remarks>Provider/content/property/admission ports are borrowed. This owner retains all original/finished leases,
 /// publisher registrations and audit observations until observed cleanup. One captured inventory, at most sixteen
 /// images, one submission; no fallback, source overwrite, full-file UI buffering or automatic audit replay.</remarks>
@@ -92,8 +92,8 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
             submitted = true;
             if (input.Collision == DiskOutputCollisionIntent.Replace)
             {
-                // Перезапись назначения не должна попадать в исходную архивную папку. Локальный издатель отклоняет
-                // предков с точками повторного анализа; неизвестные и UNC-псевдонимы архива не позволяют безопасно установить это полномочие.
+                // A destination overwrite must never target an original archive folder. Local publisher rejects
+                // reparse ancestors; unknown/UNC archive aliases cannot establish this capability safely.
                 if (content is not IArchiveLocationProvider locations) throw new DocumentContentException("Не удалось проверить расположение исходного архива.");
                 string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(input.Directory));
                 foreach (var choice in choices.Where(choice => input.Selected.Contains(choice.Id)))
@@ -137,7 +137,7 @@ public sealed partial class ArchiveImageDiskOutput(ProcessEditingArtifactProvide
                     throw new DocumentContentException("Выбранное изображение изменилось.");
                 if (currentProperties is null || !choice.Properties.HasSameRevision(currentProperties))
                     throw new DocumentContentException("Реквизиты выбранного документа изменились.");
-                // Поставщик использует это как точное описание чтения, а не разрешение редактирования. Скачивание остаётся отдельным.
+                // The provider uses this as an exact read descriptor, not editing authorization. Download remains separate.
                 var lease = await provider.OpenSourceAsync(new(choice.Origin, choice.Image, choice.Properties), deadline.Token).ConfigureAwait(false);
                 originals.Add(lease); fresh.Add(id, (choice.Image, lease));
                 long revision = 0;

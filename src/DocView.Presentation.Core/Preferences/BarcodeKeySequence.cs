@@ -2,16 +2,16 @@ using System.Globalization;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Принадлежащая владельцу явно включаемая последовательность точки, цифр и Enter с исходным пределом бездействия 50 мс.</summary>
+/// <summary>Owned opt-in period/digits/Enter sequence with the original 50ms inactivity limit.</summary>
 /// <remarks>No timer, hook, IO or global input. The presentation owner resets on deactivation/editing/shutdown.</remarks>
 public sealed class BarcodeKeySequence(TimeProvider? clock = null)
 {
     private readonly TimeProvider time = clock ?? TimeProvider.System;
     private string? digits;
     private long last;
-    /// <summary>Отбрасывает незавершённую последовательность без запуска поиска.</summary>
+    /// <summary>Discards an unfinished sequence without issuing a search.</summary>
     public void Reset() => digits = null;
-    /// <summary>Возвращает один положительный ограниченный идентификатор по Enter; весь другой ввод только меняет пассивное состояние.</summary>
+    /// <summary>Returns one positive bounded identity on Enter; all other input is passive state.</summary>
     public bool Accept(char key, out int documentId)
     {
         documentId = 0;

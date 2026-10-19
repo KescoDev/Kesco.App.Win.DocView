@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходная страница Changes только для чтения, собственные браузер и закрытие и явная проверка настроенного источника.</summary>
+/// <summary>Read-only original Changes page, owned browser/close and explicit configured-origin gate.</summary>
 internal sealed class StartupNewsWindow : Window
 {
     private readonly CancellationTokenSource lifetime = new();
@@ -54,7 +54,7 @@ internal sealed class StartupNewsWindow : Window
     internal Task CloseOwnedAsync() => closing ??= CloseCoreAsync();
     private async Task CloseCoreAsync()
     {
-        await Task.Yield(); // Устанавливаем принадлежащую владельцу задачу закрытия до синхронных обработчиков Closed.
+        await Task.Yield(); // Install the owned close task before synchronous Closed handlers.
         lifetime.Cancel(); IsEnabled = false; await initial;
         if (browser is not null) { await browser.DisposeAsync(); content.Content = null; browser = null; }
         lifetime.Dispose(); allowClose = true; Close();

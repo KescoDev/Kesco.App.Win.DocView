@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Меню папок лиц DocGrid по исходным связям документов и лиц и разрешённым контекстам источника.</summary>
+/// <summary>DocGrid's person-folder menu over original document/person links and authorized source contexts.</summary>
 public sealed partial class SqlCatalogStore : IDocumentPeopleReader
 {
     /// <inheritdoc />

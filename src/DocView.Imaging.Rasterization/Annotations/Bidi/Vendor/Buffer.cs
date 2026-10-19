@@ -24,29 +24,41 @@ using System.Runtime.CompilerServices;
 
 namespace DocView.Imaging.Rasterization.BidiVendor.Utils
 {
-    /// <summary>Расширяемый массив элементов типа T.</summary>
+    /// <summary>
+    /// A growable array of elements of type `T`
+    /// </summary>
     /// <typeparam name="T">The buffer element type</typeparam>
     [DebuggerDisplay("Length = {Length}")]
     internal class Buffer<T> : IEnumerable<T>, IEnumerable
     {
-        /// <summary>Создаёт новый буфер.</summary>
+        /// <summary>
+        /// Constructs a new buffer.
+        /// </summary>
         public Buffer()
         {
-            // Создаём начальный массив.
+            // Create initial array
             _data = new T[32];
         }
 
-        /// <summary>Данные, удерживаемые буфером.</summary>
+        /// <summary>
+        /// The data held by this buffer
+        /// </summary>
         T[] _data;
 
-        /// <summary>Данные, удерживаемые буфером.</summary>
+        /// <summary>
+        /// The data held by this buffer
+        /// </summary>
         public T[] Underlying => _data;
 
-        /// <summary>Используемая длина буфера.</summary>
+        /// <summary>
+        /// The used length of the buffer
+        /// </summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         int _length;
 
-        /// <summary>Возвращает или задаёт длину буфера.</summary>
+        /// <summary>
+        /// Gets or sets the length of the buffer
+        /// </summary>
         /// <remarks>
         /// The internal buffer will be grown if the new length is larger
         /// than the current buffer size.
@@ -56,23 +68,25 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             get => _length;
             set
             {
-                // Теперь увеличиваем буфер.
+                // Now grow buffer
                 if (!GrowBuffer(value))
                 {
-                    // Если длина растёт, но размер буфера не менялся,
-                    // нужно очистить новые элементы.
+                    // If the length is increasing, but we didn't re-size the buffer
+                    // then we need to clear the new elements.
                     if (value > _length)
                     {
                         Array.Clear(_data, _length, value - _length);
                     }
                 }
 
-                // Сохраняем новую длину.
+                // Store new length
                 _length = value;
             }
         }
 
-        /// <summary>Обеспечивает достаточную ёмкость буфера.</summary>
+        /// <summary>
+        /// Ensures the buffer has sufficient capacity
+        /// </summary>
         /// <param name="requiredLength"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -81,24 +95,24 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             if (requiredLength <= _data.Length)
                 return false;
 
-            // Вычисляем новую длину.
+            // Work out new length
             int newLength;
             if (_data.Length < 1048576)
             {
-                // До 1 МБ увеличиваем вдвое...
+                // Below 1MB, grow by doubling...
                 newLength = _data.Length * 2;
             }
             else
             {
-                // иначе добавляем по 1 МБ...
+                // otherwise grow by 1mb at a time...
                 newLength = _data.Length + 1048576;
             }
 
-            // Проверяем достаточность выделяемого объёма.
+            // Make sure we're allocating enough
             if (newLength < requiredLength)
                 newLength = requiredLength;
 
-            // Выделяем новый буфер, копируя только _length, а не Data.Length.
+            // Allocate new buffer, only copying _length, not Data.Length
             var newData = new T[requiredLength];
             Array.Copy(_data, 0, newData, 0, _length);
             _data = newData;
@@ -106,56 +120,64 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return true;
         }
 
-        /// <summary>Очищает буфер, сохраняя внутренний выделенный массив.</summary>
+        /// <summary>
+        /// Clears the buffer, keeping the internally allocated array.
+        /// </summary>
         public void Clear()
         {
             _length = 0;
         }
 
-        /// <summary>Освобождает место вставкой в буфер.</summary>
+        /// <summary>
+        /// Inserts room into the buffer
+        /// </summary>
         /// <param name="position">The position to insert at</param>
         /// <param name="length">The length to insert</param>
         /// <param name="clear">Whether to clear the inserted part of the buffer</param>
         /// <returns>The new buffer area as a slice</returns>
         public Slice<T> Insert(int position, int length, bool clear = true)
         {
-            // Нужно ли увеличить внутренний буфер?
+            // Grow internal buffer?
             GrowBuffer(_length + length);
 
-            // Сдвигаем существующие данные, освобождая место для вставки.
+            // Shuffle existing to make room for inserted data
             if (position < _length)
             {
                 Array.Copy(_data, position, _data, position + length, _length - position);
             }
 
-            // Обновляем длину.
+            // Update the length
             _length += length;
 
-            // Нужно ли очистить?
+            // Clear it?
             if (clear)
                 Array.Clear(_data, position, length);
 
-            // Возвращаем срез.
+            // Return slice
             return SubSlice(position, length);
         }
 
-        /// <summary>Вставляет срез данных в буфер.</summary>
+        /// <summary>
+        /// Insert a slice of data into this buffer
+        /// </summary>
         /// <param name="position">The position to insert at</param>
         /// <param name="data">The data to insert</param>
         /// <returns>The newly inserted data as a slice</returns>
         public Slice<T> Insert(int position, Slice<T> data)
         {
-            // Освобождаем место.
+            // Make room
             var slice = Insert(position, data.Length, false);
 
-            // Копируем исходный срез.
+            // Copy in the source slice
             Array.Copy(data.Underlying, data.Start, _data, position, data.Length);
 
-            // Возвращаем срез.
+            // Return slice
             return slice;
         }
 
-        /// <summary>Добавляет место в буфер, возвращая срез запрошенного размера.</summary>
+        /// <summary>
+        /// Adds to the buffer, returning a slice of requested size
+        /// </summary>
         /// <param name="length">Number of elements to add</param>
         /// <param name="clear">True to clear the content; otherwise false</param>
         /// <returns>A slice representing the allocated elements.</returns>
@@ -164,46 +186,52 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return Insert(_length, length, clear);
         }
 
-        /// <summary>Добавляет срез данных в буфер.</summary>
+        /// <summary>
+        /// Add a slice of data to this buffer.
+        /// </summary>
         /// <param name="slice">The slice to be added</param>
         /// <returns>A slice representing the added elements.</returns>
         public Slice<T> Add(Slice<T> slice)
         {
             var pos = _length;
 
-            // Нужно ли увеличить внутренний буфер?
+            // Grow internal buffer?
             GrowBuffer(_length + slice.Length);
             _length += slice.Length;
 
-            // Копируем срез.
+            // Copy in the slice
             Array.Copy(slice.Underlying, slice.Start, _data, pos, slice.Length);
 
-            // Возвращаем позицию.
+            // Return position
             return SubSlice(pos, slice.Length);
         }
 
-        /// <summary>Удаляет участок буфера.</summary>
+        /// <summary>
+        /// Delete a section of the buffer
+        /// </summary>
         /// <param name="from">The position to delete from</param>
         /// <param name="length">The length to of the deletion</param>
         public void Delete(int from, int length)
         {
-            // Ограничиваем размером буфера.
+            // Clamp to buffer size
             if (from >= _length)
                 return;
             if (from + length >= _length)
                 length = _length - from;
 
-            // Сдвигаем оставшиеся данные.
+            // Shuffle trailing data
             if (from + length < _length)
             {
                 Array.Copy(_data, from + length, _data, from, _length - (from + length));
             }
 
-            // Обновляем длину.
+            // Update length
             _length -= length;
         }
 
-        /// <summary>Возвращает ссылку на элемент буфера.</summary>
+        /// <summary>
+        /// Gets a reference to an element in the buffer
+        /// </summary>
         /// <param name="index">The element index</param>
         /// <returns>A reference to the element value.</returns>
         public ref T this[int index]
@@ -217,7 +245,9 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             }
         }
 
-        /// <summary>Возвращает диапазон буфера как <see cref="Slice{T}"/>.</summary>
+        /// <summary>
+        /// Returns a range within this buffer as a <see cref="Slice{T}"/>
+        /// </summary>
         /// <param name="start">Start offset of the slice</param>
         /// <param name="length">Length of the slice</param>
         /// <returns>A slice for the specified sub-range</returns>
@@ -231,14 +261,18 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return new Slice<T>(_data, start, length);
         }
 
-        /// <summary>Возвращает всё содержимое буфера как <see cref="Slice{T}"/>.</summary>
+        /// <summary>
+        /// Returns the entire buffer contents as a <see cref="Slice{T}"/>
+        /// </summary>
         /// <returns>A Slice</returns>
         public Slice<T> AsSlice()
         {
             return SubSlice(0, _length);
         }
 
-        /// <summary>Разбивает буфер UTF-32 по типу кодовой точки.</summary>
+        /// <summary>
+        /// Split the utf32 buffer on a codepoint type
+        /// </summary>
         /// <param name="delim">The delimiter</param>
         /// <returns>An enumeration of slices</returns>
         public IEnumerable<Slice<T>> Split(T delim)
@@ -255,7 +289,9 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             yield return SubSlice(start, Length - start);
         }
 
-        /// <summary>Разбивает буфер UTF-32 по типу кодовой точки.</summary>
+        /// <summary>
+        /// Split the utf32 buffer on a codepoint type
+        /// </summary>
         /// <param name="delim">The delimiter to split on</param>
         /// <returns>An enumeration of offset/length for each range</returns>
         public IEnumerable<(int Offset, int Length)> GetRanges(T delim)
@@ -272,7 +308,9 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             yield return (start, Length - start);
         }
 
-        /// <summary>Заменяет все вхождения значения в буфере другим значением.</summary>
+        /// <summary>
+        /// Replaces all instances of a value in the buffer with another value
+        /// </summary>
         /// <param name="oldValue">The value to replace</param>
         /// <param name="newValue">The new value</param>
         /// <returns>The number of replacements made</returns>

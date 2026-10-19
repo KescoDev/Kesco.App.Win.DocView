@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Защищённый допустимый JPEG или непрозрачный PNG8, нормализованный в заимствованные строки и окна BGR для вывода TIFF и монохромного просмотра.</summary>
+/// <summary>Sealed admitted JPEG/opaque PNG8 source normalized into borrowed BGR rows/windows for native TIFF or mono preview.</summary>
 /// <remarks>Writer owns the guard/shared scratch; preview borrows PageDecoder's guard and owns only its scratch.
 /// Selected encoding or mono preview decodes once per page, within 32M pixels/128 MB. EXIF normalization occurs
 /// in row reads; user crop/flips/rotation remain in the common renderer/writer. No global pixel cache or file clone.</remarks>
@@ -16,7 +16,7 @@ internal sealed class DecodedRasterNativeSource(FileStream guard, string format,
     /// <inheritdoc/>
     public RasterEncodedPage Encoded => new(raw.RawWidth, raw.RawHeight, raw.Orientation);
 
-    /// <summary>Передаёт собственное удержание источника только после успешных проверок точного хеша, кодека, плотности и допуска закодированного цвета.</summary>
+    /// <summary>Transfers an owned source guard only after exact hash, codec/density and bounded encoded-color admission succeed.</summary>
     internal static DecodedRasterNativeSource Open(NativeOutputSource source, byte[] buffer, INativeRasterPixelDecoder decoder,
         RasterTiffDecodeBuffer scratch, CancellationToken token)
     {
@@ -32,17 +32,17 @@ internal sealed class DecodedRasterNativeSource(FileStream guard, string format,
         catch { guard.Dispose(); throw; }
     }
 
-    /// <summary>Заимствует защищённый источник PageDecoder без хеширования всего файла на каждую видимую область; владеет только временной памятью этой отрисовки.</summary>
+    /// <summary>Borrows PageDecoder's protected guard without a whole-file hash per viewport; owns only this render's scratch.</summary>
     internal static DecodedRasterNativeSource Borrow(FileStream guard, string format, INativeRasterPixelDecoder decoder, CancellationToken token)
         => ReadSource(guard, format, decoder, null, ownsGuard: false, token);
 
-    /// <summary>Предоставляет уже проверенный по хешу источник средства записи PDF и общую временную память для явного встраивания обрезанного или монохромного JPEG.</summary>
+    /// <summary>Lends the PDF writer's already hash-verified guard and shared scratch for explicit cropped/mono JPEG embedding.</summary>
     /// <remarks>Caller keeps both guard and scratch alive through output verification. This adapter rechecks
     /// codec/color/density but owns neither borrowed resource; ReleasePixels ends each sequential page borrow.</remarks>
     internal static DecodedRasterNativeSource Borrow(FileStream guard, string format, INativeRasterPixelDecoder decoder,
         RasterTiffDecodeBuffer scratch, CancellationToken token) => ReadSource(guard, format, decoder, scratch, ownsGuard: false, token);
 
-    /// <summary>Общий допуск кодека, плотности и цвета; проверки контейнера и профиля PNG предшествуют созданию кодека, JPEG сохраняет исходные сведения EXIF.</summary>
+    /// <summary>Shared codec/density/color admission; PNG container/profile gates precede codec construction, JPEG retains raw EXIF facts.</summary>
     private static DecodedRasterNativeSource ReadSource(FileStream guard, string format, INativeRasterPixelDecoder decoder,
         RasterTiffDecodeBuffer? scratch, bool ownsGuard, CancellationToken token)
     {
@@ -109,7 +109,7 @@ internal sealed class DecodedRasterNativeSource(FileStream guard, string format,
 
     /// <inheritdoc/>
     public void ReleasePixels() => pixels = default;
-    /// <summary>Освобождает только собственные ресурсы: удержание записи либо временную память просмотра; заимствованный источник и общая память сохраняют отдельного владельца.</summary>
+    /// <summary>Releases only owned resources: writer guard or preview scratch; borrowed guard/shared scratch keep their separate owner.</summary>
     public void Dispose()
     { if (disposed) return; disposed = true; ReleasePixels(); if (ownsScratch) scratch.Dispose(); if (ownsGuard) guard.Dispose(); }
 }

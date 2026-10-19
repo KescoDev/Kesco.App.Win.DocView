@@ -4,7 +4,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственные окна выбора источника, роли и удаления общей связи; изменения связей выполняют только переносимые команды.</summary>
+/// <summary>Owned source picker/role/general-delete windows; only portable commands execute relation mutations.</summary>
 internal sealed class DocumentLinkInteractions(Func<Window> owner, SourceSearchWorkflow search, Func<int?> actor)
     : IDocumentLinkInteraction, IDocumentLinkCreationInteraction
 {

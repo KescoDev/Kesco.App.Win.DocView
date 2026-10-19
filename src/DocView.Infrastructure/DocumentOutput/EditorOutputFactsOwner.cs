@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Один готовый снимок редактора с независимыми исходными сведениями Email/Print, общий для исполнителей передачи.</summary>
+/// <summary>One finished editor capture with independent original Email/Print facts, shared by transport producers.</summary>
 /// <remarks>Reads metadata/rights only from the archive, never reacquires its original bytes. The source revision
 /// observer and physical finished lease remain owned through transport drain. Facts are current observations,
 /// not a new DB lock or substitute for original business audit. Does not call Download admission/audit.</remarks>
@@ -41,13 +41,13 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             OutputContentKind.Paged, new(capture.Source.GraphRevision, pages, artifact.PreferredOutput, false, false, false, false),
             [new(artifact.Id, pages.Length)], OutputPageChoice.All, [])]);
     }
-    /// <summary>Заимствованные фактические готовые байты; родитель владеет снимком до завершения каждой доставки.</summary>
+    /// <summary>Borrowed actual finished bytes; parent owns this capture until every delivery finishes.</summary>
     public IEditingArtifactLease Artifact { get; }
-    /// <summary>Точные нормализованные идентификаторы и порядок готовых страниц; исходные архивные идентификаторы сохраняются только для аудита.</summary>
+    /// <summary>Exact normalized finished page identities/order, retaining original archive identities solely for audit.</summary>
     public OutputSelection Selection { get; }
-    /// <summary>Исходные неизменные сведения редактора без предоставления текущих прав.</summary>
+    /// <summary>Original immutable editor source facts, with no grant of current rights.</summary>
     public EditingDocumentSaveSource Source => capture.Source;
-    /// <summary>Открывает через существующую очередь редактора и передаёт ответственность очистки до любой проверки.</summary>
+    /// <summary>Opens through the existing editor queue and transfers cleanup ownership before any validation.</summary>
     public static async Task<EditorOutputFactsOwner> OpenAsync(EditorTransportOutputCapture capture, DocumentEditingOwnerRegistry owners,
         IEditingArtifactCacheValidator validator, IDocumentContentReader content, DocumentPropertyService properties,
         DocumentReleaseAdmission rights, CancellationToken token, ILogger? logger = null)
@@ -79,12 +79,12 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             if (error is DeliveryRefusalException refusal)
             {
                 try { (logger ?? NullLogger.Instance).LogWarning("Editor transport capture refused: {IssueCode}, step {Step}", refusal.Issue, "EditorCapture"); }
-                catch { /* Сохраняем отказ и очистку даже при ошибке сбора диагностики. */ }
+                catch { /* Preserve the refusal and cleanup even if diagnostic collection fails. */ }
             }
             await capture.DisposeAsync().ConfigureAwait(false); throw;
         }
     }
-    /// <summary>Перепроверяет исходные изображение и свойства, точную действующую версию графа, готовый источник и независимую маску выдачи.</summary>
+    /// <summary>Rechecks original image/properties, exact live graph revision, finished lease and independent release mask.</summary>
     public async ValueTask<OutputFactsReadResult> ReadFactsAsync(CancellationToken token)
     {
         if (Volatile.Read(ref disposed)) return OutputFactsReadResult.Unavailable();
@@ -118,7 +118,7 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             return OutputFactsReadResult.Unavailable();
         }
     }
-    /// <summary>Допускает названия и параметры проверки, но отклоняет другой источник, версию, граф, идентификатор и подготовленный артефакт.</summary>
+    /// <summary>Allows review captions/options but refuses another source, revision, graph, identity or prepared artifact.</summary>
     public bool Matches(OutputSelection selection)
     {
         if (disposed || selection is null || selection.Transport != Selection.Transport || selection.Items.IsDefault || selection.Items.Length != 1) return false;
@@ -128,7 +128,7 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             graph.Annotations is null or { Count: 0 } && !graph.IsDirty && item.ContentKind == OutputContentKind.Paged &&
             item.Artifacts.SequenceEqual(original.Artifacts) && item.PageChoice == OutputPageChoice.All && item.SelectedPageIds.IsEmpty && item.Fragment is null;
     }
-    /// <summary>Вызывающая сторона сначала завершает все заимствования результата; ошибка очистки сохраняет тот же собственный снимок.</summary>
+    /// <summary>Caller first drains all finished borrows; failed cleanup retains this same owned capture.</summary>
     public async ValueTask DisposeAsync()
     { if (disposed) return; await capture.DisposeAsync().ConfigureAwait(false); Volatile.Write(ref disposed, true); }
 }

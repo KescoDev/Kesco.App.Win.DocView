@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Адаптер SQL Server через исходные разрешённые представления, настройки и каталоги, совместимый с SQL 2008 R2.</summary>
+/// <summary>SQL Server B09 adapter over original authorized views, settings and catalogs; SQL2008R2 compatible.</summary>
 /// <remarks>DataAccess exclusively owns connections, errors and write transactions. Initial settings Load
 /// preserves original sp_Настройки default/fallback/activity effects; later reloads only project current rows.
 /// No DDL, client audit/default assignments or automatic retries. DIV-034's initial read-only recommendation
@@ -15,7 +15,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
     private readonly object settingsLoadSync = new();
     private TaskCompletionSource<bool>? settingsLoad;
 
-    /// <summary>Сохраняет однократный UserSettings.Load за срок хранилища; последующие чтения соответствуют ReloadSettings.</summary>
+    /// <summary>Preserves UserSettings.Load once per store lifetime, while later reads correspond to ReloadSettings.</summary>
     /// <remarks>The first caller owns accepted cancellation; other callers may cancel only their wait.
     /// A failed/uncertain initial operation remains observed and is not implicitly repeated. Composition
     /// starts a new store for an explicit new session. Original procedure effects remain outside a new client transaction.</remarks>
@@ -39,7 +39,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
             }
             catch (Exception error) { completion.TrySetException(error); }
         }
-        // Ожидание завершённой задачи владельца также наблюдает ошибку инициализации; не оставляем источник с ошибкой без владельца.
+        // Awaiting the owner's completed task also observes failed initialization; never detach a faulted producer.
         if (owner) await completion.Task.ConfigureAwait(false);
         else await completion.Task.WaitAsync(token).ConfigureAwait(false);
     }
@@ -50,7 +50,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
         await EnsureSettingsLoadedAsync(token).ConfigureAwait(false);
         return await ReadCurrentSessionAsync(token).ConfigureAwait(false);
     });
-    /// <summary>Представление ReloadSettings только для чтения для обычного обновления и независимых квитанций исходного полного пути.</summary>
+    /// <summary>Read-only ReloadSettings projection used by normal reload and independent original full-path receipts.</summary>
     private async Task<CatalogSession?> ReadCurrentSessionAsync(CancellationToken token)
     {
         var rows = await database.QueryAsync<SessionRow>("Catalog.Session", """
@@ -171,7 +171,7 @@ public sealed partial class SqlCatalogStore(ITransactionalDatabaseExecutor datab
             ORDER BY RowNumber;
             """, parameters, token).ConfigureAwait(false); return new CatalogDocumentPage(rows.Take(page.Size).ToArray(), rows.Count > page.Size);
     });
-    /// <summary>Преобразует централизованные ошибки без раскрытия SQL поставщика и подробностей соединения.</summary>
+    /// <summary>Translates centralized failures without exposing provider SQL or connection details.</summary>
     private static async Task<T> Translate<T>(Func<Task<T>> action)
     {
         try { return await action().ConfigureAwait(false); }

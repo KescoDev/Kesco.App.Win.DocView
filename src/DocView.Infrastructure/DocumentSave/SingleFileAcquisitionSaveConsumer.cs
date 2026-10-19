@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Один ограниченный упорядоченный набор удерживаемых файлов в существующем пути фиксации, подготовки, сохранения и устойчивого восстановления.</summary>
+/// <summary>One bounded ordered held-file batch into the existing B13 capture, preparation, save and durable recovery pipeline.</summary>
 /// <remarks>All dependencies are borrowed. The trusted review callback resolves the original captured target
 /// context and confirms requisites; it must never dispatch. Every source is prepared before a single B13
 /// dispatch. Handles are consumed while A's acquisition owner retains them, never deleted here.</remarks>
@@ -17,7 +17,7 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     private readonly DocumentSaveBackend backend;
     private readonly Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken, Task<DocumentSaveRequest?>> review;
 
-    /// <summary>Связывает подтверждённого исполнителя и механизм без открытия файлов и получения архивных прав.</summary>
+    /// <summary>Binds an authenticated actor and backend, without opening files or acquiring archive rights.</summary>
     public SingleFileAcquisitionSaveConsumer(ProcessEditingArtifactProvider provider, DocumentSaveCoordinator saves,
         int actorId, DocumentSaveBackend backend,
         Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken, Task<DocumentSaveRequest?>> review)
@@ -80,12 +80,12 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     public async ValueTask<DeliveryReconciliation> ReconcileWithEvidenceAsync(AcquisitionRequest request, CancellationToken token)
     {
         var fingerprint = DocumentSaveAcquisitionCorrelation.Fingerprint(request);
-        // Отказ или отсутствие наблюдения не доказывают отсутствие изменений от предыдущей операции.
+        // A denied/missing observation cannot establish that an earlier operation had no effects.
         if (request.ActorId != actorId) return new(new(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
         var result = await saves.RecoverAcquisitionAsync(request, backend, token).ConfigureAwait(false);
         var receipt = Map(request, result);
-        // RecoverAcquisitionAsync проверяет исполнителя, механизм и отпечаток исходного журнала до возврата фазы.
-        // Только конечное Aborted доказывает отсутствие отправки; обычные отказы до допуска этого не доказывают.
+        // RecoverAcquisitionAsync checks the original journal's actor/backend/fingerprint before returning its phase.
+        // Only terminal Aborted proves that dispatch never occurred; ordinary pre-admission refusals do not.
         bool terminal = result.OperationId == request.IntentId && result.Backend == backend &&
             result.Phase == DocumentSavePhase.Aborted && result.Outcome == DocumentSaveOutcome.NotStarted &&
             receipt.State == DeliveryState.NotStarted;
@@ -96,9 +96,9 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     {
         if (result.OperationId != capture.IntentId || result.Backend != backend)
             return new(capture.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);
-        // DeliveryCoordinator считает Accepted конечным состоянием и не запрашивает производителя повторно.
-        // Оставляем согласование доставки открытым, пока сохраняется обязанность очистки, удерживая фактический зафиксированный
-        // рабочий результат в исходном журнале вместо вымышленного освобождения ресурсов.
+        // DeliveryCoordinator treats Accepted as terminal and does not query the producer again.
+        // Keep delivery reconciliation open while B13 retains cleanup, preserving its actual committed
+        // business result in the original journal rather than fabricating released resources.
         if (result.IsComplete && result.CleanupRequired)
             return new(capture.IntentId, DeliveryState.Unknown, DeliveryIssue.CleanupFailed);
         if (result.IsComplete)

@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное исходное взаимодействие сообщения после сохранения через существующий редактор и фактическую квитанцию отправки.</summary>
+/// <summary>Owned source post-save message interaction using the existing composer and actual send receipt.</summary>
 /// <remarks>Composition calls this on the owner's Dispatcher after native current-actor checks. One active
 /// composer, two-minute deadline, no modal wait or polling. A confirmed send closes/drains the composer;
 /// user close without a send returns Cancelled. Owner close, deadline or failed/uncertain send cannot trigger
@@ -17,7 +17,7 @@ internal sealed class DocumentSaveMessageHost(Window owner, Func<WorkFolderKey, 
     // Prevents overlapping owned composers; all accesses are confined to the owner's Dispatcher.
     private MessageSendWindow? active;
 
-    /// <summary>Возвращается после фактического закрытия дочернего окна и редактора списка, сохраняя подтверждённую отправку при поздней отмене.</summary>
+    /// <summary>Returns after actual child/list-editor closure, preserving a confirmed send despite late cancellation.</summary>
     internal async Task<DocumentSaveMessageResult> ComposeAsync(int actorId, DocumentSaveIdentities identities,
         bool forced, CancellationToken token)
     {
@@ -46,7 +46,7 @@ internal sealed class DocumentSaveMessageHost(Window owner, Func<WorkFolderKey, 
         owner.Closed += OwnerClosed; window.Closed += Closed; operation.PropertyChanged += Changed;
         try
         {
-            // Forced — правило продолжения в Application; само окно никогда не добавляет задания и не отправляет неявно.
+            // Forced is a continuation rule in Application; the window itself never adds Work or sends implicitly.
             window.Show();
             await Task.WhenAny(closed.Task, cancelled.Task, closeStarted.Task);
             await (observedClose ?? window.CloseOwnedAsync());

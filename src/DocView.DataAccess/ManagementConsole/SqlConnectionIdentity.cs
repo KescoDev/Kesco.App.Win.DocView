@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 
 namespace DocView.DataAccess;
 
-/// <summary>Фиксирует переданную конфигурацию поставщика без открытия соединения и изменения параметров.</summary>
+/// <summary>Captures supplied provider configuration without opening a connection or changing its options.</summary>
 public static class SqlConnectionIdentity
 {
     public static SqlConnectionObservation Capture(string databaseKey, string? actualConfiguration)
@@ -16,8 +16,8 @@ public static class SqlConnectionIdentity
         try
         {
             var builder = new SqlConnectionStringBuilder(actualConfiguration);
-            // Все поддерживаемые действующие исходные и явные значения: псевдонимы, порядок
-            // и отсутствующие либо явные исходные значения нормализуются, разные способы подлинности и настройки различаются.
+            // All supported effective defaults as well as explicit values: aliases/order and
+            // absent-vs-explicit defaults normalize, different auth/options remain distinct.
             var canonical = new StringBuilder(databaseKey).Append('\0');
             foreach (string key in builder.Keys.Cast<string>().Order(StringComparer.Ordinal))
             {

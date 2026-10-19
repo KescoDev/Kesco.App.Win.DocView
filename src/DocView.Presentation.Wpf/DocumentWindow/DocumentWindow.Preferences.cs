@@ -12,7 +12,7 @@ internal sealed partial class DocumentWindow
     private readonly LatestOperation placementUpdates = new();
     private bool restoringPreference;
 
-    /// <summary>Восстанавливает только представление нового окна без затрагивания подписок и навигации существующих окон.</summary>
+    /// <summary>Restores only this new window's presentation; no existing window subscriptions or navigation.</summary>
     internal void AttachPreferences(WorkspaceDisplayViewModel owner)
     {
         if (closing || preferences is not null) return;

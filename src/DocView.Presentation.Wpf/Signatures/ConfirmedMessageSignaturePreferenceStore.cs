@@ -4,15 +4,15 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Один подтверждённый владелец настроек Documents, общий с настройками сообщений, без подмены локальным профилем.</summary>
+/// <summary>One confirmed Documents setting owner shared with message settings; never a local-profile fallback.</summary>
 internal sealed class ConfirmedMessageSignaturePreferenceStore(Func<MessageSettingsViewModel?> owner, Dispatcher dispatcher) : ISignaturePreferencesStore
 {
     public Task<bool> ReadMessageOnEndSignAsync(CancellationToken token) => OnOwnerAsync(async () =>
     {
         token.ThrowIfCancellationRequested();
         var model = owner() ?? throw new InvalidOperationException("Confirmed message settings unavailable.");
-        // Занятый ReloadAsync ожидает уже собственную операцию; подтверждённая кэшированная настройка не требует дополнительного чтения SQL.
-        // Unknown устраняется только явным перечитыванием настроек сообщений, а не простым открытием другого диалога подписанта.
+        // ReloadAsync joins the already owned operation when busy; a confirmed cached setting needs no extra SQL read.
+        // Unknown is healed only by explicit message-settings reread, never by merely opening another signer chooser.
         if (model.IsBusy || model.Current is null && !model.RequiresReload) await model.ReloadAsync().WaitAsync(token);
         if (model.RequiresReload || model.Current is null) throw new ConfirmationFailure(model.SqlDiagnosticPublished);
         return model.Current.MessageOnEndSign;

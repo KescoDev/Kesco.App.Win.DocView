@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Условия принадлежности источнику SQL 2008 R2, общие для поисковых карточек, изображений, сообщений, лиц и связей.</summary>
+/// <summary>SQL2008R2 source-membership predicates shared by search cards, images, messages, people and links.</summary>
 /// <remarks>Never uses raw XML as SQL. The original saved XML is only an exact optimistic comparison parameter.
 /// Root Found uses SID-restricted vwДокументыНайденные; saved queries use vwЗапросы's existing substitution rights.</remarks>
 internal static class SearchResultsSql
 {
-    /// <summary>Строит контекст чтения для разрешённого псевдонима документа d; вызывающая сторона добавляет запрошенный идентификатор документа.</summary>
+    /// <summary>Builds one read context against authorized document alias d; caller adds any requested document ID.</summary>
     internal static (string Prelude, string Predicate) For(SearchResultsContext context, Dictionary<string, object?> parameters)
     {
         if (context is SearchLinkedPreviewContext related)
@@ -15,7 +15,7 @@ internal static class SearchResultsSql
             var origin = For(related.Origin, parameters);
             parameters["PreviewSource"] = related.SourceDocumentId; parameters["PreviewTarget"] = related.TargetDocumentId;
             parameters["PreviewDirection"] = (int)related.Direction;
-            // Внутренний d намеренно ограничивает исходное условие источником; переписывание псевдонимов и текста SQL не требуется.
+            // The inner d intentionally scopes the original predicate to the source; no SQL alias/text rewriting is needed.
             return (origin.Prelude, $"""
                 d.КодДокумента=@PreviewTarget AND EXISTS(SELECT 1 FROM dbo.vwДокументы d
                   WHERE d.КодДокумента=@PreviewSource AND ({origin.Predicate}))
@@ -43,7 +43,7 @@ internal static class SearchResultsSql
         var query = context switch { SavedQueryDocumentContext savedContext => savedContext.Query, AdHocQueryDocumentContext direct => direct.Query, _ => throw new ArgumentException("Unknown search context.") };
         var compiled = SqlFoundSearchStore.Compile(query);
         foreach (var item in compiled.Parameters) parameters[item.Key] = item.Value;
-        // Только создаваемый SQL использует этот фиксированный элемент идентификатора; все пользовательские значения уже переданы отдельными параметрами.
+        // Only generated SQL uses this fixed identity token; all user values are already separate parameters.
         string predicate = compiled.Predicate.Replace("@Employee", "@SearchOperator", StringComparison.Ordinal);
         if (context is AdHocQueryDocumentContext)
             return (identity + compiled.Declarations, "@SearchOperator=@SearchOwner AND (" + predicate + ")");
@@ -57,7 +57,7 @@ internal static class SearchResultsSql
             """);
     }
 
-    /// <summary>Исходные метаданные GetFoundDocs/GetQueryDocs; владелец влияет на прочтение, организация — только на бухгалтерские отметки.</summary>
+    /// <summary>Source GetFoundDocs/GetQueryDocs metadata; owner affects read marks, organization only accounting badges.</summary>
     internal const string Columns = """
         d.КодДокумента AS DocumentId,
         COALESCE(NULLIF(d.НазваниеДокумента,N''),CASE WHEN @SearchLanguage='ru' THEN type.ТипДокумента ELSE type.TypeDoc END,N'') AS Title,

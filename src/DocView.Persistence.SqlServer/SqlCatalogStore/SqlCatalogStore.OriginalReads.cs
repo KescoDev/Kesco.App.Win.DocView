@@ -8,7 +8,7 @@ namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlCatalogStore
 {
-    /// <summary>Читает полный ограниченный исходный результат непосредственных потомков; из поставщика выходят только запрошенные видимые строки.</summary>
+    /// <summary>Reads the complete bounded original direct-child result; only requested visual rows leave the provider.</summary>
     /// <remarks>Original order/captions/settings filters are server-owned. Read-only before/after checks discard
     /// stale observations without claiming atomic authority or reverting possible original initialization.</remarks>
     private async Task<IReadOnlyList<CatalogNode>> OriginalChildrenAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token)
@@ -37,7 +37,7 @@ public sealed partial class SqlCatalogStore
         return result.AsReadOnly();
     }
 
-    /// <summary>Выполняет неизменный RPC метаданных с единственным исходным путём VarChar и независимыми проверками текущего контекста.</summary>
+    /// <summary>Runs one unchanged metadata RPC with sole original VarChar path and independent current-context guards.</summary>
     private async Task<IReadOnlyList<T>> OriginalRowsAsync<T>(string operation, string procedure, CatalogPath path,
         CatalogPreferences preferences, int maximumRows, CancellationToken token)
     {
@@ -53,7 +53,7 @@ public sealed partial class SqlCatalogStore
         return rows;
     }
 
-    /// <summary>Проверяет зафиксированные настройки и единственного текущего пользователя; без блокировок, инициализации, аудита и новых записей.</summary>
+    /// <summary>Checks captured settings and unique current principal; no locks, initialization, audit or new writes.</summary>
     private async Task<int> CheckOriginalReadContextAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token)
     {
         var rows = await database.QueryAsync<int>("Catalog.OriginalReadContext", $$"""
@@ -72,7 +72,7 @@ public sealed partial class SqlCatalogStore
         return rows[0];
     }
 
-    /// <summary>Сопоставляет исходные строки отображения без расширения TOP1001 и требования необязательного бухгалтерского столбца.</summary>
+    /// <summary>Maps original display rows without extending TOP1001 or requiring the optional accounting column.</summary>
     private static CatalogDocument MapOriginalDocument(OriginalDocumentRow row)
     {
         if (row.КодДокумента <= 0 || row.КодТипаДокумента <= 0 || row.Прочитан is not (0 or 1) || row.КодИзображенияДокументаОсновного is <= 0 ||
@@ -82,7 +82,7 @@ public sealed partial class SqlCatalogStore
             row.ДатаДокумента, row.Описание ?? "", row.Прочитан == 1, row.КодИзображенияДокументаОсновного, row.Проведено ?? "");
     }
 
-    /// <summary>Сортирует только исходный ограниченный отображаемый набор как клиентская таблица; серверный выбор не меняет.</summary>
+    /// <summary>Orders only the original bounded display set, as a client grid operation; never changes server selection.</summary>
     /// <remarks>String comparison follows current client culture; SQL collation is still owned by the procedure predicates.
     /// Nullable dates precede values in ascending order. Stable actual document ID breaks ties before visual pagination.</remarks>
     private static IEnumerable<CatalogDocument> OrderOriginalDocuments(IEnumerable<CatalogDocument> rows, DocumentSort sort)
@@ -108,7 +108,7 @@ public sealed partial class SqlCatalogStore
         return ordered is null ? rows.OrderBy(x => x.DocumentId) : ordered.ThenBy(x => x.DocumentId);
     }
 
-    /// <summary>Закрытые исходные столбцы; названия и пути не являются диагностическими полями.</summary>
+    /// <summary>Private source columns; captions and paths are never diagnostic fields.</summary>
     private sealed class OriginalNodeRow
     {
         public string? Key { get; set; }
@@ -117,7 +117,7 @@ public sealed partial class SqlCatalogStore
         public int SubNodes { get; set; }
     }
 
-    /// <summary>Точный результат отображения, включая бухгалтерский столбец, который исходная процедура может не вернуть.</summary>
+    /// <summary>Exact display result, including an accounting column the original procedure may omit.</summary>
     private sealed class OriginalDocumentRow
     {
         public int КодДокумента { get; set; }

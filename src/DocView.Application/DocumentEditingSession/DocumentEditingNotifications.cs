@@ -2,12 +2,12 @@ using System.Threading.Channels;
 
 namespace DocView.Application;
 
-/// <summary>Монотонное общее состояние представления; объединение снимков не объединяет принятые операции редактирования.</summary>
+/// <summary>Monotonic shared view state; coalescing snapshots never coalesces accepted editing operations.</summary>
 /// <remarks>Version is local publication ordering, not a database revision or save receipt. IsClosed invalidates
 /// borrowed pixels immediately; a dirty graph may remain in this final state after an explicit discard.</remarks>
 public sealed record DocumentEditingChange(long Version, DocumentEditingViewSnapshot State, bool IsClosed);
 
-/// <summary>Одна заимствованная подписка представления редактора, владеющая только своей регистрацией ограниченного канала.</summary>
+/// <summary>One borrowed editor-view subscription, owning only its bounded channel registration.</summary>
 /// <remarks>One consumer reads Changes on its presentation context and owns its task/cancellation. Capacity one,
 /// latest snapshot wins; independent views share immutable metadata, never image buffers. Disposal unsubscribes
 /// and ends this reader, without disposing the draft or another window. Session close completes all readers.</remarks>
@@ -17,17 +17,17 @@ public sealed class DocumentEditingSubscription : IAsyncDisposable
     internal Channel<DocumentEditingChange> Channel { get; } = System.Threading.Channels.Channel.CreateBounded<DocumentEditingChange>(
         new BoundedChannelOptions(1) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.DropOldest, AllowSynchronousContinuations = false });
     internal DocumentEditingSubscription(DocumentEditingNotifications owner) => this.owner = owner;
-    /// <summary>Текущее неизменное опубликованное состояние, включая закрытие и заморозку, до завершения асинхронного отображения в представлении.</summary>
+    /// <summary>Current immutable publication, including close/freeze, before this view's asynchronous projection completes.</summary>
     /// <remarks>Used to reject stale display frames and borrowed preparation evidence; this grants neither database authority nor mutation access.
     /// A short metadata lock performs no IO, callbacks or provider work. Disposed views must also check their lease.</remarks>
     public DocumentEditingChange Current => owner.Current;
-    /// <summary>Поток последнего состояния; вызывающая сторона владеет задачей перечисления, ожидает её и передаёт отмену по сроку жизни представления.</summary>
+    /// <summary>Latest-state stream; caller owns/awaits its enumeration task and supplies view-lifetime cancellation.</summary>
     public IAsyncEnumerable<DocumentEditingChange> Changes(CancellationToken token) => Channel.Reader.ReadAllAsync(token);
-    /// <summary>Идемпотентно отключает это представление; не затрагивает архив и артефакты редактирования.</summary>
+    /// <summary>Idempotently detaches this view; no archive or editing artifact is touched.</summary>
     public ValueTask DisposeAsync() { owner.Remove(this); return ValueTask.CompletedTask; }
 }
 
-/// <summary>Узел публикации во владении сеанса; только обработчик изменений публикует неизменное зафиксированное состояние.</summary>
+/// <summary>Session-owned publication hub; only the mutation consumer publishes immutable captured state.</summary>
 /// <remarks>Registration/publication may overlap. A short lock protects version/latest/channel identity only;
 /// no IO, UI callback or continuation executes inside it. At most sixteen registrations, no per-event tasks.</remarks>
 internal sealed class DocumentEditingNotifications(DocumentEditingViewSnapshot initial)
@@ -38,7 +38,7 @@ internal sealed class DocumentEditingNotifications(DocumentEditingViewSnapshot i
     private readonly object sync = new();
     private DocumentEditingChange latest = new(0, initial, false);
     private bool completed;
-    /// <summary>Заимствованные неизменные метаданные для быстрой отмены устаревшего отображения у потребителей с задержкой состояния.</summary>
+    /// <summary>Borrowed immutable metadata for fast display invalidation across delayed view-state consumers.</summary>
     internal DocumentEditingChange Current { get { lock (sync) return latest; } }
     internal DocumentEditingSubscription Subscribe()
     {

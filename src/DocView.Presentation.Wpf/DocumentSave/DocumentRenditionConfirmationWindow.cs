@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явное подтверждение замены всех совпадающих печатных форм без одновременного согласия отбросить черновик.</summary>
+/// <summary>Explicit all-matching printed-form replacement confirmation; never also approves draft discard.</summary>
 internal sealed class DocumentRenditionConfirmationWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

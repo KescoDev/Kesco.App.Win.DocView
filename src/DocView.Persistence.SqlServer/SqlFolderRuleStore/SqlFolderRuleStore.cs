@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Разрешённый адаптер правил папок прежних таблиц; соединения, транзакции и безопасные ошибки принадлежат DataAccess.</summary>
+/// <summary>Authorized legacy-table folder-rule adapter; connections, transactions and sanitized failures belong to DataAccess.</summary>
 /// <remarks>Uses original folder/rule views and audit triggers, no DDL. Read-only revision/authorization checks
 /// are not atomic with the separate original autocommit commands. Independent finite post-trigger receipts
 /// preserve verified partial deletion prefixes; failures never replay writes or claim rollback.
@@ -40,7 +40,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
         return await DeleteOriginalAsync(originals.ToArray(), token).ConfigureAwait(false);
     }
 
-    /// <summary>Постоянное сопоставление полей и значений; пользовательский ввод всегда параметр БД или текст XML, а не идентификатор.</summary>
+    /// <summary>Fixed field/value mapping; user input is always a database parameter or XML text, never an identifier.</summary>
     private static void AddDefinition(Dictionary<string, object?> values, FolderRuleDefinition d)
     {
         values["Name"] = d.Name; values["Mode"] = (byte)d.Mode; values["TypeExpansion"] = (byte)d.TypeExpansion;
@@ -50,7 +50,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
         values["NotPersonId"] = d.NotPersonId; values["UnrelatedDocumentId"] = d.UnrelatedDocumentId;
     }
 
-    /// <summary>Сериализует полные неизменные исходные записи для предварительной проверки чтением, а не сохранённое правило XML и атомарную условную замену.</summary>
+    /// <summary>Serializes complete immutable originals for read-only preflight, not a stored XML rule or atomic CAS.</summary>
     private static Dictionary<string, object?> Parameters(WorkFolderKey destination, IReadOnlyList<FolderRuleSnapshot>? originals = null)
     {
         var result = new Dictionary<string, object?> { ["EmployeeId"] = destination.EmployeeId, ["FolderId"] = destination.FolderId };
@@ -60,8 +60,8 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
             var fields = new Dictionary<string, object?>(); AddDefinition(fields, rule.Definition);
             fields["Id"] = rule.Id; fields["ModifiedBy"] = rule.ModifiedBy;
             fields["ModifiedUtc"] = rule.ModifiedUtc.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture);
-            // XML нормализует буквальные CR/LF. Кодируем только исходный текст в байты UTF-16, чтобы CAS видел
-            // точную сохранённую версию; это частный контракт параметра, не сохраняемый XML правила.
+            // XML normalizes literal CR/LF. Encode only original text as UTF-16 bytes so CAS observes
+            // the exact stored revision; this is a private parameter contract, not persisted rule XML.
             xml.Add(new XElement("rule", fields.Where(x => x.Value is not null).Select(x => new XElement(x.Key,
                 x.Key is "Name" or "MessageText" ? Convert.ToBase64String(Encoding.Unicode.GetBytes((string)x.Value!)) : x.Value))));
         }
@@ -73,7 +73,7 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
             (FolderRuleTypeExpansion)r.TypeExpansion, r.PersonId, r.RelatedDocumentId, r.MessageText,
             r.NotSignerId, r.NotPersonId, r.UnrelatedDocumentId), r.ModifiedBy, r.ModifiedUtc);
 
-    /// <summary>Не владеет соединением и повтором; преобразует безопасные ошибки БД в контракт слоя приложения.</summary>
+    /// <summary>Owns no connection or retry; converts sanitized database failures to the Application contract.</summary>
     private async Task<IReadOnlyList<Row>> ReadRowsAsync(string action, string sql, object values, CancellationToken token)
     {
         try

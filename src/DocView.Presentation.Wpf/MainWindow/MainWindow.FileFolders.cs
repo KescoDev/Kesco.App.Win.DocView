@@ -59,8 +59,8 @@ internal sealed partial class MainWindow
             else await OpenExternalDirectoryCoreAsync(path, kind);
         }
         catch (OperationCanceledException) when (revision != directorySelectionRevision || startupLifetime.IsCancellationRequested) { }
-        // Только текущий владелец достигает этого обработчика. Его истечение срока является ошибкой этой
-        // папки, тогда как вытесненное намерение или завершение выше никогда не должны очищать новые строки.
+        // Only the current owner reaches this handler. Its deadline is an error for this
+        // folder, whereas a superseded intent/shutdown above must never clear newer rows.
         catch (Exception error)
         {
             if (revision != directorySelectionRevision || closing) return;

@@ -2,34 +2,34 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Смысл сохранённых подписей; значения являются исходным серверным контрактом, а не порядком кнопок интерфейса.</summary>
+/// <summary>Persisted signature meanings; values are the original server contract, not UI button order.</summary>
 public enum DocumentSignatureKind : byte
 {
-    /// <summary>Обычное согласование, допустимое для изображения и электронной формы.</summary>
+    /// <summary>Ordinary approval, valid for an image or electronic form.</summary>
     Primary = 0,
-    /// <summary>Завершённая работа с электронной формой; не подпись изображения.</summary>
+    /// <summary>Completed work on an electronic form; never an image signature.</summary>
     Final = 1,
-    /// <summary>Аннулирование конкретного изображения; не операция формы всего документа.</summary>
+    /// <summary>Annulment of a specific image; never a document-wide form operation.</summary>
     Annul = 2,
-    /// <summary>Штамп изображения с разрешённым определением штампа и геометрией страницы.</summary>
+    /// <summary>Image stamp with an authorized stamp definition and page geometry.</summary>
     Stamp = 100,
-    /// <summary>Отметка изображения для внутреннего использования с исходным правилом удаления только фактическим исполнителем.</summary>
+    /// <summary>Image mark for internal use with its original actor-only removal policy.</summary>
     Internal = 101
 }
 
-/// <summary>Зафиксированная цель подписания; null в идентификаторе изображения означает фактическую электронную форму, а не выдуманное изображение.</summary>
+/// <summary>Captured signing target; image ID null means the actual electronic form, never an invented image.</summary>
 public sealed record DocumentSignatureScope(DocumentReadContext Origin, int DocumentId, int? ImageId);
 
-/// <summary>Сохранённое согласование либо строка отображения создателя и редактора из исходного контракта представления подписей.</summary>
+/// <summary>Persisted approval or creator/editor display row returned by the original signature presentation contract.</summary>
 /// <remarks>IDs -1/0 are audit rows, Kind null, never removable or history entries. Personal captions are display-only
 /// and must not enter operational logs. Actual revision/geometry is in the property baseline.</remarks>
 public sealed record DocumentSignatureRow(int Id, int ActorId, int EmployeeForId, DateTime At,
     DocumentSignatureKind? Kind, string Caption, string ActorCaption, string EmployeeForCaption, bool CanRemove);
 
-/// <summary>Разрешённый выбор подписанта или замещаемого сотрудника; идентификатор не заменяет подтверждённого фактического исполнителя.</summary>
+/// <summary>Authorized signer/substitute choice; identity never replaces the authenticated actual actor.</summary>
 public sealed record DocumentSignatureEmployee(int Id, string Caption);
 
-/// <summary>Одна неизменная проверка подписания точного источника, включая непрозрачные версии содержимого и транзакции поставщика.</summary>
+/// <summary>One immutable exact-origin signing review, including provider-owned opaque content/transaction revisions.</summary>
 /// <remarks>Opaque revisions are concurrency tokens only; never display, deserialize in UI or log them. Provider
 /// compares full content/confirmation-transaction values before dispatch, not only timestamps; it does not promise atomic CAS. Electronic content
 /// and image metadata remain distinct. Financial count includes only rows that this form confirms (DIV-073).</remarks>
@@ -37,19 +37,19 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
     string ContentRevision, string FinancialRevision, int ConfirmationTransactionCount,
     ImmutableArray<DocumentSignatureRow> Rows, ImmutableArray<DocumentSignatureEmployee> Employees, short AddCapability)
 {
-    /// <summary>Определяет, разрешает ли исходная процедура смысловое действие в точной области содержимого.</summary>
+    /// <summary>Determines whether the original procedure permits this semantic action on this exact content scope.</summary>
     public bool CanAdd(DocumentSignatureKind kind) => Properties.AllowedFields == DocumentPropertyFields.All &&
         !Properties.Signatures.IsDefault && Properties.Signatures.Length < 4096 && kind switch
         {
             DocumentSignatureKind.Primary => AddCapability is 0 or 1 or 2,
             DocumentSignatureKind.Final => Scope.ImageId is null && AddCapability == 1,
             DocumentSignatureKind.Annul => Scope.ImageId is not null && AddCapability == 2,
-            // Исходный адаптер штампов обеспечивает собственные права определения и геометрии при размещении и в серверных триггерах.
+            // Original stamp adapter enforces its own definition/geometry permission in B12 and in server triggers.
             DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal => Scope.ImageId is not null,
             _ => false
         };
 
-    /// <summary>Сравнивает предметные версии и возможности без переведённых имён сотрудников и названий отображения.</summary>
+    /// <summary>Compares business/capability revisions while excluding translated employee/display captions.</summary>
     public bool HasSameRevision(DocumentSignatureSnapshot other) => Scope == other.Scope && Properties.HasSameRevision(other.Properties) &&
         ContentRevision == other.ContentRevision && FinancialRevision == other.FinancialRevision &&
         ConfirmationTransactionCount == other.ConfirmationTransactionCount && AddCapability == other.AddCapability &&
@@ -58,31 +58,31 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
         !Employees.IsDefault && !other.Employees.IsDefault && Employees.Select(x => x.Id).SequenceEqual(other.Employees.Select(x => x.Id));
 }
 
-/// <summary>Геометрия штампа изображения или внутренней отметки; координаты следуют исходным правилам страницы и масштаба, а не пикселям WPF.</summary>
+/// <summary>Geometry for an image stamp/internal mark; coordinates follow original image page/zoom semantics, not WPF pixels.</summary>
 public sealed record DocumentSignatureGeometry(int? StampId, int Page, int X, int Y, int Zoom, int Rotation);
 
-/// <summary>Зафиксированные подписант и параметры; доверенная серверная дата и подмена фактического исполнителя не принимаются.</summary>
+/// <summary>Captured signer/options; no trusted server timestamp or actual-actor override is accepted.</summary>
 public sealed record DocumentSignatureIntent(DocumentSignatureKind Kind, int EmployeeForId, bool SendMessage,
     bool RemoveFromWork, DocumentSignatureGeometry? Geometry = null);
 
-/// <summary>Чистые проверки ввода до защищённого интерфейса подписей; окончательные ограничения остаются у сервера.</summary>
+/// <summary>Pure input checks used before calling the guarded signature port; final restrictions remain server-owned.</summary>
 public static class DocumentSignatureRules
 {
-    /// <summary>Проверяет обычные подписи, подписи формы и изображения, текущую принадлежность замещению и необязательную исходную геометрию штампа.</summary>
+    /// <summary>Validates ordinary/form/image kinds, current substitute membership and optional original stamp geometry.</summary>
     public static bool CanAdd(DocumentSignatureSnapshot snapshot, DocumentSignatureIntent intent)
     {
         if (!Enum.IsDefined(intent.Kind) || !snapshot.CanAdd(intent.Kind) || snapshot.Employees.IsDefault ||
             !snapshot.Employees.Any(x => x.Id == intent.EmployeeForId)) return false;
-        // Исходный диалог предлагает подписать с удалением только для фактического действующего лица, а не для кнопок его заместителей.
+        // Source chooser offers sign-and-remove only for the actual actor, not its substitute buttons.
         if (intent.RemoveFromWork && intent.EmployeeForId != snapshot.Properties.ActorId) return false;
         if (intent.Kind is not (DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal)) return intent.Geometry is null;
-        // Источник принимает координаты и углы со знаком; фактический угол вставки штампа выбирается сервером.
-        // Отрисовка штампа обрезает и преобразует геометрию без изменения правил сохраняемых координат.
+        // Source accepts signed coordinates/angles; stamp insertion chooses its actual angle on the server.
+        // B12 rendering clips/transforms geometry without introducing a different persisted-coordinate contract.
         return intent.Geometry is { } g && g.Page > 0 && g.Zoom > 0 &&
             (intent.Kind == DocumentSignatureKind.Stamp ? g.StampId is > 0 : g.StampId is null);
     }
 
-    /// <summary>Разрешает зафиксированную реальную удаляемую строку; удаление финансовых данных явно и допустимо только для окончательной подписи формы.</summary>
+    /// <summary>Allows a captured real removable row; financial removal is explicit and valid only for a final form signature.</summary>
     public static bool CanRemove(DocumentSignatureSnapshot snapshot, int signatureId, bool removeConfirmationTransactions)
     {
         var row = snapshot.Rows.IsDefault ? null : snapshot.Rows.SingleOrDefault(x => x.Id == signatureId);

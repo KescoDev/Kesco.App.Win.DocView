@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Ограниченное преобразование прежнего текста ColParams в существующие типизированные настройки отображения.</summary>
+/// <summary>Bounded translation of legacy ColParams text to existing typed display preferences.</summary>
 /// <remarks>Registry/SQL/presentation independent. Never imports captions or raw ordering expressions.
 /// The adapter reads only these known styles and fields, preferring legacy new{field} keys.</remarks>
 public static class LegacyDocumentListProfile
 {
-    /// <summary>Исходная папка, общая для Found и FoundQuery; у таблиц без документов сопоставления нет.</summary>
+    /// <summary>Original source folder shared by Found and FoundQuery; non-document grids have no mapping.</summary>
     public static string? FolderFor(DocumentListStyle style) => style switch
     {
         DocumentListStyle.Work => "WorkFolderStyle",
@@ -19,7 +19,7 @@ public static class LegacyDocumentListProfile
         _ => null
     };
 
-    /// <summary>Исходные идентификаторы DALC; время сообщения является видимым полем только в WorkFolderStyle.</summary>
+    /// <summary>Original DALC identities; message timestamp is a visible field only in WorkFolderStyle.</summary>
     public static string? NameFor(DocumentListStyle style, DocumentSortField field) => field switch
     {
         DocumentSortField.DocumentId => "КодДокумента",
@@ -34,7 +34,7 @@ public static class LegacyDocumentListProfile
         _ => null
     };
 
-    /// <summary>Возвращает null для отсутствующих, неинициализированных и слишком больших профилей; не пишет и не меняет ввод.</summary>
+    /// <summary>Returns null for absent/uninitialized/oversized profiles; does not write or mutate the input.</summary>
     public static DocumentListProfile? Import(DocumentListStyle style, string? initialized, string? names,
         string? sort, IReadOnlyDictionary<string, string> options)
     {
@@ -91,7 +91,7 @@ public static class LegacyDocumentListProfile
             if (matches.Length != 1 || parts.Length == 2 && !parts[1].Equals("asc", StringComparison.OrdinalIgnoreCase) &&
                 !parts[1].Equals("desc", StringComparison.OrdinalIgnoreCase)) return DocumentSort.Default;
             if (result.Any(x => x.Field == matches[0].Field)) return DocumentSort.Default;
-            // Исходный SetSort применяет только видимые колонки. ASC является значением DataView по умолчанию без указания направления.
+            // Source SetSort only applies visible columns. ASC is the DataView default without a direction.
             if (matches[0].Visible) result.Add(new(matches[0].Field, parts.Length == 1 || parts[1].Equals("asc", StringComparison.OrdinalIgnoreCase)));
         }
         return new(result);

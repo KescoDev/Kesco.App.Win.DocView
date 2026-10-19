@@ -8,7 +8,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    /// <summary>Явный поиск диагностического подтверждения без перечисления журнала, текущего выбора и автоматической записи.</summary>
+    /// <summary>Explicit diagnostic evidence lookup; no journal enumeration, current selection or automatic write.</summary>
     private async Task OpenNativeExactRecoveryAsync()
     {
         if (!shell.CanExecute("Menu.NativeExactRecovery")) return;

@@ -3,32 +3,32 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Собственное окно выбора обратного вызова с отменой прежней порции и окончательной повторной проверкой источника.</summary>
+/// <summary>Owned callback chooser with latest-page cancellation and final source revalidation.</summary>
 public sealed class LegacyLaunchChoiceViewModel(Func<int,CancellationToken,Task<LegacyLaunchChoicePage>> read,
     Func<LegacyLaunchCandidate,CancellationToken,Task<bool>> revalidate,bool allowNew,bool allowElectronicForm) : INotifyPropertyChanged,IAsyncDisposable
 {
     private readonly LatestOperation page=new(),acceptance=new();
     private long revision;
     private bool closed;
-    /// <summary>Только текущая явная порция.</summary>
+    /// <summary>Only the current explicit page.</summary>
     public IReadOnlyList<LegacyLaunchCandidate> Items{get;private set;}=[];
-    /// <summary>Начало порции с отсчётом от нуля.</summary>
+    /// <summary>Zero-based page start.</summary>
     public int Offset{get;private set;}
-    /// <summary>Опережающая проверка поставщика.</summary>
+    /// <summary>Provider look-ahead.</summary>
     public bool HasMore{get;private set;}
-    /// <summary>Выполняется одна из собственных операций.</summary>
+    /// <summary>Either owned operation is running.</summary>
     public bool IsBusy{get;private set;}
-    /// <summary>Исходный выбор New в CheckSimilar; не создание документа.</summary>
+    /// <summary>Original CheckSimilar New choice; never a document creation.</summary>
     public bool AllowNew=>allowNew;
-    /// <summary>Идентификатор текущей порции, выбранный пользователем.</summary>
+    /// <summary>Current page identity selected by the user.</summary>
     public int? SelectedId{get;private set;}
-    /// <summary>Видимое безопасное статическое состояние.</summary>
+    /// <summary>Visible safe static state.</summary>
     public string Status{get;private set;}="";
-    /// <summary>Исходная проверка ReturnEform и принадлежность текущей собственной порции.</summary>
+    /// <summary>Original ReturnEform gate and current owned-page membership.</summary>
     public bool CanAccept=>!closed&&!IsBusy&&Items.Any(x=>x.DocumentId==SelectedId &&(allowElectronicForm||!x.HasElectronicForm));
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Заменяет одну порцию, делая недействительными все прежние выделения и принятия.</summary>
+    /// <summary>Replaces one page; invalidates every old selection/acceptance.</summary>
     public Task LoadAsync(int offset,CancellationToken token=default)
     {
         if(closed||offset<0||offset%100!=0)return Task.CompletedTask;
@@ -40,10 +40,10 @@ public sealed class LegacyLaunchChoiceViewModel(Func<int,CancellationToken,Task<
             Items=result.Items;Offset=offset;HasMore=result.HasMore;Status=Items.Count==0?"Документы не найдены.":"";Changed();
         },_=>{Status="Не удалось прочитать документы. Повторите загрузку.";Changed();},busy=>{IsBusy=busy;Changed();},token);
     }
-    /// <summary>Не выбирает чужой или внестраничный идентификатор и не сохраняет прежнее ожидающее принятие.</summary>
+    /// <summary>Never selects a foreign/off-page identity or retains an old pending acceptance.</summary>
     public void Select(int? id)
     {revision++;acceptance.Cancel();SelectedId=!closed&&!IsBusy&&Items.Any(x=>x.DocumentId==id)?id:null;Changed();}
-    /// <summary>Одно явное принятие; отзыв прав или смена текущей порции не возвращают устаревший идентификатор обратного вызова.</summary>
+    /// <summary>One explicit acceptance; revoked/current-page changes never return a stale callback identity.</summary>
     public async Task<int?> AcceptAsync(CancellationToken token=default)
     {
         if(!CanAccept)return null;

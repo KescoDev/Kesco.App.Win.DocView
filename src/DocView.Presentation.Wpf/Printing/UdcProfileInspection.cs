@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Чтение прежнего UDC v6 COM исключительно внутри ограниченного системного помощника печати STA.</summary>
+/// <summary>Read-only legacy UDC v6 COM inspection, exclusively inside the finite native-print STA helper.</summary>
 internal static class UdcProfileInspection
 {
     internal static UdcProfileSnapshot Read(string printerName)
@@ -12,7 +12,7 @@ internal static class UdcProfileInspection
         dynamic Own(object value) { if (!owned.Contains(value, ReferenceEqualityComparer.Instance)) owned.Add(value); return value; }
         try
         {
-            // TestPrinter.WripperGuid; не угадываем прежний интерфейс v5 или PDF24, если этот договор недоступен.
+            // TestPrinter.WripperGuid; do not guess an older v5 or PDF24 interface if this contract is unavailable.
             Type type = Type.GetTypeFromCLSID(new Guid("E81766E2-8035-4BC4-97DA-A4A4E584DBC9"), true)!;
             dynamic udc = Own(Activator.CreateInstance(type)!);
             double version = Convert.ToDouble(udc.Version);

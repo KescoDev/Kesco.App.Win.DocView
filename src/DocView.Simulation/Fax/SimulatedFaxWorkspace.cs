@@ -4,20 +4,20 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Независимые строки факсов в памяти без записи прежних факсов, журналов, связей и отправителя master.</summary>
+/// <summary>Independent in-memory fax rows; no legacy fax/log/association/master sender writes.</summary>
 public sealed class SimulatedFaxWorkspace : IFaxWorkspaceStore, IFaxFileLocator, IFaxSendPreparation, IFaxSender
 {
     private readonly object sync = new();
     private readonly Dictionary<int, FaxSummary> rows;
     private readonly int actorId;
     private readonly SimulatedDeliveryEndpoint endpoint;
-    /// <summary>Фактический счётчик изменений имитатора; UDP12 и обновление списка его не увеличивают.</summary>
+    /// <summary>Actual simulator mutation count; UDP12/list refresh never increments it.</summary>
     public int Mutations { get; private set; }
-    /// <summary>Возможность позднего появления файла, независимая от уже видимой строки, аналогичной SQL.</summary>
+    /// <summary>Late-file arrival capability independent of the already visible SQL-like row.</summary>
     public bool FileAvailable { get; set; }
-    /// <summary>Неосвобождённые удержания имитируемых источников факса; ноль только после завершения ожидаемого серверного действия.</summary>
+    /// <summary>Outstanding simulated fax-source holds; zero only after the awaited server effect ends.</summary>
     public int Held { get; private set; }
-    /// <summary>Создаёт ограниченный тестовый набор конкретного оператора из явно искусственных строк.</summary>
+    /// <summary>Creates an operator-specific bounded fixture from explicitly synthetic rows.</summary>
     public SimulatedFaxWorkspace(int actorId, ImmutableArray<FaxSummary> rows, SimulatedDeliveryEndpoint endpoint)
     {
         if (actorId <= 0 || rows.IsDefault || rows.Length > 1000 || rows.Any(x => x is null)) throw new ArgumentException("Synthetic fax context is required.");
@@ -90,7 +90,7 @@ public sealed class SimulatedFaxWorkspace : IFaxWorkspaceStore, IFaxFileLocator,
     /// <inheritdoc />
     public ValueTask<bool> CancelAsync(string remoteId, CancellationToken token)
     { token.ThrowIfCancellationRequested(); return ValueTask.FromResult(false); }
-    /// <summary>Заменяет уже зарегистрированную строку имитатора для проверки отзыва доступа и позднего связывания.</summary>
+    /// <summary>Replaces one already registered simulator row for revocation/late-association regression.</summary>
     public void Replace(FaxSummary row) { lock (sync) { if (!rows.ContainsKey(row.Id)) throw new ArgumentException("Known fixture required."); rows[row.Id] = row; } }
     private bool Allowed(FaxSendRequest request) => rows.TryGetValue(request.FaxId, out var row) && row.Version == request.Version && row.Rights.Read && row.Rights.Send && FileAvailable;
     private void AuthorizeActor(int value) { if (value != actorId) throw new DeliveryRefusalException(DeliveryIssue.Denied); }

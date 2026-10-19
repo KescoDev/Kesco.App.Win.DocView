@@ -1,56 +1,56 @@
 namespace DocView.Domain;
 
-/// <summary>Сохранённые измерения изображения для поиска без декодирования файла.</summary>
+/// <summary>Stored image measurements searchable without decoding a file.</summary>
 public enum ImageMeasurement
 {
-    /// <summary>Зарегистрированная длина сжатого файла в байтах, а не память распакованного растра.</summary>
+    /// <summary>Compressed file length recorded in bytes, not expanded raster memory.</summary>
     SizeBytes,
-    /// <summary>Зарегистрированное число страниц файла изображения.</summary>
+    /// <summary>Recorded number of pages in one image file.</summary>
     Pages
 }
 
-/// <summary>Включительные границы сохранённого измерения; обратные границы намеренно не дают совпадений.</summary>
+/// <summary>Inclusive recorded image measurement bounds; reversed bounds deliberately match nothing.</summary>
 /// <remarks>All image ranges, formats and positive storage conditions in a query must hold for
 /// one image. Null bounds are open-ended; both null is invalid. Legacy integer metadata is used
 /// directly without rounding, unit guessing, reading files or changing the recorded measurements.</remarks>
 public sealed class ImageRangeCriterion : DocumentCriterion
 {
-    /// <summary>Сравниваемое сохранённое измерение.</summary>
+    /// <summary>Stored measurement to compare.</summary>
     public ImageMeasurement Measurement { get; }
-    /// <summary>Включительная нижняя граница при наличии.</summary>
+    /// <summary>Inclusive lower bound, if present.</summary>
     public int? Minimum { get; }
-    /// <summary>Включительная верхняя граница при наличии.</summary>
+    /// <summary>Inclusive upper bound, if present.</summary>
     public int? Maximum { get; }
-    /// <summary>Фиксирует целочисленные границы независимо от БД и представления.</summary>
+    /// <summary>Captures integer bounds independently of database and presentation.</summary>
     public ImageRangeCriterion(ImageMeasurement measurement, int? minimum, int? maximum)
     {
         if (!Enum.IsDefined(measurement)) throw new ArgumentOutOfRangeException(nameof(measurement));
         if (minimum is null && maximum is null) throw new ArgumentException("An image range needs a bound.");
         Measurement = measurement; Minimum = minimum; Maximum = maximum;
     }
-    /// <summary>Проверяет сохранённое значение; общий контракт включительных границ для имитатора и модульных тестов.</summary>
+    /// <summary>Tests one stored value; shared simulator/unit-test contract for inclusive boundaries.</summary>
     public bool Matches(int value) => (!Minimum.HasValue || value >= Minimum) && (!Maximum.HasValue || value <= Maximum);
 }
 
-/// <summary>Поисковый выбор двух форматов, разрешённых для хранения в БД.</summary>
+/// <summary>Search selection for the two formats permitted in database storage.</summary>
 public enum StoredImageFormatSelection
 {
-    /// <summary>Любой допустимый формат; сохраняет прежнее отсутствие ограничения формата.</summary>
+    /// <summary>Either permitted format; preserves legacy absence of a format restriction.</summary>
     Any,
-    /// <summary>Формат TIFF, сохраняемый как TIF.</summary>
+    /// <summary>TIFF, stored as TIF.</summary>
     Tiff,
-    /// <summary>Формат PDF.</summary>
+    /// <summary>PDF.</summary>
     Pdf
 }
 
-/// <summary>Требует изображение выбранного сохранённого формата на том же изображении, что остальные фильтры метаданных.</summary>
+/// <summary>Requires an image in a selected stored format, on the same image as other metadata filters.</summary>
 /// <remarks>DIV-023 clarification: only TIF/PDF are stored; other locally opened formats must be
 /// converted before database persistence. Any is still image existence, not an unrestricted document search.</remarks>
 public sealed class ImageFormatCriterion : DocumentCriterion
 {
-    /// <summary>Один формат либо оба допустимых сохранённых формата.</summary>
+    /// <summary>One format or both permitted stored formats.</summary>
     public StoredImageFormatSelection Selection { get; }
-    /// <summary>Отклоняет неизвестный типизированный выбор; разбор XML отдельно сохраняет исходное представление.</summary>
+    /// <summary>Rejects unknown typed selections; XML parsing preserves its original representation separately.</summary>
     public ImageFormatCriterion(StoredImageFormatSelection selection)
     {
         if (!Enum.IsDefined(selection)) throw new ArgumentOutOfRangeException(nameof(selection));

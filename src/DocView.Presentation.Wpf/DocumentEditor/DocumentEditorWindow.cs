@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное окно редактора, заимствующее общий черновик изображения среды.</summary>
+/// <summary>Owned B12 editor window borrowing the runtime's common image draft.</summary>
 /// <remarks>Initial desktop entry hosts the source-shaped editor independently of readonly navigation.
 /// It owns its VM, surface and source observer; registry/artifact ownership remains with the common host.
 /// A refused leave retains the window/resources. Actual closure follows accepted leave and observed drain,
@@ -44,14 +44,14 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         surface = new(model, logging, registerImport, createGroups, physicalDisplay, nativeSaveAs, nativeDownload, nativeMail, nativePrint, nativeSelectionSave, nativeStampMaintenance); root.Children.Add(surface); Content = root;
         if (model.ArchiveKey is { } archive) files?.Select(archive.Origin, archive.Image);
     }
-    /// <summary>Используется при завершении среды после проверки всех владельцев; отказ завершается явной ошибкой.</summary>
+    /// <summary>Used by runtime shutdown after the host reviewed all owners; refusal completes with an explicit error.</summary>
     public async Task CloseOwnedAsync()
     {
         if (allowClose) return;
         if (!closing) Close();
         if (closeAttempt is { } task && !await task) throw new DocumentContentException("Закрытие редактора отменено. Черновик сохранён.");
     }
-    /// <summary>Ошибка открытия завершает успешно созданную поверхность до её модели и наблюдателя, затем закрывает HWND.</summary>
+    /// <summary>Opening failure drains the successfully constructed surface before its VM/observer, then closes the HWND.</summary>
     internal async Task AbortOpeningAsync()
     {
         await surface.DisposeAsync(); if (files is not null) await files.DisposeAsync(); await ViewModel.DisposeAsync();
@@ -63,7 +63,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
         if (closing) return; closing = true; IsEnabled = false;
         closeAttempt = CloseCoreAsync(); await closeAttempt;
     }
-    /// <summary>Проверяет перед завершением; ошибки и Cancel сохраняют черновик, ошибки очистки не закрывают HWND скрыто.</summary>
+    /// <summary>Reviews before teardown; errors/Cancel preserve the draft, and cleanup faults never silently close the HWND.</summary>
     private async Task<bool> CloseCoreAsync()
     {
         try
@@ -73,7 +73,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
             await surface.DisposeAsync();
             if (files is not null) await files.DisposeAsync();
             await ViewModel.DisposeAsync();
-            // Чистый или освобождённый общий владелец может завершиться синхронно; не входим повторно в Close, пока WPF ещё вызывает Closing.
+            // A clean/released shared owner can drain synchronously; never reenter Close while WPF is still raising Closing.
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); return true;
         }
         catch (Exception failure)

@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Необязательная отрисовка просмотра GPU во владении рабочего процесса с атомарным переходом на CPU и ограниченными ресурсами.</summary>
+/// <summary>Worker-owned optional GPU display renderer with a transactional CPU fallback and bounded resources.</summary>
 /// <remarks>Only the worker's owning thread may call it. Factory/context initialization is lazy; all native calls
 /// are bounded externally by the process job/deadline. No background thread or frame cache is created. Raster
 /// codecs keep borrowed source pixels pinned through the complete synchronous draw/readback. Native save/output
@@ -16,17 +16,17 @@ public sealed class SkiaPreviewRenderer : IPreviewPixelAccelerator, IDisposable
     private ISkiaGpuContext? gpu;
     private bool attempted, disabled, disposed;
 
-    /// <summary>Владеет контекстами платформенной фабрики. Режим только CPU её не вызывает.</summary>
+    /// <summary>Owns contexts returned by the platform factory. CPU-only mode never invokes that factory.</summary>
     public SkiaPreviewRenderer(Func<ISkiaGpuContext?> factory, bool enabled = true)
     { this.factory = factory ?? throw new ArgumentNullException(nameof(factory)); disabled = !enabled; }
 
-    /// <summary>Последний диагностический результат из замкнутого набора; рабочий процесс передаёт его структурированному журналу родителя.</summary>
+    /// <summary>Last closed diagnostic outcome; the worker transports it to the parent's structured logger.</summary>
     public PreviewAccelerationOutcome Outcome { get; private set; }
 
-    /// <summary>Очищает диагностику запроса, сохраняя успешно проверенный контекст либо признак отказавшего устройства.</summary>
+    /// <summary>Clears per-request diagnostics while retaining a successfully probed context or a failed-device latch.</summary>
     public void BeginRequest() { Verify(); Outcome = PreviewAccelerationOutcome.NotAttempted; }
 
-    /// <summary>Рисует полную замену в исключительный закреплённый выходной буфер, используя CPU при недоступности GPU.</summary>
+    /// <summary>Draws a full replacement into an exclusively owned pinned output, using CPU if the GPU is unavailable.</summary>
     /// <remarks>The callback must be deterministic, repeatable and borrow resources valid until return. It must
     /// fully describe the frame over white; it may run twice on failure. Partial GPU readback is overwritten by
     /// the complete CPU redraw. The caller owns both buffers and their pin lifetime.</remarks>
@@ -38,7 +38,7 @@ public sealed class SkiaPreviewRenderer : IPreviewPixelAccelerator, IDisposable
         surface.Canvas.Clear(SKColors.White); draw(surface.Canvas); surface.Canvas.Flush();
     }
 
-    /// <summary>Использует новую цель GPU и синхронное ограниченное чтение результата. Входной буфер никогда не становится назначением.</summary>
+    /// <summary>Uses a fresh GPU target and synchronous bounded readback. No input buffer is ever a destination.</summary>
     private bool TryDraw(SKImageInfo info, IntPtr target, int sourceWidth, int sourceHeight, Action<SKCanvas> draw)
     {
         Verify();
@@ -61,7 +61,7 @@ public sealed class SkiaPreviewRenderer : IPreviewPixelAccelerator, IDisposable
         { Disable(PreviewAccelerationOutcome.CpuDeviceFailure); return false; }
     }
 
-    /// <summary>Проверяет рисование, формат, начало координат и фактическую передачу пикселей, а не только перечисление адаптеров.</summary>
+    /// <summary>Tests drawing, format/origin and actual pixel transfer, not merely adapter enumeration.</summary>
     private bool EnsureContext()
     {
         if (disabled) { Outcome = attempted ? PreviewAccelerationOutcome.CpuDeviceFailure : PreviewAccelerationOutcome.CpuDisabled; return false; }
@@ -140,16 +140,16 @@ public sealed class SkiaPreviewRenderer : IPreviewPixelAccelerator, IDisposable
     private void Disable(PreviewAccelerationOutcome reason)
     {
         Outcome = reason;
-        // Инициализация предпринимается один раз; ошибка устройства также предотвращает повторные вызовы драйвера для каждого кадра.
+        // Initialization is attempted once; a device failure also prevents repeated driver calls per frame.
         if (reason == PreviewAccelerationOutcome.CpuDeviceFailure) disabled = true;
         var old = gpu; gpu = null;
-        try { old?.Dispose(); } catch { /* Завершение рабочего процесса остаётся границей собственных ресурсов. */ }
+        try { old?.Dispose(); } catch { /* Worker teardown remains the native-resource boundary. */ }
     }
     private void Verify()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (thread != Environment.CurrentManagedThreadId) throw new InvalidOperationException("GPU renderer thread mismatch.");
     }
-    /// <summary>Освобождает контекст после всех заимствованных буферов и поверхностей в потоке владельца рабочего процесса.</summary>
+    /// <summary>Disposes context after all borrowed buffers/surfaces are gone, on the owning worker thread.</summary>
     public void Dispose() { if (disposed) return; Verify(); Disable(Outcome); disposed = true; }
 }

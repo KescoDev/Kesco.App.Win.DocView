@@ -4,35 +4,35 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Подготовленный источник сервера факсов, отдельный от почты и разрешений Print и Download.</summary>
+/// <summary>Prepared fax-server source, distinct from mail or Print/Download permission.</summary>
 public interface IPreparedFax : IPreparedDelivery
 {
-    /// <summary>Точные зафиксированные данные, удерживаемые до завершения ожидаемой серверной передачи.</summary>
+    /// <summary>Exact capture held until the awaited server transfer ends.</summary>
     FaxSendRequest Request { get; }
 }
-/// <summary>Подготовка источника факса; перед рабочим включением сборка зависимостей должна предоставить подтверждённые фактические полномочия и аудит.</summary>
+/// <summary>Fax source preparation; composition must supply confirmed actual authority and audit before live activation.</summary>
 public interface IFaxSendPreparation
 {
-    /// <summary>Проверяет текущие права Send и версию, подготавливает удержание источника и исходный допуск аудита факса.</summary>
+    /// <summary>Checks current Send rights/version, prepares source hold and original fax audit admission.</summary>
     ValueTask<IPreparedFax> PrepareAsync(FaxSendRequest request, CancellationToken token);
-    /// <summary>Завершающее текущее разрешение Send факса; не подменяется правами Email, Print и Download.</summary>
+    /// <summary>Final current fax Send authorization; never substitutes Email/Print/Download rights.</summary>
     ValueTask<bool> AuthorizeAsync(FaxSendRequest request, CancellationToken token);
 }
-/// <summary>Изолированная граница сервера факсов; этот компонент не пробует процедуру отправителя из master.</summary>
+/// <summary>Isolated fax-server boundary; no master sender procedure is probed by this package.</summary>
 public interface IFaxSender
 {
-    /// <summary>Только одна серверная отправка; потеря ответа означает Unknown и не вызывает автоматический набор.</summary>
+    /// <summary>One server submission only; lost response is Unknown and cannot cause automatic dialing.</summary>
     ValueTask<DeliveryReceipt> SubmitAsync(IPreparedFax preparation, CancellationToken token);
-    /// <summary>Запрашивает точное отправленное намерение, не начинает звонок.</summary>
+    /// <summary>Queries an exact submitted intent, never initiates a call.</summary>
     ValueTask<DeliveryReceipt> ReconcileAsync(Guid id, int actorId, CancellationToken token);
-    /// <summary>Ограничение отмены явно задано; false не доказывает отсутствие последствий звонка.</summary>
+    /// <summary>Cancellation limitation is explicit; false does not prove that the call had no effects.</summary>
     ValueTask<bool> CancelAsync(string remoteId, CancellationToken token);
 }
-/// <summary>Одно намерение отправки факса с завершающей проверкой отдельных прав и сохранённым владением источником.</summary>
+/// <summary>One fax send intent with final distinct rights and retained source ownership.</summary>
 public sealed class FaxSendWorkflow(DeliveryCoordinator delivery, IFaxSendPreparation preparation, IFaxSender sender,
     FaxRecipientService? recipients = null)
 {
-    /// <summary>Фиксирует и отправляет одно разрешённое действие; поздние изменения интерфейса не меняют адресата.</summary>
+    /// <summary>Captures and submits one authorized action; late UI changes cannot retarget it.</summary>
     public Task<DeliveryReceipt> SubmitAsync(FaxSendRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -56,7 +56,7 @@ public sealed class FaxSendWorkflow(DeliveryCoordinator delivery, IFaxSendPrepar
             cancellation.ThrowIfCancellationRequested(); return await sender.SubmitAsync(fax, cancellation).ConfigureAwait(false);
         }
     }
-    /// <summary>Явный запрос статуса без автоматического повторения звонка и подготовки источника.</summary>
+    /// <summary>Explicit status query without any automatic repeat of a call or source preparation.</summary>
     public Task<DeliveryReceipt> ReconcileAsync(Guid id, int actorId, CancellationToken token) => actorId <= 0
         ? Task.FromResult(new DeliveryReceipt(id, DeliveryState.NotStarted, DeliveryIssue.Invalid))
         : delivery.ReconcileAsync(id, cancellation => sender.ReconcileAsync(id, actorId, cancellation), token);

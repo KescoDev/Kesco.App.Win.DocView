@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владеет асинхронными загрузкой и сохранением локального профиля и пассивными подписками таблицы без действий над документами и SQL.</summary>
+/// <summary>Owns asynchronous local profile load/save and passive grid subscriptions; no document effects or SQL.</summary>
 internal sealed class ExternalListProfileBinding(IExternalListProfileStore? store, LegacyWorkspaceContext context, ILogger? logger = null) : IAsyncDisposable
 {
     private readonly ILogger log = logger ?? NullLogger.Instance;

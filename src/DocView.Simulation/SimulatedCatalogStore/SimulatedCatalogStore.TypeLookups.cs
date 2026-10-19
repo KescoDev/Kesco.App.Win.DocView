@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Сведения выбора типов стенда; справочник не фильтруется набором искусственных документов и текущей организацией.</summary>
+/// <summary>Stand type chooser facts; never filters the directory by the synthetic document population or current organization.</summary>
 /// <remarks>Named types and explicit SynonymGroup parents emulate DocTypeDALC relations. Ordinal comparison is a
 /// simulator substitute, not proof of SQL collation/localization. Immutable copied facts need no write gate.</remarks>
 public sealed partial class SimulatedCatalogStore : ITypeLookupReader

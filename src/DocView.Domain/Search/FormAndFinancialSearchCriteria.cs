@@ -1,15 +1,15 @@
 namespace DocView.Domain;
 
-/// <summary>Ищет зарегистрированных редакторов документа или электронной формы; списки объединяются через OR, как прежде.</summary>
+/// <summary>Searches recorded document or electronic-form editors; lists are OR as in legacy.</summary>
 public sealed class RecordedEditorCriterion : DocumentCriterion
 {
-    /// <summary>True выбирает разрешённое представление электронной формы, false — метаданные документа.</summary>
+    /// <summary>True selects the authorized electronic-form view, false selects document metadata.</summary>
     public bool ElectronicForm { get; }
-    /// <summary>Неизменные непустые идентификаторы сотрудников.</summary>
+    /// <summary>Immutable nonempty employee identities.</summary>
     public IReadOnlyList<int> Employees { get; }
-    /// <summary>Прежний запрос ChangedByMe дополнительно требует существующую запись сотрудника.</summary>
+    /// <summary>The legacy ChangedByMe query additionally requires an existing employee record.</summary>
     public bool RequireEmployeeRecord { get; }
-    /// <summary>Фиксирует явных зарегистрированных редакторов; неверный XML не заменяется текущим сотрудником.</summary>
+    /// <summary>Captures explicit recorded editors; never substitutes the current employee for malformed XML.</summary>
     public RecordedEditorCriterion(bool electronicForm, IReadOnlyList<int> employees, bool requireEmployeeRecord = false)
     {
         ElectronicForm = electronicForm; Employees = new DocumentIdsCriterion(employees).Ids;
@@ -17,14 +17,14 @@ public sealed class RecordedEditorCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Включительный диапазон Money1 в исходной валюте разрешённой электронной формы без преобразования валюты.</summary>
+/// <summary>Inclusive native-currency Money1 range on an authorized electronic form; no currency conversion.</summary>
 public sealed class FormAmountCriterion : DocumentCriterion
 {
-    /// <summary>Включительная нижняя сумма либо отсутствие нижнего ограничения.</summary>
+    /// <summary>Inclusive lower amount, or no lower restriction.</summary>
     public decimal? Minimum { get; }
-    /// <summary>Включительная верхняя сумма либо отсутствие верхнего ограничения.</summary>
+    /// <summary>Inclusive upper amount, or no upper restriction.</summary>
     public decimal? Maximum { get; }
-    /// <summary>Требует хотя бы одну границу; обратный интервал намеренно не даёт совпадений.</summary>
+    /// <summary>Requires at least one bound; reversed intervals deliberately match nothing.</summary>
     public FormAmountCriterion(decimal? minimum, decimal? maximum)
     {
         if (minimum is null && maximum is null) throw new ArgumentException("An amount bound is required.");
@@ -35,12 +35,12 @@ public sealed class FormAmountCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Дата платежа сопоставляется только типам документов с полем платежа, сохраняя прежнее сопоставление Date2.</summary>
+/// <summary>Payment date matches only document types declaring the payment field, preserving legacy Date2 mapping.</summary>
 public sealed class PaymentDateCriterion : DocumentCriterion
 {
-    /// <summary>Полуоткрытый календарный интервал. Условие отсутствия даты этим прежним параметром не поддерживается.</summary>
+    /// <summary>Half-open calendar interval. A missing-date predicate is not supported by this legacy option.</summary>
     public DocumentDateCriterion Bounds { get; }
-    /// <summary>Фиксирует непустые границы даты без метаданных инфраструктуры.</summary>
+    /// <summary>Captures nonempty date bounds without infrastructure metadata.</summary>
     public PaymentDateCriterion(DocumentDateCriterion bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);
@@ -49,28 +49,28 @@ public sealed class PaymentDateCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Находит документ, связанный с разрешённым договором с любым запрошенным зарегистрированным куратором.</summary>
+/// <summary>Finds a document linked from an authorized contract with any requested recorded curator.</summary>
 /// <remarks>Providers resolve the legacy contract-family root; empty means any non-null curator, including zero.</remarks>
 public sealed class ContractCuratorCriterion : DocumentCriterion
 {
-    /// <summary>Подходит любой перечисленный куратор; пустой набор означает любого зарегистрированного куратора.</summary>
+    /// <summary>Any listed curator may match; empty means any recorded curator.</summary>
     public IReadOnlyList<int> Employees { get; }
-    /// <summary>Фиксирует необязательный неизменный список сотрудников.</summary>
+    /// <summary>Captures an optional immutable employee list.</summary>
     public ContractCuratorCriterion(IReadOnlyList<int>? employees = null) =>
         Employees = employees is { Count: > 0 } ? new DocumentIdsCriterion(employees).Ids : Array.Empty<int>();
 }
 
-/// <summary>Тип документа отмечен как бухгалтерский документ или бухгалтерская справка.</summary>
+/// <summary>Document type is marked as an accounting document or accounting reference.</summary>
 public sealed class AccountingDocumentCriterion : DocumentCriterion { }
 
-/// <summary>Наличие или отсутствие параметров проводки нулевого типа в записях проводок документа либо договора.</summary>
+/// <summary>Presence or absence of type-zero posting parameters in either document or contract posting records.</summary>
 public sealed class AccountingPostingCriterion : DocumentCriterion
 {
-    /// <summary>True требует запись проводки, false — отсутствие с теми же фильтрами.</summary>
+    /// <summary>True requires a posting record; false requires absence using the identical filters.</summary>
     public bool Posted { get; }
-    /// <summary>Необязательный идентификатор бухгалтерской сущности; ноль остаётся явным прежним значением, а не любой сущностью.</summary>
+    /// <summary>Optional accounting-entity identity; zero remains an explicit legacy value rather than any entity.</summary>
     public int? AccountingId { get; }
-    /// <summary>Фиксирует правила проводки без зависимости от внешнего бухгалтерского каталога.</summary>
+    /// <summary>Captures posting semantics without depending on an external accounting catalog.</summary>
     public AccountingPostingCriterion(bool posted, int? accountingId = null)
     {
         if (accountingId is < 0) throw new ArgumentOutOfRangeException(nameof(accountingId));
@@ -78,31 +78,31 @@ public sealed class AccountingPostingCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Способ участия документа в финансовой операции.</summary>
+/// <summary>How a document participates in a financial operation.</summary>
 public enum FinancialDocumentRole
 {
-    /// <summary>Основание либо подтверждение без посторонних ролей договора и заявки.</summary>
+    /// <summary>Either basis or confirmation, excluding unrelated contract/application roles.</summary>
     Either,
-    /// <summary>Документ является основанием финансовой операции.</summary>
+    /// <summary>The document is the financial operation's basis.</summary>
     Basis,
-    /// <summary>Документ подтверждает финансовую операцию.</summary>
+    /// <summary>The document confirms the financial operation.</summary>
     Confirmation
 }
 
-/// <summary>Одно условие финансовой операции; отдельные прежние параметры остаются независимыми условиями существования.</summary>
+/// <summary>One financial-operation predicate; separate legacy options remain independent existential predicates.</summary>
 /// <remarks>For example, a type condition and a date condition may match different transactions, as in legacy.
 /// Do not turn these into a same-transaction group without recording a new intentional divergence.</remarks>
 public sealed class FinancialOperationCriterion : DocumentCriterion
 {
-    /// <summary>Фильтруемая роль участия.</summary>
+    /// <summary>Participation role being filtered.</summary>
     public FinancialDocumentRole Role { get; }
-    /// <summary>Наличие либо точное отрицание.</summary>
+    /// <summary>Presence or its exact negation.</summary>
     public bool Exists { get; }
-    /// <summary>Необязательный явный тип операции; пустое прежнее значение означает любой тип.</summary>
+    /// <summary>Optional explicit operation type; an empty legacy value means any type.</summary>
     public int? TypeId { get; }
-    /// <summary>Необязательная дата финансовой операции; отсутствие границ отличается от отсутствия условия даты.</summary>
+    /// <summary>Optional financial-operation date; absent bounds differ from an absent date condition.</summary>
     public DocumentDateCriterion? Date { get; }
-    /// <summary>Фиксирует одно независимое условие с сохранением прежних правил роли и даты.</summary>
+    /// <summary>Captures one independent predicate, retaining legacy role and date semantics.</summary>
     public FinancialOperationCriterion(FinancialDocumentRole role = FinancialDocumentRole.Either,
         bool exists = true, int? typeId = null, DocumentDateCriterion? date = null)
     {

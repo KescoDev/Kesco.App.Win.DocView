@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Подготовка результата средствами формата под управлением очереди; подтверждение физического файла не сбрасывает контрольную точку правок черновика.</summary>
+/// <summary>Queue-owned native output preparation; physical file evidence never resets the private dirty checkpoint.</summary>
 public sealed partial class DocumentEditingSession
 {
     // Protects the bounded count through sole-consumer ownership; no view or provider mutates this list.
@@ -13,7 +13,7 @@ public sealed partial class DocumentEditingSession
     private sealed record PreparedOutput(IEditingArtifactLease Lease, EditingPreparedOutput Descriptor);
     private PreparedOutput? preparedOutput;
 
-    /// <summary>Подготавливает или повторно использует точную версию после проверки доступа, затем повторно проверяет исходное состояние перед принятием подтверждения.</summary>
+    /// <summary>Prepares/reuses an exact revision after current access checks, then rechecks the baseline before accepting evidence.</summary>
     /// <remarks>Only the owned consumer calls this. The preparation adapter is the separate neutral port implemented
     /// by the composed source provider; unavailable implementations fail explicitly. Current B12 image signatures
     /// (including DB stamp/DSP) prohibit native rewriting, so this seam never pretends to render external stamp rows.
@@ -65,7 +65,7 @@ public sealed partial class DocumentEditingSession
             var confirmed = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
             if (confirmed != DocumentEditingAvailability.Available)
             { availability = confirmed; return null; }
-            // Публикация единственного обработчика атомарна с этой проверкой отмены; граф и контрольная точка изменений не меняются.
+            // Sole-consumer publication is atomic with this cancellation check; no graph or dirty checkpoint changes.
             var descriptor = new EditingPreparedOutput(candidate.Id, snapshot.Revision, snapshot.Format, candidate.Bytes, included.Length);
             preparedOutput = new(candidate, descriptor); accepted = true; return descriptor;
         }
@@ -75,14 +75,14 @@ public sealed partial class DocumentEditingSession
         }
     }
 
-    /// <summary>Сначала аннулирует описания, затем пробует ограниченное освобождение; ошибки сохраняют владение для закрытия или повторной попытки поставщика.</summary>
+    /// <summary>Invalidates descriptors first and then tries bounded cleanup; failures retain ownership for close/provider retry.</summary>
     private async Task InvalidatePreparedOutputAsync()
     {
         preparedOutput = null;
         foreach (var output in preparedArtifacts.ToArray()) await ReleasePreparedOutputAsync(output).ConfigureAwait(false);
     }
 
-    /// <summary>Освобождает только результат во владении сеанса; ошибка не скрывает принятое изменение графа и не теряет идентификатор для очистки.</summary>
+    /// <summary>Releases only a session-owned output; failure cannot hide an accepted graph mutation or lose cleanup identity.</summary>
     private async Task ReleasePreparedOutputAsync(IEditingArtifactLease output)
     {
         try { await output.DisposeAsync().ConfigureAwait(false); preparedArtifacts.Remove(output); }

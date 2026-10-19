@@ -6,7 +6,7 @@ using Serilog.Formatting;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Журналы по дате события и запуску, ограниченная собственная очистка при запуске и смене дня или размера.</summary>
+/// <summary>Event-date/run journals, bounded owned cleanup at startup/day/size rotation.</summary>
 internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
 {
     internal const string MarkerName = ".docview-log-day";
@@ -56,7 +56,7 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
             current?.Dispose(); current = next; currentDay = day; repair = false; estimatedBytes = 0; CleanExpired();
         }
         current!.Write(value);
-        estimatedBytes += 65536; // Консервативное ограниченное условие запуска сканирования не задерживает производителя; асинхронный потребитель единственный.
+        estimatedBytes += 65536; // Conservative bounded scan trigger; never delays a producer (single async consumer).
         if (options.FileSizeLimitBytes is { } limit && estimatedBytes >= limit) { estimatedBytes = 0; CleanExpired(); }
     }
     internal void CleanExpired()
@@ -79,7 +79,7 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
                     bool active = currentDay == day && Path.GetFileName(run) == options.ApplicationInstanceId.ToString("N");
                     RemoveParts(run, day < oldest); if (!active) RemoveEmpty(run, RunMarkerName);
                 }
-                // Очистка прежних общих суточных файлов, принадлежащих маркеру, при миграции; без неизвестных файлов и рекурсии.
+                // Migration cleanup of marker-owned legacy shared day files; no unknown files or recursion.
                 RemoveParts(date, day < oldest); RemoveEmpty(date, MarkerName);
             }
         }

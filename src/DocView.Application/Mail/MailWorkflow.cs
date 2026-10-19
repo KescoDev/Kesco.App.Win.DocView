@@ -5,54 +5,54 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Точные исходные данные и проверенный план почты, переданные исполнителю; без разрешения Download.</summary>
+/// <summary>Exact capture and validated B14 mail plan passed to the producer; no Download authorization.</summary>
 public sealed record MailPreparationRequest(MailDraft Draft, OutputPlan Plan)
 {
-    /// <summary>Исключает имена источников и закрытое содержимое черновика из случайной диагностики.</summary>
+    /// <summary>Excludes source names and private draft content from incidental diagnostics.</summary>
     public override string ToString() => nameof(MailPreparationRequest);
 }
 
-/// <summary>Одно уже открытое готовое вложение и независимое удержание его исполнителем.</summary>
+/// <summary>One already-open finished attachment and its independent producer hold.</summary>
 /// <remarks>Stream is read-only at position zero; the prepared owner closes it after transport consumption.
 /// Length and ItemId must match the exact plan. Paths are not part of this consumer contract.</remarks>
 public sealed record MailAttachmentRead(Guid ItemId, Stream Content, long Length, string ContentType);
 
-/// <summary>Все подготовленные вложения и допуск прежнего аудита и отметки почты, удерживаемые до завершения отправки.</summary>
+/// <summary>All prepared attachments plus legacy mail audit/mark admission, retained through send completion.</summary>
 public interface IPreparedMail : IPreparedDelivery
 {
-    /// <summary>Точная связь запроса, включая проверенный план и входные данные получателей и аудита.</summary>
+    /// <summary>Exact request binding, including the reviewed plan and recipient/audit inputs.</summary>
     MailPreparationRequest Preparation { get; }
-    /// <summary>Готовые вложения в точном выбранном порядке; неполная отправка запрещена.</summary>
+    /// <summary>Completed attachments in exact selected order; no partial send is permitted.</summary>
     ImmutableArray<MailAttachmentRead> Attachments { get; }
 }
 
-/// <summary>Подготовка потребителя и текущие сведения Email; реальная реализация предоставляется слоем интеграции.</summary>
+/// <summary>B14 consumer preparation and current Email facts; native implementation is supplied by B integration.</summary>
 public interface IMailPreparation
 {
-    /// <summary>Читает текущие источник, версию и независимые права Email без подстановки ранее зафиксированных прав.</summary>
+    /// <summary>Reads current source/version and independent Email rights without fallback to captured rights.</summary>
     ValueTask<OutputFactsReadResult> ReadFactsAsync(MailDraft draft, CancellationToken token);
-    /// <summary>Передаёт все подготовленные вложения и предпосылки исходного реального аудита и отметки почты либо ничего.</summary>
+    /// <summary>Transfers every prepared attachment and native legacy mail audit/mark prerequisites or nothing.</summary>
     /// <remarks>Caller owns a successful lease; producer cleans a throwing attempt. Mail business audit preserves
     /// LogEmail image/recipient writes and UID correlation; it is never replaced with Download or diagnostic logging.</remarks>
     ValueTask<IPreparedMail> PrepareAsync(MailPreparationRequest request, CancellationToken token);
 }
 
-/// <summary>Существующие правила отправки с сохранением копии EWS 2010/2013; имитатор является отдельной реализацией.</summary>
+/// <summary>Existing EWS 2010/2013 send-and-save-copy semantics; simulator is a separate implementation.</summary>
 /// <remarks>One dispatch only; no automatic retry of CreateItem/SendItem after response loss. Reads all owned
 /// streams during this awaited call and releases transport access before completion, even on exceptions.
 /// Production must use an established mailbox/allowed send-as contract, not mutate primary addresses.</remarks>
 public interface IMailTransport
 {
-    /// <summary>Однократно отправляет точный подготовленный запрос; Accepted означает принятие сервером, а не доставку получателю.</summary>
+    /// <summary>Sends the exact prepared request once; Accepted means server acceptance, never recipient delivery.</summary>
     ValueTask<DeliveryReceipt> SendAsync(IPreparedMail preparation, CancellationToken token);
-    /// <summary>Находит точное намерение по UID и возвращает подтверждение принятого ItemId либо Unknown; не отправляет.</summary>
+    /// <summary>Finds the exact UID intent, returning accepted ItemId evidence or Unknown; never sends.</summary>
     ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token);
 }
 
-/// <summary>Почтовая операция с полной подготовкой, завершающей проверкой Email и намерением единственной отправки.</summary>
+/// <summary>Mail use case preserving complete preparation, final Email review and one-send intent.</summary>
 public sealed class MailWorkflow(DeliveryCoordinator delivery, IMailPreparation preparation, IMailTransport transport)
 {
-    /// <summary>Проверяет исходные данные и передаёт одно ограниченное управляемое действие; изменения черновика интерфейса не меняют адресата.</summary>
+    /// <summary>Validates capture and delegates one finite owned action; GUI draft changes cannot retarget it.</summary>
     public Task<DeliveryReceipt> SendAsync(MailDraft draft, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(draft);
@@ -89,7 +89,7 @@ public sealed class MailWorkflow(DeliveryCoordinator delivery, IMailPreparation 
         }
     }
 
-    /// <summary>Явный поиск статуса по UID; не создаёт другое письмо, не меняет адреса и не повторяет архивный аудит.</summary>
+    /// <summary>Explicit UID status lookup; cannot create another letter, change addresses or repeat archive audit.</summary>
     public Task<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token) => actorId <= 0
         ? Task.FromResult(new DeliveryReceipt(intentId, DeliveryState.NotStarted, DeliveryIssue.Invalid))
         : delivery.ReconcileAsync(intentId, cancellation => transport.ReconcileAsync(intentId, actorId, cancellation), token);

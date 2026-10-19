@@ -3,28 +3,28 @@ using System.Globalization;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Локальная навигация страниц окна; не меняет общее содержимое, историю и исходные индексы.</summary>
+/// <summary>Window-local page navigation; these choices never change the shared content/history or source indices.</summary>
 public enum EditorPageNavigation
 {
-    /// <summary>Первая включённая страница в текущем логическом порядке.</summary>
+    /// <summary>First included page in current logical order.</summary>
     First,
-    /// <summary>Предыдущая включённая соседняя страница с пропуском исключённых строк.</summary>
+    /// <summary>Previous included neighbour, skipping excluded rows.</summary>
     Previous,
-    /// <summary>Следующая включённая соседняя страница с пропуском исключённых строк.</summary>
+    /// <summary>Next included neighbour, skipping excluded rows.</summary>
     Next,
-    /// <summary>Последняя включённая страница в текущем логическом порядке.</summary>
+    /// <summary>Last included page in current logical order.</summary>
     Last
 }
 
-/// <summary>Независимые от среды наблюдаемая навигация и ограниченный ввод с отсчётом от единицы для исходной панели редактора.</summary>
+/// <summary>Portable observed navigation and bounded one-based input for the legacy editor toolbar.</summary>
 public sealed partial class DocumentEditorViewModel
 {
     private string? pageNumberInput;
-    /// <summary>Число включённых страниц вывода; исключённые строки восстановления остаются в Pages, но не имеют номера навигации.</summary>
+    /// <summary>Included output count; excluded restore rows remain in Pages but have no navigation ordinal.</summary>
     public int IncludedPageCount => projection?.Included.Length ?? 0;
-    /// <summary>Текущий номер включённой страницы с единицы либо ноль для пустого, невыбранного или исключённого состояния.</summary>
+    /// <summary>One-based current included ordinal, or zero for an empty/unselected/excluded state.</summary>
     public int CurrentPageNumber => ActiveIncludedIndex is var index && index >= 0 ? index + 1 : 0;
-    /// <summary>Редактируемый ограниченный текст номера страницы, независимый от фактического выбора до подтверждения командой перехода.</summary>
+    /// <summary>Editable bounded page-number text, independent of actual selection until the Go command confirms it.</summary>
     public string PageNumber
     {
         get => pageNumberInput ?? (CurrentPageNumber == 0 ? "" : CurrentPageNumber.ToString(CultureInfo.InvariantCulture));
@@ -36,16 +36,16 @@ public sealed partial class DocumentEditorViewModel
             pageNumberInput = value; Changed();
         }
     }
-    /// <summary>Наблюдаемое действие выбора первой, предыдущей, следующей или последней страницы; параметром команды передаётся EditorPageNavigation.</summary>
+    /// <summary>Observed First/Previous/Next/Last selection action; pass EditorPageNavigation as the command parameter.</summary>
     public AsyncUiCommand NavigateCommand { get; private set; } = null!;
-    /// <summary>Подтверждает последний текст PageNumber без подмены недопустимого ввода другой страницей.</summary>
+    /// <summary>Confirms the latest PageNumber text without coercing invalid input to another page.</summary>
     public AsyncUiCommand GoToPageCommand { get; private set; } = null!;
 
     private bool CanNavigate => !IsClosed && !resolving && !running && !projecting && !IsCommandRunning && IncludedPageCount > 0;
-    /// <summary>Двоичный поиск в общем неизменяемом индексе текущего порядка вместо просмотра всех страниц.</summary>
+    /// <summary>Binary lookup into the shared immutable current-order index, rather than a scan of every page.</summary>
     private int ActiveIncludedIndex => activePage is { } id && projection is { } index && index.Indices.TryGetValue(id, out int position)
         ? index.IncludedIndices.BinarySearch(position) : -1;
-    /// <summary>Регистрирует неизменяющие команды с тем же владением отменой, ошибками и освобождением, что и физические действия.</summary>
+    /// <summary>Registers nonmutating commands with the same cancellation/error/disposal ownership as physical actions.</summary>
     private void InitializeNavigationCommands()
     {
         NavigateCommand = LocalCommand(_ => CanNavigate,
@@ -59,7 +59,7 @@ public sealed partial class DocumentEditorViewModel
             NavigateTo(number - 1);
         });
     }
-    /// <summary>Создаёт наблюдаемое немедленное действие интерфейса; не отправляет произвольные обратные вызовы в очередь операций Domain.</summary>
+    /// <summary>Creates an observed immediate UI action; it never posts arbitrary callbacks into the Domain operation queue.</summary>
     private AsyncUiCommand LocalCommand(Predicate<object?> available, Predicate<object?> valid, Action<object?> action)
     {
         var command = new AsyncUiCommand((parameter, token) =>
@@ -68,7 +68,7 @@ public sealed partial class DocumentEditorViewModel
             () => { status = "Не удалось выполнить действие просмотра."; Changed(); });
         command.PropertyChanged += CommandChanged; commands.Add(command); return command;
     }
-    /// <summary>Сохраняет выбор ближайшего соседа, даже если выбрана строка восстановления, а не включённая страница.</summary>
+    /// <summary>Preserves nearest-neighbour semantics even when a restore row, rather than an included page, is selected.</summary>
     private int NavigationIndex(EditorPageNavigation direction)
     {
         if (projection is not { } index || index.Included.IsEmpty) return -1;
@@ -83,7 +83,7 @@ public sealed partial class DocumentEditorViewModel
         };
         return target >= 0 && target < index.Included.Length ? target : -1;
     }
-    /// <summary>Применяет уже проверенный локальный выбор внутри собственной команды; прежняя работа области просмотра отменяется событиями состояния.</summary>
+    /// <summary>Applies an already-validated local selection inside its own command; old viewport work is cancelled by state events.</summary>
     private void NavigateTo(int includedIndex)
     {
         if (projection is not { } current || includedIndex < 0 || includedIndex >= current.Included.Length) return;

@@ -5,10 +5,10 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Несекретные пиковые показатели памяти и CPU одного полностью завершившегося собственного рабочего процесса изображений.</summary>
+/// <summary>Non-sensitive high-water memory and CPU evidence for one completely exited owned imaging worker.</summary>
 internal readonly record struct EditingWorkerMetrics(long PeakWorkingSetBytes, long PeakCommittedBytes, long CpuMs);
 
-/// <summary>Однократно читает фактические счётчики Windows через удерживаемый транспортом дескриптор процесса без периодического замера и таймера.</summary>
+/// <summary>Reads actual Windows counters once through the transport's retained process handle, without a sampler or timer.</summary>
 /// <remarks>EditingWorkerTransport calls this only for Debug diagnostics, after finite exit/cleanup and
 /// before disposing its Process. The borrowed handle remains owned by that Process. Unsupported platforms,
 /// unavailable counters and denied queries return null; telemetry never changes native output acceptance.
@@ -16,7 +16,7 @@ internal readonly record struct EditingWorkerMetrics(long PeakWorkingSetBytes, l
 /// allocation or a whole-application peak. See the linked native API in document-editor-acceptance.md.</remarks>
 internal static class WindowsEditingWorkerMetrics
 {
-    /// <summary>Возвращает необязательное фактическое подтверждение завершившегося процесса; вызывающая сторона владеет сроком жизни и отдельно наблюдает ошибки операций библиотеки.</summary>
+    /// <summary>Returns optional actual exited-worker evidence; the caller owns lifetime and observes native operation errors separately.</summary>
     internal static EditingWorkerMetrics? ReadExited(Process process)
     {
         if (!OperatingSystem.IsWindows()) return null;
@@ -36,7 +36,7 @@ internal static class WindowsEditingWorkerMetrics
         return resident > 0 && commit > 0 && cpu >= 0 ? new(resident, commit, cpu) : null;
     }
 
-    /// <summary>ABI PROCESS_MEMORY_COUNTERS с размером указателя; неиспользуемые поля сохранены ради выравнивания x86/x64.</summary>
+    /// <summary>Pointer-sized PROCESS_MEMORY_COUNTERS ABI; unused fields remain present to preserve native alignment on x86/x64.</summary>
     [StructLayout(LayoutKind.Sequential)]
     private struct ProcessMemoryCounters
     {

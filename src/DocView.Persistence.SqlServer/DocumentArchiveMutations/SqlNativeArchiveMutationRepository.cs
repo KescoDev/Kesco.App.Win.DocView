@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходные объединение и удаление master и удаление электронных данных с полными исходными сведениями и каскадными действиями сервера.</summary>
+/// <summary>Original master merge/delete and electronic-data delete, with source full facts and server-owned cascades.</summary>
 /// <remarks>No mode-zero 'test' dispatch, client cascades, audit writes, outer transaction, new procedure or retry.</remarks>
 public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabaseExecutor database, INonQueryDatabaseExecutor procedures,
     string machineName) : INativeArchiveMutationRepository
@@ -65,7 +65,7 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         request.Validate();
         if (request.Kind == NativeArchiveMutationKind.ElectronicFormDelete && !request.DeletesWholeDocument)
         {
-            // Общий исходный DocDataData.Delete(docID): удаление одной строки представления. Триггеры отвечают за все последствия для связей, лиц и уведомлений.
+            // Generic source DocDataData.Delete(docID), one-row view delete. Triggers own all relation/person/notification effects.
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.ElectronicData", """
                 DELETE
                 FROM vwДокументыДанные
@@ -77,8 +77,8 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         }
         if (request.Kind == NativeArchiveMutationKind.Merge && request.Merge!.SurvivingDocumentId == request.First.Properties.DocumentId)
         {
-            // PropertiesDBDocDialog.SaveDoc применяет реквизиты первого окна перед передачей главного документа, только если тот сохраняется.
-            // Это исходные столбцы свойств. Полей аудита, поддерживаемых клиентом, и фиктивного обновления для снятия запрета прав нет.
+            // PropertiesDBDocDialog.SaveDoc applies the first dialog's requisites before master transfer only when it survives.
+            // These are original property columns. No client-maintained audit fields or fake permission-unlocking update.
             var values = request.First.Properties.Values;
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.MergeProperties", """
                 UPDATE vwДокументы SET КодТипаДокумента = @TypeID,

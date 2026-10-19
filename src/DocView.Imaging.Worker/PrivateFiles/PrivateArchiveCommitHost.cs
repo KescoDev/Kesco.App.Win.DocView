@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Изолированная публикация неизменного файла стенда с устойчивым точным владением, отдельная от реального SQL и кодеков.</summary>
+/// <summary>Isolated immutable stand file publication with durable exact ownership, separate from native SQL and codecs.</summary>
 /// <remarks>Parent owns finite process deadlines. One shared artifact lock and held stand marker protect all source/
 /// target IO and ledger updates. Interrupted copies are retained, never resumed automatically. Canonical files survive
 /// preparation/stage cleanup; only explicit exact ledger deletion may remove them. No document metadata/checkpoint.</remarks>
@@ -20,7 +20,7 @@ internal static class PrivateArchiveCommitHost
         RespectNullableAnnotations = true
     };
 
-    /// <summary>Принимает ограниченный скалярный пакет stdin и конец потока; выдаёт замкнутые подтверждения без путей и текста исключений.</summary>
+    /// <summary>Consumes one bounded scalar stdin frame and EOF; emits closed acknowledgements without paths or exception text.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -52,7 +52,7 @@ internal static class PrivateArchiveCommitHost
         catch { return 4; }
     }
 
-    /// <summary>Публикует, наблюдает и удаляет только точный файл операции на стенде с общим устойчивым удержанием артефакта.</summary>
+    /// <summary>Publishes/observes/deletes only an exact operation-owned stand file under the shared durable artifact lease.</summary>
     private static PrivateArchiveCommitReply Execute(PrivateArchiveCommitRequest request)
     {
         string root = PrivateSaveArtifactProtocol.ValidateRoot(request.PrivateRoot);
@@ -96,7 +96,7 @@ internal static class PrivateArchiveCommitHost
         return new(request.OperationId, Sealed: true);
     }
 
-    /// <summary>Закрепляет точное защищённое владение и доступ чтения окончательного файла для независимой проверки средствами формата.</summary>
+    /// <summary>Pins exact sealed ownership and a canonical read share for the independent native inspector.</summary>
     /// <remarks>Transfers root/marker/file leases to the caller; the inspector checks length/hash/pages once
     /// while these leases stay held. Ownership validation alone never confirms content or document rights.</remarks>
     internal static CanonicalReadLease OpenForProbe(PrivateArchiveCommitRequest request)
@@ -126,7 +126,7 @@ internal static class PrivateArchiveCommitHost
         finally { if (!transferred) { guard?.Dispose(); marker?.Dispose(); rootLease?.Dispose(); } }
     }
 
-    /// <summary>Резервирует байты окончательного дискового хранения без очистки частичного и завершённого владения.</summary>
+    /// <summary>Reserves canonical disk bytes without sweeping partial or completed ownership.</summary>
     private static void CheckCapacity(string records, PrivateSaveArtifactDescriptor artifact)
     {
         if (Directory.EnumerateFileSystemEntries(records).Take(2 * PrivateSaveArtifactProtocol.MaximumOperations + 1).Count() >
@@ -138,7 +138,7 @@ internal static class PrivateArchiveCommitHost
         if (reserved > PrivateSaveArtifactProtocol.MaximumRetainedBytes - artifact.Bytes) throw new CommitCapacityException();
     }
 
-    /// <summary>Читает ограниченное владение, привязанное к корню; неверные метаданные не дают физического доступа и удаления файла.</summary>
+    /// <summary>Reads bounded root-bound ownership; malformed metadata never grants physical file access/deletion.</summary>
     private static CommitRecord? ReadRecord(string path)
     {
         PrivateOwnedFileScope.RejectReparse(path); if (!File.Exists(path)) return null;
@@ -155,7 +155,7 @@ internal static class PrivateArchiveCommitHost
         PrivateSaveArtifactProtocol.ValidateDescriptor(record.Artifact); return record;
     }
 
-    /// <summary>Сбрасывает полные технические метаданные на носитель до условной публикации в том же каталоге под общей блокировкой.</summary>
+    /// <summary>Flushes complete technical metadata before same-directory conditional publication under the shared lock.</summary>
     private static void WriteRecord(string target, CommitRecord record, bool overwrite)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(record, Json);
@@ -170,7 +170,7 @@ internal static class PrivateArchiveCommitHost
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    /// <summary>Только закрытое скалярное владение содержимым; идентичность и свойства БД и повторно исполнимые запросы отсутствуют.</summary>
+    /// <summary>Private scalar content ownership only; database identity/properties and replayable requests are absent.</summary>
     private sealed record CommitRecord(Guid OperationId, int ArchiveId, string RootSha256, Guid StageToken,
         PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1);
     private sealed class CommitConflictException : Exception;
@@ -178,16 +178,16 @@ internal static class PrivateArchiveCommitHost
     private sealed class CommitCapacityException : Exception;
 }
 
-/// <summary>Удерживает точное чтение окончательного файла во владении рабочего процесса; декодеры формата заимствуют Path до гарантированного освобождения.</summary>
+/// <summary>Worker-owned exact canonical read guard; native decoders borrow Path until deterministic disposal.</summary>
 internal sealed class CanonicalReadLease(string path, FileStream rootLease, FileStream marker, FileStream guard) : IDisposable
 {
-    /// <summary>Доверенный закрытый путь; не аргумент командной строки, запись журнала и квитанция полномочий документа.</summary>
+    /// <summary>Trusted private path; never CLI/logging or a document authority receipt.</summary>
     internal string Path { get; } = path;
-    /// <summary>Освобождает доступ чтения окончательного файла до блокировки отметки и владения корнем; содержимое не создаёт и не удаляет.</summary>
+    /// <summary>Releases the canonical read share before the marker/root ownership lock; creates/deletes no content.</summary>
     public void Dispose() { guard.Dispose(); marker.Dispose(); rootLease.Dispose(); }
 }
 
-/// <summary>Ошибка владения из замкнутого набора без закрытых пути, записи и исходного сообщения исключения.</summary>
+/// <summary>Closed ownership failure with no private path, record or original exception message.</summary>
 internal sealed class OwnedCanonicalReadException(string code) : IOException("Canonical ownership observation failed.")
 {
     internal string Code { get; } = code;

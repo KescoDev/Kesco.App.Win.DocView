@@ -5,26 +5,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Отдельно наблюдаемые шаги после уже зафиксированной подписи; ни один не представляет саму транзакцию подписи.</summary>
+/// <summary>Separately observed steps following an already committed signature; none represents the signature transaction itself.</summary>
 public enum SignatureFollowupStep
 {
-    /// <summary>Настроенный текст сообщения, определённый до аннулирования рабочего источника необязательным удалением.</summary>
+    /// <summary>Configured message text resolved before optional removal invalidates its work origin.</summary>
     MessageTemplate,
-    /// <summary>Отметка прочтения одного разрешённого текущего или замещаемого сотрудника, уже зафиксированная к моменту выдачи.</summary>
+    /// <summary>Read mark for one authorized current/substitute employee, already committed when yielded.</summary>
     ReadMessages,
-    /// <summary>Одно подтверждённое полное рабочее действие для зафиксированного сотрудника рабочей области.</summary>
+    /// <summary>One confirmed complete work action for the captured workspace employee.</summary>
     EndWork,
-    /// <summary>Вызывающая сторона может открыть явный редактор получателей; само событие не отправляет сообщение.</summary>
+    /// <summary>The caller may open an explicit recipient editor; this event never sends the message.</summary>
     MessageReady
 }
 
-/// <summary>Один результат или квитанция продолжения; потребитель синхронно регистрирует историю до запроса следующего события.</summary>
+/// <summary>One follow-up outcome/receipt; consumers register history synchronously before requesting the next event.</summary>
 /// <remarks>MessageText is UI input only, never diagnostic data. Failed steps do not undo or repeat the signature.
 /// A failed end-work write can be uncertain; owner re-reads its workspace rather than replaying automatically.</remarks>
 public sealed record SignatureFollowupEvent(SignatureFollowupStep Step, bool Failed = false,
     MessageReadReceipt? ReadReceipt = null, WorkBatchReceipt? WorkReceipt = null, string? MessageText = null, bool Uncertain = false);
 
-/// <summary>Наблюдаемая подготовка прочтения, работы и сообщений после фиксации с сохранением выбранного удаления.</summary>
+/// <summary>Observed B11 post-commit read/work/message preparation preserving the selected remove option (DIV-072).</summary>
 /// <remarks>Initiated after the ViewModel records the actual signature receipt/history. Async iteration gives the
 /// caller each confirmed read/work receipt before any later cancellation, so portable presentation can register
 /// history on its own context. Dependencies own finite deadlines; service has no UI context/timers/background task.
@@ -33,7 +33,7 @@ public sealed record SignatureFollowupEvent(SignatureFollowupStep Step, bool Fai
 public sealed class SignaturePostCommitService(DocumentSignatureService signatures, MessageReadService read,
     WorkBatchService work, ILogger<SignaturePostCommitService> logger)
 {
-    /// <summary>Однократно выполняет разрешённые продолжения подтверждённого добавления; ошибки являются явными событиями, а не автоматическими повторами записи.</summary>
+    /// <summary>Runs authorized follow-ups once for a confirmed add; failures are explicit events, never automatic write retries.</summary>
     public async IAsyncEnumerable<SignatureFollowupEvent> RunAsync(DocumentSignatureSnapshot original,
         DocumentSignatureIntent intent, DocumentSignatureReceipt committed, int workspaceEmployeeId,
         [EnumeratorCancellation] CancellationToken token)
@@ -54,7 +54,7 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
         string? message = null; bool failed = false, completed = false; var watch = Stopwatch.StartNew();
         try
         {
-            // Определяем в исходном контексте до явного завершения работы, намеренно удаляющего его принадлежность.
+            // Resolve under the original origin before explicit end-work intentionally removes its membership.
             if (intent.SendMessage)
             {
                 var messageScope = original.Scope.Origin is CatalogDocumentContext or SearchResultsContext
@@ -70,7 +70,7 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
                 if (failed) yield return new(SignatureFollowupStep.MessageTemplate, Failed: true);
             }
 
-            // Прежняя система отмечает сообщения прочитанными только в ветви отправки; одна подпись не должна незаметно читать их.
+            // Legacy marks messages read only in the send-message branch; a bare signature must not silently read them.
             if (intent.SendMessage)
             {
                 bool readFailed = false;

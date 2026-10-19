@@ -2,15 +2,15 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Явное преобразование и упаковка отсчётов вывода BMP в TIFF; заметки Keep отдельны, заметки Burn сохраняют собственные цвета.</summary>
+/// <summary>Explicit sample conversion/packing for BMP TIFF output; Keep notes remain separate and Burn notes retain their own colours.</summary>
 public static partial class RasterTiffDocumentOutputWriter
 {
-    /// <summary>Для цветных слоёв после монохромного преобразования основы Burn требует RGB8; без включения слоёв монохромный вывод использует исходные серые отсчёты и упакованные биты.</summary>
+    /// <summary>Burn requires RGB8 to represent coloured layers after mono base conversion; unburned mono uses native gray/packed bits.</summary>
     private static TiffSampleLayout Layout(NativeOutputPage page) =>
         page.Annotations == NativeAnnotationOutput.Burn || !NativePixelColorConversion.IsMonochrome(page.Color)
             ? new(8, 3, 2, 1, 1) : new(page.Color == NativePixelColor.BlackWhite ? 1 : 8, 1, 1, 1, 1);
 
-    /// <summary>Меняет только допустимые фактические пиксели RGB до рисования слоёв; нулевое заполнение плитки не меняется.</summary>
+    /// <summary>Changes only admitted actual RGB pixels before drawing layers; zero tile padding is untouched.</summary>
     private static void ConvertBase(byte[] pixels, NativePixelColor color, int columns, int rows, CancellationToken token)
     {
         if (!NativePixelColorConversion.IsMonochrome(color)) return;
@@ -26,7 +26,7 @@ public static partial class RasterTiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Упаковывает преобразованные скалярные отсчёты в UINT MINISBLACK, для чёрно-белого — старшим битом вперёд, с однозначным нулевым заполнением краёв плитки.</summary>
+    /// <summary>Packs converted scalar samples into UINT MINISBLACK, MSB-first for BW, with deterministic zero tile-edge padding.</summary>
     private static void PackMonochrome(byte[] pixels, byte[] target, int bits, int columns, int rows, CancellationToken token)
     {
         Array.Clear(target); int stride = Tile * bits / 8;

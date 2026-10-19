@@ -5,10 +5,10 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Канонические заметки PDF DocView, сохранённые редактируемыми записями Wang либо отдельно включаемые в пиксели TIFF.</summary>
+/// <summary>Canonical DocView PDF notes retained as editable Wang records or composed separately into TIFF pixels.</summary>
 internal sealed partial class PdfTiffOutputSource
 {
-    /// <summary>Объединяет только исходные поддерживаемые профили, явные цели, удаления и новые заметки; посторонние сохраняемые данные вызывают отказ.</summary>
+    /// <summary>Merges only original supported profiles, explicit targets/removals and new notes; foreign retained data fails closed.</summary>
     private static ImmutableArray<NativeAnnotationEdit> ResolveLayers(FpdfPageT page, NativeOutputPage intent,
         NativeConvertedLayerBudget budget, PdfRasterWindow window, CancellationToken token)
     {
@@ -56,7 +56,7 @@ internal sealed partial class PdfTiffOutputSource
         if (!intent.Edits.IsDefaultOrEmpty)
             foreach (var edit in intent.Edits.Where(edit => edit.SourceOrdinal is null)) result.Add(Project(edit, intent, window));
         if (result.Count > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
-        // Wang рисует в постоянном порядке числовых индексов. Перенумерация прежних меток PDF изменила бы идентификатор заметки.
+        // Wang paints stable numeric index order. Renumbering historical PDF labels would change note identity.
         int? previous = null;
         foreach (var note in result)
         {
@@ -67,7 +67,7 @@ internal sealed partial class PdfTiffOutputSource
         return result.ToImmutable();
     }
 
-    /// <summary>Приводит к сетке только геометрию заметок целевого формата; исходные пункты, шрифты и текст остаются неизменными в источнике и черновике.</summary>
+    /// <summary>Snaps only target-format note geometry; original points/fonts/text remain immutable in the source and draft.</summary>
     private static NativeAnnotationEdit Project(NativeAnnotationEdit edit, NativeOutputPage intent, PdfRasterWindow window)
     {
         edit.Validate(); var bounds = edit.Bounds;
@@ -80,7 +80,7 @@ internal sealed partial class PdfTiffOutputSource
         result.Validate(); return result;
     }
 
-    /// <summary>Сохраняет только однозначное авторское время UTC; при отсутствии дату назначает средство записи Wang во время первой подготовки TIFF.</summary>
+    /// <summary>Preserves only unambiguous authored UTC timestamps; absent date is assigned at first TIFF preparation by Wang writer.</summary>
     private static int? CreationTime(FpdfAnnotationT annotation)
     {
         string? value = PdfAnnotationMetadataReader.ReadString(annotation, "CreationDate", 32, strict: true);

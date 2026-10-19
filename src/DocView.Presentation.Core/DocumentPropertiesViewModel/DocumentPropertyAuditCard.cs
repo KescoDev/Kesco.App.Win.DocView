@@ -2,21 +2,21 @@ using System.Globalization;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Зафиксированные сведения аудита только для чтения в локальной карточке автора или редактора; не полный профиль сотрудника и не разрешение доступа.</summary>
+/// <summary>Captured, read-only audit facts for the local author/editor card, never a full employee profile or permission grant.</summary>
 /// <remarks>The property ViewModel captures already-loaded original values before opening the owned window.
 /// It performs no directory/network read and the card cannot modify audit fields or the property draft.</remarks>
 public sealed record DocumentPropertyAuditCard(int DocumentId, int EmployeeId, string EmployeeCaption, bool IsCreator, DateTime TimestampUtc)
 {
-    /// <summary>Роль сотрудника в зафиксированной исходной версии документа.</summary>
+    /// <summary>Role of this employee in the captured original document revision.</summary>
     public string RoleCaption => IsCreator ? "Автор документа" : "Редактор документа";
-    /// <summary>Безопасное представление для случайной диагностики; имена и значения аудита остаются только выводом интерфейса.</summary>
+    /// <summary>Safe incidental diagnostic representation; names and audit values remain UI output only.</summary>
     public override string ToString() => nameof(DocumentPropertyAuditCard);
 }
 
-/// <summary>Независимое от среды представление только для форматирования исходной серверной отметки времени аудита UTC.</summary>
+/// <summary>Portable format-only representation of the original server-owned UTC audit timestamp.</summary>
 public static class DocumentPropertyAuditDisplay
 {
-    /// <summary>Форматирует существующее поле аудита UTC в местное dd.MM.yyyy HH:mm:ss либо явно обозначает недоступность отсутствующего или служебного значения.</summary>
+    /// <summary>Formats an existing UTC audit field as local dd.MM.yyyy HH:mm:ss, or explicitly unavailable for an absent/sentinel value.</summary>
     /// <remarks>SQL returns raw UTC values with Unspecified kind. As in the existing property view,
     /// the field's contract determines UTC; this does not mutate stored values or optimistic revision comparisons.
     /// The optional zone makes display conversion testable without changing the machine's timezone.</remarks>

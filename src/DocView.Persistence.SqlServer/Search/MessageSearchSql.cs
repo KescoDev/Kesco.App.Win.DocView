@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Формирует условия одного сообщения через существующие разрешённые представления, совместимые с SQL 2008 R2.</summary>
+/// <summary>Compiles B08 same-message predicates through existing authorized views, compatible with SQL2008R2.</summary>
 /// <remarks>Called only by SqlFoundSearchStore inside its found-set write transaction. Owns SQL/parameters,
 /// never connections or readers. Lists use one XML parameter each; original message text is never logged.</remarks>
 internal static class MessageSearchSql
 {
-    /// <summary>Строит один связанный EXISTS; оба фильтра участников относятся к его единственному псевдониму сообщения.</summary>
+    /// <summary>Builds one correlated EXISTS; both participant filters refer to its single message alias (DIV-024).</summary>
     internal static string Compile(MessageSearchCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string view = criterion.Scope switch { MessageSearchScope.Incoming => "vwСообщенияВходящие",

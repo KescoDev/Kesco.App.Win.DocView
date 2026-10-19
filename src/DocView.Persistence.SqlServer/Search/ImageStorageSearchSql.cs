@@ -2,13 +2,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Формирует выбор хранилища через разрешённые представления изображений и существующий каталог вложенных множеств.</summary>
+/// <summary>Compiles storage selection through authorized image views and the existing nested-set catalog.</summary>
 /// <remarks>Called by the found compiler inside its DataAccess transaction. Values are parameters;
 /// SQL2008R2-compatible relational expansion keeps missing roots empty (DIV-022), without client ID lists.
 /// Negative selection retains legacy document-wide absence plus existence of at least one image.</remarks>
 internal static class ImageStorageSearchSql
 {
-    /// <summary>Строит одно замкнутое условие без выполнения SQL и изменения схемы и данных каталога.</summary>
+    /// <summary>Builds one closed predicate without executing SQL or changing schema/catalog data.</summary>
     internal static string Compile(ImageStorageCriterion criterion, string key, IDictionary<string,object?> parameters)
     {
         parameters[key] = criterion.StorageId;
@@ -21,7 +21,7 @@ internal static class ImageStorageSearchSql
         return $"EXISTS(SELECT 1 {source} AND {PositiveCondition(criterion, key, parameters)})";
     }
 
-    /// <summary>Формирует положительное размещение для общего условия метаданных одного изображения.</summary>
+    /// <summary>Compiles positive placement for the shared same-image metadata predicate.</summary>
     internal static string PositiveCondition(ImageStorageCriterion criterion, string key, IDictionary<string,object?> parameters)
     {
         if (criterion.Excluded) throw new ArgumentException("Exclusion applies to the whole document.", nameof(criterion));

@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные варианты ответа документа, нового документа и отмены без сохранения, печати, объединения и автоматического выбора.</summary>
+/// <summary>Original callback document/New/Cancel choices; no save, print, merge or automatic selection.</summary>
 internal sealed class LegacyLaunchChoiceWindow : Window, IOwnedLookupWindow
 {
     private readonly LegacyLaunchChoiceViewModel model;

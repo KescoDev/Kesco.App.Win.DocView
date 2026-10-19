@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Связывает существующее представление факсов с фактическими сохранением и связью в явно закрытом демонстрационном архиве.</summary>
+/// <summary>Connects the existing fax view to actual B13 save/association in an explicitly private demo archive.</summary>
 /// <remarks>No native fax identity or server is inferred. The feature owns its runtime and dialogs until actual
 /// close. A retained operation is reconciled through the original B13 journal, never submitted again.</remarks>
 internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)
@@ -30,7 +30,7 @@ internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)
     {
         workspace = new(1, [row], new SimulatedDeliveryEndpoint());
         delivery = new(new SimulatedDeliveryAttemptStore());
-        // Те же представление и модель, что у фабрики; дополнительная композиция также владеет средой сохранения.
+        // Same A-owned view/model as its factory; the B composition additionally owns the B13 runtime.
         var model = new FaxViewModel(new(workspace, workspace, delivery), new(1, 1, FaxDirection.Incoming, false), save: SaveAsync);
         window = new(model, ReleaseAsync) { Owner = parent, Title = "Тестовый режим — факс и сохранение в частный архив" };
         return window;
@@ -83,8 +83,8 @@ internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)
             else await model.DisposeAsync();
         }
         if (request is null) return Cancelled();
-        // Закрепляем идентификатор перед любым ожидаемым допуском и отправкой. Даже исключение или потеря результата не могут
-        // позволить второму щелчку создать другую операцию или вызвать второе сохранение.
+        // Pin identity before entering any awaited admission/dispatch. Even a thrown/lost result cannot
+        // make a second click allocate another operation or invoke a second save.
         observation = new(operation, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted,
             null, request.Required, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = DocumentSaveBackend.SimulatorArchive };

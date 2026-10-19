@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Исходный идентификатор аудита архивного изображения и получателя для владельцев отметок почты и связи UID.</summary>
+/// <summary>Original archive-image/recipient audit identity used by native mail mark/UID correlation owners.</summary>
 public sealed record MailAuditRow(Guid IntentId, Guid ItemId, int ActorId, int RecipientIndex, int LogEmailId);
-/// <summary>Исходный предметный аудит, отдельный от закрытого журнала отправки и диагностического журнала.</summary>
+/// <summary>Original business audit, distinct from private send journal and diagnostic logging.</summary>
 public interface IMailBusinessAudit
 {
-    /// <summary>Создаёт исходные строки LogEmail для пар выбранных архивных изображений и получателей; локальные файлы не создают выдуманных архивных строк.</summary>
+    /// <summary>Creates original LogEmail rows for selected archive images/recipient pairs; local files create no invented archive rows.</summary>
     ValueTask<ImmutableArray<MailAuditRow>> CreateAsync(MailPreparationRequest request, CancellationToken token);
-    /// <summary>Связывает точные исходные строки с фактическими EWS ConversationId и ItemId после сверки UID.</summary>
+    /// <summary>Associates exact original rows with actual EWS ConversationId/ItemId after UID reconciliation.</summary>
     ValueTask CorrelateAsync(ImmutableArray<MailAuditRow> rows, string conversationId, string itemId, CancellationToken token);
 }

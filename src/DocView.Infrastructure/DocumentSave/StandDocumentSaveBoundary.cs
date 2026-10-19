@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Полномочия отдельного сохранения: закрытые идентификаторы каталога, однократная публикация файла, точные проверки и обязательные группы.</summary>
+/// <summary>Standalone B13 save authority: private catalog IDs, one-shot file publication, exact probes and required groups.</summary>
 /// <remarks>Explicit simulator composition only. Never calls SQL, native finalization, Work/mail/form integrations
 /// or a native dirty checkpoint. One active/sixteen waiting operations, five-minute deadline including queue wait;
 /// caller owns awaited tasks. Full private CAS coordinates other owners; failures never retry or delete content.
@@ -30,14 +30,14 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Адаптер чтения сведений свойств для проверок доступа редактора стенда; реальные записи свойств не подменяются.</summary>
+    /// <summary>Read-only B11 facts adapter for stand editor access checks; native property writes are never substituted.</summary>
     public IDocumentPropertyStore Properties => new StandDocumentSavePropertyReader(this);
-    /// <summary>Явное отдельное происхождение; не подразумевает реальную серверную операцию и разрешение очистки.</summary>
+    /// <summary>Explicit standalone provenance; no native server operation or cleanup permission follows.</summary>
     public DocumentSaveBackend Backend => DocumentSaveBackend.SimulatorArchive;
-    /// <summary>Собственное удаление отдельных метаданных с неизменным историческим подтверждением; окончательные файлы сохраняются.</summary>
+    /// <summary>Owned standalone metadata deletion with immutable historical proof; canonical files remain intact.</summary>
     public bool CanDeleteImages => true;
 
-    /// <summary>Фиксирует доверенную конфигурацию имитатора; создание не выполняет файловый ввод-вывод и SQL.</summary>
+    /// <summary>Captures trusted simulator configuration; construction performs no filesystem or SQL IO.</summary>
     public StandDocumentSaveBoundary(string workerExecutable, ProcessDocumentSaveArtifactStore artifacts,
         ILoggerFactory logging, int actorId, int archiveId, string standRoot, StandSaveDirectory directory,
         string? catalogRoot = null, Func<StandSaveFaultPoint, Guid, CancellationToken, Task>? fault = null)
@@ -53,11 +53,11 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         files = new(artifacts, workerExecutable, logging.CreateLogger<StandDocumentSaveFiles>(), archiveId, this.standRoot);
     }
 
-    /// <summary>Заменяет явные тестовые сведения без ввода-вывода; последующие вызовы перепроверяют весь неизменный снимок.</summary>
+    /// <summary>Replaces explicit fixture facts without IO; subsequent calls recheck this whole immutable snapshot.</summary>
     public void ConfigureDirectory(StandSaveDirectory value)
     { ArgumentNullException.ThrowIfNull(value); value.Validate(); Volatile.Write(ref directory, value); }
 
-    /// <summary>Однократно связывает фактический общий реестр редакторов корня до включения замены существующей формы.</summary>
+    /// <summary>Binds the root's actual shared editor registry once before enabling existing-form replacement.</summary>
     /// <remarks>No IO or ownership transfer. Root owns/drains the registry; this boundary only borrows it
     /// to reserve absence of affected editors across one dispatch. A different replacement registry is refused.</remarks>
     public void ConfigureEditingRegistry(DocumentEditingOwnerRegistry value)
@@ -67,7 +67,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("The editing registry is already bound.");
     }
 
-    /// <summary>Однократно связывает фактических владельцев получения корня; локальная занятость служит подсказкой отказа без ожидания очередей на этой границе.</summary>
+    /// <summary>Binds actual root acquisition owners once; local occupancy is a denial hint without queue waits under this boundary.</summary>
     public void ConfigureAcquisitionEditingOwners(DocumentAcquisitionEditingOwners value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -77,7 +77,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("Acquisition owners are already bound.");
     }
 
-    /// <summary>Явно создаёт или открывает закрытое пустое пространство; неверные и чужие каталоги не сбрасываются.</summary>
+    /// <summary>Explicitly creates or reopens the private empty namespace; malformed/foreign catalogs never reset.</summary>
     public Task<SimulatorDocumentContext> InitializeAsync(CancellationToken token) => OwnedAsync("Initialize", Guid.Empty, async ct =>
     {
         var current = await repository.ReadAsync(ct).ConfigureAwait(false);
@@ -112,7 +112,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
                 type.CountryConfirmationRequired));
     }
 
-    /// <summary>Читает текущие явные исходные значения типа тестовых данных без SQL, ввода-вывода каталога и предоставления электронных форм.</summary>
+    /// <summary>Reads current explicit fixture type defaults without SQL, catalog IO or granting electronic-form capability.</summary>
     public Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); var facts = Volatile.Read(ref directory);
@@ -121,14 +121,14 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             ? null : new(type.TypeId, type.HasCustomName, type.DefaultProtection, false));
     }
 
-    /// <summary>Читает только текущее явное тестовое авторство; поиск реального сотрудника и выбранная интерфейсом личность недоступны.</summary>
+    /// <summary>Reads only current explicit fixture attribution; native employee lookup and UI-selected identity are unavailable.</summary>
     public Task<EditingAnnotationAuthor?> ReadCurrentAnnotationAuthorAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); var facts = Volatile.Read(ref directory);
         return Task.FromResult<EditingAnnotationAuthor?>(facts.ActorEnabled && facts.AnnotationAuthorName is { } label ? new(actorId, label) : null);
     }
 
-    /// <summary>Проверяет текущие тестовые права, полные исходные состояния и чистую проверку без выделения идентификаторов и обращения к файлам.</summary>
+    /// <summary>Validates current fixture rights, complete baselines and pure review without allocating identities or touching files.</summary>
     private DocumentSaveAdmission Review(StandSaveCatalog state, DocumentSaveRequest request, bool existingOperation)
     {
         var facts = Volatile.Read(ref directory);
@@ -163,7 +163,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (request.DestinationBaseline is null || !target.HasSameRevision(request.DestinationBaseline))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             if (request.Intent.Properties.Values != target.Values)
-                return Admission(DocumentSaveIssue.ReviewRequired, []); // Исходный RPC существующего изображения не является сохранением свойств.
+                return Admission(DocumentSaveIssue.ReviewRequired, []); // Original existing-image RPC is not a property-save operation.
             if (request.Intent.PrintedFormId is { } form && state.Images.Any(x => x.Metadata.DocumentId == documentId && x.Metadata.PrintedFormId == form))
             {
                 var issue = ReviewPrintedReplacement(state, request, form);
@@ -209,20 +209,20 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (!validation.IsValid || validation.Candidate != request.Intent.Properties.Values) return Admission(DocumentSaveIssue.ReviewRequired, []);
             confirmations = validation.Confirmations;
         }
-        // MissingNumber запрашивает нового кандидата NoNumber; принятие предупреждения не заменяет этот явный выбор.
+        // MissingNumber asks for a renewed NoNumber candidate; accepting a warning cannot replace that explicit choice.
         return Admission(confirmations.Contains(DocumentPropertyIssue.MissingNumber) ? DocumentSaveIssue.ReviewRequired : DocumentSaveIssue.None, confirmations);
     }
 
     private static DocumentSaveAdmission Admission(DocumentSaveIssue issue, ImmutableArray<DocumentPropertyIssue> confirmations) =>
         new(issue, true, true, confirmations, DocumentSaveBackend.SimulatorArchive);
 
-    /// <summary>Проверяет явный закрытый источник до поиска любого совпадающего числового идентификатора.</summary>
+    /// <summary>Checks the explicit private origin before any same-number identity lookup.</summary>
     private void RequireOrigin(StandSaveCatalog state, DocumentReadContext origin)
     {
         if (origin is not SimulatorDocumentContext value || value.CatalogId != state.CatalogId || value.ActorId != actorId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
     }
-    /// <summary>Получает фактические текущие сведения записи имитатора; сохранённое историческое подтверждение не заменяет текущие полномочия.</summary>
+    /// <summary>Obtains actual current simulator write facts; a persisted historical proof cannot replace current authority.</summary>
     private static DocumentPropertySnapshot RequireDocument(StandSaveCatalog state, int documentId)
     {
         var actual = state.Documents.SingleOrDefault(x => x.Metadata.DocumentId == documentId)?.Metadata;
@@ -231,7 +231,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     }
     private static bool SameDraft(DocumentPropertyDraft x, DocumentPropertyDraft y) => x.Values == y.Values &&
         x.UseCustomName == y.UseCustomName && x.NoNumber == y.NoNumber && x.EditablePersonIds.SequenceEqual(y.EditablePersonIds);
-    /// <summary>Сравнивает каждое зафиксированное поле маршрута и свойств без ссылочного сравнения неизменных массивов.</summary>
+    /// <summary>Compares every captured route/property field without relying on immutable-array reference equality.</summary>
     private static bool SameIntent(DocumentSaveIntent x, DocumentSaveIntent y) => x.Mode == y.Mode && x.ArchiveId == y.ArchiveId &&
         x.DocumentId == y.DocumentId && x.ImageId == y.ImageId && x.PrintedFormId == y.PrintedFormId && x.MakeMain == y.MakeMain &&
         x.OriginalStorageId == y.OriginalStorageId && SameDraft(x.Properties, y.Properties);
@@ -239,7 +239,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
         ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
     private Task FaultAsync(StandSaveFaultPoint point, Guid operation, CancellationToken token) => fault?.Invoke(point, operation, token) ?? Task.CompletedTask;
 
-    /// <summary>Ограничивает спрос и управляет завершением, ошибками и временем; без ненаблюдаемых задач и зависимости от Dispatcher.</summary>
+    /// <summary>Bounds demand and owns completion/error/timing; no unobserved tasks or Dispatcher dependence.</summary>
     private async Task<T> OwnedAsync<T>(string operation, Guid id, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17) { Interlocked.Decrement(ref waiting); throw new DocumentSaveOperationException(DocumentSaveIssue.Busy); }
@@ -267,7 +267,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
     }
 }
 
-/// <summary>Общая типизированная диагностика имитатора без реквизитов, путей, отпечатков и исходных данных исключений.</summary>
+/// <summary>Common typed simulator diagnostics; requisites, paths, fingerprints and raw exception payloads are absent.</summary>
 internal static partial class StandSaveDiagnosticEvents
 {
     [LoggerMessage(2900, LogLevel.Debug, "Standalone save {Operation} started: {OperationId}")]

@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные редакторы единственного списка Бухгалтерии/ТипыФинопераций с исходной клиентской геометрией.</summary>
+/// <summary>Source Бухгалтерии/ТипыФинопераций single-list editors with their original client geometry.</summary>
 /// <remarks>Owns a detached lookup controller and its bounded, cancellable reads. Page replacement restores
 /// visible identity without committing selection; unavailable original values survive OK unchanged (DIV-043).
 /// Context-menu and page keys request bounded pages without adding an alternative search/selection panel.
@@ -96,7 +96,7 @@ internal sealed class SearchSingleCatalogWindow : Window, IOwnedLookupWindow
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
-    /// <summary>Отменяет незавершённые чтения страниц до завершения сеанса редактора владельца.</summary>
+    /// <summary>Cancels outstanding page reads before completing the owner's editor session.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;

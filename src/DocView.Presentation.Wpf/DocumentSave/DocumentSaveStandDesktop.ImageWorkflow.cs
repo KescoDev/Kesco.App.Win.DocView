@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Связанное подключение выбора цели, редактора, сохранения и удаления только стенда с заимствованием существующих владельцев среды.</summary>
+/// <summary>Connected stand-only target/edit/save/delete composition; borrows all existing runtime owners.</summary>
 internal sealed partial class DocumentSaveStandDesktop
 {
     private DocumentSaveTargetSelection? selectedTarget;
@@ -55,7 +55,7 @@ internal sealed partial class DocumentSaveStandDesktop
         }
         finally { await window.CloseOwnedAsync(); targetWindow = null; }
     }
-    /// <summary>Перепроверяет все зафиксированные сведения цели; устаревший идентификатор не перенаправляет сохранение, открытие и удаление.</summary>
+    /// <summary>Rechecks all captured target facts; no stale ID redirects a save/open/delete action.</summary>
     private async Task<DocumentSaveTargetSelection> CurrentTargetAsync(CancellationToken token)
     {
         if (!IsAvailable || selectedTarget is not { } captured) throw new InvalidOperationException("Standalone target absent.");
@@ -70,7 +70,7 @@ internal sealed partial class DocumentSaveStandDesktop
         owner.Dispatcher.VerifyAccess(); var target = await CurrentTargetAsync(token);
         return await OpenArchivedEditorAsync(target.Facts.Images.Single(image => image.ImageId == target.ImageId), token);
     }
-    /// <summary>Читает фактическое зафиксированное содержимое каталога и текущий выбор; снимки квитанций не становятся текущими полномочиями.</summary>
+    /// <summary>Reads actual committed catalog content and current selection, never projects receipt snapshots as current authority.</summary>
     private async Task RefreshChosenContentAsync(int documentId, CancellationToken token)
     {
         var current = runtime ?? throw new ObjectDisposedException(nameof(DocumentSaveStandDesktop));
@@ -143,7 +143,7 @@ internal sealed partial class DocumentSaveStandDesktop
             return await ReviewImageAsync(parent(), target.Facts, target.ImageId, false, token);
         }
     }
-    /// <summary>Владеет фактическим закрытием «Да/Нет» с конечным сроком; ни один ответ не означает решение о правках источника.</summary>
+    /// <summary>Owns actual Yes/No closure under a finite deadline; neither branch implies dirty-source disposition.</summary>
     private static async Task<bool> ReviewImageAsync(Window parent, DocumentMergeFacts facts, int imageId, bool deletion, CancellationToken token)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
@@ -213,7 +213,7 @@ internal sealed partial class DocumentSaveStandDesktop
             return true;
         }
     }
-    /// <summary>Дожидается только фактических собственных представлений; исходные данные и наблюдение удаления остаются для повторного открытия среды той же области.</summary>
+    /// <summary>Joins only actual own views; original deletion capture/observation remain for same-scope runtime reopening.</summary>
     private async Task DrainImageWorkflowViewsAsync()
     {
         if (archiveReviewWindow is not null) { await archiveReviewWindow.CloseOwnedAsync(); archiveReviewWindow = null; }

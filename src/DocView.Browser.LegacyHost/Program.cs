@@ -3,7 +3,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Временный узел совместимости Windows; COM существует только в STA этого процесса.</summary>
+/// <summary>Temporary Windows x64 compatibility host; COM exists only on this process's STA.</summary>
 /// <remarks>Inherited private stdio reuses protocol v1 and the parent's existing job/deadlines. No page data enters
 /// argv or logs. Navigation remains explicitly blocked until the independent resource-boundary gate is established.
 /// This reviewed scaffold can be removed without changing Application/Domain or selector transports.</remarks>
@@ -39,7 +39,7 @@ internal static class Program
         finally { Application.Idle -= initialize; }
     }
 
-    /// <summary>Владеет одним системным дочерним окном и ограниченной передачей ввода-вывода, включая завершение входа при запуске и неверные пакеты.</summary>
+    /// <summary>Owns one native child and finite input/output transport, including startup EOF and malformed frames.</summary>
     private static async Task RunAsync(Action<int> finish)
     {
         using var lifetime = new CancellationTokenSource();
@@ -116,7 +116,7 @@ internal static class Program
     }
     private static void ReportFailure(string stage, Exception error) => LegacyHostFatal59.Record(stage, error);
 
-    /// <summary>Единственный писатель stdout; заблокированные каналы и переполнение очереди не оставляют скрытый процесс без срока.</summary>
+    /// <summary>One stdout writer; blocked pipes/queue saturation cannot leave an unbounded hidden host.</summary>
     private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime, Action diagnosticRead)
     {
         try

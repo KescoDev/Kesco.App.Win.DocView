@@ -3,7 +3,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Прежний URLsData.GetField(URL, code) через соединение документов и исходные ключи.</summary>
+/// <summary>Legacy URLsData.GetField(URL, code), using the documents connection and original keys.</summary>
 public sealed class SqlWebFormAddressReader(IDatabaseExecutor documents) : IWebFormAddressReader
 {
     private readonly Dictionary<WebFormAddressKind, Uri> cached = [];

@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Состояние и контроллер MVVM немодального окна работы с документом; текущий выбор главного окна не перенаправляет его запись.</summary>
+/// <summary>MVVM state/controller for one modeless document-work window; current main-window selection cannot redirect its write.</summary>
 /// <remarks>
 /// Owns one read/write task and optional folder-name editor on the presentation context. Caller awaits every action.
 /// Close cancels and drains both. A successful write or uncertain response requires owner-list refresh on close.
@@ -17,45 +17,45 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Зафиксированный идентификатор рабочего сотрудника: собственного, общего или замещаемого; поставщики проверяют текущую учётную запись при каждом запросе.</summary>
+    /// <summary>Captured work employee identity (own/common/substitution); providers verify the current login on every request.</summary>
     public int EmployeeId { get; } = employeeId;
-    /// <summary>Разрешённый документ и текущие размещения либо null при загрузке или после ошибки.</summary>
+    /// <summary>Authorized document and its current placements, or null while loading/after failure.</summary>
     public DocumentWorkState? State { get; private set; }
-    /// <summary>Управление папками остаётся правом владельца даже при разрешении работы через замещение.</summary>
+    /// <summary>Folder administration remains own-only even when work is authorized by substitution.</summary>
     public bool CanManageFolders { get; private set; }
-    /// <summary>Текущие разрешённые назначения с полными отображаемыми путями, включая явный корень.</summary>
+    /// <summary>Current authorized destinations with full display paths, including the explicit root.</summary>
     public IReadOnlyList<FolderDestination> Destinations { get; private set; } = [];
-    /// <summary>Пути фактических размещений; параллельно удалённая папка обозначается без подбора другого назначения.</summary>
+    /// <summary>Display paths of actual placements; a concurrently removed folder is identified without guessing another destination.</summary>
     public IReadOnlyList<string> Locations
     {
         get
         {
             if (State is null) return [];
-            // Индексируем один раз на снимок; обход всех назначений для каждого размещения даёт квадратичный рост.
+            // Index once per snapshot; scanning every destination for every placement grows quadratically.
             var captions = Destinations.ToDictionary(x => x.Key, x => x.Caption);
             return State.Placements.Select(x => captions.TryGetValue(x.Folder, out string? caption) ? caption : $"Папка #{x.Folder.FolderId}").ToArray();
         }
     }
-    /// <summary>Выполняется одна операция; интерфейс и повторные вызовы не запускают другую.</summary>
+    /// <summary>One operation is active; UI and duplicate calls cannot start another.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Наблюдаемый результат или ошибка в самом окне; не содержит исходного текста поставщика и содержимого документа.</summary>
+    /// <summary>Observed inline outcome/error; contains no raw provider text or document contents.</summary>
     public string Status { get; private set; } = "Введите код документа.";
-    /// <summary>Сохраняемое требование обновления владельца, включая возможную запись с потерянным ответом.</summary>
+    /// <summary>Sticky owner-refresh requirement, including possibly committed writes whose response was lost.</summary>
     public bool RequiresOwnerRefresh { get; private set; }
-    /// <summary>Блокирует запись до явного успешного чтения для сверки неизвестного исхода.</summary>
+    /// <summary>Disables writes until an explicit successful read reconciles an uncertain outcome.</summary>
     public bool RequiresRefresh { get; private set; }
-    /// <summary>Собственный редактор создания папки; существующее представление имени MVVM использует его без выбора главного окна.</summary>
+    /// <summary>Owned create-folder editor; existing MVVM name view can use it without routing through main-window selection.</summary>
     public IFolderNameEditor? FolderEditor { get; private set; }
-    /// <summary>Последнее подтверждение добавления, сохраняемое при ошибке последующего чтения или закрытия.</summary>
+    /// <summary>Last confirmed add receipt, retained if subsequent reading or closing fails.</summary>
     public WorkPlacementReceipt? Receipt { get; private set; }
-    /// <summary>Вызывается привязками состояния WPF; все изменения происходят в контексте представления владельца.</summary>
+    /// <summary>Called by WPF state bindings; all changes occur on the owning presentation context.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Действие AddToWork исходной системы применяется только при отсутствии текущих рабочих размещений выбранного документа.</summary>
+    /// <summary>Legacy AddToWork applies only when the selected document has no current work memberships.</summary>
     public bool CanAddTo(WorkFolderKey destination) => !disposed && !IsBusy && FolderEditor is null && !RequiresRefresh &&
         State is { Placements.Count: 0 } && Destinations.Any(x => x.Key == destination);
 
-    /// <summary>Читает положительный код без записи результатов поиска; недопустимый ввод очищает прежнее состояние доступных действий.</summary>
+    /// <summary>Reads a positive code without search-result writes; invalid input clears previous actionable state.</summary>
     public Task LoadAsync(string input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -73,7 +73,7 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
         });
     }
 
-    /// <summary>Однократно фиксирует загруженный документ и назначение; повторные запросы разделяют активную задачу.</summary>
+    /// <summary>Captures the loaded document/destination once; duplicate requests share the active task.</summary>
     public Task AddAsync(WorkFolderKey destination)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -92,17 +92,17 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
         });
     }
 
-    /// <summary>Запускает существующее создание папки для зафиксированного собственного назначения; до SaveAsync записи нет.</summary>
+    /// <summary>Starts the existing folder-create workflow against a captured own destination; no write occurs until SaveAsync.</summary>
     public IFolderNameEditor BeginCreateFolder(WorkFolderKey parent)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCreateFolderAt(parent)) throw new InvalidOperationException("Folder creation unavailable.");
         return FolderEditor = new FolderCreateViewModel(new(parent, "", [], true), creator);
     }
-    /// <summary>Возможность создания папки только владельцем, общая для представления и фактического начала операции.</summary>
+    /// <summary>Owner-only folder creation capability reused by the View and actual begin operation.</summary>
     public bool CanCreateFolderAt(WorkFolderKey? parent) => !disposed && parent is { } key && CanManageFolders && !IsBusy && FolderEditor is null && !RequiresRefresh && State is not null && Destinations.Any(x => x.Key == key);
 
-    /// <summary>Наблюдает освобождение дочернего редактора и перечитывает назначения; создание и неизвестный исход также требуют обновления владельца.</summary>
+    /// <summary>Observes child editor disposal and rereads destinations; creation or uncertainty requires owner refresh too.</summary>
     public async Task CompleteCreateFolderAsync(IFolderNameEditor editor)
     {
         if (!ReferenceEquals(editor, FolderEditor)) return;
@@ -116,7 +116,7 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
         if (!disposed) await StartAsync(LoadDestinationsAsync);
     }
 
-    /// <summary>Строит пути из проверенной рабочей области без рекурсии WPF и отдельных вызовов поставщика для каждой папки.</summary>
+    /// <summary>Builds display paths from a validated workspace without WPF recursion or provider calls per folder.</summary>
     private async Task LoadDestinationsAsync()
     {
         var workspace = await browser.LoadWorkspaceAsync(lifetime.Token);
@@ -132,7 +132,7 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
     }
 
     private Task StartAsync(Func<Task> action) { IsBusy = true; active = RunAsync(action); Changed(); return active; }
-    /// <summary>Наблюдает все асинхронные ошибки; неудачное добавление сохраняет требование сверки, установленное до записи.</summary>
+    /// <summary>Observes all asynchronous errors; a failed add keeps the reconciliation requirement set before the write.</summary>
     private async Task RunAsync(Func<Task> action)
     {
         try { await action(); }
@@ -143,7 +143,7 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
         finally { IsBusy = false; Changed(); }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Отменяет собственные операции и дочерний редактор, ожидает их завершения перед освобождением состояния окном.</summary>
+    /// <summary>Cancels and drains owned operations and child editor before the window releases its state.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     { disposed = true; lifetime.Cancel(); if (FolderEditor is { } editor) await editor.DisposeAsync(); await active; lifetime.Dispose(); }

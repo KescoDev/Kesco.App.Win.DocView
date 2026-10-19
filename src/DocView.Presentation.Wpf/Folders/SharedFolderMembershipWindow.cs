@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственные свойства общей папки или подтверждённая ограниченная команда принадлежности; корень владельца и архивное содержимое не меняет.</summary>
+/// <summary>Owned shared-folder properties or confirmed scoped membership command; never edits the owner's root or archive content.</summary>
 /// <remarks>Properties recheck effective access. Detached ID input and confirmation precede one controller write.
 /// View owns/drains all actions and the controller on close; confirmed transitions are registered by Core, not this View.</remarks>
 internal sealed class SharedFolderMembershipWindow : Window, IOwnedLookupWindow

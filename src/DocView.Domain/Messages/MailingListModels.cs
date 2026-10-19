@@ -1,28 +1,28 @@
 namespace DocView.Domain;
 
-/// <summary>Идентификатор сотрудника и локализованное имя для получателей сообщений и редакторов рассылок.</summary>
+/// <summary>An employee identity and localized display name used in message recipients and mailing-list editors.</summary>
 public sealed record MessageEmployee(int Id, string Name);
 
-/// <summary>Видимый список получателей; CanEdit отражает прежнюю возможность интерфейса владельца, перепроверяемую поставщиком записи.</summary>
+/// <summary>A visible recipient list; CanEdit represents the legacy owner's UI capability, rechecked by the write provider.</summary>
 public sealed record MailingListSummary(int Id, string Name, string Author, bool CanEdit, bool HasShares);
 
-/// <summary>Зафиксированное содержимое видимого списка рассылки. Подробности общего доступа доступны только владельцу.</summary>
+/// <summary>Captured contents of a visible mailing list. Sharing details are exposed only to its owner.</summary>
 public sealed record MailingListDetails(MailingListSummary List, IReadOnlyList<MessageEmployee> Members, IReadOnlyList<MessageEmployee> SharedWith);
 
-/// <summary>Ограниченная страница с признаком продолжения поставщика для управления списками и выбора сотрудников.</summary>
+/// <summary>A bounded page with a provider look-ahead flag, used by the list manager and employee picker.</summary>
 public sealed record SelectionPage<T>(IReadOnlyList<T> Items, bool HasMore);
 
-/// <summary>Прежние инварианты имён и участников, общие для операций рассылок и редакторов.</summary>
+/// <summary>Legacy name/member invariants shared by mailing-list use cases and editors.</summary>
 public static class MailingListRules
 {
-    /// <summary>Сохраняет пробелы и повторные имена; старый редактор ограничивает длину, но не нормализует имена.</summary>
+    /// <summary>Preserves whitespace and duplicate names; the old editor limits length but does not normalize names.</summary>
     public static void ValidateName(string name)
     {
         if (string.IsNullOrEmpty(name) || name.Length > 100)
             throw new ArgumentException("Название должно содержать от 1 до 100 символов.", nameof(name));
     }
 
-    /// <summary>Копирует и устраняет повторные идентификаторы сотрудников; пустой общий доступ отзывает разрешения, пустой список участников недопустим.</summary>
+    /// <summary>Copies and deduplicates employee identities; empty sharing revokes access, but an empty member list is invalid.</summary>
     public static int[] CaptureEmployees(IEnumerable<int> ids, bool allowEmpty)
     {
         int[] result = ids.Distinct().ToArray();

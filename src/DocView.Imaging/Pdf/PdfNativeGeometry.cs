@@ -3,13 +3,13 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Чтение фактических границ PDF и отдельных прямых записей областей словаря страницы только в рабочем процессе.</summary>
+/// <summary>Worker-only reader of effective PDF bounds and distinct direct page-dictionary box entries.</summary>
 /// <remarks>Preparation/annotation inspection borrow an already open native page. Effective bounds include
 /// native inherited/default behavior; direct getters do not. Owns only its short-lived FS_RECTF allocation,
 /// never changes page dictionaries or invents a missing source entry. Called in the isolated native process.</remarks>
 internal static class PdfNativeGeometry
 {
-    /// <summary>Возвращает зафиксированные сведения формата для однократной нормализации и обращения координат страницы.</summary>
+    /// <summary>Returns captured native facts needed to normalize/invert page coordinates exactly once.</summary>
     public static NativePdfPage Read(FpdfPageT page)
     {
         int turns = fpdf_edit.FPDFPageGetRotation(page);
@@ -24,7 +24,7 @@ internal static class PdfNativeGeometry
         return new(turns, media, crop, Box(effective.Left, effective.Bottom, effective.Right, effective.Top, requirePositive: true));
     }
 
-    /// <summary>Сохраняет конечные прямые исходные значения; только фактическая геометрия библиотеки должна быть положительной и невырожденной.</summary>
+    /// <summary>Retains finite direct raw values; only effective native geometry must be positive/nondegenerate.</summary>
     private static NativePdfBox Box(float left, float bottom, float right, float top, bool requirePositive = false)
     {
         if (!float.IsFinite(left) || !float.IsFinite(bottom) || !float.IsFinite(right) || !float.IsFinite(top) ||

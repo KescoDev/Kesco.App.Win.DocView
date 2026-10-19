@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежнее меню столбцов только заголовка без выбора строки, навигации и действий БД.</summary>
+/// <summary>Header-only legacy column menu; no row selection, navigation or database effects.</summary>
 internal static class DocumentColumnHeaderMenu60
 {
     internal static void Install(DataGrid grid, Func<DataGridColumn, bool> locked,
@@ -18,7 +18,7 @@ internal static class DocumentColumnHeaderMenu60
             style.Setters.Add(new EventSetter(FrameworkElement.ContextMenuOpeningEvent,
                 new ContextMenuEventHandler((sender, args) =>
                 {
-                    // Останавливаем всплывающее событие заголовка до его получения источником меню строки таблицы.
+                    // Stop the bubbling header event before the grid's row-menu producer sees it.
                     args.Handled = true;
                     if (sender is not DataGridColumnHeader header || current?.Invoke() == false) return;
                     var captured = grid.Columns.ToArray();

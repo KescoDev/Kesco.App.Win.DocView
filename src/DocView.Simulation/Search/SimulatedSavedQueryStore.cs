@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Стенд сохранённых запросов текущего оператора с атомарными проверками снимков и ограниченными страницами только имён.</summary>
+/// <summary>Current-operator saved-query stand with atomic snapshot checks and bounded name-only pages.</summary>
 /// <remarks>One asynchronous semaphore serializes reads/writes for this application-lifetime adapter.
 /// Cancellation is checked before committing a replacement dictionary; no production collation/encoding is
 /// simulated. Optional representability policy provides explicit DIV-029 fixtures. No database is modified.</remarks>
@@ -14,7 +14,7 @@ public sealed class SimulatedSavedQueryStore : ISavedQueryStore, IDisposable
     private Dictionary<int, SavedQuerySnapshot> queries;
     private int nextId;
     private readonly Func<string, bool> representable;
-    /// <summary>Копирует явно разрешённые тестовые данные оператора; по умолчанию пуст и не выводит имена рабочих запросов.</summary>
+    /// <summary>Copies explicitly authorized operator fixtures; empty by default, never infers production query names.</summary>
     public SimulatedSavedQueryStore(IEnumerable<SavedQuerySnapshot>? initial = null, Func<string, bool>? representable = null)
     {
         queries = (initial ?? []).ToDictionary(x => x.Id);
@@ -29,7 +29,7 @@ public sealed class SimulatedSavedQueryStore : ISavedQueryStore, IDisposable
             .Skip(page.Offset).Take(page.Size + 1).Select(x => new SavedQuerySummary(x.Id, x.Name)).ToArray();
         return new SavedQueryPage(rows.Take(page.Size).ToArray(), rows.Length > page.Size);
     }, token);
-    /// <summary>Поиск позиции идентификатора в имитаторе с тем же порядком, что ListAsync, без передачи предыдущих страниц.</summary>
+    /// <summary>Simulator-side identity location using the same ordering as ListAsync, without transferring preceding pages.</summary>
     public Task<int?> LocateAsync(int id, CancellationToken token) => Locked(() =>
     {
         int index = 0;
@@ -71,13 +71,13 @@ public sealed class SimulatedSavedQueryStore : ISavedQueryStore, IDisposable
         token.ThrowIfCancellationRequested(); queries = replacement;
         return new(SavedQueryOutcome.Completed, expected.Id);
     }, token);
-    /// <summary>Управляет захватом и освобождением семафора; вызывающая сторона ожидает каждую операцию, включая отменённых ожидающих.</summary>
+    /// <summary>Owns semaphore acquisition/release; callers await every operation, including cancelled waiters.</summary>
     private async Task<T> Locked<T>(Func<T> operation, CancellationToken token)
     {
         await gate.WaitAsync(token).ConfigureAwait(false);
         try { token.ThrowIfCancellationRequested(); return operation(); }
         finally { gate.Release(); }
     }
-    /// <summary>Сборка зависимостей освобождает после завершения команд всех контроллеров окон.</summary>
+    /// <summary>Composition disposes after all window controllers have drained their commands.</summary>
     public void Dispose() => gate.Dispose();
 }

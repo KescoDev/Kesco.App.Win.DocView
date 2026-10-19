@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Меню страницы и миниатюр по исходной компоновке с теми же наблюдаемыми командами и зафиксированной локальной областью.</summary>
+/// <summary>Source-shaped page/thumbnail menus using the same observed commands and captured local scope.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private void ConfigureMenus(
@@ -35,7 +35,7 @@ internal sealed partial class DocumentEditorSurface
         void Output(string caption, string icon, string prefix, Func<DocumentEditorViewModel, bool, CancellationToken, Task>? operation, bool transport = false)
         {
             if (operation is null) return;
-            // Оба меню заимствуют те же защищённые команды; дублируются только визуальные MenuItem.
+            // Both menus borrow the same guarded commands; only visual MenuItems are duplicated.
             var all = Local(ct => operation(editor, false, ct), () => Current() && (transport ? CanTransport(false) : editor.CanEdit), finiteAction: !transport);
             var chosen = Local(ct => operation(editor, true, ct), () => Current() && (transport ? CanTransport(true) : editor.CanEdit && editor.SelectedPages.Any(id => editor.FindPage(id)?.IsIncluded == true)), finiteAction: !transport);
             foreach (var parent in new[] { menu, rows })

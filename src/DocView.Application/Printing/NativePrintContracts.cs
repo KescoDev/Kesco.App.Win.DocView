@@ -4,36 +4,36 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Фактические носитель принтера и печатная область в единицах 1/96 дюйма, а также растровое разрешение драйвера.</summary>
+/// <summary>Actual printer media and imageable rectangle, in 1/96-inch units, plus driver raster resolution.</summary>
 public sealed record PrintSurface(double Width, double Height, double Left, double Top,
     double PrintableWidth, double PrintableHeight, int DpiX, int DpiY)
 {
-    /// <summary>Отклоняет отсутствующую и противоречивую геометрию драйвера, не угадывая бумагу и непечатаемые поля.</summary>
+    /// <summary>Rejects absent/contradictory driver geometry rather than guessing paper or hard margins.</summary>
     public bool IsValid() => new[] { Width, Height, Left, Top, PrintableWidth, PrintableHeight }.All(double.IsFinite) &&
         Width is > 0 and <= 19200 && Height is > 0 and <= 19200 && Left >= 0 && Top >= 0 &&
         PrintableWidth > 0 && PrintableHeight > 0 && Left + PrintableWidth <= Width + .1 && Top + PrintableHeight <= Height + .1 &&
         DpiX is >= 72 and <= 2400 && DpiY is >= 72 and <= 2400;
 }
 
-/// <summary>Одна фактическая зафиксированная страница после обрезки, преобразования, фильтра групп и отрисовки аннотаций и штампов.</summary>
+/// <summary>One actual captured page after crop/transform/group-filter/annotation/stamp rendering.</summary>
 /// <remarks>Physical size is the final cropped/rotated size, independent of the bounded raster dimensions.
 /// No placeholder pixels or physical-size guess is permitted. Producer owns source handles until ReleaseAsync.</remarks>
 public sealed record PrintRasterPage(Guid PageId, PageFrame Frame, double WidthMillimetres, double HeightMillimetres);
 
-/// <summary>Граница реальной подготовки, удерживающая аудит Print, физическую отметку и источники до передачи в очередь печати.</summary>
+/// <summary>B14 native producer seam retaining Print audit/physical-mark/source holds through spool submission.</summary>
 public interface IPreparedRasterPrint : IPreparedPrint
 {
-    /// <summary>Точные идентификаторы выбранных страниц в зафиксированном порядке печати; до применения копий страница встречается не более одного раза.</summary>
+    /// <summary>Exact selected page IDs in captured print order; a page can occur only once before copies.</summary>
     ImmutableArray<Guid> OrderedPageIds { get; }
-    /// <summary>Отрисовывает реальное содержимое источника и выбранные аннотации и штампы с фактическим разрешением драйвера.</summary>
+    /// <summary>Renders real source content and selected annotations/stamps at the actual driver resolution.</summary>
     ValueTask<PrintRasterPage> RenderAsync(int index, int dpiX, int dpiY, CancellationToken token);
 }
 
-/// <summary>Ограниченное чтение принтера в изолированном процессе драйвера Windows, независимое от последствий печати.</summary>
+/// <summary>Finite printer reads in an isolated Windows driver process, independent of any print effect.</summary>
 public interface IPrinterCatalog
 {
-    /// <summary>Перечисляет установленные и подключённые очереди без изменения принтера по умолчанию и настроек очереди.</summary>
+    /// <summary>Lists installed/connected queues without changing the default printer or queue settings.</summary>
     ValueTask<ImmutableArray<string>> ListAsync(CancellationToken token);
-    /// <summary>Читает проверенные фактические бумагу, непечатаемые поля и разрешение для конкретной ориентации.</summary>
+    /// <summary>Reads validated actual paper, hard margins and resolution for a specific orientation.</summary>
     ValueTask<PrintSurface> ReadSurfaceAsync(string printer, PrintOrientation orientation, CancellationToken token);
 }

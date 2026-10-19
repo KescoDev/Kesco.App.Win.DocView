@@ -5,7 +5,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Строка общего DocGrid исходной системы, сохраняющая принадлежность источнику без вымышленного размещения в работе.</summary>
+/// <summary>One row in the legacy shared DocGrid, retaining its source identity without inventing work placements.</summary>
 /// <remarks>Only Work is eligible for existing work/read-mark actions. Catalog/search rows have their own selectors;
 /// incoming shared rows retain a distinct selector and no owner Work capability.
 /// Mapping is bounded by the current server page and creates no visual containers.</remarks>
@@ -17,21 +17,21 @@ public sealed record ArchiveDocumentRow(int DocumentId, string Title, string Typ
     // detach its cells from the live row. Business/selection identity remains AutomationId.
     private readonly object snapshotIdentity = new();
 
-    /// <summary>Создаёт представление разрешённой рабочей строки, сохраняя прежний селектор автоматизации.</summary>
+    /// <summary>Projects an authorized work row, preserving the historical automation selector.</summary>
     public static ArchiveDocumentRow From(WorkDocument row) => new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
         row.Description, row.IsRead, row.AccountingMarks, row.MessageAt, $"Document.{row.WorkItemId}", row);
-    /// <summary>Создаёт представление общей строки с собственным селектором, без права изменять работу владельца или отмечать прочтение.</summary>
+    /// <summary>Projects a shared row with its own selector and no owner Work mutation/read-mark capability.</summary>
     public static ArchiveDocumentRow FromShared(WorkDocument row) => new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
         row.Description, row.IsRead, row.AccountingMarks, row.MessageAt, $"SharedDocument.{row.WorkItemId}", null);
-    /// <summary>Создаёт представление архивной строки; код документа не превращается в WorkItemId.</summary>
+    /// <summary>Projects an archive row; a document code does not become a WorkItemId.</summary>
     public static ArchiveDocumentRow From(CatalogDocument row) => new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
         row.Description, row.IsRead, row.AccountingMarks, null, $"Catalog.Document.{row.DocumentId}", null);
-    /// <summary>Создаёт представление результата поиска без вымышленного размещения в работе и права изменения.</summary>
+    /// <summary>Projects a search row with no synthetic Work placement or mutation capability.</summary>
     public static ArchiveDocumentRow From(FoundDocument row) => new(row.DocumentId, row.Title, row.TypeName, row.Number, row.DocumentDate,
         row.Description, row.IsRead, row.AccountingMarks, null, $"Found.Document.{row.DocumentId}", null);
 }
 
-/// <summary>Независимый от среды координатор MVVM общего дерева навигации, DocGrid и области документа, повторяющий поведение исходной системы.</summary>
+/// <summary>Portable MVVM coordinator for the legacy shared navigation tree, DocGrid and document surface.</summary>
 /// <remarks>The View calls and awaits methods on its context. Catalog owns a bounded queue; work owns its existing
 /// request slots. Context switches cancel old reads and invalidate selection continuations. Preview/messages
 /// remain owned by ArchiveViewModel; this coordinator owns/drains Catalog, Search, Shared and their subscriptions.
@@ -54,86 +54,86 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     private IReadOnlyList<CatalogDocumentNode>? pinnedRoots;
     private bool closed;
     private readonly HashSet<CatalogPath> expansions = [];
-    /// <summary>Создаёт один координатор для главного окна; не читает каталог заранее.</summary>
+    /// <summary>Creates one coordinator for one main window; does not eagerly read the catalog.</summary>
     public ArchiveWorkspaceViewModel(ArchiveViewModel work, CatalogViewModel catalog, SearchResultsViewModel? search = null, WorkspaceDisplayViewModel? display = null, SharedFoldersViewModel? shared = null)
     { this.work = work; Catalog = catalog; Search = search; Shared = shared; this.display = display; work.PropertyChanged += Changed; catalog.PropertyChanged += Changed; if (search is not null) search.PropertyChanged += Changed; if (shared is not null) shared.PropertyChanged += Changed; if (work.ReadMarks is { } marks) marks.PropertyChanged += ReadMarksChanged; Publish(); }
     private readonly WorkspaceDisplayViewModel? display;
-    /// <summary>Стиль текущего источника для настроек колонок; не заменяет проверку полномочий ReadContext.</summary>
+    /// <summary>Active source style for column preferences; never substitutes for ReadContext authorization.</summary>
     public DocumentListStyle ListStyle => IsShared ? Shared!.Selected?.Access == SharedFolderAccess.FullAccess ? DocumentListStyle.FullAccessWork : DocumentListStyle.SharedWork : IsSearch ? Search!.ReadContext is SavedQueryDocumentContext ? DocumentListStyle.SavedQuery : DocumentListStyle.Found :
         IsCatalog ? Catalog.ReadContext is DocumentNodeContext ? DocumentListStyle.Document : DocumentListStyle.Catalog :
         work.SelectedFolder is { CanManageWork: false } ? DocumentListStyle.SharedWork : DocumentListStyle.Work;
-    /// <summary>Независимый контроллер навигации, настроек и разрешений архива; не управляет правами рабочих папок.</summary>
+    /// <summary>Independent archive navigation/settings/grant controller; never controls work-folder rights.</summary>
     public CatalogViewModel Catalog { get; }
-    /// <summary>Источник Found и сохранённых запросов только для чтения; координатор владеет им и ожидает завершения его операций.</summary>
+    /// <summary>Read-only Found/saved-query source, owned and drained by this coordinator.</summary>
     public SearchResultsViewModel? Search { get; }
-    /// <summary>Отдельный владелец чтения и полномочий общего доступа; чужой владелец не включается в обычное дерево Work.</summary>
+    /// <summary>Separate shared authority/read owner; its foreign owner never enters the normal Work tree.</summary>
     public SharedFoldersViewModel? Shared { get; }
-    /// <summary>Общая таблица сейчас отображает зафиксированный контекст входящей общей папки.</summary>
+    /// <summary>The shared grid currently displays a captured incoming shared-folder context.</summary>
     public bool IsShared { get; private set; }
-    /// <summary>Истина только для Work; отсутствие Catalog не даёт возможностей Work.</summary>
+    /// <summary>True only for Work; absence of Catalog is not a Work capability.</summary>
     public bool IsWork => !IsCatalog && !IsSearch && !IsShared && !IsExternalFile;
-    /// <summary>Общая таблица сейчас отображает Found или сохранённый запрос.</summary>
+    /// <summary>Shared grid currently displays Found or a saved query.</summary>
     public bool IsSearch { get; private set; }
-    /// <summary>Корни каталога и работы используют общий TreeView исходной системы; коллекции заменяются только при изменении идентификаторов.</summary>
+    /// <summary>Catalog and work roots share the same legacy TreeView; collections are replaced only when identities change.</summary>
     public ObservableCollection<object> Folders { get; } = [];
     private IReadOnlyList<ExternalNavigationNode> externalRoots = [];
-    /// <summary>Устанавливает связи источника без изменения текущего контекста SQL, выбора и изменённого черновика.</summary>
+    /// <summary>Installs source links without changing current SQL context, selection or dirty draft.</summary>
     public void ConfigureExternalNavigation(IReadOnlyList<ExternalNavigationNode> roots)
     {
         if (closed || externalRoots.Count != 0 || roots.Count > 4 || roots.Select(root => root.Kind).Distinct().Count() != roots.Count)
             throw new InvalidOperationException("External navigation is already configured or invalid.");
         externalRoots = roots.ToArray(); workRoots = null; Publish();
     }
-    /// <summary>Текущее ограниченное представление общего списка с явными возможностями строк.</summary>
+    /// <summary>Current bounded shared-list projection, with explicit row capabilities.</summary>
     public IReadOnlyList<ArchiveDocumentRow> Documents { get; private set; } = [];
-    /// <summary>Общее представление View сейчас отображает данные каталога вместо рабочих данных.</summary>
+    /// <summary>The shared View currently displays catalog data instead of work data.</summary>
     public bool IsCatalog { get; private set; }
-    /// <summary>Истина только при публикации подтверждённого представления; обновления привязки View не должны порождать команды навигации.</summary>
+    /// <summary>True only while publishing a confirmed projection; View binding updates must not become new navigation commands.</summary>
     public bool IsApplyingState { get; private set; }
-    /// <summary>Панель связей источника доступна только после повторной проверки наличия прямых связей для единственной текущей карточки.</summary>
+    /// <summary>Source Links toolbar is available only after a rechecked direct-link presence read for the current single card.</summary>
     public bool HasDocumentLinks { get; private set; }
-    /// <summary>Текущие метаданные с подтверждённым доступом для общей области документа.</summary>
+    /// <summary>Current authorized metadata for the common document surface.</summary>
     public DocumentDetails? Details => IsExternalFile ? null : IsShared ? Shared!.Details : IsSearch ? Search!.Details : IsCatalog ? Catalog.Details : work.Details;
-    /// <summary>Фактический контекст источника доступной карточки общей таблицы без вымышленной принадлежности к работе.</summary>
+    /// <summary>Actual source context for an authorized shared-grid card, with no fabricated work membership.</summary>
     public DocumentReadContext? ReadContext => IsExternalFile ? null : IsShared ? Shared!.ReadContext : IsSearch ? Search!.ReadContext : IsCatalog ? Catalog.ReadContext : work.SelectedFolder is { } folder ? new WorkDocumentContext(folder.Key) : null;
-    /// <summary>Текущий ход навигации.</summary>
+    /// <summary>Current navigation progress.</summary>
     public string Status => IsShared ? Shared!.Status : IsSearch ? Search!.Status : IsCatalog ? Catalog.Status : work.Status;
-    /// <summary>Безопасные сообщения об ошибках работы; ошибки каталога безопасно отображаются в Status.</summary>
+    /// <summary>Sanitized work errors; catalog reports safe errors in Status.</summary>
     public string Error => selectionError.Length > 0 ? selectionError : IsShared ? Shared!.Error : IsSearch ? Search!.IntegrityError : IsCatalog ? "" : work.Error;
-    /// <summary>Видимый выбор, проверенный источником и сопоставленный с экземплярами страниц текущего поколения.</summary>
+    /// <summary>Source-verified visible selection, mapped to this generation's current page instances.</summary>
     public IReadOnlyList<ArchiveDocumentRow> VisibleSelection => selection.Visible(Documents);
-    /// <summary>Общее число выбранных идентификаторов активного источника, включая другие страницы.</summary>
+    /// <summary>Total chosen identities in the active source, including other pages.</summary>
     public int SelectedCount => selection.Count;
-    /// <summary>Независимый снимок команды активного источника Work; поставщики обязаны повторно проверить каждый переданный идентификатор.</summary>
+    /// <summary>Detached command capture for the active Work source; providers must recheck every supplied identity.</summary>
     public WorkDocument[] CaptureWorkSelection() => IsWork ? selection.Rows.Where(x => x.Work is not null).Select(x => x.Work!).ToArray() : [];
-    /// <summary>Зафиксированные идентификаторы общего источника со всех выбранных страниц; служба записи ограничивает их и повторно проверяет полномочия.</summary>
+    /// <summary>Captured shared-origin IDs from all selected pages; the write service limits and reauthorizes them.</summary>
     public int[] CaptureSharedSelection() => IsShared ? selection.Rows.Select(x => x.DocumentId).ToArray() : [];
-    /// <summary>Зафиксированные архивные идентификаторы разных страниц без зависимости от источника и без вымышленной принадлежности к Work.</summary>
+    /// <summary>Captured source-neutral archive identities across pages, without synthesizing Work membership.</summary>
     public int[] CaptureMessageSelection() => CapturedMessageDocumentSelection.Supports(ReadContext) ? selection.Rows.Select(row => row.DocumentId).ToArray() : [];
-    /// <summary>Включает сохранённые строки других страниц в исходное решение о чтении перед составлением сообщения.</summary>
+    /// <summary>Includes retained rows on other pages in the original pre-compose read decision.</summary>
     public bool HasUnreadMessageSelection => selection.Rows.Any(row => !row.IsRead);
-    /// <summary>Явно очищает выбор на всех страницах и соответствующую область документа.</summary>
+    /// <summary>Explicitly clears all pages of selection and their document surface.</summary>
     public async Task ClearSelectionAsync() { if (!await PrepareNavigationAsync()) return; selection.Clear(); selectionError = ""; selectionRevision++; ClearSurface(); work.ClearDocumentSelection(); if (IsShared) Shared!.ClearDocumentSelection(); else if (IsSearch) Search!.ClearDocumentSelection(); else if (IsCatalog) Catalog.ClearDocumentSelection(); Publish(); }
-    /// <summary>Текущая операция списка владеет соответствующим местом запроса.</summary>
+    /// <summary>Current list operation owns its corresponding request slot.</summary>
     public bool IsBusy => IsPreparingNavigation || (IsShared ? Shared!.IsBusy : IsSearch ? (Search!.IsBusy || Search.IsWriting) : IsCatalog ? Catalog.IsBusy : work.IsBusy);
-    /// <summary>Текущее состояние загрузки метаданных.</summary>
+    /// <summary>Current metadata loading state.</summary>
     public bool IsCardBusy => IsShared ? Shared!.IsCardBusy : IsSearch ? Search!.IsCardBusy : IsCatalog ? Catalog.IsBusy : work.IsCardBusy;
-    /// <summary>Текущее смещение ограниченной выборки списка.</summary>
+    /// <summary>Current bounded list offset.</summary>
     public int Offset => IsShared ? Shared!.Offset : IsSearch ? Search!.Offset : IsCatalog ? Catalog.Offset : work.Offset;
-    /// <summary>Наличие следующей порции текущего списка.</summary>
+    /// <summary>Current list look-ahead capability.</summary>
     public bool HasMore => IsShared ? Shared!.HasMore : IsSearch ? Search!.HasMore : IsCatalog ? Catalog.HasMore : work.HasMore;
-    /// <summary>Текущий порядок поставщика, общий для команд заголовка и профилей отображения.</summary>
+    /// <summary>Current provider ordering, shared by header commands and display profiles.</summary>
     public DocumentSort Sort => IsShared ? Shared!.Sort : IsSearch ? Search!.Sort : IsCatalog ? Catalog.Sort : work.Sort;
-    /// <summary>Сохраняет цикл заголовка источника, сбрасывает данные отображения и ожидает первую страницу в серверном порядке.</summary>
+    /// <summary>Preserves the source header cycle, invalidates media and awaits server-side first-page ordering.</summary>
     public Task SortByAsync(DocumentSortField field) => SetSortAsync(Sort.Click(field));
-    /// <summary>Применяет уже проверенный профиль стиля без сортировки одной лишь текущей страницы.</summary>
+    /// <summary>Applies an already validated style profile without sorting only the current page.</summary>
     public async Task SetSortAsync(DocumentSort sort)
     {
         if (closed || Catalog.IsWriting || Search?.IsWriting == true) return;
         if (!await PrepareNavigationAsync()) return;
         selectionRevision++; ClearSurface(); var style = ListStyle;
         selection.Clear(); selectionError = "";
-        // Сохраняем подтверждённое намерение пользователя в порядке запросов; вытесненная загрузка не должна восстанавливать старую настройку.
+        // Persist confirmed user intent in request order; a superseded load must not restore an older preference.
         if (display is not null) display.SetProfile(display.Profile(style) with { Sort = sort });
         if (IsShared) await Shared!.SetSortAsync(sort); else if (IsSearch) await Search!.SetSortAsync(sort); else if (IsCatalog) await Catalog.SetSortAsync(sort); else await work.SetSortAsync(sort);
         Publish();
@@ -141,7 +141,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Выбирает один узел дерева соответствующего источника, немедленно отменяя прежние операции общей области документа.</summary>
+    /// <summary>Selects one source-specific tree node, canceling the previous shared document surface immediately.</summary>
     public async Task SelectAsync(object node)
     {
         if (closed || Catalog.IsWriting || Search?.IsWriting == true) return;
@@ -172,7 +172,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         }
         Publish();
     }
-    /// <summary>Загружает только одну раскрытую ветвь каталога; узлы-заполнители не считаются корнями архива.</summary>
+    /// <summary>Loads only one expanded catalog branch; placeholder nodes are never treated as archive roots.</summary>
     public async Task ExpandAsync(CatalogNavigationNode node)
     {
         if (closed || node.IsPlaceholder || node.Loaded || !expansions.Add(node.Item.Path)) return;
@@ -184,7 +184,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         }
         finally { expansions.Remove(path); }
     }
-    /// <summary>Направляет зафиксированный выбор текущей страницы; повторно используемые строки не могут перенаправить чтение или изменение.</summary>
+    /// <summary>Routes a captured current-page selection; recycled rows cannot redirect reads or mutations.</summary>
     public async Task SelectDocumentsAsync(IReadOnlyList<ArchiveDocumentRow> rows)
     {
         if (closed || rows.Any(row => !Documents.Any(current => ReferenceEquals(current, row)))) return;
@@ -201,7 +201,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (closed || revision != selectionRevision || IsWork || Details is not { } details || ReadContext is not { } context) return;
         await LoadSurfaceAsync(revision);
     }
-    /// <summary>Обновляет только активный контекст; инициализация каталога остаётся явным действием через настройки.</summary>
+    /// <summary>Refreshes only the active context; catalog initialization remains explicit through settings.</summary>
     public async Task RefreshAsync()
     {
         if (IsExternalFile) { Publish(); return; }
@@ -223,7 +223,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             await RestoreSingleSelectionAsync();
         }
     }
-    /// <summary>Возвращается по истории каталога в общей рабочей области, отменяя прежний контекст чтения Work.</summary>
+    /// <summary>Returns through the catalog history in the shared workspace, canceling any former Work read context.</summary>
     public async Task BackAsync()
     {
         if (closed || Search?.IsWriting == true || !Catalog.CanGoBack) return;
@@ -232,7 +232,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (display is not null) Catalog.ConfigureSort(display.Profile(Catalog.BackContext is DocumentNodeContext ? DocumentListStyle.Document : DocumentListStyle.Catalog).Sort);
         await Catalog.BackAsync(); Publish();
     }
-    /// <summary>Завершает действие MenuList «Показать в каталоге»: подтверждает закрепление существующего поля и выбирает разрешённый корень.</summary>
+    /// <summary>Completes MenuList's Show in catalog: confirm the existing-field pin write, then select its authorized root.</summary>
     public async Task PinAndSelectAsync(int documentId)
     {
         if (closed || Search?.IsWriting == true || Catalog.IsBusy || Catalog.RequiresReconciliation) return;
@@ -240,9 +240,9 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         await Catalog.PinAsync(documentId, true);
         if (!closed && !Catalog.RequiresReconciliation && Catalog.PinnedNodes.FirstOrDefault(x => x.DocumentId == documentId) is { } node) await SelectAsync(node);
     }
-    /// <summary>Отображает подтверждённый результат настройки или записи контроллера без навигационного чтения, которое затёрло бы ошибку.</summary>
+    /// <summary>Displays the controller's confirmed settings/write outcome without issuing a navigation read that would overwrite its error.</summary>
     private void ShowCatalogState() { if (closed || Catalog.IsWriting || Search?.IsWriting == true) return; Switch(true); work.DeactivateReadContext(); }
-    /// <summary>Согласует уведомления через текущего владельца; неизменённые данные каталога сохраняют страницу, масштаб и область просмотра сообщения.</summary>
+    /// <summary>Reconciles notifications through the current owner; unchanged catalog media keep their page/zoom and message viewport.</summary>
     /// <remarks>Main's notification consumer owns this Task and phase cancellation. The catalog's queue serializes
     /// authoritative reads; changed/revoked metadata clears media, while unchanged metadata refreshes only messages.
     /// No UDP hint is treated as a document snapshot or permission.</remarks>
@@ -265,14 +265,14 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
                 refreshImage ? work.Preview?.RefreshContextAsync(currentContext, current, token) ?? Task.CompletedTask : Task.CompletedTask);
         }
     }
-    /// <summary>Перелистывает общий DocGrid без переноса прежней карточки и предположений о принадлежности к работе.</summary>
+    /// <summary>Pages the common DocGrid without carrying the previous card or assuming work membership.</summary>
     public async Task PageAsync(int direction)
     { if (closed || !await PrepareNavigationAsync()) return; long version = ++selectionRevision; ClearSurface(); if (IsShared) await Shared!.PageAsync(direction); else if (IsSearch) await Search!.PageAsync(direction); else if (IsCatalog) await Catalog.PageAsync(direction); else await work.ChangePageAsync(direction); if (!closed && version == selectionRevision && !IsBusy) await RestoreSingleSelectionAsync(); }
-    /// <summary>Дополняет видимый список без ухода с текущего документа и очистки редактора.</summary>
+    /// <summary>Extends the visible list without leaving the current document or clearing its editor.</summary>
     public Task LoadMoreAsync() => closed || IsExternalFile || IsBusy || !HasMore ? Task.CompletedTask :
         IsShared ? Shared!.LoadMoreAsync() : IsSearch ? Search!.LoadMoreAsync() : IsCatalog ? Catalog.LoadMoreAsync() : work.LoadMoreAsync();
     private Task RestoreSingleSelectionAsync() => selection.Count == 1 && VisibleSelection.Count == 1 ? SelectDocumentsAsync(VisibleSelection) : Task.CompletedTask;
-    /// <summary>Сохраняет следующую видимую строку после удаления единственной выбранной; не читает карточку скрытого преемника.</summary>
+    /// <summary>Keeps the next visible row after a removed single selection; never fetches a hidden successor's card.</summary>
     private void SelectSurvivingNeighbour(IReadOnlyList<ArchiveDocumentRow> previous, ArchiveDocumentRow removed)
     {
         int index = previous.ToList().FindIndex(x => x.AutomationId == removed.AutomationId);
@@ -281,9 +281,9 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
             ?? Documents.FirstOrDefault();
         if (row is not null) { selection.ReplaceVisible(Documents, [row]); Publish(); }
     }
-    /// <summary>Отменяет текущие чтения владельца; запись каталога с неизвестным исходом остаётся заблокированной до сверки.</summary>
+    /// <summary>Cancels current owned reads; an uncertain catalog write remains quarantined.</summary>
     public void Cancel() { if (IsShared) Shared!.Cancel(); else if (IsSearch) Search!.Cancel(); else if (IsCatalog) Catalog.Cancel(); else work.Cancel(); }
-    /// <summary>Переключается в каталог с исходной подсказкой корня вне каталога либо с зафиксированным текущим путём каталога.</summary>
+    /// <summary>Switches to catalog with the original root hint outside catalog, or the captured current catalog path.</summary>
     public async Task GoToCatalogAsync(int? documentId = null, int? personId = null)
     {
         if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync()) return;
@@ -298,7 +298,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (revision == selectionRevision) AdoptCurrentDocument();
         await LoadSurfaceAsync(revision);
     }
-    /// <summary>Проходит явный путь исходной системы через существующую защиту и полномочия каталога, без подмены источником Work.</summary>
+    /// <summary>Navigates an explicit legacy path through the existing guard and catalog authority, without a Work fallback.</summary>
     public async Task<bool> GoToCatalogPathAsync(CatalogPath path, CancellationToken token)
     {
         if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync(token)) return false;
@@ -313,7 +313,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         AdoptCurrentDocument(); await LoadSurfaceAsync(revision, token); return true;
     }
 
-    /// <summary>Начинает загрузку содержимого только для текущего подтверждённого типизированного контекста метаданных; каждый поставщик повторно проверяет доступ.</summary>
+    /// <summary>Starts media only for the current confirmed typed metadata context; each provider rechecks access.</summary>
     private async Task LoadSurfaceAsync(long revision, CancellationToken cancellationToken = default)
     {
         if (!closed && !cancellationToken.IsCancellationRequested && revision == selectionRevision && !IsWork && Details is { } details && ReadContext is { } context)
@@ -327,7 +327,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     }
     private void Switch(bool catalog, bool search = false, bool shared = false) { IsExternalFile = false; ClearExternalFileSelection(); selectionRevision++; selection.Clear(); selectionError = ""; ClearSurface(); if (!search) Search?.Cancel(); if (!shared) Shared?.Cancel(); IsCatalog = catalog; IsSearch = search; IsShared = shared; workPage = null; catalogPage = null; searchPage = null; sharedPage = null; Publish(); }
     private void ClearSurface() { linkCapability.Cancel(); HasDocumentLinks = false; work.ReadMarks?.CancelAutomatic(); work.Preview?.Clear(); work.Messages?.Clear(); }
-    /// <summary>Небольшое чтение наличия выполняется независимо от содержимого; отмена и проверка версии отбрасывают результаты повторно использованных карточек.</summary>
+    /// <summary>A small presence read runs independently of media; cancellation and revision checks reject recycled-card results.</summary>
     private Task LoadLinkCapabilityAsync(long revision, CancellationToken cancellationToken = default)
     {
         if (closed || revision != selectionRevision || Details is not { } details || ReadContext is not { } context) return Task.CompletedTask;
@@ -337,20 +337,20 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Publish();
     private void ReadMarksChanged(object? sender, PropertyChangedEventArgs args) { if (!closed && work.ReadMarks?.IsBusy == false) ReconcileSelection(); }
-    /// <summary>Завершает явно подтверждённую проверку сохранённого запроса и обновляет область выбранного документа.</summary>
+    /// <summary>Completes an explicitly confirmed saved-query review and refreshes the selected document surface.</summary>
     public async Task ConfirmSearchAsync() { if (closed || !IsSearch || Search is null || !await PrepareNavigationAsync()) return; long version = ++selectionRevision; ClearSurface(); await Search.ConfirmAsync(); await LoadSurfaceAsync(version); }
-    /// <summary>Успешный поиск открывает сохранённый корень Found оператора в общей таблице.</summary>
+    /// <summary>Successful search navigates to the operator's persisted Found root in the common grid.</summary>
     public Task ShowFoundAsync(int employeeId) => Search?.Roots.FirstOrDefault(x => x.EmployeeId == employeeId) is { } root ? SelectAsync(root) : Task.CompletedTask;
-    /// <summary>Очищает зафиксированную область документа перед удалением одной собственной записи Found; сохранённый запрос не изменяется.</summary>
+    /// <summary>Clears the captured document surface before removing one own Found membership; a saved query is never mutated.</summary>
     public async Task RemoveFoundAsync(int documentId)
     {
         if (closed || !IsSearch || Search?.CanRemove != true || Documents.All(x => x.DocumentId != documentId)) return;
         if (!await PrepareNavigationAsync()) return;
         selectionRevision++; ClearSurface(); await Search.RemoveAsync(documentId); ReconcileSelection();
     }
-    /// <summary>Согласует завершённое обновление из достоверного источника; не обходит проверки чтением сохранённых идентификаторов вне страницы.</summary>
+    /// <summary>Reconciles a completed authoritative refresh; never issues bypass reads for retained off-page IDs.</summary>
     public void ReconcileSelection() { selection.Reconcile(Documents); selectionError = ""; Publish(); }
-    /// <summary>Принимает выбранную контроллером видимую карточку после явной навигации или отправки с переходом, без проверки идентификаторов вне страницы.</summary>
+    /// <summary>Adopts a controller-selected visible card after explicit navigation/send-next, without probing off-page IDs.</summary>
     /// <remarks>Main calls this after observing the owning action; an unavailable card clears the selection.
     /// It changes selection state only. Metadata/media were already loaded through their authorized source.</remarks>
     public void AdoptCurrentDocument()
@@ -359,7 +359,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         var row = Details is { } card ? Documents.FirstOrDefault(x => x.DocumentId == card.DocumentId) : null;
         selection.Clear(); if (row is not null) selection.ReplaceVisible(Documents, [row]); selectionError = ""; Publish();
     }
-    /// <summary>Публикует нейтральное состояние; проверка ссылок страниц предотвращает сброс выбора при посторонних уведомлениях о занятости и ходе работы.</summary>
+    /// <summary>Publishes neutral state; page reference checks avoid resetting selection on unrelated busy/progress notifications.</summary>
     private void Publish()
     {
         if (IsApplyingState) return;
@@ -389,6 +389,6 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         for (int i = 0; append && i < previous!.Count; i++) append = ReferenceEquals(previous[i],next[i]);
         return append ? Documents.Concat(next.Skip(previous!.Count).Select(project)).ToArray() : next.Select(project).ToArray();
     }
-    /// <summary>Ожидает завершения очереди каталога до освобождения хранилища стенда; временем жизни работы и содержимого управляет ArchiveViewModel.</summary>
+    /// <summary>Drains the catalog queue before its stand store is disposed; work/media lifetime remains with ArchiveViewModel.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; await CloseNavigationAsync(); selectionRevision++; selection.Clear(); work.PropertyChanged -= Changed; Catalog.PropertyChanged -= Changed; if (work.ReadMarks is { } marks) marks.PropertyChanged -= ReadMarksChanged; if (Shared is not null) { Shared.PropertyChanged -= Changed; await Shared.DisposeAsync(); } if (Search is not null) { Search.PropertyChanged -= Changed; await Search.DisposeAsync(); } await linkCapability.DisposeAsync(); await Catalog.DisposeAsync(); }
 }

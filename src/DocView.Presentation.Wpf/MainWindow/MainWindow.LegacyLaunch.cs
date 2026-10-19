@@ -14,14 +14,14 @@ internal sealed partial class MainWindow
     private OwnedTrayIcon? trayIcon;
     internal void ConfigureConsoleLaunch(Func<bool,Task<bool>> change) => consoleSwitch=change;
 
-    /// <summary>Сборка зависимостей устанавливает единственную собственную очередь; команды выполняются только после фактической инициализации рабочей области.</summary>
+    /// <summary>Composition installs one owned queue; commands execute only after actual workspace initialization.</summary>
     internal void ConfigureLegacyLaunch(LegacyLaunchDispatcher dispatcher, LegacyLaunchTargetService? targets)
     {
         Dispatcher.VerifyAccess(); if (launches is not null) throw new InvalidOperationException("Launch owner already installed.");
         launches = dispatcher; launchTargets = targets;
     }
 
-    /// <summary>Существующие операции интерфейса и приложения владеют правами, окнами, действиями и переходами правок; разборщик ничем из этого не владеет.</summary>
+    /// <summary>Existing UI/application workflows own rights, windows, effects and dirty transitions; the parser owns none.</summary>
     internal async Task<LegacyLaunchReceipt> ExecuteLegacyLaunchAsync(LegacyLaunchCommand command, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
         }
         if (command is ExitLaunch)
         {
-            // Исходный OnClosing по-прежнему владеет решением о сохранении, отбрасывании или отмене; физический выход не утверждается.
+            // Original OnClosing still owns the Save/Discard/Cancel decision; this does not claim physical exit.
             RequestExit(); return Result(LegacyLaunchOutcome.Queued, "LaunchCloseRequested");
         }
         if (initializingWorkspace || !archiveLoaded) return Result(LegacyLaunchOutcome.Refused, "LaunchWorkspaceNotReady");
@@ -45,9 +45,9 @@ internal sealed partial class MainWindow
         {
             case OpenDocumentLaunch request:
                 if (launchTargets is null) return Result(LegacyLaunchOutcome.Refused, "LaunchNativeTargetAdapterUnavailable");
-                // Исходный HideForm.OpenDocWithCheckedIdAndImageId разбирает force и задаёт
-                // returnForce для основной навигации, но действующее дерево прежней системы никогда его не читает.
-                // Не создаём вымышленную запись или запрос репликации для этого исторически бездействующего признака.
+                // Source HideForm.OpenDocWithCheckedIdAndImageId parses force and assigns
+                // returnForce for main navigation, but the active legacy tree never reads it.
+                // Do not invent a replication write/request for this historical no-op flag.
                 var target = await launchTargets.ResolveAsync(request, token);
                 token.ThrowIfCancellationRequested(); if (closing) return Result(LegacyLaunchOutcome.ShuttingDown, "LaunchWindowClosing");
                 if (request.NewWindow)

@@ -4,71 +4,71 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ограниченные отображаемые названия; имена используются только интерфейсом, не журналируются и не считаются подтверждением прав.</summary>
+/// <summary>Bounded display labels; names are UI output only and never logged or treated as authorization facts.</summary>
 public sealed record DocumentPropertyLabels(string TypeCaption, string CreatorCaption, string EditorCaption);
 
-/// <summary>Независимый от среды собственный порт выбора и навигации; значения возвращаются только после фактического закрытия окна выбора.</summary>
+/// <summary>Framework-neutral owned selection/navigation port; values return only after actual chooser closure.</summary>
 public interface IDocumentPropertySelectionInteraction
 {
-    /// <summary>Выбирает один тип из справочника, не предоставляя прав редактирования.</summary>
+    /// <summary>Chooses one directory type; does not grant editing rights.</summary>
     Task<LookupEntry?> ChooseTypeAsync(int typeId, CancellationToken token);
-    /// <summary>Возвращает только отдельные редактируемые записи лиц; производные роли и роли подписи остаются у процесса свойств.</summary>
+    /// <summary>Returns detached editable people only; derived/signed roles remain owned by the property workflow.</summary>
     Task<ImmutableArray<int>?> ChoosePersonsAsync(ImmutableArray<int> currentIds, CancellationToken token);
-    /// <summary>Открывает список прав для чтения с проверкой происхождения и закрывает его при отмене.</summary>
+    /// <summary>Opens a read-only origin-checked rights list and closes it on cancellation.</summary>
     Task ShowRightsAsync(DocumentReadContext context, int documentId, CancellationToken token);
-    /// <summary>Открывает документ обычным процессом с независимой проверкой прав.</summary>
+    /// <summary>Opens the document through the normal independently authorized B10 workflow.</summary>
     Task OpenDocumentAsync(DocumentReadContext context, int documentId, CancellationToken token);
-    /// <summary>Разрешает не более одного типа и двух имён сотрудников аудита без чтения всего справочника и неявной записи недавнего использования.</summary>
+    /// <summary>Resolves at most one type and two audit employee names; no whole-directory read or implicit recent-use write.</summary>
     Task<DocumentPropertyLabels> ReadLabelsAsync(DocumentPropertySnapshot original, int typeId, CancellationToken token);
-    /// <summary>Показывает зафиксированные локальные данные аудита до фактического закрытия; false явно означает недоступность функции вмещающего приложения.</summary>
+    /// <summary>Shows captured local audit facts until actual closure; false explicitly denotes an unavailable host capability.</summary>
     /// <remarks>Cancellation dismisses the owned card and waits closure. No employee/profile/directory query is authorized by this port.</remarks>
     Task<bool> ShowAuditAsync(DocumentPropertyAuditCard card, CancellationToken token) => Task.FromResult(false);
 }
 
-/// <summary>Команды выбора и отображения редактора свойств с независимым состоянием и временем жизни в MVVM.</summary>
+/// <summary>Property editor selection/display commands, retaining their lifetime and state in portable MVVM.</summary>
 public sealed partial class DocumentPropertiesViewModel
 {
     private bool selecting;
-    /// <summary>Разбор ввода средой завершился ошибкой; прежняя допустимая дата не может молча сохраниться за неверным текстом.</summary>
+    /// <summary>Framework input parsing failed; an old valid date cannot silently be saved behind invalid text.</summary>
     public bool DateInputError { get; private set; }
-    /// <summary>Видимое название типа с безопасной заменой идентификатором до завершения ограниченного поиска имени.</summary>
+    /// <summary>Visible type label with safe identity fallback until its bounded name lookup completes.</summary>
     public string TypeCaption { get; private set; } = "";
-    /// <summary>Отображаемое имя исходного создателя, не редактируемое поле аудита.</summary>
+    /// <summary>Original creator display label, never an editable audit field.</summary>
     public string CreatorCaption { get; private set; } = "";
-    /// <summary>Отображаемое имя исходного редактора, не редактируемое поле аудита.</summary>
+    /// <summary>Original editor display label, never an editable audit field.</summary>
     public string EditorCaption { get; private set; } = "";
-    /// <summary>Доступность выбора типа.</summary>
+    /// <summary>Type selector availability.</summary>
     public bool CanEditType => CanEdit(DocumentPropertyFields.Type);
-    /// <summary>Доступность флажка собственного названия.</summary>
+    /// <summary>Custom-name checkbox availability.</summary>
     public bool CanChooseCustomName => CanEdit(DocumentPropertyFields.Name);
-    /// <summary>Доступность ввода собственного названия с учётом явного флажка.</summary>
+    /// <summary>Custom-name input availability, including its explicit checkbox.</summary>
     public bool CanEditName => CanChooseCustomName && UseCustomName;
-    /// <summary>Доступность флажка номера.</summary>
+    /// <summary>Number checkbox availability.</summary>
     public bool CanChooseNoNumber => CanEdit(DocumentPropertyFields.Number);
-    /// <summary>Доступность текста номера с исключением явного выбора отсутствия номера.</summary>
+    /// <summary>Number text availability, excluding an explicit no-number choice.</summary>
     public bool CanEditNumber => CanChooseNoNumber && !NoNumber;
-    /// <summary>Доступность элемента даты.</summary>
+    /// <summary>Date control availability.</summary>
     public bool CanEditDate => CanEdit(DocumentPropertyFields.Date);
-    /// <summary>Доступность флажка защиты.</summary>
+    /// <summary>Protection checkbox availability.</summary>
     public bool CanEditProtection => CanEdit(DocumentPropertyFields.Protection);
-    /// <summary>Доступность ввода описания.</summary>
+    /// <summary>Description input availability.</summary>
     public bool CanEditDescription => CanEdit(DocumentPropertyFields.Description);
-    /// <summary>Один явный выбор типа с отдельными входными данными на время ожидания собственного окна.</summary>
+    /// <summary>One explicit type chooser, with detached input while awaiting the owned window.</summary>
     public AsyncUiCommand ChooseTypeCommand { get; private set; } = null!;
-    /// <summary>Один явный выбор редактируемого лица; отмена сохраняет текущий черновик.</summary>
+    /// <summary>One explicit editable-person chooser; Cancel leaves the current draft intact.</summary>
     public AsyncUiCommand ChoosePersonsCommand { get; private set; } = null!;
-    /// <summary>Список прав только для чтения без записи разрешений и получателей.</summary>
+    /// <summary>Read-only rights list; no grant/recipient writes.</summary>
     public AsyncUiCommand ShowRightsCommand { get; private set; } = null!;
-    /// <summary>Открывает текущий документ в отдельном окне просмотра.</summary>
+    /// <summary>Opens the current document in its separate B10 window.</summary>
     public AsyncUiCommand OpenDocumentCommand { get; private set; } = null!;
-    /// <summary>Загружает видимые названия типа и аудита без сохранения свойств и чтения всех сотрудников.</summary>
+    /// <summary>Loads visible type/audit captions without initiating a property save or reading all employees.</summary>
     public AsyncUiCommand LoadLabelsCommand { get; private set; } = null!;
-    /// <summary>Открывает зафиксированные локальные данные аудита исходного создателя без чтения профиля и записи метаданных.</summary>
+    /// <summary>Opens the original creator's captured local audit facts, without reading a profile or writing metadata.</summary>
     public AsyncUiCommand CreatorCardCommand { get; private set; } = null!;
-    /// <summary>Открывает зафиксированные локальные данные аудита исходного редактора с общим временем жизни выбора свойства.</summary>
+    /// <summary>Opens the original editor's captured local audit facts, sharing the property's owned selection lifetime.</summary>
     public AsyncUiCommand EditorCardCommand { get; private set; } = null!;
 
-    /// <summary>Представление сообщает только корректность разбора даты; деловые правила даты, диапазона и подтверждения остаются в Domain/Application.</summary>
+    /// <summary>View reports only date-parser validity; business date/range/confirmation rules remain in Domain/Application.</summary>
     public void SetDateInputError(bool invalid)
     {
         if (!CanEditDate) return; DateInputError = invalid;
@@ -81,7 +81,7 @@ public sealed partial class DocumentPropertiesViewModel
         ChooseTypeCommand = new((_, token) => Select(async ct =>
         {
             var choice = await selection!.ChooseTypeAsync(TypeId, ct); ct.ThrowIfCancellationRequested();
-            // Ввод заблокирован, пока эта форма выбора активна; применяем обычными защищёнными методами установки.
+            // Input is frozen while this chooser is active; apply through the ordinary guarded setters.
             if (choice is not null)
             { Change(DocumentPropertyFields.Type, x => x with { Values = x.Values with { TypeId = choice.Id } }, selectionCommit: true); TypeCaption = choice.Caption; }
         }, token), logger, _ => selection is not null && CanEditType);

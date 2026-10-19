@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Корень стенда разработки, связывающий переносимые команды и состояние с явным отдельным подключением приложения.</summary>
+/// <summary>Development stand root binding portable commands/state to explicit standalone desktop composition.</summary>
 /// <remarks>No fixture, save or dependency logic lives in input handlers. The ViewModel owns requests and
 /// close decisions; platform adapter owns children/runtime. This root owns actual HWND/log flush. Refused
 /// close preserves the visible window; fatal GUI states remain subject to the external test supervisor.</remarks>
@@ -26,9 +26,9 @@ internal sealed class DocumentSaveStandWindow : Window
         IDocumentSaveStandInteraction? nonFaxFixture = null)
     {
         this.logs = logs; logger = logging.CreateLogger<DocumentSaveStandWindow>();
-        // Явно переданное управляемое тестовое окружение предоставляет свои частные корни и порты
-        // регистрации. Создание и Show не инициализируют фиксированный общий стенд SaveGui.
-        // Производственные и демонстрационные вызовы без этой границы сохраняют исходную композицию.
+        // An explicitly supplied controlled fixture lends its own private roots/recording
+        // ports. Construction and Show do not initialize the fixed shared SaveGui stand.
+        // Production/demo callers without this seam retain their original composition.
         model = new(nonFaxFixture ?? new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
         DataContext = model;
         Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;
@@ -83,7 +83,7 @@ internal sealed class DocumentSaveStandWindow : Window
         closing = true; shutdown = CloseCoreAsync(); await shutdown;
     }
 
-    /// <summary>Наблюдает переносимое решение закрытия и сброс журнала до фактического завершения HWND; ошибка допускает повтор.</summary>
+    /// <summary>Observes portable close decision and log flush before actual HWND teardown; failure permits retry.</summary>
     private async Task CloseCoreAsync()
     {
         try

@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Элемент общего дерева для независимого внешнего источника; не даёт полномочий архива или работы.</summary>
+/// <summary>A common-tree entry to an independently owned external source; never an archive/work authority.</summary>
 public sealed record ExternalNavigationNode(LegacyWorkspaceContext Kind, string Caption, string AutomationId) : INotifyPropertyChanged
 {
     public string Caption { get; private set; } = Caption;
@@ -13,7 +13,7 @@ public sealed record ExternalNavigationNode(LegacyWorkspaceContext Kind, string 
         Caption = caption;
         PropertyChanged?.Invoke(this, new(nameof(Caption)));
     }
-    /// <summary>Метаданные, обнаруженные явным чтением источника; раскрытие не выполняет ввод-вывод.</summary>
+    /// <summary>Metadata discovered by an explicit source read; expansion performs no I/O.</summary>
     public IEnumerable<LocalFileNavigationNode> Children => DirectoryNode is { } node ? node.Children : [];
     public LocalFileNavigationNode? DirectoryNode { get; private set; }
     public string? ScannerPath { get; init; }
@@ -27,10 +27,10 @@ public sealed record ExternalNavigationNode(LegacyWorkspaceContext Kind, string 
     }
     private void DirectoryChanged(object? sender, PropertyChangedEventArgs args) => PropertyChanged?.Invoke(this, new(nameof(IsSelected)));
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>У внешних источников нет вымышленного состояния непрочитанных рабочих сообщений.</summary>
+    /// <summary>External sources have no fabricated work-message unread state.</summary>
     public bool HasUnread => false;
-    /// <summary>Без предварительного раскрытия удалённых папок.</summary>
+    /// <summary>No eager expansion of remote folders.</summary>
     public bool IsExpanded { get; set; }
-    /// <summary>Главное окно сохраняет фактический архивный выбор, пока активно независимое внешнее представление.</summary>
+    /// <summary>Main retains the actual archive selection while the independent external view is active.</summary>
     public bool IsSelected => DirectoryNode?.IsSelected == true;
 }

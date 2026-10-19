@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Одно полное подтверждённое действие метаданных и лиц с новой ожидаемой версией после каждого успешного повтора.</summary>
+/// <summary>One whole confirmed metadata/person action, with a new expected revision after every successful replay.</summary>
 public sealed record DocumentPropertyHistoryEntry(DocumentReadContext Context, DocumentPropertySnapshot Before,
     DocumentPropertySnapshot After, DocumentPropertySnapshot Expected) : ArchiveHistoryEntry(Before.DocumentId)
 {
@@ -14,12 +14,12 @@ public sealed record DocumentPropertyHistoryEntry(DocumentReadContext Context, D
     public override string Caption => $"Реквизиты и лица: документ {DocumentId}";
 }
 
-/// <summary>Ограниченная запись истории подписи; содержимое и финансовые данные заменяются отпечатками, а не удерживаются в истории.</summary>
+/// <summary>Bounded signature history token; content/financial bodies are reduced to fingerprints instead of retained in history.</summary>
 /// <remarks>Full provider tokens are reread for each replay and compared before its conditional write. Fingerprints are
 /// concurrency evidence, never authority. Neither token bodies nor fingerprints are displayed or operationally logged.</remarks>
 public sealed record DocumentSignatureHistoryRevision(DocumentPropertySnapshot Properties, string ContentHash, string FinancialHash);
 
-/// <summary>Одно действие подписи своего исполнителя; повтор использует фактические новые серверные идентификатор и дату и не повторяет сообщения и работу после фиксации.</summary>
+/// <summary>One own-actor signature action; redo uses actual new server identity/date and never repeats post-commit messaging/work.</summary>
 public sealed record DocumentSignatureHistoryEntry(DocumentSignatureScope Scope, bool WasAdded, bool Present,
     DocumentPropertySignature Signature, DocumentSignatureHistoryRevision Expected) : ArchiveHistoryEntry(Scope.DocumentId)
 {
@@ -27,7 +27,7 @@ public sealed record DocumentSignatureHistoryEntry(DocumentSignatureScope Scope,
     public override string Caption => $"{(WasAdded ? "Подпись" : "Снятие подписи")}: документ {DocumentId}";
 }
 
-/// <summary>Добавление или удаление общей связи; текущий фактический идентификатор заменяется после нового разрешённого создания.</summary>
+/// <summary>One general relation add/delete; current actual identity is replaced after a fresh authorized recreation.</summary>
 public sealed record DocumentLinkHistoryEntry(DocumentLinkProposal Proposal, bool WasAdded, bool Present,
     DocumentLinkRelation Relation) : ArchiveHistoryEntry(Proposal.Root.DocumentId)
 {
@@ -35,7 +35,7 @@ public sealed record DocumentLinkHistoryEntry(DocumentLinkProposal Proposal, boo
     public override string Caption => $"{(WasAdded ? "Создание связи" : "Удаление связи")}: документ {DocumentId}";
 }
 
-/// <summary>Один атомарный обмен порядком двух строк; фиксирует точные версии после триггеров и исходную группу всплывающего списка.</summary>
+/// <summary>One atomic two-row order exchange; captures exact post-trigger revisions and the source popup group.</summary>
 public sealed record DocumentLinkOrderHistoryEntry(DocumentLinkScope Scope, DocumentLinkNodeKey? Group,
     ImmutableArray<DocumentLinkRelation> Expected) : ArchiveHistoryEntry(Scope.DocumentId)
 {
@@ -43,15 +43,15 @@ public sealed record DocumentLinkOrderHistoryEntry(DocumentLinkScope Scope, Docu
     public override string Caption => $"Порядок связей: документ {DocumentId}";
 }
 
-/// <summary>Явный интерфейс новых предупреждений истории; null отменяет повтор без изменения стека и БД.</summary>
+/// <summary>Explicit UI port for fresh history warnings; null cancels replay without changing the stack or database.</summary>
 public interface IDocumentHistoryConfirmation
 {
-    /// <summary>Одобряет только именованные предупреждения этой неизменной проверки; правка признака отсутствия номера и ввода требует отдельного редактора.</summary>
+    /// <summary>Approves only named warnings from this immutable review; no-number/input editing requires a separate editor.</summary>
     /// <remarks>Application may call from a non-UI context. The UI adapter must dispatch asynchronously and own/cancel its prompt.</remarks>
     Task<ImmutableArray<DocumentPropertyIssue>?> ConfirmAsync(DocumentPropertyReview review, CancellationToken token);
 }
 
-/// <summary>Общая организация повтора основной истории приложения без интерфейса, поставщика и синхронных ожиданий.</summary>
+/// <summary>B11 replay orchestration shared by the main Application history; no UI, provider or synchronous waits.</summary>
 /// <remarks>WorkHistory serializes and owns these tasks. Each replay reauthorizes, checks a full expected revision and
 /// performs at most one conditional transaction; new warnings use an explicit port. No retry/overwrite. Confirmed receipts
 /// survive late cancellation and replace the next stack entry before another await. Work/Shared origins remain captured;
@@ -61,7 +61,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
     ILogger<DocumentActionHistoryService> logger, IDocumentHistoryConfirmation? confirmation = null, DocumentLinkService? links = null,
     IDocumentStampHistoryRestorer? stamps = null)
 {
-    /// <summary>Фиксирует точные изменения общих связей и порядка; изменения полей под управлением формы не имеют общей отмены из всплывающего списка.</summary>
+    /// <summary>Captures exact general-link/order changes; form-owned field mutations have no generic popup undo.</summary>
     public ArchiveHistoryEntry? Capture(DocumentLinkScope scope, DocumentLinkReceipt receipt, DocumentLinkProposal? creation, DocumentLinkNodeKey? group)
     {
         if (receipt.Outcome != DocumentLinkOutcome.Committed) return null;
@@ -82,7 +82,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
         return new DocumentLinkHistoryEntry(new(root, target, direction), added, added, row);
     }
 
-    /// <summary>Повторяет только точную общую связь; перед каждым восстановлением заново проверяет дубликаты, циклы и видимость.</summary>
+    /// <summary>Replays only the exact general relation; fresh duplicate/cycle/visibility checks precede each recreation.</summary>
     public async Task<DocumentLinkHistoryEntry?> ReplayAsync(DocumentLinkHistoryEntry entry, bool forward, CancellationToken token)
     {
         bool desired = forward ? entry.WasAdded : !entry.WasAdded;
@@ -104,7 +104,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
             ? entry with { Present = desired, Relation = receipt.Changes[0].After ?? receipt.Changes[0].Before! } : null;
     }
 
-    /// <summary>Та же условная перестановка двух строк является обратной самой себе; внешние изменения строк останавливают действие без извлечения истории.</summary>
+    /// <summary>The same conditional two-row swap is its own inverse; external row changes stop without popping history.</summary>
     public async Task<DocumentLinkOrderHistoryEntry?> ReplayAsync(DocumentLinkOrderHistoryEntry entry, CancellationToken token)
     {
         if (entry.Expected.IsDefault || entry.Expected.Length != 2) throw new ArgumentException("Invalid link order history.");
@@ -116,7 +116,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
             ? entry with { Expected = receipt.Changes.Select(x => x.After!).ToImmutableArray() } : null;
     }
 
-    /// <summary>Фиксирует фактическое полное сохранение свойств; отсутствие изменений, отказ и конфликт не очищают повторы и не создают запись.</summary>
+    /// <summary>Captures an actual whole property commit; no-op/denied/conflict receipts must not clear redo or create an entry.</summary>
     public DocumentPropertyHistoryEntry? Capture(DocumentReadContext context, DocumentPropertySnapshot before, DocumentPropertyWrite receipt)
     {
         if (receipt.Outcome != DocumentPropertyWriteOutcome.Saved) return null;
@@ -127,7 +127,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
         return new(HistoryContext(context, before.DocumentId), before, after, after);
     }
 
-    /// <summary>Фиксирует только изменения подписей своего исполнителя; удаление финансовых или чужих подписей требует явного предупреждения о невозможности отмены.</summary>
+    /// <summary>Captures own-actor signature changes only; financial/foreign deletion requires explicit non-undoable UI disclosure.</summary>
     public DocumentSignatureHistoryEntry? Capture(DocumentSignatureSnapshot before, DocumentSignatureReceipt receipt, bool added)
     {
         if (receipt.Outcome != DocumentSignatureOutcome.Committed) return null;
@@ -143,7 +143,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
         return new(scope, added, added, actual, Revision(after));
     }
 
-    /// <summary>Возвращает обновлённую запись только после подтверждённого повтора; недоступность, конфликт и отмена предупреждения сохраняют исходный стек.</summary>
+    /// <summary>Returns an updated entry only after confirmed replay; unavailable/conflict/cancelled warning leaves the original stack intact.</summary>
     public async Task<DocumentPropertyHistoryEntry?> ReplayAsync(DocumentPropertyHistoryEntry entry, bool forward, CancellationToken token)
     {
         var current = await properties.ReadAsync(entry.Context, entry.DocumentId, token).ConfigureAwait(false);
@@ -164,7 +164,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
             ? entry with { Expected = next } : null;
     }
 
-    /// <summary>Восстанавливает или удаляет собственную подпись с текущими серверными правами, геометрией и новыми фактическими идентификаторами и датами.</summary>
+    /// <summary>Restores/removes one own signature using current server rights, geometry and fresh actual IDs/dates.</summary>
     public async Task<DocumentSignatureHistoryEntry?> ReplayAsync(DocumentSignatureHistoryEntry entry, bool forward, CancellationToken token)
     {
         var current = await signatures.ReadAsync(entry.Scope, token).ConfigureAwait(false);
@@ -199,7 +199,7 @@ public sealed class DocumentActionHistoryService(DocumentPropertyService propert
             ? entry with { Present = desiredPresence, Signature = actual, Expected = Revision(next) } : null;
     }
 
-    /// <summary>Сохраняет физические разрешения Work и Shared; ограничения каталога и запроса относятся к навигации, а не полномочиям истории.</summary>
+    /// <summary>Retains physical Work/Shared grants; catalog/query constraints are navigation, not history authorization grants.</summary>
     private static DocumentReadContext HistoryContext(DocumentReadContext context, int documentId) => context switch
     {
         WorkDocumentContext or SharedDocumentContext => context,

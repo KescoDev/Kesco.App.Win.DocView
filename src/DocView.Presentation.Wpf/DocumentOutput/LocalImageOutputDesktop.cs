@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Техническое подключение явного выбора изображений, ограниченной подготовки средствами формата и регистраций локальных назначений.</summary>
+/// <summary>Technical composition of explicit image picks, bounded native preparation and local destination registrations.</summary>
 /// <remarks>One window owns this adapter. It releases the output workflow before registrations/provider/publisher,
 /// retaining the same instances after any failed close. Archive location service is borrowed but never used by this route.</remarks>
 internal sealed class LocalImageOutputDesktop : ILocalImageDiskOutputInteraction

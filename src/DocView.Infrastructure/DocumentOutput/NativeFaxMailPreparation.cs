@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Один фактический источник папки факсов существующего почтового потребителя с независимыми текущими полномочиями Email несохранённого документа.</summary>
+/// <summary>One actual fax-folder source for the existing mail consumer, with independent current unsaved Email authority.</summary>
 /// <remarks>The original incoming read is borrowed only during capture. The existing imaging provider owns its immutable
 /// snapshot and finished output; no archive identity/audit/mark, second artifact store, pathname reopen or original
 /// deletion is introduced. Original fax/mail metadata is protected before send. Close follows delivery drain and retains
@@ -21,10 +21,10 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
     private IEditingArtifactLease? snapshot;
     private bool closing;
     private readonly Guid captureId = Guid.NewGuid();
-    /// <summary>Точный зарегистрированный выбор FaxFolder; пуст до успешной инициализации фактического удерживаемого файла.</summary>
+    /// <summary>Exact registered FaxFolder selection; empty until successful actual held-file initialization.</summary>
     public OutputSelection Selection { get; private set; } = new(OutputTransport.Email, "", []);
 
-    /// <summary>Фиксирует фактический удерживаемый файл факса в существующем ограниченном поставщике со свежими строкой и правами до и после.</summary>
+    /// <summary>Captures the actual held fax file into the existing bounded provider, with fresh row/rights before and after.</summary>
     public async Task InitializeAsync(IIncomingFileRead original, CancellationToken token)
     {
         if (!await gate.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Busy);
@@ -104,7 +104,7 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
             var item = reviewed.Items.Single();
             var graph = new DocumentEditingSnapshot(item.ReviewedFacts.EditingRevision, item.Pages, item.Format!.Value,
                 false, false, false, false, item.Annotations);
-            // Локальный факс имеет IsNotFromDB: без вымышленной архивной отметки LogEmail/#E.
+            // Local fax is IsNotFromDB: no fabricated archive LogEmail/#E mark.
             var output = await provider.PrepareNativeOutputAsync(graph, [snapshot!], deadline.Token).ConfigureAwait(false);
             outputs.Add(output);
             await RequireCurrentAsync(deadline.Token).ConfigureAwait(false);
@@ -133,10 +133,10 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
                 new EventId(error is null ? 2438 : 2439, error is null ? "FaxMailSourcePhase" : "FaxMailSourceFailure"), error,
                 "Fax mail {RequestId} {FaxId} {Step} ended with {Outcome}", intent, captured.Id, step, outcome);
         }
-        catch { /* Диагностика не может освободить или переназначить источник факса. */ }
+        catch { /* Diagnostics cannot release or retarget a fax source. */ }
     }
 
-    /// <summary>Сначала завершается доставка; ошибки освобождения сохраняют точных владельцев и не повторяют отправку и аудит.</summary>
+    /// <summary>Delivery has drained first; release failures keep their exact owners and never repeat send/audit.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;

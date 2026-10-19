@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Одна зафиксированная административная операция; записи с неизвестным исходом остаются видимыми и не допускают повтора.</summary>
+/// <summary>One captured administrative operation; uncertain writes remain visible and cannot be replayed.</summary>
 public sealed class DocumentStampMaintenanceViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly Guid intent = Guid.NewGuid();

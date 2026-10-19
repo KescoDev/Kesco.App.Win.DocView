@@ -5,38 +5,38 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Причина невозможности считать тег Wang/OI полностью проверенной поддерживаемой оболочкой записей.</summary>
+/// <summary>Why a Wang/OI tag cannot be treated as a completely inspected supported record envelope.</summary>
 /// <remarks>An issue never permits dropping the original payload or reporting the parsed prefix as complete.</remarks>
 public enum WangAnnotationEnvelopeIssue
 {
-    /// <summary>Поддерживаемая структура пакетов, включая пустой тег; типизированные данные всё ещё требуют отдельной проверки.</summary>
+    /// <summary>Supported envelope framing, including an empty tag; typed payloads still require separate validation.</summary>
     None,
-    /// <summary>Тег завершился до восьмибайтового префикса.</summary>
+    /// <summary>The tag ended before its eight-byte prefix.</summary>
     TruncatedHeader,
-    /// <summary>Исходная версия или заголовок не соответствуют варианту, проверенному по прежнему средству сериализации.</summary>
+    /// <summary>The source version/header is not the variant verified in the legacy serializer.</summary>
     UnsupportedHeader,
-    /// <summary>Исходный вариант разрядности целых остаётся неразобранным, а не использует общий угаданный преобразователь.</summary>
+    /// <summary>The source integer-width variant must remain opaque rather than using a global guessed converter.</summary>
     UnsupportedIntegerWidth,
-    /// <summary>Тег завершился внутри заголовка записи.</summary>
+    /// <summary>The tag ended in a record header.</summary>
     TruncatedRecord,
-    /// <summary>Длина описания или данных отрицательна, пуста либо превышает оставшиеся исходные байты во владении.</summary>
+    /// <summary>A descriptor/data length is negative, empty, or exceeds the remaining owned source bytes.</summary>
     InvalidLength,
-    /// <summary>Вид записи не имеет проверенного контракта структуры; оставшаяся часть полностью сохраняется без разбора.</summary>
+    /// <summary>Record kind has no verified framing contract; its suffix remains entirely opaque.</summary>
     UnsupportedRecord,
-    /// <summary>Именованный блок уровня отметки расположен до любой отметки.</summary>
+    /// <summary>A mark-scoped named block precedes any mark.</summary>
     MissingMark,
-    /// <summary>Достигнут настроенный предел записей метаданных.</summary>
+    /// <summary>The configured metadata-record budget was reached.</summary>
     TooManyRecords
 }
 
-/// <summary>Один неизменный адрес записи внутри собственного исходного тега аннотаций без копирования её байтов.</summary>
+/// <summary>One immutable record address inside an owned original annotation tag, without copies of its byte payload.</summary>
 /// <remarks>DescriptorSize includes the named descriptor only, excluding its following data. Kind 5 is a mark;
 /// kinds 2/6 are document/mark named blocks. MarkOrdinal groups records without inventing an author permission.
 /// Unknown named blocks retain their bytes and order; Name is only a bounded ASCII descriptor, never decoded text.</remarks>
 public sealed record WangAnnotationBlock(int Kind, int Offset, int Length, int DescriptorSize, string? Name,
     int DataOffset, int DataLength, int? MarkOrdinal);
 
-/// <summary>Ограниченная неизменная двоичная оболочка Wang/OI с побайтово тождественной передачей оригинала.</summary>
+/// <summary>Bounded immutable Wang/OI binary envelope with byte-identical original passthrough.</summary>
 /// <remarks>B12 format adapter used by selected-page annotation inspection and the owned Wang output bridge.
 /// It deliberately does not decode font/text/DIB, execute links, infer authorization or rewrite
 /// an unsupported variant. Original storage is one private buffer; records hold offsets instead of recursively
@@ -44,26 +44,26 @@ public sealed record WangAnnotationBlock(int Kind, int Offset, int Length, int D
 /// See DIV-083 and document-annotations-assignment.md.</remarks>
 public sealed class WangAnnotationEnvelope
 {
-    /// <summary>Предел тега выбранной страницы; превышение явно не поддерживается, а не означает пустой список аннотаций.</summary>
+    /// <summary>One selected-page tag budget; exceeding it is explicit unsupported, never an empty annotation list.</summary>
     public const int MaximumBytes = 16 * 1024 * 1024;
-    /// <summary>Максимальное число удерживаемых описаний записей, независимое от длины встроенных изображений и текста.</summary>
+    /// <summary>Maximum retained record descriptors, independent of embedded-image/text payload lengths.</summary>
     public const int MaximumRecords = 4096;
-    /// <summary>Заголовок проверенного исходного средства сериализации; другие версии остаются без разбора.</summary>
+    /// <summary>Header emitted by the audited source serializer; other versions remain opaque.</summary>
     public const uint SupportedHeader = 196612;
     private readonly byte[] original;
     // Identity membership protects borrowed offsets and keeps per-record access O(1), rather than rescanning all marks.
     private readonly HashSet<WangAnnotationBlock> records;
-    /// <summary>Полный результат структуры; None не утверждает понимание типизированного содержимого аннотаций.</summary>
+    /// <summary>Complete framing result; None does not claim that typed annotation contents were understood.</summary>
     public WangAnnotationEnvelopeIssue Issue { get; }
-    /// <summary>Числовая позиция разбора и нарушенное правило границ, а не заимствованное содержимое.</summary>
+    /// <summary>Numeric parser position and the failed bounds rule; never borrowed payload.</summary>
     public WangBoundsDiagnostic? FailureBounds { get; private init; }
-    /// <summary>Значение исходного префикса либо null при неполном или отсутствующем префиксе.</summary>
+    /// <summary>Source prefix value, or null when the prefix is incomplete/absent.</summary>
     public uint? Header { get; }
-    /// <summary>Исходный признак разрядности целого; проверенная реализация оболочки трактует только 1.</summary>
+    /// <summary>Source integer-width marker; only 1 is interpreted by this verified envelope implementation.</summary>
     public uint? IntegerSize { get; }
-    /// <summary>Ограниченное разобранное начало записей; перед признанием полноты нужно проверить Issue.</summary>
+    /// <summary>Bounded parsed record prefix; consult Issue before treating it as complete.</summary>
     public ImmutableArray<WangAnnotationBlock> Blocks { get; }
-    /// <summary>Полная длина исходного тега, включая неизвестные и повреждённые окончания.</summary>
+    /// <summary>Whole original tag length, including unknown/malformed suffixes.</summary>
     public int OriginalLength => original.Length;
     private WangAnnotationEnvelope(byte[] original, uint? header, uint? integerSize, ImmutableArray<WangAnnotationBlock> blocks,
         WangAnnotationEnvelopeIssue issue)
@@ -72,7 +72,7 @@ public sealed class WangAnnotationEnvelope
         records = new(blocks, ReferenceEqualityComparer.Instance);
     }
 
-    /// <summary>Однократно копирует ввод, затем проверяет структуру без изменения и отбрасывания исходных байтов.</summary>
+    /// <summary>Copies the input once, then inspects framing without changing/discarding any source byte.</summary>
     /// <remarks>CPU work belongs to the isolated imaging worker. Unsupported tag size throws before allocation;
     /// malformed supported-size data returns an opaque/incomplete envelope suitable only for original passthrough.</remarks>
     public static WangAnnotationEnvelope Read(ReadOnlySpan<byte> bytes)
@@ -81,7 +81,7 @@ public sealed class WangAnnotationEnvelope
         return TakeOwnership(bytes.ToArray());
     }
 
-    /// <summary>Передаёт закрытый буфер выбранного тега рабочего процесса неизменной оболочке без повторного копирования всего содержимого.</summary>
+    /// <summary>Transfers a worker-private selected-tag buffer into the immutable envelope without another full-payload copy.</summary>
     /// <remarks>Only native adapters may call this; they relinquish all mutation/ownership of the array. Public
     /// Read retains its defensive copy contract. Size is checked again before parsing any transferred data.</remarks>
     internal static WangAnnotationEnvelope TakeOwnership(byte[] owned)
@@ -131,7 +131,7 @@ public sealed class WangAnnotationEnvelope
             lastKind, lastDescriptor, lastDataLength, blocks.Count, rule) };
     }
 
-    /// <summary>Заимствует данные записи из неизменного исходного буфера; вызывающая сторона не должна менять базовую память.</summary>
+    /// <summary>Borrows a record payload from the immutable original buffer; the caller must not mutate underlying storage.</summary>
     /// <remarks>Only records issued by this envelope are accepted. The memory remains owned/alive with this envelope;
     /// it may contain document/annotation data and must never enter logs or a desktop/web callback.</remarks>
     public ReadOnlyMemory<byte> BorrowPayload(WangAnnotationBlock block)
@@ -141,7 +141,7 @@ public sealed class WangAnnotationEnvelope
         return original.AsMemory(block.DataOffset, block.DataLength);
     }
 
-    /// <summary>Заимствует точную исходную запись с описаниями и зарезервированными байтами для упорядоченной перезаписи без потерь.</summary>
+    /// <summary>Borrows an exact original record, including descriptors/reserved bytes, for ordered lossless rewriting.</summary>
     /// <remarks>Only this envelope's record identities are accepted. Storage remains owned by the envelope;
     /// callers must not mutate it or log annotation contents. Used by the typed Wang codec.</remarks>
     public ReadOnlyMemory<byte> BorrowRecord(WangAnnotationBlock block)
@@ -151,12 +151,12 @@ public sealed class WangAnnotationEnvelope
         return original.AsMemory(block.Offset, block.Length);
     }
 
-    /// <summary>Копирует точный исходный тег в выходной буфер вызывающей стороны, включая неразобранные и повреждённые окончания.</summary>
+    /// <summary>Copies the exact original tag for a caller-owned output buffer, including opaque/malformed suffixes.</summary>
     public byte[] CopyOriginal() => original.ToArray();
-    /// <summary>Заимствует только исходный префикс для проверенной адресной перезаписи; память остаётся во владении оболочки.</summary>
+    /// <summary>Borrows only the original prefix for a verified targeted rewrite; storage remains owned by this envelope.</summary>
     internal ReadOnlyMemory<byte> BorrowPrefix() => original.AsMemory(0, Math.Min(8, original.Length));
 
-    /// <summary>Записывает точный исходный тег целиком, включая неподдерживаемые и повреждённые данные, без сериализации изменяемых моделей.</summary>
+    /// <summary>Writes the exact whole original tag, including unsupported/malformed data, without serializing mutable models.</summary>
     /// <remarks>Caller owns destination and returned task. No stream is disposed here; cancellation may leave a partial
     /// destination, which its output owner must discard. Fixed 64 KiB writes bound each asynchronous operation.
     /// This preserves bytes only and does not authorize keep/burn/remove or a geometry-changing conversion.</remarks>
@@ -169,7 +169,7 @@ public sealed class WangAnnotationEnvelope
             await destination.WriteAsync(original.AsMemory(offset, length), token).ConfigureAwait(false);
         }
     }
-    /// <summary>Декодирует только печатные имена описаний ASCII; двоичные и нераспознанные имена сохраняют исходные байты.</summary>
+    /// <summary>Decodes only printable ASCII descriptor names; binary/unrecognized names keep their original bytes.</summary>
     private static string? AsciiName(ReadOnlySpan<byte> source)
     {
         int length = source.IndexOf((byte)0); if (length < 0) length = source.Length;

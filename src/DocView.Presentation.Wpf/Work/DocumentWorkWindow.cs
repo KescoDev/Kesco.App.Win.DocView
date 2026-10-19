@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивное немодальное представление поиска и размещений документа; вызывает контроллер MVVM без БД и предметной логики.</summary>
+/// <summary>Passive modeless document lookup/placement view; calls the MVVM controller without database or business logic.</summary>
 /// <remarks>Owns an optional folder-name child window. Closing asynchronously cancels/drains controller and child before unsubscribing.</remarks>
 internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
 {
@@ -27,7 +27,7 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
     private bool closing;
     private readonly SearchWindowShutdown shutdown;
 
-    /// <summary>Целиком в C# строит поиск кода, текущие места только для чтения и элементы назначения и добавления.</summary>
+    /// <summary>Builds code lookup, read-only current locations and destination/add controls entirely in C#.</summary>
     internal DocumentWorkWindow(DocumentWorkViewModel controller, int? documentId, ILogger? logger = null)
     {
         LegacyParityVisuals.Dialog(this);
@@ -92,7 +92,7 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         add.IsEnabled = available && targets.SelectedItem is FolderDestination target && controller.CanAddTo(target.Key);
         create.IsEnabled = !closing && controller.CanCreateFolderAt((targets.SelectedItem as FolderDestination)?.Key);
     }
-    /// <summary>Передаёт создание существующему редактору папок MVVM, затем наблюдает результат и перезагружает состояние назначения.</summary>
+    /// <summary>Delegates creation to the established MVVM folder editor, then observes its result and reloads destination state.</summary>
     private void OpenCreate()
     {
         if (targets.SelectedItem is not FolderDestination target) return;
@@ -121,14 +121,14 @@ internal sealed class DocumentWorkWindow : Window, IOwnedLookupWindow
         }
         window.Show(); UpdateState();
     }
-    /// <summary>Наблюдает всю выполняемую работу и закрывает собственного ребёнка без блокировки Dispatcher.</summary>
+    /// <summary>Observes all in-flight work and closes the owned child without blocking the Dispatcher.</summary>
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
     }
-    /// <summary>Поиск-владелец ожидает завершение контроллера и фактическое закрытие ребёнка и окна до освобождения служб.</summary>
+    /// <summary>The owning search waits for controller drain and actual child/window closure before releasing services.</summary>
     public Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
-    /// <summary>Обычное пользовательское закрытие и закрытие владельцем предоставляют его наблюдателю одну задачу фактического закрытия и завершения.</summary>
+    /// <summary>Normal user-close and owner-close expose the same actual-close/drain task to the owner observer.</summary>
     internal Task Completion => shutdown.Completion;
     private async Task CleanupAsync()
     {

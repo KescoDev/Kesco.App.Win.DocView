@@ -7,14 +7,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Выполняет закрытую команду печати в дочернем процессе ограниченного задания; драйвер и COM не работают в основном процессе приложения.</summary>
+/// <summary>Runs one private print command in a job-limited child; no driver/COM operation enters the desktop process.</summary>
 /// <remarks>B wires --native-print-worker before desktop startup. A named-pipe connection is required before the
 /// command is sent, so the child cannot touch a printer before the parent assigns its kill-on-close job.</remarks>
 public sealed class NativePrintProcess(string executable, ILogger<NativePrintProcess>? logger = null)
 {
     private readonly ILogger diagnostics = logger ?? NullLogger<NativePrintProcess>.Instance;
     private static readonly SemaphoreSlim slots = new(2, 2);
-    /// <summary>Ожидает команду и выход дочернего процесса; срок и отмена завершают только собственного ребёнка и дожидаются его.</summary>
+    /// <summary>Awaits one command and child exit; timeout/cancellation kills only this owned child and drains it.</summary>
     public async ValueTask<NativePrintResponse> ExecuteAsync(NativePrintCommand command, CancellationToken token)
     {
         var requestId = Guid.NewGuid(); var watch = Stopwatch.StartNew();
@@ -47,7 +47,7 @@ public sealed class NativePrintProcess(string executable, ILogger<NativePrintPro
                     "Native device {RequestId} {Step} ended with {Outcome}; issue {IssueCode}; code {Number}; job {JobId}; elapsed {ElapsedMs} ms",
                     requestId, step, outcome, issue, number, jobId, watch.ElapsedMilliseconds);
             }
-            catch { /* Приёмник диагностики не может менять отправку обработчику, подтверждения и собственную очистку. */ }
+            catch { /* A diagnostic sink cannot change worker dispatch, receipts or owned cleanup. */ }
         }
     }
 

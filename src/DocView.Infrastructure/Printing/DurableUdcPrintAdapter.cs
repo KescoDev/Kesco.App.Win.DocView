@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Оболочка исполнителя UDC, фиксирующая фактически отправленное намерение, а не начальный черновик настроек.</summary>
+/// <summary>B-owned UDC producer wrapper capturing the actual submitted intent, not the initial settings draft.</summary>
 /// <remarks>Each original intent owns its native adapter and DPAPI metadata. Restart reconciliation reads only
 /// the existing job; it never invokes Submit. Composition borrows the catalog and drains this wrapper before it.</remarks>
 public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalog catalog,
@@ -60,7 +60,7 @@ public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalo
         finally { gate.Release(); }
     }
 
-    /// <summary>Загружает только исходные защищённые данные и запрашивает название задания с одноразовым идентификатором; без новой отправки и аудита.</summary>
+    /// <summary>Loads only the original protected capture and queries its nonce job title; no new dispatch/audit.</summary>
     public async ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actor, CancellationToken token)
     {
         using var scope = DiagnosticOperationScope.Begin(logger, intentId);
@@ -114,7 +114,7 @@ public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalo
         }
         finally { gate.Release(); }
     }
-    /// <summary>Дожидается всех исходных адаптеров; частичное закрытие сохраняет неосвобождённых владельцев для явного повтора.</summary>
+    /// <summary>Drains every original adapter; partial close retains failed owners for an explicit retry.</summary>
     public async ValueTask DisposeAsync()
     {
         if (!await gate.WaitAsync(TimeSpan.FromMinutes(3)).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
@@ -139,6 +139,6 @@ public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalo
                 new EventId(error is null ? 2430 : 2431, error is null ? "UdcJobPhase" : "UdcJobFailure"), error,
                 "UDC original job {Step} ended with {Outcome}", step, outcome);
         }
-        catch { /* Диагностический вывод не может изменить полномочия задания. */ }
+        catch { /* Diagnostic output cannot change job authority. */ }
     }
 }

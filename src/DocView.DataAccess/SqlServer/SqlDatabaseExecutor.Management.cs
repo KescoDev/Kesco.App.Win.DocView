@@ -20,7 +20,7 @@ public sealed partial class SqlDatabaseExecutor
         public void AddParameters(IDbCommand command, SqlMapper.Identity identity)
         {
             parameters.AddParameters(command, identity);
-            SqlTextFormatting.PrepareCommand(command); // Включает развёрнутые параметры IN и списков Dapper; это текст, передаваемый по соединению.
+            SqlTextFormatting.PrepareCommand(command); // Includes Dapper's expanded IN/list parameters; this is the wire text.
             applyBudget(command); observation?.Bind((SqlCommand)command);
         }
         public void OnCompleted() { if (parameters is SqlMapper.IParameterCallbacks callbacks) callbacks.OnCompleted(); }
@@ -77,7 +77,7 @@ public sealed partial class SqlDatabaseExecutor
                     outcome == OperationOutcome.Active ? null : watch.Elapsed, rows,
                     error?.GetType().Name, text, values, error?.Message, directions, connection, startTick, Stopwatch.Frequency));
             }
-            catch { /* Ошибка наблюдения не должна подавлять или повторять SQL. */ }
+            catch { /* Observation failure must not suppress or replay SQL. */ }
         }
         private static string Value(object? value) => value switch
         {

@@ -3,45 +3,45 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Одна отдельная строка условия правила; включение является выбором черновика интерфейса и сохраняется как типизированное значение, допускающее null.</summary>
+/// <summary>One detached rule condition row; enabled is a UI draft choice, persisted as a nullable typed value.</summary>
 public sealed class FolderRuleCondition(string key, string caption, LookupKind? lookup, bool document, bool enabled, string value)
 {
-    /// <summary>Фиксированный ключ условия редактора правил, а не SQL-идентификатор от пользователя.</summary>
+    /// <summary>Fixed condition key used by the rule editor, never a SQL identifier supplied by the user.</summary>
     public string Key { get; } = key;
-    /// <summary>Узнаваемая подпись условия прежней системы.</summary>
+    /// <summary>Recognizable legacy condition caption.</summary>
     public string Caption { get; } = caption;
-    /// <summary>Необязательное семейство каталога для явного выбора с загрузкой по требованию.</summary>
+    /// <summary>Optional catalog family for explicit, lazy selection.</summary>
     public LookupKind? Lookup { get; } = lookup;
-    /// <summary>Использует существующую форму поиска документов только для чтения вместо поиска в справочнике.</summary>
+    /// <summary>Uses the existing read-only document search chooser rather than a directory lookup.</summary>
     public bool IsDocument { get; } = document;
-    /// <summary>Неактивные условия остаются черновиками до явного включения; отдельного столбца Enabled нет.</summary>
+    /// <summary>Inactive conditions remain drafts until explicitly enabled; no separate Enabled column exists.</summary>
     public bool Enabled { get; set; } = enabled;
-    /// <summary>Исходный текст сообщения или один типизированный идентификатор в редактируемой строке; разбирается только на границе сохранения.</summary>
+    /// <summary>Raw message text or one typed identity as an editable string; parsed only at the save boundary.</summary>
     public string Value { get; set; } = value;
 }
 
-/// <summary>Состояние редактора, независимое от библиотеки интерфейса, для View правил WPF; отмена отбрасывает его без записи.</summary>
+/// <summary>Framework-neutral editor state used by the WPF rule View; Cancel discards it without writes.</summary>
 public sealed class FolderRuleEditDraft
 {
     private FolderRuleDefinition basis;
-    /// <summary>Зафиксированная полная версия; null означает новое правило.</summary>
+    /// <summary>Captured complete revision; null denotes a new rule.</summary>
     public FolderRuleSnapshot? Original { get; }
-    /// <summary>Пробелы удаляются только Application при сохранении.</summary>
+    /// <summary>Trimmed only by Application on save.</summary>
     public string Name { get; set; }
-    /// <summary>Текущее направление сообщения; менять через SetMode для сохранения исходных правил отключения.</summary>
+    /// <summary>Current message direction; change through SetMode to preserve source disabling semantics.</summary>
     public FolderRuleMode Mode => basis.Mode;
-    /// <summary>Независимые признаки раскрытия типа, включая выбор только точного совпадения.</summary>
+    /// <summary>Independent type expansion flags, including for an exact-only choice.</summary>
     public FolderRuleTypeExpansion TypeExpansion { get; set; }
-    /// <summary>Девять видимых строк условий выбранного направления, перестраиваемых только при смене режима.</summary>
+    /// <summary>Nine visible condition rows for the selected direction, rebuilt only when mode changes.</summary>
     public IReadOnlyList<FolderRuleCondition> Conditions { get; private set; }
 
-    /// <summary>Фиксирует неизменяемые исходные данные без удержания ресурсов интерфейса, соединения или поставщика.</summary>
+    /// <summary>Captures immutable source data without holding any UI, connection or provider resource.</summary>
     public FolderRuleEditDraft(FolderRuleSnapshot? original)
     {
         Original = original; basis = original?.Definition ?? new(""); Name = basis.Name;
         TypeExpansion = basis.TypeExpansion; Conditions = Rows(basis);
     }
-    /// <summary>Явная смена направления отключает противоположного участника, как FolderRule.OnModeChanged.</summary>
+    /// <summary>Explicit direction change disables the opposite participant, like FolderRule.OnModeChanged.</summary>
     public void SetMode(FolderRuleMode mode)
     {
         if (mode == Mode) return;
@@ -50,7 +50,7 @@ public sealed class FolderRuleEditDraft
             RecipientId = mode == FolderRuleMode.Received ? null : basis.RecipientId };
         Conditions = Array.AsReadOnly(Rows(basis).Select(row => previous.GetValueOrDefault(row.Key) ?? row).ToArray());
     }
-    /// <summary>Создаёт свежий типизированный запрос; неверные или пустые включённые значения вызывают ошибку до записи поставщика.</summary>
+    /// <summary>Produces a fresh typed request; invalid/empty enabled values fail before any provider write.</summary>
     public FolderRuleDefinition Capture(bool validate = true)
     {
         var map = Conditions.ToDictionary(x => x.Key);

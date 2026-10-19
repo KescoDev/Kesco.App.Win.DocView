@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный всплывающий MenuList без рамки под кнопкой связей с действием показа в каталоге снизу.</summary>
+/// <summary>Source-shaped borderless MenuList popup below the Links toolbar button, with Show in catalog at the bottom.</summary>
 /// <remarks>Owns only its detached read controller; pin writes occur after actual closure in the main workspace.
 /// Field/type children load on expansion, direction roots are direct and never recurse through documents.
 /// Esc, deactivation and owner shutdown cancel/drain reads before completing. Separate document opening is a
@@ -56,7 +56,7 @@ internal sealed class DocumentLinksWindow : Window
         if (editor is not null)
         {
             create = DialogCaptions.Static(new Button { Content = "Создать связь…", Height = 23 }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(create, "Links.Create");
-            // View владеет задачей процесса вместе с командой: деактивация его формой выбора не должна закрывать всплывающее окно.
+            // View owns the workflow task as well as the command: deactivation by its chooser must not close the popup.
             create.Click += async (_, _) => await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync());
             DockPanel.SetDock(create, Dock.Bottom); panel.Children.Add(create); editor.PropertyChanged += Changed; editor.CreateCommand.CanExecuteChanged += CommandAvailability;
         }
@@ -69,8 +69,8 @@ internal sealed class DocumentLinksWindow : Window
         DialogCaptions.Name(tree, "Связи документа");
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
-        // Стандартный TreeViewItem измеряет столбец Auto заголовка с бесконечной шириной.
-        // Ограничиваем существующую переносимую подпись в этом всплывающем окне фиксированной ширины; сохраняем прокрутку глубоких уровней.
+        // The standard TreeViewItem measures its header Auto column with infinite width.
+        // Bound the existing wrapped caption inside this fixed-width popup; keep scrolling for deeper levels.
         var caption = LegacyParityVisuals.WrappedCaption();
         caption.VisualTree.SetValue(TextBlock.MaxWidthProperty, 230d);
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderTemplateProperty, caption));
@@ -118,11 +118,11 @@ internal sealed class DocumentLinksWindow : Window
         controller.PropertyChanged += Changed; Loaded += async (_, _) => { await controller.LoadAsync(); if (!closing && startCreate && editor is not null) await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync()); };
         Closed += (_, _) => { incremental.Dispose(); completion.TrySetResult(result); }; Update();
     }
-    /// <summary>Показывает собственное всплывающее окно; true означает только явный выбор показа в каталоге после фактического закрытия.</summary>
+    /// <summary>Shows the owned popup; true means only an explicit Show in catalog choice after actual closure.</summary>
     internal Task<bool> PickAsync() { Show(); return completion.Task; }
-    /// <summary>Завершение владельца ожидает отмену и завершение контроллера и фактическое Closed.</summary>
+    /// <summary>Owner shutdown awaits controller cancellation/drain and actual Closed completion.</summary>
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
-    /// <summary>Вызывает только переданную отдельную операцию содержимого разрешённого загруженного листа, затем закрывает всплывающее окно.</summary>
+    /// <summary>Invokes only the supplied separate-content workflow for an authorized loaded leaf, then dismisses the popup.</summary>
     private async Task OpenSelectedAsync()
     {
         if (closing || controller.IsBusy || openDocument is null || tree.SelectedItem is not DocumentLinkPopupNode { Item.DocumentId: { } id }) return;
@@ -145,7 +145,7 @@ internal sealed class DocumentLinksWindow : Window
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private void CommandAvailability(object? sender, EventArgs args) { if (!closing) Update(); }
-    /// <summary>Показывает ограниченное состояние чтения в существующем виртуализированном дереве и нижнем действии; новые ветви не загружает.</summary>
+    /// <summary>Projects bounded read state into the existing virtualized tree and bottom action; it never loads a new branch.</summary>
     private void Update()
     {
         tree.ItemsSource = controller.Roots; status.Text = editor?.Status is { Length: > 0 } message ? message : controller.Status; status.Visibility = status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -153,7 +153,7 @@ internal sealed class DocumentLinksWindow : Window
         add.IsEnabled = !closing && !holding && controller.Initialized && !controller.IsBusy; tree.IsEnabled = !closing && !holding;
         if (create is not null) create.IsEnabled = !closing && !holding && !controller.IsBusy && editor!.CreateCommand.CanExecute(null);
     }
-    /// <summary>Представление не оставляет бесхозные чтения всплывающего окна при деактивации и закрытии владельца.</summary>
+    /// <summary>The view never abandons decoder/database-independent popup reads on deactivation or owner close.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

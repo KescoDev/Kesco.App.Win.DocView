@@ -3,32 +3,32 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Точная идентичность источника и происхождения; одного идентификатора изображения недостаточно для объединения разных полномочий или версий.</summary>
+/// <summary>Exact source/origin identity; image ID alone never merges different captured authorities or revisions.</summary>
 public sealed record DocumentEditingOwnerKey(DocumentReadContext Origin, DocumentImageMetadata Image);
 
-/// <summary>Заимствованный общий владелец редактирования; модели представления владеют задачами запросов, но не освобождением его артефактов и сеанса.</summary>
+/// <summary>Borrowed shared editing owner; ViewModels own their request tasks, never its artifact/session disposal.</summary>
 /// <remarks>Main and separate windows borrow the same owner. The portable editor host resolves save/discard/cancel
 /// and calls the registry's conditional CloseAsync; disposing a single View must not silently discard this draft.</remarks>
 public sealed class DocumentEditingOwner : IDocumentEditingDraftOwner
 {
     internal DocumentEditingSession Session { get; }
-    /// <summary>Исходные зафиксированные полномочия и версия, не подтверждение текущего доступа и не квитанция сохранения в БД.</summary>
+    /// <summary>Original captured authority/revision, not proof of present access or a database save receipt.</summary>
     public DocumentEditingOwnerKey Key { get; }
-    /// <summary>Общий срок жизни владельца для заимствованных запросов видимой отрисовки; представление дополнительно связывает собственный срок.</summary>
+    /// <summary>Shared owner lifetime for borrowed visible render requests; presentation also links its own view lifetime.</summary>
     public CancellationToken Lifetime => Session.Lifetime;
-    /// <summary>Постоянный закрытый идентификатор черновика для точной фиксации сохранения, без раскрытия владения графом и ресурсами.</summary>
+    /// <summary>Stable private draft identity for exact B13 capture, without exposing graph/resource ownership.</summary>
     public Guid DraftId => Session.DraftId;
     internal DocumentEditingOwner(DocumentEditingOwnerKey key, DocumentEditingSession session) { Key = key; Session = session; }
-    /// <summary>Выполняет зафиксированное типизированное действие через общую очередь с проверкой прав; вызывающая сторона наблюдает завершение.</summary>
+    /// <summary>Runs a captured typed action through the shared permission-checking queue; caller observes completion.</summary>
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => Session.ExecuteAsync(request, token);
-    /// <summary>Предоставляет поток последнего состояния; запрашивающему представлению принадлежит только регистрация.</summary>
+    /// <summary>Lends a latest-state stream; only its registration belongs to the requesting view.</summary>
     public DocumentEditingSubscription Subscribe() => Session.Subscribe();
 }
 
-/// <summary>Доступность открытия; только Available предоставляет общий черновик во владении реестра.</summary>
+/// <summary>Opening availability; only Available lends one registry-owned shared draft.</summary>
 public sealed record DocumentEditingOwnerOpenResult(DocumentEditingAvailability Availability, DocumentEditingOwner? Owner = null);
 
-/// <summary>Реестр с единственным писателем на время работы приложения, общий для всех окон и узлов представления.</summary>
+/// <summary>Application-lifetime single-writer registry shared by all presentation hosts/windows.</summary>
 /// <remarks>One draft per DB image ID, at most eight opening/published/retiring owners. Published owners remain until
 /// explicit conditional close; the portable host must close clean owners when its last View leaves and resolve dirty
 /// drafts before application shutdown. No automatic eviction/discard. Other origins/revisions cannot borrow or create
@@ -38,11 +38,11 @@ public sealed record DocumentEditingOwnerOpenResult(DocumentEditingAvailability 
 public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionFactory factory, ILogger<DocumentEditingOwnerRegistry> logger) : IAsyncDisposable
 {
     private DocumentAcquisitionEditingOwners? acquisitionOwners;
-    /// <summary>Текущий составной корневой барьер допуска; действия получения должны также проверять фактическую привязку группы.</summary>
+    /// <summary>Current compound root admission barrier; acquisition actions must also verify actual group binding.</summary>
     internal bool AcquisitionAdmissionClosed => Volatile.Read(ref closing) != 0;
     internal bool IsAcquisitionGroupBound(DocumentAcquisitionEditingOwners value) => ReferenceEquals(Volatile.Read(ref acquisitionOwners), value);
 
-    /// <summary>Однократно связывает фактическую дочернюю группу получения до предоставления корня, не передавая владение её очередью.</summary>
+    /// <summary>Binds the actual acquisition child group once before root exposure, without transferring its queue ownership.</summary>
     /// <remarks>Root shutdown asks this group to close clean drafts before disposing the combined registry.
     /// A refusal leaves both admissions/dependencies reusable. Runtime stops the child's empty queue afterwards.</remarks>
     public void ConfigureAcquisitionOwners(DocumentAcquisitionEditingOwners value)
@@ -53,7 +53,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         var prior = Interlocked.CompareExchange(ref acquisitionOwners, value, null);
         if (prior is not null && !ReferenceEquals(prior, value)) throw new InvalidOperationException("Acquisition group is already bound.");
     }
-    /// <summary>Открывающиеся и завершающиеся владельцы занимают место ресурса до подтверждения освобождения.</summary>
+    /// <summary>Opening and retiring owners still occupy a resource slot until their cleanup is observed.</summary>
     public const int MaximumOwners = 8;
     private readonly Dictionary<int, Entry> owners = [];
     // Protects identity publication, waiter counts and retiring markers; dependency/cleanup awaits run outside it.
@@ -65,7 +65,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
     private readonly object shutdownSync = new();
     private Task? shutdown;
 
-    /// <summary>Возвращает одного владельца точного источника каждому окну; отмена не оставляет бесхозное неопубликованное создание.</summary>
+    /// <summary>Returns the same exact-origin owner to every window; cancellation never abandons an unpublished creation.</summary>
     /// <remarks>Caller owns the task; cleanup after cancelled opening is awaited before it completes.
     /// Opening inherits registry/entry lifetime, not the first window's token while other waiters remain.</remarks>
     public async Task<DocumentEditingOwnerOpenResult> GetOrOpenAsync(DocumentEditingOwnerKey key, CancellationToken token)
@@ -91,7 +91,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 {
                     if (owners.Count >= MaximumOwners) throw new DocumentContentException("Закройте один из открытых редакторов изображений.");
                     entry = new(key, lifetime.Token); owners.Add(key.Image.ImageId, entry);
-                    // Сохранённая ограниченная задача владеет подготовкой источника, даже если все ожидающие вызывающие отменили ожидание.
+                    // Stored bounded task owns source preparation even if every caller cancels while awaiting it.
                     entry.Opening = Task.Run(() => factory.OpenAsync(key.Origin, key.Image, entry.Lifetime.Token));
                 }
                 if (retiring is null)
@@ -125,7 +125,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         }
     }
 
-    /// <summary>Закрывает только зафиксированную версию графа точного владельца, требуя явного намерения отбросить правки изменённого черновика.</summary>
+    /// <summary>Closes only this exact owner's captured graph revision, with explicit discard intent for a dirty draft.</summary>
     /// <remarks>The close comparison runs in the mutation queue. StateChanged/DraftDecisionRequired/Busy retains
     /// the owner; success observes request drain/artifact disposal before removing its identity. The shared host
     /// must inform all its Views about the owner's lifetime cancellation. No database save occurs here.</remarks>
@@ -164,7 +164,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         }
     }
 
-    /// <summary>Выводит открытие из обращения, только если ни один ожидающий не опубликовал его; отменой и освобождением владеет задача последнего ожидающего.</summary>
+    /// <summary>Retires an opening only when no waiter ever published it; cancellation/cleanup remain owned by the last waiter task.</summary>
     private async Task ReleaseWaiterAsync(Entry entry)
     {
         bool retire = false;
@@ -181,10 +181,10 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         try { await DisposeUnpublishedAsync(entry).ConfigureAwait(false); }
         catch (Exception error) { failure = error; logger.LogWarning("Unpublished editing owner cleanup failed with {ExceptionType}", error.GetType().Name); }
         finally { await FinishRetirementAsync(entry, remove: true, failure).ConfigureAwait(false); }
-        // Ошибка очистки сообщается через безопасный журнал и владельца поставщика; она не должна заменять исходную отмену или ошибку открытия вызывающего.
+        // Cleanup failure is reported by its safe log/provider ownership; it must not replace the caller's cancelled/open failure.
     }
 
-    /// <summary>Отменяет подготовку, наблюдает результат или ошибку и освобождает чистого неопубликованного владельца, если подготовка успела завершиться.</summary>
+    /// <summary>Cancels preparation, observes its result/failure and disposes a clean unpublished owner if preparation won the race.</summary>
     private static async Task DisposeUnpublishedAsync(Entry entry)
     {
         Exception? cancellationFailure = null;
@@ -194,7 +194,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         try { result = await entry.Opening!.ConfigureAwait(false); }
         catch
         {
-            // Фабрика наблюдала и очистила все непереданные результаты. Даже при сбое отмены нужно дождаться этой задачи.
+            // Factory observed/cleaned any untransferred artifact. Even failed cancellation must observe this task.
             if (cancellationFailure is not null) throw cancellationFailure;
             return;
         }
@@ -202,7 +202,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         if (cancellationFailure is not null) throw cancellationFailure;
     }
 
-    /// <summary>Сообщает о завершении вывода из обращения вне блокировки регистрации, затем освобождает только срок жизни выведенной записи.</summary>
+    /// <summary>Publishes retirement completion outside the registration gate, then disposes only the retired entry lifetime.</summary>
     private async Task FinishRetirementAsync(Entry entry, bool remove, Exception? failure)
     {
         TaskCompletionSource completion;
@@ -215,12 +215,12 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         }
         finally { gate.Release(); }
         if (remove) entry.Lifetime.Dispose();
-        // Ожидающие получения повторяют попытку и после неудачного закрытия; закрывающий вызов наблюдает свою исходную ошибку.
+        // Waiting acquires retry after a failed close too; the closing caller observes its original failure.
         completion.TrySetResult();
         if (failure is not null) logger.LogWarning("Editing owner retirement ended with {ExceptionType}", failure.GetType().Name);
     }
 
-    /// <summary>Отклоняет черновики с правками; повторяет ранее отклонённое завершение только после окончания его задачи.</summary>
+    /// <summary>Refuses dirty drafts and retries a prior refused shutdown only after its task completed.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync)
@@ -229,7 +229,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
             return new(shutdown ??= Task.Run(ShutdownAsync));
         }
     }
-    /// <summary>Останавливает новые открытия и условно закрывает чистых владельцев, не принимая неизвестное состояние и правки за согласие на отбрасывание.</summary>
+    /// <summary>Stops new openings; conditionally closes clean owners without ever treating an unknown/dirty graph as discard approval.</summary>
     private async Task ShutdownAsync()
     {
         Interlocked.Exchange(ref closing, 1);
@@ -268,7 +268,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 await gate.WaitAsync().ConfigureAwait(false);
                 try
                 {
-                    // Другой явный вызов закрытия может удалить запись снимка, пока запрос состояния ожидает в своей очереди.
+                    // Another explicit close may retire the snapshot entry while the state request is waiting in its queue.
                     if (owners.GetValueOrDefault(entry.Key.Image.ImageId) != entry || entry.Retiring is not null) continue;
                 }
                 finally { gate.Release(); }
@@ -284,13 +284,13 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         }
         finally { if (!disposed) Interlocked.Exchange(ref closing, 0); }
     }
-    /// <summary>Отклоняет междокументные и пустые ключи до резервирования места подготовки или ресурса.</summary>
+    /// <summary>Rejects cross-document/default keys before reserving any preparation/resource slot.</summary>
     private static void ValidateKey(DocumentEditingOwnerKey key)
     {
         ArgumentNullException.ThrowIfNull(key); ArgumentNullException.ThrowIfNull(key.Origin); ArgumentNullException.ThrowIfNull(key.Image);
         if (key.Image.ImageId <= 0 || key.Image.DocumentId <= 0) throw new ArgumentException("Invalid editing owner key.", nameof(key));
     }
-    /// <summary>Владеет одной ограниченной задачей создания и сообщением о её выводе из обращения; защищается блокировкой реестра.</summary>
+    /// <summary>Owns one bounded creation task and its retirement publication; protected by the registry gate.</summary>
     private sealed class Entry(DocumentEditingOwnerKey key, CancellationToken lifetime)
     {
         internal DocumentEditingOwnerKey Key { get; } = key;

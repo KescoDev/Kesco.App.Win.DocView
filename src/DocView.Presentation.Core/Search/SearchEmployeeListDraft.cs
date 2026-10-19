@@ -6,17 +6,17 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один сохранённый маркер сотрудника; недоступный или неверный код видим и может быть явно удалён.</summary>
+/// <summary>One retained employee token; an unavailable/invalid code is visible and explicitly removable.</summary>
 public sealed class SearchEmployeeDraftRow : INotifyPropertyChanged
 {
     private string caption, prefix = "";
-    /// <summary>Точный исходный элемент CSV; загрузка имени не переписывает его.</summary>
+    /// <summary>Exact original CSV token; name loading never rewrites it.</summary>
     public string Token { get; }
-    /// <summary>Допустимый положительный идентификатор для ограниченного чтения имени.</summary>
+    /// <summary>Valid positive identity eligible for a bounded name read.</summary>
     public int? Id { get; }
-    /// <summary>Отображаемое имя с префиксом И/ИЛИ исходного списка, где применимо.</summary>
+    /// <summary>Display name with the source list's AND/OR prefix where applicable.</summary>
     public string Caption => prefix + caption;
-    /// <summary>Истина после успешного определения имени; отсутствие не разрешает удаление.</summary>
+    /// <summary>True after a successful name resolution; absence is not deletion authorization.</summary>
     public bool NameResolved { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -30,7 +30,7 @@ public sealed class SearchEmployeeDraftRow : INotifyPropertyChanged
     private void Changed() => PropertyChanged?.Invoke(this, new(nameof(Caption)));
 }
 
-/// <summary>Отдельные списки условий сотрудников; И/ИЛИ исходного TemplateList и независимые значения «От → Кому» сохраняют владение точными маркерами.</summary>
+/// <summary>Detached employee criterion lists; source TemplateList AND/OR and independent From→To values share exact-token ownership.</summary>
 /// <remarks>Names resolve only for caller-supplied realized rows. One latest slot bounds lookups; omitted, unavailable
 /// and malformed IDs remain visible. Close drains lookup ownership. A new selection is validated completely before
 /// publication; Cancel discards the draft, and unchanged lists return the original CSV literally.</remarks>
@@ -41,19 +41,19 @@ public sealed class SearchEmployeeListDraft : IAsyncDisposable
     private readonly string firstOriginal, secondOriginal;
     private readonly bool initialEvery;
     private bool firstChanged, secondChanged, every;
-    /// <summary>Первый исходный список, представляющий отправителей в условии «От → Кому».</summary>
+    /// <summary>First source list, representing senders in a From→To condition.</summary>
     public ObservableCollection<SearchEmployeeDraftRow> First { get; } = [];
-    /// <summary>Второй исходный список получателей; визуально отсутствует в обычном списке сотрудников.</summary>
+    /// <summary>Second source list, representing recipients; absent visually in an ordinary employee list.</summary>
     public ObservableCollection<SearchEmployeeDraftRow> Second { get; } = [];
-    /// <summary>Признак исходного условия с двумя списками без элементов И/ИЛИ.</summary>
+    /// <summary>Whether this is the source two-list condition without AND/OR controls.</summary>
     public bool TwoLists { get; }
-    /// <summary>Исходное состояние И/ИЛИ; смена обновляет префиксы отображения без изменения исходных идентификаторов сотрудников.</summary>
+    /// <summary>Source AND/OR state; changing it updates display prefixes without touching raw employee IDs.</summary>
     public bool Every { get => every; set { every = value; Prefixes(); } }
-    /// <summary>Безопасное состояние определения имён; не влияет на исполняемые маркеры сотрудников.</summary>
+    /// <summary>Safe name-resolution status; it does not affect which employee tokens execute.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Публикует только изменения определения имён и состояния; изменения списка используют уведомления ObservableCollection.</summary>
+    /// <summary>Publishes only resolution/status changes; list changes use ObservableCollection notifications.</summary>
     public event EventHandler? Changed;
-    /// <summary>Фиксирует оба исходных значения без нормализации, удаления повторов и загрузки справочника.</summary>
+    /// <summary>Captures both source values without normalizing, deduplicating or loading the directory.</summary>
     public SearchEmployeeListDraft(SearchEditorOption option, CatalogBrowser browser)
     {
         string? editor = SearchSourceCatalog.Find(option.Name)?.LegacyEditor;
@@ -71,7 +71,7 @@ public sealed class SearchEmployeeListDraft : IAsyncDisposable
         var tokens = csv.Split(','); if (tokens.Length > 10000) throw new ArgumentException("Список сотрудников слишком большой.");
         foreach (string token in tokens) target.Add(new(token));
     }
-    /// <summary>Добавляет проверенные результаты выбора ровно в один список с сохранением исходного правила повторов точных маркеров.</summary>
+    /// <summary>Appends validated chooser results to exactly one list, preserving the source exact-token duplicate rule.</summary>
     public void Add(IEnumerable<LookupEntry> entries, bool second = false)
     {
         var target = List(second); var incoming = entries.ToArray();
@@ -82,10 +82,10 @@ public sealed class SearchEmployeeListDraft : IAsyncDisposable
         if (unique.Length > 0) { if (second) secondChanged = true; else firstChanged = true; }
         Prefixes();
     }
-    /// <summary>Удаляет только зафиксированный объект строки, даже если другая строка имеет такой же идентификатор или маркер.</summary>
+    /// <summary>Removes the captured row object only, even when another row has the identical ID/token.</summary>
     public void Remove(SearchEmployeeDraftRow row, bool second = false)
     { if (!List(second).Remove(row)) return; if (second) secondChanged = true; else firstChanged = true; Prefixes(); }
-    /// <summary>Определяет не более 100 видимых идентификаторов, сохраняя отсутствующие записи и точные исходные маркеры.</summary>
+    /// <summary>Resolves at most 100 visible identities, leaving missing entries and exact raw tokens intact.</summary>
     public Task ResolveNamesAsync(IEnumerable<SearchEmployeeDraftRow> visible)
     {
         var captured = visible.Where(row => First.Contains(row) || Second.Contains(row)).Distinct().Take(100).ToArray();
@@ -97,7 +97,7 @@ public sealed class SearchEmployeeListDraft : IAsyncDisposable
             Status = ""; Changed?.Invoke(this, EventArgs.Empty);
         }, _ => { Status = "Имена сотрудников недоступны. Исходные коды сохранены."; Changed?.Invoke(this, EventArgs.Empty); }, _ => { });
     }
-    /// <summary>Формирует итоговые отдельные атрибуты; только явные изменения пользователя меняют исходные списки или режим.</summary>
+    /// <summary>Produces the final detached attributes; only explicit user changes alter raw lists or mode.</summary>
     public IReadOnlyDictionary<string, string> Attributes()
     {
         var result = new Dictionary<string, string> { ["value"] = firstChanged ? string.Join(',', First.Select(x => x.Token)) : firstOriginal };

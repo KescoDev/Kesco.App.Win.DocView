@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Владеет подписками сотрудника и документа и их приёмниками для одного окна приложения.</summary>
+/// <summary>Owns employee/document subscriptions and their receivers for one application window.</summary>
 /// <remarks>
 /// One bounded event queue serializes all database lifecycle calls. Selection, valid packets and the existing
 /// client recovery check are producers; there is no second timer. At most twenty-five sockets/receive tasks are owned:
@@ -33,7 +33,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
     // Protects idempotent disposal ownership; registration fields belong solely to the queue until it has stopped.
     private readonly object disposalGate = new();
 
-    /// <summary>Создаёт бездействующий сеанс; владелец запрашивает начальную сверку после сборки зависимостей и запуска интерфейса.</summary>
+    /// <summary>Creates an idle session; owner requests initial reconciliation after composition and UI startup.</summary>
     public NotificationSubscriptionSession(INotificationSubscriptionStore store, INotificationReceiverFactory factory,
         Action<DatabaseNotification> publish, ILogger<NotificationSubscriptionSession> logger, ILogger<NotificationQueue> queueLogger)
     {
@@ -41,13 +41,13 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         queue = new NotificationQueue(ReconcileAsync, queueLogger);
     }
 
-    /// <summary>Безопасное диагностическое состояние без адресов, содержимого документов и ошибок SQL.</summary>
+    /// <summary>Safe diagnostic state; does not expose addresses, document contents or SQL errors.</summary>
     public string Status => Volatile.Read(ref status);
 
-    /// <summary>Ставит восстановление в очередь при запуске, активации или существующей клиентской проверке раз в 60 секунд; в потоке вызова запись не выполняет.</summary>
+    /// <summary>Enqueues recovery from startup, activation or the existing 60-second client check; never writes on the caller thread.</summary>
     public bool RequestReconciliation() => Volatile.Read(ref stopped) == 0 && queue.RequestReconciliation();
 
-    /// <summary>Фиксирует текущую разрешённую карточку единственного документа; null удаляет подписку документа.</summary>
+    /// <summary>Captures the currently authorized single-document card; null removes its document subscription.</summary>
     public void SelectDocument(int? documentId)
     {
         if (documentId <= 0) throw new ArgumentOutOfRangeException(nameof(documentId));
@@ -56,7 +56,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         if (Interlocked.Exchange(ref selectedDocument, value) != value) RequestReconciliation();
     }
 
-    /// <summary>Фиксирует четырнадцать зависимостей дочерних окон и диалогов выбора и не более одной основной опоры; основной выбор остаётся независимым.</summary>
+    /// <summary>Captures fourteen child/picker dependencies plus at most one main anchor; main selection remains independent.</summary>
     /// <remarks>UI owner calls after child open/close. One registration per document preserves usage insertion once
     /// while any View remains open. All registration/receiver changes occur on the existing lifecycle queue.</remarks>
     public void SelectAdditionalDocuments(IReadOnlyCollection<int> documentIds)
@@ -67,7 +67,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         if(!previous.SequenceEqual(next))RequestReconciliation();
     }
 
-    /// <summary>Фиксирует не более восьми принадлежащих владельцу видимых папок факсов; числовое условие 12 остаётся идентификатором папки.</summary>
+    /// <summary>Captures at most eight owned visible fax folders; numeric condition12 stays a folder identity.</summary>
     public void SelectFaxFolders(IReadOnlyCollection<int> folderIds)
     {
         if (folderIds.Count > 8 || folderIds.Any(id => id <= 0)) throw new ArgumentException("Invalid owned fax folder set.", nameof(folderIds));
@@ -121,7 +121,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         SetStatus(denied?"Some document notification access unavailable":"Notification subscriptions active",denied);
     }
 
-    /// <summary>Очистка под управлением очереди и закрытия удерживает каждую исключительную конечную точку до попытки удалить соответствующую строку.</summary>
+    /// <summary>Queue/shutdown-owned cleanup retains each exclusive endpoint until its matching row removal is attempted.</summary>
     private async Task CloseDocumentsAsync()
     {
         var owned=documents.Values.Concat(faxFolders.Values).ToArray();documents.Clear();faxFolders.Clear();
@@ -142,7 +142,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         {
             await registration.Receiver.RunAsync(hint =>
             {
-                // Маршрутизация определяется исключительным сокетом, а не недоверенными полями сотрудника в пакете: замещение может упоминать других сотрудников.
+                // Routing is per exclusive socket, not trusted packet employee fields (substitution can mention other employees).
                 bool expected = registration.Request.Condition == 12
                     ? hint.Kind == DatabaseNotificationKind.Fax && hint.FolderId == registration.Request.Parameter
                     : registration.Request.Condition == 14
@@ -165,7 +165,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
     private Task<bool> EnsureAsync(Registration registration, CancellationToken token)
     {
         bool opening = !registration.Attempted;
-        // Отмечаем до ожидания: неизвестный исход записи восстанавливается продлением, а не вторым принудительным INSERT или увеличением использования.
+        // Mark before awaiting: uncertain commits recover with renewal, never a second forced INSERT/usage increment.
         registration.Attempted = true;
         return store.EnsureAsync(registration.Request, opening, token);
     }
@@ -197,7 +197,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         else logger.LogInformation("Notification session: {Status}", value);
     }
 
-    /// <summary>Останавливает отправителей, дожидается операций жизненного цикла и удаляет все ограниченные строки документов и оператора до освобождения сокетов.</summary>
+    /// <summary>Stops producers, drains lifecycle work and removes all bounded document/operator rows before releasing sockets.</summary>
     public ValueTask DisposeAsync() { lock (disposalGate) return new(disposal ??= DisposeCoreAsync()); }
     private async Task DisposeCoreAsync()
     {

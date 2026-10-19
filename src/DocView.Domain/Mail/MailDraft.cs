@@ -3,23 +3,23 @@ using System.Net.Mail;
 
 namespace DocView.Domain;
 
-/// <summary>Зафиксированный адрес и необязательная прежняя связь контакта; не диагностические данные.</summary>
+/// <summary>Captured address and optional legacy contact association; never diagnostic data.</summary>
 public sealed record MailRecipient(string Address, string Name, int? PersonId = null, int? SubordinatePersonId = null)
 {
-    /// <summary>Не допускает данные контакта в случайную диагностику.</summary>
+    /// <summary>Prevents contact data appearing in incidental diagnostics.</summary>
     public override string ToString() => nameof(MailRecipient);
 }
 
-/// <summary>Одно неизменное прежнее намерение составления с точным порядком выбранных изображений и предметным HTML-содержимым.</summary>
+/// <summary>One immutable legacy compose intent, including exact selected image order and HTML business content.</summary>
 /// <remarks>A new edit needs a new intent ID. Reply/forward identifiers are opaque EWS IDs, not URLs. SMTP,
 /// Graph or administrative primary-address mutation cannot be inferred from this capture.</remarks>
 public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
     ImmutableArray<MailRecipient> Recipients, string Subject, string HtmlBody, OutputSelection Attachments,
     string? ReplyItemId = null, bool Forward = false, MailResponseContext? ResponseContext = null)
 {
-    /// <summary>Не допускает тело, адреса и метаданные выбора в случайную диагностику.</summary>
+    /// <summary>Prevents body, addresses and selection metadata appearing in incidental diagnostics.</summary>
     public override string ToString() => nameof(MailDraft);
-    /// <summary>Проверяет ограниченный прежний ввод составления без удаления неверных получателей и вложений.</summary>
+    /// <summary>Validates bounded legacy compose input without removing invalid recipients or attachments.</summary>
     public bool IsValid() => IntentId != Guid.Empty && ActorId > 0 && ValidAddress(Sender) &&
         !Recipients.IsDefaultOrEmpty && Recipients.Length <= 100 && Recipients.All(ValidAddress) &&
         Recipients.Select(x => x.Address).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Recipients.Length &&
@@ -36,40 +36,40 @@ public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
         parsed.Address.Equals(recipient.Address, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Отложенная краткая запись беседы одного разрешённого оператора и архивного изображения.</summary>
+/// <summary>Lazy conversation summary belonging to one authorized operator and archive image.</summary>
 public sealed record MailConversation(string ConversationId, string ItemId, string Subject, DateTimeOffset SentAt)
 {
-    /// <summary>Исключает закрытые тему и идентификаторы почтового ящика из диагностики.</summary>
+    /// <summary>Excludes private subject and mailbox identifiers from diagnostics.</summary>
     public override string ToString() => nameof(MailConversation);
 }
 
-/// <summary>Ограниченная серверная страница; продолжение является непрозрачными закрытыми данными EWS, а не непроверенным URL.</summary>
+/// <summary>Bounded server page; continuation is opaque private EWS data, never an unvalidated URL.</summary>
 public sealed record MailConversationPage(ImmutableArray<MailConversation> Items, string? Continuation);
 
-/// <summary>Безопасное уведомление подписки об устаревании. Дубликаты только обновляют чтение, не повторяя отправку и аудит.</summary>
+/// <summary>Safe subscription invalidation. Duplicate notifications only refresh reads, never repeat a send/audit.</summary>
 public sealed record MailConversationEvent(string EventId, string ConversationId);
 
-/// <summary>Только отложенные метаданные вложения; чтение истории не загружает тела вложений.</summary>
+/// <summary>Lazy attachment metadata only; reading history does not download attachment bodies.</summary>
 public sealed record MailMessageAttachment(string Id, string Name, long Length)
 {
-    /// <summary>Исключает закрытые имена и идентификаторы вложений из диагностики.</summary>
+    /// <summary>Excludes private attachment names and identifiers from diagnostics.</summary>
     public override string ToString() => nameof(MailMessageAttachment);
 }
 
-/// <summary>Одно разрешённое отложенно загружаемое тело сообщения и метаданные вложений, а не исполняемая страница браузера.</summary>
+/// <summary>One authorized lazy message body and attachment metadata, never an executable browser page.</summary>
 public sealed record MailMessage(string ConversationId, string ItemId, string Subject, string HtmlBody,
     ImmutableArray<MailMessageAttachment> Attachments, string? ChangeKey = null, MailRecipient? Sender = null,
     ImmutableArray<MailRecipient> ReplyTo = default)
 {
-    /// <summary>Исключает закрытое содержимое сообщения из диагностики.</summary>
+    /// <summary>Excludes private message content from diagnostics.</summary>
     public override string ToString() => nameof(MailMessage);
 }
 
-/// <summary>Разрешённый снимок элемента ответа; пересылка явно включает эти исходные вложения, а не скрытый произвольный ItemId.</summary>
+/// <summary>Authorized response-item snapshot; forward visibly includes these original attachments, never a hidden arbitrary ItemId.</summary>
 public sealed record MailResponseContext(int ImageId, MailConversation Selection, string ChangeKey, bool Forward,
     ImmutableArray<MailMessageAttachment> OriginalAttachments, MailRecipient? Sender, ImmutableArray<MailRecipient> ReplyTo)
 {
-    /// <summary>Проверяет ограниченные метаданные; реальная отправка всё равно перепроверяет принадлежность SQL, точный ChangeKey и фактическую папку.</summary>
+    /// <summary>Checks bounded metadata; native send still rechecks SQL membership, exact ChangeKey and actual folder.</summary>
     public bool IsValid() => ImageId > 0 && Selection is not null && Selection.ItemId is { Length: > 0 and <= 2048 } &&
         Selection.ConversationId is { Length: > 0 and <= 2048 } && ChangeKey is { Length: > 0 and <= 2048 } &&
         !OriginalAttachments.IsDefault && OriginalAttachments.Length <= 100 &&

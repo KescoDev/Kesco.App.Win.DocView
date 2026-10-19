@@ -3,14 +3,14 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Одна явная искусственная связь формы и типа; названия являются точными поисковыми значениями, а не локализованными псевдонимами.</summary>
+/// <summary>One explicit synthetic form/type relation; captions are exact search values, not localized aliases.</summary>
 public sealed record SimulatedPrintableForm(int Id, int TypeId, string Caption);
 
-/// <summary>Справочник печатных форм только стенда; скопированные сведения подключения заменяют vwПечатныеФормы без заявления об имитации его прав.</summary>
+/// <summary>Stand-only printed-form directory; copied composition facts replace vwПечатныеФормы without pretending to emulate its permissions.</summary>
 public sealed partial class SimulatedCatalogStore : IPrintedFormLookupReader
 {
     private IReadOnlyList<SimulatedPrintableForm> printedForms = [];
-    /// <summary>Тестовые сведения при сборке зависимостей, скопированные против изменения набора вызывающей стороны во время чтения.</summary>
+    /// <summary>Composition-time fixture facts; copied to prevent caller collection mutation during reads.</summary>
     public IReadOnlyList<SimulatedPrintableForm> PrintedForms
     { get => printedForms; init => printedForms = Array.AsReadOnly(value.ToArray()); }
     /// <inheritdoc />

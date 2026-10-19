@@ -2,13 +2,13 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Тонкий обработчик факса поверх фактического координатора сохранения, сохраняющий полномочия связи, контакта и исходных значений.</summary>
+/// <summary>Thin fax consumer of the actual B13 save coordinator, preserving association/contact/default authority.</summary>
 /// <remarks>No second save pipeline/store. Composition first obtains a real DocumentFaxSaveCapture and owned
 /// B13 source; this consumer rechecks exact fax association/rights and delegates its immutable request. The
 /// coordinator owns duplicate identity/recovery and source cleanup. Unknown save never deletes fax originals.</remarks>
 public sealed class FaxSaveWorkflow(IFaxWorkspaceStore store, DocumentSaveCoordinator save)
 {
-    /// <summary>Отклоняет уже сохранённый, устаревший или неразрешённый факс до фактической отправки реальному или имитируемому сохранению.</summary>
+    /// <summary>Refuses an already saved/stale/unauthorized fax before the actual native/simulator B13 dispatch.</summary>
     public async Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate();

@@ -3,24 +3,24 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Внутренний получатель передаваемого заимствования; эту границу владения реализует только владелец подготовки сохранения.</summary>
+/// <summary>Internal transferred-lease receiver; only the B13 preparation owner may implement this ownership boundary.</summary>
 /// <remarks>Called on the editing consumer immediately after new native output creation. Retention precedes
 /// validation/recheck so cancellation or failure cannot lose the candidate. Borrowed session sources are rejected
 /// before this call. The receiver performs only a short ownership registration, no IO or UI callbacks.</remarks>
 internal interface IDocumentSaveArtifactReceiver
 {
-    /// <summary>Удерживает новое заимствование до доказанного прерывания или подтверждённого завершения необходимого сохранения.</summary>
+    /// <summary>Retains the newly created lease until a proven abort or confirmed required save completion.</summary>
     void Retain(IEditingArtifactLease lease);
-    /// <summary>Передаёт отдельного кандидата остатка до проверки; очистка первого сохранения не может его освободить.</summary>
+    /// <summary>Transfers a separate remainder candidate before validation; first-save cleanup cannot dispose it.</summary>
     void RetainRemainder(IEditingArtifactLease lease);
-    /// <summary>Публикует оба проверенных результата после повторной проверки полномочий источника.</summary>
+    /// <summary>Publishes both inspected outputs after source authority has been rechecked.</summary>
     void SealRemainder(IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder);
 }
 
-/// <summary>Передаёт результат, связанный с версией, только через реестр в одной очереди со всеми правками и закрытиями.</summary>
+/// <summary>Registry-only revision-bound output transfer in the same queue as all editing mutations and closes.</summary>
 internal sealed record PrepareEditingSave(DocumentSaveRequest Request, IDocumentSaveArtifactReceiver Receiver) : EditingRequest, IEditingRevisionRequest
 {
-    /// <summary>Зафиксированная версия графа, проверяемая существующей очередью до начала подготовки.</summary>
+    /// <summary>Captured graph revision checked by the existing queue before preparation begins.</summary>
     public long ExpectedRevision => Request.Source switch
     {
         EditingDocumentSaveSource archive => archive.GraphRevision,
@@ -31,10 +31,10 @@ internal sealed record PrepareEditingSave(DocumentSaveRequest Request, IDocument
 
 public sealed partial class DocumentEditingSession
 {
-    /// <summary>Постоянный идентификатор закрытого черновика; не архивный идентификатор, версия SQL и не токен файловой системы.</summary>
+    /// <summary>Stable identity of this private draft; neither an archive ID, SQL revision nor filesystem token.</summary>
     public Guid DraftId => renditionOwner;
 
-    /// <summary>Подготавливает независимо принадлежащий артефакт сохранения, пока единственный обработчик заимствует исходный граф и источники.</summary>
+    /// <summary>Prepares an independently owned save artifact while this sole consumer borrows the source graph/leases.</summary>
     /// <remarks>Called only after registry reservation and the ordinary current-authorization recheck.
     /// The recipient immediately owns new output, including failed/cancelled candidates. No session source or
     /// borrowed PreparedOutput is transferred; dirty/history/revision remain untouched. Further edits after
@@ -65,7 +65,7 @@ public sealed partial class DocumentEditingSession
         if (candidate is null || artifacts.Values.Any(lease => ReferenceEquals(lease, candidate)) ||
             preparedArtifacts.Any(lease => ReferenceEquals(lease, candidate)))
             throw new InvalidDataException("Save preparation returned no new transferable output.");
-        action.Receiver.Retain(candidate); // Владение сохраняется при любой последующей ошибке проверки, повторной проверки или отмены.
+        action.Receiver.Retain(candidate); // Ownership survives every later validation/recheck/cancellation failure.
         ValidateArtifact(candidate);
         if (candidate.Bytes > 1024L * 1024 * 1024 || candidate.PreferredOutput != captured.Format ||
             candidate.NativePages.Length != captured.Pages.Length || artifacts.ContainsKey(candidate.Id) ||

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Подготавливает явно выбранный локальный файл, зарегистрированный факс или точный общий черновик через управляемые изолированные кодеки вывода.</summary>
+/// <summary>Prepares an explicit local file, registered fax or exact shared editing draft through owned isolated output codecs.</summary>
 /// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
 /// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
 /// An unknown dispatch retains them until recovery or an independently verified stand-only durable handoff.
@@ -66,14 +66,14 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             if (entries.Count >= MaximumOperations) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             if (request.Selection.RetainPageRemainder) RemainderOwner.Reserve(request);
             var entry = new Entry(this, request); entries.Add(request.OperationId, entry);
-            // Собственная задача также строит потенциально 100,000 записей метаданных страниц вне контекста интерфейса вызывающего.
-            // Она всегда выполняет обработчик завершения, включая отмену до первого запроса неуправляемого кода.
+            // The owned task also builds potentially 100,000 page metadata records away from a caller's UI context.
+            // It always runs its completion handler, including cancellation before the first native request.
             entry.Execution = Task.Run(() => PrepareOwnedAsync(entry, token));
             return entry.Completion.Task;
         }
     }
 
-    /// <summary>Дожидается подготовки перед освобождением источников только этой операции; отменённый наблюдатель не оставляет очистку бесхозной.</summary>
+    /// <summary>Observes preparation before releasing only this operation's leases; a cancelled observer does not abandon cleanup.</summary>
     /// <remarks>The coordinator calls this only after no dispatch or confirmed required completion. Stand shutdown
     /// may also call it after TransferStandSubsetsForShutdownAsync verifies an independent durable stage;
     /// that handoff preserves the journal, stage and unresolved result. Cleanup has one
@@ -94,7 +94,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         return cleanup.WaitAsync(token);
     }
 
-    /// <summary>Перед завершением среды передаёт завершившие работу подготовки общего редактирования стенда их независимо проверенным устойчивым промежуточным файлам.</summary>
+    /// <summary>Transfers quiescent stand shared-editing preparations to their independently verified durable stage before runtime shutdown.</summary>
     /// <remarks>Only StandDocumentSaveRuntime calls this after desktop commands and views drain. The first
     /// result remains unknown/partial: no journal, dispatch, finalization or stage cleanup is performed.
     /// Native and other preparations are untouched. The historical method name also covers full-page captures.
@@ -142,7 +142,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Перед остановкой поставщика передаёт завершившие работу реальные подготовки исходному владельцу устойчивого артефакта.</summary>
+    /// <summary>Transfers quiescent native preparations to the original durable artifact owner before provider shutdown.</summary>
     /// <remarks>Composition first drains the coordinator and views. Unknown dispatch requires an exact durable
     /// journal and independently sealed source. Only temporary leases are released, never archive files, durable
     /// evidence, dirty state or replay authority. A server move of Temp does not invalidate the private source.
@@ -182,7 +182,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Владеет локальным импортом и подготовкой средствами формата; выдаёт проверенное подтверждение только после совпадения всей ожидаемой геометрии.</summary>
+    /// <summary>Owns local import/native preparation and publishes inspected evidence only after all expected geometry agrees.</summary>
     private async Task PrepareOwnedAsync(Entry entry, CancellationToken token)
     {
         try
@@ -190,7 +190,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
             token.ThrowIfCancellationRequested();
             if (entry.Request.Source is PreparedRemainderDocumentSaveSource)
             {
-                // Заимствование у отдельного владельца остатка; entry.Leases не должен освобождать этот заимствованный файл.
+                // Loan from the separate remainder owner; entry.Leases must never dispose this borrowed file.
                 var borrowed = RemainderOwner.LendReplacementArtifact(entry.Request);
                 token.ThrowIfCancellationRequested(); entry.Completion.TrySetResult(borrowed); return;
             }
@@ -235,12 +235,12 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
         catch (Exception error)
         {
-            // Координатор владеет наблюдением и классификацией. Не журналируем путь импорта и непроверенное сообщение ошибки.
+            // The coordinator owns observation/classification. Never log the import path or an unreviewed error message.
             entry.Completion.TrySetException(error);
         }
     }
 
-    /// <summary>Регистрирует переданное владение до проверки метаданных, отклоняя повторные ссылки без освобождения другого источника.</summary>
+    /// <summary>Registers transferred ownership before metadata validation, while rejecting aliases without disposing another source.</summary>
     private void Register(Entry entry, IEditingArtifactLease lease)
     {
         if (lease is null) throw new InvalidDataException("Native preparation returned no owned artifact.");
@@ -251,7 +251,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Проверяет ограниченные неизменные метаданные источника и результата без открытия файлов; предпочтительный формат не считает кодировкой источника.</summary>
+    /// <summary>Validates bounded immutable source/output metadata without opening files or treating a preferred format as source encoding.</summary>
     private static void Validate(IEditingArtifactLease lease, CancellationToken token)
     {
         if (lease.Id == Guid.Empty || lease.NativePages.IsDefaultOrEmpty || lease.NativePages.Length > DocumentEditingState.MaximumPages ||
@@ -261,7 +261,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         foreach (var page in lease.NativePages) { token.ThrowIfCancellationRequested(); page.Validate(); }
     }
 
-    /// <summary>Сохраняет зафиксированный порядок страниц и применяет общие правила обрезки и вывода только к метаданным.</summary>
+    /// <summary>Preserves captured page order and applies the shared native crop/output rules to metadata only.</summary>
     private static DocumentEditingSnapshot CreateGraph(DocumentSaveSelection selection, IEditingArtifactLease source, CancellationToken token)
     {
         var indices = selection.ClientPageIndices.IsEmpty ? Enumerable.Range(0, source.NativePages.Length) : selection.ClientPageIndices;
@@ -279,11 +279,11 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         return graph.Snapshot();
     }
 
-    /// <summary>Дожидается своего исполнителя и освобождает ресурсы в обратном порядке передачи; неуспешная очистка сохраняет занятое место и владение.</summary>
+    /// <summary>Drains the owned producer, then disposes in reverse transfer order; unsuccessful cleanup retains capacity/ownership.</summary>
     private async Task ReleaseOwnedAsync(Entry entry)
     {
         await entry.Execution.ConfigureAwait(false);
-        // Наблюдаем ошибку подготовки, даже если исходный вызывающий сразу перешёл к собственной очистке.
+        // Observe a failed preparation even if its original caller switched directly to owned cleanup.
         if (entry.Completion.Task.IsFaulted) _ = entry.Completion.Task.Exception;
         IEditingArtifactLease[] leases;
         lock (sync) leases = entry.Leases.AsEnumerable().Reverse().ToArray();

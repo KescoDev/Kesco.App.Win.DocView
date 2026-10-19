@@ -13,10 +13,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Фактическое завершение окна свойств: необходимость обновления и явная передача объединения сохранению, а не предполагаемое сохранение.</summary>
+/// <summary>Actual property-window completion: refresh necessity and an explicit B13 merge handoff, not an inferred save.</summary>
 internal sealed record DocumentPropertiesWindowResult(bool NeedsRefresh, DocumentPropertyMergeHandoff? Merge);
 
-/// <summary>Программная компоновка PropertiesDBDocDialog: реквизиты слева, описание и лица справа, права, защита и аудит снизу.</summary>
+/// <summary>Programmatic PropertiesDBDocDialog composition: requisites left, description/people right, rights/protection/audit below.</summary>
 /// <remarks>Owns the portable property editor and its asynchronous lifetime; Views only bind state and translate
 /// input/viewport events. Recognizable source groups and command sequence, current approximate visual target.
 /// Person names/cards are requested only while visible, with one owned coalescing UI pump plus the Core queue.
@@ -44,14 +44,14 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Properties.Window");
         var layout = new Grid { Margin = new Thickness(8) }; Content = layout;
-        // Реквизиты и лица занимают оставшуюся высоту; аудит, состояние и кнопки сохраняют измеренную высоту.
+        // Requisites/people consume the remaining height; audit/status/buttons keep their measured height.
         foreach (var height in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
             layout.RowDefinitions.Add(new() { Height = height });
 
-        // Сохраняется исходная двухколоночная верхняя область; каждый раздел привязан к одному замороженному состоянию редактора.
+        // The source's two-column top region is preserved; each section binds the same frozen editor state.
         var top = new Grid(); top.ColumnDefinitions.Add(new() { Width = new GridLength(266, GridUnitType.Star) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(313, GridUnitType.Star) });
         top.RowDefinitions.Add(new() { Height = new GridLength(70) }); top.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.Children.Add(top);
-        // Сохраняем доступность длинного ввода только для чтения, не выталкивая аудит и команды за окно.
+        // Keep long readonly inputs accessible without pushing audit/commands outside the window.
         var requisiteScroll = new ScrollViewer { Content = Requisites(), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var requisites = Group("Документ", requisiteScroll, new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
         var description = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 500, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -109,7 +109,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         Loaded += (_, _) => initial = InitializeAsync(); IsVisibleChanged += (_, _) => { if (IsVisible) QueuePeople(0); };
         Closed += (_, _) => completion.TrySetResult(new(viewModel.NeedsRefresh, viewModel.PendingMerge));
     }
-    /// <summary>Создаёт только исходные верхние левые реквизиты: выбор, необязательное имя, вариант номера и ввод даты.</summary>
+    /// <summary>Builds only the legacy top-left requisites: selector, optional name, number choice and date input.</summary>
     private Grid Requisites()
     {
         var grid = new Grid(); grid.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); grid.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
@@ -117,7 +117,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         void Label(string text, int row) { var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 3, 4) }; Grid.SetRow(label, row); grid.Children.Add(label); }
         void Input(UIElement input, int row, bool span = false) { Grid.SetRow(input, row); Grid.SetColumn(input, span ? 0 : 1); if (span) Grid.SetColumnSpan(input, 2); grid.Children.Add(input); }
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
-        // TextBox.Text по умолчанию использует TwoWay даже для элемента только чтения; у этой подписи нет открытого метода установки.
+        // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
         var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
         DialogCaptions.Name(typeName, "Тип документа");
         DialogCaptions.Name(choose, "Выбрать тип документа");
@@ -141,7 +141,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     { var check = new CheckBox { Content = caption, ContentTemplate = LegacyParityVisuals.WrappedCaption(), Margin = new Thickness(0, 3, 0, 3) }; check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); check.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(check, id); return check; }
     private static Button Action(string caption, string id, string command, double width)
     { var button = new Button { Content = caption, Width = width, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); return button; }
-    /// <summary>Сохраняет два исходных столбца аудита; ссылка сотрудника открывает только зафиксированную локальную карточку, а не внешний профиль.</summary>
+    /// <summary>Preserves the two source audit columns; the employee link opens only a captured local card, never an external profile.</summary>
     private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date, string command, string id)
     {
         var panel = new StackPanel { Margin = new Thickness(2) };
@@ -161,7 +161,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         if (viewModel.State == DocumentPropertyEditorState.MergeRequested || viewModel.State == DocumentPropertyEditorState.Viewing &&
             viewModel.LastReceipt?.Outcome is DocumentPropertyWriteOutcome.Saved or DocumentPropertyWriteOutcome.Unchanged) Close();
     }
-    /// <summary>Объединяет визуальные запросы без таймеров и отдельной бесхозной задачи на каждое изменение черновика.</summary>
+    /// <summary>Coalesces visual requests without timers or one fire-and-forget task per draft change.</summary>
     private void QueuePeople(int offset, bool force = false)
     {
         if (closing || !IsVisible || viewModel.Original is not { } original || viewModel.Draft is not { } draft) return;
@@ -186,7 +186,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     }
     private void PersonsChanged(object? sender, PropertyChangedEventArgs args)
     { if (!closing) { personStatus.Text = viewModel.Persons.Status; peoplePrevious.IsEnabled = !viewModel.Persons.IsBusy && personOffset > 0; peopleNext.IsEnabled = !viewModel.Persons.IsBusy && viewModel.Persons.Page?.HasMore == true; } }
-    /// <summary>Возвращается после фактического закрытия собственного окна и завершения всех принятых работ редактора и видимой области.</summary>
+    /// <summary>Returns after actual owned-window closure and all accepted editor/viewport work is drained.</summary>
     internal Task<DocumentPropertiesWindowResult> ShowOwnedAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }

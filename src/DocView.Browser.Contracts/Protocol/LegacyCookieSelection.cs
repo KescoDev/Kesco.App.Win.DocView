@@ -3,14 +3,14 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Browser.Contracts;
 
-/// <summary>Декодирует прежний ответ DlgRez/RetVal из cookie документа, не раскрывая cookie и названия при межпроцессной передаче.</summary>
+/// <summary>Decodes the legacy DlgRez/RetVal document-cookie reply, without exposing cookies or captions over IPC.</summary>
 public static class LegacyCookieSelection
 {
     private static readonly Regex Records = new(
         "(?<id>((?!%1F).)+)%1F(?<name>((?!%1E).)+)(%1E|$)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
-    /// <summary>Фиксирует результат закрытия страницы для точного сеанса выбора под управлением приложения.</summary>
+    /// <summary>Captures a page-close result for an exact desktop-owned selector session.</summary>
     /// <remarks>Names are display hints in legacy; the desktop re-reads current names and rights by ID.
     /// The separators stay encoded until records are split, as in PersonDialog/UserDialog.
     /// Missing/zero DlgRez cancels; successful results require at least one valid ID.
@@ -23,7 +23,7 @@ public static class LegacyCookieSelection
         if (documentCookie is { Length: > BrowserProtocol.MaxBytes })
             throw new InvalidDataException("Legacy cookie reply exceeds its bound.");
         string? result = null, values = null;
-        // CookieCollection.GetCookie выбирает первое имя с точным регистром; значения обрезаются по краям, но здесь не декодируются из URL.
+        // CookieCollection.GetCookie selects the first exact-case name; values are trimmed but not URL-decoded here.
         foreach (string part in (documentCookie ?? "").Split(';'))
         {
             int separator = part.IndexOf('=');
@@ -37,7 +37,7 @@ public static class LegacyCookieSelection
         {
             foreach (Match match in Records.Matches(values))
             {
-                // Прежнее приложение игнорирует отдельные неверные числовые записи. Выбор рабочего стола допускает только положительные идентификаторы.
+                // Legacy ignores individual invalid numeric records. Desktop selection admits only positive IDs.
                 if (int.TryParse(match.Groups["id"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)
                     && id > 0 && !ids.Contains(id)) ids.Add(id);
                 if (ids.Count > 100) throw new InvalidDataException("Legacy selection exceeds its bound.");

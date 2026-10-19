@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Связывает проверку удерживаемого источника с одним устойчивым барьером Return перед существующим координатором сохранения.</summary>
+/// <summary>Connects the held-source review to one durable Return barrier before the existing B13 coordinator.</summary>
 /// <remarks>It neither saves nor owns the borrowed factory/lease. A restart with ReturnStarted recovers the
 /// original B13 operation instead of constructing another request. A failed barrier never admits Save.</remarks>
 public sealed class UdcReturnAdmissionFactory(IUdcSaveRequestFactory source, FileUdcJobStore.UdcReturnLease lease) : IUdcSaveRequestFactory

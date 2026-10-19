@@ -3,10 +3,10 @@ using System.Text;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Обратимое представление терминала без скрытия содержимого и секретов.</summary>
+/// <summary>Reversible terminal representation, without content/secret redaction.</summary>
 public static class ConsoleText
 {
-    /// <summary>Экранирует управляющие и форматирующие символы и обратную косую черту; ввод терминала не выполняется как ANSI.</summary>
+    /// <summary>Escapes control/format characters and backslash; terminal input is never executed as ANSI.</summary>
     public static string Escape(string text)
     {
         var result = new StringBuilder();

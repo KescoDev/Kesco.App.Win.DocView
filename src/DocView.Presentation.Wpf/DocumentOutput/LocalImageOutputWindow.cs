@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Программная поверхность проверки локального вывода; подготовка и публикация принадлежат переносимой модели.</summary>
+/// <summary>Code-only local output review surface; all preparation/publication belongs to its portable model.</summary>
 /// <remarks>Actual Closed completes only after owned commands and native resources drain. Failed cleanup
 /// keeps the same visible owner and permits another close; the parent must await CloseOwnedAsync.</remarks>
 internal sealed class LocalImageOutputWindow : Window

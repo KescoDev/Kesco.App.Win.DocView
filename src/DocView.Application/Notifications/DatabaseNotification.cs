@@ -2,26 +2,26 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Смысл уведомления об устаревании данных БД; его получение не разрешает изменение БД.</summary>
+/// <summary>Meaning of a database invalidation hint; receipt never authorizes a database mutation.</summary>
 public enum DatabaseNotificationKind
 {
-    /// <summary>Повторно запросить рабочие списки и счётчики после отправки.</summary>
+    /// <summary>Requery work lists/counters after sending.</summary>
     WorkRefresh,
-    /// <summary>Документ получил сообщение; повторно запросить сообщения и рабочее состояние.</summary>
+    /// <summary>A document received a message; requery messages and work state.</summary>
     NewMessage,
-    /// <summary>Изменилось прочтение; текущее значение БД имеет приоритет над пакетами, пришедшими не по порядку.</summary>
+    /// <summary>Read state changed; the current database value wins over reordered packets.</summary>
     ReadState,
-    /// <summary>Изменилось размещение в рабочем списке; арифметические поправки счётчиков не применяются.</summary>
+    /// <summary>A work placement changed; do not apply arithmetic counter deltas.</summary>
     WorkPlacement,
-    /// <summary>Перезагрузить разрешённую структуру папок.</summary>
+    /// <summary>Reload authorized folder structure.</summary>
     FolderStructure,
-    /// <summary>Компоненты выбранного документа могли устареть.</summary>
+    /// <summary>Selected document components may be stale.</summary>
     Document,
-    /// <summary>Папка факсов изменилась; уведомление обрабатывает адаптер факсов.</summary>
+    /// <summary>Fax folder changed; consumed by the fax adapter when B18 is migrated.</summary>
     Fax
 }
 
-/// <summary>Независимое от транспорта уведомление об устаревании, выданное прежним декодером UDP.</summary>
+/// <summary>Transport-neutral invalidation emitted by the legacy UDP decoder.</summary>
 /// <remarks>
 /// IDs are hints, not trusted row data. Consumers recheck access through Application services.
 /// FolderId may be zero (root) or -1 (no folder in read-state messages). Action preserves the
@@ -30,11 +30,11 @@ public enum DatabaseNotificationKind
 public sealed record DatabaseNotification(DatabaseNotificationKind Kind, int EmployeeId = 0,
     int FolderId = 0, int DocumentId = 0, string Action = "", bool? Read = null)
 {
-    /// <summary>Локальное подтверждённое устаревание подписи; уведомления UDP о документе по умолчанию затрагивают документ целиком.</summary>
+    /// <summary>Local confirmed signature invalidation; UDP document hints remain whole-document by default.</summary>
     public DocumentSignatureScope? SignatureOverlay { get; init; }
 }
 
-/// <summary>Ограниченный набор уведомлений об устаревании для одного обновления по достоверным данным.</summary>
+/// <summary>A bounded set of invalidations captured for one authoritative refresh.</summary>
 /// <remarks>RequiresReconciliation means hints were lost, explicitly invalidated or a previous refresh failed.
 /// It must cause an authorized full refresh, never replay of missing database writes.</remarks>
 public sealed record NotificationBatch(IReadOnlyList<DatabaseNotification> Notifications, bool RequiresReconciliation);

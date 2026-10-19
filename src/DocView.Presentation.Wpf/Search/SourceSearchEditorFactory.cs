@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Сопоставляет проверенные восемнадцать семейств прежних редакторов собственным представлениям C# WPF в исходной компоновке.</summary>
+/// <summary>Maps the audited eighteen legacy editor families to owned C# WPF Views in their source composition.</summary>
 /// <remarks>Only composition lives here. Each View owns its detached draft/async lifetime and returns a patch to
 /// SourceSearchWindow's exact XML edit session. Database access uses Application services; external web selectors
 /// are optional adapters deferred by the user, never replaced by an unrelated generic picker or production URL.</remarks>
@@ -16,7 +16,7 @@ internal sealed class SourceSearchEditorFactory(
     Func<Window, string, CancellationToken, Task<IReadOnlyList<LookupEntry>?>>? choosePersons = null,
     Func<int, CancellationToken, Task>? openPerson = null, TimeProvider? clock = null)
 {
-    /// <summary>Открывает точное проверенное исходное семейство; null означает отмену и не меняет XML родителя.</summary>
+    /// <summary>Opens exactly the audited source family; a null result means Cancel and never edits the parent XML.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync(Window owner, SearchCriterionEditSession session)
     {
         var option = session.Option;
@@ -47,13 +47,13 @@ internal sealed class SourceSearchEditorFactory(
             _ => throw new InvalidOperationException("An audited source editor has no View mapping.")
         };
     }
-    /// <summary>Переводит исходное кодирование значения выбора списка типов в один отделённый атрибут XML.</summary>
+    /// <summary>Bridges the source type-list chooser's original value encoding to one detached XML attribute.</summary>
     private async Task<IReadOnlyDictionary<string, string>?> PickTypesAsync(Window owner, string value)
     {
         var chosen = await new TypeSelectionWindow(new(catalog, LookupKind.DocumentType, value, LookupValueFormat.Types)) { Owner = owner }.PickAsync();
         return chosen is null ? null : new Dictionary<string, string> { ["value"] = chosen };
     }
-    /// <summary>Исходный SaveAs разделяет очередь контроллера-владельца и состояние подтверждения и изоляции неопределённого результата.</summary>
+    /// <summary>Source SaveAs shares the owning controller's queue and confirmation/quarantine state.</summary>
     internal static Task<bool> SaveAsync(Window owner, FoundSearchViewModel controller)
         => new SearchSaveAsWindow(controller) { Owner = owner }.SaveAsAsync();
 }

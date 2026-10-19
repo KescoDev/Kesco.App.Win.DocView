@@ -5,16 +5,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Собственное явное подтверждение удаления изображения; отказ, отмена и закрытие возвращают false без изменения метаданных и файлов.</summary>
+/// <summary>Owned explicit image-delete confirmation; No/Cancel/close return false without touching metadata or files.</summary>
 /// <remarks>Platform view closes the actual prompt before returning and honors caller cancellation/deadline.
 /// The request is private UI content, never diagnostic data or provider authority.</remarks>
 public interface IDocumentImageDeletionInteraction
 {
-    /// <summary>Подтверждает только зафиксированную цель документа и изображения; смена выделения не перенаправляет запрос.</summary>
+    /// <summary>Confirms only the captured document/image target; changing selection cannot redirect this prompt.</summary>
     Task<bool> ConfirmAsync(DocumentImageDeletionRequest request, CancellationToken token);
 }
 
-/// <summary>Независимое однократное удаление изображения и точное историческое восстановление без зависимостей от WPF, файлов и SQL.</summary>
+/// <summary>Portable one-shot B13 image deletion and exact historical recovery, independent of WPF/files/SQL.</summary>
 /// <remarks>Caller captures current full facts before constructing the model. Initial rules are immediate
 /// review; each command rereads current facts and the provider rechecks at mutation. One confirmation,
 /// one submitted request; every unconfirmed submitted outcome permits recovery only. A deletion receipt
@@ -30,7 +30,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
     private Task? shutdown;
     private bool submitted, closing;
 
-    /// <summary>Фиксирует неизменяемую точную цель; создание не выполняет ввод-вывод или операции поставщика.</summary>
+    /// <summary>Captures an immutable exact target; constructing it performs no IO or provider operation.</summary>
     public DocumentImageDeletionViewModel(DocumentImageDeletionService service, DocumentImageDeletionRequest request,
         IDocumentImageDeletionInteraction interaction, ILogger<DocumentImageDeletionViewModel> logger, DocumentImageDeletionResult? previous = null)
     {
@@ -56,27 +56,27 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Точная неизменяемая цель и полная исходная версия, независимые от последующего выделения архива или окна.</summary>
+    /// <summary>Exact immutable target and full baseline, independent of later archive/window selection.</summary>
     public DocumentImageDeletionRequest Request { get; }
-    /// <summary>Состояние жизненного цикла; любой отправленный неподтверждённый результат допускает только восстановление.</summary>
+    /// <summary>Lifecycle phase; every submitted unconfirmed outcome is recovery-only.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
-    /// <summary>Безопасное краткое состояние без ошибки поставщика, имени файла и частного содержимого документа.</summary>
+    /// <summary>Safe concise state; no provider error, filename or private document body is published.</summary>
     public string Status { get; private set; }
-    /// <summary>Последнее точное наблюдение; удаление из метаданных подтверждает только соответствующее полное подтверждение.</summary>
+    /// <summary>Last exact observation; only matching complete receipt confirms deletion from metadata.</summary>
     public DocumentImageDeletionResult? Result { get; private set; }
-    /// <summary>Собственная команда ещё не завершилась, включая отмену и фактическое закрытие запроса пользователю.</summary>
+    /// <summary>Owned command has not finished, including cancellation and actual prompt closure.</summary>
     public bool IsBusy => DeleteCommand.IsRunning || RecoverCommand.IsRunning;
-    /// <summary>Начальная проверка допускает явное действие, но не является текущим полномочием поставщика на изменение.</summary>
+    /// <summary>Initial review permits an explicit action; this is not current provider mutation authority.</summary>
     public bool CanDelete => !closing && !submitted && State == DocumentSaveDialogState.Editing && !IsBusy &&
         service.CanDeleteImages && initialIssue == DocumentArchiveMutationIssue.None;
-    /// <summary>Владеет новой проверкой, точным подтверждением и одной отправкой поставщику.</summary>
+    /// <summary>Owns fresh review, exact confirmation and one provider submission.</summary>
     public AsyncUiCommand DeleteCommand { get; }
-    /// <summary>Читает только историческое подтверждение отправленной операции; не повторяет удаление и не создаёт новую операцию.</summary>
+    /// <summary>Reads only the submitted operation's historical receipt; never repeats deletion or creates another operation.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Запрашивает согласованную отмену; вызывающий или владелец всё равно ожидает завершения команды и запроса пользователю.</summary>
+    /// <summary>Requests cooperative cancellation; caller/owner still awaits the command and prompt drain.</summary>
     public void CancelCurrent() => active?.Cancel();
 
-    /// <summary>Фиксирует точную цель перед взаимодействием; изменившиеся сведения требуют закрытия и новой фиксации.</summary>
+    /// <summary>Freezes the exact target before interaction; changed facts require closing and making a fresh capture.</summary>
     private async Task DeleteAsync(CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
@@ -100,7 +100,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Читает только точное историческое доказательство; отсутствие записи сохраняет закреплённые исходные цель и операцию.</summary>
+    /// <summary>Reads historical exact evidence only; a missing record keeps the original target/operation pinned.</summary>
     private async Task RecoverAsync(CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(2));
@@ -111,7 +111,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
         catch (Exception error) { Failure(error); Unconfirmed(DocumentSaveIssue.DependencyFailed, "Не удалось проверить исход удаления."); }
         finally { active = null; Changed(); }
     }
-    /// <summary>Публикует только соответствующее полное историческое подтверждение; все другие отправленные результаты сохраняют режим восстановления.</summary>
+    /// <summary>Publishes only a matching complete historical proof; all other submitted outcomes keep recovery-only state.</summary>
     private void Apply(DocumentImageDeletionResult result)
     {
         bool invalidProof = false;
@@ -124,7 +124,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
             result.OperationId != Request.OperationId || result.Backend != service.Backend ||
             result.Receipt is { } proof && (proof.ImageId != Request.ImageId || !proof.Before.HasSameRevision(Request.Original)))
             result = new(Request.OperationId, service.Backend, DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.InvalidReceipt);
-        // Последующее неудачное или отменённое историческое наблюдение не может отозвать уже сохранённое точное доказательство.
+        // A later failed/cancelled historical observation cannot revoke the exact proof already retained.
         if (Result is { IsComplete: true } previous)
         {
             if (!result.IsComplete || previous.Receipt!.DeletedAt != result.Receipt!.DeletedAt ||
@@ -159,14 +159,14 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
     { DeleteCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Публикует одно наблюдение завершения с поддержкой повторного входа, отменяет и ожидает команды; общая служба, подтверждения и файлы остаются у других владельцев.</summary>
+    /// <summary>Publishes one reentrant shutdown observation, cancels and joins commands; shared service/proofs/files remain owned elsewhere.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainObservedAsync(completion); return new(shutdown);
     }
-    /// <summary>Наблюдает фактическое завершение запроса пользователю и команды поставщика до отписки и публикации Closed.</summary>
+    /// <summary>Observes actual prompt/provider command completion before unsubscribing and publishing Closed.</summary>
     private async Task DrainObservedAsync(TaskCompletionSource completion)
     {
         try

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственные окна подписания и удаления и обычная явная передача редактору сообщения без скрытой отправки и записи подписей.</summary>
+/// <summary>Owned signer/removal windows and normal explicit message-editor handoff; no hidden sending or signature writes.</summary>
 internal sealed class DocumentSignatureInteractions(Func<Window> owner, SignaturePreferencesService preferences,
     Func<int, string, CancellationToken, Task> openMessage, ILoggerFactory logging) : IDocumentSignatureInteraction
 {

@@ -39,7 +39,7 @@ public sealed partial class SqlDocumentContentReader
         var values = new Dictionary<string, object?> { ["ImageId"] = imageId };
         for (int i = 0; i < indices.Length; i++) values.Add("Page" + i, checked(indices[i] + 1));
         var parameters = string.Join(",", Enumerable.Range(0, indices.Length).Select(i => "@Page" + i));
-        // Существующие представление безопасности и соединение сохраняют серверную защиту. Документ и копия не перечитываются.
+        // Existing security view and connection retain their server-side protections. No document/copy reread.
         var rows = await Query<RotationRow>("Content.ThumbnailRotations", $$"""
             SELECT TOP (129) КодИзображенияДокумента AS ImageId,
             CONVERT (int, НомерСтраницы) AS PageNumber,

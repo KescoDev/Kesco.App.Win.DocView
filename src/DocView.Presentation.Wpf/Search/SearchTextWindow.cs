@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные TextSearchForm/Text0SearchForm с буквальным состоянием черновика вне представления.</summary>
+/// <summary>Source TextSearchForm/Text0SearchForm composition, with literal draft state outside the View.</summary>
 /// <remarks>Client sizes/placements come from their resources: 250×119 text plus radios, or 306×183 free text
 /// plus explanatory labels. The inherited footer stays 40 pixels high. WPF events only edit the detached state;
 /// caller applies its returned patch through the original XML session. Cancel/owner closure returns null.</remarks>
@@ -57,7 +57,7 @@ internal sealed class SearchTextWindow : Window, IOwnedLookupWindow
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result);
         Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
     }
-    /// <summary>Возвращается только после фактического закрытия; родительский сеанс редактора остаётся у вызывающей стороны.</summary>
+    /// <summary>Returns only after actual closure; the caller retains ownership of the parent editor session.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

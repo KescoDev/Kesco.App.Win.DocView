@@ -1,49 +1,49 @@
 namespace DocView.Domain;
 
-/// <summary>Различает сохранённое изображение и электронные данные документа без выдуманного изображения для веб-формы.</summary>
+/// <summary>Distinguishes stored image content from electronic document data without inventing an image for a web form.</summary>
 public enum ContentVariantKind
 {
-    /// <summary>Сохранённый идентификатор изображения TIFF/PDF, включая старые и печатные версии.</summary>
+    /// <summary>A persisted TIFF/PDF image identity, including old and printed versions.</summary>
     Image,
-    /// <summary>Существующие электронные данные документа; отрисовка относится к интеграции.</summary>
+    /// <summary>Existing electronic data belonging to the document; rendering is an integration responsibility.</summary>
     ElectronicData
 }
 
-/// <summary>Постоянный идентификатор варианта для выбора и восстановления просмотра каждого окна.</summary>
+/// <summary>Stable variant identity used by selection and per-window view restoration.</summary>
 /// <remarks>Image Value is an image ID; electronic Value is its document ID. Neither identity grants authorization.</remarks>
 public readonly record struct DocumentContentKey(ContentVariantKind Kind,int Value);
 
-/// <summary>Неизменные сохранённые сведения изображения для различения версий и отклонения устаревших запросов страниц.</summary>
+/// <summary>Immutable stored image facts used to distinguish versions and reject stale page requests.</summary>
 /// <remarks>Original storage is a business location for the paper original, not an editable format flag.
 /// Saved/modified times retain provider semantics. No paths, file resources or database handles belong here.</remarks>
 public sealed record DocumentImageMetadata(int ImageId,int DocumentId,DateTime SavedAt,int SavedBy,
     DateTime ModifiedAt,int ModifiedBy,int OriginalStorageId,DateTime StorageModifiedAt,int StorageModifiedBy,
     string Format,int Pages,long Bytes,int? PrintedFormId,string PrintedFormName)
 {
-    /// <summary>Постоянный идентификатор изображения; версия определяется всей неизменной записью, а не только её идентификатором.</summary>
+    /// <summary>Stable image identity; revision is carried by the complete immutable record rather than just its ID.</summary>
     public DocumentContentKey Key=>new(ContentVariantKind.Image,ImageId);
-    /// <summary>Изображение является сохранённым представлением именованной печатной формы.</summary>
+    /// <summary>The image is a saved rendition of a named printed form.</summary>
     public bool IsPrinted=>PrintedFormId is >0;
-    /// <summary>У бумажного оригинала зарегистрировано место хранения; это не означает владение файлом и право записи.</summary>
+    /// <summary>The paper original has a recorded storage location; it does not imply file ownership or write rights.</summary>
     public bool HasOriginal=>OriginalStorageId!=0;
 }
 
-/// <summary>Один упорядоченный видимый пользователю вариант; каждое изображение сохраняет собственную версию, основной указатель независим.</summary>
+/// <summary>One ordered user-visible variant; all images keep their own revision and the main pointer remains independent.</summary>
 public sealed record DocumentContentVariant(DocumentContentKey Key,DocumentImageMetadata? Image,bool IsMain);
 
-/// <summary>Разрешённые метаданные содержимого, отдельные от доступности физических архивных копий.</summary>
+/// <summary>Authorized content metadata, separate from physical archive-copy availability.</summary>
 /// <remarks>Used by content browsing, multiwindow selection and future edit/save workflows.
 /// Missing main pointer does not mean the document has no images. Catalog reads never change that pointer.</remarks>
 public sealed record DocumentContentSnapshot(int DocumentId,int? MainImageId,bool HasElectronicData,
     IReadOnlyList<DocumentImageMetadata> Images)
 {
-    /// <summary>Сохраняет прежнюю группировку обычных и печатных изображений и порядок даты сохранения и идентификатора, затем электронные данные.</summary>
+    /// <summary>Preserves legacy ordinary/printed grouping and saved-date/ID order, followed by electronic data.</summary>
     public IReadOnlyList<DocumentContentVariant> Variants()=>Images.OrderBy(x=>x.IsPrinted)
         .ThenByDescending(x=>x.SavedAt).ThenByDescending(x=>x.ImageId)
         .Select(x=>new DocumentContentVariant(x.Key,x,x.ImageId==MainImageId))
         .Concat(HasElectronicData?[new(new(ContentVariantKind.ElectronicData,DocumentId),null,false)]:[]).ToArray();
 
-    /// <summary>Сохраняет доступный выбор; иначе использует прежний приоритет: основное изображение, электронные данные, первый вариант.</summary>
+    /// <summary>Retains an accessible selection; otherwise uses legacy main, electronic-data, first priority.</summary>
     /// <remarks>DIV-062 preserves intent during external refresh, without retaining a revoked variant or its pixels.</remarks>
     public DocumentContentKey? Select(DocumentContentKey? previous)
     {

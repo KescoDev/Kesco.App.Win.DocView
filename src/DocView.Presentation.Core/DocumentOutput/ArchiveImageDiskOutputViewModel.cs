@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимый выбор архивных изображений в исходном формате, неизменяемая фиксация вывода и точное представление частичных подтверждений.</summary>
+/// <summary>Portable native archive image selection, immutable output capture and exact partial receipt presentation.</summary>
 /// <remarks>One owned command freezes inputs; no SQL/files/worker logic. Unknown or failed output cannot resubmit
 /// through this model. Recovery only releases original resources and preserves the actual publication observations.</remarks>
 public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IAsyncDisposable
@@ -23,7 +23,7 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     private bool confirmed, confirmedNetwork, keepFormat = true, pdf;
     private DiskOutputCollisionIntent collision;
 
-    /// <summary>Фиксирует фактическое происхождение и выделение без чтения; владелец инициализирует через Load.</summary>
+    /// <summary>Captures actual origin/selection without starting a read; the owner initializes through Load.</summary>
     public ArchiveImageDiskOutputViewModel(IArchiveImageDiskOutput output, DocumentReadContext origin,
         ImmutableArray<int> documents, int? selectedImage, ILogger logger, bool allowRelated = true)
     {
@@ -38,39 +38,39 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Ограниченный явный перечень; записи с отказом доступа не отбрасываются молча.</summary>
+    /// <summary>Bounded explicit inventory; denied entries are never silently discarded.</summary>
     public ObservableCollection<ArchiveDiskOutputRow> Items { get; } = [];
-    /// <summary>Подтверждённые файловые результаты и независимые наблюдения очистки.</summary>
+    /// <summary>Confirmed file results and independent cleanup observations.</summary>
     public ObservableCollection<string> Receipts { get; } = [];
-    /// <summary>Исходное существующее назначение для технической регистрации.</summary>
+    /// <summary>Raw existing destination for technical registration.</summary>
     public string Directory { get => directory; set { if (!CanEdit) return; if (directory != value) { confirmed = false; confirmedNetwork = false; } directory = value; Changed(); } }
-    /// <summary>Исходная обязательная причина Download.</summary>
+    /// <summary>Raw required Download reason.</summary>
     public string Reason { get => reason; set { if (!CanEdit) return; reason = value; Changed(); } }
-    /// <summary>Необязательный порядок страниц одного изображения: положительные индексы от единицы через запятую.</summary>
+    /// <summary>Optional one-image page order, using comma-separated positive one-based indices.</summary>
     public string Pages { get => pages; set { if (!CanEdit) return; pages = value; Changed(); } }
-    /// <summary>Явная возможность локального назначения, требуемая существующим издателем.</summary>
+    /// <summary>Explicit local destination capability required by the existing publisher.</summary>
     public bool ConfirmedLocal { get => confirmed; set { if (!CanEdit) return; confirmed = value; Changed(); } }
-    /// <summary>Согласие на UNC независимо от заявления о локальном NTFS и сбрасывается при смене назначения.</summary>
+    /// <summary>UNC approval is independent of the local NTFS declaration and resets on destination changes.</summary>
     public bool ConfirmedNetwork { get => confirmedNetwork; set { if (!CanEdit) return; confirmedNetwork = value; Changed(); } }
-    /// <summary>Сохраняет исходный формат каждого источника; отключение требует явного выбора выходного формата.</summary>
+    /// <summary>Retains each source's native format; clearing requires an explicit output choice.</summary>
     public bool KeepFormat { get => keepFormat; set { if (!CanEdit) return; keepFormat = value; Changed(); } }
-    /// <summary>Вывод PDF при отключённом сохранении исходного формата; иначе TIFF.</summary>
+    /// <summary>PDF output when source format preservation is off; otherwise TIFF.</summary>
     public bool Pdf { get => pdf; set { if (!CanEdit) return; pdf = value; Changed(); } }
-    /// <summary>Явная политика совпадения имён, зафиксированная до отправки; не меняет выполняемую группу.</summary>
+    /// <summary>Explicit collision policy captured before dispatch; cannot change a running batch.</summary>
     public DiskOutputCollisionIntent Collision { get => collision; set { if (!CanEdit || !Enum.IsDefined(value)) return; collision = value; Changed(); } }
-    /// <summary>Доступность ввода, независимая от названий выбранных строк.</summary>
+    /// <summary>Input availability independent of selected row captions.</summary>
     public bool CanEdit => !closing && !busy && !submitted;
-    /// <summary>Замкнутое состояние для пользователя.</summary>
+    /// <summary>Closed user-facing state.</summary>
     public string Status => status;
-    /// <summary>Загружает фактические текущие метаданные без аудита и файлового вывода.</summary>
+    /// <summary>Loads actual current metadata without audit or file output.</summary>
     public AsyncUiCommand Load { get; }
-    /// <summary>Раскрывает прямые связи отмеченных документов без автоматического включения в вывод.</summary>
+    /// <summary>Expands direct links of checked documents without automatically including them in output.</summary>
     public AsyncUiCommand Related { get; }
-    /// <summary>Фиксирует и отправляет одно неизменяемое выделение.</summary>
+    /// <summary>Captures and submits one immutable selection.</summary>
     public AsyncUiCommand Save { get; }
-    /// <summary>Только восстановление исходной очистки.</summary>
+    /// <summary>Original cleanup recovery only.</summary>
     public AsyncUiCommand Recover { get; }
-    /// <summary>Отменяет наблюдаемую команду без оставления собственных ресурсов.</summary>
+    /// <summary>Cancels the observed command without abandoning owned resources.</summary>
     public AsyncUiCommand Cancel { get; }
 
     private async Task LoadAsync(CancellationToken token)
@@ -157,21 +157,21 @@ public sealed class ArchiveImageDiskOutputViewModel : INotifyPropertyChanged, IA
     }
 }
 
-/// <summary>Один явный флажок над зафиксированными частными метаданными без файловой логики и проверки прав.</summary>
+/// <summary>One explicit checkbox over captured private metadata, without file or permission logic.</summary>
 public sealed class ArchiveDiskOutputRow(ArchiveDiskOutputChoice choice, bool selected) : INotifyPropertyChanged
 {
     private bool included = selected;
     private string requestedName = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Точный выбор производителя; не является маркером разрешения доступа.</summary>
+    /// <summary>Exact producer choice; never an authorization token.</summary>
     public ArchiveDiskOutputChoice Choice { get; } = choice;
-    /// <summary>Частное отображаемое название только из зафиксированных исходных метаданных.</summary>
+    /// <summary>Private display caption derived only from captured native metadata.</summary>
     public string Caption => $"{Choice.Properties.Values.Name} — {Choice.Image.Format}, {Choice.Image.Pages} стр., изображение {Choice.Image.ImageId}";
-    /// <summary>Отдельное выделение для следующей неизменяемой фиксации.</summary>
+    /// <summary>Detached selection for the next immutable capture.</summary>
     public bool Selected { get => included; set { included = value; PropertyChanged?.Invoke(this, new(nameof(Selected))); } }
-    /// <summary>Необязательное точное базовое имя; неизменяемый запрос фиксирует его перед асинхронной работой.</summary>
+    /// <summary>Optional exact base name; the immutable submission captures this value before asynchronous work.</summary>
     public string RequestedName { get => requestedName; set { requestedName = value ?? ""; PropertyChanged?.Invoke(this, new(nameof(RequestedName))); } }
-    /// <summary>Защищает названия от случайного попадания в диагностику.</summary>
+    /// <summary>Prevents captions from incidental diagnostics.</summary>
     public override string ToString() => nameof(ArchiveDiskOutputRow);
 }

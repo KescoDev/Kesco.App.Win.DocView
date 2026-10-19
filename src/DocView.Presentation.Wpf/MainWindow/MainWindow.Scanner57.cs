@@ -52,7 +52,7 @@ internal sealed partial class MainWindow
             await ReadScannerAsync(path, revision, Task.CompletedTask, selectFiles:false, total.Token);
         }
         if (closing || revision != scannerReadRevision) return;
-        // Несколько настроенных источников сохраняют отдельные идентификаторы папок. Пользователь выбирает один.
+        // Multiple configured sources remain separate folder identities. The user chooses one.
         if (selectFiles && scannerRoots.Count == 1)
             await OpenExternalDirectoryAsync(scannerRoots[0], IncomingFolderKind.Scanner);
     }
@@ -107,7 +107,7 @@ internal sealed partial class MainWindow
 
     private async Task ReadScannerAsync(string path, long revision, Task previous, bool selectFiles = true, CancellationToken parent = default)
     {
-        // Наблюдаем завершение прежнего владельца и ожидаем его операции до запуска следующего изолированного чтения.
+        // Observe and drain the previous owner before starting another isolated reader.
         try { await previous; } catch (Exception error) { logger.LogDebug(error, "Previous scanner enumeration drained"); }
         if (closing || revision != scannerReadRevision) return;
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token, parent);
@@ -149,7 +149,7 @@ internal sealed partial class MainWindow
                 finally { updatingExternalSelection = false; }
                 externalFolderStatus!.Text = "Сканер" + scannerEnumerationStatus; UpdateState(); return;
             }
-            // Сохраняем выбранного потомка при F5; явный новый корень выбирает собственные файлы.
+            // Retain the selected descendant on F5; an explicit new root selects its own files.
             string selected = externalFolderKind == IncomingFolderKind.Scanner && externalFolder is { } folder &&
                 (string.Equals(folder.Directory,path,StringComparison.OrdinalIgnoreCase) || folder.Directory.StartsWith(path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
                 ? folder.Directory : path;
@@ -199,8 +199,8 @@ internal sealed partial class MainWindow
 
     private void InstallScannerSnapshot60(ExternalDirectoryTreeSnapshot snapshot, bool replaceRoot = true)
     {
-        // Удаление выбранного TreeViewItem может выбрать родителя. Это согласование,
-        // а не новое намерение выбора папки пользователем; оно не должно конкурировать с очисткой выбранной папки.
+        // Removing the selected TreeViewItem can select its parent. This is reconciliation,
+        // not a new user folder intent, and must not race the selected-folder cleanup.
         bool previous = restoringTreeSelection;
         restoringTreeSelection = true;
         try { workspace.InstallScannerTree(snapshot, replaceRoot); }

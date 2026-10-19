@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Настроенная реальная входящая папка и существующий потребитель сохранения; владеет источником и наблюдателем, а не общей средой сохранения.</summary>
+/// <summary>Configured native incoming folder and existing B13 save consumer; owns source/watcher, not the shared save runtime.</summary>
 /// <remarks>No fallback source, source deletion, database identity substitution or unowned initialization.
 /// Stable actor/root scope preserves incoming recovery across reopen; explicit configuration grants no SQL rights.</remarks>
 internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocumentSaveDesktop save,
@@ -105,7 +105,7 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
         lock (sync) { closing = true; pending = initialization; }
         await lifetime.CancelAsync().ConfigureAwait(false);
         if (pending is not null)
-            try { await pending.ConfigureAwait(false); } catch { /* Сохранённый частичный источник всё равно освобождается ниже. */ }
+            try { await pending.ConfigureAwait(false); } catch { /* Retained partial source is still disposed below. */ }
         foreach (var preview in previews.ToArray()) { await preview.DisposeAsync().ConfigureAwait(false); previews.Remove(preview); }
         if (source is not null) { await source.DisposeAsync().ConfigureAwait(false); source = null; }
     }

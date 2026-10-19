@@ -1,20 +1,20 @@
 namespace DocView.Domain;
 
-/// <summary>Ищет изображения именованных печатных форм либо любую печатную форму при отсутствии названий.</summary>
+/// <summary>Searches for named printed-form images, or for any printed form when no names are supplied.</summary>
 /// <remarks>Names are exact catalog names in the executing operator's language, not substrings or normalized
 /// document titles. DIV-020 quantifies each existence/absence separately: RequireAll is AND, otherwise OR.
 /// Empty input tests any positive printed-form ID, including one missing from the name catalog, as legacy does.</remarks>
 public sealed class PrintedFormCriterion : DocumentCriterion
 {
-    /// <summary>Исходный список через точку с запятой, сохраняемый без удаления пробелов и преобразования символов.</summary>
+    /// <summary>Original semicolon-delimited list; retained without trimming or character conversion.</summary>
     public string Value { get; }
-    /// <summary>Собственные неизменные имена. Пустой набор означает любую печатную форму; явно пустые элементы остаются именами.</summary>
+    /// <summary>Owned immutable names. An empty collection means any printed form; explicit empty entries remain names.</summary>
     public IReadOnlyList<string> Names { get; }
-    /// <summary>True ищет наличие, false — отсутствие каждого выбранного имени.</summary>
+    /// <summary>True searches for existence; false for absence of each selected name.</summary>
     public bool Exists { get; }
-    /// <summary>True требует условие каждого имени, false — хотя бы одного.</summary>
+    /// <summary>True requires every name's condition, false at least one.</summary>
     public bool RequireAll { get; }
-    /// <summary>Фиксирует ограниченный прежний список имён до поиска каталога и изображения.</summary>
+    /// <summary>Captures the bounded legacy name list before any catalog or image lookup.</summary>
     public PrintedFormCriterion(bool exists, string value = "", bool requireAll = false)
     {
         ArgumentNullException.ThrowIfNull(value);

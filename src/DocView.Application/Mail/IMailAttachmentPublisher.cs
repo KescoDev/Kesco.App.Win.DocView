@@ -1,10 +1,10 @@
 namespace DocView.Application;
 
-/// <summary>Публикует запрошенное вложение из закрытого промежуточного хранения только после завершения разрешённого копирования.</summary>
+/// <summary>Publishes a requested attachment from private staging only after the authorized copy finishes.</summary>
 /// <remarks>The destination comes from an explicit save dialog. No overwrite, launch, remote path, or partial
 /// file publication is implied. Implementations own and remove their private staging on cancellation/refusal.</remarks>
 public interface IMailAttachmentPublisher
 {
-    /// <summary>Копирует через ограниченный поток только для записи, затем атомарно публикует новый локальный файл.</summary>
+    /// <summary>Copies through a bounded write-only stream, then atomically publishes to a new local file.</summary>
     ValueTask PublishAsync(string destination, Func<Stream, CancellationToken, ValueTask<long>> copy, CancellationToken token);
 }

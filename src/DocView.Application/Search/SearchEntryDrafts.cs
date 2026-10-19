@@ -1,16 +1,16 @@
 namespace DocView.Application;
 
-/// <summary>Создаёт ограниченные черновики начала поиска по исходным правилам без предоставления сериализации XML представлению.</summary>
+/// <summary>Creates bounded source-compatible search entry drafts without exposing XML serialization to a View.</summary>
 /// <remarks>Called by the main FindID action and nested DocBlock search. Pure adapter work runs off the caller's
 /// UI context; the caller owns the Task and cancellation. Literal input is copied unchanged, never executed here.</remarks>
 public sealed class SearchEntryDrafts(ISearchCriteriaEditor editor)
 {
-    /// <summary>Пустая исходная оболочка для начального общего поиска.</summary>
+    /// <summary>Empty source envelope for the initial general search.</summary>
     public const string Empty = "<Options />";
-    /// <summary>Создаёт явный вход поиска по коду с исходным одноразовым признаком дочернего редактора.</summary>
+    /// <summary>Creates the explicit code-search entry with the source's single-use child-editor flag.</summary>
     public Task<string> ByIdAsync(CancellationToken token = default) => Task.Run(() => editor.Apply(Empty, null, "КодДокумента",
         new Dictionary<string, string> { ["open"] = "true" }).Xml, token);
-    /// <summary>Создаёт один свободный текстовый параметр для ввода DocBlock либо пустую оболочку, требующую явного подтверждения неограниченного поиска.</summary>
+    /// <summary>Creates one free-text option for DocBlock input, or an empty envelope requiring explicit unrestricted confirmation.</summary>
     public Task<string> FromTextAsync(string text, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(text);

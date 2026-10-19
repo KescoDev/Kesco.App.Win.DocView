@@ -2,10 +2,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Общее целочисленное преобразование центров пикселей для физического растрового вывода без потерь, отдельное от краевых координат просмотра.</summary>
+/// <summary>Shared integer pixel-centre mapping for lossless physical raster output, separate from preview edge coordinates.</summary>
 internal static class NativePixelGeometry
 {
-    /// <summary>Обращает исходную ориентацию TIFF нормализованных центров пикселей; обрезка и пользовательские преобразования должны быть обработаны отдельно заранее.</summary>
+    /// <summary>Undoes original TIFF orientation for normalized pixel centres; crop/user transforms must already be handled separately.</summary>
     /// <remarks>Shared by physical TIFF output and TIFF-to-PDF source rows. Raw dimensions and orientation
     /// come from confirmed native facts; no point-edge rounding, density inference or pixel allocation.</remarks>
     internal static (int X, int Y) ToRawTiffSource(NativeTiffPage original, int x, int y) => original.Orientation switch
@@ -21,7 +21,7 @@ internal static class NativePixelGeometry
         _ => throw new FileMetadataMismatchException()
     };
 
-    /// <summary>Обращает четверти оборота и отражения редактора и добавляет проверенную целочисленную обрезку; затем вызывающая сторона учитывает закодированную ориентацию источника.</summary>
+    /// <summary>Undoes editor quarter turns/flips and adds the validated integral crop; caller then handles encoded source orientation.</summary>
     internal static (int X, int Y) ToNormalizedSource(PageRenderRegion crop, int turns, int x, int y)
     {
         int width = checked((int)crop.Width), height = checked((int)crop.Height);

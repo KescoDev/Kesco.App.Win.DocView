@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Накладывает новые созданные слои на локальный просмотр JPEG/PNG/BMP без выдуманных исходных аннотаций формата.</summary>
+/// <summary>Projects newly authored layers onto a local JPEG/PNG/BMP preview without inventing native source annotations.</summary>
 /// <remarks>PageDecoder lends the sealed source stream and owns the returned mutable base frame. This adapter
 /// reads actual physical density for point fonts and uses already normalized EXIF coordinates; only the base
 /// image decoder applies EXIF orientation. Author labels affect view filtering, never output or permissions.
@@ -11,7 +11,7 @@ namespace DocView.Imaging;
 /// A drawing failure discards the private frame and leaves the original raster/draft unchanged.</remarks>
 internal static class RasterAnnotationPreview
 {
-    /// <summary>Проверяет отсутствие исходных порядковых номеров, отложенно рисует видимые новые слои и не возвращает частично собранный кадр.</summary>
+    /// <summary>Validates absent source ordinals, lazily draws visible new layers, and returns no partially composed frame.</summary>
     internal static PageFrame Render(PageRequest request, AnnotationRenderPlan plan, Stream source,
         IRasterPageDecoder decoder, IAnnotationRasterizer? rasterizer)
     {
@@ -22,7 +22,7 @@ internal static class RasterAnnotationPreview
         return Composite(request, plan, source, decoder.Inspect(request.FilePath, format), () => decoder.Render(request), rasterizer);
     }
 
-    /// <summary>Разделяет проверку и рисование новых слоёв с монохромным просмотром BMP/JPEG/PNG; вызывающая сторона предоставляет функцию основы и защищённый поток.</summary>
+    /// <summary>Shares new-layer validation/drawing with native BMP/JPEG/PNG mono preview; the caller lends the base-render function and sealed stream.</summary>
     internal static PageFrame Composite(PageRequest request, AnnotationRenderPlan plan, Stream source,
         RasterEncodedPage encoded, Func<PageFrame> render, IAnnotationRasterizer? rasterizer)
     {
@@ -50,7 +50,7 @@ internal static class RasterAnnotationPreview
         return frame;
     }
 
-    /// <summary>Сохраняет прежний устойчивый порядок числовых индексов и общую видимость групп авторов без изменения намерения хранения.</summary>
+    /// <summary>Matches legacy stable numeric index ordering and common author-group visibility without changing persistence intent.</summary>
     private static IEnumerable<AnnotationRasterLayer> Layers(AnnotationRenderPlan plan)
     {
         var groups = plan.Groups.IsDefault ? new HashSet<string>(StringComparer.Ordinal) : plan.Groups.ToHashSet(StringComparer.Ordinal);

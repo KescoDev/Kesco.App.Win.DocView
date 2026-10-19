@@ -1,6 +1,6 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Владеет одним ожиданием завершения окна поиска; окончание очистки не заменяет фактическое событие Closed.</summary>
+/// <summary>Owns one search-window drain; cleanup completion never substitutes for the actual Closed event.</summary>
 /// <remarks>All calls use the presentation context. The View supplies a dispatcher queue that must defer its
 /// callback until the current closing callback has returned. This service has no UI-framework dependencies.
 /// Repeated close/owner-close share one drain. Cleanup failures are observed by Completion only after Closed.</remarks>
@@ -9,13 +9,13 @@ public sealed class SearchWindowShutdown(Func<Task> cleanup, Action<Action> enqu
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Exception? failure;
     private bool allowClose, actuallyClosed, drained;
-    /// <summary>После установки представление отклоняет ввод и не начинает новую собственную работу.</summary>
+    /// <summary>Once true, the View rejects input and starts no new owned work.</summary>
     public bool IsClosing { get; private set; }
-    /// <summary>Фактическое закрытие и результат единственного собственного ожидания завершения.</summary>
+    /// <summary>Actual closure and the outcome of the one owned drain.</summary>
     public Task Completion => completion.Task;
-    /// <summary>Наблюдаемая задача ожидания завершения и планирования для диагностики закрытия и детерминированных тестов.</summary>
+    /// <summary>Observed drain/scheduling task; retained for shutdown diagnostics and deterministic tests.</summary>
     public Task Drain { get; private set; } = Task.CompletedTask;
-    /// <summary>Возвращает допустимость текущего закрытия среды; первый запрос всегда отменяет его.</summary>
+    /// <summary>Returns whether the current framework close may proceed; the first request always cancels it.</summary>
     public bool RequestClose()
     {
         if (allowClose) return true;
@@ -28,15 +28,15 @@ public sealed class SearchWindowShutdown(Func<Task> cleanup, Action<Action> enqu
         catch (Exception error) { failure = error; }
         drained = true;
         if (actuallyClosed) { Complete(); return; }
-        // Ставим в очередь даже при синхронной очистке: WPF отклоняет Close внутри OnClosing.
+        // Queue even when cleanup finished synchronously: Close inside OnClosing is rejected by WPF.
         enqueue(() => { allowClose = true; if (!actuallyClosed) close(); });
     }
-    /// <summary>Вызывается только фактическим событием Closed среды после разрешения окончательного закрытия из очереди.</summary>
+    /// <summary>Called only by the actual framework Closed event, after the queued final close is permitted.</summary>
     public void NotifyClosed()
     {
         actuallyClosed = true;
-        // Некоторые библиотеки закрывают принадлежащие окна без отменяемого вызова Closing.
-        // Всё равно дожидаемся завершения один раз и оставляем завершение владельца ожидающим до конца очистки.
+        // Some frameworks close owned windows without a cancellable Closing callback.
+        // Still drain once and keep the owner's completion pending until that cleanup has finished.
         if (!IsClosing) { IsClosing = true; Drain = DrainAsync(); }
         if (drained) Complete();
     }
@@ -45,7 +45,7 @@ public sealed class SearchWindowShutdown(Func<Task> cleanup, Action<Action> enqu
         if (failure is null) completion.TrySetResult();
         else completion.TrySetException(failure);
     }
-    /// <summary>Последовательно пытается выполнить каждую независимую собственную очистку и сообщает все ошибки после всех попыток.</summary>
+    /// <summary>Attempts every independent owned cleanup in order and reports all failures after all attempts.</summary>
     public static async Task DrainAllAsync(params Func<Task>[] operations)
     {
         var failures = new List<Exception>();

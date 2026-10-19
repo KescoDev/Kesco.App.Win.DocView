@@ -27,7 +27,7 @@ internal sealed partial class DocumentSaveWindow
         {
             logger.LogWarning(new EventId(2455, "SaveSelectedNamesFailure"), failure,
                 "Selected save captions unavailable with {ExceptionType}", failure.GetType().Name);
-            // Отображаемые идентификаторы сохраняются; отсутствие подписей не обходит достоверные проверки Save.
+            // Displayed identities remain intact; missing captions do not bypass authoritative Save checks.
             Render();
         }
     }
@@ -70,7 +70,7 @@ internal sealed partial class DocumentSaveWindow
         };
     }
 
-    /// <summary>Обновляет только выбранные строки; результаты справочников запрашиваются только при явной навигации выбора.</summary>
+    /// <summary>Refreshes only selected rows; directory results are requested only by explicit picker navigation.</summary>
     private void PreserveSelectedRows()
     {
         if (directories is null) return;

@@ -11,7 +11,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный PersonListNewSearchForm: PersonBlock, OR/AND и нижняя область, клиентская область 282×336.</summary>
+/// <summary>Source PersonListNewSearchForm visible composition: PersonBlock, OR/AND and footer, 282×336 client.</summary>
 /// <remarks>The seven advanced source groups are hidden, including in Russian resources; their XML survives
 /// untouched and disables simple-list editing. Core owns recent lookups/history and detached values. External
 /// PersonDialog and person-card navigation are injected cancellable interactions, not invented production URLs.
@@ -100,7 +100,7 @@ internal sealed class SearchPersonsWindow : Window, IOwnedLookupWindow
         long version = controller.SelectionVersion; await controller.ChooseHintAsync(entry);
         if (!closing && controller.SelectionVersion > version) { popup.IsOpen = false; input.Clear(); }
     }
-    /// <summary>Передаёт владение взаимодействием исходному внешнему выбору; поздняя подсказка не фиксирует выбор.</summary>
+    /// <summary>Transfers interaction ownership to the source external chooser; no late hint can commit a selection.</summary>
     private void OpenExternal()
     {
         if (closing || external || controller.IsBusy || controller.HasHiddenConstraints) return;

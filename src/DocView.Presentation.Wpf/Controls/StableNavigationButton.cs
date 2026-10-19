@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Навигация остаётся визуально стабильной, пока ICommand запрещает ввод во время чтения страницы.</summary>
+/// <summary>Navigation remains visually stable while ICommand disables input during a page read.</summary>
 internal static class StableNavigationButton
 {
     internal static void Apply(Button button)

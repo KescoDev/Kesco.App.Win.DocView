@@ -7,7 +7,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Закрытый ввод-вывод журнала без предметных знаний изолирован для ограничения зависших блокировки, сброса и переименования сроком родительского процесса.</summary>
+/// <summary>Business-agnostic private journal IO isolated so hung lock/flush/rename work has a parent process deadline.</summary>
 /// <remarks>One request owns all handles. No Domain/database/decoder/GPU dependency is initialized here.
 /// Root marker, private permissions, GUID-derived targets, cross-process exclusive lock and byte limits prevent
 /// adoption of unrelated files. Writes use exclusive temp, explicit disk flush and same-directory replacement.
@@ -24,7 +24,7 @@ internal static class PrivateJournalHost
         RespectNullableAnnotations = true
     };
 
-    /// <summary>Принимает одну пакетную команду и конец потока, затем выдаёт только ограниченный закрытый ответ или замкнутый код ошибки.</summary>
+    /// <summary>Consumes one framed command plus EOF, then emits only a bounded private reply or closed failure code.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -56,7 +56,7 @@ internal static class PrivateJournalHost
         catch { return 4; }
     }
 
-    /// <summary>Удерживает одну межпроцессную блокировку на время точного ограниченного чтения или условной атомарной записи.</summary>
+    /// <summary>Holds one process-safe lease through the exact bounded read or conditional atomic write.</summary>
     private static PrivateJournalReply Execute(PrivateJournalRequest request)
     {
         string root = PrivateJournalProtocol.ValidateRoot(request.Root);
@@ -115,7 +115,7 @@ internal static class PrivateJournalHost
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    /// <summary>Читает ограниченную техническую оболочку и внутреннюю запись не более 8 КиБ, отклоняя ссылки, рост и повреждение идентификатора.</summary>
+    /// <summary>Reads a bounded technical envelope and at most8KiB inner record, rejecting links/growth/identity corruption.</summary>
     private static StoredRecord? ReadRecord(string path)
     {
         RejectReparse(path);
@@ -132,7 +132,7 @@ internal static class PrivateJournalHost
         return record;
     }
 
-    /// <summary>Завершает конечное перемещение файла, включая сбой между устойчивой заменой записи и перемещением.</summary>
+    /// <summary>Completes a terminal file relocation, including after a crash between durable record replacement and move.</summary>
     private static void MoveTerminal(string activePath, string terminalRoot, Guid operation)
     {
         string name = operation.ToString("N") + ".json", bucket = Path.Combine(terminalRoot, name[..2]);
@@ -140,16 +140,16 @@ internal static class PrivateJournalHost
         File.Move(activePath, target, overwrite: false);
     }
 
-    /// <summary>Создаёт только доверенный пустой корень, затем ограничивает права до публикации буквальной отметки владения.</summary>
+    /// <summary>Creates only the trusted empty root, then restricts its permissions before publishing the literal ownership marker.</summary>
     private static void InitializeRoot(string root) =>
         PrivateOwnedFileScope.Initialize(root, ".docview-save-journal", PrivateJournalProtocol.Marker);
 
-    /// <summary>Создаёт только вычисленный подкаталог журнала; существующее перенаправление не становится местом хранения.</summary>
+    /// <summary>Creates only a derived journal subdirectory; an existing redirect cannot become its storage target.</summary>
     private static void EnsureDirectory(string path) => PrivateOwnedFileScope.EnsureDirectory(path);
-    /// <summary>Отклоняет перенаправленные файлы и каталоги до чтения, перезаписи, удаления и конечного перемещения.</summary>
+    /// <summary>Refuses redirected files/directories before read, overwrite, delete or terminal relocation.</summary>
     private static void RejectReparse(string path) => PrivateOwnedFileScope.RejectReparse(path);
     private sealed class JournalConflictException : Exception;
     private sealed class JournalCapacityException : Exception;
-    /// <summary>Техническая оболочка сохраняет намерение конечного размещения без знания предметной фазы и значений запроса.</summary>
+    /// <summary>Technical envelope preserves terminal-location intent without knowing any domain phase or request values.</summary>
     private sealed record StoredRecord(Guid OperationId, string Record, bool Terminal, int Version = 1);
 }

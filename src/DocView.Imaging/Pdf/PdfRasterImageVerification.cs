@@ -2,13 +2,13 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Находит единственное базовое растровое изображение закрытой выходной страницы, допуская только Form оформления включённых слоёв.</summary>
+/// <summary>Locates the only base raster image in a closed-output page, allowing just the native Burn appearance Form.</summary>
 /// <remarks>Only generated raster/explicit mono PDF/exact-JPEG output verification calls this, never arbitrary source PDF
 /// inspection. Caller owns the loaded page and borrows objects until it closes. No recursive AP/image decode:
 /// the existing Burn sentinel verifies appearances, while this bounded shape gate protects sample evidence.</remarks>
 internal static class PdfRasterImageVerification
 {
-    /// <summary>Возвращает один заимствованный индекс изображения; Keep и Remove запрещают лишние объекты, Burn допускает одну объединённую Form.</summary>
+    /// <summary>Returns one borrowed image index; Keep/Remove forbid extra objects and Burn allows one combined flatten Form.</summary>
     internal static int BaseImageIndex(FpdfPageT page, bool allowFlattenedAppearance)
     {
         int count = fpdf_edit.FPDFPageCountObjects(page);

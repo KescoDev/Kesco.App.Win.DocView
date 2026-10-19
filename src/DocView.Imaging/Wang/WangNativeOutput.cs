@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Преобразование зафиксированных метаданных создания в адресные правки Wang и новые записи только рабочего процесса; не средство отрисовки и не источник прав.</summary>
+/// <summary>Worker-only bridge from captured authoring metadata to targeted Wang patches/new records, never a renderer or permission source.</summary>
 /// <remarks>Used by the TIFF writer under sealed source ownership. Untouched raster and unrelated records
 /// remain original. Keep edits require original orientation=1; verified physical transforms are composed
 /// into the same bounded patch assembly by WangPhysicalTransform. Explicit removals can
@@ -13,11 +13,11 @@ internal static class WangNativeOutput
 {
     internal static bool HasChanges(NativeOutputPage page) => page.HasModifiedLayers || !page.Edits.IsDefaultOrEmpty || !page.RemovedOrdinals.IsDefaultOrEmpty;
 
-    /// <summary>Физическая геометрия также требует проверенной перезаписи тега, даже без явной правки отметок.</summary>
+    /// <summary>Physical geometry also requires a checked tag rewrite, even if no mark was explicitly edited.</summary>
     internal static bool NeedsRewrite(NativeOutputPage page, ClassicTiffOutputSource.Directory directory) => HasChanges(page) ||
         TiffPhysicalPageEncoder.GeometryChanged(page) && directory.Tags.Any(tag => tag.Number == 32932);
 
-    /// <summary>Проверяет и преобразует каждый целевой оригинал до сборки ограниченного результата; возвращённый тег принадлежит вызывающей стороне.</summary>
+    /// <summary>Validates/reprojects every targeted original before assembling one bounded output; caller owns the returned tag.</summary>
     internal static byte[] Prepare(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory,
         NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
     {
@@ -32,7 +32,7 @@ internal static class WangNativeOutput
         return Prepare(original, page, plan, token);
     }
 
-    /// <summary>Создаёт тег Wang локальных растровых заметок без исходных номеров по тем же контрактам создания и физического преобразования, что TIFF.</summary>
+    /// <summary>Creates a Wang tag for ordinal-free local raster notes using the same authoring and physical transform contracts as TIFF.</summary>
     /// <remarks>The raster writer supplies verified orientation-one pixels. Captured encoding/time remain required;
     /// no source annotation is invented and the caller owns the returned bounded tag until writing/hash capture.</remarks>
     internal static byte[] PrepareNewRaster(NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
@@ -43,7 +43,7 @@ internal static class WangNativeOutput
         return Prepare([], page, plan, token);
     }
 
-    /// <summary>Один ограниченный путь сборки существующих записей TIFF и новых растровых заметок с сохранением физической геометрии источника вызывающей стороны.</summary>
+    /// <summary>One bounded assembly path for existing TIFF records and fresh raster notes, retaining the caller's physical source geometry.</summary>
     private static byte[] Prepare(byte[] original, NativeOutputPage page, NativeOutputPlan plan, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -89,7 +89,7 @@ internal static class WangNativeOutput
                     bool textKind = kind is 7 or 10;
                     Inside(attributes.Bounds, page.Page);
                     if (!textKind && edit.Text is not null) throw new UnsupportedDocumentFeaturesException();
-                    // Сохраняем проверенные значения конструктора создания прежней системы. Отсутствующее DPI страницы не выводится из локальных исходных настроек отметки.
+                    // Retain verified legacy authoring constructor values. Missing page DPI is never invented from these mark-local defaults.
                     added.Add(new(attributes, edit.Group ?? "[Без имени]", edit.IndexLabel ?? "1",
                         textKind ? new(0, 0, 0, edit.Text, ReadOnlyMemory<byte>.Empty) : null,
                         textKind ? new(1, 1000, 96, 96, 96, 96, 0, 0, []) : null));
@@ -100,7 +100,7 @@ internal static class WangNativeOutput
             page.RemovedOrdinals.IsDefault ? [] : page.RemovedOrdinals, added, token);
     }
 
-    /// <summary>RECT Wang и поля линий и шрифтов не представляют дробные и переполненные переносимые значения; отказ предшествует выводу вместо усечения.</summary>
+    /// <summary>Wang RECT and line/font fields cannot represent fractional/overflowed portable values; reject before output rather than truncate.</summary>
     private static WangMarkBounds Bounds(NativeAnnotationBounds bounds) =>
         new(Integer(bounds.X), Integer(bounds.Y), Integer(bounds.X + bounds.Width), Integer(bounds.Y + bounds.Height));
     private static int Integer(double value) => double.IsFinite(value) && value >= int.MinValue && value <= int.MaxValue && value == Math.Truncate(value)
@@ -114,7 +114,7 @@ internal static class WangNativeOutput
             bounds.Right <= bounds.Left || bounds.Bottom <= bounds.Top) throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Сохраняет все исходные непредставленные признаки и неизменные скалярные значения; явные правки стиля заменяют только поддерживаемые поля.</summary>
+    /// <summary>Preserves all raw unrepresented flags and unchanged scalar values; explicit style changes replace only their supported fields.</summary>
     private static WangMarkFont Font(NativeAnnotationFont? value, WangMarkFont previous)
     {
         if (value is null) return previous;

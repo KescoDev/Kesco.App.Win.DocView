@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходные чтения vwФаксы и записи входящих Description, Spam и Read только через DataAccess.</summary>
+/// <summary>Original vwФаксы reads and incoming Description/Spam/Read writes through DataAccess only.</summary>
 /// <remarks>Source: FaxDALC.GetFolderFaxes/MarkSpam and MainForm captured SetField commands. Preserves
 /// original fax-image EXISTS association, NOLOCK list reads, DATEADD(hour,@Diff,transfer date) and single
 /// autocommit column write to the existing view. No server audit/editor/default fields are assigned, no
@@ -122,8 +122,8 @@ public sealed class SqlFaxWorkspaceStore(INonTransactionalDatabaseExecutor datab
                 return new(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
             if (row.Version != target.Version) return new(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.SourceChanged);
         }
-        // Исходный DALC.SetField(ids) выполняет один UPDATE с автоматической фиксацией, а не несколько независимых записей.
-        // Перечитывание версий служит допуску и сбросу, а не атомарному сравнению с заменой; триггеры и отметки времени редактора остаются у сервера.
+        // Original DALC.SetField(ids) makes one autocommit UPDATE, not multiple independently committing writes.
+        // Version rereads are admission/invalidation, not atomic CAS; triggers/editor timestamps stay server-owned.
         var parameters = new Dictionary<string, object?> { ["ActorId"] = batch.ActorId, ["Value"] = batch.Value };
         var names = batch.Targets.Select((target, index) => { string name = "Fax" + index; parameters.Add(name, target.Id); return "@" + name; }).ToArray();
         token.ThrowIfCancellationRequested();

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственные выбор типа и договора электронной формы и изолированный редактор Chromium; загруженная страница не означает сохранённый документ.</summary>
+/// <summary>Owned electronic type/contract chooser and isolated Chromium editor; a loaded page never means a saved document.</summary>
 /// <remarks>Portable ViewModels own authorization, selection, URI preparation and database observation. This View
 /// owns C# layout, browser HWND/process and actual closure. Lists use bounded explicit pages and virtualized rows;
 /// no browser is started until an allowed server handoff. Deferred server URLs produce the portable capability error.
@@ -43,15 +43,15 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     private bool closing, allowClose, rendering;
     internal int? SelectedTypeId => creation?.SelectedTypeId;
     internal ElectronicFormDirection Direction => creation?.Direction ?? ElectronicFormDirection.None;
-    /// <summary>Поздняя ошибка реального маршрута наблюдаема владельцем зафиксированного сохранения и не отменяет сохранение.</summary>
+    /// <summary>Late native route failure is observable by the committed-save owner; it never revokes the save.</summary>
     internal event Action<ElectronicFormRouteResult>? RouteFailed;
-    /// <summary>Ожидает фактическую инициализацию и принятие маршрута, включая выбор сохранённой формы, закрывающий данное окно.</summary>
+    /// <summary>Joins actual initialization/route acceptance, including a persisted-form selection that closes this window.</summary>
     internal async Task<ElectronicFormRouteResult> WaitForInitialRouteAsync(CancellationToken token)
     {
         var result = await initialized.Task.WaitAsync(token);
         return lateFailure ?? result;
     }
-    /// <summary>Повторные необязательные запросы перепроверяют доступ к зафиксированному маршруту и сохраняют несохранённые поля неизменного браузера.</summary>
+    /// <summary>Repeated optional requests reauthorize the captured route and preserve an unchanged browser's unsaved fields.</summary>
     internal async Task<ElectronicFormRouteResult> RecheckRouteAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -214,7 +214,7 @@ internal sealed class ElectronicFormWorkflowWindow : Window, IOwnedLookupWindow,
     public Task RefreshContentAsync(int documentId, CancellationToken token) => refresh(documentId, token);
     /// <inheritdoc />
     public Task ClearAsync(CancellationToken token) => browser.ClearAsync(token);
-    /// <summary>Завершается после фактического закрытия и окончания команд и браузера.</summary>
+    /// <summary>Completes after actual closure and command/browser draining.</summary>
     internal Task ShowOwnedAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync()

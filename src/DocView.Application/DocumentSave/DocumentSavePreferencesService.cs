@@ -4,18 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Исходная загрузка настроек каждого диалога и необязательное обновление выбора после сохранения, отдельные от изменения документа.</summary>
+/// <summary>Original per-dialog settings load and optional post-save choice update, separate from document mutation.</summary>
 /// <remarks>Provider preserves original settings effects/scoped columns and exposes no new schema. Missing settings
 /// return null/false, never guessed defaults. A failed choice write must not revoke a confirmed document save.</remarks>
 public interface IDocumentSavePreferencesStore
 {
-    /// <summary>Загружает текущие настройки зафиксированного единственного исполнителя; сохраняет исходные последствия GetSettings.</summary>
+    /// <summary>Loads current preferences for the captured unique actor; preserves original GetSettings effects.</summary>
     Task<DocumentSavePreferences?> LoadAsync(int actorId, CancellationToken token);
-    /// <summary>Записывает только исходные поля выбора сохранения; false означает отсутствие единственной квитанции обновления настроек.</summary>
+    /// <summary>Writes only original save-choice fields; false means no unique updated settings receipt.</summary>
     Task<bool> SaveAsync(int actorId, DocumentSaveOptionChoices choices, CancellationToken token);
 }
 
-/// <summary>Ограниченная асинхронная операция настроек диалогов сохранения и необязательных продолжений после завершения.</summary>
+/// <summary>Bounded asynchronous settings use case for B13 save dialogs and optional completion follow-ups.</summary>
 /// <remarks>One active call plus16 waiting, finite30s including queue, no Dispatcher/retry/background task.
 /// The calling dialog/follow-up owns its task and captured choices. Timeout/cancel after a write may require
 /// settings reload; never infer document rollback or repeat its file RPC. Logs contain only reviewed fixed metadata.</remarks>
@@ -25,15 +25,15 @@ public sealed class DocumentSavePreferencesService(IDocumentSavePreferencesStore
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Отложенно загружает настройки при открытии диалога сохранения; не участвует в обычной перезагрузке каталога.</summary>
+    /// <summary>Loads preferences lazily when a save dialog opens; not part of ordinary catalog reload.</summary>
     public Task<DocumentSavePreferences?> LoadAsync(int actorId, CancellationToken token)
     { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId); return RunAsync(false, ct => store.LoadAsync(actorId, ct), token); }
 
-    /// <summary>Сохраняет зафиксированные параметры после подтверждённого обязательного завершения; вызывающие стороны удерживают независимую квитанцию сохранения.</summary>
+    /// <summary>Persists captured options after confirmed required completion; callers retain the independent save receipt.</summary>
     public Task<bool> SaveAsync(int actorId, DocumentSaveOptionChoices choices, CancellationToken token)
     { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId); ArgumentNullException.ThrowIfNull(choices); choices.Validate(); return RunAsync(true, ct => store.SaveAsync(actorId, choices, ct), token); }
 
-    /// <summary>Последовательно выполняет ограниченные вызовы настроек вызывающей стороны и записывает результаты из замкнутого набора без значений настроек.</summary>
+    /// <summary>Serializes finite, caller-owned settings calls and logs closed outcomes without preference values.</summary>
     private async Task<T> RunAsync<T>(bool write, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17)
@@ -45,7 +45,7 @@ public sealed class DocumentSavePreferencesService(IDocumentSavePreferencesStore
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); entered = true;
             T value = await action(linked.Token).ConfigureAwait(false);
-            // Подтверждение записи переживает отмену, поступившую после ответа поставщика.
+            // A confirmed write receipt survives cancellation arriving after its provider response.
             if (!write) linked.Token.ThrowIfCancellationRequested();
             outcome = value is false || value is null ? "Unavailable" : "Completed"; return value;
         }

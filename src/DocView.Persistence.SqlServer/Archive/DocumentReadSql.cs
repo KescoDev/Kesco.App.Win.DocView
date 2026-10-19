@@ -2,10 +2,10 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Постоянные условия SQL 2008 R2 для чтения из общей таблицы; значения параметров не становятся идентификаторами SQL.</summary>
+/// <summary>Fixed SQL2008R2 predicates for reads originating from the shared grid; parameter values never become SQL identifiers.</summary>
 internal static class DocumentReadSql
 {
-    /// <summary>Возвращает начальную часть и условие для псевдонима d; вызывающая сторона добавляет собственный параметризованный идентификатор документа.</summary>
+    /// <summary>Returns prelude and predicate against alias d; the caller adds its own parameterized document identity.</summary>
     internal static (string Prelude,string Predicate) For(DocumentReadContext context,Dictionary<string,object?> values)
     {
         switch(context)

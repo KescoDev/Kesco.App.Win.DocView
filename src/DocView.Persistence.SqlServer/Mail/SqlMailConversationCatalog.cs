@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходные идентификаторы бесед GetLogForImageAndEmploee, различённые и разбитые на страницы до чтения ящика EWS.</summary>
+/// <summary>Original GetLogForImageAndEmploee conversation seeds, distinct/paged before any EWS mailbox read.</summary>
 /// <remarks>Source VarListItem.MakeConversationDictionaryWithLogEmail skips empty and duplicate IDs and then
 /// reads configured Exchange folders. This read-only adapter retains logEmail employee/image scope and existing
 /// employee join; current SID must match the supplied actor. It adds no columns/writes/schema queries. SQL2008R2

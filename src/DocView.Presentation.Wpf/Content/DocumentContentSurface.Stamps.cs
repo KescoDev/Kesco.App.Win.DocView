@@ -6,10 +6,10 @@ using System.Windows.Input;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Только визуальное временное размещение штампа в обычной области просмотра изображения.</summary>
+/// <summary>Visual-only transient stamp attachment in the ordinary image viewport.</summary>
 internal sealed partial class DocumentContentSurface
 {
-    /// <summary>Предоставляет активному жесту указателя приоритет Escape до отмены загрузки документа основным окном.</summary>
+    /// <summary>Gives an active pointer gesture first refusal of Escape before the main window cancels document loading.</summary>
     /// <remarks>Only resolves the local proposal; the owning asynchronous interaction removes the visual and releases its lease.</remarks>
     internal bool TryCancelStampPlacement()
     {
@@ -18,7 +18,7 @@ internal sealed partial class DocumentContentSurface
         pointer.Cancel(); return true;
     }
 
-    /// <summary>Владеет одним визуальным указателем до щелчка или отмены; модель и конечная отмена принадлежат вызывающей стороне.</summary>
+    /// <summary>Owns one pointer visual until click/cancel; the caller owns model and finite cancellation.</summary>
     internal async Task<DocumentStampPlacementProposal?> PlaceStampAsync(DocumentStampPlacementViewModel model, PageFrame frame, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();

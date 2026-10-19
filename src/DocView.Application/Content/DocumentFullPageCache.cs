@@ -3,26 +3,26 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Внутренняя начальная политика ограниченного кэша полных страниц для повторного открытия; настройка интерфейса не требуется.</summary>
+/// <summary>Internal startup policy for bounded full-page repeat-opening cache; no UI setting is required.</summary>
 public sealed record DocumentFullPageCacheOptions(bool Enabled = false, long MaximumBytes = 128L * 1024 * 1024, int MaximumEntries = 8);
-/// <summary>Назначение отрисовки отделяет кэш полных страниц от кэша видимых миниатюр.</summary>
+/// <summary>Rendition purpose separates the full-page cache from the visible-thumbnail cache.</summary>
 public enum DocumentRenderPurpose
 {
-    /// <summary>Запрошенный кадр страницы ограниченного размера для большого просмотра.</summary>
+    /// <summary>Requested bounded page frame for the large viewer.</summary>
     Page,
-    /// <summary>Видимая миниатюра; повторное использование принадлежит отдельному кэшу видимой области.</summary>
+    /// <summary>Visible thumbnail; its independent viewport cache owns reuse.</summary>
     Thumbnail
 }
-/// <summary>Необязательная проверка технических подтверждений; отсутствие или неизвестность требуют нового декодирования, а не имитации попадания в кэш.</summary>
+/// <summary>Optional technical evidence validator; absence/unknown evidence means fresh decode, never a simulated cache hit.</summary>
 public interface IImagePageCacheValidator
 {
-    /// <summary>Проверяет ту же физическую копию в пределах срока рабочего процесса без декодирования всей страницы.</summary>
+    /// <summary>Checks the same physical copy under a finite native-worker deadline without decoding the whole page.</summary>
     /// <remarks>Application already rechecks DB authority. This port alone grants no access; caller owns/awaits
     /// the task and adapter owns/drains its worker. Metadata evidence is not a content hash.</remarks>
     Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken token);
 }
 
-/// <summary>Ограниченный кэш полных страниц на время работы приложения с аннулированием поколений и явным отключением при запуске.</summary>
+/// <summary>Application-lifetime bounded full-page cache with generation invalidation and explicit startup disable.</summary>
 /// <remarks>Registry owns lifetime. Catalog must validate current DB authority/revision/rotation and physical
 /// source evidence before borrowing a frame. One cache for all views, 128 MiB/eight entries by default; no IO,
 /// prefetch, timers, user controls or native resources. Frames remain immutable by contract. Invalidation releases
@@ -33,13 +33,13 @@ public sealed class DocumentFullPageCache
     // Protects generation comparison plus LRU mutation, including completion of a decode begun before close.
     private readonly object sync = new();
     private long generation;
-    /// <summary>Неизменная внутренняя политика, зафиксированная до запуска приложения; изменение конфигурации требует перезапуска.</summary>
+    /// <summary>Immutable internal policy captured before the application starts; changing config requires restart.</summary>
     public bool Enabled { get; }
-    /// <summary>Текущий объём байтов в кэше без буферов, удерживаемых отображением.</summary>
+    /// <summary>Current cached bytes, excluding displayed View buffers.</summary>
     public long Bytes => pixels.Bytes;
-    /// <summary>Текущее число сохранённых кадров полных страниц.</summary>
+    /// <summary>Current number of retained full-page frames.</summary>
     public int Count => pixels.Count;
-    /// <summary>Задаёт явное ограничение памяти; при обычной сборке зависимостей конфигурация определяет только признак включения.</summary>
+    /// <summary>Creates one explicit memory budget; configuration supplies only the enable flag in normal composition.</summary>
     public DocumentFullPageCache(DocumentFullPageCacheOptions? options = null)
     {
         options ??= new();
@@ -47,9 +47,9 @@ public sealed class DocumentFullPageCache
             throw new ArgumentOutOfRangeException(nameof(options));
         Enabled = options.Enabled; pixels = new(options.MaximumBytes, options.MaximumEntries);
     }
-    /// <summary>Фиксируется до ожидания зависимости; выведенное из обращения поколение не может позднее заполнить кэш.</summary>
+    /// <summary>Captured before any dependency await; a retired generation cannot repopulate the cache afterwards.</summary>
     public long Generation { get { lock (sync) return generation; } }
-    /// <summary>Заимствует кадр только ещё действующего поколения; последующая проверка текущего источника обязательна.</summary>
+    /// <summary>Borrows only this still-active generation's frame; subsequent current-source validation remains mandatory.</summary>
     public bool TryGet(DocumentRenditionKey key, long expectedGeneration, out PageFrame? frame)
     {
         lock (sync)
@@ -58,7 +58,7 @@ public sealed class DocumentFullPageCache
             return pixels.TryGet(key, out frame);
         }
     }
-    /// <summary>Сохраняет только допустимые кадры текущего поколения с подтверждённым источником; без подтверждения кадр не кэшируется.</summary>
+    /// <summary>Retains only valid source-evidenced frames from the current generation; unknown evidence is not cached.</summary>
     public void Put(DocumentRenditionKey key, PageFrame frame, long expectedGeneration)
     {
         lock (sync)
@@ -67,11 +67,11 @@ public sealed class DocumentFullPageCache
             pixels.Put(key, frame);
         }
     }
-    /// <summary>Аннулирует устаревшее подтверждение файла для одного точного представления перед новым декодированием.</summary>
+    /// <summary>Invalidates stale file evidence for one exact rendition before fresh decode.</summary>
     public void Remove(DocumentRenditionKey key) { lock (sync) pixels.Remove(key); }
-    /// <summary>Освобождает записи закрытого источника или документа и отклоняет вставки уже запущенных операций старого поколения.</summary>
+    /// <summary>Releases closed origin/document entries and rejects already-running old-generation insertions.</summary>
     public void Remove(DocumentReadContext context, int documentId)
     { lock (sync) { generation++; pixels.Remove(context, documentId); } }
-    /// <summary>Освобождает все ссылки кэша при завершении работы реестра.</summary>
+    /// <summary>Releases all cache references during registry shutdown.</summary>
     public void Clear() { lock (sync) { generation++; pixels.Clear(); } }
 }

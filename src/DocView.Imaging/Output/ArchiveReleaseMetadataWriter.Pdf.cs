@@ -6,7 +6,7 @@ namespace DocView.Imaging;
 
 public static partial class ArchiveReleaseMetadataWriter
 {
-    /// <summary>Ограниченное последовательное добавление метаданных в исключительный подготовленный поток с последующим чтением обратно через PDFium.</summary>
+    /// <summary>Bounded incremental metadata append to the exclusively owned prepared stream, followed by PDFium read-back.</summary>
     /// <remarks>Only cross-reference records and the information dictionary are inspected; page/content streams remain untouched.
     /// Refuses encryption/signatures/interactive forms before modification; worker job also bounds malicious expansion.
     /// Existing Keywords survive as a prefix. Original page boxes/rotation and layer count must survive independent reopen.</remarks>
@@ -24,7 +24,7 @@ public static partial class ArchiveReleaseMetadataWriter
         if (after.Keywords != expected || !after.Layers.SequenceEqual(before.Layers)) throw new FileMetadataMismatchException();
     }
 
-    /// <summary>Владеет одним изолированным сроком жизни PDFium, не пересекающимся с использованием библиотеки средством записи.</summary>
+    /// <summary>Owns one isolated PDFium lifetime; never overlaps the output writer's native lifetime.</summary>
     private static (string Keywords, int[] Layers) ReadPdf(NativeOutputPlan plan, PreparedNativeOutput prepared, CancellationToken token)
     {
         fpdfview.FPDF_InitLibrary();

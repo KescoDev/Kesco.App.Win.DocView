@@ -2,15 +2,15 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Разрешённые тестовые метаданные контрагентов; хранилище поиска копирует все наборы вызывающей стороны до использования.</summary>
+/// <summary>Authorized counterparty fixture metadata; the search store copies all caller collections before use.</summary>
 public sealed record SimulatedSearchPerson(int Id, int PersonType, bool HasBankCode, bool? Checked,
     int? TerritoryId, IReadOnlyList<int> OrganizationForms, IReadOnlyList<int> ResponsibleEmployees,
     IReadOnlyList<int> Themes, int? BusinessProjectId);
 
-/// <summary>Разрешённый искусственный узел каталога темы или проекта с включительными границами вложенного множества.</summary>
+/// <summary>One authorized synthetic theme/project catalog node with inclusive nested-set boundaries.</summary>
 public sealed record SimulatedPersonCatalogNode(int Id, int Left, int Right);
 
-/// <summary>Собственные контрагенты, связи и каталоги для поиска простых идентификаторов и атрибутов одного лица.</summary>
+/// <summary>Owned counterparties/links/catalogs for B08 simple identity and same-person attribute searches.</summary>
 /// <remarks>Catalog expansion happens once per criterion. Does not simulate real permissions, collations,
 /// registrations or catalogs; fixtures supply already-authorized facts and non-employee person themes only.</remarks>
 internal sealed class SimulatedPersonSearch
@@ -19,7 +19,7 @@ internal sealed class SimulatedPersonSearch
     private readonly IReadOnlyDictionary<int, SimulatedSearchPerson> people;
     private readonly SimulatedPersonCatalogNode[]? themes;
     private readonly SimulatedPersonCatalogNode[]? projects;
-    /// <summary>Копирует тестовые данные во владение; простому поиску идентификаторов нужны связи, но не строки атрибутов лиц.</summary>
+    /// <summary>Copies fixture ownership; simple identity searches need links but not person attribute rows.</summary>
     internal SimulatedPersonSearch(IEnumerable<(int DocumentId, int PersonId)> links, IEnumerable<SimulatedSearchPerson> people,
         IEnumerable<SimulatedPersonCatalogNode>? themes, IEnumerable<SimulatedPersonCatalogNode>? projects)
     {
@@ -28,7 +28,7 @@ internal sealed class SimulatedPersonSearch
             ResponsibleEmployees = person.ResponsibleEmployees.ToArray(), Themes = person.Themes.ToArray() }).ToDictionary(x => x.Id);
         this.themes = themes?.ToArray(); this.projects = projects?.ToArray();
     }
-    /// <summary>Возвращает условие документа с заимствованием только собственных снимков хранилища; действующих подписок не создаёт.</summary>
+    /// <summary>Returns a document predicate borrowing only store-owned snapshots; it creates no live subscriptions.</summary>
     internal Func<int, bool> Compile(PersonSearchCriterion criterion)
     {
         if (criterion.Attributes is null)

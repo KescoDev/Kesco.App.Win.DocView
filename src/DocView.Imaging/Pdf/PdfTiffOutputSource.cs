@@ -3,7 +3,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Защищённый источник PDF с одной постраничной базовой растровой областью, заимствованной смешанным средством записи плиток TIFF.</summary>
+/// <summary>Sealed PDF source with one page-local base raster borrowed by the mixed TIFF tile writer.</summary>
 /// <remarks>The writer owns this guard/document through closed TIFF verification and initializes PDFium.
 /// Preflight resolves Keep metadata or validates one native Burn copy without base pixels. Select borrows immutable original/converted intents;
 /// first window read renders one bounded ROI, and ReleasePixels destroys it after that page's tiles.
@@ -22,7 +22,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         PdfAnnotationAuthoring.Budget writeBudget)
     { this.guard = guard; this.document = document; this.appearance = appearance; this.writeBudget = writeBudget; }
 
-    /// <summary>Открывает только PDF с проверенным хешем и точным числом страниц без форм, шифрования и подписей.</summary>
+    /// <summary>Opens only a hash-verified PDF with exact page count, without forms, encryption or signatures.</summary>
     internal static PdfTiffOutputSource Open(NativeOutputSource facts, byte[] buffer, IPdfAnnotationAppearance? appearance,
         PdfAnnotationAuthoring.Budget writeBudget, CancellationToken token)
     {
@@ -41,7 +41,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
     }
 
-    /// <summary>Допускает исходное намерение в пунктах без выделения памяти; средство записи также учитывает все включённые пиксельные окна PDF.</summary>
+    /// <summary>Admits one original point-space intent without allocation; the writer also charges all included PDF pixel windows.</summary>
     internal static long Validate(NativeOutputPage intent)
     {
         if (intent.Page.Pdf is null || intent.Page.Tiff is not null || intent.Page.Raster is not null ||
@@ -50,7 +50,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         return PdfBaseRaster.Describe(intent.Page, intent.Crop).Pixels;
     }
 
-    /// <summary>Подтверждает сведения источника, определяет заметки Keep либо допускает Burn средствами формата до создания результата.</summary>
+    /// <summary>Confirms source facts, resolves Keep notes or admits native Burn before output creation.</summary>
     internal NativeOutputPage Resolve(NativeOutputPage intent, NativeConvertedLayerBudget budget,
         PdfAnnotationAuthoring.Budget preflightBudget, CancellationToken token)
     {
@@ -71,7 +71,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
                 Edits = notes,
                 RemovedOrdinals = [],
                 HasModifiedLayers = !notes.IsDefaultOrEmpty,
-                // Пустой Burn не имеет слоёв для сведения; сохраняем исходный монохромный режим и выбираем основу один раз.
+                // Empty Burn has no layers to flatten; keep original mono mode and sample the base once.
                 Annotations = intent.Annotations == NativeAnnotationOutput.Burn && !nativeBurn ? NativeAnnotationOutput.Remove : intent.Annotations,
                 Color = nativeBurn ? NativePixelColor.Color : intent.Color
             };
@@ -79,7 +79,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Выбирает одну последовательную страницу без отрисовки; исходные пункты и преобразованная сетка имеют отдельные неизменные идентификаторы.</summary>
+    /// <summary>Selects one sequential page without rendering; source points and converted grid have separate immutable identities.</summary>
     internal void Select(NativeOutputPage source, NativeOutputPage resolved)
     {
         ObjectDisposedException.ThrowIf(disposed, this); ReleasePixels(); original = source; converted = resolved;
@@ -113,7 +113,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
     }
     /// <inheritdoc/>
     public void ReleasePixels() { pixels?.Dispose(); pixels = null; }
-    /// <summary>Уничтожает пиксели страницы и документ до закрытия защищённого удержания источника; срок жизни PDFium принадлежит средству записи.</summary>
+    /// <summary>Destroys page pixels/document before closing the sealed source guard; PDFium lifetime belongs to the writer.</summary>
     public void Dispose()
     { if (disposed) return; disposed = true; ReleasePixels(); original = converted = null; fpdfview.FPDF_CloseDocument(document); guard.Dispose(); }
 }

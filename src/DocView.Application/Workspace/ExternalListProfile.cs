@@ -1,11 +1,11 @@
 namespace DocView.Application;
 
-/// <summary>Локальная настройка внешней таблицы; ключи свойств не превращаются в идентификаторы SQL и пути файловой системы.</summary>
+/// <summary>Local external-grid preference; property keys never become SQL identifiers or filesystem paths.</summary>
 public sealed record ExternalListColumn(string Key, int Position, double Width, bool Visible);
-/// <summary>Независимый профиль источника с сохранением выбора столбцов сканера, обычной папки, входящих и исходящих факсов.</summary>
+/// <summary>Independent source profile preserving scanner, ordinary, incoming and outgoing column choices.</summary>
 public sealed record ExternalListProfile(LegacyWorkspaceContext Context, IReadOnlyList<ExternalListColumn> Columns)
 {
-    /// <summary>Проверяет недоверенные локальные настройки до применения представлением.</summary>
+    /// <summary>Validates untrusted local preferences before presentation applies them.</summary>
     public void Validate()
     {
         if (Context is not (LegacyWorkspaceContext.FaxIn or LegacyWorkspaceContext.FaxOut or LegacyWorkspaceContext.Scaner or LegacyWorkspaceContext.SystemFolder) ||
@@ -16,11 +16,11 @@ public sealed record ExternalListProfile(LegacyWorkspaceContext Context, IReadOn
             throw new InvalidDataException("Invalid external list profile.");
     }
 }
-/// <summary>Локальные настройки пользователя ОС, отдельные от исходных серверных настроек и доступа к документам.</summary>
+/// <summary>OS-user local settings, separate from original server settings and document authorization.</summary>
 public interface IExternalListProfileStore
 {
-    /// <summary>Отсутствующий профиль возвращает null; повреждение и ошибки доступа наблюдаемы.</summary>
+    /// <summary>Missing profile returns null; corruption/access errors are observable.</summary>
     Task<ExternalListProfile?> ReadAsync(LegacyWorkspaceContext context, CancellationToken token);
-    /// <summary>Атомарно заменяет профиль одного источника; настройки другого источника не перезаписывает.</summary>
+    /// <summary>Atomically replaces one source profile; never overwrites another source's settings.</summary>
     Task WriteAsync(ExternalListProfile profile, CancellationToken token);
 }

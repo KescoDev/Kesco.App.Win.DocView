@@ -3,10 +3,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Полные каталоги только метаданных через тот же собственный процесс и транспорт задания, что проверка страниц.</summary>
+/// <summary>Complete metadata-only catalogs through the same owned process/job transport as page inspection.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Владеет одним ограниченным чтением артефакта и отклоняет неполные, повторные, неупорядоченные и чрезмерные подписи.</summary>
+    /// <summary>Owns one finite artifact scan and rejects incomplete, duplicated, unordered or oversized labels.</summary>
     internal Task<ImmutableHashSet<string>> InspectGroupsAsync(AnnotationGroupRequest request, CancellationToken token)
     {
         AnnotationGroupProtocol.Validate(request);
@@ -36,7 +36,7 @@ internal sealed partial class EditingWorkerTransport
         CheckGroupError(ready);
         if (ready.Version != 1 || ready.Kind != "Ready" || ready.Count != start.Count || ready.Position != start.Count || ready.Group is not null || ready.Error is not null)
             throw new InvalidDataException("Incomplete annotation groups.");
-        return groups.ToImmutable(); // RunAsync независимо требует EOF и фактический нулевой код выхода процесса.
+        return groups.ToImmutable(); // RunAsync independently requires EOF and actual zero process exit.
     }
     private static void CheckGroupError(AnnotationGroupReply reply)
     {

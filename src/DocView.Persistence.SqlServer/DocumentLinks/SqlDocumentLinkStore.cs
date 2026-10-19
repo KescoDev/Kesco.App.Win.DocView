@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Реальные общие связи через исходные граф и процедуру и границы упорядочения и удаления с автоматической фиксацией.</summary>
+/// <summary>B11 native general links through original graph/procedure and autocommit order/delete boundaries.</summary>
 /// <remarks>DataAccess owns connections, readers and finite deadlines. Source graph/cardinality/rights/audit/autodate
 /// and accounting effects stay server-owned; no client graph walk, outer transaction, retry or field-link creation.
 /// Full read-only endpoint/relation preflight is not atomic authorization. Normal RPC return parameters are read
@@ -69,7 +69,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
                     new("@ReturnValue", SqlDbType.Int, null, ParameterDirection.ReturnValue)], token).ConfigureAwait(false);
             int actualId = ReturnValue(result);
             if (actualId <= 0) throw new DocumentLinkException(result.OperationId.ToString("N"), true);
-            // Независимое подтверждение SQL использует срок исполнителя и сохраняется при поздней отмене вызывающего.
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
             var afterValues = ProposalValues(proposal); afterValues["ActualId"] = actualId;
             var rows = await database.QueryAsync<DocumentLinkRelation>("Links.Add.Receipt",
                 Header(proposal.Root, proposal.Target, afterValues) + $$"""
@@ -175,7 +175,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         return WriteAsync("Links.Swap", sql, values, [first.Relation, second.Relation], token);
     }
 
-    /// <summary>Получает результат исходного RPC графа до чтения кода возврата; строки циклов не создаются.</summary>
+    /// <summary>Consumes the original graph RPC before reading its return code; no cycle rows are materialized.</summary>
     private async Task<DocumentLinkCheck> OriginalCheckAsync(DocumentLinkProposal proposal, CancellationToken token)
     {
         var result = await procedures.ExecuteProcedureAsync("Links.Check", "sp_CheckDocsLink",
@@ -193,7 +193,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         };
     }
 
-    /// <summary>Проверяет фактический результат Int32 без превращения NULL и неверных данных в разрешение или идентификатор.</summary>
+    /// <summary>Validates the actual Int32 return observation without coercing NULL/invalid data into permission or an identity.</summary>
     private static int ReturnValue(DatabaseNonQueryResult result)
     {
         if (result.Outputs.IsDefault || result.Outputs.Length != 1 || result.Outputs[0].Name != "@ReturnValue" || result.Outputs[0].Value is not int value)
@@ -201,7 +201,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         return value;
     }
 
-    /// <summary>Выполняет исходное независимое изменение представления и проверяет фактические квитанции без API транзакций.</summary>
+    /// <summary>Runs the original independent view mutation and validates actual receipts without a transaction API.</summary>
     private async Task<DocumentLinkReceipt> WriteAsync(string operation, string sql, Dictionary<string, object?> values,
         ImmutableArray<DocumentLinkRelation> originals, CancellationToken token)
     {
@@ -223,7 +223,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
     private static Dictionary<string, object?> ProposalValues(DocumentLinkProposal proposal) => new()
     { ["ParentId"] = proposal.ParentId, ["ChildId"] = proposal.ChildId };
 
-    /// <summary>Проверка доступа зафиксированных конечных точек только чтением; не меняет изоляцию, не удерживает диапазонные блокировки и не обещает атомарность.</summary>
+    /// <summary>Read-only captured endpoint authorization; it never sets isolation, holds range locks or promises atomicity.</summary>
     private static string Header(DocumentLinkScope root, DocumentLinkScope target, Dictionary<string, object?> values, DocumentLinkScope? other = null) =>
         DocumentPropertySql.Actor + Context(root, "Root", values, true) + Context(target, "Target", values, true) +
         (other is null ? "" : Context(other, "Other", values, true));
@@ -247,7 +247,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
                 """ : "");
     }
 
-    /// <summary>Полная предварительная проверка зафиксированных метаданных, лиц и подписей с отдельными пространствами параметров каждой конечной точки.</summary>
+    /// <summary>Full captured metadata/person/signature preflight with separate parameter namespaces for each endpoint.</summary>
     private static string Expected(DocumentPropertySnapshot original, string prefix, Dictionary<string, object?> values)
     {
         var expected = new Dictionary<string, object?>(); SqlDocumentPropertyStore.AddExpected(expected, original);
@@ -272,7 +272,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
         values[prefix + "ModifiedBy"] = row.ModifiedBy; values[prefix + "ModifiedAt"] = row.ModifiedAt;
     }
 
-    /// <summary>Фактическая квитанция упорядочения и удаления; ресурсы драйвера и исходные метаданные SQL не попадают в контракт приложения.</summary>
+    /// <summary>Actual order/delete receipt; no driver resources or raw SQL metadata enter the application contract.</summary>
     private sealed class ReceiptRow
     {
         public int Outcome { get; set; }

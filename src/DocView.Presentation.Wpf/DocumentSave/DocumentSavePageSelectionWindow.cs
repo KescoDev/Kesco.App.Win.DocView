@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственный исходный выбор SavePart: строка диапазона, строка нескольких страниц и OK/Cancel без изменения редактора.</summary>
+/// <summary>Owned source SavePart chooser: range row, multiple-page row and OK/Cancel, without editor mutation.</summary>
 /// <remarks>The stand desktop owns the modeless lifetime and finite interaction deadline. Numbers
 /// resolve to the model's captured stable IDs. Escape/title close return no selection; no save runs here.</remarks>
 internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWindow
@@ -57,7 +57,7 @@ internal sealed class DocumentSavePageSelectionWindow : Window, IOwnedLookupWind
             return result;
         }
     }
-    /// <summary>Показывает выбор и завершается только после фактического Closed.</summary>
+    /// <summary>Shows the chooser and completes only after actual Closed.</summary>
     internal Task ChooseAsync() { Show(); return closed.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { Dispatcher.VerifyAccess(); if (!closed.Task.IsCompleted) Close(); await closed.Task; }

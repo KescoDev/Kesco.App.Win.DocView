@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Ограниченные собственные выбор WPF и встроенные адаптеры указателя для переносимого размещения штампа на чистом изображении.</summary>
+/// <summary>Finite owned WPF chooser and in-place pointer adapters for the portable clean-image stamp workflow.</summary>
 /// <remarks>Borrowed surface/runtime services outlive this interaction. Each child request has a two-minute
 /// deadline, owns its local model, and drains actual closure before returning. No signature/DB writes here.</remarks>
 internal sealed class DocumentStampInteraction(Window owner, DocumentContentSurface surface, DocumentStampCatalogService catalog,

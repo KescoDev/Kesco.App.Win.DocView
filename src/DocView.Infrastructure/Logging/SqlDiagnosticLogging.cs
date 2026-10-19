@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Сборка зависимостей заимствует общий журнал; допуск и публикация на границе имеют отдельных владельцев.</summary>
+/// <summary>Composition borrows the common logger; A owns admission, B owns boundary publication.</summary>
 public static class SqlDiagnosticLogging
 {
-    /// <summary>Создаёт единственный сеанс запуска до подключения исполнителей SQL и собственного представления.</summary>
+    /// <summary>Creates the sole run session before SQL producers and the owned presenter are wired.</summary>
     public static SqlDiagnosticSession CreateSession(ILogger logger, DocViewLoggingOptions options, TimeProvider? clock = null)
         => new(value =>
         {

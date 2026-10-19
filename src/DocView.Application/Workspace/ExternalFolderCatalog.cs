@@ -3,75 +3,75 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Точные прежние значения контекста, включая неиспользуемый Mails и пустой None.</summary>
+/// <summary>Exact legacy context values, including the unused Mails and empty None states.</summary>
 public enum LegacyWorkspaceContext
 {
-    /// <summary>Источник не выбран.</summary>
+    /// <summary>No selected source.</summary>
     None = -1,
-    /// <summary>Разрешённое архивное дерево.</summary>
+    /// <summary>Authorized archive tree.</summary>
     Catalog,
-    /// <summary>Папки входящих факсов.</summary>
+    /// <summary>Incoming fax folders.</summary>
     FaxIn,
-    /// <summary>Папки исходящих факсов.</summary>
+    /// <summary>Outgoing fax folders.</summary>
     FaxOut,
-    /// <summary>Результаты поиска.</summary>
+    /// <summary>Search results.</summary>
     Found,
-    /// <summary>Прежняя папка сканера с сохранением исходного написания.</summary>
+    /// <summary>Legacy scanner folder (source spelling retained).</summary>
     Scaner,
-    /// <summary>Обычная папка, выбранная пользователем.</summary>
+    /// <summary>User-selected ordinary folder.</summary>
     SystemFolder,
-    /// <summary>Собственная или делегированная работа.</summary>
+    /// <summary>Own or delegated work.</summary>
     WorkFolder,
-    /// <summary>Общая работа.</summary>
+    /// <summary>Shared work.</summary>
     SharedWorkFolder,
-    /// <summary>Закреплённый архивный документ.</summary>
+    /// <summary>Pinned archive document.</summary>
     Document,
-    /// <summary>Зарезервировано в закреплённом источнике; активного поставщика папки нет.</summary>
+    /// <summary>Reserved in the pinned source; has no active folder producer.</summary>
     Mails
 }
 
-/// <summary>Сведения видимой папки факсов; путь является данными источника, а не токеном полномочий.</summary>
+/// <summary>Visible fax folder facts; path is source data, never an authorization token.</summary>
 public sealed record AuthorizedFaxFolder(int Id, FaxDirection Direction, string Caption, string Path)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(AuthorizedFaxFolder);
 }
-/// <summary>Ограниченная страница источника с сохранением исходного порядка названий.</summary>
+/// <summary>Bounded source page, preserving original caption ordering.</summary>
 public sealed record AuthorizedFaxFolderPage(ImmutableArray<AuthorizedFaxFolder> Items, bool HasMore);
-/// <summary>Обнаружение исходного представления факсов подтверждённого пользователя и точная перепроверка каждого открытия.</summary>
+/// <summary>Authenticated original fax view discovery and exact per-open recheck.</summary>
 public interface IAuthorizedFaxFolderReader
 {
-    /// <summary>Читает одну ограниченную страницу без настроенного фильтра единственной папки.</summary>
+    /// <summary>Reads one bounded page; no configured single-folder filter.</summary>
     Task<AuthorizedFaxFolderPage> ReadAsync(int actor, FaxDirection direction, int offset, bool russian, CancellationToken token);
-    /// <summary>Перепроверяет точную видимую по SID папку и направление до доступа к файловой системе.</summary>
+    /// <summary>Rechecks exact SID-visible folder and direction before filesystem access.</summary>
     Task<AuthorizedFaxFolder?> FindAsync(int actor, int folder, FaxDirection direction, bool russian, CancellationToken token);
 }
-/// <summary>Исходный позиционный результат локального сервера с независимыми корнями сканера и факсов.</summary>
+/// <summary>Original local-server positional result, with independent scanner and fax roots.</summary>
 public sealed record ExternalArchiveServer(int Id, string Name, string ArchivePath, string ScanPath, string FaxPath)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(ExternalArchiveServer);
 }
-/// <summary>Один управляемый неповторяемый исходный поиск с возможными последствиями серверной репликации.</summary>
+/// <summary>One owned, non-replayed original discovery with possible server replication effects.</summary>
 public interface IExternalArchiveServerReader
 {
-    /// <summary>Возвращает полные исходные сведения сервера из пяти столбцов либо явную ошибку.</summary>
+    /// <summary>Returns complete original five-column server facts or an explicit failure.</summary>
     Task<IReadOnlyList<ExternalArchiveServer>> ReadAsync(int actor, CancellationToken token);
 }
-/// <summary>Ограниченный допуск файловой системы с независимой проверкой видимости SQL.</summary>
+/// <summary>Finite filesystem admission, independently checked from SQL visibility.</summary>
 public interface IExternalDirectoryAccess
 {
-    /// <summary>Проверяет фактический доступ к перечислению от текущего пользователя Windows.</summary>
+    /// <summary>Checks actual enumeration access under the current Windows identity.</summary>
     Task<bool> CanReadAsync(string path, IncomingFolderKind kind, CancellationToken token);
 }
-/// <summary>Определение прежних FaxPath и ScanPath по исходникам без угаданных общих ресурсов сервера.</summary>
+/// <summary>Source-backed legacy FaxPath/ScanPath resolution, without guessed server shares.</summary>
 public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IExternalArchiveServerReader servers, IExternalDirectoryAccess files)
 {
-    /// <summary>Читает исходную страницу видимых папок SQL без проверки удалённой файловой системы.</summary>
+    /// <summary>Reads the original visible SQL folder page without remote filesystem probing.</summary>
     public Task<AuthorizedFaxFolderPage> ReadFaxAsync(int actor, FaxDirection direction, int offset, bool russian, CancellationToken token)
         => folders.ReadAsync(actor, direction, offset, russian, token);
 
-    /// <summary>Перепроверяет текущие сведения; изменение пути и имени не перенаправляет зафиксированный выбор папки.</summary>
+    /// <summary>Rechecks current facts; path/name changes cannot redirect a captured folder selection.</summary>
     public async Task<string> ResolveFaxAsync(int actor, AuthorizedFaxFolder captured, CancellationToken token)
     {
         var current = await folders.FindAsync(actor, captured.Id, captured.Direction, true, token).ConfigureAwait(false);
@@ -95,7 +95,7 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
         throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
     }
 
-    /// <summary>Корень сканера следует исходному предпочтению сервера; явно настроенная замена должна независимо существовать.</summary>
+    /// <summary>Scanner root follows original server preference; configured override must independently exist.</summary>
     public async Task<IReadOnlyList<string>> ReadScannerRootsAsync(int actor, string? configured, CancellationToken token)
     {
         if (!string.IsNullOrWhiteSpace(configured))
@@ -108,11 +108,11 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
         if (roots.Length == 0) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         if (roots.Length > 32) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         if (roots.Any(root => !Path.IsPathFullyQualified(root))) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
-        // Наличие сообщается каждым ограниченным чтением дерева; недоступные настроенные источники нельзя молча терять.
+        // Existence is reported by each bounded tree read; do not silently lose inaccessible configured sources.
         return roots.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    /// <summary>Прежний потребитель единственного корня, сохранённый для окон получения с независимым владением.</summary>
+    /// <summary>Legacy single-root consumer, retained for independently owned acquisition windows.</summary>
     public async Task<string> ResolveScannerAsync(int actor, string? configured, CancellationToken token)
     {
         if (!string.IsNullOrWhiteSpace(configured))
@@ -127,7 +127,7 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
         throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
     }
 
-    /// <summary>Относительный путь источника остаётся внутри реального настроенного корня; выход через диск, устройство и обход каталогов отклоняется.</summary>
+    /// <summary>Relative source path stays inside the real configured root; rejects drive/device/traversal escapes.</summary>
     public static string WithinRoot(string root, string relative)
     {
         if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) || string.IsNullOrWhiteSpace(relative) ||

@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Использует существующий изолированный источник UNC для проверки фактического доступа; системные вызовы UNC в основном процессе не выполняются.</summary>
+/// <summary>Uses the existing isolated UNC source to check actual access; no UNC OS calls in the desktop process.</summary>
 public sealed class ExternalDirectoryAccess(string executable) : IExternalDirectoryAccess
 {
-    /// <summary>Создание может обращаться к удалённым и системным ресурсам, поэтому владелец полной загрузки дерева ожидает его вне потока интерфейса.</summary>
+    /// <summary>Construction can touch remote/native resources, so the eager tree owner awaits it off the UI thread.</summary>
     public Task<IIncomingFileSource> OpenAsync(string path, IncomingFolderKind kind, CancellationToken token)
         => Task.Run(() => { token.ThrowIfCancellationRequested(); return Open(path, kind); }, token);
     /// <inheritdoc />
@@ -26,13 +26,13 @@ public sealed class ExternalDirectoryAccess(string executable) : IExternalDirect
         catch (Exception error) when (error is DeliveryRefusalException or IOException or UnauthorizedAccessException or ArgumentException or OperationCanceledException)
         { return false; }
     }
-    /// <summary>Создаёт одну собственную область, сохраняя существующие границы безопасной работы с локальной и удалённой файловыми системами.</summary>
+    /// <summary>Creates one owned scope, retaining the existing local/remote filesystem safety boundaries.</summary>
     public IIncomingFileSource Open(string path, IncomingFolderKind kind)
         => path.StartsWith("\\\\", StringComparison.Ordinal)
             ? new IsolatedNetworkIncomingFileSource(executable, path, kind, Guid.NewGuid())
             : new DirectoryIncomingFileSource(path, kind, Guid.NewGuid());
 
-    /// <summary>Один рекурсивный поток устаревания метаданных; вызовы UNC остаются у контролируемого вспомогательного процесса.</summary>
+    /// <summary>One recursive metadata invalidation stream; UNC calls still belong to the supervised helper.</summary>
     public Task<IIncomingFileSource> OpenScannerWatchAsync(string path, CancellationToken token)
         => Task.Run<IIncomingFileSource>(() =>
         {

@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходные цели StampDALC, StampRightsDALC и StampChecksDALC, типы, порядок и отдельные транзакции.</summary>
+/// <summary>Original StampDALC/StampRightsDALC/StampChecksDALC targets, types, order and separate transactions.</summary>
 public sealed class SqlDocumentStampMaintenanceStore(IOriginalStampSqlExecutor database, IDatabaseExecutor reads) : IDocumentStampMaintenanceStore
 {
     public async Task<IReadOnlyList<StampMaintenanceCatalogItem>> ReadCatalogAsync(CancellationToken token)

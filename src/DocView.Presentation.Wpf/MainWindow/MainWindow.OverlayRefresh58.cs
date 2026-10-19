@@ -34,7 +34,7 @@ internal sealed partial class MainWindow
         foreach (var view in OverlayViews())
         {
             if (view.Surface.CurrentOverlayScope is { } current && (overlayOverflow || scopes.Any(x => x.DocumentId == current.DocumentId && x.ImageId == current.ImageId)))
-                pendingOverlays[view.Surface] = current; // Проверка полномочий всегда использует собственный источник представления.
+                pendingOverlays[view.Surface] = current; // authorization always uses the view's own origin
             else if (view.Surface.OverlayOrigin is { } origin && (view.Busy || view.Surface.OverlayBusy))
                 foreach (var scope in scopes.Where(x => view.Surface.OverlayMatchesDocument(x.DocumentId)))
                     pendingOverlays[view.Surface] = scope with { Origin = origin };

@@ -11,7 +11,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежние изображения foldersList, сопоставленные исходным классам узлов с сохранением названий и правил контейнеров.</summary>
+/// <summary>Legacy foldersList artwork mapped from the original node classes, retaining captions and container semantics.</summary>
 internal static class ArchiveTreeHeader
 {
     internal static DataTemplate Create()

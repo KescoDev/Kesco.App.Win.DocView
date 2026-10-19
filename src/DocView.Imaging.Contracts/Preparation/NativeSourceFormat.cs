@@ -1,13 +1,13 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытые форматы файлов рабочего процесса, намеренно шире архивного контракта хранения TIF/PDF.</summary>
+/// <summary>Private worker file formats, deliberately wider than the archive's TIF/PDF storage contract.</summary>
 public static class NativeSourceFormat
 {
-    /// <summary>Признак необходимости локального однокадрового растрового механизма вместо обработки TIFF/PDF.</summary>
+    /// <summary>Whether a local single-frame raster backend is required instead of TIFF/PDF processing.</summary>
     public static bool IsRaster(string? format) => format is "JPG" or "PNG" or "BMP";
-    /// <summary>Допустимые неизменные кодировки рабочей копии; не дают возможности преобразования и сохранения.</summary>
+    /// <summary>Accepted immutable working-copy encodings; this does not grant conversion/save capability.</summary>
     public static bool IsSupported(string? format) => format is "TIF" or "PDF" || IsRaster(format);
-    /// <summary>Каноническое закрытое расширение формата, чья сигнатура проверяется независимо.</summary>
+    /// <summary>Canonical private extension for a format whose magic is checked independently.</summary>
     public static string Extension(string format) => format switch
     {
         "TIF" => ".tif",
@@ -17,7 +17,7 @@ public static class NativeSourceFormat
         "BMP" => ".bmp",
         _ => throw new NotSupportedException("Unsupported source format.")
     };
-    /// <summary>Сопоставляет выбранное имя файла без проверки, декодирования и разрешения его содержимого.</summary>
+    /// <summary>Maps a selected filename without probing, decoding or authorizing its contents.</summary>
     public static string? FromPath(string path) => Path.GetExtension(path).ToUpperInvariant() switch
     {
         ".TIF" or ".TIFF" => "TIF",
@@ -27,7 +27,7 @@ public static class NativeSourceFormat
         ".BMP" => "BMP",
         _ => null
     };
-    /// <summary>Проверяет ограниченную сигнатуру; декодеры формата всё ещё проверяют полный файл.</summary>
+    /// <summary>Checks bounded magic; native decoders still validate the complete file.</summary>
     public static bool Matches(string format, ReadOnlySpan<byte> header) => format switch
     {
         "PDF" => header.IndexOf("%PDF-"u8) >= 0,

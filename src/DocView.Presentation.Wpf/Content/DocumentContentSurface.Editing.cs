@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Встроенные визуальные элементы редактора под существующей полосой вариантов; переносимое состояние панели управляет входом и выходом.</summary>
+/// <summary>Inline editor visuals under the existing variant strip; portable pane state owns entry/leave decisions.</summary>
 internal sealed partial class DocumentContentSurface
 {
     private readonly ContentControl editingBody = new() { Visibility = Visibility.Collapsed };
@@ -13,12 +13,12 @@ internal sealed partial class DocumentContentSurface
     private readonly DocumentEditorPaneViewModel? inlineEditor;
     private DocumentEditorSurface? editorSurface;
     private DocumentEditorViewModel? displayedEditor;
-    /// <summary>Основная рабочая область заимствует ту же проверку перед переходом, что смена варианта.</summary>
+    /// <summary>Main workspace borrows the same pre-navigation guard used by variant switching.</summary>
     internal DocumentEditorPaneViewModel? InlineEditor => inlineEditor;
-    /// <summary>Позволяет основному окну оставить клавиши отмены и повтора редактора его собственным привязкам ввода.</summary>
+    /// <summary>Lets the main window leave editor undo/redo keystrokes to the editor's own input bindings.</summary>
     internal bool InlineEditorHasKeyboardFocus => editorSurface?.IsKeyboardFocusWithin == true;
 
-    /// <summary>Однократно создаёт активное представление; несовпадение контекста скрывает пиксели черновика, сохраняя явное закрытие.</summary>
+    /// <summary>Constructs the active visual once; a context mismatch hides draft pixels while retaining the explicit close action.</summary>
     private bool RenderEmbeddedEditor()
     {
         var model = inlineEditor?.Editor;
@@ -37,13 +37,13 @@ internal sealed partial class DocumentContentSurface
         editingBody.Visibility = Visibility.Visible; return true;
     }
 
-    /// <summary>Вызывается и ожидается переносимой панелью после принятого выхода до освобождения модели редактора и заимствования.</summary>
+    /// <summary>Called and awaited by the portable pane after accepted leave, before it releases its editor VM/lease.</summary>
     private async Task DrainEmbeddedEditorAsync(DocumentEditorViewModel model)
     {
         Dispatcher.VerifyAccess();
         if (!ReferenceEquals(displayedEditor, model)) return;
         if (editorSurface is not null) await editorSurface.DisposeAsync();
         editorSurface = null; editingBody.Content = null;
-        // Сохраняем идентификатор до очистки или замены при публикации панели; уведомления освобождения не должны пересоздавать это представление.
+        // Keep the identity until pane publication clears/replaces it; disposal notifications must not recreate this View.
     }
 }

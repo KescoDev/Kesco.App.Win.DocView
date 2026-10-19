@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Граница исполнителя вывода: установленный результат почты запускает только исходную защищённую отметку факса.</summary>
+/// <summary>B-owned output producer seam: established mail outcome triggers only the original protected fax mark.</summary>
 /// <remarks>Read-only EWS reconciliation uses the same intent/actor binding after restart. Mark failure leaves the actual
 /// Accepted receipt intact and is separately diagnosed. No early mark, archive audit, pathname cleanup or fax redial.</remarks>
 public sealed class NativeFaxMailTransport(IMailTransport mail, FileMailAuditIntentStore intents, IFaxMailResendMarker marker,
@@ -33,7 +33,7 @@ public sealed class NativeFaxMailTransport(IMailTransport mail, FileMailAuditInt
         try
         {
             var capture = await intents.ReadFaxAsync(intent, actor, token).ConfigureAwait(false) ?? throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
-            // Только неудачный исходящий факс допускает исходное условное обновление Status=-1.
+            // Only outgoing failed fax is eligible for the original Status=-1 conditional update.
             var outcome = await marker.MarkAsync(capture, receipt, token).ConfigureAwait(false);
             logger.Log(outcome is FaxMailMarkState.Marked or FaxMailMarkState.AlreadyMarked ? LogLevel.Information : LogLevel.Warning,
                 new EventId(2440, "FaxMailMarkOutcome"), "Fax mail {FaxId} {Step} ended with {Outcome}", capture.FaxId, "MarkResend", outcome);

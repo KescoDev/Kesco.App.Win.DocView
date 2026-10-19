@@ -1,6 +1,6 @@
 namespace DocView.Imaging;
 
-/// <summary>Усредняет серые и RGB-пиксели по площади перекрытия, без создания исходного изображения BGRA.</summary>
+/// <summary>Exact pixel-area overlaps for gray/RGB samples, bounded output accumulators, no source BGRA.</summary>
 internal sealed class GrayAreaCoverage
 {
     private readonly int sourceX, sourceY, sourceWidth, sourceHeight, width, height;
@@ -39,7 +39,7 @@ internal sealed class GrayAreaCoverage
                 int ix = sx - x, gray = bits == 8 ? bytes[offset + ix] :
                     ((bytes[offset + ix / 8] >> (msb ? 7 - ix % 8 : ix % 8)) & 1) * 255;
                 if (invert) gray = 255 - gray;
-                // Накапливаем покрытие краской: пробелы документа дают ноль, не меняя точное среднее.
+                // Accumulate ink coverage: document whitespace contributes zero, without changing the exact mean.
                 gray = 255 - gray;
                 if (gray == 0) continue;
                 var col = columns[sx - sourceX]; int destination = row.Index * width + col.Index;

@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Потоковый допуск непрозрачного контейнера PNG8 и цвета для вывода TIFF средствами формата и монохромного преобразования до изменения размера.</summary>
+/// <summary>Streaming opaque PNG8 container/color admission for native TIFF and pre-resampling mono conversion.</summary>
 /// <remarks>Borrows the sealed source, validates all chunk CRCs without keeping IDAT/text contents, and never
 /// decodes pixels. PNG transparency/profile/precision/animation features outside the current native contract
 /// fail before output creation. Actual sample decoding remains the isolated Skia adapter; original bytes stay intact.</remarks>
@@ -14,7 +14,7 @@ internal static class NativePngColorAdmission
     internal const long MaximumIncludedBytes = 256 * 1024 * 1024;
     private const uint Ihdr = 0x49484452, Idat = 0x49444154, Iend = 0x49454e44, Plte = 0x504c5445;
 
-    /// <summary>Перепроверяет зафиксированную однокадровую геометрию и целостность блоков каждого байта при ограниченной работе разбора.</summary>
+    /// <summary>Rechecks the captured single-frame geometry and every byte's chunk integrity with bounded parser work.</summary>
     internal static RasterEncodedPage Inspect(FileStream source, CancellationToken token)
     {
         if (source.Length is < 33 or > MaximumEncodedBytes) throw new UnsupportedDocumentFeaturesException();
@@ -66,18 +66,18 @@ internal static class NativePngColorAdmission
                 case Iend:
                     if (!data || dataBytes == 0 || count != 0 || source.Position != source.Length) throw new InvalidDataException("Invalid PNG native EOF.");
                     return geometry ?? throw new InvalidDataException("Missing PNG native geometry.");
-                case 0x70485973: // pHYs; фактическая плотность читается отдельно под той же защитой.
+                case 0x70485973: // pHYs; actual density is separately read under the same guard.
                     if (data || count != 9 || prefix[8] > 1) throw new UnsupportedDocumentFeaturesException();
-                    // Неравное безразмерное соотношение сторон непредставимо в текущих собственных данных; не отбрасываем его как неизвестное DPI.
+                    // An unequal unitless aspect has no representation in current native facts; never drop it as unknown DPI.
                     if (prefix[8] == 0 && Big(prefix) != Big(prefix[4..])) throw new UnsupportedDocumentFeaturesException();
                     break;
                 case 0x73524742: // sRGB
                     if (data || palette || count != 1 || prefix[0] > 3) throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x67414d41: // Каноническое gAMA.
+                case 0x67414d41: // canonical gAMA
                     if (data || palette || count != 4 || Big(prefix) != 45455) throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x6348524d: // Каноническое cHRM для sRGB.
+                case 0x6348524d: // canonical sRGB cHRM
                     ReadOnlySpan<uint> srgb = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
                     if (data || palette || count != 32) throw new UnsupportedDocumentFeaturesException();
                     for (int index = 0; index < srgb.Length; index++)
@@ -85,7 +85,7 @@ internal static class NativePngColorAdmission
                     break;
                 case 0x74455874: // tEXt
                 case 0x7a545874: // zTXt
-                case 0x69545874: // iTXt; метаданные не исполняются, не распаковываются, содержимое не журналируется.
+                case 0x69545874: // iTXt; metadata stays inert, no decompression/content logging.
                     break;
                 case 0x74494d45: // tIME
                     if (count != 7) throw new InvalidDataException("Invalid PNG native timestamp.");

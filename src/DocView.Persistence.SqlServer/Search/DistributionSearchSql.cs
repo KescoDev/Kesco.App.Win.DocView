@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Построение условий распространения изображений SQL 2008 R2, общее для положительного и отрицательного поиска.</summary>
+/// <summary>SQL2008R2 predicate compiler for image distribution, shared by positive/negative searches (DIV-010).</summary>
 /// <remarks>Called only by SqlFoundSearchStore. Produces owned SQL and parameter values, never executes queries.
 /// Metadata stays in SQL. Every-employee uses relational division rather than one SQL fragment per employee.
 /// DIV-011 preserves destination text; LIKE metacharacters are escaped only in the parameter copy.</remarks>
 internal static class DistributionSearchSql
 {
-    /// <summary>Добавляет ограниченные параметры и объявления в набор поиска найденного и возвращает связанное условие.</summary>
+    /// <summary>Appends bounded parameters/declarations to the owning found-search batch and returns its correlated predicate.</summary>
     internal static string Compile(ImageDistributionCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         if (criterion.Employees.Count > 0)
@@ -26,8 +26,8 @@ internal static class DistributionSearchSql
         {
             string escaped = criterion.Destination.Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[");
             string pattern = (criterion.ContainsText ? "%" : "") + escaped + "%";
-            // SQL LIKE допускает только 8000 байтов шаблона. Сохраняем длинный буквальный текст через CHARINDEX
-            // вместо усечения или отклонения допустимого значения Domain длиной <=4000 символов.
+            // SQL LIKE permits only 8000 pattern bytes. Preserve a long literal using CHARINDEX
+            // instead of truncating it or rejecting a valid <=4000-character Domain value.
             literalPosition = pattern.Length > 4000;
             parameters[key + "Where"] = literalPosition ? criterion.Destination : pattern;
         }

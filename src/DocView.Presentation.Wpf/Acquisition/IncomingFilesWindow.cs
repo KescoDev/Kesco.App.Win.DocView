@@ -7,10 +7,10 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Отложенный список файлов SystemFolder/Scaner с зафиксированным множественным выбором и явными импортом и отменой.</summary>
+/// <summary>Lazy SystemFolder/Scaner file list with captured multi-selection and explicit import/cancel.</summary>
 public sealed class IncomingFilesWindow : OwnedFeatureWindow
 {
-    /// <summary>Создаёт исключительное представление входящей папки; открытие окна не начинает импорт и сканирование.</summary>
+    /// <summary>Creates an exclusive incoming-folder view; opening the window does not initiate import or scanning.</summary>
     public IncomingFilesWindow(AcquisitionViewModel model, Func<ValueTask>? release = null,
         IExternalListProfileStore? profiles = null, LegacyWorkspaceContext context = LegacyWorkspaceContext.SystemFolder)
         : this(model, release, new ExternalListProfileBinding(profiles, context), context) { }

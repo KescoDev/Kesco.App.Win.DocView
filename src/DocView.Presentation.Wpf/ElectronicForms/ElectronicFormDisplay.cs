@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Адаптер срока жизни WPF и системной формы, заимствованный переносимым контроллером электронной формы.</summary>
+/// <summary>WPF/native form lifetime adapter borrowed by the portable electronic-form controller.</summary>
 /// <remarks>Owns one browser at a time, attached before asynchronous startup. Controller serializes show/clear on
 /// this visual's Dispatcher. Clear awaits the browser process/job before detaching its HWND; no native child outlives
 /// the surface. Production navigation is limited to composition's explicit origins. This is read-only B10 navigation;
@@ -52,7 +52,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     public async Task ClearAsync(CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess();
-        // Завершение наблюдает собственные ресурсы владельца, даже если признак вытеснившей навигации уже отменён.
+        // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
         var browser = current;
         if (browser is null) return;
         logger.LogInformation("Electronic form surface clear requested; surface {FormSurfaceId}, attached {FormBrowserAttached}, token cancelled {FormTokenCancelled}, reason {BrowserReason}",

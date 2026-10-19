@@ -10,7 +10,7 @@ internal sealed partial class EditingWorkerTransport
     // This JSON is framed private stdio, never HTML or a diagnostic sink; preserve bounded ASCII base64 encoding.
     private static readonly JsonSerializerOptions CatalogWireJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    /// <summary>Владеет одним ограниченным закрытым процессом метаданных до точной структуры, конца потока и фактического нулевого выхода.</summary>
+    /// <summary>Owns one bounded private metadata process through exact framing, EOF and actual zero exit.</summary>
     /// <remarks>Digest validates an opaque CAS observation, not a native identity/permission or document content receipt.</remarks>
     internal Task<PrivateStandCatalogReply> StandCatalogAsync(PrivateStandCatalogRequest request, CancellationToken token)
     {
@@ -46,9 +46,9 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Замкнутая техническая ошибка метаданных; вызывающая сторона независимо сверяет неизвестную публикацию без повторения.</summary>
+/// <summary>Closed technical metadata failure; caller must independently reconcile unknown publication, without retry.</summary>
 internal sealed class PrivateStandCatalogException(string code) : IOException("Private simulator catalog operation did not complete.")
 {
-    /// <summary>Постоянная классификация без закрытых данных, корня, хеша и исходного файлового исключения.</summary>
+    /// <summary>Fixed classification with no private payload/root/digest or raw filesystem exception.</summary>
     internal string Code { get; } = code;
 }

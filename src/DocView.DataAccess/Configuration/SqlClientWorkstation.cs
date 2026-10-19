@@ -5,7 +5,7 @@ using Microsoft.Data.SqlClient;
 
 namespace DocView.DataAccess;
 
-/// <summary>Асинхронный аналог DocumentDALC.TestConnection и присваивания wsid в AppEnvironment.</summary>
+/// <summary>Asynchronous equivalent of DocumentDALC.TestConnection and AppEnvironment's wsid assignment.</summary>
 /// <remarks>The SQL probe remains open during interface/TCP inspection. No business query is executed.
 /// Legacy first-gateway, IPv4, established TCP/1433 and retained-first-address semantics are intentional.
 /// Connection strings and addresses are never logged. Cancellation propagates; ordinary probe failures
@@ -28,7 +28,7 @@ internal static class SqlClientWorkstation
         {
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
-            // Перечисление ОС синхронно; запускаем вне потока интерфейса и ожидаем владельца до завершения.
+            // OS enumeration is synchronous; run it off the UI thread and await its owner to completion.
             var selection = await Task.Run(() => SelectInterfaces(ReadInterfaces()), deadline.Token).ConfigureAwait(false);
             address = selection.Address;
             if (!selection.Ambiguous) return new(true, address);
@@ -50,7 +50,7 @@ internal static class SqlClientWorkstation
         }
     }
 
-    /// <summary>Применяет wsid только при успешной проверке с найденным адресом, точно как AppEnvironment.</summary>
+    /// <summary>Applies wsid only for a successful probe with a discovered address, exactly as AppEnvironment.</summary>
     internal static string Apply(string connectionString, Result result)
     {
         if (!result.Connected || string.IsNullOrEmpty(result.IpAddress)) return connectionString;

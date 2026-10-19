@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Владеет полной сборкой отдельного сохранения, редактора и просмотра; реальная БД и адаптер рабочего интерфейса не принимаются.</summary>
+/// <summary>Owns the complete standalone save/edit/view composition; no native database or desktop adapter is accepted.</summary>
 /// <remarks>Factory opens one private namespace before exposure. Presentation borrows services and first drains
 /// its own views on close. Dirty registry refusal preserves all dependencies; a later explicit decision permits
 /// another close attempt. Successful shutdown drains queue/renderer/provider in order without deleting durable
@@ -41,40 +41,40 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         FaxFixtures = new(context, boundary, artifacts, logging.CreateLogger<StandFaxAcquisitionFixtures>());
     }
 
-    /// <summary>Точное происхождение закрытого каталога, обязательное для каждого чтения документа, изображения и цели стенда.</summary>
+    /// <summary>Exact private catalog provenance required by every stand document/image/target read.</summary>
     public SimulatorDocumentContext Context { get; }
-    /// <summary>Признак сохранения доступности зависимостей сохранения и восстановления для явного повтора после раннего отказа закрытия.</summary>
+    /// <summary>Whether early shutdown refusal leaves the save/recovery dependencies available for an explicit retry.</summary>
     public bool IsOperational { get { lock (shutdownSync) return !disposed && !dependenciesStopping; } }
-    /// <summary>Текущие полномочия стенда для допуска, файлов, обязательного завершения и закрытых справочников, а не реальный поставщик.</summary>
+    /// <summary>Current stand admission/file/required-completion and private directory authority; never a native provider.</summary>
     public StandDocumentSaveBoundary Boundary { get; }
-    /// <summary>Заимствованный адаптер закрытого источника, выбора и кодеков во владении этой среды после завершения редактора и просмотра.</summary>
+    /// <summary>Borrowed private source/picker/codec adapter, owned by this runtime after editing and viewing drain.</summary>
     public ProcessEditingArtifactProvider Artifacts { get; }
-    /// <summary>Общие отдельные черновики; сборка зависимостей должна разрешить несохранённые правки до закрытия среды.</summary>
+    /// <summary>Shared standalone drafts; composition must resolve dirty state before runtime close.</summary>
     public DocumentEditingOwnerRegistry EditingOwners { get; }
-    /// <summary>Фактические черновики получения по GUID источника с общим родительским допуском закрытия без искусственных архивных ключей.</summary>
+    /// <summary>Actual source-GUID acquisition drafts, sharing parent close admission without synthetic archive keys.</summary>
     public DocumentAcquisitionEditingOwners AcquisitionEditingOwners { get; }
-    /// <summary>Текущие проверки источника, подписей и версии только через границу свойств и содержимого стенда.</summary>
+    /// <summary>Current source/signature/revision checks using only the stand property/content boundary.</summary>
     public DocumentEditingAccessService EditingAccess { get; }
-    /// <summary>Однократная очередь полного сохранения и восстановления; вызывающие стороны владеют ожидаемыми задачами и отменой представления.</summary>
+    /// <summary>Whole-phase one-shot save/recovery queue; callers own their awaited tasks and view cancellation.</summary>
     public DocumentSaveCoordinator Saves { get; }
-    /// <summary>Отдельно удерживаемые результаты SavePart; до завершения поставщика требуется явное решение.</summary>
+    /// <summary>Separately retained SavePart outputs; explicit resolution is required before provider shutdown.</summary>
     public DocumentSaveRemainders Remainders { get; }
-    /// <summary>Свежая проверка, единственное второе сохранение и точное восстановление того же закрытого источника стенда; реальная замена остаётся закрытой проверкой допуска.</summary>
+    /// <summary>Fresh review/one second save/exact recovery for the same private stand source; native replacement remains gated.</summary>
     public DocumentSaveRemainderReplacement RemainderReplacement { get; }
-    /// <summary>Текущее удаление отдельного изображения и точное историческое восстановление без физического удаления и реального поставщика.</summary>
+    /// <summary>Current standalone image deletion and exact historical recovery; no physical deletion or native provider.</summary>
     public DocumentImageDeletionService ImageDeletion { get; }
-    /// <summary>Текущие явные сведения создания и операции нормализации и подтверждения диалогов стенда.</summary>
+    /// <summary>Current explicit creation facts and normalization/confirmation workflow for stand dialogs.</summary>
     public DocumentCreationReviewService CreationReview { get; }
-    /// <summary>Текущие явные исходные значения типа тестовых данных без реальных справочников и поддержки электронных форм.</summary>
+    /// <summary>Current explicit fixture type defaults, without native directories or electronic-form capability.</summary>
     public DocumentCreationTypeService CreationTypes { get; }
-    /// <summary>Чтение зарегистрированных исходных данных факса стенда; не даёт заимствования источника и полномочий сохранённого изображения.</summary>
+    /// <summary>Read-only registered stand fax capture; it grants no source lease or saved-image authority.</summary>
     public DocumentFaxSaveCaptureService FaxCapture { get; }
-    /// <summary>Явное предоставление искусственных источников TIF/PDF; среда владеет ограниченной очередью и её завершением.</summary>
+    /// <summary>Explicit synthetic TIF/PDF acquisition provisioning; this runtime owns its finite queue/drain.</summary>
     public StandFaxAcquisitionFixtures FaxFixtures { get; }
-    /// <summary>Отложенная операция метаданных и видимых страниц по окончательному содержимому с именами операций, без кэша полных страниц.</summary>
+    /// <summary>Lazy metadata/visible-page use case over operation-named canonical content; no full-page cache.</summary>
     public DocumentContentCatalog Content { get; }
 
-    /// <summary>Собирает и инициализирует одну явную среду стенда в пределах конечного срока запуска.</summary>
+    /// <summary>Assembles and initializes one explicit stand runtime under a finite startup deadline.</summary>
     /// <remarks>Caller owns the task; no presentation context is captured. No selected file is read and no save
     /// request is dispatched. Catalog creation is durable and is not rolled back by later startup failure.
     /// Only constructed temporary owners are drained on failure; no recursive root or evidence cleanup occurs.</remarks>
@@ -140,7 +140,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         }
     }
 
-    /// <summary>Завершается после закрытия представления; отказ реестра из-за правок сохраняет сохранение, поставщика и отрисовку для явного решения.</summary>
+    /// <summary>Drains after presentation close; a dirty registry refusal leaves the save/provider/renderer usable for an explicit decision.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync)
@@ -150,7 +150,7 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         }
     }
 
-    /// <summary>Закрывает чистые и разрешённые черновики до остановки очереди и технических зависимостей; устойчивые файлы не удаляются.</summary>
+    /// <summary>Closes clean/resolved drafts before stopping queue and technical dependencies; no durable files are removed.</summary>
     private async Task DrainAsync()
     {
         var watch = Stopwatch.StartNew();
@@ -177,14 +177,14 @@ public sealed class StandDocumentSaveRuntime : IAsyncDisposable
         lock (shutdownSync) disposed = true;
     }
 
-    /// <summary>Наблюдает ошибку очистки запуска без замены исходной ошибки и раскрытия закрытых сообщений исключений.</summary>
+    /// <summary>Observes startup cleanup failure without replacing the original error or exposing private exception messages.</summary>
     private static async Task ObserveCleanupAsync(Func<ValueTask> cleanup, ILogger logger)
     {
         try { await cleanup().ConfigureAwait(false); }
         catch (Exception error) { try { logger.LogWarning("Standalone startup cleanup failed with {ExceptionType}", error.GetType().Name); } catch { } }
     }
 
-    /// <summary>Явно недоступное реальное продолжение; завершение стенда не преобразуется в реальные идентификаторы, настройки и действия.</summary>
+    /// <summary>Explicitly unavailable native continuation; stand completion is never projected into native IDs/settings/actions.</summary>
     private sealed class StandFollowUps(SimulatorDocumentContext origin) : IDocumentSaveFollowUps
     {
         public Task<ImmutableArray<DocumentSaveIssue>> RunAsync(DocumentSaveRequest request, DocumentSaveResult completion, CancellationToken token)

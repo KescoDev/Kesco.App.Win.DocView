@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Simulation;
 
-/// <summary>Явное демонстрационное состояние языка; не участвует в реальном хранении и резервной подмене.</summary>
+/// <summary>Explicit demo-only language state; never participates in native persistence or fallback.</summary>
 public sealed class SimulatedOperatorLanguageStore : IOperatorLanguageStore, IOperatorMessagePreferences, IOperatorFaxPreferences, IOperatorWorkflowPreferences
 {
     /// <inheritdoc />

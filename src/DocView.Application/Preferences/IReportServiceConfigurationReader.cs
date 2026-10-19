@@ -1,8 +1,8 @@
 namespace DocView.Application;
 
-/// <summary>Исходная конфигурация URL базы документов; не подразумевает сетевую проверку и адрес по умолчанию.</summary>
+/// <summary>Original Documents URL configuration; no network probe or default endpoint is implied.</summary>
 public interface IReportServiceConfigurationReader
 {
-    /// <summary>Читает исходное значение ReportingServiceURL независимо от строки шаблона печати.</summary>
+    /// <summary>Reads the original ReportingServiceURL value, independently of a print-template row.</summary>
     Task<string?> ReadReportingServiceUrlAsync(CancellationToken token);
 }

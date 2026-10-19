@@ -2,12 +2,13 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Исходные зарегистрированные сведения задания UDC, сохраняемые сборкой зависимостей при обратном вызове и перезапуске.</summary>
+/// <summary>Original registered UDC job capture, retained by composition across callback/restart.</summary>
 /// <remarks>Identity comes from the actual submitted job, never the active document when a callback arrives.</remarks>
 public sealed record UdcPendingJob(Guid IntentId, int ActorId, string Printer, int JobId,
     int DocumentId, int ImageId, int PrintedFormId, string FileName, DateTime SubmittedUtc)
 {
-    /// <summary>Создаёт уникальное имя исходного задания печати по прежним правилам. Сборка зависимостей использует его без расширения как фактическое название задания и сохраняет реальный идентификатор до Return.</summary>
+    /// <summary>Creates a unique legacy-compatible basename for the original print job. Composition must use
+    /// its extensionless value as the actual spooler title and persist the returned real job ID before Return.</summary>
     public static string CreateFileName(Guid intent, int documentId, int printedFormId)
     {
         if (intent == Guid.Empty || documentId <= 0 || printedFormId < 0) throw new ArgumentException("Invalid UDC capture.");
@@ -16,7 +17,7 @@ public sealed record UdcPendingJob(Guid IntentId, int ActorId, string Printer, i
             + (printedFormId == 0 ? "" : "#" + printedFormId.ToString(System.Globalization.CultureInfo.InvariantCulture)) + ".tif";
     }
 
-    /// <summary>Проверяет точные прежние имя файла, документ и форму и исходное подтверждение реального задания.</summary>
+    /// <summary>Checks exact legacy filename/document/form identity and original native job evidence.</summary>
     public bool IsValid()
     {
         var identity = UdcFileIdentity.Parse(FileName);
@@ -26,7 +27,7 @@ public sealed record UdcPendingJob(Guid IntentId, int ActorId, string Printer, i
             && FileName == CreateFileName(IntentId, DocumentId, PrintedFormId);
     }
 
-    /// <summary>Извлекает ограниченное одноразовое значение, только если полное имя файла однозначно соответствует точным исходным данным.</summary>
+    /// <summary>Extracts the bounded nonce only when the complete basename round-trips to the exact original capture.</summary>
     /// <remarks>This identifies a journal lookup; it grants no file, print or save authority.</remarks>
     public static bool TryReadIntent(string fileName, out Guid intent)
     {

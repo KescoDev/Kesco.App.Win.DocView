@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Явный стенд общего доступа с наследуемыми входящими разрешениями, независимой видимостью и командами разрешений фактического владельца.</summary>
+/// <summary>Explicit B05.04 stand with inherited incoming grants, independent visibility and actual-owner grant commands.</summary>
 /// <remarks>Composition owns this in-memory store and borrows the own archive. Synthetic owner 3 is never a substitution.
 /// Membership state publishes atomically; original individual owner grants preserve partial prefixes and audit updates.
 /// No database rights or real delivery are claimed.
@@ -20,16 +20,16 @@ public sealed class SimulatedSharedFolderStore(IArchiveReader own) : ISharedFold
     private readonly Dictionary<int, SharedFolderGrant> directGrants = [];
     private int nextGrantId = 1, nextWorkId = 20001;
     private long revision;
-    /// <summary>Управляемая ошибка до выдачи результата для воспроизводимых стендовых проверок отмены и отката.</summary>
+    /// <summary>Controlled failure before publication, used by deterministic cancellation/rollback stand tests.</summary>
     public Action? BeforeCommit { get; set; }
-    /// <summary>Ошибка только стенда перед отдельной командой получателя; ранее подтверждённые получатели остаются сохранёнными.</summary>
+    /// <summary>Stand-only fault before one individual recipient command; earlier confirmed recipients remain saved.</summary>
     public Action<int>? BeforeGrantWrite { get; set; }
-    /// <summary>Ошибка потери ответа или отмены только стенда после изменения получателя и до подтверждения.</summary>
+    /// <summary>Stand-only lost-response/cancellation fault after one recipient mutation and before its acknowledgement.</summary>
     public Action<int>? AfterGrantWrite { get; set; }
-    /// <summary>Меняет явное искусственное разрешение предка; null отзывает его, потомки перепроверяют наследование при каждом вызове.</summary>
+    /// <summary>Changes an explicit synthetic ancestor grant; null revokes it, descendants re-evaluate inheritance on each call.</summary>
     public void SetIncomingGrant(int folderId, SharedFolderAccess? access)
     { lock (gate) { if (!incomingFolders.ContainsKey(folderId) || access is { } a && !Enum.IsDefined(a)) throw new ArgumentException("Invalid incoming grant."); if (access is { } value) incomingGrants[folderId] = value; else incomingGrants.Remove(folderId); } }
-    /// <summary>Явная потеря разрешения тестовых данных независима от любого разрешения папки.</summary>
+    /// <summary>Explicit fixture permission loss is independent of any folder grant.</summary>
     public void SetDocumentVisible(int documentId, bool visible) { lock (gate) { if (visible) hidden.Remove(documentId); else hidden.Add(documentId); } }
 
     /// <inheritdoc />

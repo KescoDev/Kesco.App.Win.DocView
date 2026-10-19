@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Точная ограниченная перестановка BGRA просмотра; не меняет и не преобразует исходные пиксели документа.</summary>
+/// <summary>Exact bounded BGRA preview permutation; never modifies or converts original document pixels.</summary>
 /// <remarks>Used only inside the isolated worker after native PDF crop rendering. Original-axis flips precede
 /// clockwise quarter turns. Owns at most one additional display buffer; the input remains caller-owned.</remarks>
 internal static class PreviewPixelTransform

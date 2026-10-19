@@ -9,7 +9,7 @@ public sealed partial class DocumentEditingOwnerRegistry
     private readonly Dictionary<int, TaskCompletionSource> stampReservations = [];
     private readonly Dictionary<int, DocumentSignatureScope> uncertainStamps = [];
 
-    /// <summary>Резервирует изображение до проверки существования владельца; очередь существующего владельца удерживает фактическую запись.</summary>
+    /// <summary>Reserves one image before inspecting owner existence; an existing owner's queue holds the actual write.</summary>
     /// <remarks>At most eight active/unresolved operations. Unpublished opening gets a waiter until this task drains.
     /// No provider await holds the registry gate. Shutdown observes all reservation completions before owner retirement.</remarks>
     internal async Task<DocumentStampCommitResult> CommitStampAsync(DocumentStampWriteRequest request,
@@ -52,14 +52,14 @@ public sealed partial class DocumentEditingOwnerRegistry
             }
             else
             {
-                // Открытие подписанного документа только для чтения не имеет черновика. Процесс штампа проверяет собственную возможность, а не разрешение физической правки.
+                // Signed-read-only opening has no draft. The stamp workflow checks its own capability, not physical edit permission.
                 result = await executor.WriteReservedAsync(request, token).ConfigureAwait(false);
             }
             return result;
         }
         finally
         {
-            // Очистка не подменяет подтверждённый результат; резервирование сохраняется до завершения операций неопубликованного источника.
+            // Cleanup may not replace a confirmed receipt, and reservation remains until an unpublished source has drained.
             if (entry is not null)
             {
                 try { await ReleaseWaiterAsync(entry).ConfigureAwait(false); }
@@ -75,7 +75,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         }
     }
 
-    /// <summary>Снимает только барьер неопределённости точного источника после проверки новой явной сверки общедоступной службой.</summary>
+    /// <summary>Lifts only an exact-origin uncertainty gate after the public service verified an explicit fresh review.</summary>
     internal async Task<bool> AcknowledgeStampReviewAsync(DocumentSignatureScope scope, CancellationToken token)
     {
         if (scope.ImageId is not > 0) return false;

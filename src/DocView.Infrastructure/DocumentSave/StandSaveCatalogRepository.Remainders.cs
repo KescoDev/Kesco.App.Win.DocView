@@ -8,7 +8,7 @@ internal sealed partial class StandSaveCatalogRepository
 {
     internal const int MaximumPendingRemainders = 16;
 
-    /// <summary>Проверяет ограниченные исторические данные, не считая старые исходные строки текущими полномочиями перезаписи.</summary>
+    /// <summary>Checks bounded historical captures without treating old source rows as current overwrite authority.</summary>
     private void ValidateRemainders(StandSaveCatalog state)
     {
         Bound(state.Remainders, MaximumOperations);
@@ -49,7 +49,7 @@ internal sealed partial class StandSaveCatalogRepository
         }
     }
 
-    /// <summary>Сохраняет все неизменные данные и односторонние барьеры очистки и второй отправки при посторонних записях всего каталога.</summary>
+    /// <summary>Preserves all immutable captures and one-way cleanup/second barriers across unrelated whole-catalog writes.</summary>
     private static void PreserveRemainders(StandSaveCatalog before, StandSaveCatalog after)
     {
         var next = after.Remainders.ToDictionary(x => x.First.OperationId);
@@ -92,7 +92,7 @@ internal sealed partial class StandSaveCatalogRepository
             old == DocumentSaveRemainderPersistenceState.ReleaseRequested && next == DocumentSaveRemainderPersistenceState.Released;
     }
 
-    /// <summary>Новые фиксации и закрепления требуют фактических текущих полных сведений источника; существующая история сохраняется при последующих допустимых правках и удалении.</summary>
+    /// <summary>New captures/pins require actual current full source facts; existing history survives later legitimate edits/deletion.</summary>
     private static void CurrentSource(StandSaveCatalog state, StandCatalogSource source)
     {
         var document = state.Documents.SingleOrDefault(x => x.Metadata.DocumentId == source.Properties.DocumentId)?.Metadata;
@@ -102,11 +102,11 @@ internal sealed partial class StandSaveCatalogRepository
             throw new InvalidDataException("Companion source is not the current private revision.");
     }
 
-    /// <summary>Сравнивает сериализованные закрытые снимки, поскольку сравнение записей использует ссылочное равенство неизменных массивов.</summary>
+    /// <summary>Compares serialized private snapshots because immutable arrays use reference equality in record comparisons.</summary>
     private static bool SameRemainderSource(StandCatalogSource? left, StandCatalogSource right) =>
         left is not null && JsonSerializer.Serialize(left, Json) == JsonSerializer.Serialize(right, Json);
 
-    /// <summary>Сопоставляет проверенные плоские метаданные данным приложения только для наблюдения без создания повторного запроса.</summary>
+    /// <summary>Maps validated flattened metadata to observation-only Application captures; never creates a replay request.</summary>
     internal static DocumentSaveRemainderPersistenceRecord RemainderRecord(StandSaveCatalog state, StandSavedRemainder value)
     {
         var origin = new SimulatorDocumentContext(state.CatalogId, state.ActorId);
@@ -119,7 +119,7 @@ internal sealed partial class StandSaveCatalogRepository
         return new(capture, value.State, second);
     }
 
-    /// <summary>Фиксирует точное пространство стенда вызывающей стороны для строгой закрытой сериализации без полиморфного JSON.</summary>
+    /// <summary>Captures the caller's exact stand namespace for strict private serialization, without polymorphic JSON.</summary>
     internal static StandSavedRemainder RemainderIntent(DocumentSaveRemainderPersistenceCapture capture)
     {
         capture.Validate();
@@ -129,17 +129,17 @@ internal sealed partial class StandSaveCatalogRepository
             capture.Remainder, DocumentSaveRemainderPersistenceState.Intent, null);
     }
 
-    /// <summary>Требует совпадения каждого неизменного поля сопоставления, кроме монотонного состояния и второй истории, с запрошенным сопутствующим файлом.</summary>
+    /// <summary>Requires every immutable mapping field, excluding monotonic state/second history, to match the requested companion.</summary>
     internal static bool MatchesRemainder(StandSavedRemainder value, DocumentSaveRemainderPersistenceCapture capture) =>
         JsonSerializer.Serialize(value with { State = DocumentSaveRemainderPersistenceState.Intent, Second = null }, Json) ==
         JsonSerializer.Serialize(RemainderIntent(capture), Json);
 
-    /// <summary>Сравнивает существующее второе закрепление без замены непрозрачного токена артефакта и зафиксированного текущего источника.</summary>
+    /// <summary>Compares an existing second pin without replacing its opaque artifact token or current-source capture.</summary>
     internal static bool MatchesRemainderSecond(StandSavedRemainderSecond value, DocumentSaveRemainderSecondCapture second) =>
         JsonSerializer.Serialize(value with { PreAdmissionRejection = null }, Json) ==
         JsonSerializer.Serialize(RemainderSecond(second) with { PreAdmissionRejection = null }, Json);
 
-    /// <summary>Делает плоскими только ранее проверенные вторые данные имитатора.</summary>
+    /// <summary>Flattens only a previously validated simulator second capture.</summary>
     internal static StandSavedRemainderSecond RemainderSecond(DocumentSaveRemainderSecondCapture second) =>
         new(second.OperationId, second.Artifact, new(((SimulatorDocumentContext)second.Baseline.Origin).CatalogId,
             second.Baseline.Image, second.Baseline.Properties))

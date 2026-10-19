@@ -1,6 +1,6 @@
 namespace DocView.Domain;
 
-/// <summary>Неизменные зависимости выбора из скомпилированных прежних атрибутов поиска и конструкторов.</summary>
+/// <summary>Immutable selection relationships from the compiled legacy search attributes and constructors.</summary>
 /// <param name="Name">Exact XML contract, including historical Sing spelling.</param>
 /// <param name="Main">Owning compound/storage condition; activation creates its explicitly ordered children.</param>
 /// <param name="Order">Source OptionAttribute.Index within the main condition.</param>
@@ -10,13 +10,13 @@ namespace DocView.Domain;
 public sealed record SearchConditionRule(string Name, string? Main, int Order, string? SeparateWith,
     IReadOnlyList<string> Negative, IReadOnlyList<string> NegativeValues);
 
-/// <summary>Явный граф выбора, независимый от разбора XML, SQL, рефлексии и средств интерфейса.</summary>
+/// <summary>Explicit B08 selection graph, independent of XML parsing, SQL, reflection and UI frameworks.</summary>
 /// <remarks>Source SearchOptionsHandler/GetOptionsInGroup, SearchOption.GetSubOptionNames/GetExtOptions/
 /// GetSepOptions and the compiled criterion constructors. Contains 90 leaf contracts and three user-selectable
 /// compound conditions. Generated execution containers and FolderRules belong to other workflows.</remarks>
 public static class SearchConditionRules
 {
-    /// <summary>Собственный граф правил только для чтения; открытие импортированного запроса не применяет его неявно.</summary>
+    /// <summary>Owned read-only rule graph; opening an imported query never applies this graph implicitly.</summary>
     public static IReadOnlyList<SearchConditionRule> All { get; } = Array.AsReadOnly(new SearchConditionRule[]
     {
         R("1C.НеПроведен"),
@@ -116,9 +116,9 @@ public static class SearchConditionRules
     private static readonly IReadOnlyDictionary<string, SearchConditionRule> ByName =
         new System.Collections.ObjectModel.ReadOnlyDictionary<string, SearchConditionRule>(
             All.ToDictionary(x => x.Name, StringComparer.Ordinal));
-    /// <summary>Точный поиск контракта; неизвестные параметры сохраняются без выдуманных зависимостей.</summary>
+    /// <summary>Exact contract lookup; unknown options are preserved without inventing dependencies.</summary>
     public static SearchConditionRule? Find(string name) => ByName.GetValueOrDefault(name);
-    /// <summary>Явные зависимые условия в порядке исходных атрибутов, без вывода по началу имени.</summary>
+    /// <summary>Explicit dependent conditions in source attribute order; no prefix inference.</summary>
     public static IReadOnlyList<SearchConditionRule> Children(string name) =>
         Array.AsReadOnly(All.Where(x => x.Main == name).OrderBy(x => x.Order).ToArray());
     private static SearchConditionRule R(string name, string? main = null, int order = 0,

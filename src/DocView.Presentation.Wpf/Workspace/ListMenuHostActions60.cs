@@ -1,8 +1,8 @@
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Одно зафиксированное действующее назначение основного окна, а не команда, перенаправляемая через текущий выбор.</summary>
+/// <summary>One captured live main-window destination, not a command redirected through current selection.</summary>
 internal sealed record DocumentOpenTarget60(string Caption, Func<bool> IsAvailable, Func<Task> OpenAsync);
 
-/// <summary>Независимые действия кандидатов, предоставленные разрешённым владельцем диалога.</summary>
+/// <summary>Independent candidate actions supplied by the authorized dialog owner.</summary>
 internal sealed record CandidateMenuActions60(Func<int, bool> CanShow,
     Func<int, Task> ShowAsync, Func<int, Task> RightsAsync);

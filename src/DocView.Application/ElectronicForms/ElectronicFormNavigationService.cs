@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Повторно проверяет полномочия электронных данных перед определением независимого от движка адреса формы; не открывает браузер и не сохраняет форму.</summary>
+/// <summary>Reauthorizes electronic data before resolving an engine-neutral form address; it never opens a browser or saves a form.</summary>
 /// <remarks>Document View calls and awaits this service after selecting ElectronicData. Reader and pure URI policy
 /// are borrowed; database/filesystem/browser objects never enter Application. SQL uses the central command timeout
 /// and caller cancellation, with safe user errors and structured timing. Production form-save belongs to B11/B13.</remarks>
 public sealed class ElectronicFormNavigationService(IElectronicFormReader reader,IElectronicFormNavigationPolicy policy,ILogger logger,
     IWebFormAddressReader? databaseAddresses = null)
 {
-    /// <summary>Возвращает настроенный разрешённый URL, только пока электронные данные существуют в зафиксированном разрешённом контексте.</summary>
+    /// <summary>Returns a configured allowed URL only while electronic data still exists in the captured authorized context.</summary>
     public async Task<Uri> ResolveAsync(DocumentReadContext context,int documentId,Guid subscriptionId,bool mainWindow,
         bool showWebPanel,Uri? fallback,IReadOnlySet<string> origins,CancellationToken token)
     {

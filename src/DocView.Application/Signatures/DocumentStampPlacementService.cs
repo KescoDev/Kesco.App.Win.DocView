@@ -5,23 +5,23 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Неизменный просмотр выбранного штампа во владении, без временного идентификатора БД и утверждения о сохранении правок.</summary>
+/// <summary>Owned immutable selected-stamp preview, without a provisional DB identity or a claim that dirty content was saved.</summary>
 /// <remarks>UI owner releases references on selection/source change or close. Encoded bytes must remain exact
 /// through eventual confirmation/commit validation. Bitmap pixels are immutable borrowed display data; kind101
 /// uses fixed client artwork and has no ordinary definition. Never log this draft or its contents.</remarks>
 public sealed record DocumentStampPlacementDraft(DocumentSignatureSnapshot Baseline, DocumentSignatureKind Kind,
     DocumentStampDefinition? Definition, ReadOnlyMemory<byte> Encoded, StampBitmap Bitmap);
-/// <summary>Результат подготовки размещения; недоступные и устаревшие результаты не содержат отображаемого черновика.</summary>
+/// <summary>Placement preparation outcome; unavailable/obsolete results never contain a drawable draft.</summary>
 public sealed record DocumentStampPlacementResult(DocumentStampReviewOutcome Outcome, DocumentStampPlacementDraft? Draft = null);
 
-/// <summary>Подготавливает просмотры размещения обычного штампа и ДСП между текущими проверками возможностей и изолированным декодированием.</summary>
+/// <summary>Prepares ordinary stamp/DSP placement previews between current capability checks and isolated native decoding.</summary>
 /// <remarks>Called by the owning chooser/placement ViewModel, which awaits and cancels requests and suppresses
 /// stale selection generations. No UI context, stamp write, actor override, undo entry or dirty-save shortcut.
 /// Every call owns a cumulative 30-second deadline covering DB reads, worker admission/decode and final review.</remarks>
 public sealed class DocumentStampPlacementService(DocumentStampCatalogService catalog, DocumentSignatureService signatures,
     IStampBitmapDecoder decoder, IInternalMarkArtwork artwork, ILogger<DocumentStampPlacementService> logger)
 {
-    /// <summary>Удерживает фактически выбранное разрешённое определение и его точные закодированные байты; поздние изменения метаданных и полномочий аннулируют просмотр.</summary>
+    /// <summary>Retains the actual selected allowed definition and its exact encoded bytes; late metadata/authority changes invalidate preview.</summary>
     public Task<DocumentStampPlacementResult> PrepareAsync(DocumentStampChoiceReview expected, int stampId, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(expected); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stampId);
@@ -41,7 +41,7 @@ public sealed class DocumentStampPlacementService(DocumentStampCatalogService ca
         }, token);
     }
 
-    /// <summary>Подготавливает постоянную отметку внутреннего использования, только пока фактическое изображение доступно для записи и не имеет подписи вида 101.</summary>
+    /// <summary>Prepares the fixed internal-use mark only while the actual image remains writable and has no kind101 signature.</summary>
     public Task<DocumentStampPlacementResult> PrepareInternalAsync(DocumentSignatureSnapshot expected, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(expected);
@@ -66,7 +66,7 @@ public sealed class DocumentStampPlacementService(DocumentStampCatalogService ca
     private static bool CanAddInternal(DocumentSignatureSnapshot value) => value.CanAdd(DocumentSignatureKind.Internal) &&
         !value.Properties.Signatures.Any(x => x.ImageId == value.Scope.ImageId && x.Kind == (byte)DocumentSignatureKind.Internal);
 
-    /// <summary>Проверяет техническую границу, не предполагая плотность и не выделяя неограниченную память просмотра.</summary>
+    /// <summary>Validates the technical boundary without inferring density or allocating an unbounded preview.</summary>
     private static void ValidateBitmap(StampBitmap bitmap)
     {
         if (bitmap is null || !double.IsFinite(bitmap.DpiX) || !double.IsFinite(bitmap.DpiY) || bitmap.DpiX <= 0 || bitmap.DpiY <= 0 ||
@@ -75,7 +75,7 @@ public sealed class DocumentStampPlacementService(DocumentStampCatalogService ca
             throw new InvalidDataException("Invalid selected stamp rendition.");
     }
 
-    /// <summary>Записывает только безопасные область, результат и время; без названия определения, пикселей, исходных байтов и закрытого текста исключения.</summary>
+    /// <summary>Records safe scope/outcome/timing only; no definition caption, pixels, source bytes or private exception text.</summary>
     private async Task<DocumentStampPlacementResult> Run(string operation, DocumentSignatureScope target,
         Func<CancellationToken, Task<DocumentStampPlacementResult>> action, CancellationToken token)
     {

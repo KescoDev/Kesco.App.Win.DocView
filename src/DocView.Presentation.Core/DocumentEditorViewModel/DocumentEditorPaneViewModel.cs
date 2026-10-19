@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимое время жизни одного встроенного редактора и защита перед переходом с заимствованием общего узла черновиков рабочего стола.</summary>
+/// <summary>One inline editor's portable lifetime and pre-navigation guard, borrowing the desktop's shared draft host.</summary>
 /// <remarks>Composition supplies acquisition, visual drain and resource release adapters. Every method is called on
 /// the serialized presentation context. Entry owns its finite open command; this model observes opening/leave tasks,
 /// cancels obsolete admission, and releases visuals before the shared lease. No UI object, persistence or codec enters
@@ -22,24 +22,24 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
     private Task? disposal;
     private bool closed, suspended, resolving, interactionBlocked;
     private bool editorWasClosed;
-    /// <summary>Текущий собственный редактор, включая конфликтующий черновик, временно скрытый из-за внешней недействительности контекста.</summary>
+    /// <summary>Currently owned editor, including a conflicted draft temporarily hidden by external context invalidation.</summary>
     public DocumentEditorViewModel? Editor { get; private set; }
-    /// <summary>Зафиксированные происхождение и получаемая версия только для учёта уведомлений и завершения среды.</summary>
+    /// <summary>Captured origin/revision currently being acquired, for runtime notification/shutdown accounting only.</summary>
     public DocumentEditingOwnerKey? OpeningKey { get; private set; }
-    /// <summary>Истина, пока вход или выход владеют асинхронными ресурсами; новый вход недоступен.</summary>
+    /// <summary>True while entry or leave owns asynchronous resources; new entry is unavailable.</summary>
     public bool IsBusy => OpeningKey is not null || resolving;
-    /// <summary>Допуск также учитывает собственное окно смены контекста; не предоставляет права редактирования.</summary>
+    /// <summary>Admission also respects a context-changing owned dialog; it is not an editing permission grant.</summary>
     public bool CanEnterEditor => !closed && !suspended && !interactionBlocked && !IsBusy && Editor is null;
-    /// <summary>Точное совпадение контекста чтения и версии; пиксели старого черновика не должны появляться под заголовком другого документа.</summary>
+    /// <summary>Exact readonly context/revision match; old draft pixels must not appear under another document's header.</summary>
     public bool MatchesContext => Editor is { } editor && IsCurrent(editor.Key);
-    /// <summary>Безопасные сообщения о сохранённом черновике и очистке без имён документов и путей.</summary>
+    /// <summary>Safe retained-draft/cleanup feedback; document names and paths never enter it.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Явный возврат к просмотру; отмена проверки сохраняет редактор и ресурсы.</summary>
+    /// <summary>Explicit return to browsing; Cancel in the review preserves the editor and its resources.</summary>
     public AsyncUiCommand CloseCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Создаёт изначально пустую панель; получение и декодирование отложены до команды входа.</summary>
+    /// <summary>Creates an initially empty pane; acquisition and decoding remain lazy until the entry command.</summary>
     public DocumentEditorPaneViewModel(PreviewViewModel preview,
         Func<DocumentEditingOwnerKey, CancellationToken, Task<DocumentEditorViewModel>> acquire,
         Func<DocumentEditorViewModel, Task> drainVisual, Func<DocumentEditorViewModel, Task> release, ILogger logger)
@@ -53,7 +53,7 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
         preview.PropertyChanged += PreviewChanged;
     }
 
-    /// <summary>Допускает одно зафиксированное текущее изображение; позднее получение после перехода завершается без показа.</summary>
+    /// <summary>Admits one captured current image; a late acquisition after navigation is drained without displaying it.</summary>
     public async Task OpenAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {
         if (closed || suspended || interactionBlocked || IsBusy) throw new InvalidOperationException("Editor pane is busy or closing.");
@@ -77,7 +77,7 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
         Editor = editor; editorWasClosed = editor.IsClosed; editor.PropertyChanged += EditorChanged; Changed();
     }
 
-    /// <summary>Разрешает исходный редактор до очистки выделения и изображений рабочим пространством; перекрывающиеся вызовы ожидают один собственный выход.</summary>
+    /// <summary>Resolves the original editor before workspace clears selection/media; overlapping callers join one owned leave.</summary>
     public Task<bool> PrepareNavigationAsync(CancellationToken token)
     {
         if (closed || suspended) return Task.FromResult(false);
@@ -99,7 +99,7 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
 
     private async Task<bool> LeaveAsync(CancellationToken token)
     {
-        // Открытие остаётся у команды входа. Отменяем и ожидаем её до решения, из какого опубликованного представления выходить.
+        // Opening remains owned by its entry command. Cancel and join it before deciding which published view to leave.
         openingCancellation?.Cancel();
         if (opening is { } pending)
         {
@@ -120,12 +120,12 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
         finally { Changed(); }
     }
 
-    /// <summary>Останавливает вход при завершении рабочего стола до сбора общим узлом решений по всем черновикам.</summary>
+    /// <summary>Stops entry during desktop shutdown before the common host collects all draft choices.</summary>
     public void SetSuspended(bool value) { suspended = value; if (value) openingCancellation?.Cancel(); Changed(); }
-    /// <summary>Запрещает повторный вход во время дочернего процесса смены контекста после исходной проверки черновика.</summary>
+    /// <summary>Prevents re-entry during a context-changing child workflow after its original draft review (DIV-119).</summary>
     public void SetInteractionBlocked(bool value)
     { if (interactionBlocked == value) return; interactionBlocked = value; if (value) openingCancellation?.Cancel(); Changed(); }
-    /// <summary>Ожидает допущенное открытие до начала проверки завершения общего узла средой.</summary>
+    /// <summary>Joins an admitted open before the runtime starts shared-host shutdown review.</summary>
     public async Task DrainOpeningAsync()
     {
         if (opening is { } pending)
@@ -155,7 +155,7 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
         if (ReferenceEquals(Editor, editor)) Editor = null;
     }
 
-    /// <summary>Дожидается операций после общего одобрения завершения средой; обычное освобождение изменённой аренды по-прежнему отклоняет непроверенный черновик.</summary>
+    /// <summary>Drains after the runtime's shared shutdown approval; default dirty lease disposal still refuses an unreviewed draft.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

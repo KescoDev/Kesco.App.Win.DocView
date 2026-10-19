@@ -5,7 +5,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentSaveRemainders
 {
-    /// <summary>Подготавливает новую независимую копию подтверждённого остатка в поддерживаемом формате и передаёт вызывающей стороне срок жизни отложенного просмотра.</summary>
+    /// <summary>Prepares a new independent native copy of the confirmed remainder and transfers its lazy-preview lifetime to the caller.</summary>
     /// <remarks>Caller closes the returned handle before the shared provider. Encoding borrows the immutable
     /// remainder while the decision gate excludes discard. Failed candidates stay registered for explicit
     /// cleanup; four failed candidates/eight open copies bound resources. This never repeats the first save,
@@ -36,7 +36,7 @@ public sealed partial class DocumentSaveRemainders
                 if (openCopies.Values.Any(copy => copy.Owns(candidate)) ||
                     slots.Values.Any(value => ReferenceEquals(value.Lease, candidate) || value.CopyCandidates.Any(lease => ReferenceEquals(lease, candidate))))
                     throw new InvalidDataException("Copy preparation returned an already owned lease.");
-                slot.CopyCandidates.Add(candidate); // Сохраняем до возможной потери владения при проверке или отмене.
+                slot.CopyCandidates.Add(candidate); // Retain before validation/cancellation can lose ownership.
             }
             var output = new DocumentSaveArtifact(candidate.Id, candidate.PreferredOutput, candidate.NativePages.Length,
                 candidate.Bytes, candidate.Sha256); output.Validate();

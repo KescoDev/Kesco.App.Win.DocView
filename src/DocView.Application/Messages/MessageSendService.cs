@@ -4,28 +4,28 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Наблюдаемое окончательное состояние зафиксированной попытки отправки; незавершённые попытки автоматически не отправляются повторно.</summary>
+/// <summary>Observed terminal state of one captured send attempt; non-completed attempts must not be resubmitted automatically.</summary>
 public enum MessageSendStatus
 {
-    /// <summary>Подтверждены доставка всех сообщений и запрошенное удаление из рабочего списка.</summary>
+    /// <summary>Every message dispatch and any requested work removal was confirmed.</summary>
     Completed,
-    /// <summary>Потерян текущий доступ или обязательная цель; ранее подтверждённые сообщения остаются зафиксированными.</summary>
+    /// <summary>Current access or a required target was lost; earlier confirmed messages remain committed.</summary>
     Unavailable,
-    /// <summary>Ошибка зависимости; результат текущей записи может быть неизвестен.</summary>
+    /// <summary>Dependency failure; the current write may have an unknown outcome.</summary>
     Failed,
-    /// <summary>Вызывающая сторона отменила действие; ранее подтверждённые квитанции доступны для сверки.</summary>
+    /// <summary>Caller cancelled; confirmed earlier receipts remain available for reconciliation.</summary>
     Cancelled,
-    /// <summary>Одна зависимость превысила срок; повтор и последующее удаление не выполняются.</summary>
+    /// <summary>One dependency exceeded its deadline; no retry or subsequent removal follows.</summary>
     TimedOut
 }
 
-/// <summary>Частичный или полный результат, сохраняющий все известные зафиксированные идентификаторы, без тел сообщений.</summary>
+/// <summary>Partial/complete result retaining all known committed identities, never message bodies.</summary>
 /// <remarks>Prepared.Count can exceed Dispatched when dispatch failed after message commit.
 /// WorkRemoval is present only for confirmed removal; null does not prove rollback after an uncertain failure.</remarks>
 public sealed record MessageSendResult(MessageSendStatus Status, IReadOnlyList<MessageQueuedReceipt> Prepared,
     int Dispatched, WorkBatchReceipt? WorkRemoval, Guid OperationId);
 
-/// <summary>Операция приложения для Send и SendAndDel; проверяет итоговые сообщения до любых побочных эффектов.</summary>
+/// <summary>Application use case for Send and SendAndDel; validates effective messages before any side effect.</summary>
 /// <remarks>Called by the queued MessageSendViewModel; SqlMessageSendStore and the explicit simulator implement the port.
 /// The caller serializes attempts and owns the returned task.
 /// No UI context, automatic retry or timers. Messages execute sequentially, personal before common;
@@ -35,7 +35,7 @@ public sealed record MessageSendResult(MessageSendStatus Status, IReadOnlyList<M
 public sealed class MessageSendService(IMessageSendStore store, WorkBatchService work,
     ILogger<MessageSendService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Синхронно фиксирует и проверяет черновик; пустой нормализованный план не достигает Prepare, Dispatch и удаления из рабочего списка.</summary>
+    /// <summary>Captures/validates the draft synchronously; an empty normalized plan cannot reach Prepare, Dispatch or work removal.</summary>
     public Task<MessageSendResult> SendAsync(WorkFolderKey source, IReadOnlyList<int> documents, string commonText,
         IReadOnlyList<MessageRecipientDraft> recipients, bool removeWork, CancellationToken token)
     {
@@ -43,7 +43,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         return ExecuteAsync(source, plan, removeWork, token);
     }
 
-    /// <summary>Зафиксированная отправка, независимая от источника; источники вне Work не допускаются к удалению из рабочего списка.</summary>
+    /// <summary>Source-neutral captured send; non-Work origins cannot enter work removal.</summary>
     public Task<MessageSendResult> SendAsync(CapturedMessageDocumentSelection capture, string commonText,
         IReadOnlyList<MessageRecipientDraft> recipients, bool removeWork, CancellationToken token)
     {
@@ -51,7 +51,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         if (removeWork && capture.RemovalSource is null) throw new ArgumentException("Work removal is unavailable for this captured source.");
         return ExecuteAsync(capture.RemovalSource, MessageSendPlan.Create(capture.DocumentIds, commonText, recipients), removeWork, token, capture.ActorId);
     }
-    /// <summary>Наблюдает каждую фиксацию до следующей отменяемой стадии; удаление возможно только после подтверждения всех доставок.</summary>
+    /// <summary>Observes each commit before starting the next cancellable stage; removal is reachable only after all dispatch confirmations.</summary>
     private async Task<MessageSendResult> ExecuteAsync(WorkFolderKey? source, MessageSendPlan plan, bool removeWork, CancellationToken token, int actorId = 0)
     {
         var operationId = Guid.NewGuid(); var watch = Stopwatch.StartNew(); List<MessageQueuedReceipt> prepared = []; int dispatched = 0;
@@ -88,7 +88,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         MessageSendResult Result() => new(status, prepared.AsReadOnly(), dispatched, removal, operationId);
     }
 
-    /// <summary>Управляет единым сроком ввода-вывода; сохраняет подтверждённые квитанции даже при отмене после завершения.</summary>
+    /// <summary>Owns one I/O deadline; preserves confirmed receipts even if cancellation arrives after completion.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));

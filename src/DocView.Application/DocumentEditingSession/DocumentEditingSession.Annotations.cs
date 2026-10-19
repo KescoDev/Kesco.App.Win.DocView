@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Операции текущего автора и отложенных аннотаций выполняются у общего владельца последовательно с изменениями страниц и истории.</summary>
+/// <summary>Current-author and lazy annotation operations serialized with page/history mutations on the shared owner.</summary>
 public sealed partial class DocumentEditingSession
 {
-    /// <summary>Загружает страницу без изменения признака правок и истории; отзыв доступа после проверки сохраняет существующий черновик.</summary>
+    /// <summary>Loads one page without changing dirty/history; post-inspection revocation retains the existing draft.</summary>
     /// <remarks>Native IO uses the accepted request's deadline/lifetime. A metadata load advances only local
     /// invalidation revision and returns Unchanged; it is neither a user edit nor a persistence receipt.</remarks>
     private async Task<bool> InspectAnnotationsAsync(ReadEditingAnnotations request, CancellationToken token)
@@ -20,7 +20,7 @@ public sealed partial class DocumentEditingSession
         return false;
     }
 
-    /// <summary>Определяет реального исполнителя после подтверждения диалога, затем применяет одно полное действие создания или изменения стиля.</summary>
+    /// <summary>Resolves the real actor after dialog confirmation, then applies one complete style/create action.</summary>
     /// <remarks>No await separates final current-author/baseline validation from the Domain mutation. Source
     /// nonempty short-name attribution is retained; labels never participate in a permission predicate.</remarks>
     private async Task<bool> EditAnnotationAsync(EditingRequest request, CancellationToken token)
@@ -43,23 +43,23 @@ public sealed partial class DocumentEditingSession
         return request is AddEditingAnnotation ? graph.AddAnnotation(page.Id, attributed) : graph.EditAnnotation(page.Id, attributed);
     }
 
-    /// <summary>Перемещает или меняет размер зафиксированной текущей отметки, сохраняя отображаемого автора и полный стиль.</summary>
+    /// <summary>Moves/resizes the captured current mark while preserving its display attribution and full style.</summary>
     private bool MoveAnnotation(MoveEditingAnnotation request)
     {
         var previous = AnnotationMark(request.Page, request.Mark);
         return graph.EditAnnotation(request.Page, previous with { Bounds = request.Bounds });
     }
-    /// <summary>Находит включённую страницу в исходных координатах; исключённые и непроверенные страницы не означают новый пустой набор.</summary>
+    /// <summary>Finds one original-space included page; excluded/uninspected pages never imply a new empty collection.</summary>
     private EditingPage AnnotationPage(Guid id) => Capture().Graph.Pages.FirstOrDefault(page => page.Id == id && page.IsIncluded) ??
         throw new ArgumentException("Annotation page is unavailable.", nameof(id));
-    /// <summary>Находит постоянную зафиксированную отметку; строка группы и исходный порядковый номер не предоставляют права записи.</summary>
+    /// <summary>Finds the stable captured mark; no group string or source ordinal grants write permission.</summary>
     private EditingAnnotation AnnotationMark(Guid page, Guid id)
     {
         _ = AnnotationPage(page);
         return Capture().Graph.Annotations?.GetValueOrDefault(page)?.Marks.FirstOrDefault(mark => mark.Id == id) ??
             throw new ArgumentException("Annotation is unavailable.", nameof(id));
     }
-    /// <summary>Закрывает промежуток после проверки или чтения исполнителя до изменения предметной модели; запись не повторяет.</summary>
+    /// <summary>Closes a completed inspection/actor-read window before any Domain mutation; never retries a write.</summary>
     private async Task ConfirmAnnotationAccessAsync(CancellationToken token)
     {
         var check = await sourceAuthority.RecheckAsync(token).ConfigureAwait(false); token.ThrowIfCancellationRequested();
@@ -67,7 +67,7 @@ public sealed partial class DocumentEditingSession
         availability = check;
         throw new DocumentContentException("Доступ или исходное изображение изменились во время обработки аннотаций. Черновик сохранён.");
     }
-    /// <summary>Отклоняет слишком большие или неинициализированные наборы зафиксированных отметок до поиска и изменения.</summary>
+    /// <summary>Rejects oversized/default captured mark batches before lookup/mutation.</summary>
     private static ImmutableArray<Guid> AnnotationSelection(ImmutableArray<Guid> selected) => !selected.IsDefault && selected.Length <= DocumentEditingState.MaximumAnnotationsPerPage
         ? selected : throw new ArgumentException("Invalid annotation selection.");
 }

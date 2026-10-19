@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Ограниченная защита метаданных текущего пользователя для типизированных записей реальных изменений в существующем журнале.</summary>
+/// <summary>Current-user bounded metadata protection for typed native mutation records in the existing journal.</summary>
 internal static class ProtectedNativeMutationCapture
 {
     private static readonly JsonSerializerOptions Json = ProtectedNativeCompletionCapture.Options();

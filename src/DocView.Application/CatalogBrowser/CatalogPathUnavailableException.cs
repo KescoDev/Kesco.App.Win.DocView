@@ -1,10 +1,10 @@
 namespace DocView.Application;
 
-/// <summary>Ранее допустимый тип каталога больше не существует; отличается от повреждённой иерархии и ошибки поставщика.</summary>
+/// <summary>A previously valid catalog type no longer exists; distinct from malformed hierarchy or provider failure.</summary>
 /// <remarks>Navigation may try a captured ancestor under unchanged filters. Other access/cancellation failures
 /// must remain errors and must not be converted into a broader archive context.</remarks>
 public sealed class CatalogPathUnavailableException : Exception
 {
-    /// <summary>Создаёт безопасный результат отсутствия пути без текста SQL и названий из БД.</summary>
+    /// <summary>Creates the non-sensitive missing-path outcome without database SQL or captions.</summary>
     public CatalogPathUnavailableException() : base("The catalog type no longer exists.") { }
 }

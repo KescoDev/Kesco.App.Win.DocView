@@ -46,7 +46,7 @@ internal sealed partial class DocumentSaveStandDesktop
         finally { await window.CloseOwnedAsync(); archiveReviewWindow = null; }
     }
 
-    /// <summary>Явные ограниченные исходные предупреждения и запросы удаления без отправки серверных действий.</summary>
+    /// <summary>Explicit finite source warnings/deletion prompts; no server effects are dispatched.</summary>
     private sealed class ArchiveReviewInteraction : IDocumentArchiveReviewInteraction
     {
         internal Window Owner { get; set; } = null!;
@@ -66,7 +66,7 @@ internal sealed partial class DocumentSaveStandDesktop
         }
     }
 
-    /// <summary>Запрос «Да/Нет» с фактическим сроком жизни, наблюдаемым переносимым запросом проверки.</summary>
+    /// <summary>Yes/No prompt whose actual lifetime is observed by the portable review request.</summary>
     internal sealed class ArchiveConfirmationWindow : Window, IOwnedLookupWindow
     {
         private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

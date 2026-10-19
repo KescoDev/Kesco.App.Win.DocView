@@ -9,7 +9,7 @@ public sealed partial class DocumentStampOverlayService
 {
     public const long MaximumDisplayImageBytes = 64L * 1024 * 1024;
 
-    /// <summary>Одно ограниченное чтение изображения загружает все слои отображения до допуска навигации по страницам.</summary>
+    /// <summary>One bounded image-level read hydrates every display layer before page navigation is admitted.</summary>
     public Task<IDocumentImageDisplayOverlays> LoadDisplayAsync(DocumentReadContext context,DocumentImageMetadata image,CancellationToken token)
         => Run("Stamp.DisplayImage",new(context,image.DocumentId,image.ImageId),async ct => {
             if(reader is not IDocumentImageStampReader imageReader) throw new NotSupportedException("Image display stamp provider is required.");

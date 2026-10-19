@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Защищённый читатель классического TIFF рабочего процесса для ограниченного копирования исходных блоков и метаданных, не полного декодирования страницы.</summary>
+/// <summary>Worker-owned sealed classic-TIFF reader for bounded raw chunk/metadata copying, never full-page decoding.</summary>
 /// <remarks>The TIFF writer owns/disposes this read guard. Indexing walks only directory headers once; a selected
 /// directory retains at most 4096 small tag descriptors. Native pointers, unknown offset graphs and old JPEG are
 /// explicitly unsupported for rewriting. Whole-source passthrough does not interpret/drop their payloads.
@@ -24,13 +24,13 @@ internal sealed class ClassicTiffOutputSource : IDisposable
     internal FileStream Guard { get; }
     internal bool LittleEndian { get; }
     private readonly uint[] directories;
-    /// <summary>Прямое проверенное смещение директории формата, исключающее повторный обход многостраничной цепочки каждым декодером отсчётов.</summary>
+    /// <summary>Direct validated native directory offset; avoids rescanning a many-page chain for each sample decoder.</summary>
     internal long DirectoryOffset(int page) => (uint)page < directories.Length ? directories[page] : throw new ArgumentOutOfRangeException(nameof(page));
 
     private ClassicTiffOutputSource(FileStream guard, bool littleEndian, uint[] directories)
     { Guard = guard; LittleEndian = littleEndian; this.directories = directories; }
 
-    /// <summary>Владеет чтением только после совпадения хеша, классического заголовка, ограниченной цепочки без циклов и ожидаемого количества.</summary>
+    /// <summary>Owns a read guard only after hash, classic header, bounded/cycle-free chain and expected count agree.</summary>
     internal static ClassicTiffOutputSource Open(NativeOutputSource facts, byte[] buffer, CancellationToken token)
     {
         var guard = File.Open(facts.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -59,7 +59,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         catch { guard.Dispose(); throw; }
     }
 
-    /// <summary>Читает только известные самостоятельные теги выбранной страницы и ограниченные идентификаторы сжатых блоков.</summary>
+    /// <summary>Reads only known self-contained selected-page tags and bounded compressed chunk identities.</summary>
     internal Directory ReadDirectory(int page, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -121,7 +121,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         return new(tags, offsets, sizes, offsetsTag);
     }
 
-    /// <summary>Читает не более двух ограниченных массивов простых значений блоков выбранной страницы; память сжатых байтов блоков здесь не выделяется.</summary>
+    /// <summary>Reads at most two bounded primitive chunk arrays per selected page; no chunk's compressed bytes are allocated here.</summary>
     private uint[] Values(Tag? tag, CancellationToken token)
     {
         if (tag is null || tag.Count is < 1 or > MaximumChunks || tag.Type is not (3 or 4)) throw new UnsupportedDocumentFeaturesException();
@@ -135,7 +135,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         return values;
     }
 
-    /// <summary>Хеширует заимствованный поток одним повторно используемым буфером вызывающей стороны; сбрасывает позицию и возвращает только закрытое подтверждение целостности.</summary>
+    /// <summary>Hashes a borrowed stream through one reusable caller buffer; resets its position and returns only private integrity evidence.</summary>
     internal static string Hash(Stream input, byte[] buffer, CancellationToken token)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256); input.Position = 0;
@@ -143,11 +143,11 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         token.ThrowIfCancellationRequested(); return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    /// <summary>Расширяет типы и проверяет границы каждого заимствованного диапазона до позиционирования и чтения; переход к внешним связанным ресурсам запрещён.</summary>
+    /// <summary>Every borrowed file range is widened/bounds-checked before a seek/read; no external linked resource may be followed.</summary>
     internal static void ReadAt(Stream input, long offset, Span<byte> bytes)
     { if (offset < 0 || offset > input.Length - bytes.Length) throw new InvalidDataException("Invalid TIFF record range."); input.Position = offset; input.ReadExactly(bytes); }
     internal static ushort U16(ReadOnlySpan<byte> value, bool little) => little ? BinaryPrimitives.ReadUInt16LittleEndian(value) : BinaryPrimitives.ReadUInt16BigEndian(value);
     internal static uint U32(ReadOnlySpan<byte> value, bool little) => little ? BinaryPrimitives.ReadUInt32LittleEndian(value) : BinaryPrimitives.ReadUInt32BigEndian(value);
-    /// <summary>Освобождает только защищённый источник этого читателя; исходные файлы не удаляются и не изменяются.</summary>
+    /// <summary>Releases only this reader's sealed source guard; source files are never deleted or modified.</summary>
     public void Dispose() => Guard.Dispose();
 }

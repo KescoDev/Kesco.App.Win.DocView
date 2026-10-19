@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Единое прежнее оформление ListViewThumbnails для каждого просмотра и редактора.</summary>
+/// <summary>One legacy ListViewThumbnails presentation for every preview and editor.</summary>
 internal static class ThumbnailVisuals
 {
     internal const double InitialWidth = 150;
@@ -14,7 +14,7 @@ internal static class ThumbnailVisuals
     internal const double TileHeight = 142;
     internal static void ApplyTile(ListBoxItem tile)
     {
-        // Контейнеры являются производными элементами управления, поэтому WPF не находит неявный стиль ListBoxItem по типу.
+        // These containers are derived controls, so WPF does not find a ListBoxItem implicit style by type.
         tile.SetResourceReference(FrameworkElement.StyleProperty, typeof(ListBoxItem));
         tile.Height = TileHeight;
         tile.BorderThickness = new Thickness(1);

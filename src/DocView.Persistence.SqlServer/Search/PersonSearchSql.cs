@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Построение условий SQL 2008 R2 для разрешённых связей контрагентов документа и расширенных фильтров одного лица.</summary>
+/// <summary>SQL2008R2 compiler for authorized document-counterparty links and same-person advanced filters.</summary>
 /// <remarks>Invoked inside the atomic found-set transaction. Provider-only cross-database identifiers
 /// preserve PostgreSQL replaceability. Values use bounded XML/scalar parameters; person names are never queried/logged.</remarks>
 internal static class PersonSearchSql
 {
-    /// <summary>Создаёт полное условие с сохранением объединения простого списка и группировки расширенных атрибутов.</summary>
+    /// <summary>Produces one whole predicate, preserving simple-list conjunction and advanced attribute grouping.</summary>
     internal static string Compile(PersonSearchCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string Ids(IReadOnlyList<int> ids, string suffix)

@@ -100,7 +100,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Сопоставляет текущие закрытые полномочия и исходные требуемые идентификаторы со свежими исходными состояниями видимых связей.</summary>
+    /// <summary>Maps current private authority and original desired identities, with fresh visible link baselines.</summary>
     private DocumentSaveCompletionReview CompletionReview(StandSaveCatalog state, StandCatalogOperation operation)
     {
         var content = CurrentContent(state, operation);
@@ -118,7 +118,7 @@ public sealed partial class StandDocumentSaveBoundary
         review.Validate(); return review;
     }
 
-    /// <summary>Проверяет текущие права стенда до записи явной попытки; последующие перепроверки групп обязательны.</summary>
+    /// <summary>Checks current stand rights before recording an explicit attempt; later group rechecks remain mandatory.</summary>
     private void RequireCompletionAuthority(StandCatalogOperation operation, DocumentSaveProbe content)
     {
         var facts = Volatile.Read(ref directory);
@@ -135,7 +135,7 @@ public sealed partial class StandDocumentSaveBoundary
         }
     }
 
-    /// <summary>Включает полные текущие версии и точные упорядоченные идентификаторы; ссылочное равенство массивов не даёт полномочий.</summary>
+    /// <summary>Includes full current revisions and exact ordered identities; array reference equality grants no authority.</summary>
     private static bool SameCompletionReview(DocumentSaveCompletionReview actual, DocumentSaveCompletionReview captured) =>
         actual.OperationId == captured.OperationId && actual.Origin == captured.Origin && actual.Revision == captured.Revision &&
         actual.Required == captured.Required && actual.Mode == captured.Mode && actual.StageToken == captured.StageToken &&
@@ -149,7 +149,7 @@ public sealed partial class StandDocumentSaveBoundary
         actual.Links.Zip(captured.Links).All(pair => pair.First.Direction == pair.Second.Direction && pair.First.FieldId == pair.Second.FieldId &&
             pair.First.AlreadyPresent == pair.Second.AlreadyPresent && pair.First.Target.HasSameRevision(pair.Second.Target));
 
-    /// <summary>Точная исходная прямая связь стенда; правила полей и общих связей не преобразуются в другую операцию.</summary>
+    /// <summary>Exact original stand direct relation; field/general semantics are not converted to another workflow.</summary>
     internal static StandCatalogLink CompletionPair(StandCatalogOperation operation, StandCatalogLinkIntent link) =>
         link.Direction == CatalogLinkDirection.Bases ? new(link.TargetId, operation.Identities.DocumentId, link.FieldId) :
             new(operation.Identities.DocumentId, link.TargetId, link.FieldId);

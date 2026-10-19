@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Получает уведомления об устаревании на явно привязанной конечной точке IPv4 через отменяемый ввод-вывод сокета.</summary>
+/// <summary>Receives invalidation hints on an explicitly bound IPv4 endpoint using cancellable socket I/O.</summary>
 /// <remarks>
 /// The session owns this socket and its RunAsync task; no SQL registration or firewall changes occur here.
 /// Only packets from the configured SQL/simulator IP are accepted (an IP filter is not authentication).
@@ -24,7 +24,7 @@ public sealed class UdpNotificationSource : INotificationReceiver
     private long accepted, rejected;
     private bool stopped;
 
-    /// <summary>Привязывает выбранные вызывающей стороной адрес и порт; нулевой порт полезен только для изолированных тестов имитатора.</summary>
+    /// <summary>Binds a caller-selected address/port; port zero is useful only for isolated simulator tests.</summary>
     public UdpNotificationSource(IPEndPoint local, IPAddress allowedSender, ILogger<UdpNotificationSource> logger)
     {
         ArgumentNullException.ThrowIfNull(local); ArgumentNullException.ThrowIfNull(allowedSender);
@@ -37,16 +37,16 @@ public sealed class UdpNotificationSource : INotificationReceiver
         LocalEndpoint = (IPEndPoint)client.Client.LocalEndPoint!;
     }
 
-    /// <summary>Привязанная конечная точка для явной регистрации или локальной доставки имитатора.</summary>
+    /// <summary>Bound endpoint to use for explicit registration or loopback simulator delivery.</summary>
     public IPEndPoint LocalEndpoint { get; }
     /// <inheritdoc />
     public NotificationEndpoint Endpoint => new(LocalEndpoint.Address.ToString(), LocalEndpoint.Port);
-    /// <summary>Успешно разобранные пакеты, включая дубликаты; предметных данных не содержит.</summary>
+    /// <summary>Successfully parsed packets, including duplicates; contains no business data.</summary>
     public long Accepted => Interlocked.Read(ref accepted);
-    /// <summary>Неверные, неподдерживаемые пакеты и пакеты чужого отправителя, игнорируемые транспортом.</summary>
+    /// <summary>Malformed, unsupported or wrong-sender packets ignored by the transport.</summary>
     public long Rejected => Interlocked.Read(ref rejected);
 
-    /// <summary>Запускает единственный цикл приёма; отмена завершает его нормально. Владелец обязан ожидать возвращённую задачу.</summary>
+    /// <summary>Starts the sole receive loop; cancellation ends it normally. Owner must await the returned task.</summary>
     public Task RunAsync(Action<DatabaseNotification> publish, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(publish);
@@ -75,7 +75,7 @@ public sealed class UdpNotificationSource : INotificationReceiver
         finally { logger.LogInformation("UDP notification receiver stopped: accepted={Accepted}, rejected={Rejected}", Accepted, Rejected); }
     }
 
-    /// <summary>Отменяет приём, наблюдает результат и всегда освобождает собственный сокет.</summary>
+    /// <summary>Cancels receive, observes its outcome, and always releases the owned socket.</summary>
     public ValueTask DisposeAsync() { lock (gate) return new(disposal ??= DisposeCoreAsync()); }
     private async Task DisposeCoreAsync()
     {

@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Фактические SQL-папки и файлы факсов и общий корень сохранения; владеет только журналом доставки и временными чтениями и просмотрами.</summary>
+/// <summary>Actual SQL fax folder/files and shared B13 save root; owns its delivery journal and temporary reads/previews only.</summary>
 /// <remarks>No telephony dispatch, invented archive identity, second save pipeline or source deletion. Pinned save
 /// operations are reconciled through the original B13 journal on repeated clicks. Failed owned cleanup retains
 /// the same window for retry; parent shutdown drains it before the borrowed native save/artifact runtime.</remarks>
@@ -86,7 +86,7 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
         public async ValueTask<FaxRights> ReadAsync(int currentActor, int faxId, FaxDirection currentDirection, CancellationToken token)
         {
             var ordinary = await existing.ReadAsync(currentActor, faxId, currentDirection, token).ConfigureAwait(false);
-            // Ошибки справочника и поставщика отправки не должны отключать исходный независимый контур сохранения, почты и свойств.
+            // Directory and send-provider failures must not disable the original independent save/mail/property envelope.
             if (!ordinary.Read) return ordinary;
             try
             {

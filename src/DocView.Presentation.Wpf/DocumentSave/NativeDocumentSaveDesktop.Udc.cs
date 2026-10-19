@@ -15,7 +15,7 @@ internal sealed partial class NativeDocumentSaveDesktop
     private HeldUdcSaveRequestFactory? udcFactory;
     private UdcReturnWorkflow? udcReturn;
 
-    /// <summary>Исходные закрытые метаданные UDC каждого исполнителя без изменения принтера, профиля и SQL.</summary>
+    /// <summary>Private per-actor original UDC metadata; no printer/profile or SQL mutation.</summary>
     internal static async Task<FileUdcJobStore> OpenUdcStoreAsync(int actor, CancellationToken token)
     {
         if (actor <= 0) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
@@ -24,7 +24,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         return await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(path); return new FileUdcJobStore(path); }, token);
     }
 
-    /// <summary>Владеет одним фактическим обратным вызовом и Return; дубликаты и перезапуск выполняют только точное исходное восстановление сохранения.</summary>
+    /// <summary>Owns one actual callback/Return; duplicate/restart paths perform only exact original B13 recovery.</summary>
     internal Task<DocumentSaveResult> ReturnUdcAsync(Window owner, Guid intent, string? callbackPath, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -92,8 +92,8 @@ internal sealed partial class NativeDocumentSaveDesktop
                 {
                     logger.LogError(new EventId(2436, "UdcReturnCleanupRequired"), error,
                         "UDC return {Step} ended with {Outcome}", "ReleaseCapture", "CleanupRequired");
-                    // Очистка не может стереть фактическое подтверждение Save или восстановления и разрешить вторую отправку.
-                    // Владельцы с ошибкой остаются в исходных полях для наблюдаемого завершения и повтора.
+                    // Cleanup cannot erase an actual Save/recovery receipt or authorize a second dispatch.
+                    // Failed owners remain in their original fields for observed shutdown/retry.
                     if (observed is not null) observed = observed with { CleanupRequired = true };
                     else stopped ??= error;
                 }
@@ -108,7 +108,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         if (!owner.Dispatcher.CheckAccess())
             return await owner.Dispatcher.InvokeAsync(() => ReviewUdcAsync(owner, callback, source, token)).Task.Unwrap();
         if (await ReadActorAsync(token) != callback.ActorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        // Явный исходный поиск документа; ни текущий выбор, ни вновь угаданная принадлежность к Work не дают полномочий.
+        // Explicit original document lookup; neither current selection nor a newly guessed Work membership is authority.
         var context = new DocumentNodeContext(callback.DocumentId);
         var facts = await ReadAcquisitionTargetAsync(context, callback.DocumentId, callback.ActorId, token);
         if (!facts.Properties.Signatures.IsEmpty) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
@@ -141,7 +141,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         finally { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }
     }
 
-    /// <summary>Закрытие и повтор только ресурсов: исходные TIFF и данные сохраняются, ошибки удерживают фактических владельцев.</summary>
+    /// <summary>Resource-only close/retry: original TIFF/capture remain, and failures retain their actual owners.</summary>
     private async Task ReleaseUdcAsync()
     {
         if (udcReturn is not null) { await udcReturn.DisposeAsync(); udcReturn = null; }

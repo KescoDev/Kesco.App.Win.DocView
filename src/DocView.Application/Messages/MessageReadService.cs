@@ -5,17 +5,17 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Управляет прежними отметками сообщений всех текущих сотрудников; запускается ручным или автоматическим прочтением и общей историей.</summary>
+/// <summary>Orchestrates legacy message marking for all current employees; initiated by manual/automatic read and shared history.</summary>
 /// <remarks>Each yielded receipt is already committed and must be recorded before requesting the next.
 /// Earlier commits survive later cancellation/failure. Dependency failure continues other tuples, then reports an aggregate error;
 /// explicit cancellation stops enumeration. No retry, WPF affinity or body logging.
 /// A caller owns/enumerates the bounded selection; dependency calls have separate cancellable deadlines.</remarks>
 public sealed class MessageReadService(IMessageReadStore store, ILogger<MessageReadService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Читает настройки автоматического прочтения без создания настроек и записей активности.</summary>
+    /// <summary>Reads auto-read configuration without creating settings or activity rows.</summary>
     public Task<MessageReadOptions> LoadOptionsAsync(CancellationToken token) => RunAsync("Options", store.GetOptionsAsync, token);
 
-    /// <summary>Сохраняет зафиксированный порядок документов внутри обхода текущих сотрудников; сочетания без изменений не создают историю.</summary>
+    /// <summary>Preserves captured document order inside the current-employee loop; no-op tuples yield no history.</summary>
     public async IAsyncEnumerable<MessageReadReceipt> MarkSelectionAsync(IReadOnlyList<int> documentIds, bool read,
         [EnumeratorCancellation] CancellationToken token)
     {
@@ -33,30 +33,30 @@ public sealed class MessageReadService(IMessageReadStore store, ILogger<MessageR
                 try { receipt = await RunAsync("Mark", ct => store.MarkAsync(employee, document, read, ct), token).ConfigureAwait(false); }
                 catch(Exception error) when(error is DocumentWorkException or TimeoutException)
                 {
-                    // Исходный DALC возвращает false при ошибке зависимости, и его обработчик продолжает другие кортежи.
-                    // Сохраняем эту область без повтора возможно записанного кортежа; сообщаем общую ошибку после выдачи всех успешных результатов.
+                    // Legacy DALC returns false for dependency failure and its worker continues other tuples.
+                    // Preserve that scope without retrying a possibly committed tuple; report aggregate failure after yielding all successes.
                     failures++;continue;
                 }
                 if (receipt is null) continue;
                 Validate(receipt);
                 if (receipt.EmployeeId != employee || receipt.DocumentId != document || receipt.WasRead != read)
                     throw new InvalidDataException("Mismatched message receipt.");
-                // Не проверяем отмену после записи: вызывающий должен увидеть и зарегистрировать подтверждённую запись.
+                // Do not check cancellation after commit: the caller must observe and register this confirmed write.
                 yield return receipt;
             }
         if(failures>0)throw new MessageReadBatchException(failures);
     }
-    /// <summary>Отмена и повтор используют исходный полный диапазон; отзыв доступа возвращает false и сохраняет запись истории.</summary>
+    /// <summary>Undo/redo uses the original whole range; access revocation returns false and leaves the history entry available.</summary>
     public Task<bool> ReplayAsync(MessageReadReceipt receipt, bool read, CancellationToken token)
     { Validate(receipt); return RunAsync("Replay", ct => store.ReplayAsync(receipt, read, ct), token); }
 
-    /// <summary>Отклоняет подставные и повреждённые сочетания до обращения воспроизведения истории к поставщику.</summary>
+    /// <summary>Rejects forged or corrupt tuples before history replay can reach a provider.</summary>
     public static void Validate(MessageReadReceipt receipt)
     {
         if (receipt.EmployeeId <= 0 || receipt.DocumentId <= 0 || receipt.MinMessageId <= 0 || receipt.MaxMessageId < receipt.MinMessageId)
             throw new InvalidDataException("Invalid message receipt range.");
     }
-    /// <summary>Управляет единым сроком и безопасной диагностикой; подтверждённые записи возвращаются даже при одновременной отмене и завершении.</summary>
+    /// <summary>Owns one deadline and safe diagnostics; confirmed writes are returned even if cancellation races their completion.</summary>
     private async Task<T> RunAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));

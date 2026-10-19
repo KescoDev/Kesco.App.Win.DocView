@@ -5,12 +5,12 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Искусственный вывод PDF для независимой проверки печати; не UDC и не средство отрисовки реального документа.</summary>
+/// <summary>Synthetic PDF output capability for independent print-flow evidence; never a UDC/real document renderer.</summary>
 public sealed class SyntheticPrintPdfAdapter : IPrintAdapter
 {
     private readonly SimulatedDeliveryEndpoint endpoint;
     private readonly string root;
-    /// <summary>Использует закрытый выходной каталог TEMP вызывающей стороны без общих архивных ресурсов и принтера.</summary>
+    /// <summary>Uses a caller-created private TEMP output directory; no shared archive or printer resources.</summary>
     public SyntheticPrintPdfAdapter(SimulatedDeliveryEndpoint endpoint, string root)
     {
         var full = Path.GetFullPath(root);
@@ -18,7 +18,7 @@ public sealed class SyntheticPrintPdfAdapter : IPrintAdapter
             (File.GetAttributes(full) & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("Private simulator TEMP output required.");
         this.endpoint = endpoint; this.root = full;
     }
-    /// <summary>Возвращает только известный путь результата намерения этого имитатора для закрытой проверки подтверждений, а не интерфейса продукта.</summary>
+    /// <summary>Returns only this simulator's known intent output path for private evidence inspection, never product UI.</summary>
     public string ResolveOutput(Guid id) => id == Guid.Empty ? throw new ArgumentException("Intent required.") : Path.Combine(root, id.ToString("N") + ".pdf");
     /// <inheritdoc />
     public async ValueTask<DeliveryReceipt> SubmitAsync(IPreparedPrint preparation, CancellationToken token)

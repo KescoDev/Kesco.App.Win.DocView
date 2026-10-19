@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Механизм отображения JPEG/PNG/BMP внутри рабочего процесса с потоковыми кодеками и одним ограниченным исходным растром.</summary>
+/// <summary>Worker-local JPEG/PNG/BMP display backend using stream-backed codecs and one bounded source raster.</summary>
 /// <remarks>No WPF/GDI dependency or source rewrite. Owns file streams/codecs/color spaces/images/pins for one
 /// synchronous call. Parent job/deadline bounds native allocations and cancellation; it must not run in a UI
 /// process. JPEG may downsample in the codec; PNG/BMP can require a full admitted source raster (≤128 MB),
@@ -13,7 +13,7 @@ namespace DocView.Imaging.Rasterization;
 public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeRasterPixelDecoder
 {
     private readonly SkiaPreviewRenderer? previewRenderer;
-    /// <summary>Заимствует необязательный ускоритель отображения рабочего процесса; декодирование исходного вывода всегда остаётся на CPU.</summary>
+    /// <summary>Borrows an optional worker-owned display accelerator; native output decoding always remains CPU.</summary>
     public SkiaRasterPageDecoder(SkiaPreviewRenderer? previewRenderer = null) { this.previewRenderer = previewRenderer; }
     /// <inheritdoc/>
     public RasterEncodedPage Inspect(string filePath, string expectedFormat)
@@ -23,7 +23,7 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
         return Inspect(codec, expectedFormat);
     }
 
-    /// <summary>Проверяет фактический кодек, единственный кадр и предел выделения памяти до выделения пикселей.</summary>
+    /// <summary>Checks true codec, single-frame identity and allocation budget before any pixel allocation.</summary>
     private static RasterEncodedPage Inspect(SKCodec codec, string format)
     {
         bool matches = format switch
@@ -69,7 +69,7 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
             {
                 using var pixmap = new SKPixmap(info, inputPin.AddrOfPinnedObject(), checked(decoded.Width * 4));
                 using var image = SKImage.FromPixels(pixmap) ?? throw new NotSupportedException("Raster image unavailable.");
-                // Исходные пиксели декодера → объявленная ориентация → выбранные обрезка и отражения → поворот пользователя → вписанная область просмотра.
+                // Raw decoder pixels → declared orientation → selected crop/flips → user rotation → fitted viewport.
                 (double X, double Y) Map(double x, double y)
                 {
                     x *= (double)source.Width / decoded.Width; y *= (double)source.Height / decoded.Height;

@@ -6,10 +6,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивные прежние настройки печати рядом с отложенным просмотром, с явными состояниями отправки и неизвестности и действием Reprint.</summary>
+/// <summary>Passive legacy print settings beside a lazy preview, with explicit submitted/unknown and Reprint actions.</summary>
 public sealed class PrintWindow : OwnedFeatureWindow
 {
-    /// <summary>Создаёт представление печати; реальные список принтеров и настройки предоставляет адаптер-владелец, а не ввод-вывод интерфейса.</summary>
+    /// <summary>Creates the print view; native printer listing/settings are supplied by the owning adapter, never UI I/O.</summary>
     public PrintWindow(PrintViewModel model, Func<ValueTask>? release = null) : base(model, "Печать документа", "B16.Print", release)
     {
         LegacyParityVisuals.Dialog(this);

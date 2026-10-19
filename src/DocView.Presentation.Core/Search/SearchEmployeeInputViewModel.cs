@@ -4,26 +4,26 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ввод сотрудника по исходной позиции с ограниченными асинхронными подсказками и явным подтверждением.</summary>
+/// <summary>Source-position employee input with bounded asynchronous suggestions and explicit DIV-048 confirmation.</summary>
 /// <remarks>Typing never edits the selected list. Enter applies a fully unambiguous multi-expression result in
 /// one callback; an explicit popup choice applies one employee. One latest slot cancels stale input; at most
 /// 32 sequential expression reads share a 30-second non-SQL budget. View owns tasks and disposes this controller.</remarks>
 public sealed class SearchEmployeeInputViewModel(CatalogBrowser browser, Action<IReadOnlyList<LookupEntry>> apply) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation load = new();
-    /// <summary>Неизменённый ввод, также передаваемый внешнему окну выбора при его явном открытии пользователем.</summary>
+    /// <summary>Unmodified input, also passed to the external chooser if the user explicitly opens it.</summary>
     public string Text { get; private set; } = "";
-    /// <summary>Не более восьми различных текущих подсказок без создания объектов полной таблицы сотрудников.</summary>
+    /// <summary>At most eight distinct current suggestions; no full employee table is materialized.</summary>
     public IReadOnlyList<LookupEntry> Candidates { get; private set; } = [];
-    /// <summary>Ограниченный результат кандидатов не может представить все возможные совпадения.</summary>
+    /// <summary>The bounded candidate result cannot express all possible matches.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Выполняется последнее чтение выражения имени.</summary>
+    /// <summary>A latest name-expression read is active.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Безопасные сведения о совпадении и проверке для редактора поля.</summary>
+    /// <summary>Safe matching/validation feedback for the field editor.</summary>
     public string Status { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Фиксирует исходный ввод и необязательное явное нажатие Enter; новый ввод делает это намерение недействительным.</summary>
+    /// <summary>Captures raw input and optional explicit Enter intent; a superseding input invalidates that intent.</summary>
     public Task InputAsync(string text, bool confirm = false)
     {
         Text = text; Candidates = []; HasMore = false;
@@ -52,13 +52,13 @@ public sealed class SearchEmployeeInputViewModel(CatalogBrowser browser, Action<
             Changed();
         }, error => { Status = error is ArgumentException ? "Проверьте длину и количество выражений поиска." : "Подсказки сотрудников недоступны."; Changed(); }, busy => { IsBusy = busy; Changed(); });
     }
-    /// <summary>Применяет только текущую видимую подсказку после явного выбора пользователя.</summary>
+    /// <summary>Applies only a currently visible suggestion after the user's explicit choice.</summary>
     public void Choose(LookupEntry entry)
     {
         if (IsBusy || !Candidates.Contains(entry)) return;
         apply([entry]); Status = "Сотрудник добавлен в условие."; Changed();
     }
-    /// <summary>Делает подтверждение ввода недействительным до передачи взаимодействия внешнему окну выбора.</summary>
+    /// <summary>Invalidates input confirmation before an external chooser takes ownership of the interaction.</summary>
     public void Cancel() => load.Cancel();
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
     /// <inheritdoc />

@@ -2,38 +2,38 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Происхождение квитанции; имитируемый архив не разрешает устанавливать контрольную точку реального источника БД.</summary>
+/// <summary>Receipt provenance; a simulated archive is never authority to checkpoint a real database source.</summary>
 public enum DocumentSaveBackend
 {
-    /// <summary>Проверенный исходный контракт архива и поставщика, совместимый с рабочей средой.</summary>
+    /// <summary>Verified original production-compatible archive/provider contract.</summary>
     NativeArchive,
-    /// <summary>Явный отдельный тестовый архив без равнозначности рабочей БД и файловой системе.</summary>
+    /// <summary>Explicit standalone test archive; no production database/filesystem parity.</summary>
     SimulatorArchive
 }
 
-/// <summary>Явное действие архивного файла, выбранное при проверке; замена не превращается в неявную новую версию.</summary>
+/// <summary>Explicit archive-file action selected during review; replacement never becomes an implicit new version.</summary>
 /// <remarks>Move and electronic-form mutation have different source protocols and are not file-save modes.</remarks>
 public enum DocumentSaveMode
 {
-    /// <summary>Создать документ с первым проверенным представлением PDF/TIFF.</summary>
+    /// <summary>Create a document with its first inspected PDF/TIFF rendition.</summary>
     NewDocument,
-    /// <summary>Добавить представление существующему разрешённому документу.</summary>
+    /// <summary>Add another rendition to an existing authorized document.</summary>
     NewImage,
-    /// <summary>Условно заменить точное существующее представление; требуется доказанная серверная атомарная проверка с заменой.</summary>
+    /// <summary>Conditionally replace the exact existing rendition; requires proven server CAS.</summary>
     ReplaceImage,
-    /// <summary>Добавить изображение, связанное с выбранной текущей печатной формой.</summary>
+    /// <summary>Add an image associated with the selected current printed form.</summary>
     PrintedForm,
-    /// <summary>Скопировать разрешённый источник в явно выбранный целевой документ.</summary>
+    /// <summary>Copy an authorized source to an explicitly selected destination document.</summary>
     CopyImage
 }
 
-/// <summary>Отделённые архивная цель и выбор свойств и лиц; названия и пути не являются идентификаторами.</summary>
+/// <summary>Detached archive target and property/person choices; captions and paths are never identity.</summary>
 /// <remarks>Used by B13 review/orchestration. Provider normalization and permission remain server-owned.
 /// All confirmations belong to this immutable candidate, not a later edited dialog.</remarks>
 public sealed record DocumentSaveIntent(DocumentSaveMode Mode, int ArchiveId, int? DocumentId, int? ImageId,
     int? PrintedFormId, bool MakeMain, int? OriginalStorageId, DocumentPropertyDraft Properties)
 {
-    /// <summary>Отклоняет невозможные сочетания цели до допуска артефакта и изменения сервера.</summary>
+    /// <summary>Rejects impossible target combinations before any artifact or server mutation is admitted.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Properties);
@@ -54,14 +54,14 @@ public sealed record DocumentSaveIntent(DocumentSaveMode Mode, int ArchiveId, in
     }
 }
 
-/// <summary>Проверенное подтверждение закрытого рабочего файла; непрозрачный токен не является разрешением и квитанцией сохранённого документа.</summary>
+/// <summary>Inspected closed working-file evidence; an opaque token is not permission or a saved-document receipt.</summary>
 /// <remarks>Technical adapter owns resolution/lifetime. SHA256 is private integrity evidence and must never be logged.
 /// Only TIF/PDF output may cross this boundary; other local formats are converted during preparation.</remarks>
 public sealed record DocumentSaveArtifact(Guid Token, EditingOutputFormat Format, int Pages, long Bytes, string Sha256)
 {
-    /// <summary>Исключает закрытый отпечаток документа из случайной подстановки записи в строку.</summary>
+    /// <summary>Keeps the private document fingerprint out of accidental record interpolation.</summary>
     public override string ToString() => nameof(DocumentSaveArtifact);
-    /// <summary>Проверяет конечные скалярные сведения без открытия, доверия суффиксу и загрузки файла в буфер.</summary>
+    /// <summary>Validates finite scalar facts without opening, trusting a suffix or buffering a file.</summary>
     public void Validate()
     {
         if (Token == Guid.Empty || !Enum.IsDefined(Format) || Pages <= 0 || Pages > DocumentEditingState.MaximumPages ||
@@ -70,18 +70,18 @@ public sealed record DocumentSaveArtifact(Guid Token, EditingOutputFormat Format
     }
 }
 
-/// <summary>Явно зафиксированные страницы источника и вывод; пустой массив означает все включённые страницы зафиксированной версии источника.</summary>
+/// <summary>Explicit source-page/output capture; empty page arrays mean all included pages of the captured source revision.</summary>
 /// <remarks>Editing IDs and client zero-based indices are different identity spaces. A fragment is native coordinates
 /// for exactly one captured page; the preparation adapter checks that page's geometry before any output.</remarks>
 public sealed record DocumentSaveSelection(EditingOutputFormat Format, ImmutableArray<Guid> EditingPages,
     ImmutableArray<int> ClientPageIndices, EditingOutputOptions? Options = null, EditingRectangle? Fragment = null)
 {
-    /// <summary>Запрашивает независимо принадлежащий остаток включённых страниц для исходного продолжения SavePart.</summary>
+    /// <summary>Requests an independently owned included-page remainder for the source SavePart continuation.</summary>
     /// <remarks>Only an explicit editing-page subset supports this choice. It grants no replacement,
     /// checkpoint or source cleanup authority; the Application owner retains the output separately.</remarks>
     public bool RetainPageRemainder { get; init; }
 
-    /// <summary>Отклоняет неверный, неоднозначный и чрезмерный выбор без угадывания номеров страниц и единиц обрезки.</summary>
+    /// <summary>Rejects malformed, ambiguous or unbounded selection without guessing page numbers or crop units.</summary>
     public void Validate()
     {
         if (!Enum.IsDefined(Format) || EditingPages.IsDefault || ClientPageIndices.IsDefault ||
@@ -99,112 +99,112 @@ public sealed record DocumentSaveSelection(EditingOutputFormat Format, Immutable
     }
 }
 
-/// <summary>Несекретные обязательные сведения изображения для точного восстановления после удаления черновика с персональными данными.</summary>
+/// <summary>Non-sensitive required image facts retained for exact recovery after the PII-bearing draft is gone.</summary>
 /// <remarks>MakeMain=false is not a request to remove an existing main pointer. Original server selects the first
 /// image when no main exists; a new document must therefore have its returned first image as main.</remarks>
 public sealed record DocumentSaveExpectedImage(int? PrintedFormId, int OriginalStorageId, bool MustBeMain)
 {
-    /// <summary>Проверяет скалярные идентификаторы ссылок, не принимая отрицательное хранилище и нулевые подстановки печатной формы.</summary>
+    /// <summary>Checks scalar reference identities without accepting negative storage or zero printed-form placeholders.</summary>
     public void Validate()
     {
         if (PrintedFormId is <= 0 || OriginalStorageId < 0) throw new ArgumentException("Invalid expected image facts.");
     }
 }
 
-/// <summary>Фактические серверные идентификаторы из ответа или явной сверки точных идентификаторов.</summary>
+/// <summary>Actual server identities, obtained from a response or explicit exact-identity reconciliation.</summary>
 public sealed record DocumentSaveIdentities(int DocumentId, int ImageId)
 {
-    /// <summary>Не принимает нулевые подстановки, догадки и отрицательные идентификаторы как достоверные сохранённые объекты.</summary>
+    /// <summary>Never accepts zero placeholders, guesses or negative IDs as canonical saved objects.</summary>
     public void Validate()
     {
         if (DocumentId <= 0 || ImageId <= 0) throw new ArgumentException("Invalid saved identities.");
     }
 }
 
-/// <summary>Обязательное завершение только в БД, отдельное от нетранзакционной отправки серверного файла.</summary>
+/// <summary>Required DB-only completion separate from the nontransactional server-file dispatch.</summary>
 [Flags]
 public enum DocumentSaveRequiredSteps
 {
-    /// <summary>Дополнительные шаги не запрошены.</summary>
+    /// <summary>No additional steps were requested.</summary>
     None = 0,
-    /// <summary>Достоверные проверенные метаданные и редактируемые роли лиц.</summary>
+    /// <summary>Canonical reviewed metadata and editable person roles.</summary>
     PropertiesAndPersons = 1,
-    /// <summary>Явные проверенные связи, относящиеся к сохранению.</summary>
+    /// <summary>Explicit validated links associated with this save.</summary>
     Links = 2,
-    /// <summary>Условное связывание с зафиксированным входящим или исходящим факсом.</summary>
+    /// <summary>Conditional association to the captured incoming/outgoing fax identity.</summary>
     FaxAssociation = 4
 }
 
-/// <summary>Устойчивое подтверждение фазы; поздние фазы не подразумевают атомарность между БД и файловой системой.</summary>
+/// <summary>Durable phase evidence; later phases do not imply cross-database/filesystem atomicity.</summary>
 public enum DocumentSavePhase
 {
-    /// <summary>Управляемая операция существует; отправка не допущена.</summary>
+    /// <summary>Owned operation exists; dispatch has not been admitted.</summary>
     Accepted,
-    /// <summary>Независимая подготовка или повторное открытие успешны.</summary>
+    /// <summary>Independent preparation/reopen succeeded.</summary>
     Prepared,
-    /// <summary>Зарегистрирован закрытый архивный Temp-файл с проверенным хешем.</summary>
+    /// <summary>Closed, hash-verified archive Temp file is registered.</summary>
     Staged,
-    /// <summary>Устойчивое намерение предшествует единственной отправке серверу; сбой с этой точки запрещает автоматическую повторную отправку.</summary>
+    /// <summary>Durable intent precedes the one server dispatch; crash from here forbids automatic resend.</summary>
     DispatchIntent,
-    /// <summary>Фактически возвращённые идентификаторы устойчиво сохранены; содержимое ещё не проверено.</summary>
+    /// <summary>Actual returned identities are durable; content is not yet verified.</summary>
     ServerReturned,
-    /// <summary>Точные разрешённые метаданные совпадают с независимо проверенным физическим содержимым.</summary>
+    /// <summary>Exact authorized metadata and independently inspected physical content agree.</summary>
     ContentConfirmed,
-    /// <summary>Обязательные шаги только в БД имеют фактическую условную квитанцию.</summary>
+    /// <summary>Required DB-only steps have an actual conditional receipt.</summary>
     Finalized,
-    /// <summary>Подтверждённое обязательное завершение записано до очистки собственного промежуточного хранения.</summary>
+    /// <summary>Confirmed required completion was recorded before owned staging cleanup.</summary>
     Completed,
-    /// <summary>Отмена или отказ до отправки завершены; для этого идентификатора операции отправка запрещена.</summary>
+    /// <summary>Pre-dispatch cancellation/rejection finished; no dispatch is permitted for this operation ID.</summary>
     Aborted
 }
 
-/// <summary>Достоверный пользовательский результат попытки сохранения файла; неопределённость сохраняет владение восстановлением.</summary>
+/// <summary>Truthful user result for a file-save attempt; uncertainty retains recovery ownership.</summary>
 public enum DocumentSaveOutcome
 {
-    /// <summary>Нет допуска, отмена до отправки либо очередь занята; серверных последствий нет.</summary>
+    /// <summary>Not admitted, cancelled before dispatch, or queue busy; no server effects.</summary>
     NotStarted,
-    /// <summary>Проверка, возможность или текущие полномочия отклонили действие до отправки.</summary>
+    /// <summary>Review/capability/current authority rejected the action before dispatch.</summary>
     Rejected,
-    /// <summary>Содержимое подтверждено; до объявления успеха всего действия нужно проверить обязательное завершение.</summary>
+    /// <summary>Confirmed content; inspect required completion before claiming the whole user action succeeded.</summary>
     Committed,
-    /// <summary>Отправка могла иметь последствия, но точное содержимое или обязательное завершение не подтверждены.</summary>
+    /// <summary>Dispatch may have effects, but exact content or required completion is unconfirmed.</summary>
     OutcomeUnknown
 }
 
-/// <summary>Замкнутые коды причин для безопасного интерфейса и журнала; исходные исключения поставщика и закрытые значения не становятся диагностикой.</summary>
+/// <summary>Closed reason codes for safe UI/logging; raw provider exceptions and private values never become diagnostics.</summary>
 public enum DocumentSaveIssue
 {
-    /// <summary>Недоступная зависимость и конфликт не обнаружены.</summary>
+    /// <summary>No unavailable dependency or conflict was reported.</summary>
     None,
-    /// <summary>Явные обязательные подтверждения или текущие сведения свойств требуют проверки.</summary>
+    /// <summary>Explicit required confirmations or current property facts need review.</summary>
     ReviewRequired,
-    /// <summary>Отказано в текущем разрешении исполнителя, источника чтения или цели.</summary>
+    /// <summary>Current actor/read-origin/target permission was denied.</summary>
     Denied,
-    /// <summary>Зафиксированное исходное состояние источника или назначения изменилось.</summary>
+    /// <summary>Captured source or destination baseline changed.</summary>
     Conflict,
-    /// <summary>Контракт серверной записи файла или обязательной атомарной замены недоступен.</summary>
+    /// <summary>Server file/native or required atomic replacement contract is unavailable.</summary>
     CapabilityUnavailable,
-    /// <summary>Ограниченная ёмкость операций исчерпана.</summary>
+    /// <summary>Bounded operation capacity is exhausted.</summary>
     Busy,
-    /// <summary>Вызывающая сторона отменила действие до наблюдаемого завершения.</summary>
+    /// <summary>Caller cancelled before an observed completion.</summary>
     Cancelled,
-    /// <summary>Срок операции истёк.</summary>
+    /// <summary>Operation deadline elapsed.</summary>
     TimedOut,
-    /// <summary>Проверенный результат и физическая или серверная квитанция не совпадают.</summary>
+    /// <summary>Inspected output and physical/server receipt do not agree.</summary>
     InvalidReceipt,
-    /// <summary>Закрытый журнал восстановления не смог устойчиво записать фазу.</summary>
+    /// <summary>Private recovery journal could not durably record its phase.</summary>
     JournalUnavailable,
-    /// <summary>У одной или нескольких исходных обязательных операций метаданных, лиц, связей или факса нет подтверждённой квитанции.</summary>
+    /// <summary>One or more original required metadata/person/link/fax operations lack a confirmed receipt.</summary>
     FinalizationIncomplete,
-    /// <summary>Только явная сверка оператором позволяет определить результат потерянного ответа.</summary>
+    /// <summary>Only an explicit operator reconciliation can identify the result of a lost response.</summary>
     ReconciliationRequired,
-    /// <summary>Ошибка зависимости; закрытые подробности не раскрываются.</summary>
+    /// <summary>Dependency failed; no private details are exposed.</summary>
     DependencyFailed,
-    /// <summary>Точные исходные ввод или результат запроса не помещаются в документированную клиентскую и серверную границу чтения.</summary>
+    /// <summary>The exact original query input/result cannot fit the documented client/server read boundary.</summary>
     CriteriaCapacityExceeded
 }
 
-/// <summary>Достоверный результат сохранения для представления и проверки контрольной точки редактора.</summary>
+/// <summary>Canonical save result used by Presentation and the future editor checkpoint guard.</summary>
 /// <remarks>Only CanCheckpointNativeSource permits resetting a native draft or releasing its acquisition source.
 /// IsComplete can also describe a standalone simulator result. Optional workflow failures remain
 /// separate and never authorize resending content. Artifact creation or a returned row ID alone cannot complete it.</remarks>
@@ -212,13 +212,13 @@ public sealed record DocumentSaveResult(Guid OperationId, DocumentSaveOutcome Ou
     DocumentSaveIdentities? Identities, DocumentSaveRequiredSteps Required, DocumentSaveRequiredSteps Completed,
     DocumentSaveIssue Issue, ImmutableArray<DocumentSaveIssue> FollowUpIssues)
 {
-    /// <summary>Подтверждённый предметный результат не доказывает освобождение; true удерживает исходного владельца для явной очистки и восстановления.</summary>
+    /// <summary>Confirmed business outcome does not prove release; true retains the original owner for explicit cleanup/recovery.</summary>
     public bool CleanupRequired { get; init; }
-    /// <summary>Явное происхождение, закреплённое при допуске и сохранённое в восстановлении.</summary>
+    /// <summary>Explicit provenance, pinned at admission and preserved in recovery.</summary>
     public DocumentSaveBackend Backend { get; init; }
-    /// <summary>Все обязательные шаги и физическое содержимое подтверждены; ошибки необязательного продолжения этого не отменяют.</summary>
+    /// <summary>All required steps and physical content are confirmed; optional follow-up errors do not undo this fact.</summary>
     public bool IsComplete => Outcome == DocumentSaveOutcome.Committed && Phase == DocumentSavePhase.Completed &&
         Identities is { DocumentId: > 0, ImageId: > 0 } && (Completed & Required) == Required;
-    /// <summary>Успех имитатора не очищает реальный черновик SQL и архива и не освобождает его источник получения.</summary>
+    /// <summary>A simulator success cannot clear a native SQL/archive draft or release its acquisition source.</summary>
     public bool CanCheckpointNativeSource => IsComplete && Backend == DocumentSaveBackend.NativeArchive;
 }

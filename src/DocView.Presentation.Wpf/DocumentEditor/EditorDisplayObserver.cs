@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Очередь событий представления для необязательной текущей плотности экрана без периодического опроса и параллельных платформенных чтений.</summary>
+/// <summary>View-owned event queue supplying optional current-display density without polling or parallel platform reads.</summary>
 /// <remarks>The editor surface/window events produce latest rectangles into capacity one. A single observed consumer
 /// returns to the Dispatcher before publishing; generation and immediate invalidation prevent using the old monitor's
 /// density. Disposal detaches only this window's hooks, cancels and joins the actual OS read before its VM is released.</remarks>
@@ -28,7 +28,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
     private long generation;
     private bool closing;
     private Task? disposal;
-    /// <summary>Сведения только последнего зафиксированного поколения видимой области; null при ожидающем или неоднозначном изменении экрана.</summary>
+    /// <summary>Facts only for the last captured viewport generation; null during a pending/ambiguous display change.</summary>
     internal PhysicalDisplayDensity? Density { get; private set; }
 
     internal EditorDisplayObserver(FrameworkElement viewport, IPhysicalDisplayReader reader, Action changed, ILogger logger)
@@ -40,7 +40,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
         consumer = ConsumeAsync();
     }
 
-    /// <summary>Подключается после Loaded при наличии HWND владельца; перемещение и повторная загрузка поверхности не оставляют старых обработчиков.</summary>
+    /// <summary>Attaches after Loaded, when the owning HWND exists; moving/reloading the surface never leaves old hooks installed.</summary>
     internal void Attach()
     {
         viewport.Dispatcher.VerifyAccess(); if (closing) return;
@@ -57,7 +57,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
         RequestRead();
     }
 
-    /// <summary>Снимает подписки поверхности и аннулирует чтение, когда она больше не входит в визуальное дерево.</summary>
+    /// <summary>Removes the surface's subscriptions and invalidates a read when it is no longer in the visual tree.</summary>
     internal void Detach()
     {
         viewport.Dispatcher.VerifyAccess();
@@ -66,7 +66,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
         generation++; active?.Cancel(); Density = null;
     }
 
-    /// <summary>Объединяет измеренные изменения видимой области, немедленно удаляя старые физические сведения до допуска нового чтения.</summary>
+    /// <summary>Coalesces measured viewport changes, immediately removing old physical facts before admitting a fresh read.</summary>
     internal void RequestRead(bool force = false)
     {
         viewport.Dispatcher.VerifyAccess(); if (closing || owner is null || !viewport.IsLoaded) return;
@@ -90,7 +90,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
     private nint Message(nint handle, int message, nint wparam, nint lparam, ref bool handled)
     { if (message is 0x007E or 0x0219) RequestRead(force: true); return 0; }
 
-    /// <summary>Владеет трёхсекундным сроком зависимости; даже отмена ожидает синхронный вызов драйвера, а не оставляет его бесхозным.</summary>
+    /// <summary>Owns the three-second dependency deadline; even cancellation joins a synchronous driver call rather than abandoning it.</summary>
     private async Task ConsumeAsync()
     {
         try
@@ -117,7 +117,7 @@ internal sealed class EditorDisplayObserver : IAsyncDisposable
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
 
-    /// <summary>Отключается до отмены и наблюдает завершение единственного обработчика; срок жизни принадлежит поверхности редактора.</summary>
+    /// <summary>Detaches before cancellation and observes the sole consumer's completion; the editor surface owns this lifetime.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

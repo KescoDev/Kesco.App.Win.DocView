@@ -3,7 +3,7 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>Адресная и явная структурная запись Wang только рабочего процесса с сохранением нетронутых байтов.</summary>
+/// <summary>Worker-only targeted and explicit structural writing of Wang records, preserving untouched bytes.</summary>
 /// <remarks>Caller owns patches, cancellation and the returned output buffer. No source string/tag/model mutates;
 /// text is encoded once with one terminal NUL. Unknown descriptors/reserved fields keep their original bytes.
 /// Nontrivial changes require a supported affected mark and unambiguous fields; only explicit group/index
@@ -15,12 +15,12 @@ namespace DocView.Imaging;
 /// by the 16 MiB tag budget, with cancellation at record/point/tail boundaries.</remarks>
 public static partial class WangAnnotationValueWriter
 {
-    /// <summary>Переписывает только явно выбранные существующие поля после проверки полного набора изменений.</summary>
+    /// <summary>Rewrites only explicitly selected existing fields after validating the complete change set.</summary>
     /// <exception cref="UnsupportedDocumentFeaturesException">An affected mark/profile/field is opaque, ambiguous or outside codec budgets.</exception>
     public static byte[] Rewrite(WangAnnotationValues source, IReadOnlyDictionary<int, WangAnnotationPatch> patches, CancellationToken token = default)
         => Rewrite(source, patches, [], [], token);
 
-    /// <summary>Применяет правки, явные удаления исходных номеров и поддерживаемые добавления в одном ограниченном выходном теге.</summary>
+    /// <summary>Applies patches, explicit original-ordinal removals and supported appends in one bounded tag output.</summary>
     /// <remarks>Untouched original records preserve byte content/order, including opaque marks. Complete framing
     /// is required for structural changes. Unknown ordinals, duplicate removals, edit/removal collisions and
     /// unsupported new records fail before output publication; original source metadata is never modified.</remarks>
@@ -98,7 +98,7 @@ public static partial class WangAnnotationValueWriter
         if (offset != output.Length) throw new InvalidDataException("Annotation output length mismatch.");
         token.ThrowIfCancellationRequested(); return output;
 
-        // Изменённое содержимое мало, кроме проверенных окончаний поворота; учитываем суммарный размер до принятия каждой записи во владение.
+        // A changed payload is small except verified rotation tails; account for cumulative size before owning each record.
         void Replace(WangAnnotationBlock block, Func<byte[]> createPayload)
         {
             if (changes.ContainsKey(block)) throw new UnsupportedDocumentFeaturesException();
@@ -112,8 +112,8 @@ public static partial class WangAnnotationValueWriter
             payload.CopyTo(record.AsSpan(prefix)); changes.Add(block, record); total = next;
         }
 
-        // Изменения стиля текущего автора должны работать на поддерживаемых отметках, где источник не задал подпись.
-        // Вставляем только явно изменённое известное поле; неизвестные записи и ресурсы никогда не создаются искусственно.
+        // Current-author style changes must work on supported marks whose source omitted a label.
+        // Insert only the explicitly changed known field; unknown records/resources are never synthesized.
         void ReplaceOrAddLabel(WangAnnotationMark mark, string name, string value)
         {
             var existing = mark.NamedRecords.Where(record => record.Name == name).Take(2).ToArray();
@@ -126,13 +126,13 @@ public static partial class WangAnnotationValueWriter
             additions.Add(record);
         }
     }
-    /// <summary>Отклоняет вставку и неоднозначную замену полей, кроме подписей; новые ресурсы, текст и геометрия требуют отдельного контракта создания.</summary>
+    /// <summary>Refuses insertion/ambiguous replacement of non-label fields; new resources/text/geometry need a separate construction contract.</summary>
     private static WangAnnotationBlock Named(WangAnnotationMark mark, string name)
     {
         var records = mark.NamedRecords.Where(record => record.Name == name).Take(2).ToArray();
         return records.Length == 1 ? records[0] : throw new UnsupportedDocumentFeaturesException();
     }
-    /// <summary>Сохраняет зарезервированные скалярные значения и неизменные байты имени шрифта; переписывает только проверенные постоянные смещения.</summary>
+    /// <summary>Preserves reserved scalars and unchanged font-face bytes; rewrites only verified fixed offsets.</summary>
     private static byte[] Attributes(WangAnnotationEnvelope envelope, WangAnnotationMark mark, WangMarkAttributes value, Encoding? encoding)
     {
         var previous = mark.Attributes!;
@@ -148,7 +148,7 @@ public static partial class WangAnnotationValueWriter
         }
         return bytes;
     }
-    /// <summary>Записывает поддерживаемые изменяемые значения без замены зарезервированных полей и заполнения имени шрифта.</summary>
+    /// <summary>Writes supported mutable scalars without replacing reserved values or face-name padding.</summary>
     private static void WriteAttributes(Span<byte> bytes, WangMarkAttributes value)
     {
         I32(bytes, 4, value.Bounds.Left); I32(bytes, 8, value.Bounds.Top); I32(bytes, 12, value.Bounds.Right); I32(bytes, 16, value.Bounds.Bottom);
@@ -158,7 +158,7 @@ public static partial class WangAnnotationValueWriter
         bytes[72] = font.OutPrecision; bytes[73] = font.ClipPrecision; bytes[74] = font.Quality; bytes[75] = font.PitchAndFamily;
         I32(bytes, 112, value.UnixSeconds); I32(bytes, 116, value.Visible);
     }
-    /// <summary>Каноническое кодирование текста с учётом байтов сохраняет неразобранные конечные байты без изменения исходного Value.</summary>
+    /// <summary>Byte-counted canonical text encoding preserves opaque trailing bytes without changing the source Value.</summary>
     private static byte[] Text(WangMarkText value, Encoding? encoding)
     {
         if (value.Value is null) throw new UnsupportedDocumentFeaturesException();
@@ -167,7 +167,7 @@ public static partial class WangAnnotationValueWriter
         var bytes = new byte[16 + text.Length + value.Tail.Length]; I32(bytes, 0, value.Orientation); U32(bytes, 4, value.Reserved); U32(bytes, 8, value.CreationScale); U32(bytes, 12, (uint)text.Length);
         text.CopyTo(bytes.AsSpan(16)); value.Tail.Span.CopyTo(bytes.AsSpan(16 + text.Length)); return bytes;
     }
-    /// <summary>Кодирует проверенную относительную геометрию с точными количеством и ёмкостью, без системного Marshal и угаданных отсутствующих точек.</summary>
+    /// <summary>Encodes verified relative geometry with exact count/capacity, never native Marshal or guessed missing points.</summary>
     private static byte[] Points(WangMarkPoints value, CancellationToken token)
     {
         if (value.Values.IsDefault || value.Values.Length > WangAnnotationValueReader.MaximumPoints || value.Capacity != value.Values.Length) throw new UnsupportedDocumentFeaturesException();
@@ -176,7 +176,7 @@ public static partial class WangAnnotationValueWriter
         { if ((index & 255) == 0) token.ThrowIfCancellationRequested(); I32(bytes, 8 + 8 * index, value.Values[index].X); I32(bytes, 12 + 8 * index, value.Values[index].Y); }
         return bytes;
     }
-    /// <summary>Переписывает проверенные поворот и плотность без отбрасывания зарезервированных конечных значений формата.</summary>
+    /// <summary>Rewrites validated rotation/density without dropping reserved native tail values.</summary>
     private static byte[] Rotation(WangMarkRotation value, CancellationToken token)
     {
         if (value.Rotation is < 1 or > 8 || value.Tail.IsDefault || value.Tail.Length > (WangAnnotationEnvelope.MaximumBytes - 32) / 4) throw new UnsupportedDocumentFeaturesException();
@@ -185,7 +185,7 @@ public static partial class WangAnnotationValueWriter
         for (int index = 0; index < value.Tail.Length; index++) { if ((index & 255) == 0) token.ThrowIfCancellationRequested(); I32(bytes, 32 + 4 * index, value.Tail[index]); }
         return bytes;
     }
-    /// <summary>Использует только зафиксированную строгую кодовую страницу и один NUL; ошибки представимости и пределов предшествуют выдаче результата.</summary>
+    /// <summary>Uses only the captured strict codepage and one NUL; representability/budget errors precede output publication.</summary>
     private static byte[] EncodeTerminated(string value, Encoding? encoding, int maximum)
     {
         if (encoding is null || value.Length > maximum || value.Contains('\0')) throw new UnsupportedDocumentFeaturesException();

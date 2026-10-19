@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Событийные ограниченные уведомления поддержки во владении общего поставщика журналирования.</summary>
+/// <summary>Event-driven, bounded support notifications owned by the common logging provider.</summary>
 /// <remarks>Concurrent log producers propose Error/Critical reports; one consumer sends sequentially. Admission
 /// suppresses host/user/function/subject repeats for twenty minutes and permits three reports/minute.
 /// No raw exception is retained after admission/capture, no periodic timer, retry or attachment. Delivery has a
@@ -31,7 +31,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
     internal long Rejected=>Interlocked.Read(ref rejected);
     internal long Sent=>Interlocked.Read(ref sent);
     internal long Failed=>Interlocked.Read(ref failed);
-    /// <summary>Создаёт единственного собственного обработчика; общий поставщик предоставляет безопасный внутренний журнал на время завершения файловой записи.</summary>
+    /// <summary>Creates the sole owned consumer; common provider supplies a safe internal logger during file drain.</summary>
     internal ProductionErrorEmailQueue(IErrorEmailTransport transport,ILogger logger,TimeProvider? clock=null,
         TimeSpan? sendDeadline=null,TimeSpan? shutdownDeadline=null)
     {
@@ -39,7 +39,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
         this.sendDeadline=sendDeadline??TimeSpan.FromSeconds(10);this.shutdownDeadline=shutdownDeadline??TimeSpan.FromSeconds(3);
         consumer=Task.Run(ConsumeAsync);
     }
-    /// <summary>Резервирует ограниченный допуск частоты и дубликатов, отделяет полные стеки и ставит в очередь без ожидания SMTP.</summary>
+    /// <summary>Reserves bounded rate/dedup admission, detaches full stacks and enqueues without waiting for SMTP.</summary>
     internal void Publish(string category,LogLevel level,EventId eventId,SafeLogState state,Exception? error,Guid instance)
     {
         if (!LegacyErrorMailPolicy60.Allows(level,eventId,state,error,domainPresent)) return;
@@ -52,7 +52,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
             var method = error is null ? null : new System.Diagnostics.StackTrace(error,false).GetFrame(0)?.GetMethod();
             string function = method is System.Reflection.MethodBase frame ? $"{frame.DeclaringType?.FullName}.{frame.Name}" : category;
             string subject = LegacyErrorEmailFormatter.Subject(new(Guid.Empty,now,category,level,eventId.Id,state.ToString(),new Dictionary<string,string>(),""));
-            // Ошибка ключа пользователя исходной системы читает Computer дважды; значения текста и идентификаторы событий не определяют дубликат.
+            // Legacy user-key bug reads Computer twice; body values and event IDs are not duplicate identity.
             string fingerprint=$"{Environment.MachineName}\n{Environment.MachineName}\n{function}\n{subject}";
             if(repeats.ContainsKey(fingerprint)||admissions.Count>=3){Interlocked.Increment(ref suppressed);return;}
             if(repeats.Count>=128)repeats.Remove(repeats.MinBy(x=>x.Value).Key);
@@ -92,7 +92,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
                     logger.LogWarning(new EventId(1102,"ErrorReportDeliveryFailed"),"Support diagnostic delivery failed: {ReportId}, {ExceptionType}",report.ReportId,error.GetType().Name);
                     if(attempt is {IsCompleted:false})
                     {
-                        // Нарушающий договор адаптер не может создавать неограниченные параллельные отправки. Удерживаем и наблюдаем его задачу, останавливаем этот обработчик.
+                        // A violating adapter cannot create unbounded parallel sends. Retain/observe its task and stop this consumer.
                         _=attempt.ContinueWith(t=>{_ = t.Exception;},CancellationToken.None,TaskContinuationOptions.ExecuteSynchronously,TaskScheduler.Default);
                         Interlocked.Exchange(ref stopped,1);reports.Writer.TryComplete();break;
                     }
@@ -102,7 +102,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
         catch(OperationCanceledException)when(lifetime.IsCancellationRequested){}
         finally{while(reports.Reader.TryRead(out _))Interlocked.Increment(ref rejected);}
     }
-    /// <summary>Однократно останавливает отправителей, завершает или отменяет собственного обработчика и локально предоставляет окончательные счётчики.</summary>
+    /// <summary>Stops producers once, drains/cancels the owned consumer, and exposes final counters locally.</summary>
     public ValueTask DisposeAsync()
     {
         lock(admission)

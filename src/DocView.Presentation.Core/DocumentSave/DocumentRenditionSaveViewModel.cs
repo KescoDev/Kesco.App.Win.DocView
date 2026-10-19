@@ -5,17 +5,17 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Дополнительная собственная проверка точной цели представления и затронутых черновиков перед окончательным повторным допуском.</summary>
+/// <summary>Additional owned review of the exact rendition target and affected drafts, before a final admission recheck.</summary>
 /// <remarks>The desktop adapter confirms replacement consequences and reviews only affected editors.
 /// Cancel preserves drafts; this port grants no file, catalog or native authority. Calls are awaited
 /// by the rendition command under its finite deadline, before the one-shot coordinator submission.</remarks>
 public interface IDocumentRenditionSaveInteraction : IDocumentSaveInteraction
 {
-    /// <summary>Проверяет неизменяемые цель и действие; возвращает false при отказе или отмене закрытия любого затронутого редактора.</summary>
+    /// <summary>Reviews the immutable target/action and returns false on any refused or cancelled affected-editor close.</summary>
     Task<bool> ReviewRenditionAsync(DocumentSaveRequest captured, CancellationToken token);
 }
 
-/// <summary>Независимое однократное состояние проверки и сохранения точного представления существующего документа или замены.</summary>
+/// <summary>Portable one-shot review/save state for an exact existing-document rendition or replacement.</summary>
 /// <remarks>Composition captures mode, full source/destination/link baselines and stable page/output choices
 /// before opening this dialog. Current admission is checked before and after explicit warnings. One observed
 /// command submits the original operation once; unknown/partial outcome exposes read-only exact-ID recovery.
@@ -34,7 +34,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     private Task? shutdown;
     private bool closing, submitted;
 
-    /// <summary>Фиксирует одно действие над существующей целью без ввода-вывода; действительная локальная регистрация передаётся этому владельцу.</summary>
+    /// <summary>Captures one existing-target action without IO; a valid local registration transfers to this owner.</summary>
     public DocumentRenditionSaveViewModel(DocumentSaveRequest captured, DocumentSaveBackend backend,
         IDocumentSaveAdmission admission, DocumentSaveCoordinator saves, IDocumentSaveInteraction interaction,
         ILogger<DocumentRenditionSaveViewModel> logger, IEditingImportRegistration? sourceRegistration = null, bool captureOnly = false)
@@ -69,11 +69,11 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Неизменяемое частное действие окна; реквизиты не являются изменяемым вводом сохранения свойств.</summary>
+    /// <summary>Immutable private action shown by the dialog; requisites are not mutable property-save input.</summary>
     public DocumentSaveRequest Captured { get; private set; }
-    /// <summary>Проверенный запрос получения без передачи владения; только внешний владелец источника вправе отправить его и освободить регистрацию.</summary>
+    /// <summary>Reviewed borrowed acquisition request; only the outer source owner may submit it and release its registration.</summary>
     public DocumentSaveRequest? CapturedRequest { get; private set; }
-    /// <summary>Явный выбор исходного хранилища нового изображения; null сохраняет исходное значение RPC по умолчанию. Фиксируется перед допуском.</summary>
+    /// <summary>Explicit original-storage choice for a new image; null preserves the original RPC default. Frozen before admission.</summary>
     public int? OriginalStorageId
     {
         get => Captured.Intent.OriginalStorageId;
@@ -86,7 +86,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
             Captured.Validate(); Changed();
         }
     }
-    /// <summary>Явный выбор основного изображения, изменяемый только до начала проверки; полномочия цели и источника не меняются.</summary>
+    /// <summary>Explicit main-image choice, editable only before review starts; target/source authority never changes.</summary>
     public bool MakeMain
     {
         get => Captured.Intent.MakeMain;
@@ -98,23 +98,23 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
             Captured.Validate(); Changed();
         }
     }
-    /// <summary>Состояние жизненного цикла; неопределённость отделена от редактируемого и успешного состояний.</summary>
+    /// <summary>Lifecycle phase; uncertainty is kept separate from an editable or successful state.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
-    /// <summary>Краткое безопасное состояние для пользователя без текста исключений поставщика и содержимого источника.</summary>
+    /// <summary>Concise safe user status, without provider exception text or source contents.</summary>
     public string Status { get; private set; } = "Проверьте параметры сохранения изображения.";
-    /// <summary>Фактический ответ или наиболее раннее локальное наблюдение неопределённости точной операции.</summary>
+    /// <summary>Actual response or lowest local uncertainty observation for this exact operation.</summary>
     public DocumentSaveResult? Result { get; private set; }
-    /// <summary>Истина до фактически наблюдаемого завершения команды, включая подтверждение или закрытие при отмене.</summary>
+    /// <summary>True through actual observed command completion, including confirmation or cancellation close.</summary>
     public bool IsBusy => SaveCommand.IsRunning || RecoverCommand.IsRunning;
-    /// <summary>Допускается только одна отправка; завершённая ошибка до отправки требует вновь зафиксированного окна.</summary>
+    /// <summary>Only one submission is allowed; a completed pre-dispatch failure needs a freshly captured dialog.</summary>
     public bool CanSubmit => !closing && !submitted && !IsBusy && State == DocumentSaveDialogState.Editing;
-    /// <summary>Ожидаемое явное происхождение из имитатора; модель не создаёт контрольную точку собственного черновика.</summary>
+    /// <summary>Expected explicit simulator provenance; this model never checkpoints a native draft.</summary>
     public bool IsSimulator => backend == DocumentSaveBackend.SimulatorArchive;
-    /// <summary>Владеет точным текущим допуском, подтверждением предупреждений и единственной принятой отправкой координатору.</summary>
+    /// <summary>Owns exact current admission, warning confirmation and the one accepted coordinator submission.</summary>
     public AsyncUiCommand SaveCommand { get; }
-    /// <summary>Наблюдает зафиксированный идентификатор операции без реконструкции или повторного выполнения запроса.</summary>
+    /// <summary>Observes the captured operation identity without reconstructing or replaying its request.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Запрашивает согласованную отмену; закрытие владельца всё равно ожидает фактического завершения команды.</summary>
+    /// <summary>Requests cooperative cancellation; owner close still awaits actual command drain.</summary>
     public void CancelCurrent() => active?.Cancel();
 
     private async Task SaveAsync(CancellationToken token)
@@ -175,7 +175,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Проверяет фактические идентификаторы операции, механизма, обязательных и известных целей перед показом полного успеха.</summary>
+    /// <summary>Checks actual operation/backend/required/known target identities before exposing complete success.</summary>
     private void Accept(DocumentSaveResult result)
     {
         bool recovering = State == DocumentSaveDialogState.Recovering;
@@ -221,7 +221,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     { SaveCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Публикует одно наблюдение закрытия с поддержкой повторного входа, затем отменяет и ожидает только это окно и регистрацию источника.</summary>
+    /// <summary>Publishes one reentrant close observation, then cancels/joins only this dialog and its source registration.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is { IsCompleted: true } && State != DocumentSaveDialogState.Closed) shutdown = null;

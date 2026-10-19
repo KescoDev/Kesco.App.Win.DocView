@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Точный заимствованный источник и отдельный рецепт вывода выбранных страниц для открытия окна сохранения.</summary>
+/// <summary>Exact borrowed B12 source and detached selected-page output recipe for opening a B13 save dialog.</summary>
 /// <remarks>Capturing this value performs no output, IO or mutation. The registry reserves the existing owner
 /// only when preparation runs; missing or changed drafts must fail, never reopen or substitute another graph.
 /// No lease is transferred to Presentation. Private source metadata must not be formatted into diagnostics.</remarks>
 public sealed record EditorArchiveSaveIntent(EditingDocumentSaveSource Source, DocumentSaveSelection Selection)
 {
-    /// <summary>Проверяет конечную форму идентификатора и геометрии фиксации без утверждения текущих полномочий источника или сервера.</summary>
+    /// <summary>Checks finite capture identity/geometry shape without claiming present source or server authority.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
@@ -19,6 +19,6 @@ public sealed record EditorArchiveSaveIntent(EditingDocumentSaveSource Source, D
             throw new ArgumentException("Invalid editing save capture.");
     }
 
-    /// <summary>Исключает частные метаданные источника из случайной диагностики записи.</summary>
+    /// <summary>Excludes private source metadata from accidental record diagnostics.</summary>
     public override string ToString() => nameof(EditorArchiveSaveIntent);
 }

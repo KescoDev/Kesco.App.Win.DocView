@@ -3,52 +3,52 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Исходный выбор переключателя NumericIntervalSearchForm/DateIntervalSearchForm.</summary>
+/// <summary>Source NumericIntervalSearchForm/DateIntervalSearchForm radio selection.</summary>
 public enum SearchIntervalMode
 {
-    /// <summary>Обе включительные границы используют одно значение.</summary>
+    /// <summary>Both inclusive bounds use one value.</summary>
     Equal,
-    /// <summary>Присутствует только включительная верхняя граница.</summary>
+    /// <summary>Only the inclusive upper bound is present.</summary>
     AtMost,
-    /// <summary>Присутствует только включительная нижняя граница.</summary>
+    /// <summary>Only the inclusive lower bound is present.</summary>
     AtLeast,
-    /// <summary>Присутствуют обе независимо редактируемые включительные границы.</summary>
+    /// <summary>Both independently edited inclusive bounds are present.</summary>
     Range,
-    /// <summary>Исходная настройка явно разрешает отсутствие границ.</summary>
+    /// <summary>The source option explicitly permits absent bounds.</summary>
     Missing
 }
 
-/// <summary>Отдельный черновик редактора интервала, независимый от элементов дат WPF и изменения XML.</summary>
+/// <summary>Detached interval editor draft, independent of WPF date controls and XML mutation.</summary>
 /// <remarks>Used by source-shaped owned condition dialogs. Opening infers the source radio mode but never writes
 /// XML. Cancel discards this object. Today resolves once for visible calendar fields while its selected symbolic
 /// checkbox remains Today on OK. Search evaluation retains its own captured day. Raw malformed input is retained
 /// for correction, never guessed as another date. Numeric commas follow source FillElement normalization only.</remarks>
 public sealed class SearchIntervalEditorState
 {
-    /// <summary>Указывает календарное условие вместо числового интервала.</summary>
+    /// <summary>Whether this is a calendar condition rather than a numeric interval.</summary>
     public bool IsDate { get; }
-    /// <summary>Исходная возможность HasEmpty: только подусловия даты документа и даты рассылки.</summary>
+    /// <summary>Source HasEmpty capability: document date and distribution-date subconditions only.</summary>
     public bool AllowsMissing { get; }
-    /// <summary>Выбранное исходное сравнение, меняемое только явным взаимодействием с редактором.</summary>
+    /// <summary>Selected source comparison, changed only by explicit editor interaction.</summary>
     public SearchIntervalMode Mode { get; set; }
-    /// <summary>Значение равенства, независимое от остальных исходных текстовых полей и дат.</summary>
+    /// <summary>Equal value, independent from the other source text/date fields.</summary>
     public string Equal { get; set; }
-    /// <summary>Включительная верхняя граница режима AtMost.</summary>
+    /// <summary>Inclusive upper value in AtMost mode.</summary>
     public string AtMost { get; set; }
-    /// <summary>Включительная нижняя граница режима AtLeast.</summary>
+    /// <summary>Inclusive lower value in AtLeast mode.</summary>
     public string AtLeast { get; set; }
-    /// <summary>Включительная нижняя граница диапазона.</summary>
+    /// <summary>Inclusive lower range value.</summary>
     public string Minimum { get; set; }
-    /// <summary>Включительная верхняя граница диапазона.</summary>
+    /// <summary>Inclusive upper range value.</summary>
     public string Maximum { get; set; }
-    /// <summary>Флажок сегодняшней даты для Equal; игнорируется в других режимах.</summary>
+    /// <summary>Today checkbox for Equal; ignored in other modes.</summary>
     public bool EqualToday { get; set; }
-    /// <summary>Флажок сегодняшней даты для AtMost; игнорируется в других режимах.</summary>
+    /// <summary>Today checkbox for AtMost; ignored in other modes.</summary>
     public bool AtMostToday { get; set; }
-    /// <summary>Флажок сегодняшней даты для AtLeast; игнорируется в других режимах.</summary>
+    /// <summary>Today checkbox for AtLeast; ignored in other modes.</summary>
     public bool AtLeastToday { get; set; }
 
-    /// <summary>Фиксирует исходные значения XML и переданную вызывающим кодом локальную дату; не зависит от системных часов или интерфейса.</summary>
+    /// <summary>Captures the source XML values and a caller-supplied local date; no system clock or UI dependency.</summary>
     public SearchIntervalEditorState(SearchEditorOption option, DateTime today)
     {
         var source = SearchSourceCatalog.Find(option.Name);
@@ -67,7 +67,7 @@ public sealed class SearchIntervalEditorState
         AtLeastToday = IsDate && min == "Today" && Mode == SearchIntervalMode.AtLeast;
     }
 
-    /// <summary>При подтверждении создаёт изменение двух полей; пустые значения удаляют соответствующую границу через порт редактора.</summary>
+    /// <summary>Produces a two-field patch on OK; empty values remove their bound through the editor port.</summary>
     /// <remarks>Search-specific units, range ordering and SQL date limits remain in the existing analyzer/Domain
     /// contracts. This method owns only source editor formatting, radio selection and symbolic Today mapping.</remarks>
     public IReadOnlyDictionary<string, string> Attributes()

@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Browser.Wpf;
 
-/// <summary>Адаптер браузера C# WPF, встраивающий один HWND Chromium во владении родителя без загрузки CEF в DocView.</summary>
+/// <summary>C# WPF browser adapter embedding one parent-owned Chromium HWND without loading CEF into DocView.</summary>
 /// <remarks>Document/form owner attaches this control then awaits ShowAsync on its Dispatcher; dispose there before
 /// closing its window. Viewport/focus events coalesce through a capacity-one queue. All operations have owned tasks.
 /// A supplied selection endpoint is borrowed: its draft/window owner must invalidate it on edits/close. This control
@@ -43,15 +43,15 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
     private IntPtr parent;
     private Task? disposeTask;
 
-    /// <summary>Сообщает безопасные состояния браузера в Dispatcher владельца; названия страниц, URI и возможности доступа исключены.</summary>
+    /// <summary>Reports safe browser states on the owning Dispatcher; page captions, URI and capabilities are omitted.</summary>
     public event EventHandler<BrowserNotice>? StateChanged;
-    /// <summary>Необязательный запуск для сборки зависимостей и тестов; ввод страницы не может настроить этот делегат.</summary>
+    /// <summary>Optional composition/test launcher; page input cannot configure this delegate.</summary>
     public Action<Uri>? ExternalLinkLauncher { get; set; }
     public Task<int> WaitForExitAsync(CancellationToken token)
     {
         lock (sync) return (process ?? throw new InvalidOperationException("No attached browser.")).WaitForExitAsync(token);
     }
-    /// <summary>Создаёт адаптер с явно настроенным локальным узлом и рабочим журналом.</summary>
+    /// <summary>Creates the adapter with an explicitly configured local host and operational logger.</summary>
     public NativeBrowserView(string hostExecutable, ILogger logger)
     {
         this.hostExecutable = Path.GetFullPath(hostExecutable); this.logger = logger; Focusable = true;
@@ -60,7 +60,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         updateTask = ConsumeUpdatesAsync();
     }
 
-    /// <summary>Открывает одну разрешённую форму через новый принадлежащий владельцу узел; последовательные вызовы отменяются и завершаются через свой контроллер.</summary>
+    /// <summary>Opens one allowed form using a new owned host; serialized calls cancel/drain through their owning controller.</summary>
     /// <remarks>Must run on the Dispatcher after attachment. Caller owns the returned task/token. A new navigation
     /// replaces the previous host/profile/bootstrap; no stale JavaScript retains the new selection capability.</remarks>
     public async Task ShowAsync(Uri address, IReadOnlySet<string> origins, WebSelectionEndpoint? selectionEndpoint, CancellationToken token,
@@ -72,7 +72,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
             intent.Multiple != selectionEndpoint.Session.Context.Multiple)) throw new ArgumentException("Selector intent does not match its captured session.", nameof(intent));
         if (!BrowserOrigins.AllowsNavigation(address.AbsoluteUri, origins)) throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        // Общий срок навигации включает ограниченный холодный запуск и последующую команду, сохраняя отменяемое закрытие.
+        // One overall navigation budget includes bounded cold startup and its subsequent command, while close stays cancellable.
         linked.CancelAfter(TimeSpan.FromSeconds(65));
         await navigationGate.WaitAsync(linked.Token);
         OwnedBrowserProcess? created = null;
@@ -103,7 +103,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         finally { navigationGate.Release(); }
     }
 
-    /// <summary>Создаёт только системную заглушку STATIC; процесс браузера асинхронно прикрепляет собственный дочерний HWND.</summary>
+    /// <summary>Creates only a native STATIC placeholder; the browser process attaches its own child HWND asynchronously.</summary>
     protected override HandleRef BuildWindowCore(HandleRef hwndParent)
     {
         parent = CreateWindowExW(0, "STATIC", null, 0x40000000 | 0x10000000 | 0x02000000,
@@ -112,7 +112,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         CaptureViewport(false); parentReady.TrySetResult(parent); return new(this, parent);
     }
 
-    /// <summary>Запросы курсора системного дочернего окна сохраняют общее владение занятостью диспетчера.</summary>
+    /// <summary>Native child cursor queries retain the dispatcher's common busy ownership.</summary>
     protected override IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == 0x20 && Mouse.OverrideCursor == Cursors.Wait)
@@ -121,18 +121,18 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         }
         return base.WndProc(hwnd, msg, wParam, lParam, ref handled);
     }
-    /// <summary>Аварийная защита срока жизни системного объекта; обычные владельцы ожидают DisposeAsync до удаления визуального элемента.</summary>
+    /// <summary>Emergency native-lifetime guard; ordinary owners await DisposeAsync before removing the visual.</summary>
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
         logger.LogInformation("Browser parent destruction requested; parent {BrowserParentHandle}, disposing {BrowserDisposing}, reason {BrowserReason}", hwnd.Handle.ToInt64(), disposed, "WpfDestroyWindowCore");
         lock (sync) { process?.Abort(); }
         DestroyWindow(hwnd.Handle); parent = IntPtr.Zero;
     }
-    /// <summary>Ставит последний размер видимой области в очередь вместо блокирующих межпроцессных системных вызовов изменения размера.</summary>
+    /// <summary>Queues the latest viewport size instead of performing blocking native cross-process resize calls.</summary>
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo) { base.OnRenderSizeChanged(sizeInfo); CaptureViewport(false); }
-    /// <summary>Объединяет передачу клавиатурного фокуса с текущим размером; сам клавиатурный ввод направляется системному HWND Chromium.</summary>
+    /// <summary>Coalesces keyboard-focus transfer with current size; keyboard input itself goes to the native Chromium HWND.</summary>
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs args) { base.OnGotKeyboardFocus(args); CaptureViewport(true); }
-    /// <summary>Навигация клавишей Tab в WPF должна явно передавать фокус встроенному системному процессу.</summary>
+    /// <summary>WPF tab navigation must explicitly hand focus to the embedded native process.</summary>
     protected override bool TabIntoCore(TraversalRequest request) { CaptureViewport(true); return true; }
     private void CaptureViewport(bool focus)
     {
@@ -146,7 +146,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         updates.Writer.TryWrite(true);
     }
 
-    /// <summary>Обработчик очереди ёмкостью один сохраняет последние размер и фокус; таймер и отдельная задача каждого изменения размера не создаются.</summary>
+    /// <summary>Capacity-one update consumer retains the latest extent/focus; no timer or task per size event exists.</summary>
     private async Task ConsumeUpdatesAsync()
     {
         OwnedBrowserProcess? appliedProcess = null; bool? appliedWait = null;
@@ -186,7 +186,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
             StateChanged?.Invoke(this, notice);
         }, System.Windows.Threading.DispatcherPriority.DataBind, token).Task.ConfigureAwait(false);
     }
-    /// <summary>Передаёт предложение основного фрейма, зафиксированное CefSharp, тому же сеансу приложения, который использует HTTP.</summary>
+    /// <summary>Bridges CefSharp's captured main-frame proposal into the same Application session used by HTTP.</summary>
     private async Task<EmbeddedSelectionReply> SelectAsync(EmbeddedSelectionProposal proposal, CancellationToken token)
     {
         WebSelectionEndpoint? current; lock (sync) current = endpoint;
@@ -197,7 +197,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
         return new(proposal.MessageId, proposal.SessionId, reply.State.ToString().ToLowerInvariant(), reply.ErrorCode);
     }
 
-    /// <summary>Дожидается переходов, системных обновлений и завершения браузера до уничтожения системного HWND элемента.</summary>
+    /// <summary>Observes navigation/native updates and browser teardown before destroying this control's native HWND.</summary>
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); return new(disposeTask ??= DisposeCoreAsync());

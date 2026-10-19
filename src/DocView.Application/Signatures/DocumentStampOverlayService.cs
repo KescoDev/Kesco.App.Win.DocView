@@ -5,19 +5,19 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Интерфейс чтения наложений страницы; чтение контролируется доступом к существующему изображению, а не правом нового штампа.</summary>
+/// <summary>Read-only page overlay port; existing-image access, not permission to place a new stamp, controls reads.</summary>
 public interface IDocumentStampOverlayReader
 {
-    /// <summary>Читает поворот страницы и не более MaximumStamps плюс один признак переполнения, без данных битмапов.</summary>
+    /// <summary>Reads one page's rotation and at most MaximumStamps plus one overflow sentinel, without bitmap payloads.</summary>
     /// <remarks>Null means the exact origin/image is unavailable. Provider owns DB resources; caller owns deadline/task.</remarks>
     Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token);
-    /// <summary>Читает метаданные существующего обычного штампа и не более настроенного предела закодированных байтов.</summary>
+    /// <summary>Reads one existing regular stamp's metadata and at most the configured encoded-byte limit.</summary>
     /// <remarks>Null means unavailable; null bytes with an existing row mean missing/oversized artwork. The caller
     /// owns returned private immutable bytes. Internal mark artwork is a separate client resource, not this query.</remarks>
     Task<DocumentStampOverlaySource?> ReadAppearanceAsync(DocumentSignatureScope scope, int page, int signatureId, CancellationToken token);
 }
 
-/// <summary>Лёгкое чтение отображения изображения без снимка возможностей подписи, свойств и финансов.</summary>
+/// <summary>Lightweight image display read; no signature capability/property/financial snapshot.</summary>
 public interface IDocumentImageStampReader
 {
     Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope,CancellationToken token);
@@ -28,24 +28,24 @@ public interface IDocumentImageStampReader
     }
 }
 
-/// <summary>Состояние отображения изображения, загружаемое однократно; аннулирование независимо от строк штампов отдельных страниц.</summary>
+/// <summary>Image-level display state, loaded once; annulment is independent of page-specific stamp rows.</summary>
 public sealed record DocumentImageDisplayOverlays(IReadOnlyList<DocumentStampOverlaySource> Stamps, bool IsAnnulled);
 
-/// <summary>Передача метаданных страницы под управлением поставщика; номера страниц с единицы, сохранённый поворот — градусы по часовой стрелке.</summary>
+/// <summary>Provider-owned page metadata transfer; page numbers are one-based, rotation is persisted clockwise degrees.</summary>
 public sealed record DocumentStampPageSource(int Page, int Rotation, IReadOnlyList<DocumentStampOverlay> Rows);
-/// <summary>Одно ограниченное неизменное закрытое закодированное оформление и точная сохранённая строка штампа.</summary>
+/// <summary>One bounded immutable private encoded appearance plus its exact persisted stamp row.</summary>
 public sealed record DocumentStampOverlaySource(DocumentStampOverlay Overlay, byte[]? Encoded);
-/// <summary>Зафиксированная отложенная проверка страницы; существующие штампы отрисовываются по возрастанию фактического идентификатора подписи.</summary>
+/// <summary>Captured lazy page review; existing stamps render in ascending actual signature identity (DIV-099).</summary>
 public sealed record DocumentStampPageReview(DocumentSignatureSnapshot Baseline, int Page, int Rotation,
     ImmutableArray<DocumentStampOverlay> Rows);
-/// <summary>Доступность проверки страницы без подстановки пустой страницы вместо запрещённого или устаревшего содержимого.</summary>
+/// <summary>Page review availability, without substituting an empty page for denied or obsolete content.</summary>
 public sealed record DocumentStampPageResult(DocumentStampReviewOutcome Outcome, DocumentStampPageReview? Review = null);
-/// <summary>Фактическое оформление, связанное с обновлённой проверкой страницы; вызывающая сторона владеет закодированной памятью и последующей задачей декодирования.</summary>
+/// <summary>Actual appearance tied to the refreshed page review; caller owns the encoded memory and eventual decode task.</summary>
 public sealed record DocumentStampOverlayAppearance(DocumentStampPageReview Review, DocumentStampOverlay Overlay, ReadOnlyMemory<byte> Encoded);
-/// <summary>Доступность оформления после перепроверки полномочий, подписей, поворота страницы и метаданных строки.</summary>
+/// <summary>Appearance availability after authority, signatures, page rotation and row metadata were rechecked.</summary>
 public sealed record DocumentStampOverlayAppearanceResult(DocumentStampReviewOutcome Outcome, DocumentStampOverlayAppearance? Appearance = null);
 
-/// <summary>Отложенно загружает существующие слои штампов БД для видимой страницы, включая подписанные изображения и изображения только для чтения.</summary>
+/// <summary>Loads existing DB stamp layers lazily for a visible page, including signed/read-only images.</summary>
 /// <remarks>Viewer owns and awaits each call, cancelling it when page/source changes. No WPF context, editing owner,
 /// DB mutation, cache or in-process native decode. Each operation has one cumulative 30-second deadline and no automatic retry.
 /// Reviews bound stale read races, not a commit transaction; same-length definition changes after reading remain
@@ -53,17 +53,17 @@ public sealed record DocumentStampOverlayAppearanceResult(DocumentStampReviewOut
 public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayReader reader, DocumentSignatureService signatures,
     ILogger<DocumentStampOverlayService> logger, IStampPageCompositor compositor, IInternalMarkArtwork artwork)
 {
-    /// <summary>Максимальное число строк метаданных страницы, общее с существующей ограниченной проверкой подписей.</summary>
+    /// <summary>Maximum metadata rows on a page; shared with the existing bounded B11 signature review.</summary>
     public const int MaximumStamps = 4096;
 
-    /// <summary>Читает только видимую страницу, сохраняя фактическую геометрию БД и независимый сохранённый поворот страницы.</summary>
+    /// <summary>Reads only this visible page, retaining actual DB geometry and an independent saved page rotation.</summary>
     public Task<DocumentStampPageResult> ReadPageAsync(DocumentSignatureSnapshot expected, int page, CancellationToken token)
     {
         ValidateTarget(expected, page);
         return Run("Stamp.Page", expected.Scope, ct => ReadPageCoreAsync(expected, page, ct), token);
     }
 
-    /// <summary>Читает обычный штамп после выбора или появления; отклоняет поздние результаты по независимо обновлённой проверке страницы.</summary>
+    /// <summary>Reads one regular stamp after selection/visibility; rejects late results against an independently refreshed page review.</summary>
     public Task<DocumentStampOverlayAppearanceResult> ReadAppearanceAsync(DocumentStampPageReview expected, int signatureId,
         CancellationToken token)
     {
@@ -91,7 +91,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         }, token);
     }
 
-    /// <summary>Разделяет срок вызывающей стороны между проверками до и после чтения и самим чтением; отклоняет отсутствующие, лишние и изменённые сохранённые строки штампов.</summary>
+    /// <summary>Shares the caller's deadline across before/read/after and rejects missing/extra/changed persisted stamp rows.</summary>
     private async Task<DocumentStampPageResult> ReadPageCoreAsync(DocumentSignatureSnapshot expected, int page, CancellationToken token)
     {
         var before = await signatures.ReadAsync(expected.Scope, token).ConfigureAwait(false);
@@ -123,7 +123,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         return new(DocumentStampReviewOutcome.Available, new(baseline, page, source.Rotation, rows));
     }
 
-    /// <summary>Принимает знаковые координаты и углы, но отклоняет неполную геометрию, повторные идентификаторы и строки других изображений.</summary>
+    /// <summary>Accepts signed coordinates/angles but not incomplete geometry, duplicate identities or cross-image rows.</summary>
     private static void ValidateRows(DocumentSignatureSnapshot baseline, int page, int rotation, ImmutableArray<DocumentStampOverlay> rows)
     {
         if (rotation is not (0 or 90 or 180 or 270)) throw DocumentStampReadDiagnostic.Invalid("PageMetadata", "InvalidPageRotation", actual: rotation);
@@ -157,7 +157,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
         if (expected.Scope.ImageId is not > 0) throw new ArgumentException("An actual image is required.", nameof(expected));
     }
 
-    /// <summary>Управляет единым сроком операции и записывает только безопасные область и время; закрытые геометрия, байты и названия не попадают в журнал.</summary>
+    /// <summary>Owns one operation deadline and records safe scope/timing only; private geometry/bytes/captions never enter logs.</summary>
     private async Task<T> Run<T>(string operation, DocumentSignatureScope target, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
@@ -198,7 +198,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
             int depth = 0;
             for (Exception? cause = error; cause is not null && depth < 8; cause = cause.InnerException, depth++)
             {
-                // Только идентификаторы методов: без сообщений исключений, путей файлов, текста SQL и значений параметров.
+                // Method identities only: never exception messages, file paths, SQL text or parameter values.
                 var frames = new StackTrace(cause, false).GetFrames() ?? [];
                 string methods = string.Join(";", frames.Take(12).Select(f => f.GetMethod()).Where(m => m is not null)
                     .Select(m => m!.DeclaringType?.FullName + "." + m.Name));

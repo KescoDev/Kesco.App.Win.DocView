@@ -8,7 +8,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Метаданные восстановления DPAPI текущего пользователя для исходного реального завершения, сохраняемые только в существующем журнале.</summary>
+/// <summary>Current-user DPAPI recovery metadata for original native completion, stored only in the existing journal.</summary>
 /// <remarks>Uses the established current-user no-UI protection primitive. Recovery inputs are never logged,
 /// used to reopen source files or passed to content dispatch. Old records without a capture remain gated.
 /// Metadata above the bound refuses before preparation; no plaintext companion store exists.</remarks>

@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный диалог видимости всех, собственных, выбранных и скрытых заметок с виртуализированным списком подписей только метаданных.</summary>
+/// <summary>Source all/own/checked/hidden note visibility dialog with a virtualized metadata-only label list.</summary>
 /// <remarks>Owns its detached model and joins the author read before actual closure. The parent surface
 /// owns the finite request and applies the returned filter after closure; this window never changes
 /// image history/output. Group metadata for the full retained document loads without decoding offscreen pixels.</remarks>
@@ -70,7 +70,7 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
         try { await model.DisposeAsync(); }
         finally
         {
-            // Уже завершённая загрузка может освободиться синхронно. WPF запрещает Close внутри исходного стека OnClosing.
+            // An already completed load may dispose synchronously. WPF forbids Close inside the original OnClosing stack.
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
         }
     }

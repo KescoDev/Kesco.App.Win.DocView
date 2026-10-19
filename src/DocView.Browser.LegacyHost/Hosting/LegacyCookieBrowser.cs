@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Перехватывает системное событие закрытия страницы до уничтожения документа MSHTML.</summary>
+/// <summary>Intercepts the native page-close event before MSHTML destroys its document.</summary>
 /// <remarks>No ObjectForScripting, HTTP callback or JavaScript message bridge is installed.
 /// The host reads Document.Cookie on its owning STA, just as legacy Web dialogs do.</remarks>
 internal sealed class LegacyCookieBrowser : WebBrowser
@@ -115,7 +115,7 @@ internal sealed class LegacyCookieBrowser : WebBrowser
         public void WindowClosing(bool child, ref bool cancel)
         {
             owner.ScriptCloseRequested?.Invoke(child);
-            // Встроенный узел принадлежит рабочему столу, а не кадру. Признак закрытия в Cookie читается до завершения работы.
+            // The embedded host belongs to the desktop, not to a frame. Cookie close is read before teardown.
             owner.PageClosing?.Invoke(owner, EventArgs.Empty); cancel = true;
         }
         public void NewWindow3(ref object dispatch, ref bool cancel, uint flags, string context, string address)
@@ -137,8 +137,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     }
     protected override void WndProc(ref Message message)
     {
-        // WebBrowser намеренно отвергает Control.UseWaitCursor. Ограничиваем курсор встроенным
-        // собственным представлением без изменения курсора базы данных приложения.
+        // WebBrowser deliberately rejects Control.UseWaitCursor. Keep this cursor local
+        // to the embedded native view, without changing the application's DB cursor.
         if (message.Msg == 0x20)
         {
             bool wait = IsLoading || IsDesktopWaiting;
@@ -147,8 +147,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
             ReportCursor(wait);
             return;
         }
-        // Точный исходный путь ExtendedBrowserControl.WndProc/WBWantsToClose.
-        // Читаем Document.Cookie до передачи собственного уведомления об уничтожении.
+        // Exact ExtendedBrowserControl.WndProc/WBWantsToClose source path.
+        // Read Document.Cookie before forwarding the native destroy notification.
         if (!Disposing && !IsDisposed && message.Msg == 0x210 && (message.WParam.ToInt64() & 0xffff) == 2)
             PageClosing?.Invoke(this, EventArgs.Empty);
         base.WndProc(ref message);

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Однократная передача готового асинхронного дескриптора чтения и независимого удержания чтения существующего владельца источника.</summary>
+/// <summary>One-shot transfer of a finished async read handle and the existing source owner's independent reader hold.</summary>
 /// <remarks>Created only by the sealed B13 provider; future infrastructure bridge passes the constructor callback
 /// its handle/length/release function without a path, reflection, a second store or a reference to B14 contracts.
 /// Before transfer this object owns stream/hold and observed cancellation cleanup; after transfer the consumer owns
@@ -25,10 +25,10 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
     private Task? cleanup;
     private bool transferred, constructing, streamReleased, holdReleased, cleanupFailureObserved;
 
-    /// <summary>Готовая точная длина байтов, зафиксированная поставщиком под защитой; её чтение не выполняет ввод-вывод.</summary>
+    /// <summary>Completed exact byte length captured by the provider under its seal; reading it performs no I/O.</summary>
     internal long Length { get; }
 
-    /// <summary>Принимает владение только после проверки скалярного контракта дескриптора; при ошибке конструктора ресурсы остаются у вызывающей стороны.</summary>
+    /// <summary>Accepts ownership only after validating the scalar handle contract; caller retains resources on constructor failure.</summary>
     internal FinishedDocumentSaveArtifactBorrow(FileStream stream, long length,
         Func<CancellationToken, ValueTask> releaseHold, CancellationToken[] cancellation, ILogger? logger = null, Guid diagnosticItem = default)
     {
@@ -48,7 +48,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
                 }, this));
     }
 
-    /// <summary>Атомарно передаёт дескриптор, точную длину и обработчик освобождения удержания одному доверенному синхронному конструктору.</summary>
+    /// <summary>Atomically passes handle, exact length and hold-release callback to one trusted synchronous constructor.</summary>
     /// <remarks>Callback must be short, perform no I/O/await and not call this owner recursively. Its failure/null
     /// transfers nothing: caller must await DisposeAsync. Successful consumer owns the handle; this wrapper's Dispose
     /// becomes a no-op. Cancellation before the commit point refuses transfer and starts owned cleanup.</remarks>
@@ -66,7 +66,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
                 T consumer;
                 try { consumer = construct(stream, Length, ReleaseTransferredHoldAsync) ?? throw new InvalidOperationException(); }
                 catch (Exception error) { Trace("ConstructConsumer", "Failed", error); throw new InvalidOperationException("Finished artifact consumer construction did not complete."); }
-                // Отмена и освобождение не могут вмешаться, пока этот короткий конструктор закрепляет владение.
+                // Cancellation/dispose cannot interleave while this short constructor commits ownership.
                 transferred = true; ForgetRegistrationsUnderLock(); Trace("Transfer", "Transferred"); return consumer;
             }
             finally
@@ -77,7 +77,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         }
     }
 
-    /// <summary>Наблюдает отмену и очистку до передачи либо повторяет их независимые неуспешные шаги; переданный поток не забирает обратно.</summary>
+    /// <summary>Observes pre-transfer cancellation/cleanup or retries its failed independent steps; never reclaims a transferred stream.</summary>
     public ValueTask DisposeAsync()
     {
         lock (stateSync)
@@ -87,7 +87,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         }
     }
 
-    /// <summary>Запускает не более одной наблюдаемой попытки закрытия; неуспешная попытка остаётся повторяемой у того же владельца.</summary>
+    /// <summary>Starts at most one observed close attempt; a failed attempt remains retryable on this same owner.</summary>
     private Task BeginCleanupUnderLock(bool allowRetry = false)
     {
         if (cleanup is null || allowRetry && cleanup.IsFaulted && cleanupFailureObserved)
@@ -97,7 +97,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         return cleanup;
     }
 
-    /// <summary>Сообщает ошибку автоматического закрытия до следующего явного повтора; обработчики отмены не скрывают её повторными попытками.</summary>
+    /// <summary>Surfaces a failed automatic close before allowing a subsequent explicit retry; cancellation callbacks never hide it by retrying.</summary>
     private async ValueTask ObserveCleanupAsync(Task attempt)
     {
         try { await attempt.ConfigureAwait(false); }
@@ -108,7 +108,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         }
     }
 
-    /// <summary>Завершает владение регистрацией и независимо пытается освободить поток и удержание, сохраняя ошибки для явного повтора.</summary>
+    /// <summary>Drains registration ownership and attempts stream/hold release independently, preserving failures for explicit retry.</summary>
     private async Task CleanupBeforeTransferAsync()
     {
         lock (stateSync) ForgetRegistrationsUnderLock();
@@ -124,7 +124,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         Trace("ReleaseCapture", "Released");
     }
 
-    /// <summary>Однократно освобождает только существующее удержание владельца; потребитель независимо закрывает собственный поток.</summary>
+    /// <summary>Releases only the existing owner hold, once; the consumer independently closes its own stream.</summary>
     /// <remarks>No filesystem I/O or delete. Cancellation refuses this release attempt without losing the callback;
     /// a later explicit call retries. Consumer must not release its hold while still needing the source lifetime.</remarks>
     private async ValueTask ReleaseOwnerHoldAsync(CancellationToken token)
@@ -140,7 +140,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         finally { holdGate.Release(); }
     }
 
-    /// <summary>Отклоняет обработчики неуспешного или ещё выполняющегося конструктора; только успешная передача даёт потребителю ответственность освобождения.</summary>
+    /// <summary>Refuses callbacks captured from a failed/in-progress constructor; only successful transfer grants consumer release ownership.</summary>
     private ValueTask ReleaseTransferredHoldAsync(CancellationToken token)
     {
         lock (stateSync)
@@ -148,14 +148,14 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
         return ReleaseOwnerHoldAsync(token);
     }
 
-    /// <summary>Снимает регистрацию без синхронного ожидания обработчика отмены; конкурирующий обработчик наблюдает зафиксированное состояние.</summary>
+    /// <summary>Unregisters without synchronously waiting for a cancellation callback; a racing callback observes committed state.</summary>
     private void ForgetRegistrationsUnderLock()
     {
         foreach (var registration in registrations) registration.Unregister();
         registrations.Clear();
     }
 
-    /// <summary>Связывает даже вызванную отменой очистку с исходным получением без раскрытия дескрипторов источника и путей.</summary>
+    /// <summary>Correlates even cancellation-driven cleanup to its original acquire event without exposing source handles or paths.</summary>
     private void Trace(string step, string outcome, Exception? error = null)
     {
         try
@@ -164,6 +164,6 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
                 new EventId(error is null ? 2422 : 2423, error is null ? "FinishedArtifactHoldPhase" : "FinishedArtifactHoldFailure"), error,
                 "Finished artifact hold {RequestId} item {ItemId} {Step} ended with {Outcome}", diagnosticRequest, diagnosticItem, step, outcome);
         }
-        catch { /* Общий приёмник не может повлиять на однократную передачу и повтор очистки. */ }
+        catch { /* The common sink cannot affect one-shot transfer or cleanup retry. */ }
     }
 }

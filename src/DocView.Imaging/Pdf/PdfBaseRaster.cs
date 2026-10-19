@@ -3,7 +3,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Владеет одной областью исходной сетки PDF без аннотаций для явного монохромного преобразования TIFF или PDF.</summary>
+/// <summary>Owns one annotation-free PDF source-grid ROI for explicit TIFF or PDF monochrome conversion.</summary>
 /// <remarks>Only initialized supervised native workers may create this synchronous resource. The caller
 /// lends a page/document, observes cancellation around native calls and owns the external finite deadline.
 /// PDFium normalizes source rotation/boxes before the supplied source-grid matrix. No viewport/cache,
@@ -14,12 +14,12 @@ internal sealed class PdfBaseRaster : IDisposable
     private FpdfBitmapT? bitmap;
     private PdfBaseRaster(FpdfBitmapT bitmap, PdfRasterWindow window) { this.bitmap = bitmap; Window = window; }
 
-    /// <summary>Фактическое окно выборки источника; исходная обрезка в пунктах остаётся у вызывающей стороны.</summary>
+    /// <summary>Actual sampled source window; original point-space crop remains owned by the caller.</summary>
     internal PdfRasterWindow Window { get; }
-    /// <summary>Заимствует непрозрачный битмап BGRx до освобождения растра; владение не передаётся.</summary>
+    /// <summary>Borrows the opaque BGRx bitmap until this raster is disposed; ownership cannot transfer.</summary>
     internal FpdfBitmapT Bitmap => bitmap ?? throw new ObjectDisposedException(nameof(PdfBaseRaster));
 
-    /// <summary>Использует прежнюю полную сетку SizeF/int и покрывающие края области без учёта DPI монитора и размера просмотра.</summary>
+    /// <summary>Uses legacy SizeF/int full grid and covering ROI edges; no monitor DPI or preview size is consulted.</summary>
     internal static PdfRasterWindow Describe(NativeEditingPage page, PageRenderRegion crop)
     {
         if (PdfSourceGeometry.TryCreate(page) is null) throw new UnsupportedDocumentFeaturesException();
@@ -29,7 +29,7 @@ internal sealed class PdfBaseRaster : IDisposable
         return result;
     }
 
-    /// <summary>Передаёт отрисованную область после подтверждения фактических правил формата; аннотации не рисуются.</summary>
+    /// <summary>Transfers a rendered ROI after confirming effective native semantics; no annotations are drawn.</summary>
     internal static PdfBaseRaster Create(FpdfPageT page, NativeEditingPage prepared, PageRenderRegion crop, CancellationToken token)
     {
         var window = Describe(prepared, crop); token.ThrowIfCancellationRequested();
@@ -55,14 +55,14 @@ internal sealed class PdfBaseRaster : IDisposable
                 F = -window.Top
             };
             using var clip = new FS_RECTF_ { Left = 0, Top = 0, Right = window.Width, Bottom = window.Height };
-            // Нулевые признаки исключают оформление аннотаций; правила заметок отдельно применяет владеющий модуль записи.
+            // Flags zero omit annotation appearances; note policy is applied separately by the owning writer.
             fpdfview.FPDF_RenderPageBitmapWithMatrix(bitmap, page, matrix, clip, 0);
             token.ThrowIfCancellationRequested(); return new(bitmap, window);
         }
         catch { fpdfview.FPDFBitmapDestroy(bitmap); throw; }
     }
 
-    /// <summary>Копирует заимствованное нормализованное окно BGR размером с плитку из области; целевой буфер принадлежит вызывающей стороне.</summary>
+    /// <summary>Copies a borrowed tile-sized normalized BGR window from this ROI; the caller owns the target buffer.</summary>
     internal unsafe void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token)
     {
         if (columns is < 1 or > 256 || rows is < 1 or > 256 || left < Window.Left || top < Window.Top ||
@@ -81,7 +81,7 @@ internal sealed class PdfBaseRaster : IDisposable
         }
     }
 
-    /// <summary>Отклоняет неверные масштабы матрицы float библиотеки до выделения растра и отрисовки PDFium.</summary>
+    /// <summary>Rejects invalid native float matrix scales before raster allocation can reach PDFium rendering.</summary>
     private static float Single(double value)
     {
         float result = (float)value;
@@ -89,6 +89,6 @@ internal sealed class PdfBaseRaster : IDisposable
         return result;
     }
 
-    /// <summary>Уничтожает только память данной области; исходные страница, документ и буферы плиток TIFF имеют отдельных владельцев.</summary>
+    /// <summary>Destroys only this ROI allocation; source page/document and TIFF tile buffers have separate owners.</summary>
     public void Dispose() { if (bitmap is not { } value) return; bitmap = null; fpdfview.FPDFBitmapDestroy(value); }
 }

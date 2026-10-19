@@ -85,7 +85,7 @@ flowchart TD
 |---|---|
 | Просмотр: [DocumentRenditionCache](../../src/DocView.Application/Content/DocumentRenditionCache.cs) | Ограниченный LRU с неизменными `PageFrame`; ключ включает контекст доступа, изображение, страницу, размер, поворот и назначение. |
 | Редактор: [EditingRenditionCache](../../src/DocView.Application/DocumentEditingSession/EditingRenditionCache.cs) | Отдельная ограниченная группа миниатюр; её ключ не зависит от общей ревизии аннотаций. |
-| WPF: [ThumbnailBitmapCache57.Get](../../src/DocView.Presentation.Wpf/Content/ThumbnailBitmapCache57.cs#L14) | Слабое соответствие `PageFrame → BitmapSource`. Повторная привязка того же кадра не создаёт новый битмап. Таблица не удерживает вытесненные кадры. |
+| WPF: [ThumbnailBitmapCache57.Get](../../src/DocView.Presentation.Wpf/Content/ThumbnailBitmapCache57.cs#L15) | Слабое соответствие `PageFrame → BitmapSource`. Повторная привязка того же кадра не создаёт новый битмап. Таблица не удерживает вытесненные кадры. |
 
 При первом показе `Get` вызывает `BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, …, pixels, width * 4)` и `Freeze()`. Здесь **96 DPI — параметры WPF-битмапа**, а не изменение разрешения исходного файла. Затем `Image` вписывает его в общую область с `Stretch.Uniform`.
 

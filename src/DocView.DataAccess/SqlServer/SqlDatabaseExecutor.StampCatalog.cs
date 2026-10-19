@@ -36,7 +36,7 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
             object? scalar = null;
             foreach (var statement in commands)
             {
-                deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); // Срок исполнения начинается после открытия или начала, независимо для каждого оператора.
+                deadline.CancelAfter(TimeSpan.FromSeconds(commandTimeoutSeconds)); // Execution budget starts after open/begin, independently for every statement.
                 await using var command = connection.CreateCommand(); command.CommandText = SqlTextFormatting.Format(statement.Sql); command.CommandType = CommandType.Text; ApplyCommandBudget(command, "Stamp.CatalogAdministration"); command.Transaction = batch;
                 foreach (var descriptor in statement.Parameters)
                 {
@@ -70,6 +70,6 @@ public sealed partial class SqlDatabaseExecutor : IOriginalStampSqlExecutor
             bool reported = PublishFailure(error, "Stamp.CatalogAdministration", CommandType.Text, connection.State == ConnectionState.Open, kind == DatabaseFailureKind.Timeout);
             throw new DatabaseFailureException(kind, operation, dispatched) { SqlDiagnosticPublished = reported };
         }
-        finally { if (batch is not null) try { await batch.DisposeAsync().ConfigureAwait(false); } catch { /* Очистка не может заменить наблюдаемый результат записи. */ } }
+        finally { if (batch is not null) try { await batch.DisposeAsync().ConfigureAwait(false); } catch { /* Cleanup cannot replace the observed write outcome. */ } }
     }
 }

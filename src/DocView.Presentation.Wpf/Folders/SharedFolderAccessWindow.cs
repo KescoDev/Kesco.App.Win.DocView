@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное представление разрешений владельца с сохранением списка сотрудников ShareWorkFolder, немедленных Add/Remove и флажка полного доступа.</summary>
+/// <summary>Owned owner-grant View preserving ShareWorkFolder's employee list, immediate Add/Remove and full-access checkbox.</summary>
 /// <remarks>One portable controller owns every read/write. The View owns a modern local lookup child and drains it
 /// before controller disposal. Close does not undo confirmed immediate writes. No SQL or grant rules live here.</remarks>
 internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
@@ -30,8 +30,8 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); body.Children.Add(footer);
         full.HorizontalAlignment = HorizontalAlignment.Center;
         AutomationProperties.SetAutomationId(full, "SharedAccess.FullAccess"); footer.Children.Add(full);
-        // События состояния покрывают также Toggle автоматизации интерфейса, не вызывающий событие Click указателя.
-        // Render подавляет эти события при восстановлении подтверждённого серверного снимка.
+        // State events also cover UI Automation Toggle, which does not raise the pointer Click event.
+        // Render suppresses these events while restoring the confirmed server snapshot.
         full.Checked += AccessChanged; full.Unchecked += AccessChanged; full.Indeterminate += AccessChanged;
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "SharedAccess.Status"); footer.Children.Add(status);
         var commands = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 5) }; footer.Children.Add(commands);
@@ -42,8 +42,8 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         nameStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
         nameStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 40d));
         nameStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
-        // Существующее подтверждённое имя остаётся в колонке; три компактные строки сохраняют
-        // читаемость длинных разрешённых подписей без неограниченного роста строки.
+        // The existing confirmed name stays in its column; three compact lines keep
+        // long authorized captions readable without growing a row without a bound.
         AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), ElementStyle = nameStyle, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Доступ", Binding = new Binding(nameof(SharedFolderGrant.Access)) { Converter = new AccessCaption() }, Width = 104 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(SharedFolderGrant.RecipientId)) { StringFormat = "SharedAccess.Recipient.{0}" })); style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(SharedFolderGrant.RecipientName)))); list.RowStyle = style;
@@ -53,7 +53,7 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private bool Writable => !closing && !choosing && !controller.IsBusy && !controller.IsUncertain && controller.Available;
     private SharedFolderGrant[] Selected() => list.SelectedItems.Cast<SharedFolderGrant>().ToArray();
-    /// <summary>Фиксирует выбранные версии и желаемое право до возможного отображения заменяющего снимка при записи из очереди.</summary>
+    /// <summary>Captures the selected revisions and intended right before a queued write can render a replacement snapshot.</summary>
     private async void AccessChanged(object sender, RoutedEventArgs e)
     {
         if (rendering || !Writable) return;

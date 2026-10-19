@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Прежнее указание авторства Employee.ShortName для подтверждённого сеанса БД без изменения схемы.</summary>
+/// <summary>Legacy Employee.ShortName attribution for the authenticated DB session; no schema changes.</summary>
 /// <remarks>SQL2008R2-compatible read, using the same SID identity as archive/capability providers. Russian ФИО
 /// is the source GetEmployee(false) field, independently of UI language/substitution. DataAccess owns connection,
 /// timeout/error translation; group/name is never placed in SQL text or diagnostics. No cross-DB write occurs.</remarks>

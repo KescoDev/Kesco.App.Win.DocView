@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владелец MVVM ручных и автоматических отметок сообщений, регистрации общей истории и сверки после записи.</summary>
+/// <summary>MVVM owner of manual and automatic message marks, shared-history registration and post-write reconciliation.</summary>
 /// <remarks>UI-context entry points. A capacity-one write queue serializes actions; repeats while busy share the accepted task.
 /// A separate latest-selection queue owns at most one cancellable deadline wait and one pending selection.
 /// This wait implements legacy ReadTimeout, never periodic polling. Each task/resource has an owning consumer;
@@ -23,17 +23,17 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
     private long selectionRevision;
     private bool disposed, suspended;
     private MessageReadOptions? options;
-    /// <summary>Одна принятая запись и её сверка владеют контроллером; окно блокирует конфликтующие редакторы и историю.</summary>
+    /// <summary>One accepted write (and its reconciliation) owns this controller; the window disables conflicting editors/history.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Неизвестный исход записи запрещает новую отметку до явного обновления архива.</summary>
+    /// <summary>Unknown write outcome blocks another mark until an explicit archive refresh.</summary>
     public bool RequiresRefresh { get; private set; }
-    /// <summary>Безопасный исход записи или настройки, включая подтверждённый частичный прогресс после отмены или ошибки.</summary>
+    /// <summary>Safe write/configuration outcome; includes confirmed partial progress after cancellation/failure.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Наблюдается только в контексте представления владельца.</summary>
+    /// <summary>Observed only on the owning presentation context.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Однократно загружает настройки задержки; ошибка запрещает автоматическую отметку, сохраняя ручные команды.</summary>
+    /// <summary>Loads existing delay settings once; failure disables automatic marking while manual commands remain available.</summary>
     public Task InitializeAsync() => initialization ??= InitializeCoreAsync();
-    /// <summary>Управляет загрузкой настроек на время жизни окна; при ошибке поставщика нет запасной записи и скрытого значения по умолчанию.</summary>
+    /// <summary>Owns settings loading for this window lifetime; no fallback writes or hidden default on provider failure.</summary>
     private async Task InitializeCoreAsync()
     {
         long revision = optionsRevision;
@@ -41,7 +41,7 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception) { Status = "Не удалось загрузить настройку автопрочтения. Доступна ручная отметка."; Changed(); }
     }
-    /// <summary>Запускает один срок ожидания по реальному времени после разрешённого выбора одного документа; смена выбора отменяет устаревшее ожидание.</summary>
+    /// <summary>Arms one real-time deadline after an authorized single-document selection; changing selection cancels obsolete waiting.</summary>
     public void ArmAutomatic(int documentId, bool unread)
     {
         CancelAutomatic();
@@ -49,20 +49,20 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         selections.Writer.TryWrite(new(selectionRevision, documentId, (timeProvider ?? TimeProvider.System).GetUtcNow().AddMilliseconds(options.DelayMilliseconds)));
         autoConsumer ??= ConsumeAutomaticAsync();
     }
-    /// <summary>Отменяет ожидающую автоматическую работу, не отменяя уже принятую в очередь изменений запись.</summary>
+    /// <summary>Invalidates pending automatic work without cancelling a write already accepted into the mutation queue.</summary>
     public void CancelAutomatic()
     {
         selectionRevision++; waiting?.Cancel();
         while (selections.Reader.TryRead(out _)) { }
     }
-    /// <summary>Явная отмена пользователя прекращает ожидание и текущий ввод-вывод; ранее записанные кортежи остаются в истории.</summary>
+    /// <summary>Explicit user cancellation stops waiting and current I/O; previously committed tuples remain in history.</summary>
     public void Cancel() { CancelAutomatic(); writeCancellation?.Cancel(); }
-    /// <summary>Окно владельца приостанавливает автоматический вход на время редакторов и истории; возобновление не запускает таймер для неизменённых документов.</summary>
+    /// <summary>The owning window suspends automatic entry during editors/history; it does not rearm unchanged documents on resume.</summary>
     public void SetSuspended(bool value)
     { if (suspended == value) return; suspended = value; if (value) CancelAutomatic(); }
-    /// <summary>Явное успешное обновление архива снимает запрет интерфейса после неизвестного исхода записи; прежняя операция не повторяется.</summary>
+    /// <summary>Explicit successful archive refresh resolves the UI's uncertain-write gate; it never retries the previous operation.</summary>
     public void Reconciled() { RequiresRefresh = false; Changed(); }
-    /// <summary>Фиксирует выбранные идентификаторы и направление; Space вызывает с readOnly=true и никогда не создаёт отметку непрочитанного.</summary>
+    /// <summary>Captures selected IDs and direction; Space calls with readOnly=true and never creates an unread mark.</summary>
     public Task MarkAsync(IReadOnlyList<WorkDocument> documents, bool readOnly = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active;
@@ -70,7 +70,7 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         if (documents.Count == 0 || RequiresRefresh || suspended || (readOnly && !read)) return Task.CompletedTask;
         return Enqueue(documents.Select(d => d.DocumentId).Distinct().ToArray(), read);
     }
-    /// <summary>Штатная отметка базы перед составлением сообщения по зафиксированным идентификаторам без вымышленных строк Work.</summary>
+    /// <summary>Original pre-compose database mark using captured IDs without fabricated Work rows.</summary>
     public Task MarkCapturedIdsAsync(IReadOnlyList<int> documents)
     {
         ObjectDisposedException.ThrowIf(disposed, this); if (IsBusy) return active;
@@ -78,9 +78,9 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         if (ids.Length is 0 or > 100 || ids.Any(id => id <= 0) || ids.Distinct().Count() != ids.Length) throw new ArgumentException("Invalid message document selection.");
         return RequiresRefresh || suspended ? Task.CompletedTask : Enqueue(ids, true);
     }
-    /// <summary>При завершении владелец отменяет единственную принятую отметку перед ожиданием команды подготовки сообщения.</summary>
+    /// <summary>Owner cancels the one accepted mark before joining a pre-compose command during shutdown.</summary>
     public void CancelPendingWrites() { if (!disposed) writeCancellation?.Cancel(); }
-    /// <summary>Принимает одно зафиксированное изменение и создаёт отменяемый ресурс; обработчик владеет освобождением и завершением.</summary>
+    /// <summary>Accepts one captured mutation and creates its cancellable resource; the consumer owns disposal/completion.</summary>
     private Task Enqueue(int[] ids, bool read)
     {
         CancelAutomatic(); IsBusy = true;
@@ -89,7 +89,7 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         if (!writes.Writer.TryWrite(new(ids, read, completion, writeCancellation))) throw new InvalidOperationException("Message mutation queue invariant violated.");
         writeConsumer ??= ConsumeWritesAsync(); Changed(); return active;
     }
-    /// <summary>Последовательно наблюдает записанные кортежи и всегда пытается выполнить сверку только чтением после попытки записи.</summary>
+    /// <summary>Serially observes committed tuples and always attempts a read-only reconciliation after an attempted write.</summary>
     private async Task ConsumeWritesAsync()
     {
         await foreach (var job in writes.Reader.ReadAllAsync())
@@ -113,7 +113,7 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
             }
         }
     }
-    /// <summary>Управляет одним ожиданием срока; источники команд отменяют его при смене выбора. Поставить запись в очередь может только всё ещё текущий выбор.</summary>
+    /// <summary>Owns one deadline wait; producers cancel it on selection changes. Only the still-current selection can enqueue a write.</summary>
     private async Task ConsumeAutomaticAsync()
     {
         await foreach (var job in selections.Reader.ReadAllAsync())
@@ -133,7 +133,7 @@ public sealed partial class MessageReadViewModel(MessageReadService service, Wor
         }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Отменяет автоматический обработчик и обработчик отметок, ожидает их завершения до освобождения общей истории, модели и журналирования.</summary>
+    /// <summary>Cancels and drains auto/mark consumers before the shared history, model and logging are disposed.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

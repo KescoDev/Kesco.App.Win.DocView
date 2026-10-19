@@ -2,10 +2,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Проверяет ограниченные запросы справочников формы поиска в пределах существующего срока браузера и безопасной диагностики.</summary>
+/// <summary>Validates bounded search-form directory reads under the browser's existing deadline and safe diagnostics.</summary>
 public sealed partial class CatalogBrowser
 {
-    /// <summary>Загружает страницу справочника типов, не читая документы и не меняя сохранённый набор найденного.</summary>
+    /// <summary>Loads a type-directory page without reading documents or changing the persisted Found set.</summary>
     public Task<LookupPage> PrintableTypesAsync(string text, PageRequest page, CancellationToken token) =>
         Run("Catalog.PrintableTypes", async ct =>
         {
@@ -14,7 +14,7 @@ public sealed partial class CatalogBrowser
             ValidateTypeNames(result.Items, page.Size); return result;
         }, token);
 
-    /// <summary>Читает точные названия форм для зафиксированных типа и фильтра; вызывающая сторона владеет возвращённой задачей и ожидает её.</summary>
+    /// <summary>Reads exact form names for a captured type/filter; caller owns and awaits the returned task.</summary>
     /// <remarks>Invalid provider output cannot become an editor value. Cancellation propagates; no retries or UI context.</remarks>
     public Task<LookupPage> PrintedFormsAsync(int? typeId, string text, PageRequest page, CancellationToken token) =>
         Run("Catalog.PrintedForms", async ct =>

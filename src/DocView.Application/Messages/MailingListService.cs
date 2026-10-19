@@ -4,13 +4,13 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Операции управления списками для контроллеров управления, редактирования и составления сообщения.</summary>
+/// <summary>List-management use cases called by the manager/editor controllers and later the message composer.</summary>
 /// <remarks>No UI affinity. Caller owns each task. A cancellable 30-second deadline bounds each provider call;
 /// committed write receipts survive late cancellation. No retry or logging of names/recipients.
 /// The provider owns authorization, transaction boundaries and localized mapping.</remarks>
 public sealed class MailingListService(IMailingListStore store, ILogger<MailingListService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Загружает страницу видимых списков без чтения участников каждого списка.</summary>
+    /// <summary>Loads one visible list page without reading every list's participants.</summary>
     public async Task<SelectionPage<MailingListSummary>> ListAsync(PageRequest page, bool byAuthor, CancellationToken token)
     {
         var result=await RunAsync("List", ct=>store.ListAsync(page,byAuthor,ct),token).ConfigureAwait(false);
@@ -18,7 +18,7 @@ public sealed class MailingListService(IMailingListStore store, ILogger<MailingL
         if(result.Items.Any(x=>string.IsNullOrEmpty(x.Name)))throw new InvalidDataException("Invalid mailing list name.");
         return result;
     }
-    /// <summary>Загружает содержимое для просмотра и правки; null сообщает об удалении или отзыве видимости.</summary>
+    /// <summary>Loads contents for viewing/editing; null reports deletion or revoked visibility.</summary>
     public async Task<MailingListDetails?> GetAsync(int id,CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
@@ -28,14 +28,14 @@ public sealed class MailingListService(IMailingListStore store, ILogger<MailingL
             throw new InvalidDataException("Invalid mailing list details.");
         ValidateEmployees(result.Members);ValidateEmployees(result.SharedWith);return result;
     }
-    /// <summary>Ограничивает поисковый ввод и размер результата; пустой запрос открывает просмотр, а не весь справочник.</summary>
+    /// <summary>Bounds search input and result size; an empty query browses rather than loading the complete directory.</summary>
     public async Task<SelectionPage<MessageEmployee>> SearchAsync(string query,PageRequest page,CancellationToken token)
     {
         if(query.Length>200)throw new ArgumentException("Поисковая строка слишком длинная.",nameof(query));
         var result=await RunAsync("Employees",ct=>store.SearchEmployeesAsync(query,page,ct),token).ConfigureAwait(false);
         ValidatePage(result,page,x=>x.Id);ValidateEmployees(result.Items);return result;
     }
-    /// <summary>Проверяет и фиксирует пользовательский ввод до атомарного создания или замены имени и участников собственного списка.</summary>
+    /// <summary>Validates/captures user input before atomically creating or replacing an own list's name and members.</summary>
     public async Task<int?> SaveAsync(int? id,string name,IEnumerable<int> members,CancellationToken token)
     {
         if(id.HasValue)ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id.Value);
@@ -44,13 +44,13 @@ public sealed class MailingListService(IMailingListStore store, ILogger<MailingL
         if(result is <=0 || (result.HasValue && id.HasValue && result!=id))throw new InvalidDataException("Invalid mailing list receipt.");
         return result;
     }
-    /// <summary>Заменяет только общий доступ; пустой набор снимает все разрешения, не меняя список участников.</summary>
+    /// <summary>Replaces sharing only; an empty collection removes all grants without modifying the member list.</summary>
     public Task<bool> ShareAsync(int id,IEnumerable<int> employees,CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);var captured=MailingListRules.CaptureEmployees(employees,true);
         return RunAsync("Share",ct=>store.ShareAsync(id,captured,ct),token);
     }
-    /// <summary>Удаляет зафиксированный собственный список после подтверждения; false означает потерю доступности или возможности записи.</summary>
+    /// <summary>Deletes the captured own list after confirmation; false means it is no longer writable/available.</summary>
     public Task<bool> DeleteAsync(int id,CancellationToken token)
     {ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);return RunAsync("Delete",ct=>store.DeleteAsync(id,ct),token);}
 
@@ -58,7 +58,7 @@ public sealed class MailingListService(IMailingListStore store, ILogger<MailingL
     {if(rows.Any(x=>x.Id<=0 || string.IsNullOrEmpty(x.Name)) || rows.Select(x=>x.Id).Distinct().Count()!=rows.Count)throw new InvalidDataException("Invalid mailing employees.");}
     private static void ValidatePage<T>(SelectionPage<T> page,PageRequest request,Func<T,int> id)
     {if(page.Items.Count>request.Size || page.Items.Any(x=>id(x)<=0) || page.Items.Select(id).Distinct().Count()!=page.Items.Count)throw new InvalidDataException("Invalid selection page.");}
-    /// <summary>Управляет сроком и диагностикой каждого вызова. Ошибки остаются безопасными и наблюдаются ожидающим контроллером.</summary>
+    /// <summary>Owns per-call deadline/diagnostics. Errors remain sanitized and are observed by the awaiting controller.</summary>
     private async Task<T> RunAsync<T>(string operation,Func<CancellationToken,Task<T>> action,CancellationToken token)
     {
         using var deadline=new DocView.Application.DatabaseAwareDeadline(timeout??TimeSpan.FromSeconds(30));

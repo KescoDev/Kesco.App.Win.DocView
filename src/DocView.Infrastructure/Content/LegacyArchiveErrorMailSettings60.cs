@@ -2,7 +2,7 @@ using Microsoft.Win32;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Прежние ретранслятор SMTP и адрес поддержки LogModule, читаемые без изменения значений реестра.</summary>
+/// <summary>Legacy LogModule SMTP relay and support address, read without modifying registry values.</summary>
 public sealed record LegacyArchiveErrorMailSettings60(string? SmtpServer, string? SupportEmail)
 {
     public const string RegistryPath = @"Software\Kesco";
@@ -17,7 +17,7 @@ public sealed record LegacyArchiveErrorMailSettings60(string? SmtpServer, string
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
-            // Отсутствующие или недоступные настройки оставляют устойчиво сохранённый элемент в ожидании следующего настроенного запуска.
+            // Missing/inaccessible settings leave the durable item pending for a later configured launch.
             return new(null, null);
         }
     }

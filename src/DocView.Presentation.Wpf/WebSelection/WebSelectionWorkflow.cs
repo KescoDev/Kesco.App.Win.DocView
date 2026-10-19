@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Связывает отделённые прежние поисковые редакторы с общим ограниченным контроллером веб-выбора и собственным представлением браузера.</summary>
+/// <summary>Connects detached legacy search editors to the shared finite web-selection controller and owned browser View.</summary>
 /// <remarks>The parent editor disables draft changes while awaiting this adapter and supplies its close token.
 /// Each invocation captures a new revision and returns only Application-validated IDs with authoritative directory
 /// captions, in page-supplied order. Empty configuration fails explicitly without opening production pages.
@@ -17,11 +17,11 @@ internal sealed class WebSelectionWorkflow(DesktopWebSelectionRuntime runtime, W
     CatalogBrowser catalog, ILogger logger, IWebFormAddressReader? databaseAddresses = null)
 {
     private long revision;
-    /// <summary>Сохраняет назначение выбора сотрудников и возвращает отделённый результат точно запрашивающему первому или второму списку.</summary>
+    /// <summary>Preserves employee chooser purpose and returns a detached result for exactly the requesting first/second list.</summary>
     internal Task<IReadOnlyList<LookupEntry>?> ChooseEmployeesAsync(Window owner, SearchEmployeeChooserRequest request, CancellationToken token)
         => ChooseAsync(owner, LookupKind.Employee, configuration.EmployeeSelector,
             new("employee", true, request.Query, request.MessageParties, request.SecondList), token);
-    /// <summary>Возвращает лиц отделённому списку PersonBlock; запись недавнего использования остаётся у существующей операции Application.</summary>
+    /// <summary>Returns persons for the detached PersonBlock list; recent-use writes remain owned by its existing Application workflow.</summary>
     internal Task<IReadOnlyList<LookupEntry>?> ChoosePersonsAsync(Window owner, string query, CancellationToken token)
         => ChooseAsync(owner, LookupKind.Person, configuration.PersonSelector, new("person", true, query), token);
     private async Task<IReadOnlyList<LookupEntry>?> ChooseAsync(Window owner, LookupKind kind, Uri? address, BrowserLookupIntent intent, CancellationToken token)

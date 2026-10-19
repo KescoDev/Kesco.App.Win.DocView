@@ -1,18 +1,18 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Замкнутые диагностические результаты без идентификаторов драйвера и произвольного текста системных исключений.</summary>
+/// <summary>Closed diagnostic outcomes: no driver identifiers or arbitrary native exception text.</summary>
 public enum PreviewAccelerationOutcome
 {
-    /// <summary>Операция GPU не запрашивалась.</summary>
+    /// <summary>No GPU operation has been requested.</summary>
     NotAttempted,
-    /// <summary>Фактическая проверка оборудования успешна, последнее рисование завершилось чтением результата GPU.</summary>
+    /// <summary>The actual hardware probe succeeded and the last draw completed with GPU readback.</summary>
     Gpu,
-    /// <summary>Совместимый контекст отсутствовал либо инициализация или проверка завершилась ошибкой.</summary>
+    /// <summary>No compatible context was available or initialization/probe failed.</summary>
     CpuUnavailable,
-    /// <summary>Ускорение явно отключено владельцем рабочего процесса.</summary>
+    /// <summary>Acceleration was explicitly disabled by the worker owner.</summary>
     CpuDisabled,
-    /// <summary>Операция превысила пределы текстур или целей устройства.</summary>
+    /// <summary>The operation exceeded the device texture/target limits.</summary>
     CpuSizeLimit,
-    /// <summary>Ранее работавший GPU отказал и остаётся отключённым на срок данного средства отрисовки.</summary>
+    /// <summary>A previously usable GPU failed; it stays disabled for this renderer lifetime.</summary>
     CpuDeviceFailure
 }

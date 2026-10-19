@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Проверка реального архивного вывода; переносимое состояние владеет исходными данными, технические интерфейсы — всеми действиями SQL и файлов.</summary>
+/// <summary>Native archive output review; portable state owns captures and technical ports own all SQL/file effects.</summary>
 /// <remarks>Parent awaits actual close after command/stream/worker cleanup. Failure retains the same visible model
 /// and original audit identity; no replacement owner or implicit resubmission.</remarks>
 internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
@@ -77,7 +77,7 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => closed.TrySetResult();
         Loaded += async (_, _) => await model.Load.ExecuteAsync();
     }
-    /// <summary>Завершается только после фактического закрытия видимой проверки и собственной очистки результатов.</summary>
+    /// <summary>Completes only after the visible review and its owned output cleanup have actually closed.</summary>
     internal Task ShowAsync() { Show(); return closed.Task; }
     private static Binding Edit(string name) => new(name) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged };
     private sealed record CollisionChoice(DiskOutputCollisionIntent Value, string Caption);
@@ -121,8 +121,8 @@ internal sealed class ArchiveImageOutputWindow : Window, IOwnedLookupWindow
         try
         {
             await model.DisposeAsync(); allowClose = true;
-            // Даже синхронная очистка должна выйти из исходного отменённого OnClosing до повторного Close.
-            // WPF отказывает при повторном входе в Close, иначе оставляя allowClose=true с незавершённым подтверждением закрытия.
+            // Even synchronous cleanup must leave the original cancelled OnClosing before calling Close again.
+            // WPF refuses a reentrant Close, otherwise leaving allowClose=true with an uncompleted closed receipt.
             await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
         }
         catch (Exception error)

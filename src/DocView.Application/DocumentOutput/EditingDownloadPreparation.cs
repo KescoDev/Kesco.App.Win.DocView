@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Владеет одним неизменным результатом текущего редактора; не даёт прав Download и не меняет контрольную точку черновика.</summary>
+/// <summary>Owns one immutable current-editor output; never grants Download rights or changes the draft checkpoint.</summary>
 /// <remarks>The existing editing queue creates an independent artifact. Ownership transfers before validation,
 /// so failure/cancellation retains cleanup here. Dispose only after all downstream finished borrows have drained.</remarks>
 public sealed class EditingDownloadPreparation(EditingDocumentSaveSource source, DocumentSaveSelection selection) : IAsyncDisposable
@@ -10,12 +10,12 @@ public sealed class EditingDownloadPreparation(EditingDocumentSaveSource source,
     private readonly SemaphoreSlim gate = new(1, 1);
     private IEditingArtifactLease? artifact;
     private bool attempted, disposed;
-    /// <summary>Точные черновик, версия и архивное исходное состояние, зафиксированные редактором.</summary>
+    /// <summary>Exact draft, revision and archive baseline captured by the editor.</summary>
     public EditingDocumentSaveSource Source { get; } = source ?? throw new ArgumentNullException(nameof(source));
-    /// <summary>Зафиксированные включённые или выбранные страницы и необязательный фрагмент; изменение остатка запрещено.</summary>
+    /// <summary>Captured included/selected pages and optional fragment; no remainder mutation is allowed.</summary>
     public DocumentSaveSelection Selection { get; } = selection ?? throw new ArgumentNullException(nameof(selection));
 
-    /// <summary>Однократно подготавливает через существующий реестр; возвращённый источник заимствуется до освобождения владельца.</summary>
+    /// <summary>Prepares once through the existing registry; returned lease is borrowed until this owner is disposed.</summary>
     public async Task<IEditingArtifactLease> PrepareAsync(DocumentEditingOwnerRegistry owners, CancellationToken token)
     {
         await gate.WaitAsync(token).ConfigureAwait(false);
@@ -35,7 +35,7 @@ public sealed class EditingDownloadPreparation(EditingDocumentSaveSource source,
         artifact = candidate;
     }
 
-    /// <summary>Дожидается подготовки и повторяет сохранённую очистку результата без повторения подготовки и аудита.</summary>
+    /// <summary>Joins preparation and retries retained output cleanup without replaying preparation or audit.</summary>
     public async ValueTask DisposeAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);

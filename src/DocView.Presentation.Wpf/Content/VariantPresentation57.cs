@@ -3,7 +3,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Только визуальное отображение прежних плиток; не меняет порядок модели содержимого и идентификатор выбранного варианта.</summary>
+/// <summary>UI-only legacy tile projection; does not reorder the content model or change selected variant identity.</summary>
 internal static class VariantPresentation57
 {
     internal static DocumentVariantChoice[] Order(IEnumerable<DocumentVariantChoice> choices) => choices

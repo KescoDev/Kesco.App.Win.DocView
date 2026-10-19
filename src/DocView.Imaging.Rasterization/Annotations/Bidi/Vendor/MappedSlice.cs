@@ -20,11 +20,16 @@ using System.Runtime.CompilerServices;
 
 namespace DocView.Imaging.Rasterization.BidiVendor.Utils
 {
-    /// <summary>Предоставляет сопоставленное представление среза массива с выбором произвольных индексов исходного массива.</summary>
+    /// <summary>
+    /// Provides a mapped view of an underlying slice array, selecting arbitrary indicies
+    /// from the source array
+    /// </summary>
     /// <typeparam name="T">The element type of the underlying array</typeparam>
     internal struct MappedSlice<T>
     {
-        /// <summary>Создаёт новый сопоставленный массив.</summary>
+        /// <summary>
+        /// Constructs a new mapped array
+        /// </summary>
         /// <param name="data">The data to be mapped</param>
         /// <param name="mapping">The index map</param>
         public MappedSlice(Slice<T> data, Slice<int> mapping)
@@ -36,16 +41,24 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
         Slice<T> _data;
         Slice<int> _mapping;
 
-        /// <summary>Возвращает базовый срез сопоставленного массива.</summary>
+        /// <summary>
+        /// Get the underlying slice for this mapped array
+        /// </summary>
         public Slice<T> Underlying => _data;
 
-        /// <summary>Возвращает сопоставление индексов массива.</summary>
+        /// <summary>
+        /// Get the index mapping for this mapped array
+        /// </summary>
         public Slice<int> Mapping => _mapping;
 
-        /// <summary>Возвращает число элементов сопоставления.</summary>
+        /// <summary>
+        /// Gets the number of elements in this mapping
+        /// </summary>
         public int Length => _mapping.Length;
 
-        /// <summary>Возвращает ссылку на сопоставленный элемент.</summary>
+        /// <summary>
+        /// Gets a reference to a mapped element
+        /// </summary>
         /// <param name="index">The mapped index to be retrieved</param>
         /// <returns>A reference to the element</returns>
         public ref T this[int index]
@@ -57,7 +70,9 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             }
         }
 
-        /// <summary>Возвращает содержимое сопоставленного среза массивом.</summary>
+        /// <summary>
+        /// Get the content of this mapped slice as an array
+        /// </summary>
         /// <returns>The content as an array</returns>
         public T[] ToArray()
         {

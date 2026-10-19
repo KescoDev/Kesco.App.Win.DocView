@@ -13,10 +13,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Чтение диагностики либо явная правка окружения резидентного процесса; предметные команды не поддерживаются.</summary>
+/// <summary>Read-only diagnostics or explicit resident process environment edit; no business command is supported.</summary>
 public sealed record ManagementRequest(int Version, long AfterSequence = 0,
     string? EnvironmentKey = null, ManagementEnvironmentEdit? EnvironmentEdit = null);
-/// <summary>Ограниченный отделённый ответ; пропуск относится к вытеснению истории наблюдателя, а не потере файлового события.</summary>
+/// <summary>Bounded detached response; a gap describes observer retirement, not file loss.</summary>
 public sealed record ManagementResponse(int Version, ResidentSnapshot Snapshot, ManagementEvent[] Events, long Latest, long Gap,
     ManagementEnvironmentResult? Environment = null);
 
@@ -39,11 +39,11 @@ internal static class ManagementFrames
     }
 }
 
-/// <summary>Идентичность локального сеанса, привязанная к SID и общая для консоли и выбранного резидентного процесса.</summary>
+/// <summary>Session-local SID-bound identity shared by the console and the elected resident.</summary>
 [SupportedOSPlatform("windows")]
 public static class ManagementPipeIdentity
 {
-    /// <summary>Постоянная идентичность продукта; тестовое пространство задаётся явно и контролируется испытательной средой.</summary>
+    /// <summary>Stable product identity; test namespace must be explicit and controlled by the harness.</summary>
     public static string Name(string? isolatedTestNamespace = null)
     {
         string sid = WindowsIdentity.GetCurrent().User?.Value ?? throw new UnauthorizedAccessException();
@@ -62,7 +62,7 @@ public static class ManagementPipeIdentity
     internal static extern bool GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out uint processId);
 }
 
-/// <summary>Ограниченный узел подтверждённой диагностики и явного окружения процесса с собственным временем жизни, независимым от действий интерфейса.</summary>
+/// <summary>Finite authenticated diagnostics and explicit process environment host. A owns this lifetime independently of GUI operations.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class ManagementDiagnosticHost : IManagementHost
 {
@@ -77,7 +77,7 @@ public sealed class ManagementDiagnosticHost : IManagementHost
     private long counter;
     private readonly IManagementSessionEnvironment environment;
     private readonly object environmentGate = new();
-    /// <summary>Заимствованные общий журнал и приёмник; тестовое пространство автоматически не создаётся.</summary>
+    /// <summary>Borrowed common logger/sink; test namespace is never generated automatically.</summary>
     public ManagementDiagnosticHost(JsonFileLoggerProvider provider, ILogger logger, string? isolatedTestNamespace = null,
         IManagementSessionEnvironment? sessionEnvironment = null)
     { this.provider = provider; diagnostics = new(provider, logger); pipeName = ManagementPipeIdentity.Name(isolatedTestNamespace);
@@ -91,7 +91,7 @@ public sealed class ManagementDiagnosticHost : IManagementHost
         {
             while (!lifetime.IsCancellationRequested)
             {
-                // Резервируем и слушающий экземпляр: Windows учитывает его в том же ограничении восьми экземпляров.
+                // Reserve the listening instance too: Windows counts it against the same eight-instance limit.
                 await slots.WaitAsync(lifetime.Token);
                 NamedPipeServerStream pipe;
                 try { pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, ManagementProtocol.MaximumObservers,
@@ -171,17 +171,17 @@ public sealed class ManagementDiagnosticHost : IManagementHost
     }
 }
 
-/// <summary>Одно ограниченное соединение на обновление. Отключение не отправляет команду завершения резидентного процесса.</summary>
+/// <summary>One finite connection per refresh. Disconnecting never sends a resident shutdown command.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class ManagementDiagnosticClient(string? isolatedTestNamespace = null)
 {
-    /// <summary>Подтверждает канал того же пользователя и фактический сеанс сервера до чтения отделённой диагностики.</summary>
+    /// <summary>Authenticates same-user pipe and actual server session before reading detached diagnostics.</summary>
     public async Task<ManagementResponse> ReadAsync(long afterSequence, CancellationToken token = default)
         => await RequestAsync(new ManagementRequest(ManagementProtocol.Version, afterSequence), token);
-    /// <summary>Читает только явно выбранную переменную подтверждённого резидентного процесса.</summary>
+    /// <summary>Reads only an explicitly selected variable from the authenticated resident.</summary>
     public Task<ManagementResponse> ReadEnvironmentAsync(string key, CancellationToken token = default)
         => RequestAsync(new ManagementRequest(ManagementProtocol.Version, EnvironmentKey: key), token);
-    /// <summary>Меняет только подтверждённую переменную с оптимистичной проверкой конфликта в резидентном процессе.</summary>
+    /// <summary>Changes only a confirmed variable, with optimistic conflict checking in the resident.</summary>
     public Task<ManagementResponse> EditEnvironmentAsync(ManagementEnvironmentEdit edit, CancellationToken token = default)
         => RequestAsync(new ManagementRequest(ManagementProtocol.Version, EnvironmentEdit: edit), token);
     private async Task<ManagementResponse> RequestAsync(ManagementRequest request, CancellationToken token)

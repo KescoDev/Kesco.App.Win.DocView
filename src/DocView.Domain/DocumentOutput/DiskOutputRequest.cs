@@ -1,27 +1,27 @@
 namespace DocView.Domain;
 
-/// <summary>Непрозрачная регистрация назначения во владении платформы; не каталог и не разрешение доступа.</summary>
+/// <summary>Opaque destination registration held by the platform owner; never a directory or permission grant.</summary>
 public readonly record struct DiskOutputDestination(Guid RegistrationId);
 
-/// <summary>Исходное намерение Download архива; диалоги перезаписи одного редактора относятся к другому сценарию.</summary>
+/// <summary>Source-backed archive Download intent; single-editor overwrite dialogs are a different scenario.</summary>
 public enum DiskOutputCollisionIntent
 {
-    /// <summary>Использовать логическое имя либо первое свободное base_copy_N.extension, начиная с единицы.</summary>
+    /// <summary>Use the logical name, or the first available base_copy_N.extension, starting at one.</summary>
     CopyName,
-    /// <summary>Явно заменить файл запрошенного имени назначения атомарной локальной фиксацией.</summary>
+    /// <summary>Explicitly replace the file at the requested destination name using an atomic local commit.</summary>
     Replace,
-    /// <summary>Сохранить существующий целевой файл и продолжить следующие элементы.</summary>
+    /// <summary>Keep an existing destination file and continue with later items.</summary>
     Skip,
-    /// <summary>Остановить набор на первом занятом назначении без изменения цели.</summary>
+    /// <summary>Stop this batch on the first occupied destination without changing that target.</summary>
     Cancel
 }
 
-/// <summary>Неизменная дисковая отправка с существующим проверенным планом и зарегистрированным назначением.</summary>
+/// <summary>Immutable disk submission using the existing validated plan and a registered destination.</summary>
 /// <remarks>One operation ID identifies one attempt, including partial outcomes. The caller must not blindly
 /// resubmit an unknown attempt. No audit, rendering, path lookup or release authorization occurs here.</remarks>
 public sealed class DiskOutputRequest
 {
-    /// <summary>Отклоняет другие способы передачи и отсутствующие идентификаторы до вызова адаптера.</summary>
+    /// <summary>Rejects other transports and missing identities before any adapter is called.</summary>
     /// <param name="operationId">Caller-owned attempt identity; not a DB identity or filename.</param>
     /// <param name="plan">Existing B14.01 Download plan, preserving the exact captured attachment order.</param>
     /// <param name="destination">Live registration whose path and lifetime belong to the platform owner.</param>
@@ -40,20 +40,20 @@ public sealed class DiskOutputRequest
         CollisionIntent = collisionIntent;
     }
 
-    /// <summary>Идентификатор попытки, общий с квитанциями подготовки и публикации.</summary>
+    /// <summary>Identity of this attempt, shared with preparation and publication receipts.</summary>
     public Guid OperationId { get; }
-    /// <summary>Точные неизменные метаданные, с которыми должны быть связаны готовые артефакты.</summary>
+    /// <summary>Exact immutable metadata to which completed artifacts must be bound.</summary>
     public OutputPlan Plan { get; }
-    /// <summary>Непрозрачное назначение; Domain не проверяет пути ОС и не наблюдает файловую систему.</summary>
+    /// <summary>Opaque destination; Domain performs no OS path validation or filesystem observation.</summary>
     public DiskOutputDestination Destination { get; }
-    /// <summary>Разрешение совпадений имён под управлением публикатора, включая текущие гонки каталога.</summary>
+    /// <summary>Publisher-owned collision resolution, including live directory races.</summary>
     public DiskOutputCollisionIntent CollisionIntent { get; }
 }
 
-/// <summary>Чистая проверка последнего наблюдения с сохранением исходной идентичности и независимых прав Download.</summary>
+/// <summary>Pure last-observation review; preserves B14.01 source identity and independent Download rights.</summary>
 public static class DiskOutputReleaseReview
 {
-    /// <summary>Проверяет одну точную текущую строку без подстановки новых метаданных редактора в план.</summary>
+    /// <summary>Checks one exact current row without substituting newer editor metadata into the plan.</summary>
     /// <remarks>Called by Application's release guard immediately before the publisher's final effect.
     /// This observation is not a lock against subsequent external source/rights changes.</remarks>
     public static DiskOutputIssue Check(OutputPlanItem item, OutputItemFacts? current)

@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Отложенно выдаёт упорядоченные исходные примитивы из собственного проверенного тега Wang; декодируется только DIB видимого слоя.</summary>
+/// <summary>Produces ordered source primitives lazily from one owned checked Wang tag; only the visible layer's DIB is decoded.</summary>
 /// <remarks>The caller retains the immutable values/envelope through enumeration. No original records are
 /// changed or dropped from output, and no text/group/file content enters logs. Parsing capability and
 /// raster capability are distinct: unknown records/encoding remain an explicit unsupported rendition.
@@ -98,8 +98,8 @@ internal static class WangAnnotationRasterSource
                 try { image = WangDibDecoder.Decode(values.Original.BorrowPayload(dib), token); }
                 catch (UnsupportedDocumentFeaturesException error) when (error.Diagnostic is not null)
                 { throw new UnsupportedDocumentFeaturesException() { Diagnostic = error.Diagnostic with { MarkOrdinal = mark.Ordinal, MarkKind = attributes.Kind, CodePage = values.SourceCodePage } }; }
-            // Источник рисует встроенный DIB после известного примитива; известные ветви линий и прочих объектов не имеют
-            // независимой отрисовки в этом прежнем пути. Пометка изображения без встроенных байтов неполна.
+            // Source draws the embedded DIB after the known primitive; known line/other branches have no
+            // independent drawing in this legacy path. An image mark without embedded bytes is incomplete.
             if (kind is 1 or 2 && image is null) throw WangReadFailure.Refuse("WangRaster", "EmbeddedDibMissing", mark: mark);
             yield return new(kind, bounds, item.Edit?.Style ?? new(attributes.PrimaryColor, attributes.SecondaryColor, attributes.LineWidth, font),
                 rotation, mark.Text?.Orientation ?? 0, item.Edit is null ? mark.Text?.Value : item.Edit.Text, image);

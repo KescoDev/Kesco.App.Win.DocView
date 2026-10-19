@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class StandDocumentSaveBoundary
 {
-    /// <summary>Проверяет цели повторной формы по фактическому прежнему содержимому, истории и неизменным зарезервированным данным.</summary>
+    /// <summary>Reviews repeated-form targets with actual old content/history and immutable reserved capture.</summary>
     private DocumentSaveIssue ReviewPrintedReplacement(StandSaveCatalog state, DocumentSaveRequest request, int form)
     {
         if (Volatile.Read(ref editingRegistry) is null) return DocumentSaveIssue.CapabilityUnavailable;

@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Simulation;
 
-/// <summary>Явное демонстрационное хранилище настроек в памяти; не используется взамен реального хранения при ошибке.</summary>
+/// <summary>Explicit in-memory demo preference store; never used as native persistence fallback.</summary>
 public sealed class SimulatedMessagePreferenceStore : IMessagePreferenceStore
 {
     private MessagePreferences current = new();

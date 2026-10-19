@@ -3,17 +3,17 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Пассивное форматирование свойств по источнику; текст состояния БД не переосмысливается как успешная доставка.</summary>
+/// <summary>Source-backed passive property formatting; database status text is not reinterpreted as delivery success.</summary>
 public sealed record FaxPropertyDisplay(string Label, string Value)
 {
-    /// <summary>Прежнее отображение «да/нет» вместо исходного логического текста CLR.</summary>
+    /// <summary>Legacy yes/no display rather than raw CLR boolean text.</summary>
     public static string Boolean(bool value) => value ? "Да" : "Нет";
-    /// <summary>Прежнее удобочитаемое местное время передачи.</summary>
+    /// <summary>Legacy local human-readable transfer time.</summary>
     public static string Date(DateTimeOffset value) => value.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-    /// <summary>Исходное описание ErrorMessages при наличии; при отсутствии описания явно сохраняется исходный код.</summary>
+    /// <summary>Original ErrorMessages description when present; raw code stays explicit when no description was returned.</summary>
     public static string Status(FaxSummary row) => row.Facts?.StatusMessage is { Length: > 0 } description
         ? $"{description} ({row.Status})" : row.Status == 0 ? "Успешно (0)" : $"Код статуса: {row.Status}";
-    /// <summary>Полные исходные свойства одного разрешённого выделения без независимого ввода-вывода и предполагаемых значений.</summary>
+    /// <summary>Full source properties for one authorized selection, without independent IO or guessed values.</summary>
     public static IReadOnlyList<FaxPropertyDisplay> For(FaxSummary? row)
     {
         if (row is null || !row.Rights.Read) return [];

@@ -7,10 +7,10 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Однократный декодер штампа с точным пакетным вводом, концом потока и ограниченным выводом с непреумноженной прозрачностью; без БД и файловой системы.</summary>
+/// <summary>One-shot stamp decoder with exact framed-input/EOF and bounded straight-alpha output; no DB or filesystem access.</summary>
 internal static class StampBitmapHost
 {
-    /// <summary>Владеет stdin, stdout и закрытыми массивами закодированных данных и пикселей до завершения; родитель владеет сроком и отменой задания.</summary>
+    /// <summary>Owns stdin/stdout and private encoded/pixel arrays until completion; the parent owns timeout/job cancellation.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -38,7 +38,7 @@ internal static class StampBitmapHost
             return 4;
         }
     }
-    /// <summary>Записывает только метаданные; закрытые байты битмапа — отдельные двоичные данные точной длины.</summary>
+    /// <summary>Writes metadata only; private bitmap bytes are a separate exact-length binary payload.</summary>
     private static void Write(Stream output, byte[] prefix, StampBitmapReply reply)
     {
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(reply);

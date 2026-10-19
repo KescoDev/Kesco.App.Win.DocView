@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивное управление списками рассылки с прежними столбцами имени и автора, группой команд изменения и общего доступа и собственными дочерними редакторами.</summary>
+/// <summary>Passive mailing-list manager preserving legacy name/author columns, CRUD/share command group and owned child editors.</summary>
 /// <remarks>MainWindow owns this modeless view and its controller. Participant details load on selection;
 /// directory/list pages are bounded. Closing drains the child and controller before releasing windows.</remarks>
 internal sealed class MailingListWindow : Window
@@ -56,7 +56,7 @@ internal sealed class MailingListWindow : Window
         layout.Children.Add(lists); Content = layout;
         controller.PropertyChanged += Changed; Loaded += async (_, _) => await controller.RefreshAsync(); Update();
     }
-    /// <summary>Открывает ровно одного ребёнка после фиксации и перепроверки запрошенного списка контроллером без блокировки Dispatcher.</summary>
+    /// <summary>Opens exactly one child after the controller captures/revalidates the requested list; never blocks the Dispatcher.</summary>
     private async Task OpenAsync(MailingListEditMode mode)
     {
         if (closing || editor is not null || controller.IsBusy) return;
@@ -72,8 +72,8 @@ internal sealed class MailingListWindow : Window
     {
         if (!ReferenceEquals(lists.ItemsSource, controller.Lists))
         {
-            // WPF может сохранить равную запись при замене ItemsSource, хотя модель очистила Details.
-            // Также очищаем пассивный выбор, чтобы повторный выбор той же строки после закрытия редактора вызвал свежее чтение.
+            // WPF can retain an equal record across ItemsSource replacement while the model cleared Details.
+            // Clear the passive selection too, so selecting the same row after editor close triggers a fresh read.
             lists.SelectedItem = null; lists.ItemsSource = controller.Lists;
         }
         bool available = !closing && !controller.IsBusy && editor is null;
@@ -92,7 +92,7 @@ internal sealed class MailingListWindow : Window
     }
 }
 
-/// <summary>Общая пассивная дочерняя компоновка редактирования участников, общего доступа и подтверждения удаления.</summary>
+/// <summary>Shared passive child layout for editing list members, sharing grants or confirming deletion.</summary>
 /// <remarks>The manager/controller own the draft. Name/member edits remain local until Save; close cancels and
 /// observes the active operation. This window owns no provider or background task outside its close task.</remarks>
 internal sealed class MailingListEditorWindow : Window
@@ -165,7 +165,7 @@ internal sealed class MailingListEditorWindow : Window
         previous!.IsEnabled = available && controller.SearchOffset > 0; next!.IsEnabled = available && controller.SearchHasMore;
         if (removal is not null) removal.IsEnabled = available;
     }
-    /// <summary>Завершение управления и закрытие ребёнка разделяют одну задачу завершения без синхронного ожидания диспетчера.</summary>
+    /// <summary>Manager shutdown and child close share one drain task; no synchronous dispatcher wait occurs.</summary>
     internal Task CloseOwnedAsync() => closeTask ??= CloseCoreAsync();
     private async Task CloseCoreAsync()
     {
@@ -176,7 +176,7 @@ internal sealed class MailingListEditorWindow : Window
     { base.OnClosing(e); if (allowClose) return; e.Cancel = true; await CloseOwnedAsync(); }
 }
 
-/// <summary>Программное построение только представления команд и списков, общее для управления и дочернего окна.</summary>
+/// <summary>Programmatic, view-only command/list construction shared by the manager and its child.</summary>
 internal static class MailingUi
 {
     internal static Button Button(string caption, string id, Func<Task> action)

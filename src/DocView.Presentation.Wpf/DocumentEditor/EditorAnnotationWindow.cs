@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Отделённый диалог стиля маркера, рамки, текста и заметки, общий для редактирования TIFF и PDF.</summary>
+/// <summary>Detached marker/frame/text/note style dialog shared by TIFF and PDF editing.</summary>
 /// <remarks>The portable model retains complete original style, revision and bounds. This window owns
 /// no native font/image/DB resource and never commits while controls are being edited. Close/Esc cancel;
 /// OK returns one captured intent. The surface owns the finite modeless request and later command task.</remarks>
@@ -44,7 +44,7 @@ internal sealed class EditorAnnotationWindow : Window
             var family = new ComboBox { Width = 220, Margin = new Thickness(0, 0, 6, 0), IsEditable = true, MaxDropDownHeight = 250 };
             family.SetBinding(ComboBox.TextProperty, new Binding(nameof(model.FontFamilyInput)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             family.Loaded += (_, _) => { if (family.Template.FindName("PART_EditableTextBox", family) is TextBox input) input.MaxLength = 256; };
-            // Типизированный независимый ввод семейства поддерживает любое имя; файлы системных шрифтов не перечисляются в потоке интерфейса.
+            // Typed portable family input supports any name; do not enumerate native font files on the UI thread.
             family.ItemsSource = new[] { "Arial", "Times New Roman", "Courier New", model.Font!.Family }.Distinct(StringComparer.Ordinal).ToArray();
             AutomationProperties.SetAutomationId(family, "Editor.Annotation.FontFamily"); DialogCaptions.Name(family, "Шрифт"); font.Children.Add(family);
             var size = new ComboBox { Width = 72, IsEditable = true };
@@ -112,6 +112,6 @@ internal sealed class EditorAnnotationWindow : Window
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Refresh();
     private void Refresh() { updating = true; try { foreach (var refresh in refreshers) refresh(); } finally { updating = false; } }
-    /// <summary>Показывает однократно; родитель владеет отменой и сроком и ожидает фактическое Closed до отправки.</summary>
+    /// <summary>Shows once; the parent owns cancellation/deadline and awaits actual Closed before dispatch.</summary>
     internal Task PickAsync() { Show(); return completion.Task; }
 }

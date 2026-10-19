@@ -1,6 +1,6 @@
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Постоянные операторы создания, чтения, обновления и удаления SQL 2008 R2 из проверенного прежнего контракта полей правил.</summary>
+/// <summary>Fixed SQL2008R2 CRUD statements compiled from the audited legacy rule field contract.</summary>
 /// <remarks>The provider owns SQL mapping, including Cyrillic varchar round-trip, read-only revision checks and
 /// original trigger receipts. DataAccess alone owns execution. Never interpolate an input field name.</remarks>
 internal static partial class FolderRuleSql
@@ -27,7 +27,7 @@ internal static partial class FolderRuleSql
             AND КодСотрудника = @EmployeeId)
         RETURN;
         """;
-    /// <summary>Использует единственную опорную строку, различая видимую пустую страницу и недоступное назначение.</summary>
+    /// <summary>Uses a single anchor row to distinguish a visible empty page from an unavailable destination.</summary>
     internal static string Read => WorkAuthorizationSql.Read + FolderRead + """
         ;
         WITH Ordered AS (
@@ -38,7 +38,7 @@ internal static partial class FolderRuleSql
         SELECT 0 AS Outcome,
         """ + Projection + " FROM (SELECT 1 AS Anchor) a LEFT JOIN Ordered r ON r.N>@Offset AND r.N<=@EndRow ORDER BY r.N;";
 
-    /// <summary>Сравнивает null и байты текста, чтобы одновременная правка регистра и пробелов не исчезала при сортировке без учёта регистра.</summary>
+    /// <summary>Compares nulls and text bytes, so a concurrent case/whitespace edit cannot disappear under a CI collation.</summary>
     private static string Comparable(string value, string type) => type.StartsWith("nvarchar", StringComparison.Ordinal)
         ? $"CONVERT(varbinary(600),CONVERT(nvarchar(300),{value}))" : value;
     private static string EqualDefinition(string left, string right, bool parameters = false, bool includeName = true, bool exactText = true) =>
@@ -145,7 +145,7 @@ internal static partial class FolderRuleSql
         END;
         """;
 
-    /// <summary>Рекомендательные проверки версии и конфликта без блокировок, записи и полномочий на последующую команду.</summary>
+    /// <summary>Advisory revision/conflict checks; no locks or write, and no authority across the later command.</summary>
     internal static string SavePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + EncodingGuard + ReferenceGuard + """
         IF EXISTS (
             SELECT 1
@@ -180,18 +180,18 @@ internal static partial class FolderRuleSql
         " FROM dbo.vwПравилаПапкиДокументов r WHERE r.КодПравилаПапкиДокументов=@Id; RETURN; END;" +
         "SELECT 0 AS Outcome;";
 
-    /// <summary>Исходный INSERT тринадцати полей; дополнительное чтение идентификатора даёт только кандидата для независимой квитанции.</summary>
+    /// <summary>Original thirteen-field INSERT; supplementary identity read only supplies a candidate for an independent receipt.</summary>
     internal static string Insert => """
         INSERT INTO vwПравилаПапкиДокументов (КодПапкиДокументов,
         """ +
         string.Join(",", Fields.Select(x => x.Column)) + ") VALUES(@FolderId," + string.Join(",", Fields.Select(x => "@" + x.Name)) +
         "); SELECT SCOPE_IDENTITY() AS CandidateId;";
 
-    /// <summary>Исходный UPDATE только по ID без присваивания папки и аудита и без условного предиката версии.</summary>
+    /// <summary>Original ID-only UPDATE with no folder/audit assignment or conditional revision write predicate.</summary>
     internal static string Update => "UPDATE vwПравилаПапкиДокументов SET " +
         string.Join(",", Fields.Select(x => x.Column + "=@" + x.Name)) + " WHERE КодПравилаПапкиДокументов=@Id; SELECT 1 AS Responded;";
 
-    /// <summary>Исходный DALC.Delete, отдельно выполняемый для каждого зафиксированного фактического идентификатора.</summary>
+    /// <summary>Source DALC.Delete, executed separately for each captured actual identity.</summary>
     internal const string DeleteOne = """
         DELETE
         FROM vwПравилаПапкиДокументов
@@ -199,14 +199,14 @@ internal static partial class FolderRuleSql
         SELECT 1 AS Responded;
         """;
 
-    /// <summary>Отклоняет уже устаревший зафиксированный выбор без обещания атомарности между проверкой и удалением.</summary>
+    /// <summary>Rejects an already stale captured selection without promising an atomic check-to-delete interval.</summary>
     internal static string DeletePreflight => WorkAuthorizationSql.Read + FolderRead + Originals + RevisionGuard + "SELECT 0 AS Outcome;";
 
-    /// <summary>Разрешённая квитанция фактического идентификатора с опорой для различения отсутствия и потери доступа к папке или исполнителю.</summary>
+    /// <summary>Authorized actual-ID receipt with an anchor distinguishing absence from lost folder/actor access.</summary>
     internal static string Receipt => WorkAuthorizationSql.Read + FolderRead + "SELECT 0 AS Outcome," + Projection +
         " FROM(SELECT 1 AS Anchor) a LEFT JOIN dbo.vwПравилаПапкиДокументов r ON r.КодПравилаПапкиДокументов=@Id AND r.КодПапкиДокументов=@FolderId;";
 
-    /// <summary>Окончательная проверка разрешённого отсутствия всей нормально подтверждённой последовательности удалений.</summary>
+    /// <summary>Final authorized absence check for the complete normally acknowledged deletion series.</summary>
     internal static string DeleteReceipt => WorkAuthorizationSql.Read + FolderRead + Originals +
         """
             SELECT 0 AS Outcome,

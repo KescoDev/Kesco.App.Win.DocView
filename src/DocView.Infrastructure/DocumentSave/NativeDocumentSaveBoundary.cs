@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Подключение реальных допуска сохранения, RPC и проверки; физические подтверждения независимо проверяет собственный рабочий процесс.</summary>
+/// <summary>Native save admission/RPC/probe composition; physical evidence is independently verified in the owned worker.</summary>
 /// <remarks>Dependencies are borrowed by one native coordinator. No simulator, JSON catalog, second journal,
 /// server-file substitute, automatic replay, metadata repair or grant occurs. Late errors preserve original
 /// uncertain state. Caller owns awaited finite tasks and the existing durable journal/artifact owner.</remarks>
@@ -48,7 +48,7 @@ public sealed class NativeDocumentSaveBoundary(INativeDocumentSaveRepository rep
         if (after is null || before.Archive != after.Archive || before.Image != after.Image ||
             before.MainImageId != after.MainImageId || !before.Properties.HasSameRevision(after.Properties))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-        // Завершённые группы берутся только из доверенного исходного журнала, не выводятся из произвольных серверных строк.
+        // Completed groups come solely from the trusted original journal, never inference from arbitrary server rows.
         return new(entry.Identities, entry.ArchiveId, entry.Artifact, true, entry.Completed,
             DocumentSaveBackend.NativeArchive, after.Image, after.MainImageId, after.Properties);
     }

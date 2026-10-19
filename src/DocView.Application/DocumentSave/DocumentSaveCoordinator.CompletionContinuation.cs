@@ -4,7 +4,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentSaveCoordinator
 {
-    /// <summary>Читает неисполняемую проверку завершения в пределах срока; одновременные изменения аннулируют последующее одобрение.</summary>
+    /// <summary>Reads a non-executable completion review under a finite deadline; concurrent changes invalidate later approval.</summary>
     /// <remarks>Caller owns the task and view cancellation. No Dispatcher is required. Adapter serializes its
     /// reads with actual mutations; the approval's full private revision catches intervening operations.</remarks>
     public async Task<DocumentSaveCompletionReview> ReadCompletionAsync(Guid operationId, CancellationToken token)
@@ -26,7 +26,7 @@ public sealed partial class DocumentSaveCoordinator
         return review;
     }
 
-    /// <summary>Использует существующую управляемую очередь для явных действий, затем независимо заносит в журнал фактический результат чтения.</summary>
+    /// <summary>Uses the existing owned queue for explicit effects, then independently journals actual read-only outcome.</summary>
     private async Task<DocumentSaveResult> ContinueCompletionCoreAsync(DocumentSaveCompletionApproval approval, CancellationToken token)
     {
         var entry = await journal.ReadAsync(approval.Review.OperationId, token).ConfigureAwait(false);
@@ -68,8 +68,8 @@ public sealed partial class DocumentSaveCoordinator
                 }
             }
         }
-        // Поздняя отмена не должна стирать уже зафиксированную закрытую группу. Этот конечный участок наблюдения
-        // выполняет только существующее точное восстановление и работу журнала; группа, файл и необязательные действия не повторяются.
+        // A late cancel must not erase an already committed private group. This finite observation section
+        // performs only existing exact recovery/journal work; no group, file or optional action is replayed.
         using var observationDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
         var result = await RecoverCoreAsync(entry.OperationId, observationDeadline.Token).ConfigureAwait(false);
         if (observedCompleted is { } prefix && (prefix & ~result.Completed) != 0)
@@ -78,7 +78,7 @@ public sealed partial class DocumentSaveCoordinator
             ? result : result with { Issue = issue };
     }
 
-    /// <summary>Связывает проверку с фактическими исходными содержимым журнала, исполнителем и механизмом, а не угаданным положительным идентификатором изображения.</summary>
+    /// <summary>Binds review to actual original journal content/actor/backend, not a guessed positive image identity.</summary>
     private static void RequireJournalCompletionReview(DocumentSaveJournalEntry entry, DocumentSaveCompletionReview review)
     {
         if (review.OperationId != entry.OperationId || review.Required != entry.Required || review.Mode != entry.Mode ||

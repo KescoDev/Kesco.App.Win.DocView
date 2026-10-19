@@ -3,16 +3,16 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Использует существующий изолированный декодер, не создавая нового средства отрисовки и не открывая путь из интерфейса.</summary>
+/// <summary>Consumer of the existing isolated decoder, never a new renderer or UI-path open.</summary>
 public interface IIncomingPreviewRenderer
 {
-    /// <summary>Отрисовывает одну страницу ограниченного размера из уже удерживаемого источника точной версии; оставляет источник открытым для владельца.</summary>
+    /// <summary>Renders one bounded page from an already owned exact read hold; leaves the source open for its owner.</summary>
     ValueTask<PageFrame> RenderAsync(IIncomingFileRead source, int pageIndex, CancellationToken token);
 }
-/// <summary>Общая проверка размеров и содержимого кадра для потребителей существующего контракта PageFrame.</summary>
+/// <summary>Shared bounded frame validation for new feature consumers of the existing PageFrame contract.</summary>
 public static class FeaturePreviewRules
 {
-    /// <summary>Отклоняет неверные кадры и превышение ограничений до выделения памяти WPF; не подтверждает полномочия на источник.</summary>
+    /// <summary>Rejects malformed/unbounded frames before WPF allocation; does not prove source authorization.</summary>
     public static void Validate(PageFrame frame)
     {
         if (frame is null || frame.PageCount <= 0 || frame.Width is < 1 or > PageProtocol.MaxDimension ||

@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Формирует ограниченный список описаний внутри транзакции найденного без загрузки описаний в интерфейс.</summary>
+/// <summary>Compiles a bounded description list inside the found-set transaction without loading descriptions into UI.</summary>
 /// <remarks>DataAccess executes the SQL2008R2 predicate. Each literal is parameterized and escaped once;
 /// neither source whitespace nor the description alphabet is normalized. Grouping preserves surrounding AND criteria.</remarks>
 internal static class DescriptionSearchSql
 {
-    /// <summary>Возвращает сгруппированное выражение вхождения с выбранным правилом «каждый» или «любой».</summary>
+    /// <summary>Returns one grouped contains expression using the selected list quantifier.</summary>
     internal static string Compile(DocumentDescriptionCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         var predicates = new List<string>();

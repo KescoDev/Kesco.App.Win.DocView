@@ -2,22 +2,22 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ограниченная статистика завершённых операций по измеренной длительности без суммирования параллельных интервалов.</summary>
+/// <summary>Bounded completed-operation statistics from measured durations, without summing parallel spans.</summary>
 public sealed class OperationStatistics(TimeProvider? time = null)
 {
     private readonly TimeProvider clock = time ?? TimeProvider.System;
     private readonly Queue<(OperationObservation Value, long Stamp)> window = new();
-    /// <summary>Монотонный интервал наблюдения, независимый от перевода системных часов.</summary>
+    /// <summary>Monotonic observation interval; independent of wall-clock adjustments.</summary>
     public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(15);
-    /// <summary>Записывает только окончательные наблюдения.</summary>
+    /// <summary>Records only terminal observations.</summary>
     public void Add(OperationObservation value)
     {
         Prune(); if (value.Outcome == OperationOutcome.Active || value.Elapsed < TimeSpan.Zero || window.Any(x => x.Value.OperationId == value.OperationId)) return;
         window.Enqueue((value, clock.GetTimestamp())); while (window.Count > 1024) window.Dequeue();
     }
-    /// <summary>Сбрасывает только окно измерений этого наблюдателя.</summary>
+    /// <summary>Reset only this observer's measurement window.</summary>
     public void Reset() => window.Clear();
-    /// <summary>Среднее, максимум и 95-й процентиль по операции; отсутствие входных данных обозначается явно.</summary>
+    /// <summary>Mean/max/p95 per operation; empty inputs remain explicit.</summary>
     public IReadOnlyList<(string Operation, int Count, double MeanMs, double MaxMs, double P95Ms)> Read()
     {
         Prune(); return window.Select(x => x.Value).GroupBy(x => x.Operation).Select(group =>
@@ -26,7 +26,7 @@ public sealed class OperationStatistics(TimeProvider? time = null)
             return (group.Key, durations.Length, durations.Average(), durations[^1], durations[(int)Math.Ceiling(durations.Length * .95) - 1]);
         }).ToArray();
     }
-    /// <summary>Число окончательных исходов в том же ограниченном интервале, включая отмену и превышение времени ожидания.</summary>
+    /// <summary>Terminal outcome counts in the same bounded interval, including cancellation and timeout.</summary>
     public IReadOnlyList<(string Operation, int Success, int Error, int Cancelled, int Timeout)> Outcomes()
     {
         Prune(); return window.Select(x => x.Value).GroupBy(x => x.Operation).Select(group =>

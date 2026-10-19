@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Проверка HTTP-ответов выбора лиц и сотрудников только чтением через те же выбираемые справочники, что поиск каталога.</summary>
+/// <summary>Read-only validator for HTTP person/employee callbacks, using the same selectable directories as B09 lookups.</summary>
 /// <remarks>Rechecks actual SID and optional exact document origin; callback IDs never choose SID or context.
 /// Person rights remain in vwЛица; employees preserve existing Состояние/AccountDisabled filters. SQL2008R2 syntax,
 /// bounded parameterized XML, no directory captions/disclosure or database writes. DataAccess owns resources/timeouts.</remarks>

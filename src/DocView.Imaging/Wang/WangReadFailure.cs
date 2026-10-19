@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Создаёт сведения отказа чтения и отрисовки без содержимого; не разрешает пропуск аннотации.</summary>
+/// <summary>Creates content-free read/render refusal facts; never authorizes skipping an annotation.</summary>
 internal static class WangReadFailure
 {
     internal static UnsupportedDocumentFeaturesException Refuse(string stage, string reason, string? feature = null,

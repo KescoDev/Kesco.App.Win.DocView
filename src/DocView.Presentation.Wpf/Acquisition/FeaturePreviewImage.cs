@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Ограниченное отображение уже отрисованного PageFrame как BGRA только средствами WPF без декодирования и ввода-вывода.</summary>
+/// <summary>WPF-only bounded BGRA visual projection of an already rendered PageFrame; performs no decoding/I/O.</summary>
 internal static class FeaturePreviewImage
 {
     internal static BitmapSource Create(PageFrame frame)

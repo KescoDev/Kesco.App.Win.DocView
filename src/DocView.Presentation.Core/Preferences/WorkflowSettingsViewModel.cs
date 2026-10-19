@@ -4,26 +4,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владеет подтверждёнными настройками рабочего процесса оператора, отдельными изменениями и одной ограниченной операцией чтения или сохранения.</summary>
+/// <summary>Owns confirmed operator workflow preferences, detached edits and one bounded read/save operation.</summary>
 /// <remarks>No navigation, retry or fallback write. An uncertain save requires explicit reread before another Apply.</remarks>
 public sealed class WorkflowSettingsViewModel(IWorkflowPreferenceStore store, ILogger logger) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
     private Task? operation, disposal;
     private bool closed;
-    /// <summary>Последние подтверждённые неизменяемые настройки; null до чтения существующей строки оператора.</summary>
+    /// <summary>Last confirmed immutable settings; null until an existing operator row was read.</summary>
     public WorkflowPreferences? Current { get; private set; }
-    /// <summary>Чтение или сохранение владеет моделью до фактического завершения операции.</summary>
+    /// <summary>Read/save owns this model until the actual operation finishes.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Блокирует дублирование и повтор после неизвестного результата до успешного явного чтения.</summary>
+    /// <summary>Blocks duplicate/retry after an unknown outcome, until a successful explicit read.</summary>
     public bool RequiresReload { get; private set; }
-    /// <summary>Безопасный код ресурса, никогда не исключение поставщика или значение оператора.</summary>
+    /// <summary>Safe resource code, never a provider exception or operator value.</summary>
     public string Issue { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Только подтверждённое чтение или изменение в контексте представления владельца.</summary>
+    /// <summary>Confirmed read/change only, on the owner's presentation context.</summary>
     public event EventHandler? Changed;
-    /// <summary>Читает один раз на явный запрос; перекрывающиеся чтения используют общее владение.</summary>
+    /// <summary>Reads once per explicit request; overlapping reads share ownership.</summary>
     public Task ReloadAsync()
     {
         if (closed) return Task.CompletedTask;
@@ -42,7 +42,7 @@ public sealed class WorkflowSettingsViewModel(IWorkflowPreferenceStore store, IL
         catch (Exception error) { RequiresReload = true; Fail(error, "Preferences.ReadFailed"); }
         finally { IsBusy = false; Notify(); }
     }
-    /// <summary>Применяет один отдельный проверенный черновик; отмена и исходные значения не вызывают этот метод.</summary>
+    /// <summary>Applies one detached, validated draft; Cancel/defaults do not call this method.</summary>
     public Task<bool> SaveAsync(WorkflowPreferences next)
     {
         next.Validate();
@@ -78,7 +78,7 @@ public sealed class WorkflowSettingsViewModel(IWorkflowPreferenceStore store, IL
             catch (Exception error) { logger.LogWarning("Preferences observer failed ({ExceptionType})", error.GetType().Name); }
     }
     private void Notify() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Отменяет и дожидается только операции этого владельца, сохраняя подтверждённые результаты и не оставляя фоновой работы.</summary>
+    /// <summary>Cancels/joins only this owner's operation, retaining confirmed outcomes and no background work.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

@@ -3,10 +3,10 @@ using System.Text.Json.Nodes;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Локальное оформление приложения, намеренно независимое от SQL-настроек оператора.</summary>
+/// <summary>Local desktop appearance; deliberately independent of operator SQL preferences.</summary>
 public enum InterfaceVariant { Legacy, Light, Dark }
 
-/// <summary>Читает и атомарно обновляет только UserInterface.Variant в appsettings.json исполняемого файла.</summary>
+/// <summary>Reads and atomically updates only UserInterface.Variant in the executable's appsettings.json.</summary>
 /// <remarks>Unknown/missing startup values fall back to Legacy. Saves refuse malformed/oversized existing files,
 /// preserve other JSON properties, and publish only after the temporary file has been flushed.</remarks>
 public static class InterfaceAppearanceSettings
@@ -14,7 +14,7 @@ public static class InterfaceAppearanceSettings
     private const int MaximumBytes = 65536;
     private static readonly JsonDocumentOptions ReadOptions = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-    /// <summary>Загружает ограниченную локальную настройку, сохраняя Legacy при недоступной и неверной конфигурации.</summary>
+    /// <summary>Loads a bounded local preference, retaining Legacy when configuration is unavailable or invalid.</summary>
     public static InterfaceVariant Load(string path)
     {
         try
@@ -27,11 +27,11 @@ public static class InterfaceAppearanceSettings
         { return InterfaceVariant.Legacy; }
     }
 
-    /// <summary>Принимает только именованные варианты; числовые значения перечисления не являются именами конфигурации.</summary>
+    /// <summary>Accepts named variants only; numeric enum values are not configuration names.</summary>
     public static InterfaceVariant Parse(string? value) => value?.Trim().ToLowerInvariant() switch
     { "light" => InterfaceVariant.Light, "dark" => InterfaceVariant.Dark, _ => InterfaceVariant.Legacy };
 
-    /// <summary>Записывает выбранный вариант без замены посторонних настроек; ошибка сохраняет текущий файл.</summary>
+    /// <summary>Writes the selected variant without replacing unrelated settings; failures leave the current file intact.</summary>
     public static void Save(string path, InterfaceVariant variant)
     {
         if (!Enum.IsDefined(variant)) throw new ArgumentOutOfRangeException(nameof(variant));

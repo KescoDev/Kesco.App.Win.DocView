@@ -6,26 +6,26 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Одна сторона исходного или отображаемого прямоугольника; None обозначает перемещение всей заметки, а не изменение угла.</summary>
+/// <summary>One source or displayed rectangle edge; None denotes whole-note movement rather than a corner resize.</summary>
 public enum EditorAnnotationBorder
 {
-    /// <summary>Перемещение всей заметки без изменения отдельной стороны.</summary>
+    /// <summary>Whole-note movement; no single edge is resized.</summary>
     None,
-    /// <summary>Левая сторона в явно указанной системе исходных или экранных координат.</summary>
+    /// <summary>The left edge in the explicitly named source/display coordinate space.</summary>
     Left,
-    /// <summary>Правая сторона в явно указанной системе исходных или экранных координат.</summary>
+    /// <summary>The right edge in the explicitly named source/display coordinate space.</summary>
     Right,
-    /// <summary>Верхняя сторона в явно указанной системе исходных или экранных координат.</summary>
+    /// <summary>The top edge in the explicitly named source/display coordinate space.</summary>
     Top,
-    /// <summary>Нижняя сторона в явно указанной системе исходных или экранных координат.</summary>
+    /// <summary>The bottom edge in the explicitly named source/display coordinate space.</summary>
     Bottom
 }
 
-/// <summary>Видимое попадание в исходную область и преобразованная сторона для курсора; метаданные только для чтения не дают права перемещения.</summary>
+/// <summary>Visible source hit and transformed cursor edge; readonly metadata never grants permission to move.</summary>
 public sealed record EditorAnnotationHit(Guid Annotation, EditorAnnotationBorder SourceBorder,
     EditorAnnotationBorder DisplayBorder, bool CanMove);
 
-/// <summary>Независимый от среды выбор заметки и временное перемещение или изменение размера без записи состояния графа при движении указателя.</summary>
+/// <summary>Portable note selection and transient move/resize, committing no graph state during pointer motion.</summary>
 /// <remarks>Owned by the editor View on its serialized presentation context. WPF/Avalonia first removes
 /// DIP/zoom/scroll into displayed native page units. Borrows the editor/current frame and immutable metadata,
 /// owns only a listener, bounded hit projection and one capture; no native pixels, tasks, timers or IO.
@@ -39,29 +39,29 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
     private EditingRectangle candidate;
     private bool dragging, disposed;
 
-    /// <summary>Регистрирует один заимствованный обработчик редактора; создание не запускает исследование и отрисовку.</summary>
+    /// <summary>Registers one borrowed editor listener; construction performs no inspection or rendering.</summary>
     public EditorAnnotationInteractionViewModel(DocumentEditorViewModel editor)
     {
         this.editor = editor ?? throw new ArgumentNullException(nameof(editor)); editor.PropertyChanged += EditorChanged;
     }
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Получает ли текущий снимок источника и кадра перемещения указателя.</summary>
+    /// <summary>Whether one current source/frame capture is receiving pointer motion.</summary>
     public bool IsDragging => dragging && CurrentCapture is not null;
-    /// <summary>Временный контур в исходных единицах; не является общей правкой аннотации или сохранённым содержимым.</summary>
+    /// <summary>Temporary original-unit outline; this is not a shared annotation edit or saved content.</summary>
     public EditingRectangle? SourceBounds => CurrentCapture is null ? null : candidate;
-    /// <summary>Временный контур, один раз преобразованный для представления, которое обрезает его по области просмотра.</summary>
+    /// <summary>Temporary outline transformed once for the View, which clips it to its viewport.</summary>
     public EditingRectangle? DisplayBounds => CurrentCapture is { } current ? Display(current.Projection.Page, candidate) : null;
-    /// <summary>Текущая преобразованная сторона для курсора конкретной среды; None обозначает перемещение всей заметки.</summary>
+    /// <summary>Current transformed edge for a framework-specific cursor; None denotes whole-note movement.</summary>
     public EditorAnnotationBorder DisplayBorder => CurrentCapture is { } current ?
         DisplayedBorder(current.Projection.Page, current.Mark.Bounds!.Value, current.Border) : EditorAnnotationBorder.None;
-    /// <summary>Завершённое значимое действие для точной версии страницы и кадра; автоматически не отправляется.</summary>
+    /// <summary>Completed meaningful action bound to the exact page/frame revision; never automatically dispatched.</summary>
     public EditorAnnotationMove? MoveIntent => !dragging && CurrentCapture is { } current && candidate != current.Mark.Bounds!.Value
         ? new(current.Projection.Page.Id, current.Projection.Frame.GraphRevision, current.Mark.Id, candidate) : null;
-    /// <summary>Только текущая доступность команды; окончательная проверка версии и полномочий выполняется в очереди владельца.</summary>
+    /// <summary>Current command availability only; final current revision/authority checks occur in the owner queue.</summary>
     public bool CanCommit => MoveIntent is { } intent && editor.MoveAnnotationCommand.CanExecute(intent);
 
-    /// <summary>Находит верхний видимый известный прямоугольник без пересортировки слоёв при каждом событии указателя.</summary>
+    /// <summary>Hits the foremost visible known rectangle without resorting layers on each pointer event.</summary>
     /// <remarks>Half-open source edges match legacy Rectangle.Contains; opaque geometry is never inferred.
     /// A source with no supported pixel grid can still be selected, but has no faithful drag tolerance.</remarks>
     public EditorAnnotationHit? HitTest(EditingPoint point)
@@ -78,7 +78,7 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
         return null;
     }
 
-    /// <summary>Выбирает заметку под указателем и начинает редактируемый снимок; попадание в объект только для чтения оставляет выбор без разрешения перемещения.</summary>
+    /// <summary>Selects a hit note and begins an editable capture; readonly hits remain selected without enabling movement.</summary>
     public bool Begin(EditingPoint point)
     {
         if (disposed || dragging || !editor.CanEdit || HitTest(point) is not { } hit || Projection() is not { } current) return false;
@@ -90,7 +90,7 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
         candidate = bounds; dragging = true; Changed(); return true;
     }
 
-    /// <summary>Обновляет один контур от начальной опоры; указатель снаружи ограничивается полными исходными границами.</summary>
+    /// <summary>Updates only one outline from the initial anchor; outside pointers are bounded by full original source edges.</summary>
     public bool Update(EditingPoint point)
     {
         if (disposed || !dragging) return false;
@@ -112,25 +112,25 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
             _ => new EditingRectangle(Math.Clamp(original.X + dx, 0, page.Geometry.Width - original.Width),
                 Math.Clamp(original.Y + dy, 0, page.Geometry.Height - original.Height), original.Width, original.Height)
         };
-        // Исходные вещественные границы проверяются без вымышленного сохраняемого допуска и обрезки будущего запроса Domain.
+        // Native floating edges are validated without inventing a persisted epsilon or clipping a future Domain request.
         if (!page.Geometry.AllowsCrop(next)) return false;
         candidate = next; Changed(); return true;
     }
 
-    /// <summary>Завершает жест и сохраняет значимое намерение, связанное с версией; щелчок без изменения не создаёт действие и историю.</summary>
+    /// <summary>Ends one gesture and retains its meaningful revision-bound intent; click/no-op creates no action/history.</summary>
     public EditorAnnotationMove? End(EditingPoint point)
     {
         if (!Update(point)) { Clear(); return null; }
         dragging = false; Changed(); return MoveIntent;
     }
-    /// <summary>Отменяет по Esc и неожиданной потере захвата мыши; штатное освобождение после End сохраняет завершённое намерение.</summary>
+    /// <summary>Cancels on Esc/unexpected mouse-capture loss; normal release after End must preserve the completed intent.</summary>
     public void Clear()
     {
         if (capture is null && !dragging) return;
         capture = null; candidate = default; dragging = false; Changed();
     }
 
-    /// <summary>Перестраивает порядок метаданных только при изменении текущих полномочий, кадра, исследования или фильтра.</summary>
+    /// <summary>Rebuilds metadata order only when its current authority/frame/inspection/filter identity changes.</summary>
     private HitProjection? Projection()
     {
         if (disposed || editor.ActivePage is not { IsIncluded: true } page || editor.CurrentRenderedPage is not { } frame ||
@@ -146,20 +146,20 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
                 var grid = StampGeometry.PdfPageSpace(page.Geometry.Width, page.Geometry.Height);
                 scale = new(grid.Width / page.Geometry.Width, grid.Height / page.Geometry.Height);
             }
-            catch (NotSupportedException) { /* Не угадываем сетку для PDF, который и без того можно просмотреть собственными средствами. */ }
+            catch (NotSupportedException) { /* No guessed grid for an otherwise viewable native PDF. */ }
         }
         var layers = EditingAnnotationOrder.BackToFront(annotations.Marks).Where(editor.AnnotationView.Includes)
             .Where(mark => mark.Bounds is { IsFinite: true, Width: > 0, Height: > 0 }).Reverse().ToImmutableArray();
         return projection = new(page, frame, annotations, editor.AnnotationView, layers, scale);
     }
-    /// <summary>Отклоняет поздние уведомления представления и явные изменения выбора, кадра и фильтра.</summary>
+    /// <summary>Rejects late view notifications as well as explicit selection/frame/filter changes.</summary>
     private Capture? CurrentCapture => !disposed && capture is { } current && ReferenceEquals(current.Projection, Projection()) &&
         editor.SelectedAnnotation?.Id == current.Mark.Id ? current : null;
-    /// <summary>Отменяет устаревшие снимки без обратной передачи движений указателя в общее состояние редактора.</summary>
+    /// <summary>Cancels stale captures without feeding pointer updates back into shared editor state.</summary>
     private void EditorChanged(object? sender, PropertyChangedEventArgs args)
     { if (capture is not null && (CurrentCapture is null || dragging && !editor.CanEdit)) Clear(); }
 
-    /// <summary>Сохраняет порядок предпочтения ближайших сторон исходной системы в исходных пикселях независимо от масштаба просмотра.</summary>
+    /// <summary>Preserves legacy closest-edge tie precedence in source pixels, independent of viewport zoom.</summary>
     private static EditorAnnotationBorder NearestBorder(EditingPoint source, EditingRectangle bounds, PixelScale scale)
     {
         double tolerance = Math.Max(10, Math.Min(bounds.Width * scale.X, bounds.Height * scale.Y) / 100);
@@ -170,7 +170,7 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
         if (top <= tolerance && top < bottom) return EditorAnnotationBorder.Top;
         return bottom <= tolerance ? EditorAnnotationBorder.Bottom : EditorAnnotationBorder.None;
     }
-    /// <summary>Преобразует середину стороны по зафиксированному преобразованию D4 для независимого от среды направления курсора.</summary>
+    /// <summary>Maps an edge midpoint through the captured D4 transform for portable cursor orientation.</summary>
     private static EditorAnnotationBorder DisplayedBorder(EditingPage page, EditingRectangle bounds, EditorAnnotationBorder border)
     {
         if (border == EditorAnnotationBorder.None) return border;
@@ -195,16 +195,16 @@ public sealed class EditorAnnotationInteractionViewModel : INotifyPropertyChange
         point.X >= 0 && point.Y >= 0 && point.X <= geometry.Width && point.Y <= geometry.Height;
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
 
-    /// <summary>Отсоединяет обработчик и освобождает ссылки метаданных и снимка; заимствованные ресурсы редактора и кадра сохраняют владельцев.</summary>
+    /// <summary>Detaches this listener and frees metadata/capture references; borrowed editor/frame resources retain their owners.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= EditorChanged; projection = null; Clear();
     }
-    /// <summary>Переводит единицы метаданных источника в пиксельную сетку проверки попадания исходной системы; не использует декодированный буфер и оценку физического DPI.</summary>
+    /// <summary>Metadata-only source units to legacy hit-test pixel grid; no decoded buffer or physical-DPI inference.</summary>
     private readonly record struct PixelScale(double X, double Y);
-    /// <summary>Ограниченный упорядоченный снимок метаданных; заимствует текущий кадр только для проверки публикации и версии.</summary>
+    /// <summary>Bounded sorted metadata snapshot; borrows current frame solely for publication/revision validation.</summary>
     private sealed record HitProjection(EditingPage Page, EditingRenderedPage Frame, EditingPageAnnotations Annotations,
         EditingAnnotationView Filter, ImmutableArray<EditingAnnotation> FrontToBack, PixelScale? Scale);
-    /// <summary>Один исходный неизменяемый контекст пометки и опоры; предполагаемая геометрия временна и хранится отдельно.</summary>
+    /// <summary>One original immutable mark/anchor context; candidate geometry is transient and separately retained.</summary>
     private sealed record Capture(HitProjection Projection, EditingAnnotation Mark, EditingPoint Anchor, EditorAnnotationBorder Border);
 }

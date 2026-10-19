@@ -2,10 +2,10 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>Явное создание новых отметок тем же адресным средством записи с единственным буфером.</summary>
+/// <summary>Explicit new-mark construction used by the same single-buffer targeted writer.</summary>
 public static partial class WangAnnotationValueWriter
 {
-    /// <summary>Формирует только поддерживаемые новые группы записей, учитывая общие байты и описания до выделения каждой записи.</summary>
+    /// <summary>Compiles only supported new record groups, charging aggregate bytes/descriptors before each record allocation.</summary>
     private static List<byte[]> CompileNewRecords(IReadOnlyList<WangNewAnnotationMark> marks, Encoding? encoding,
         ref long total, ref int count, CancellationToken token)
     {
@@ -28,7 +28,7 @@ public static partial class WangAnnotationValueWriter
         return records;
     }
 
-    /// <summary>Отклоняет выдуманные непрозрачные ресурсы и ресурсы новых изображений и неверные атрибуты до построения выходной записи.</summary>
+    /// <summary>Rejects invented opaque/new image resources and malformed attributes before constructing any output record.</summary>
     private static void ValidateNew(WangNewAnnotationMark mark)
     {
         ArgumentNullException.ThrowIfNull(mark); ArgumentNullException.ThrowIfNull(mark.Attributes);
@@ -49,7 +49,7 @@ public static partial class WangAnnotationValueWriter
         else if (mark.Text is not null || mark.Rotation is not null) throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Владеет одной канонической 32-битной записью; имена — постоянные значения кодека, а не произвольные описания содержимого и путей.</summary>
+    /// <summary>Owns one canonical 32-bit record; names are fixed codec constants, never arbitrary content/path descriptors.</summary>
     private static byte[] NewRecord(int kind, string? name, byte[] payload, ref long total, ref int count)
     {
         int prefix = kind == 5 ? 8 : 20;

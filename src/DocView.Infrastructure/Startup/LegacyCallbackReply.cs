@@ -10,7 +10,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Зафиксированное исходное назначение обратного вызова; одна ограниченная попытка без перенаправления, чужой активации и повтора.</summary>
+/// <summary>Captured source callback destination; one finite attempt, no redirect/foreign activation/replay.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class LegacyCallbackReply
 {
@@ -33,9 +33,9 @@ public sealed class LegacyCallbackReply
         else if(callback.Url.Length>2048 || !Uri.TryCreate(callback.Url,UriKind.Absolute,out address) || !BrowserOrigins.Allows(address.AbsoluteUri,allowedOrigins))
             throw new LegacyLaunchException("LaunchCallbackOriginUnavailable");
     }
-    /// <summary>Проверяет точное назначение до показа диалога; пустая конфигурация источников отклоняет веб-ответы.</summary>
+    /// <summary>Validates exact destination before showing a dialog; empty origin configuration refuses web callbacks.</summary>
     public static LegacyCallbackReply Capture(LaunchCallback callback,IReadOnlySet<string> allowedOrigins)=>new(callback,allowedOrigins);
-    /// <summary>Ограниченные явные источники обратных вызовов; конечная точка и источник браузера не выводятся автоматически.</summary>
+    /// <summary>Bounded explicit callback origins; no endpoint or browser origin is inferred.</summary>
     public static IReadOnlySet<string> ParseOrigins(string raw)
     {
         if(raw.Length>4096)throw new LegacyLaunchException("LaunchCallbackOriginsInvalid");
@@ -43,7 +43,7 @@ public sealed class LegacyCallbackReply
         if(origins.Count>16 || origins.Any(x=>!BrowserOrigins.IsOrigin(x)))throw new LegacyLaunchException("LaunchCallbackOriginsInvalid");
         return origins;
     }
-    /// <summary>Отправляет исходный числовой результат: положительный ID, 0 — отмена, -1 — неверно или недоступно, -2 — новый.</summary>
+    /// <summary>Sends the original numeric result (positive ID,0 cancel,-1 invalid/unavailable,-2 new).</summary>
     public async Task<LegacyLaunchOutcome> SendAsync(int value,string command,nint sender,CancellationToken token)
     {
         if(value < -2 || command is not("search" or "checksimilar"))throw new ArgumentException("Invalid legacy callback result.");

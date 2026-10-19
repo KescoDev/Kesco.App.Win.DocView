@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владелец отложенно загружаемых FaxIn/FaxOut с зафиксированными свойствами, намерениями пометки спама и прочтения, фильтром несохранённых и повтором позднего файла.</summary>
+/// <summary>Lazy FaxIn/FaxOut owner with captured properties/spam/read intents, unsaved filter and late file retry.</summary>
 public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest initial, FaxSendWorkflow? sender = null,
     Func<FaxSummary, CancellationToken, Task<DocumentSaveResult>>? save = null,
     Func<FaxSummary, CancellationToken, Task>? composeMail = null, IIncomingPreviewRenderer? renderer = null,
@@ -14,53 +14,53 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
 {
     private FaxSendRequest? sendCapture;
     private bool mutationUnknown;
-    /// <summary>Видимая выделенная группа, зафиксированная независимо от последующих изменений списка и выделения.</summary>
+    /// <summary>Visible selected batch, captured independently of future list/selection changes.</summary>
     public ImmutableArray<FaxSummary> Selection { get; private set; } = [];
-    /// <summary>Исходные данные только для чтения в пассивной панели свойств.</summary>
+    /// <summary>Read-only source facts for the passive property pane.</summary>
     public IReadOnlyList<FaxPropertyDisplay> Properties => FaxPropertyDisplay.For(Selected);
-    /// <summary>Проверку сохранения может начать только одна текущая разрешённая строка; наличия настроенного поставщика недостаточно.</summary>
+    /// <summary>Only one current authorized row can enter Save review; configured provider alone is insufficient.</summary>
     public bool CanSaveSelected => !IsBusy && !mutationUnknown && save is not null && SingleSelected is { Saved: false, Rights.Read: true, Rights.Save: true };
-    /// <summary>Почта открывается только для одной текущей разрешённой строки с отдельным правом отправки.</summary>
+    /// <summary>Mail opens only for one current authorized row and its independent mail right.</summary>
     public bool CanComposeSelected => !IsBusy && composeMail is not null && SingleSelected is { Rights.Read: true, Rights.MailResend: true };
-    /// <summary>Исходные действия со свойствами входящих требуют одного зафиксированного разрешённого выделения.</summary>
+    /// <summary>Original incoming property actions require one captured authorized selection.</summary>
     public bool CanMutateSelected => !IsBusy && !mutationUnknown && SingleSelected is { Direction: FaxDirection.Incoming, Rights.Read: true, Rights.EditIncoming: true };
-    /// <summary>Смешанная группа прочитанных и непрочитанных получает один явный целевой признак; все строки должны принадлежать одной папке.</summary>
+    /// <summary>Mixed read/unread batch receives one explicit target bit; all rows must be in the same folder.</summary>
     public bool CanSetReadSelection => !IsBusy && !mutationUnknown && Selection.Length is > 0 and <= 100 &&
         Selection.All(row => row.FolderId == Request.FolderId && row.Direction == FaxDirection.Incoming && row.Rights.Read && row.Rights.EditIncoming);
     private FaxSummary? SingleSelected => Selection.Length > 1 ? null : Selected is { } row && row.FolderId == Request.FolderId && row.Direction == Request.Direction ? row : null;
-    /// <summary>Результат отправки хранится независимо от обновления папки и подтверждений изменения свойств.</summary>
+    /// <summary>Send outcome is retained independently of folder refresh and property mutation receipts.</summary>
     public DeliveryReceipt? SendReceipt { get; private set; }
-    /// <summary>Известный отказ с завершённой очисткой вновь открывает черновик; неопределённые или принятые действия никогда не набираются повторно.</summary>
+    /// <summary>Known refusal with completed cleanup reopens the draft; unknown/accepted actions never redial.</summary>
     public bool CanSubmitSend => !IsBusy && CanSend && sendCapture is null && SingleSelected?.Rights.Send == true &&
         (recipients is null || DirectoryRecipient?.IsValid() == true);
-    /// <summary>Выбор из справочника имеет отдельную доступность; отсутствие телефонии не отключает поиск контактов для чтения.</summary>
+    /// <summary>Directory selection has its own availability; missing telephony does not disable read-only contact lookup.</summary>
     public bool CanChooseRecipient => !IsBusy && sendCapture is null && recipients is not null && chooseRecipient is not null && SingleSelected?.Rights.Read == true;
-    /// <summary>Явно подтверждённое назначение; отправка внешним кодом не подставляет произвольно введённый номер.</summary>
+    /// <summary>Explicitly confirmed destination; native send never substitutes a free-text number.</summary>
     public FaxRecipientSelection? DirectoryRecipient { get; private set; }
-    /// <summary>Запрашивает только исходное факсовое действие с неизвестным исходом, даже после обновления или смены выделения.</summary>
+    /// <summary>Queries only the original unknown fax intent, even after refresh/reselection.</summary>
     public bool CanReconcileSend => !IsBusy && sender is not null && sendCapture is not null && SendReceipt?.State == DeliveryState.Unknown;
-    /// <summary>Зафиксированные папка и фильтр; направление никогда не выводится из подтверждения отправки.</summary>
+    /// <summary>Captured folder/filter; direction is never inferred from a send receipt.</summary>
     public FaxPageRequest Request { get; set; } = initial;
-    /// <summary>Текущая ограниченная порция факсов, включая строки, физический файл которых поступает позже.</summary>
+    /// <summary>Current bounded fax page, including rows whose physical file arrives later.</summary>
     public FaxPage? Page { get; private set; }
-    /// <summary>Локальная выделенная строка; каждая команда фиксирует идентификатор и версию до ожидания.</summary>
+    /// <summary>Local selected row; each command freezes its ID/version before awaiting.</summary>
     public FaxSummary? Selected { get; set; }
-    /// <summary>Один ограниченный отложенный просмотр факса, независимый от состояния передачи SQL и внешнего полноразмерного кэша.</summary>
+    /// <summary>One bounded lazy fax preview, independent of SQL transfer status and native full-size cache.</summary>
     public PageFrame? Preview { get; private set; }
-    /// <summary>Локальный черновик описания входящего факса; после фиксации не заменяется активной строкой.</summary>
+    /// <summary>Local incoming description draft; never substituted with the active row after capture.</summary>
     public string Description { get; set; } = "";
-    /// <summary>Зафиксированный адрес назначения факс-сервера; имитатор не набирает его.</summary>
+    /// <summary>Captured fax-server destination input; simulator does not dial it.</summary>
     public string FaxNumber { get; set; } = "";
-    /// <summary>Наличие фактически настроенной границы отправки само по себе не разрешает выбранный факс.</summary>
+    /// <summary>Actual configured send boundary is present; this alone does not authorize a selected fax.</summary>
     public bool CanSend => sender is not null;
-    /// <summary>Проверка и потребитель сохранения передаются композицией, не создавая вторую реализацию.</summary>
+    /// <summary>B13 save review/consumer is supplied by composition, not a second save implementation.</summary>
     public bool CanSave => save is not null;
-    /// <summary>Наличие фабрики составления письма; вызов открывает черновик и не отправляет почту автоматически.</summary>
+    /// <summary>B15 composer factory exists; invoking it opens a draft, never automatically sends mail.</summary>
     public bool CanComposeMail => composeMail is not null;
-    /// <summary>Устанавливает пассивное выделение и описание вместе без серверного чтения или записи.</summary>
+    /// <summary>Installs passive selection and description together without any server read/write.</summary>
     public void Select(FaxSummary? row)
     { if (IsBusy) return; SelectMany(row is null ? [] : [row]); }
-    /// <summary>Фиксирует пассивное множественное выделение только из показанной зафиксированной папки и порции.</summary>
+    /// <summary>Freezes passive multi-selection only from the displayed captured folder/page.</summary>
     public void SelectMany(IReadOnlyCollection<FaxSummary> rows)
     {
         if (IsBusy || rows.Count > 100 || rows.Any(row => row is null || row.FolderId != Request.FolderId || row.Direction != Request.Direction ||
@@ -68,7 +68,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
         Selection = [.. rows]; Selected = Selection.Length == 1 ? Selection[0] : null;
         Preview = null; DirectoryRecipient = null; Description = Selected?.Description ?? ""; Changed();
     }
-    /// <summary>Загружает зафиксированную порцию входящих, исходящих или несохранённых факсов и сбрасывает устаревшее выделение.</summary>
+    /// <summary>Loads the captured incoming/outgoing/unsaved page and clears stale selection.</summary>
     public Task RefreshAsync()
     {
         var request = Request;
@@ -82,7 +82,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
         Page = page;
         if (!mutationUnknown) { Receipt = null; Status = "Факсы: " + page.Items.Length + "."; }
     }
-    /// <summary>Устанавливает зафиксированное свойство входящего факса; не повторяет запись из уведомлений UDP или обновления списка.</summary>
+    /// <summary>Sets a captured incoming property, never repeats a write from UDP/list refresh notifications.</summary>
     public Task MutateAsync(FaxMutationKind kind, bool value = false)
     {
         if (!CanMutateSelected || Selected is not { } row) return Task.CompletedTask;
@@ -90,7 +90,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
         var folder = Request;
         return RunAsync(async token => await ObserveMutationAsync(await service.MutateAsync(request, token), folder, token));
     }
-    /// <summary>Одна зафиксированная исходная группа прочитанных или непрочитанных; после ожидания текущее выделение не используется.</summary>
+    /// <summary>One captured original read/unread batch; no current selection is consulted after awaiting.</summary>
     public Task SetReadSelectionAsync(bool value)
     {
         if (!CanSetReadSelection) return Task.CompletedTask;
@@ -107,7 +107,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
             await LoadAsync(folder, token); Receipt = result; Status = "Изменение факса подтверждено.";
         }
     }
-    /// <summary>Фиксирует одно действие факс-сервера; неизвестный исход допускает только запрос состояния, без нового вызова.</summary>
+    /// <summary>Captures one fax-server action; unknown outcome allows only status lookup, not another call.</summary>
     public Task SendAsync()
     {
         if (!CanSubmitSend || sender is null || Selected is not { } row) return Task.CompletedTask;
@@ -122,7 +122,7 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
             ShowSend(result);
         });
     }
-    /// <summary>Собственное окно выбора возвращает неизменяемое назначение для зафиксированного факса и оператора; отмена не влияет на отправителя.</summary>
+    /// <summary>Owned chooser returns an immutable destination for the captured fax/actor; cancel has no sender effects.</summary>
     public Task ChooseRecipientAsync()
     {
         if (!CanChooseRecipient || chooseRecipient is null || Selected is not { } row) return Task.CompletedTask;
@@ -135,12 +135,12 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
             DirectoryRecipient = choice; FaxNumber = choice.DialNumber; Status = "Получатель факса подтверждён.";
         });
     }
-    /// <summary>Явная сверка исходного действия факс-сервера без нового вызова.</summary>
+    /// <summary>Explicit reconciliation of the original fax-server action, never another call.</summary>
     public Task ReconcileSendAsync() => !CanReconcileSend || sender is null || sendCapture is null ? Task.CompletedTask : RunAsync(async token =>
         ShowSend(await sender.ReconcileAsync(sendCapture.IntentId, sendCapture.ActorId, token)));
     private void ShowSend(DeliveryReceipt value)
     { SendReceipt = value; Display(value, "Факсовый сервер принял задание."); }
-    /// <summary>Передаёт зафиксированный SaveFax предоставленной цепочке проверки и сценария сохранения; показывает только фактические полные идентификаторы.</summary>
+    /// <summary>Delegates captured SaveFax to B13's supplied review/use-case chain; only actual complete identities are shown.</summary>
     public Task SaveAsync()
     {
         if (!CanSaveSelected || save is null || Selected is not { } row) return Task.CompletedTask;
@@ -150,13 +150,13 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
             Status = result.CanCheckpointNativeSource ? "Факс сохранён в архиве." : result.IsComplete ? "Сохранение в симуляторе подтверждено." : "Сохранение не подтверждено. Исходный факс сохранён.";
         });
     }
-    /// <summary>Открывает составление письма для зафиксированного факса без прямой отправки и преждевременного MarkResend.</summary>
+    /// <summary>Opens B15 compose for the captured fax; no direct send and no early MarkResend.</summary>
     public Task ComposeMailAsync()
     {
         if (!CanComposeSelected || composeMail is null || Selected is not { } row) return Task.CompletedTask;
         return RunAsync(token => composeMail(row, token));
     }
-    /// <summary>Однократно пробует поздний физический файл; источник освобождается независимо без изменения состояния и связи.</summary>
+    /// <summary>Tries a late physical file once; source is released independently without modifying status/association.</summary>
     public Task LocateAsync()
     {
         if (Selected is not { } row) return Task.CompletedTask;
@@ -171,6 +171,6 @@ public sealed class FaxViewModel(FaxWorkspaceService service, FaxPageRequest ini
             Status = source is null ? "Файл факса ещё недоступен. Обновите позднее." : "Файл факса доступен.";
         });
     }
-    /// <summary>Дожидается собственных операций и освобождает единственное показанное изображение до закрытия.</summary>
+    /// <summary>Drains owned work and drops the single displayed frame before closing.</summary>
     public override async ValueTask DisposeAsync() { await base.DisposeAsync(); Preview = null; }
 }

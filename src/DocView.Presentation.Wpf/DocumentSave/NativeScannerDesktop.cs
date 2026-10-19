@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владеет адаптером сканера и предоставляет завершённый упорядоченный набор проверке реального сохранения без удаления источника.</summary>
+/// <summary>Owns the scanner adapter and lends a completed ordered batch to native B13 review, without source deletion.</summary>
 internal static class NativeScannerDesktop
 {
     internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled, ILoggerFactory? logging = null,
@@ -24,7 +24,7 @@ internal static class NativeScannerDesktop
         {
             if (!parent.Dispatcher.CheckAccess())
             { await parent.Dispatcher.InvokeAsync(() => ReviewAsync(batch, token)).Task.Unwrap(); return; }
-            // Модель сканера сохраняет владение пакетом на протяжении всего await, включая ошибку закрытия.
+            // The scanner model retains batch ownership across this entire await, including failed close.
             string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "DocView", "NativeScanner", actor.ToString(System.Globalization.CultureInfo.InvariantCulture));
             await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(directory); }, token);

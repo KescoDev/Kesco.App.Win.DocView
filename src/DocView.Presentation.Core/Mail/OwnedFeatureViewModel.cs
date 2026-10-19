@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владелец одного конечного действия функции в контексте представления; пассивные представления WPF не выполняют деловой ввод-вывод.</summary>
+/// <summary>Presentation-context owner for one finite feature action; passive WPF views never run business I/O.</summary>
 /// <remarks>No framework API, polling or background queue. Repeat buttons share the active task; capture occurs
 /// before awaiting. Close cancels and drains. Error/status text is a closed vocabulary, never dependency content.</remarks>
 public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisposable
@@ -13,16 +13,16 @@ public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisp
     private CancellationTokenSource? current;
     private Task active = Task.CompletedTask;
     private bool closed;
-    /// <summary>Отключает конфликтующие правки черновика и выделения на время зафиксированной операции.</summary>
+    /// <summary>Disables conflicting draft/selection edits while a captured operation is active.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Безопасное пользовательское состояние последнего наблюдаемого действия без содержимого.</summary>
+    /// <summary>Safe, content-free user status for the last observed action.</summary>
     public string Status { get; protected set; } = "";
-    /// <summary>Последнее фактическое внешнее подтверждение, включая неизвестность; не выводится из закрытия окна.</summary>
+    /// <summary>Last actual external receipt, including unknown; never inferred from a closed window.</summary>
     public DeliveryReceipt? Receipt { get; protected set; }
-    /// <summary>Вызывается в контексте представления для пассивных привязок.</summary>
+    /// <summary>Raised on the presentation context for passive bindings.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Наблюдает одно зафиксированное асинхронное действие в контексте представления с конечной отменой.</summary>
+    /// <summary>Observes one captured asynchronous action on the presentation context, with finite cancellation.</summary>
     protected Task RunAsync(Func<CancellationToken, Task> action)
     {
         if (closed) return Task.CompletedTask;
@@ -45,12 +45,12 @@ public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisp
             }
         }
     }
-    /// <summary>Запрашивает отмену; смысл подтверждения определяется процессом, а не щелчком кнопки.</summary>
+    /// <summary>Requests cancellation; receipt semantics remain owned by the workflow, not a button click.</summary>
     public void Cancel() => current?.Cancel();
-    /// <summary>Уведомляет пассивные представления после атомарного обновления состояния представления.</summary>
+    /// <summary>Notifies passive views after an atomic presentation state update.</summary>
     protected void Changed()
-    { try { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); } catch { /* Пассивный наблюдатель не может потерять завершение операции или закрытия. */ } }
-    /// <summary>Показывает только безопасные категории результата; Accepted имеет название, зависящее от функции.</summary>
+    { try { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); } catch { /* A passive observer cannot lose operation/close completion. */ } }
+    /// <summary>Displays only safe result categories; Accepted has a feature-specific label.</summary>
     protected void Display(DeliveryReceipt value, string accepted)
     {
         Receipt = value;
@@ -69,7 +69,7 @@ public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisp
         DeliveryIssue.Capacity => "Превышен размер допустимого набора.",
         _ => "Действие не выполнено. Проверьте доступность источника."
     };
-    /// <summary>Закрывает допуск и ожидает активную операцию до освобождения представлением своего процесса.</summary>
+    /// <summary>Closes admission and awaits the active operation before the view releases its owning workflow.</summary>
     public virtual async ValueTask DisposeAsync()
     { if (closed) { await active; return; } closed = true; lifetime.Cancel(); await active; lifetime.Dispose(); }
 }

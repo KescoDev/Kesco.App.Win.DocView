@@ -5,13 +5,13 @@ using System.Windows.Interop;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Только оформление исходного диалога: изменяемые окна поиска WinForms скрывают сворачивание и разворачивание, сохраняя изменение размера за границы.</summary>
+/// <summary>Presentation-only source dialog chrome: sizable WinForms search editors hide Minimize/Maximize while retaining border resizing.</summary>
 /// <remarks>Applied during WPF SourceInitialized, on its owning Dispatcher. The HWND is borrowed from Window,
 /// never owned/disposed here. Native style changes perform no business work and introduce no WinForms dependency.
 /// Fixed source dialogs instead use WPF ResizeMode.NoResize and an explicit client visual size.</remarks>
 internal static class LegacyDialogFrame
 {
-    /// <summary>Однократно задаёт исходное оформление до показа окна; пользовательское изменение размера доступно.</summary>
+    /// <summary>Registers source chrome once before the window is shown; user resizing remains available.</summary>
     internal static void HideResizeButtons(Window window)=>window.SourceInitialized+=(_,_)=>
     {
         var handle=new WindowInteropHelper(window).Handle;const int styleIndex=-16;

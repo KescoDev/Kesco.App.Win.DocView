@@ -5,7 +5,7 @@ namespace DocView.Simulation;
 
 public sealed partial class SimulatedSubstitutionArchive : IFolderRuleReader, IFolderRuleWriter, IFolderRuleApplication
 {
-    /// <summary>Направляет чтение правил через явное разрешение; независимо сопоставленные папки и правила не разделяют версии.</summary>
+    /// <summary>Routes rule reads through the explicit grant; independently mapped folders/rules never share revisions.</summary>
     public async Task<FolderRulePage?> ReadAsync(WorkFolderKey destination, PageRequest page, CancellationToken token)
     {
         if (Store(destination.EmployeeId) is not { } store) return null;

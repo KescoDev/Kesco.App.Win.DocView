@@ -5,10 +5,10 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Изменения каталога сохраняют исходное серверное владение; настройки используют защищённые обновления, общий доступ — исходный RPC.</summary>
+/// <summary>Catalog mutations retain original server ownership; preferences use guarded updates, share uses its original RPC.</summary>
 public sealed partial class SqlCatalogStore
 {
-    /// <summary>Наблюдает пользователя и настройки перед исходными обновлениями представления с автоматической фиксацией; не удерживает право записи.</summary>
+    /// <summary>Observes the principal/settings before original autocommit view updates; this is not a write lease.</summary>
     private const string WritePrelude = """
         IF (
             SELECT COUNT (*)
@@ -26,8 +26,8 @@ public sealed partial class SqlCatalogStore
     /// <inheritdoc />
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Translate(async () =>
     {
-        // Исходная процедура владеет созданием SID и значений по умолчанию. Первый явный выбор настройки сравнивает
-        // инициализированную каноническую строку; обычная правка интерфейса уже предоставляет зафиксированную непустую основу.
+        // Original procedure owns SID/default creation. A cold explicit preference choice compares the
+        // initialized canonical row; ordinary UI edits already supply their captured non-null baseline.
         var session = await ReadSessionAsync(token).ConfigureAwait(false);
         if (session?.Preferences is null) return new CatalogWriteReceipt(CatalogWriteOutcome.ContextChanged, 0);
         expected ??= session.Preferences;
@@ -78,7 +78,7 @@ public sealed partial class SqlCatalogStore
             """, parameters, token).ConfigureAwait(false);
     });
 
-    /// <summary>Владеет одной исходной командой настроек; неопределённый ответ требует явной сверки, а не повтора.</summary>
+    /// <summary>Owns one original settings command; an uncertain response requires explicit reconciliation, never retry.</summary>
     /// <remarks>Used by preferences and pins after advisory read checks. No client/ambient transaction is created.
     /// Cancellation before admission has no effect; cancellation or malformed response after admission cannot prove rollback.</remarks>
     private async Task<CatalogWriteReceipt> ExecuteSettingsWriteAsync(string operation, string sql, object values, CancellationToken token)
@@ -104,7 +104,7 @@ public sealed partial class SqlCatalogStore
             throw new ArgumentException("Invalid captured catalog share request.", nameof(request));
         await EnsureSettingsLoadedAsync(token).ConfigureAwait(false);
         var parameters = CatalogSql.Parameters(request.Path, request.Preferences); parameters["Recipient"] = request.RecipientId;
-        // Предварительная проверка только чтением выявляет известные конфликты; не гарантирует сравнение с заменой на всём вызове исходной процедуры.
+        // Read-only preflight detects known conflicts; it cannot promise CAS across the original procedure call.
         string sql = $$"""
             IF (
                 SELECT COUNT (*)
@@ -154,7 +154,7 @@ public sealed partial class SqlCatalogStore
         var result = await commands.ExecuteProcedureAsync("Catalog.Share", "sp_ПередатьАрхивнуюПапку",
             [new("@Path",SqlDbType.VarChar,request.Path.Value),new("@КодСотрудника",SqlDbType.Int,request.RecipientId),
              new("@ReturnValue",SqlDbType.Int,null,ParameterDirection.ReturnValue)], token).ConfigureAwait(false);
-        // RETURN исходной процедуры — число разрешений; результат числа затронутых строк NOCOUNT намеренно игнорируется.
+        // The original procedure's RETURN is the grant count; NOCOUNT's affected-row result is deliberately ignored.
         var counts = result.Outputs.Where(value => value.Name == "@ReturnValue").ToArray();
         if (counts.Length != 1 || counts[0].Value is not int count || count < 0)
             throw new DocView.Application.CatalogAccessException(result.OperationId, true);

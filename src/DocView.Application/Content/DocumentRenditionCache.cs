@@ -3,11 +3,11 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Полный ключ представления: источник полномочий, версия изображения, страница, размер отображения и итоговый поворот.</summary>
+/// <summary>Complete rendition identity: authority origin, image revision, page, display size and effective rotation.</summary>
 public sealed record DocumentRenditionKey(DocumentReadContext Context, DocumentImageMetadata Revision, int PageIndex, int Width, int Height, int QuarterTurns,
     DocumentRenderPurpose Purpose = DocumentRenderPurpose.Page);
 
-/// <summary>Ограниченный LRU управляемых пикселей для потребителей видимой области документа, независимый от кодеков и средств интерфейса.</summary>
+/// <summary>Bounded managed-pixel LRU used by document viewport consumers, independent of codecs and UI framework.</summary>
 /// <remarks>Put transfers ownership of the immutable-by-contract frame into this cache; TryGet borrows it.
 /// Consumers must never mutate Pixels and must revalidate authority/revision/rotation before a hit.
 /// Eviction releases the cache's reference, not a frame still displayed by another owner. View buffers are separate
@@ -19,11 +19,11 @@ public sealed class DocumentRenditionCache(long maximumBytes = 16 * 1024 * 1024,
     private readonly Dictionary<DocumentRenditionKey, LinkedListNode<Entry>> entries = [];
     private readonly LinkedList<Entry> order = new();
     private long bytes;
-    /// <summary>Текущий объём кэша в байтах без заимствованных кадров, которые представление удерживает отдельно.</summary>
+    /// <summary>Currently cached bytes; excludes borrowed frames retained independently by a View.</summary>
     public long Bytes { get { lock (sync) return bytes; } }
-    /// <summary>Число сохранённых представлений в ограниченном кэше.</summary>
+    /// <summary>Number of bounded cached renditions.</summary>
     public int Count { get { lock (sync) return entries.Count; } }
-    /// <summary>Заимствует кадр и отмечает недавнее использование; вызывать только после проверки полномочий текущего источника.</summary>
+    /// <summary>Borrows a frame and marks it recently used; call only after current-origin authorization.</summary>
     public bool TryGet(DocumentRenditionKey key, out PageFrame? frame)
     {
         lock (sync)
@@ -32,7 +32,7 @@ public sealed class DocumentRenditionCache(long maximumBytes = 16 * 1024 * 1024,
             order.Remove(node); order.AddFirst(node); frame = node.Value.Frame; return true;
         }
     }
-    /// <summary>Принимает допустимое представление ограниченного размера; кадр сверх лимита вызывающая сторона показывает без помещения в кэш.</summary>
+    /// <summary>Adopts a valid bounded rendition; an over-budget frame is displayed by its caller without entering the cache.</summary>
     public void Put(DocumentRenditionKey key, PageFrame frame)
     {
         if (maximumBytes <= 0 || maximumEntries <= 0) throw new InvalidOperationException("Invalid cache capacity.");
@@ -49,12 +49,12 @@ public sealed class DocumentRenditionCache(long maximumBytes = 16 * 1024 * 1024,
             { var last = order.Last!; order.RemoveLast(); entries.Remove(last.Value.Key); bytes -= last.Value.Frame.Pixels.LongLength; }
         }
     }
-    /// <summary>Освобождает все пиксели кэша при отзыве доступа или закрытии сеанса; вызывающие стороны отдельно очищают отображаемые кадры.</summary>
+    /// <summary>Releases all cached pixels after revocation/session closure; callers clear their displayed frames separately.</summary>
     public void Clear() { lock (sync) { entries.Clear(); order.Clear(); bytes = 0; } }
-    /// <summary>Вытесняет только отклонённое представление после изменения подтверждения источника.</summary>
+    /// <summary>Evicts only the rejected rendition after its source evidence changes.</summary>
     public void Remove(DocumentRenditionKey key)
     { lock (sync) { if (entries.Remove(key, out var node)) { order.Remove(node); bytes -= node.Value.Frame.Pixels.LongLength; } } }
-    /// <summary>Освобождает записи одного закрытого источника или документа, не вытесняя пиксели других окон.</summary>
+    /// <summary>Releases one closed origin/document's entries without evicting unrelated windows' pixels.</summary>
     public void Remove(DocumentReadContext context, int documentId)
     {
         lock (sync)

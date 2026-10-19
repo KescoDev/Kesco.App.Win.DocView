@@ -1,10 +1,10 @@
 namespace DocView.Domain;
 
-/// <summary>Проверяет навигационные данные до построения дерева, предотвращая вложение разных владельцев, циклы и потерю папок.</summary>
+/// <summary>Validates navigation data before building a tree, preventing cross-owner nesting, cycles and lost folders.</summary>
 /// <remarks>Used by the navigation use case; it does not replace provider-side authorization.</remarks>
 public static class WorkspaceRules
 {
-    /// <summary>Проверяет уникальность идентификатора каждой папки и отсутствие циклов цепочки родителей в рабочей области видимого владельца.</summary>
+    /// <summary>Checks that each folder has a unique identity and an acyclic parent chain in its visible owner's workspace.</summary>
     /// <exception cref="InvalidDataException">The snapshot cannot be represented without hiding or misattributing data.</exception>
     public static void Validate(ArchiveWorkspace workspace)
     {

@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Реализация общего доступа SQL через отдельную сборку выполнения; не даёт прав документов и не подменяет владельца.</summary>
+/// <summary>B05.04 SQL implementation through the separate execution assembly; never grants document rights or impersonates an owner.</summary>
 /// <remarks>Read shared authority is distinct from fn-current work authority. Membership writes retain their
 /// existing separate transactional adapter; owner grant commands use explicitly supplied original autocommit
 /// execution, individual receipts and partial-prefix reporting. Read-only owner checks are not atomic CAS.
@@ -35,7 +35,7 @@ public sealed partial class SqlSharedFolderStore(ITransactionalDatabaseExecutor 
     /// <inheritdoc />
     public Task<WorkBatchReceipt?> ChangeMembershipsAsync(SharedFolderKey folder, IReadOnlyList<WorkMembershipChange> changes, CancellationToken token) =>
         ChangeOriginalMembershipsAsync(folder, changes.ToArray(), token);
-    /// <summary>Делает централизованные ошибки зависимости безопасными; прочие дефекты контракта видимы диагностике приложения только по типу.</summary>
+    /// <summary>Sanitizes centralized dependency failures; other contract defects remain visible to application diagnostics by type only.</summary>
     private static async Task<T> TranslateAsync<T>(Func<Task<T>> operation)
     { try { return await operation().ConfigureAwait(false); } catch (DatabaseFailureException error) { throw new SharedFolderException(error.OperationId.ToString()); } }
     private sealed record FolderRow(int Id, int OwnerId, int? ParentId, string Name, string OwnerName, int SortOrder, byte Access);

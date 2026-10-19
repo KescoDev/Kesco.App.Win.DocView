@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные компоновка сообщений основного и отдельного окна и черновик загрузки; только явный OK подтверждает собственный снимок.</summary>
+/// <summary>Source main/sub message layout and load preference draft; only explicit OK confirms the owned snapshot.</summary>
 internal sealed class DocumentLoadSettingsWindow : Window
 {
     internal DocumentLoadSettingsWindow(WorkspaceLayoutPreference value, bool canPersist, Action<DocumentLoadSettingsDraft> confirm)

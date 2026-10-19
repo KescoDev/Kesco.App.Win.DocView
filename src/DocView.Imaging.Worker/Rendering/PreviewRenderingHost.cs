@@ -2,10 +2,10 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Граница подключения необязательной аппаратной отрисовки рабочего процесса; вывод средствами формата эту фабрику не использует.</summary>
+/// <summary>Worker composition boundary for optional hardware rendering; native output never uses this factory.</summary>
 internal static class PreviewRenderingHost
 {
-    /// <summary>Возвращает отложенно создаваемое средство отрисовки во владении потока; родительский признак восстановления CPU подавляет даже инициализацию драйвера.</summary>
+    /// <summary>Returns a thread-owned lazy renderer; parent CPU recovery flag suppresses even driver initialization.</summary>
     internal static SkiaPreviewRenderer Create() => new(
         () => OperatingSystem.IsWindows() ? WindowsWglContext.TryCreate() : null,
         enabled: !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase));

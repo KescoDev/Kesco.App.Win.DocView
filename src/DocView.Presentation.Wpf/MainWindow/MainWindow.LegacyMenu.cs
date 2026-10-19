@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
 {
     private readonly Dictionary<string, MenuItem> legacyMenuCommands = new(StringComparer.Ordinal);
 
-    /// <summary>Исходный порядок MainFormDialog.Designer.cs; служебные команды и восстановление зарегистрированы, но не показаны как прежние пункты меню.</summary>
+    /// <summary>Source order from MainFormDialog.Designer.cs; service/recovery commands remain registered, not exposed as legacy menu items.</summary>
     private void ApplyLegacyMainMenu(Menu menu)
     {
         void Remember(ItemCollection items)
@@ -62,7 +62,7 @@ internal sealed partial class MainWindow
         }
         Notes(); notes.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, notes)) Notes(); };
         var settings = legacyMenuCommands["Menu.Settings"];
-        // Сохраняем фактические экземпляры: позднее подключение настроек заполняет те же места команд.
+        // Keep actual instances: late preference attachment fills these same command slots.
         var keep = settings.Items.OfType<MenuItem>().ToDictionary(AutomationProperties.GetAutomationId);
         settings.Items.Clear();
         void Keep(string id, string caption)
@@ -81,7 +81,7 @@ internal sealed partial class MainWindow
             Direct(interpolation, "Menu.Interpolation." + mode, caption, LegacyAction("Menu.Interpolation." + mode, () => { contentSurface?.SetDisplayInterpolation(mode); return Task.CompletedTask; }));
         Keep("Menu.DocumentLoadSettings", "Изображения документа..."); Sep(settings);
         Keep("Menu.AlwaysPrintSettings", "Всегда отображать окно настроек печати"); Keep("Menu.ScannerSettings", "Выбор сканера...");
-        // Язык скрыт в ресурсе прежней системы. Сохраняем подключение для существующего жизненного цикла локализации.
+        // Language is hidden in the legacy resource. Keep it attached for existing localization lifecycle.
         if (keep.TryGetValue("Menu.Language", out var languageItem)) { languageItem.Visibility = Visibility.Collapsed; settings.Items.Add(languageItem); }
         var go = legacyMenuCommands["Menu.Goto"]; go.Items.Clear();
         Add(go, "Menu.GotoWork", "в рабочую папку"); Add(go, "Menu.GotoFound", "к найденным документам");

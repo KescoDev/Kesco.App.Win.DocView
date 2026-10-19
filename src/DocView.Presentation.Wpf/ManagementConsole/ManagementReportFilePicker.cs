@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Создаёт собственный диалог сохранения только при явном экспорте без приложения WPF и предметной среды.</summary>
+/// <summary>Creates an owned save dialog only on explicit export, without a WPF application or business runtime.</summary>
 internal static class ManagementReportFilePicker
 {
     internal static Task<string?> SelectAsync(CancellationToken token)

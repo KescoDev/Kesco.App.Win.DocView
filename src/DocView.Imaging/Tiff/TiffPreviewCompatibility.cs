@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Ограниченная совместимость чтения ошибочно помеченных прежних сжатых полос.</summary>
+/// <summary>Bounded, read-only compatibility for incorrectly labelled legacy compressed strips.</summary>
 /// <remarks>Never used by an output writer. Metadata normalization requires codec signatures or a unique
 /// TIFF6 subsampling layout matching complete checksum-verified streams. Short RGB strips retain only
 /// whole independently decompressed rows and report missing pixels. No arbitrary decoder errors are ignored.</remarks>
@@ -40,14 +40,14 @@ internal sealed class TiffPreviewCompatibility
         var result = new TiffPreviewCompatibility(source, offsets, counts, width, height, rows, predictor, photo == 2);
         int[] stored = Enumerable.Range(0, offsets.Length).Where(n => offsets[n] != 0 && counts[n] > 0).ToArray();
         if (stored.Length == 0) return result;
-        // JPEG не является zlib: полные сохранённые полосы с сигнатурами SOI могут быть помечены как Deflate.
+        // JPEG is not zlib: complete stored strips with SOI signatures may be labelled Deflate.
         if (stored.All(result.HasJpegSignature))
         {
             result.jpeg = true; return result;
         }
         if (photo == 6 && !fields.ContainsKey(530))
         {
-            // TIFF6 требует vertical <= horizontal, оба значения из {1,2,4}. Не угадываем расположение данных.
+            // TIFF6 requires vertical <= horizontal, both in {1,2,4}. Do not guess among layouts.
             (int H, int V)[] candidates = [(1,1),(2,1),(2,2),(4,1),(4,2),(4,4)];
             foreach (int block in new[] { stored[0], stored[^1] }.Distinct())
             {
@@ -93,7 +93,7 @@ internal sealed class TiffPreviewCompatibility
                 for (int x = 3; x < stride; x++) raw[start + x] = unchecked((byte)(raw[start + x] + raw[start + x - 3]));
         Array.Fill(target, -1);
         for (int n = 0; n < read / 3; n++) target[n] = unchecked((int)(0xff000000u | (uint)(raw[n * 3] | raw[n * 3 + 1] << 8 | raw[n * 3 + 2] << 16)));
-        // Буферы полос RGBA идут снизу вверх, включая короткую последнюю полосу.
+        // RGBA strip buffers are bottom-up, including a short final strip.
         for (int y = 0; y < lines / 2; y++)
             for (int x = 0; x < width; x++) (target[y * width + x], target[(lines - 1 - y) * width + x]) = (target[(lines - 1 - y) * width + x], target[y * width + x]);
         return true;
@@ -132,8 +132,8 @@ internal sealed class TiffPreviewCompatibility
     }
     private static void VerifyZlib(byte[] bytes, uint a, uint b)
     {
-        // ZLibStream может достичь конца ввода без ошибки отсутствующего окончания. Проверяем также фактические
-        // оболочку и контрольную сумму: обрезанный поток не должен считаться успешно восстановленным.
+        // ZLibStream may reach input EOF without a missing footer error. Verify the actual
+        // envelope/checksum as well: a truncated stream must not become a successful recovery.
         if (bytes.Length < 6 || (bytes[0] & 15) != 8 || (bytes[0] >> 4) > 7 ||
             ((bytes[0] << 8) | bytes[1]) % 31 != 0 || (bytes[1] & 32) != 0 ||
             BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(bytes.Length - 4)) != (b << 16 | a))

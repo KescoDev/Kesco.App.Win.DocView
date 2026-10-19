@@ -8,11 +8,11 @@ public sealed partial class DocumentSaveRemainders
     private IDocumentSaveRemainderPersistence DurableOwner => persistence ??
         throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
 
-    /// <summary>Ограниченный набор ожидающих первых идентификаторов для восстановления и решений пользователя, включая неактивные устойчивые сопутствующие файлы.</summary>
+    /// <summary>Bounded pending first identities for user-driven recovery/decisions, including dormant durable companions.</summary>
     /// <remarks>No file open or save is started by reading these identities. They remain separate from temporary ownership count.</remarks>
     public ImmutableArray<Guid> PendingOperationIds { get { lock (sync) return slots.Keys.ToImmutableArray(); } }
 
-    /// <summary>Импортирует только закрытые наблюдения восстановления; не воссоздаёт первый запрос, кодирование, открытие файла, запись источника и вторую отправку.</summary>
+    /// <summary>Imports only private recovery observations; no first request, encoding, file open, source write or second submit is reconstructed.</summary>
     /// <remarks>Runtime calls once before exposing services; later explicit reloads merge exact captures without
     /// clearing live ownership or a locally crossed second barrier. Malformed/foreign/changed records fail visibly.</remarks>
     public Task RestoreAsync(CancellationToken token) => RunAsync(Guid.Empty, "RestoreRemainders", async ct =>
@@ -33,7 +33,7 @@ public sealed partial class DocumentSaveRemainders
         lock (sync)
         {
             if (slots.Keys.Union(ids).Count() > MaximumSlots) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-            // Проверяем всё объединение до публикации любого заново восстановленного места.
+            // Validate the whole merge before publishing any newly recovered slot.
             foreach (var record in pending)
                 if (slots.TryGetValue(record.Capture.First.OperationId, out var old) &&
                     (old.DurableCapture is null || !SameDurableCapture(old.DurableCapture, record.Capture) ||
@@ -61,7 +61,7 @@ public sealed partial class DocumentSaveRemainders
         return true;
     }, token, namespaceObservation: true);
 
-    /// <summary>Сохраняет независимо принадлежащий защищённый остаток до подтверждения подготовкой выбранного результата первому координатору.</summary>
+    /// <summary>Persists the independently owned sealed remainder before preparation can acknowledge selected output to the first coordinator.</summary>
     /// <remarks>Called from DocumentSavePreparation after source reauthorization. Capture precedes the adapter call
     /// so lost copy/mapping responses retain exact identity. The optional adapter binds the actual backend/actor;
     /// retaining a native companion never grants source replacement authority.</remarks>
@@ -83,7 +83,7 @@ public sealed partial class DocumentSaveRemainders
         return true;
     }, token);
 
-    /// <summary>Перед остановкой поставщика выводит из временного владения только независимо проверенные сопутствующие файлы.</summary>
+    /// <summary>Transfers only independently verified companions out of temporary ownership before provider shutdown.</summary>
     /// <remarks>Runtime calls before dependency disposal and after save-queue drain. The shared decision gate
     /// excludes copy/discard/second borrowing. Open windows, active preparations and failed candidates refuse close.
     /// No durable file is deleted and no unknown operation is replayed. A later decision lazily opens a new lease.</remarks>
@@ -113,7 +113,7 @@ public sealed partial class DocumentSaveRemainders
         return true;
     }, token, namespaceObservation: true);
 
-    /// <summary>Отложенно открывает обновлённый рабочий токен под уже удерживаемой блокировкой решения и удерживает его до проверки и отмены.</summary>
+    /// <summary>Lazily opens a renewed working token under the already-held decision gate and retains it before validation/cancellation.</summary>
     private async Task EnsureWorkingRemainderAsync(Slot slot, CancellationToken token)
     {
         IEditingArtifactLease? lease;
@@ -134,7 +134,7 @@ public sealed partial class DocumentSaveRemainders
                 if (openCopies.Values.Any(copy => copy.Owns(lease)) || slots.Values.Any(x =>
                     ReferenceEquals(x.Lease, lease) || x.CopyCandidates.Any(candidate => ReferenceEquals(candidate, lease))))
                     throw new InvalidDataException("Recovered companion ownership alias.");
-                slot.Lease = lease; // Владение поставщиком не теряется при последующей проверке или отмене.
+                slot.Lease = lease; // Provider ownership is never lost to a following validation or cancellation.
             }
         }
         var renewed = new DocumentSaveArtifact(lease.Id, lease.PreferredOutput, lease.NativePages.Length, lease.Bytes, lease.Sha256);
@@ -146,19 +146,19 @@ public sealed partial class DocumentSaveRemainders
         lock (sync) { slot.Remainder = renewed; slot.WorkingVerified = true; slot.DurableState = DocumentSaveRemainderPersistenceState.Sealed; }
     }
 
-    /// <summary>Подсчитывает фактические владение и допуск поставщика; неактивные устойчивые метаданные не влияют на отказ закрытия.</summary>
+    /// <summary>Counts actual provider ownership/admission, keeping dormant durable metadata independent of close refusal.</summary>
     private static bool OwnsTemporaryFiles(Slot value) => !value.PreparationEnded || value.Lease is not null || value.CopyCandidates.Count != 0;
-    /// <summary>Сравнивает неизменные сведения первого сохранения, источника и содержимого без сравнения записей по массивам свойств и без запроса повторного выполнения.</summary>
+    /// <summary>Compares immutable first/source/content facts without record equality on property arrays or any replay request.</summary>
     private static bool SameDurableCapture(DocumentSaveRemainderPersistenceCapture x, DocumentSaveRemainderPersistenceCapture y) =>
         x.RetentionOperationId == y.RetentionOperationId && x.First == y.First && x.Remainder == y.Remainder &&
         x.Source.DraftId == y.Source.DraftId && x.Source.GraphRevision == y.Source.GraphRevision &&
         x.Source.Baseline.Origin == y.Source.Baseline.Origin && x.Source.Baseline.Image == y.Source.Baseline.Image &&
         x.Source.Baseline.Properties.HasSameRevision(y.Source.Baseline.Properties);
-    /// <summary>Сохраняет исходный отправленный токен и полную проверенную версию источника при обновлении рабочих заимствований.</summary>
+    /// <summary>Preserves the original submitted token and full reviewed source revision across renewed working leases.</summary>
     private static bool SameSecondCapture(DocumentSaveRemainderSecondCapture x, DocumentSaveRemainderSecondCapture y) =>
         x.OperationId == y.OperationId && x.Artifact == y.Artifact && x.Baseline.Origin == y.Baseline.Origin &&
         x.Baseline.Image == y.Baseline.Image && x.Baseline.Properties.HasSameRevision(y.Baseline.Properties);
-    /// <summary>Сравнивает точные фактические ответы из замкнутого набора без ссылочного сравнения неизменных массивов.</summary>
+    /// <summary>Compares exact closed actual responses without immutable-array reference equality.</summary>
     private static bool SameRejection(DocumentSaveResult x, DocumentSaveResult y) =>
         x.OperationId == y.OperationId && x.Outcome == y.Outcome && x.Phase == y.Phase && x.Identities == y.Identities &&
         x.Required == y.Required && x.Completed == y.Completed && x.Issue == y.Issue && x.Backend == y.Backend &&

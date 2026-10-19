@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный EnterStringDialog переименования сохранённого запроса с клиентской областью 282×95 и контрактом оптимистичной записи.</summary>
+/// <summary>Source EnterStringDialog for saved-query rename, keeping its 282×95 client and optimistic write contract.</summary>
 /// <remarks>Owns the supplied controller and overwrite warning. Failures preserve input; uncertain outcomes expose
 /// an explicit read reconciliation instead of retrying a write. Close cancels/drains both before completion.</remarks>
 internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
@@ -18,7 +18,7 @@ internal sealed class SearchQueryNameWindow : Window, IOwnedLookupWindow
     private readonly Button ok;
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool closing, allowClose;
-    /// <summary>Только подтверждённая квитанция переименования задаёт возвращаемый идентификатор запроса.</summary>
+    /// <summary>Only a confirmed rename receipt establishes the returned query ID.</summary>
     internal int? SavedQueryId { get; private set; }
     internal SearchQueryNameWindow(FoundSearchViewModel controller)
     {

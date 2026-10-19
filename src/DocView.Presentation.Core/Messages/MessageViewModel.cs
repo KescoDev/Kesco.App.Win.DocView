@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Контроллер MVVM пассивной панели сообщений; выбор фиксируется после проверки карточки метаданных архивом.</summary>
+/// <summary>MVVM controller for the passive message panel; selection is captured after the archive validates a metadata card.</summary>
 /// <remarks>All entry points and notifications belong to the owning presentation context. One consumer starts lazily there.
 /// The bounded channel holds only the latest pending read; producers drop/complete superseded jobs and cancel the active read.
 /// No polling or retry. Every returned task completes, including dropped jobs; Dispose cancels and drains the consumer.
@@ -22,28 +22,28 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
     private int documentId;
     private long revision;
     private bool disposed;
-    /// <summary>Только видимая ограниченная страница; очищается сразу при устаревании её выбора или страницы.</summary>
+    /// <summary>Visible bounded page only; cleared as soon as its selection or page becomes obsolete.</summary>
     public IReadOnlyList<DocumentMessage> Items { get; private set; } = [];
-    /// <summary>Скрытые панели сохраняют идентификатор выбора, но не выполняют чтений.</summary>
+    /// <summary>Hidden panels retain selection identity but do not issue reads.</summary>
     public bool IsVisible { get; private set; } = true;
-    /// <summary>Зафиксированный идентификатор документа привязан; этот факт представления не доказывает текущие полномочия.</summary>
+    /// <summary>A captured document identity is bound; this presentation fact never proves current authorization.</summary>
     public bool HasContext => folder is not null && documentId > 0;
-    /// <summary>Последняя запрошенная страница ещё не загружена.</summary>
+    /// <summary>The latest requested page has not completed yet.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Начало запрошенной страницы в серверном порядке.</summary>
+    /// <summary>Start of the requested page in server order.</summary>
     public int Offset { get; private set; }
-    /// <summary>Разрешает навигацию вперёд после обнаружения строки следующей страницы.</summary>
+    /// <summary>Enables forward navigation after a look-ahead row was observed.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Безопасное состояние отсутствия данных, загрузки, ошибки или доступности; не раскрывает сообщения поставщика.</summary>
+    /// <summary>Safe empty/loading/error/availability state; never exposes provider messages.</summary>
     public string Status { get; private set; } = "Выберите один документ.";
-    /// <summary>Отслеживается пассивным представлением WPF в собственном контексте.</summary>
+    /// <summary>Observed by the passive WPF view on its own context.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Фиксирует разрешённый контекст; владеет возвращённым чтением и ожидает его независимо от отрисовки изображения.</summary>
+    /// <summary>Captures authorized context; owns/awaits the returned read independently of image rendering.</summary>
     public Task SelectAsync(WorkFolderKey key, int id)
         => SelectContextAsync(new WorkDocumentContext(key), id);
 
-    /// <summary>Фиксирует контекст заданий или каталога; каждая страница очереди повторно проверяет его без отметки сообщений прочитанными.</summary>
+    /// <summary>Captures a work/catalog context; every queued page revalidates it without marking messages read.</summary>
     public Task SelectContextAsync(DocumentReadContext context, int id, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -51,31 +51,31 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
         folder = context; documentId = id; return LoadAsync(0, cancellationToken);
     }
 
-    /// <summary>Обновляет видимую страницу сообщений без изменения положения страницы; признак фазы владельца уведомлений отменяет и делает недействительными запоздавшие чтения.</summary>
+    /// <summary>Refreshes the visible message page without moving paging; the notification owner's phase token cancels and invalidates late reads.</summary>
     public Task RefreshCurrentAsync(CancellationToken cancellationToken = default) => LoadAsync(Offset, cancellationToken);
-    /// <summary>Скрывает и отменяет либо повторно загружает последний выбор при повторном открытии панели пользователем.</summary>
+    /// <summary>Hides and cancels, or reloads the last selection when the user reopens the panel.</summary>
     public Task SetVisibleAsync(bool visible)
         => SetVisibleAsync(visible,default);
-    /// <summary>Видимость фазы владельца; отменяет только пассивное чтение очереди, а не отметку прочтения или запись сообщения.</summary>
+    /// <summary>Owner-phase visibility; cancels only the queued passive read, never a read mark or message write.</summary>
     public Task SetVisibleAsync(bool visible,CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         cancellationToken.ThrowIfCancellationRequested();
         IsVisible = visible; return LoadAsync(0,cancellationToken);
     }
-    /// <summary>Меняет страницы только при известных границах; один потребитель очереди ограничивает одновременные обращения к поставщику.</summary>
+    /// <summary>Changes pages only at known boundaries; one queue consumer bounds provider concurrency.</summary>
     public Task ChangePageAsync(int direction) => !IsBusy && direction == 1 && HasMore ? LoadAsync(Offset + 100)
         : !IsBusy && direction == -1 && Offset >= 100 ? LoadAsync(Offset - 100) : Task.CompletedTask;
-    /// <summary>Немедленно очищает выбор при навигации архива или множественном выборе.</summary>
+    /// <summary>Clears selection immediately on archive navigation or multiple selection.</summary>
     public void Clear() { folder = null; documentId = 0; Cancel(); Status = "Выберите один документ."; Changed(); }
-    /// <summary>Отменяет активную и ожидающую работу, делая результаты недействительными даже при игнорировании отмены зависимостью.</summary>
+    /// <summary>Cancels active and queued work, invalidating results even when a dependency ignores cancellation.</summary>
     public void Cancel()
     {
         revision++; active?.Cancellation.Cancel();
         while (queue.Reader.TryRead(out var pending)) { pending.Completion.TrySetResult(); pending.Cancellation.Dispose(); }
         Items = []; HasMore = false; IsBusy = false; Status = "Загрузка сообщений отменена."; Changed();
     }
-    /// <summary>Делает прежнюю работу недействительной и заменяет единственное ожидающее место; скрытый или пустой контекст завершается без ввода-вывода поставщика.</summary>
+    /// <summary>Invalidates previous work and replaces the single pending slot; hidden/empty context completes without provider I/O.</summary>
     private Task LoadAsync(int offset, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -86,7 +86,7 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
         if (!queue.Writer.TryWrite(job)) throw new InvalidOperationException("Message queue invariant violated.");
         consumer ??= ConsumeAsync(); Changed(); return job.Completion.Task;
     }
-    /// <summary>Последовательно владеет чтениями поставщика и ресурсами заданий в зафиксированном контексте; публиковать состояние может только текущая версия.</summary>
+    /// <summary>Serially owns provider reads and job resources on the captured context; only the current revision can publish state.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var job in queue.Reader.ReadAllAsync())
@@ -97,7 +97,7 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
                 int offsetBefore = utcOffsetHours();
                 var page = await browser.LoadInContextAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
                 if (job.Revision != revision || disposed || job.Cancellation.IsCancellationRequested) continue;
-                // Изменения основы часов во время вызова зависимости недостаточно для сравнения цвета.
+                // A clock-basis change during the dependency call is not enough evidence for a color comparison.
                 observedOffset = offsetBefore == utcOffsetHours() ? offsetBefore : null;
                 Items = page?.Items ?? []; HasMore = page?.HasMore ?? false;
                 Status = page is null ? "Документ больше недоступен. Обновите архив."
@@ -119,7 +119,7 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
         }
     }
     private void Changed() { UpdateDisplayRows(); PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Принадлежит ArchiveViewModel; завершает принятую работу до освобождения диагностики окном.</summary>
+    /// <summary>Owned by ArchiveViewModel; drains accepted work before the window disposes its diagnostics.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

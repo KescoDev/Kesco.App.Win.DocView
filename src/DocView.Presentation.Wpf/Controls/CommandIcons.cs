@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Изображения команд как обычные неизменные ресурсы WPF, независимые от прежних механизмов ресурсов.</summary>
+/// <summary>Command artwork packaged as ordinary immutable WPF image resources, independent of legacy resource mechanisms.</summary>
 /// <remarks>Only the fixed command/file allowlist is accepted. Sources are checked into Assets/Icons with
 /// provenance. Decodes each small image once using OnLoad, disposes its stream and freezes the BitmapSource.
 /// Each call creates a new Image element; visual ownership is never shared between buttons. No filesystem,
@@ -120,7 +120,7 @@ internal static class CommandIcons
     };
     // Fixed trusted set bounds the cache. UI callers create controls on their Dispatcher; frozen sources can be shared.
     private static readonly Dictionary<string, BitmapSource> Cache = new(StringComparer.Ordinal);
-    /// <summary>Создаёт новый декоративный Image известного действия; неизвестные действия сохраняют текст.</summary>
+    /// <summary>Creates a fresh decorative Image for a known action; unknown actions retain their text.</summary>
     internal static Image? Create(string action)
     {
         if (action == "Preview.Edit") return Pencil59();
@@ -150,7 +150,7 @@ internal static class CommandIcons
     }
     private static Image Pencil59()
     {
-        // Векторная геометрия остаётся чёткой при дробном или высоком DPI и использует системные цвета темы.
+        // Vector geometry stays sharp at fractional/high DPI and uses system theme colors.
         var drawing = new DrawingGroup(); var outline = new Pen(SystemColors.ControlTextBrush, .8);
         drawing.Children.Add(new GeometryDrawing(SystemColors.HighlightBrush, outline, Geometry.Parse("M3,10 L10,3 L13,6 L6,13 Z")));
         drawing.Children.Add(new GeometryDrawing(SystemColors.ControlLightLightBrush, outline, Geometry.Parse("M3,10 L6,13 L2,14 Z")));
@@ -163,7 +163,7 @@ internal static class CommandIcons
         ExperimentalIcons.Attach(image, "Preview.Edit");
         AutomationProperties.SetAutomationId(image, "Icon.Preview.Edit"); DialogCaptions.Name(image, "Редактировать изображение"); return image;
     }
-    /// <summary>Заменяет исходную команду только со значком без изменения поведения и доступного названия.</summary>
+    /// <summary>Replaces a source icon-only command without changing its behavior or accessible caption.</summary>
     internal static void Toolbar(Button button, string action, string caption)
     {
         button.Content = Content(action, caption, iconOnly: true);
@@ -174,7 +174,7 @@ internal static class CommandIcons
         DesktopLanguagePresentation.Mark(button, FrameworkElement.ToolTipProperty);
         DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
     }
-    /// <summary>Сохраняет читаемое название обычных кнопок и доступные имена панели, показывающей только значок.</summary>
+    /// <summary>Keeps a readable caption for ordinary buttons and accessible names when a toolbar displays only the icon.</summary>
     internal static object Content(string action, string caption, bool iconOnly = false)
     {
         var image = Create(action); if (image is null) return caption; if (iconOnly) return image;

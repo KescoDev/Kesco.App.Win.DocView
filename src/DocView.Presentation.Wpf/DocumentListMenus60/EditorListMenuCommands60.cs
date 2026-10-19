@@ -11,7 +11,7 @@ internal sealed partial class DocumentEditorSurface
     internal bool CanExecuteMainToolbarAction(string id) => !closing && nativeSelectionSave is not null && editor.CanEdit &&
         (id == "Editor.Menu.SavePart" && editor.ActivePage is not null && editor.Pages.Count(value => value.IsIncluded) > 1 ||
          id == "Editor.Menu.SaveFragment" && page.Selection.CropIntent is not null);
-    /// <summary>Фиксирует существующие проверки версии, страницы и фрагмента меню редактора без повторной загрузки содержимого.</summary>
+    /// <summary>Captures the existing editor menu's revision/page/fragment guards without loading content again.</summary>
     internal IReadOnlyDictionary<string, ICommand> CaptureListMenuCommands60()
     {
         Dictionary<string, ICommand> result = [];

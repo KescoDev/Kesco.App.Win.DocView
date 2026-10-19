@@ -3,7 +3,7 @@ using System.IO.Hashing;
 
 namespace DocView.Imaging;
 
-/// <summary>Ограниченная проверка физической плотности неизменных локальных растров без декодирования пикселей и выдуманного DPI.</summary>
+/// <summary>Bounded physical-density inspection for immutable local rasters; never decodes pixels or invents DPI.</summary>
 /// <remarks>Called by source preparation before publishing normalized page geometry. Borrows a seekable stream,
 /// seeks over compressed data and limits metadata counts/allocations. EXIF IFD0 density takes precedence as a
 /// pair, not per-axis fallback; sub-IFDs/embedded thumbnails and unknown metadata remain untouched in the file.</remarks>
@@ -21,7 +21,7 @@ internal static class RasterDensityReader
     {
         Span<byte> header = stackalloc byte[54]; source.ReadExactly(header[..18]);
         uint dib = BinaryPrimitives.ReadUInt32LittleEndian(header[14..]);
-        if (dib == 12) return (null, null); // Базовый заголовок OS/2 не содержит полей плотности.
+        if (dib == 12) return (null, null); // OS/2 core header has no density fields.
         if (dib < 40 || dib > MaximumMetadataBytes) throw new NotSupportedException("Unsupported BMP header.");
         source.ReadExactly(header[18..]);
         int x = BinaryPrimitives.ReadInt32LittleEndian(header[38..]), y = BinaryPrimitives.ReadInt32LittleEndian(header[42..]);
@@ -29,7 +29,7 @@ internal static class RasterDensityReader
         return (x == 0 ? null : x * 0.0254, y == 0 ? null : y * 0.0254);
     }
 
-    /// <summary>Обходит ограниченные сегменты маркеров перед сканированием; EXIF читает не более одних данных APP1, а не пиксели JPEG.</summary>
+    /// <summary>Walks bounded pre-scan marker segments; EXIF reads at most one APP1 payload, never JPEG pixel data.</summary>
     private static (double?, double?) Jpeg(Stream source)
     {
         if (source.ReadByte() != 255 || source.ReadByte() != 216) throw new InvalidDataException("Invalid JPEG header.");
@@ -71,7 +71,7 @@ internal static class RasterDensityReader
         throw new NotSupportedException("JPEG segment budget exceeded.");
     }
 
-    /// <summary>Читает pHYs и eXIf с проверкой CRC; сжатые данные IDAT пропускает без удержания.</summary>
+    /// <summary>Reads pHYs/eXIf with CRC validation; skips compressed IDAT payloads without retaining them.</summary>
     private static (double?, double?) Png(Stream source)
     {
         source.Position = 8; Span<byte> header = stackalloc byte[8]; Span<byte> crc = stackalloc byte[4];
@@ -109,7 +109,7 @@ internal static class RasterDensityReader
         throw new NotSupportedException("PNG chunk budget exceeded.");
     }
 
-    /// <summary>Читает только теги плотности IFD0 из уже ограниченных EXIF-данных формата TIFF, проверяя каждый ссылочный диапазон.</summary>
+    /// <summary>Reads only IFD0 density tags from an already bounded TIFF-form EXIF payload, validating every referenced range.</summary>
     private static (double?, double?)? Exif(ReadOnlySpan<byte> data)
     {
         if (data.Length < 8) throw new InvalidDataException("Truncated EXIF header.");
@@ -142,7 +142,7 @@ internal static class RasterDensityReader
             }
         }
         if (!seenX && !seenY && unit is null) return null;
-        // Неизвестная единица намеренно не заменяется физическим разрешением процесса или платформы по умолчанию.
+        // Unknown unit is deliberately not replaced by a process/platform physical-resolution default.
         return unit switch { 2 => (x, y), 3 => (x * 2.54, y * 2.54), _ => (null, null) };
     }
     private static ushort U16(ReadOnlySpan<byte> data, bool little) => little ? BinaryPrimitives.ReadUInt16LittleEndian(data) : BinaryPrimitives.ReadUInt16BigEndian(data);

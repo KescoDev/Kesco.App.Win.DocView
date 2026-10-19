@@ -6,11 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Проверенный запрос только для чтения и сохранённый исходный черновик; создаются только после явной проверки моделью поиска.</summary>
+/// <summary>A reviewed read-only query and retained source draft; produced only after the search ViewModel's explicit review.</summary>
 public sealed record ReviewedDocumentSelection(string Xml, FoundCriteriaSearch Query, string Summary);
-/// <summary>Явное решение выбора; повтор открывает сохранённый черновик, не создавая другой поиск.</summary>
+/// <summary>An explicit picker decision; Retry reopens the retained draft rather than manufacturing a different search.</summary>
 public sealed record DocumentSelectionDecision(bool Retry, DocumentDetails? Selected);
-/// <summary>Независимые адаптеры навигации для собственных окон редактора, подтверждения нулевого результата и выбора.</summary>
+/// <summary>Neutral navigation adapters for owned editor, zero-result confirmation and picker windows.</summary>
 /// <remarks>Implementations create/close their framework windows, propagate cancellation, and complete on actual closure.
 /// Pick must invoke the supplied controller's final acceptance revalidation, not return a bare grid identity.</remarks>
 public sealed record DocumentSelectionViews(
@@ -18,7 +18,7 @@ public sealed record DocumentSelectionViews(
     Func<CancellationToken, Task<bool>> ConfirmRetry,
     Func<SearchDocumentPickerViewModel, string, CancellationToken, Task<DocumentSelectionDecision>> Pick);
 
-/// <summary>Независимый от среды процесс MVVM исходного выбора DocBlock, сохранённого XML и явного повтора при нулевом результате.</summary>
+/// <summary>Portable MVVM workflow for source DocBlock selection, retained XML and explicit zero-results retry.</summary>
 /// <remarks>Created per selection request by the parent ViewModel/UI composition; caller owns and awaits ChooseAsync.
 /// Runs on the presentation context; does not know any Window, Dispatcher or browser. No found-set writes,
 /// automatic selection, retries or message reading. Each picker is disposed before retry/return and every
@@ -26,20 +26,20 @@ public sealed record DocumentSelectionViews(
 public sealed class SourceDocumentSelectionViewModel(SearchEntryDrafts drafts, SearchResultsBrowser results,
     DocumentSelectionViews views, ILogger logger) : INotifyPropertyChanged
 {
-    /// <summary>Видимое состояние координации; другая среда отображает его без копирования цикла поиска.</summary>
+    /// <summary>Visible orchestration state; another framework can render it without copying the search loop.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Сохранённый независимый XML редактора, включая последний проверенный пользователем запрос.</summary>
+    /// <summary>Retained detached editor XML, including the user's latest reviewed query.</summary>
     public string DraftXml { get; private set; } = SearchEntryDrafts.Empty;
-    /// <summary>Точное происхождение проверенного запроса принятой опоры; null при отмене, повторе и ошибке.</summary>
+    /// <summary>Exact reviewed query origin of the accepted anchor; null for cancellation/retry/failure.</summary>
     public AdHocQueryDocumentContext? SelectedContext { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Выполняет одно явное намерение выбора; перекрывающийся вызов того же процесса отклоняется.</summary>
+    /// <summary>Runs one explicit selection intent; overlapping invocation on the same workflow is rejected.</summary>
     public async Task<DocumentDetails?> ChooseAsync(int employeeId, string text, CancellationToken token)
     {
         if (IsBusy) throw new InvalidOperationException("Selection workflow already active.");
         IsBusy = true; SelectedContext = null; IDisposable? scope = null; var elapsed = Stopwatch.StartNew();
-        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "SourceDocumentSelection" }, { "EmployeeId", employeeId } }); } catch {/* Журналирование не может препятствовать навигации или оставлять процесс занятым. */}
+        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "SourceDocumentSelection" }, { "EmployeeId", employeeId } }); } catch {/* Logging cannot prevent navigation or leave the workflow busy. */}
         try
         {
             PropertyChanged?.Invoke(this, new(null));

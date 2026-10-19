@@ -2,13 +2,13 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Необязательные правила браузера и демонстрационные адреса; рабочие адреса форм читаются из базы документов.</summary>
+/// <summary>Optional browser policy and demo address overrides; production form addresses are read from the documents database.</summary>
 /// <remarks>Composition reads these non-secret environment values once. Missing selector/fallback URLs leave those routes unconfigured;
 /// no production URL, wildcard, certificate bypass, listener URL ACL or security flag is invented.</remarks>
 public sealed record WebFormConfiguration(IReadOnlySet<string> AllowedOrigins,Uri? Fallback,int? SelectionPort=null,
     Uri? EmployeeSelector=null,Uri? PersonSelector=null)
 {
-    /// <summary>Читает ограниченные канонические источники и необязательный разрешённый запасной адрес из окружения процесса.</summary>
+    /// <summary>Reads bounded canonical origins and an optional allowed fallback from process environment.</summary>
     public static WebFormConfiguration FromEnvironment(bool readAddresses = true)
     {
         string raw=Environment.GetEnvironmentVariable("DOCVIEW_WEB_ALLOWED_ORIGINS")??"";

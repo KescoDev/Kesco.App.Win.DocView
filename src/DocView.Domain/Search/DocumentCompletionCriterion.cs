@@ -1,17 +1,17 @@
 namespace DocView.Domain;
 
-/// <summary>Прежнее условие завершённого или незавершённого поиска с согласованным объединением полного условия сотрудников.</summary>
+/// <summary>Legacy completed/incomplete search predicate, with DIV-015 whole-condition employee conjunction.</summary>
 /// <remarks>This is search membership, not a stored status. DIV-013/014 corrupt records retain legacy matches
 /// and receive separate diagnostics. Incomplete is the original independent predicate, not the complement.</remarks>
 public sealed class DocumentCompletionCriterion : DocumentCriterion
 {
-    /// <summary>Выбирает условие завершения; false выбирает прежнюю незавершённость без фильтра сотрудников.</summary>
+    /// <summary>Selects the completed predicate; false selects legacy incomplete without employee filtering.</summary>
     public bool Completed { get; }
-    /// <summary>Фактические авторы подписей, а не сотрудники замещения; пустой набор означает любого автора.</summary>
+    /// <summary>Actual signature authors (not employees represented by substitution); empty means any author.</summary>
     public IReadOnlyList<int> Employees { get; }
-    /// <summary>Каждый выбранный автор должен удовлетворять полному условию завершения; иначе достаточно любого автора.</summary>
+    /// <summary>Every selected author must satisfy the entire completion predicate; otherwise any author suffices.</summary>
     public bool EveryEmployee { get; }
-    /// <summary>Фиксирует неизменные идентификаторы сотрудников и отклоняет неподдерживаемые типизированные подфильтры незавершённости.</summary>
+    /// <summary>Captures immutable employee identities and rejects unsupported typed incomplete subfilters.</summary>
     public DocumentCompletionCriterion(bool completed, IReadOnlyList<int>? employees = null, bool everyEmployee = false)
     {
         employees ??= [];
@@ -21,7 +21,7 @@ public sealed class DocumentCompletionCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Независимый поисковый снимок формы, авторов завершения документа и авторов аннулирования каждого изображения.</summary>
+/// <summary>Owned neutral search projection of a form, document completion authors and each image's annulment authors.</summary>
 /// <remarks>Used by the simulator and rule tests, not to load all production images into the UI.
 /// Only type-1 document signatures and type-2 image signatures belong here. Caller collections are copied.
 /// This snapshot intentionally accepts damaged legacy states so search can retain them and report integrity errors.</remarks>
@@ -29,15 +29,15 @@ public sealed class DocumentCompletionSnapshot
 {
     private readonly HashSet<int> completionAuthors;
     private readonly HashSet<int>[] imageAnnulmentAuthors;
-    /// <summary>Признак существования физической электронной формы в снимке.</summary>
+    /// <summary>Whether a physical electronic form exists in this snapshot.</summary>
     public bool HasElectronicForm { get; }
-    /// <summary>Любое связанное изображение снимка; также используется искусственным поиском наличия содержимого.</summary>
+    /// <summary>Any associated image in this snapshot; also used by synthetic content-existence searches.</summary>
     public bool HasImages => imageAnnulmentAuthors.Length != 0;
-    /// <summary>Отсутствие содержимого независимо от указателя основного изображения.</summary>
+    /// <summary>DIV-013 missing content, independent of the main-image pointer.</summary>
     public bool ContentMissing => !HasElectronicForm && imageAnnulmentAuthors.Length == 0;
-    /// <summary>Подпись завершения без электронной формы, которую она подписывает.</summary>
+    /// <summary>DIV-014 completion signature without the electronic form it signs.</summary>
     public bool SignatureWithoutForm => !HasElectronicForm && completionAuthors.Count > 0;
-    /// <summary>Фиксирует только сведения условий завершения без содержимого подписей и ссылок инфраструктуры.</summary>
+    /// <summary>Captures only facts needed for completion predicates, without signature contents or infrastructure references.</summary>
     public DocumentCompletionSnapshot(bool hasElectronicForm, IReadOnlyList<int> completionAuthors,
         IReadOnlyList<IReadOnlyList<int>> imageAnnulmentAuthors)
     {
@@ -48,7 +48,7 @@ public sealed class DocumentCompletionSnapshot
         this.completionAuthors = completionAuthors.ToHashSet();
         this.imageAnnulmentAuthors = imageAnnulmentAuthors.Select(x => x.ToHashSet()).ToArray();
     }
-    /// <summary>Проверяет исходную принадлежность завершённым и незавершённым, кроме согласованной группировки условий сотрудников.</summary>
+    /// <summary>Evaluates original completed/incomplete membership, except for approved DIV-015 grouping.</summary>
     /// <remarks>Empty image collections preserve legacy universal quantification. With no employee restriction,
     /// different authors may annul different images; a specific author must have annulled every image.</remarks>
     public bool Matches(DocumentCompletionCriterion criterion)

@@ -2,36 +2,36 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Выбранный формат сохранения, независимый от формата импортированного клиентского изображения.</summary>
+/// <summary>Chosen stored output, independent of the format of an imported client image.</summary>
 public enum EditingOutputFormat
 {
-    /// <summary>Постраничный вывод TIFF; точность исходного растра и теги относятся к контракту записи.</summary>
+    /// <summary>Page-wise TIFF output; original raster fidelity/tags belong to the writer contract.</summary>
     Tiff,
-    /// <summary>Вывод PDF; растровый просмотр не означает подготовку с сохранением текста и ресурсов.</summary>
+    /// <summary>PDF output; preview rasterization never constitutes text/resource-preserving preparation.</summary>
     Pdf
 }
 
-/// <summary>Явное намерение преобразования страницы без кодирования и скрытого изменения исходного содержимого.</summary>
+/// <summary>Explicit page conversion intent, without encoding or silently changing native content.</summary>
 public enum EditingColorMode
 {
-    /// <summary>Сохранить проверенное исходное представление.</summary>
+    /// <summary>Retain the inspected source representation.</summary>
     Preserve,
-    /// <summary>Пользователь выбрал цветной вывод.</summary>
+    /// <summary>User selected colour output.</summary>
     Color,
-    /// <summary>Пользователь выбрал вывод в оттенках серого.</summary>
+    /// <summary>User selected grayscale output.</summary>
     Grayscale,
-    /// <summary>Пользователь выбрал чёрно-белый вывод.</summary>
+    /// <summary>User selected black/white output.</summary>
     BlackWhite
 }
 
-/// <summary>Одна постоянная логическая страница со ссылкой на принадлежащий владельцу неизменный исходный артефакт, а не битмап и путь файла.</summary>
+/// <summary>One stable logical page referencing an owned immutable source artifact, never a bitmap or file path.</summary>
 /// <remarks>Application owns the artifact lease. SourcePageIndex never changes when the user moves/excludes
 /// a page. IsIncluded distinguishes soft deletion from physical removal during undo of an insertion.</remarks>
 public sealed record EditingPage(Guid Id, Guid ArtifactId, int SourcePageIndex, EditingPageGeometry Geometry,
     EditingPageTransform Transform, EditingRectangle Crop, bool IsIncluded = true, EditingColorMode Color = EditingColorMode.Preserve,
     EditingAnnotationOutput AnnotationOutput = EditingAnnotationOutput.Keep, EditingStampOutput StampOutput = EditingStampOutput.Burn)
 {
-    /// <summary>Отклоняет повреждённые данные проверки и восстановления до попадания в граф и историю.</summary>
+    /// <summary>Rejects corrupt inspection/restore data before it can enter the graph or history.</summary>
     public void Validate()
     {
         if (Id == Guid.Empty || ArtifactId == Guid.Empty || SourcePageIndex < 0 || !Enum.IsDefined(Color) ||
@@ -42,25 +42,25 @@ public sealed record EditingPage(Guid Id, Guid ArtifactId, int SourcePageIndex, 
     }
 }
 
-/// <summary>Отделённые текущий граф страниц и конфигурация запросов отрисовки и подготовки без владения ресурсами.</summary>
+/// <summary>Detached current page graph/configuration for renderer/preparation requests; contains no resource ownership.</summary>
 /// <remarks>Revision is an invalidation version, not a database revision or permission. Pages include excluded
 /// pages in current order; output uses only IsIncluded rows. Array snapshots are never retained for each undo.</remarks>
 public sealed record DocumentEditingSnapshot(long Revision, ImmutableArray<EditingPage> Pages, EditingOutputFormat Format,
     bool IsDirty, bool CanUndo, bool CanRedo, bool HistoryTruncated,
     ImmutableDictionary<Guid, EditingPageAnnotations>? Annotations = null);
 
-/// <summary>Граф только метаданных страниц и ограниченные отмена и повтор целых действий для владельца редактирования слоя приложения.</summary>
+/// <summary>Metadata-only page graph and bounded whole-action undo/redo used by the Application editing owner.</summary>
 /// <remarks>Single-owner synchronous state: the Application queue serializes all calls and rechecks permissions.
 /// Domain never reads files/SQL, starts tasks or disposes artifact leases. Pages are retained after soft deletion;
 /// imported pages removed by undo remain referenced by redo until its branch is cleared. Source indices, crop
 /// coordinates and density stay immutable unless changed by a typed operation. See DIV-081/082.</remarks>
 public sealed partial class DocumentEditingState
 {
-    /// <summary>Технический предел создаваемых данных, проверяемый до удержания графа и импорта дополнительных страниц.</summary>
+    /// <summary>Technical materialization bound, checked before retaining a graph or importing more pages.</summary>
     public const int MaximumPages = 100000;
-    /// <summary>Число удерживаемых действий по умолчанию; старейшие вытесняются без сброса контрольной точки правок.</summary>
+    /// <summary>Default retained actions; oldest actions are evicted without resetting the dirty checkpoint.</summary>
     public const int DefaultMaximumActions = 128;
-    /// <summary>Число ссылок страниц до и после изменения, удерживаемых историей по умолчанию, независимо от размеров битмапов.</summary>
+    /// <summary>Default count of before/after page references retained by history, independent of bitmap sizes.</summary>
     public const int DefaultMaximumChangeEntries = 262144;
 
     private sealed record Change(int Index, EditingPage? Before, EditingPage After);
@@ -79,7 +79,7 @@ public sealed partial class DocumentEditingState
     private EditingOutputFormat format;
     private bool truncated;
 
-    /// <summary>Создаёт чистый канонический граф; проверенные источники и их заимствования остаются во владении слоя приложения.</summary>
+    /// <summary>Starts a clean canonical graph; inspected sources and their leases remain owned by Application.</summary>
     /// <param name="source">Bounded initial canonical page order; at least one inspected page is required.</param>
     /// <param name="outputFormat">Initial stored output choice, independent of preview rotation.</param>
     /// <param name="maximumActions">Explicit per-session history count limit.</param>
@@ -98,51 +98,51 @@ public sealed partial class DocumentEditingState
         format = outputFormat; this.maximumActions = maximumActions; maximumEntries = maximumChangeEntries;
     }
 
-    /// <summary>Признак отличия текущего содержимого от начальной контрольной точки по принятым действиям, в том числе после вытеснения истории.</summary>
+    /// <summary>Whether current content differs by accepted actions from the initial checkpoint, even after history eviction.</summary>
     public bool IsDirty => marker != 0;
-    /// <summary>Локальная версия устаревания для повторного использования неизменных снимков единственным владельцем слоя приложения.</summary>
+    /// <summary>Local invalidation version, read by the sole Application owner to reuse unchanged immutable snapshots.</summary>
     public long Revision => revision;
-    /// <summary>Текущий упорядоченный снимок метаданных, создаваемый только по явному запросу потребителя.</summary>
+    /// <summary>Current ordered metadata snapshot, allocated only for an explicit consumer request.</summary>
     public DocumentEditingSnapshot Snapshot() => new(revision, PageSnapshot(), format, IsDirty, undo.Count > 0, redo.Count > 0, truncated,
         AnnotationSnapshots());
 
-    /// <summary>Разделяет неизменные метаданные страниц между версиями аннотаций и формата без повторного копирования всего графа.</summary>
+    /// <summary>Shares unchanged immutable page metadata across annotation/format revisions without repeated whole-graph copying.</summary>
     private ImmutableArray<EditingPage> PageSnapshot() => pageSnapshot.IsDefault ? pageSnapshot = pages.ToImmutableArray() : pageSnapshot;
 
-    /// <summary>Поворачивает указанные включённые страницы единым действием; нулевой и равнозначный поворот не меняют данные.</summary>
+    /// <summary>Rotates the given included pages as one action; zero/equivalent rotation is a no-op.</summary>
     public bool Rotate(IEnumerable<Guid> targets, int clockwiseQuarterTurns) => ChangePages(targets,
         page => page with { Transform = page.Transform.Rotate(clockwiseQuarterTurns) }, includedOnly: true);
-    /// <summary>Отражает исходные горизонтальные оси единым действием; физическое состояние отличается от поворота просмотра.</summary>
+    /// <summary>Flips original horizontal axes as one action; physical state is distinct from B10 view rotation.</summary>
     public bool FlipHorizontal(IEnumerable<Guid> targets) => ChangePages(targets,
         page => page with { Transform = page.Transform with { FlipX = !page.Transform.FlipX } }, includedOnly: true);
-    /// <summary>Отражает исходные вертикальные оси единым действием.</summary>
+    /// <summary>Flips original vertical axes as one action.</summary>
     public bool FlipVertical(IEnumerable<Guid> targets) => ChangePages(targets,
         page => page with { Transform = page.Transform with { FlipY = !page.Transform.FlipY } }, includedOnly: true);
-    /// <summary>Применяет положительную полностью ограниченную исходную обрезку; неверный ввод сохраняет граф и историю.</summary>
+    /// <summary>Applies one positive fully bounded source crop; invalid input leaves graph and history untouched.</summary>
     public bool Crop(Guid target, EditingRectangle crop) => ChangePages([target], page =>
     {
         if (!page.Geometry.AllowsCrop(crop)) throw new ArgumentException("Crop lies outside the original page.", nameof(crop));
         return page with { Crop = crop };
     }, includedOnly: true);
-    /// <summary>Восстанавливает полные исходные границы без отбрасывания поворота и изменений цвета.</summary>
+    /// <summary>Restores the full original source extent without discarding rotation/colour changes.</summary>
     public bool Uncrop(IEnumerable<Guid> targets) => ChangePages(targets, page => page with { Crop = page.Geometry.Bounds }, includedOnly: true);
-    /// <summary>Мягко удаляет набор, включая последнюю страницу; последующая подготовка вывода отклоняет пустой набор включённых страниц.</summary>
+    /// <summary>Soft-deletes a batch, including the last page; a later output workflow rejects an empty included graph.</summary>
     public bool Delete(IEnumerable<Guid> targets) => ChangePages(targets, page => page with { IsIncluded = false });
-    /// <summary>Восстанавливает удерживаемые мягко удалённые страницы на текущих местах единым действием.</summary>
+    /// <summary>Restores retained soft-deleted pages in their current positions as one action.</summary>
     public bool Restore(IEnumerable<Guid> targets) => ChangePages(targets, page => page with { IsIncluded = true });
-    /// <summary>Записывает намерение преобразования выбранных страниц; фактическая точность и поддержка формата проверяются подготовкой.</summary>
+    /// <summary>Records selected page conversion intent; actual fidelity/format capabilities belong to preparation.</summary>
     public bool SetColor(IEnumerable<Guid> targets, EditingColorMode color)
     {
         if (!Enum.IsDefined(color)) throw new ArgumentOutOfRangeException(nameof(color));
         return ChangePages(targets, page => page with { Color = color }, includedOnly: true);
     }
-    /// <summary>Меняет формат вывода одним отменяемым действием пользователя; файл не кодирует.</summary>
+    /// <summary>Changes the output choice as one undoable user action; it does not encode any file.</summary>
     public bool SetOutputFormat(EditingOutputFormat value)
     {
         if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
         return Record([], value);
     }
-    /// <summary>Меняет включённую страницу местами с соседней включённой, сохраняя позиции исключённых исходных страниц.</summary>
+    /// <summary>Swaps one included page with its adjacent included neighbour, preserving excluded source positions.</summary>
     /// <returns>False when the chosen page has no neighbour in that direction.</returns>
     public bool Shift(Guid target, int direction)
     {
@@ -153,7 +153,7 @@ public sealed partial class DocumentEditingState
         if (other < 0 || other >= pages.Count) return false;
         return Record([new(index, pages[index], pages[other]), new(other, pages[other], pages[index])], format);
     }
-    /// <summary>Вставляет проверенные исходные страницы перед включённой целью либо добавляет в конец; импортированные ресурсы остаются заимствованными.</summary>
+    /// <summary>Inserts inspected source pages before an included target or appends them; imported resources remain borrowed.</summary>
     /// <remarks>All identities/geometry/capacity are validated before mutation. Undo removes only this insertion;
     /// redo restores its same source references. Application retains the artifacts while graph/history reference them.</remarks>
     public bool Insert(IEnumerable<EditingPage> source, Guid? before = null)
@@ -170,27 +170,27 @@ public sealed partial class DocumentEditingState
         return Record(added.Select((page, offset) => new Change(index + offset, null, page)).ToImmutableArray(), format);
     }
 
-    /// <summary>Отменяет целое действие пользователя; усечённая старейшая граница не приводит к ложному сбросу признака правок.</summary>
+    /// <summary>Reverts one whole user action; a truncated oldest boundary never falsely clears dirty state.</summary>
     public bool Undo()
     {
         if (undo.Last is not { } last) return false;
         var action = last.Value; Apply(action, forward: false); undo.RemoveLast(); redo.AddLast(action);
         marker = action.BeforeMarker; revision++; return true;
     }
-    /// <summary>Повторно применяет точное действие, включая те же идентификаторы импортированных источников.</summary>
+    /// <summary>Reapplies one exact action, including the same imported source identities.</summary>
     public bool Redo()
     {
         if (redo.Last is not { } last) return false;
         var action = last.Value; Apply(action, forward: true); redo.RemoveLast(); undo.AddLast(action);
         marker = action.AfterMarker; revision++; return true;
     }
-    /// <summary>Перечисляет каждый артефакт, ещё нужный графу или любой ветви истории, включая исключённые страницы.</summary>
+    /// <summary>Enumerates every artifact still required by the graph or either history branch, including excluded pages.</summary>
     /// <remarks>Application compares this bounded set to its leases after operations/eviction. Domain does not dispose files.</remarks>
     public IReadOnlySet<Guid> ReferencedArtifacts() => pages.Select(x => x.ArtifactId).Concat(undo.Concat(redo).SelectMany(x =>
         x.Changes.SelectMany(change => change.Before is null ? new[] { change.After.ArtifactId } :
             new[] { change.Before.ArtifactId, change.After.ArtifactId }))).ToHashSet();
 
-    /// <summary>Формирует полный набор до применения; неверные цели и обрезки не оставляют частично изменённый граф.</summary>
+    /// <summary>Builds an entire batch before publishing it; invalid targets/crops never leave a partially modified graph.</summary>
     private bool ChangePages(IEnumerable<Guid> targets, Func<EditingPage, EditingPage> change, bool includedOnly = false,
         EditingOutputFormat? afterFormat = null)
     {
@@ -207,7 +207,7 @@ public sealed partial class DocumentEditingState
         }
         return Record(changes.ToImmutable(), afterFormat ?? format);
     }
-    /// <summary>Регистрирует одно значимое изменение, очищает повторы и вытесняет только старейшую историю без изменения владения графом и источниками.</summary>
+    /// <summary>Registers one meaningful delta, resets redo and evicts only oldest history without changing graph/source ownership.</summary>
     private bool Record(ImmutableArray<Change> changes, EditingOutputFormat afterFormat, ImmutableArray<AnnotationChange> annotationChanges = default)
     {
         if (annotationChanges.IsDefault) annotationChanges = [];
@@ -227,7 +227,7 @@ public sealed partial class DocumentEditingState
         if (retireAnnotationPages) PruneAnnotationPages();
         return true;
     }
-    /// <summary>Повторяет проверенные изменения индексов; вставки идут вперёд, физическое удаление — в обратном порядке индексов.</summary>
+    /// <summary>Replays validated index deltas; inserts run forward and are physically removed in reverse index order.</summary>
     private void Apply(Action action, bool forward)
     {
         if (!action.Changes.IsEmpty) pageSnapshot = default;
@@ -257,7 +257,7 @@ public sealed partial class DocumentEditingState
             annotationSnapshot = annotationSnapshot.SetItem(pageId, annotationPages[pageId].Snapshot(pageId));
         format = forward ? action.AfterFormat : action.BeforeFormat;
     }
-    /// <summary>Находит постоянный идентификатор страницы; исходные номера страниц не являются идентификаторами редактора.</summary>
+    /// <summary>Resolves a stable page identity; source page numbers are not editor identities.</summary>
     private int Find(Guid id)
     {
         int index = pages.FindIndex(x => x.Id == id);

@@ -2,16 +2,16 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Наблюдаемый жизненный цикл собственных представлений подтверждения и правки папки; все вызовы принадлежат контексту представления.</summary>
+/// <summary>Observable lifecycle shared by owned folder confirmation/edit views; all calls belong to the presentation context.</summary>
 /// <remarks>One operation owns its write task. Dispose cancels and drains it; the folder controller then reconciles state.</remarks>
 public interface IFolderOperation : INotifyPropertyChanged, IAsyncDisposable
 {
-    /// <summary>Выполняется одна запись; повторное подтверждение не запускает вторую.</summary>
+    /// <summary>One write is in flight; repeated confirmation cannot start a second.</summary>
     bool IsBusy { get; }
-    /// <summary>Запись с неизвестным исходом или отказом требует свежей рабочей области перед следующей попыткой.</summary>
+    /// <summary>An uncertain/rejected write needs a fresh workspace before another attempt.</summary>
     bool RequiresRefresh { get; }
-    /// <summary>Представление может закрыться, поскольку подтверждённая операция завершена.</summary>
+    /// <summary>The view may close because the confirmed operation is complete.</summary>
     bool IsComplete { get; }
-    /// <summary>Безопасное состояние в самом окне без исходных сообщений драйвера и частных данных.</summary>
+    /// <summary>Safe inline status; no raw driver message or private data.</summary>
     string Error { get; }
 }

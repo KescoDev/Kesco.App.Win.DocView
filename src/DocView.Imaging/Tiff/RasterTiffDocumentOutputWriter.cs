@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Подготавливает выбранные канонические BMP и допустимые JPEG как страницы TIFF через общий ограниченный плиточный путь.</summary>
+/// <summary>Prepares selected canonical BMP/admitted JPEG TIFF pages through a shared bounded tile pipeline.</summary>
 /// <remarks>Used only by NativeOutputHost, under the existing job/deadline and caller-registered output
 /// ownership. BMP needs no full source raster; JPEG reuses one bounded native decode scratch. No intermediate files or UI/DB access. Each tile is compared by decoded
 /// sample digest after closing/reopening output. This is private preparation, not B13 archive publication.
@@ -15,7 +15,7 @@ public static partial class RasterTiffDocumentOutputWriter
 {
     private const int Tile = 256, TileBytes = Tile * Tile * 3;
 
-    /// <summary>Возвращает подтверждение закрытого результата после допуска источника, ограниченной записи и независимого декодирования TIFF.</summary>
+    /// <summary>Returns closed-output evidence after source admission, bounded writing and independent TIFF decoding.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
         INativeRasterPixelDecoder? rasterPixels = null)
     {
@@ -56,7 +56,7 @@ public static partial class RasterTiffDocumentOutputWriter
         finally { foreach (var source in sources) source?.Dispose(); }
     }
 
-    /// <summary>Допускает ограниченные BMP/JPEG и явные правила слоёв до создания закрытого результата.</summary>
+    /// <summary>Admits bounded BMP/JPEG sources and explicit layer policy before creating any private output.</summary>
     private static void Validate(NativeOutputPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -92,7 +92,7 @@ public static partial class RasterTiffDocumentOutputWriter
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
 
-    /// <summary>Записывает фактическую плотность TIFF binary32 без изменения исходных пикселей и выдумывания отсутствующих физических измерений.</summary>
+    /// <summary>Records actual TIFF binary32 density without changing source pixels or inventing absent physical measurements.</summary>
     private static NativeEditingPage Geometry(NativeOutputPage page, int index)
     {
         bool transpose = page.QuarterTurns % 2 != 0;
@@ -107,7 +107,7 @@ public static partial class RasterTiffDocumentOutputWriter
         return new(index, width, height, x, y, new(width, height, 1, x, y, 2));
     }
 
-    /// <summary>Задаёт явные отсчёты, компоновку и физические сведения каждой перезаписываемой страницы; исходные строки не добавляются в теги TIFF.</summary>
+    /// <summary>Defines explicit sample/layout/physical facts for each rewritten page; no source strings are added to TIFF tags.</summary>
     private static void SetTags(Tiff file, NativeTiffPage geometry, TiffSampleLayout layout, int index, int count)
     {
         void Set(TiffTag tag, params object[] values)
@@ -122,7 +122,7 @@ public static partial class RasterTiffDocumentOutputWriter
         Set(TiffTag.SUBFILETYPE, FileType.PAGE); Set(TiffTag.PAGENUMBER, index, count);
     }
 
-    /// <summary>Читает только обратный исходный прямоугольник одной выходной плитки, включая четверти оборота без позиционирования файла на каждый пиксель.</summary>
+    /// <summary>Reads only the inverse source rectangle needed for one output tile, including quarter turns without per-pixel file seeks.</summary>
     private static void FillTile(IRasterTiffOutputSource source, NativeOutputPage intent, int left, int top, int width, int height,
         byte[] window, byte[] pixels, CancellationToken token)
     {
@@ -145,7 +145,7 @@ public static partial class RasterTiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Независимо от читателя BMP декодирует записанные плитки и проверяет точные хеши отсчётов до выдачи квитанции.</summary>
+    /// <summary>Decodes written tiles independently of the BMP reader and checks exact sample digests before publishing a receipt.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, ImmutableArray<NativeEditingPage> expected,
         byte[][] digests, TagEvidence?[] tags, byte[] hashBuffer, CancellationToken token)
     {
@@ -180,7 +180,7 @@ public static partial class RasterTiffDocumentOutputWriter
         return new(guard.Length, ClassicTiffOutputSource.Hash(guard, hashBuffer, token), expected.Length, false, expected);
     }
 
-    /// <summary>Заимствует исключительный FileStream вызывающей стороны; ограничивает каждую запись и позиционирование библиотеки, оставляя окончательный сброс и освобождение владельцу.</summary>
+    /// <summary>Borrows the caller's exclusive FileStream; bounds every library write/seek and leaves final flush/disposal to its owner.</summary>
     private sealed class BoundedStream(long maximum, CancellationToken token) : TiffStream
     {
         public override void Write(object clientData, byte[] buffer, int offset, int count)
@@ -196,6 +196,6 @@ public static partial class RasterTiffDocumentOutputWriter
             if (position < 0 || position > maximum) throw new UnsupportedDocumentFeaturesException();
             return stream.Seek(position, SeekOrigin.Begin);
         }
-        public override void Close(object clientData) { /* Вызывающий владеет окончательными долговременной записью и освобождением, включая очистку при ошибке. */ }
+        public override void Close(object clientData) { /* Caller owns final durable flush and disposal, including failure cleanup. */ }
     }
 }

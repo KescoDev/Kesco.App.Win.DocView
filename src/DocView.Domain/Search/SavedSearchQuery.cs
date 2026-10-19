@@ -1,64 +1,64 @@
 namespace DocView.Domain;
 
-/// <summary>Имя и идентификатор запроса текущего оператора; XML получается только при явном открытии.</summary>
+/// <summary>One current-operator query name/identity; XML is fetched only when explicitly opened.</summary>
 public sealed record SavedQuerySummary(int Id, string Name);
-/// <summary>Собственные исходные XML и имя как снимок условной записи и удаления; содержимое нельзя журналировать.</summary>
+/// <summary>Owned original XML and name used as the optimistic write/delete snapshot; never log its contents.</summary>
 public sealed record SavedQuerySnapshot(int Id, string Name, string Xml);
-/// <summary>Ограниченная страница постоянного порядка имён с дополнительной серверной строкой продолжения.</summary>
+/// <summary>Bounded stable-name page with a server look-ahead row.</summary>
 public sealed record SavedQueryPage(IReadOnlyList<SavedQuerySummary> Items, bool HasMore);
 
-/// <summary>Результат разрешённого изменения сохранённого запроса; повторные попытки не подразумеваются.</summary>
+/// <summary>Outcome of an authorized saved-query mutation; no retries are implied.</summary>
 public enum SavedQueryOutcome
 {
-    /// <summary>Запись или удаление успешно зафиксированы.</summary>
+    /// <summary>Write/delete committed successfully.</summary>
     Completed,
-    /// <summary>Существующее имя требует явного подтверждения перезаписи в интерфейсе.</summary>
+    /// <summary>An existing name requires explicit GUI overwrite confirmation.</summary>
     NameConflict,
-    /// <summary>Источник или подтверждённый конфликт изменились после чтения.</summary>
+    /// <summary>Source or confirmed conflict changed after it was read.</summary>
     Changed,
-    /// <summary>Источник больше недоступен или отсутствует.</summary>
+    /// <summary>Source is no longer accessible/present.</summary>
     Missing,
-    /// <summary>Не удалось определить единственного текущего оператора.</summary>
+    /// <summary>No unique current operator could be resolved.</summary>
     NoOperator,
-    /// <summary>Повторы существующих владельца и имени делают безопасную перезапись неоднозначной.</summary>
+    /// <summary>Existing owner/name duplicates make a safe overwrite ambiguous.</summary>
     AmbiguousName,
-    /// <summary>Прежние кодировка и размер столбца не сохраняют исходные имя или XML без потерь.</summary>
+    /// <summary>Legacy column encoding/size cannot preserve the original name or XML (DIV-029).</summary>
     EncodingUnsupported
 }
 
-/// <summary>Подтверждённый результат изменения с необязательным зафиксированным конфликтом, требующим явного решения.</summary>
+/// <summary>Confirmed mutation outcome, with an optional captured conflict requiring an explicit decision.</summary>
 public sealed record SavedQueryReceipt(SavedQueryOutcome Outcome, int? Id = null, SavedQuerySnapshot? Conflict = null);
 
-/// <summary>Подтверждённые независимые исходные команды, сохраняемые при ошибке последующего шага сохранённого запроса.</summary>
+/// <summary>Confirmed independent original commands retained if a later saved-query step fails.</summary>
 [Flags]
 public enum SavedQueryConfirmedSteps
 {
-    /// <summary>Завершение исходного изменения не наблюдалось.</summary>
+    /// <summary>No original mutation completion has been observed.</summary>
     None = 0,
-    /// <summary>Явно подтверждённый конфликтующий запрос удалён.</summary>
+    /// <summary>The explicitly confirmed conflicting query was deleted.</summary>
     ConflictDeleted = 1,
-    /// <summary>Исходное сохранение или переименование завершено для фактически возвращённого идентификатора источника.</summary>
+    /// <summary>Original save/rename completed for the actual returned source identity.</summary>
     SourceWritten = 2,
-    /// <summary>Явно запрошенное удаление запроса завершено.</summary>
+    /// <summary>The explicitly requested query deletion completed.</summary>
     QueryDeleted = 4
 }
 
-/// <summary>Неизменный запрос сохранения или переименования; снимки источника и конфликта привязывают запись к явно проверенным пользователем данным.</summary>
+/// <summary>Immutable save/rename request; source/conflict snapshots bind writes to data explicitly reviewed by the user.</summary>
 /// <remarks>Application validates the XML envelope but saves original text, including reviewable invalid criteria.
 /// Source null means save as new. Conflict is supplied only following explicit overwrite confirmation.</remarks>
 public sealed class SavedQueryWrite
 {
-    /// <summary>Исходное непустое имя без скрытого усечения.</summary>
+    /// <summary>Original nonblank name, never silently truncated.</summary>
     public string Name { get; }
-    /// <summary>Исходный ограниченный XML, а не нормализованная поисковая копия.</summary>
+    /// <summary>Original bounded XML, not the normalized search copy.</summary>
     public string Xml { get; }
-    /// <summary>Ожидаемый существующий запрос либо null для создания.</summary>
+    /// <summary>Expected existing query, or null for creation.</summary>
     public SavedQuerySnapshot? Source { get; }
-    /// <summary>Точный конфликт, проверенный и подтверждённый для перезаписи, либо null.</summary>
+    /// <summary>Exact conflict reviewed and confirmed for overwrite, or null.</summary>
     public SavedQuerySnapshot? ConfirmedConflict { get; }
-    /// <summary>Использует исходный одностолбцовый контракт Rename и порядок записи перед удалением конфликта.</summary>
+    /// <summary>Uses the original one-column Rename contract and its write-before-conflict-delete order.</summary>
     public bool RenameOnly { get; }
-    /// <summary>Фиксирует ввод и проверяет ограничения идентификаторов и строк до сохранения изменений.</summary>
+    /// <summary>Captures inputs and validates identity/string bounds before any persistence side effect.</summary>
     public SavedQueryWrite(string name, string xml, SavedQuerySnapshot? source = null, SavedQuerySnapshot? confirmedConflict = null, bool renameOnly = false)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 300) throw new ArgumentException("Query name must contain 1–300 characters.", nameof(name));
@@ -68,7 +68,7 @@ public sealed class SavedQueryWrite
         if (renameOnly && (source is null || source.Xml != xml)) throw new ArgumentException("Rename requires unchanged original XML and an existing source.");
         Name = name; Xml = xml; Source = source; ConfirmedConflict = confirmedConflict; RenameOnly = renameOnly;
     }
-    /// <summary>Отклоняет снимки, не соответствующие допустимому зафиксированному чтению.</summary>
+    /// <summary>Rejects snapshots that cannot be a valid captured read.</summary>
     public static void Validate(SavedQuerySnapshot? snapshot)
     {
         if (snapshot is not null && (snapshot.Id <= 0 || snapshot.Name.Length is < 1 or > 300 || snapshot.Xml.Length > 262144))

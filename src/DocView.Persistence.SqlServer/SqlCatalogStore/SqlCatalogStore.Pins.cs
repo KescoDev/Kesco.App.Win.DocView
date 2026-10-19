@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Чтения DocumentNode и существующая условная замена закрепления владельца, независимые от текущих организации и дат архива.</summary>
+/// <summary>DocumentNode reads and existing owner-scoped pin CAS; independent of current archive organization/dates.</summary>
 public sealed partial class SqlCatalogStore : IPinnedDocumentStore
 {
     /// <inheritdoc />

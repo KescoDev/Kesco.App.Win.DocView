@@ -4,13 +4,13 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Исходная архивная отметка метаданных только рабочего процесса в уже подготовленном закрытом TIFF/PDF вызывающей стороны.</summary>
+/// <summary>Worker-only original archive metadata mark on the caller's already prepared private TIFF/PDF.</summary>
 /// <remarks>Never called on an original/archive source. The provider owns the target and any failed partial file,
 /// job/deadline and cleanup. No SQL or rights are inferred from positive metadata IDs. Reopens before receipt;
 /// bounded metadata processing never creates another file/store or materializes document rasters.</remarks>
 public static partial class ArchiveReleaseMetadataWriter
 {
-    /// <summary>Записывает и читает обратно отметку, заново вычисляет окончательную квитанцию байтов; исходные описания источников неизменны.</summary>
+    /// <summary>Writes/read-backs the mark and recomputes the final byte receipt; original source descriptors stay immutable.</summary>
     public static PreparedNativeOutput Write(NativeOutputPlan plan, PreparedNativeOutput prepared, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(plan); ArgumentNullException.ThrowIfNull(prepared);
@@ -34,7 +34,7 @@ public static partial class ArchiveReleaseMetadataWriter
         return prepared with { Bytes = guard.Length, Sha256 = hash, OriginalPassthrough = false };
     }
 
-    /// <summary>После замены директорий проверяет фактические метаданные первой и всех страниц TIFF, а не DTO вызывающей стороны.</summary>
+    /// <summary>Verifies actual first/all-page TIFF metadata after directory replacement, not the caller DTO.</summary>
     private static void VerifyTiff(NativeOutputPlan plan, PreparedNativeOutput prepared, string mark, CancellationToken token)
     {
         using var input = Tiff.Open(plan.OutputPath, "r") ?? throw new FileMetadataMismatchException();

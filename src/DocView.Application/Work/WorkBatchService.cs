@@ -4,26 +4,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Интерфейс хранения разрешённых снимков работы сотрудников, атомарных изменений и завершения работы; реализуется отдельно для каждой СУБД.</summary>
+/// <summary>Persistence port for authorized employee-work snapshots and atomic edits/end-work; implemented separately per DBMS.</summary>
 public interface IWorkBatchStore
 {
-    /// <summary>Возвращает null при недоступности любого документа или запрошенного сотрудника; чтение не имеет побочных эффектов.</summary>
+    /// <summary>Returns null if any document or requested employee is inaccessible; reading has no side effects.</summary>
     Task<WorkBatchSnapshot?> ReadBatchAsync(int employeeId, IReadOnlyList<int> documentIds, CancellationToken token);
-    /// <summary>Перепроверяет весь доступ до записи, владеет транзакцией, сохраняет существующие триггеры и откатывает ошибки до фиксации.</summary>
+    /// <summary>Rechecks all access before writes; owns transaction, preserves existing triggers and rolls back pre-commit failures.</summary>
     /// <remarks>Null means access/target loss with no changes. No retry after an uncertain commit response.</remarks>
     Task<WorkBatchReceipt?> ApplyBatchAsync(WorkBatchRequest request, CancellationToken token);
-    /// <summary>Перепроверяет все права и атомарно восстанавливает запрошенные пары; посторонние размещения и сообщения не меняются.</summary>
+    /// <summary>Rechecks all rights and atomically restores the requested pairs; unrelated placements and messages remain unchanged.</summary>
     Task<WorkBatchReceipt?> ReplayBatchAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token);
 }
 
-/// <summary>Граница приложения для размещения нескольких выбранных документов и завершения работы, вызываемая контроллером MVVM с очередью.</summary>
+/// <summary>Application boundary for multiple-selection placements and end-work, called by the queued MVVM controller.</summary>
 /// <remarks>Copies inputs before asynchronous work. Caller owns tasks; no UI context. Default deadline 30 seconds.
 /// Reads reject stale cancellation; confirmed writes survive late cancellation. Logs counts and duration, never titles/messages.</remarks>
 public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Ограничивает зафиксированные наборы независимо от страниц WPF и пределов параметров поставщика.</summary>
+    /// <summary>Bounds captured selections independently of WPF paging and provider parameter limits.</summary>
     public const int MaximumDocuments = 1000;
-    /// <summary>Читает полный ограниченный снимок; отсутствующие элементы не превращают выбор в частично исполнимый.</summary>
+    /// <summary>Reads a complete bounded snapshot; missing members never become a partially actionable selection.</summary>
     public Task<WorkBatchSnapshot?> ReadAsync(int employeeId, IReadOnlyList<int> ids, CancellationToken token)
     {
         var captured = Capture(employeeId, ids);
@@ -42,7 +42,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
             return state;
         }, token);
     }
-    /// <summary>Применяет только явные изменения папок либо после подтверждения удаляет все принадлежности с необязательным прочтением сообщений.</summary>
+    /// <summary>Applies only explicit folder changes, or removes all memberships with optional message reading after confirmation.</summary>
     public Task<WorkBatchReceipt?> ApplyAsync(WorkBatchRequest request, CancellationToken token)
     {
         var ids = Capture(request.EmployeeId, request.DocumentIds); var changes = request.Changes.ToArray();
@@ -61,7 +61,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
             return receipt;
         }, token);
     }
-    /// <summary>Повторяет полное пользовательское действие одной транзакцией; подтверждённые результаты сохраняются при поздней отмене.</summary>
+    /// <summary>Replays one complete user action in one transaction; confirmed results survive late cancellation.</summary>
     /// <remarks>Used by WorkHistory. Each pair is idempotently set to its target state; no automatic retry.</remarks>
     public Task<WorkBatchReceipt?> ReplayAsync(IReadOnlyList<WorkMembershipChange> changes, CancellationToken token)
     {
@@ -75,7 +75,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
             return receipt;
         }, token);
     }
-    /// <summary>Фиксирует ограниченные уникальные переходы принадлежности до сохранения истории и выполнения поставщиком.</summary>
+    /// <summary>Captures bounded, unique membership transitions before history storage or provider execution.</summary>
     internal static WorkMembershipChange[] CaptureChanges(IReadOnlyList<WorkMembershipChange> changes)
     {
         var copy = changes.ToArray();
@@ -102,7 +102,7 @@ public sealed class WorkBatchService(IWorkBatchStore store, ILogger<WorkBatchSer
             throw new ArgumentException("Invalid document selection.");
         Array.Sort(captured); return captured;
     }
-    /// <summary>Управляет сроком и структурированным результатом; диагностика поставщика остаётся за границей безопасной ошибки.</summary>
+    /// <summary>Owns deadline and structured outcome; provider diagnostics remain behind the safe error boundary.</summary>
     private async Task<T> RunAsync<T>(string operation, int count, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));

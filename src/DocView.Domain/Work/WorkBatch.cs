@@ -1,22 +1,22 @@
 namespace DocView.Domain;
 
-/// <summary>Явное намерение пользователя одной папки для зафиксированных документов; отсутствие изменений сохраняет смешанную принадлежность.</summary>
+/// <summary>Explicit user intent for one folder across the captured documents; absent changes preserve mixed memberships.</summary>
 public sealed record WorkFolderChange(WorkFolderKey Folder, bool Present);
 
-/// <summary>Разрешённые документы и идентификаторы непрочитанных сообщений для подтверждения размещений и завершения работы.</summary>
+/// <summary>Authorized documents and unread-message identities used by the placement/end-work confirmation workflow.</summary>
 public sealed record WorkBatchSnapshot(IReadOnlyList<DocumentWorkState> Documents, IReadOnlyList<int> UnreadDocumentIds);
 
-/// <summary>Один атомарный запрос изменения принадлежности или завершения работы. EndWork удаляет все размещения зафиксированного разрешённого сотрудника; ReadMessages является явным согласием.</summary>
+/// <summary>One atomic membership edit or end-work request. EndWork removes every placement for the captured authorized employee; ReadMessages is explicit consent.</summary>
 public sealed record WorkBatchRequest(int EmployeeId, IReadOnlyList<int> DocumentIds,
     IReadOnlyList<WorkFolderChange> Changes, bool EndWork = false, bool ReadMessages = false);
 
-/// <summary>Подтверждённые количества принадлежностей; операция не удаляет архивные документы и файлы.</summary>
+/// <summary>Confirmed membership counts; archive documents/files are never deleted by this workflow.</summary>
 public sealed record WorkBatchReceipt(int Added, int Removed, int ReadDocuments)
 {
-    /// <summary>Наблюдаемые успешные переходы принадлежности после триггеров; границы транзакции поставщика здесь не предполагаются.</summary>
+    /// <summary>Observed successful membership transitions after triggers; provider-specific transaction boundaries are not inferred here.</summary>
     public IReadOnlyList<WorkMembershipChange> Changes { get; init; } = [];
 }
 
-/// <summary>Одна изменённая принадлежность документа сотруднику и папке. Present — зафиксированное состояние, предыдущее противоположно ему.</summary>
+/// <summary>One changed document/employee/folder membership. Present is the committed state; the previous state is its opposite.</summary>
 /// <remarks>History restores logical placements, not row identities or incidental message read timestamps.</remarks>
 public sealed record WorkMembershipChange(int DocumentId, WorkFolderKey Folder, bool Present);

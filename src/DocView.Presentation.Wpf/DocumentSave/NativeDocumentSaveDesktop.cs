@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Реальное подключение приложения с заимствованием существующего владельца редактора и артефактов и исходных операций SQL.</summary>
+/// <summary>Native desktop composition borrowing the existing editor/artifact owner and original SQL use cases.</summary>
 /// <remarks>No simulator boundary is accepted. One awaited entry owns discovery and child windows. Parent closure
 /// cancels and joins that entry before disposing the save queue and transferring temporary preparations to verified
 /// durable evidence. Unknown outcomes survive restart without replay; native archive data never goes to JSON catalogs.</remarks>
@@ -49,7 +49,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     private Task? entry;
     private bool queueStopped, disposed;
 
-    /// <summary>Фиксирует текущий источник и точные версию редактора и выбор до чтения полномочий.</summary>
+    /// <summary>Captures the current origin and exact editor revision/selection before any authority read.</summary>
     /// <remarks>Missing origin uses the authenticated actor's own Work root. The existing immutable
     /// editor metadata capture grants no authority; fresh access and sole-consumer preparation still apply.</remarks>
     internal Task ShowNewAsync(Window owner, DocumentReadContext? origin, CancellationToken token, int? existingDocument = null,
@@ -64,7 +64,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         return entry;
     }
 
-    /// <summary>Копирует зафиксированный готовый граф редактора в отдельное представление зафиксированной цели.</summary>
+    /// <summary>Copies the captured finished editor graph into a distinct rendition of the captured target.</summary>
     /// <remarks>Never calls archive replication, updates the source image or checkpoints/discards its draft.</remarks>
     internal Task ShowCopyAsync(Window owner, DocumentReadContext targetOrigin, int targetDocumentId,
         DocumentEditorViewModel editor, CancellationToken token, bool selectedOnly = false)
@@ -77,7 +77,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         entry = ShowOwnedAsync(owner, targetOrigin, entryCancellation.Token, targetDocumentId, editor, true, source); return entry;
     }
 
-    /// <summary>Реальный вход фрагмента, связанный с метаданными, зафиксированными до ожидания полномочий.</summary>
+    /// <summary>Native fragment entry bound to metadata captured before authority awaits.</summary>
     /// <remarks>SavePart retains its companion independently in the existing private journal; retention
     /// grants no source replacement authority. Fresh access and exact captured graph still gate encoding.</remarks>
     internal Task ShowSelectionAsync(Window owner, DocumentEditorViewModel editor, EditorArchiveCopyCapture expected,
@@ -184,7 +184,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>(), management: management);
     }
 
-    /// <summary>Фиксирует существующую реальную цель и импортирует отдельное новое изображение; замена остаётся отдельной возможностью.</summary>
+    /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>
     private async Task ShowRenditionAsync(Window owner, DocumentReadContext context, int documentId, int archiveId,
         CancellationToken token, EditorArchiveSaveIntent? copy = null)
     {
@@ -231,7 +231,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         }
     }
 
-    /// <summary>Отменяет и наблюдает фактический вход и собственные окна; сама отмена не отзывает зафиксированные последствия.</summary>
+    /// <summary>Cancels and observes the actual entry/owned windows; cancellation itself does not revoke committed effects.</summary>
     internal async Task CloseWindowsAsync()
     {
         foreach (var view in deletionWindows.ToArray()) await view.CloseOwnedAsync();
@@ -242,12 +242,12 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         catch (OperationCanceledException) when (entryCancellation?.IsCancellationRequested == true) { }
         catch (Exception error)
         {
-            // Ошибки входа уже показаны его корневым действием; ошибки освобождения всё равно должны сохранять родителя.
+            // Entry errors are already presented by its root action; teardown failures must still retain the parent.
             if (error is not (DocumentSaveOperationException or DatabaseFailureException or DatabaseArchiveDiscoveryCapacityException)) throw;
         }
     }
 
-    /// <summary>Вызывается до остановки заимствованного поставщика редактора и артефактов; ошибка сохраняет устойчивые подтверждения восстановления.</summary>
+    /// <summary>Called before the borrowed editor/artifact provider stops; failure preserves durable recovery evidence.</summary>
     public async ValueTask DisposeAsync()
     {
         if (disposed) return;
@@ -268,13 +268,13 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
     }
 }
 
-/// <summary>Внутренняя контролируемая точка подключения фактических входа сохранения редактора, чтения и фиксации.</summary>
+/// <summary>Internal controlled composition seam for actual editor-save entry/read/capture paths.</summary>
 /// <remarks>Production omits this dependency and uses its original actor/access/archive pipeline.
 /// Tests supply only fresh-read providers and the downstream capture consumer, never replace desktop entry methods.
 /// It is not a native runtime fallback or a public command/configuration switch.</remarks>
 internal sealed record NativeCopyCaptureProviders(Func<CancellationToken, Task<int>> ReadActor,
     DocumentEditingAccessService Access, Func<EditorArchiveSaveIntent, CancellationToken, Task> Continue)
 {
-    /// <summary>Явное включение только теста для наблюдения обычного входа сохранения редактора с теми же контролируемыми поставщиками.</summary>
+    /// <summary>Test-only opt-in to observe the ordinary editor-save entry with the same controlled providers.</summary>
     internal bool IncludeNewSave { get; init; }
 }

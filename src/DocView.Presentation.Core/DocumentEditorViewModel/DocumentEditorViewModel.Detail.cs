@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один принадлежащий представлению буфер подробного фрагмента источника; обзор и геометрия взаимодействия независимы.</summary>
+/// <summary>One view-owned source-detail buffer; overview and interaction geometry remain independent.</summary>
 public sealed partial class DocumentEditorViewModel
 {
     private readonly LatestOperation detailSlot = new();
@@ -11,26 +11,26 @@ public sealed partial class DocumentEditorViewModel
     private EditorDetailViewport? requestedDetail, publishedDetail;
     private long detailFilterRevision;
     private string detailError = "";
-    /// <summary>Локальное поколение намерения детализации представления только для необязательной диагностики.</summary>
+    /// <summary>View-local detail intent generation, for optional diagnostics only.</summary>
     public long DetailGeneration { get; private set; }
-    /// <summary>Видимая ошибка текущего намерения детализации источника; обзор остаётся доступным.</summary>
+    /// <summary>Visible failure of the current source-detail intent; the overview remains available.</summary>
     public string DetailError => detailError;
-    /// <summary>Только текущий соответствующий фрагмент источника; устаревшие, закрытые и отозванные кадры не возвращаются.</summary>
+    /// <summary>Current matching source detail only; stale/closed/revoked frames are never returned.</summary>
     public EditingRenderedPage? CurrentRenderedDetail => CurrentRenderedPage is { } overview && detailPage is { } detail &&
         requestedDetail is not null && requestedDetail == publishedDetail && annotationViewRevision == detailFilterRevision &&
         detail.Page == overview.Page && detail.GraphRevision == overview.GraphRevision && detail.SourceRegion == requestedDetail.Source
         ? detail : null;
-    /// <summary>Логическое размещение относится к геометрии полной страницы, а не ко второй системе координат наложения.</summary>
+    /// <summary>Logical placement belongs to the full-page geometry, not a second overlay coordinate system.</summary>
     public EditorDetailViewport? CurrentDetailViewport => CurrentRenderedDetail is null ? null : publishedDetail;
 
-    /// <summary>Заменяет намерение детализации ёмкости один без запуска ввода-вывода в обработчике компоновки и прокрутки.</summary>
+    /// <summary>Replaces a capacity-one detail intent without starting IO in a layout/scroll handler.</summary>
     public void SetDetailViewport(EditorDetailViewport? viewport)
     {
         if (requestedDetail == viewport) return;
         DetailGeneration++;
         detailSlot.Cancel(); requestedDetail = viewport; detailPage = null; publishedDetail = null; detailError = ""; Changed();
     }
-    /// <summary>Наблюдаемый запрос очереди владельца с существующими новыми проверками полномочий и изолированной отрисовкой области интереса.</summary>
+    /// <summary>Observed owner-queue request with existing fresh authority checks and isolated ROI rendering.</summary>
     public async Task LoadDetailAsync(EditorDetailViewport viewport, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

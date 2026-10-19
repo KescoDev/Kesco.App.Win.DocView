@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Техническое подключение реального входящего представления и сохранения в явном закрытом демонстрационном архиве.</summary>
+/// <summary>Technical composition of the real incoming view and B13 in an explicit private demo archive.</summary>
 /// <remarks>Creates no native SQL identity or device capability. The view owns this lazy source/runtime through
 /// its ordinary cancellation/drain contract; capture dialogs remain owned until actual close. File operations
 /// and save decisions are delegated to existing Infrastructure/Application owners.</remarks>
@@ -51,7 +51,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
         }
     }
 
-    /// <summary>Владеет ограниченным отложенным запуском вне Dispatcher, сохраняя частичные ресурсы для повторной попытки закрытия.</summary>
+    /// <summary>Owns finite lazy startup away from Dispatcher, retaining partial resources for close retry.</summary>
     private async Task InitializeAsync()
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
@@ -138,7 +138,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
     async ValueTask<bool> IDeliveryAttemptStore.ReplaceAsync(DeliveryAttempt expected, DeliveryAttempt updated, CancellationToken token)
     { await EnsureAsync(token).ConfigureAwait(false); return await attempts!.ReplaceAsync(expected, updated, token).ConfigureAwait(false); }
 
-    /// <summary>Находит исходные защищённые записи до предоставления новых источников; регистрацию и сохранение не повторяет.</summary>
+    /// <summary>Discovers original protected records before exposing new sources; no registration/save is replayed.</summary>
     private async Task ReviewPendingAsync(CancellationToken token)
     {
         await recoveryGate.WaitAsync(token).ConfigureAwait(false);
@@ -196,7 +196,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
     {
         Task? started; lock (sync) { closing = true; started = opening; }
         await lifetime.CancelAsync().ConfigureAwait(false);
-        if (started is not null) try { await started.ConfigureAwait(false); } catch { /* Частично созданные владельцы ниже всё равно должны дождаться завершения. */ }
+        if (started is not null) try { await started.ConfigureAwait(false); } catch { /* Partial owners below must still drain. */ }
         if (captureWindow is { } capture)
         {
             await parent.Dispatcher.InvokeAsync(capture.CloseOwnedAsync).Task.Unwrap().ConfigureAwait(false);

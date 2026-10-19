@@ -5,7 +5,7 @@ using DocView.DataAccess;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходное SQL-преобразование причины выгрузки с отдельным сохранением исходных данных и отказом при неуспешной нормализации.</summary>
+/// <summary>Original download-reason SQL projection, preserving raw capture separately and refusing failed normalization.</summary>
 /// <remarks>Called before archive audit by DocumentReleaseAdmission. Existing replace-then-split function order,
 /// one Unicode parameter/read; no client normalization/fallback/truncation. DataAccess owns connection/result
 /// and finite native deadline. SQL2008R2 function deployment remains a runtime gate.</remarks>

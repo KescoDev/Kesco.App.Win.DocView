@@ -4,24 +4,24 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class DocumentSaveStandViewModel
 {
-    /// <summary>Собственное ограниченное окно выбора; отменённый выбор не может перезаписать единственный дескриптор неразрешённой операции.</summary>
+    /// <summary>Owned bounded selector; cancelled selection cannot overwrite the sole unresolved operation handle.</summary>
     public AsyncUiCommand ChooseTargetCommand { get; private set; } = null!;
-    /// <summary>Открывает текущее точное выбранное содержимое после новых проверок и явного решения о прежнем черновике.</summary>
+    /// <summary>Opens current exact selected content after fresh checks and explicit previous-draft disposition.</summary>
     public AsyncUiCommand OpenTargetCommand { get; private set; } = null!;
-    /// <summary>Новый документ из всех включённых страниц действующего общего черновика.</summary>
+    /// <summary>New document from all included pages of the live shared draft.</summary>
     public AsyncUiCommand SaveAllCommand { get; private set; } = null!;
-    /// <summary>Поддерживаемая отдельная полная замена зафиксированного исходного изображения; путь внешнего кода остаётся недоступным.</summary>
+    /// <summary>Supported standalone full replacement of that captured source image; native path remains unavailable.</summary>
     public AsyncUiCommand ReplaceImageCommand { get; private set; } = null!;
-    /// <summary>Удаление точного выделения существующей однократной службой; действуют все межоперационные ограничения неопределённости.</summary>
+    /// <summary>Exact selection deletion through the existing one-shot service; all cross-operation uncertainty gates apply.</summary>
     public AsyncUiCommand DeleteImageCommand { get; private set; } = null!;
-    /// <summary>Восстановление только для чтения отдельно типизированного исходного удаления без повтора или другого хранилища дескрипторов.</summary>
+    /// <summary>Readonly recovery of the separately typed original deletion, without replay or another handle store.</summary>
     public AsyncUiCommand RecoverDeletionCommand { get; private set; } = null!;
-    /// <summary>Одно сохранённое наблюдение удаления, отдельное от подтверждения сохранения и текущих полномочий цели.</summary>
+    /// <summary>One retained deletion observation, separate from a save receipt and current target authority.</summary>
     public DocumentImageDeletionResult? LastDeletionResult { get; private set; }
-    /// <summary>Безопасное частное название цели в интерфейсе; не рабочая диагностика и не разрешение доступа.</summary>
+    /// <summary>Safe private UI target caption; not operational diagnostic content or authorization.</summary>
     public string SelectedTargetCaption => interaction.SelectedTarget is { } target
         ? $"Документ {target.Facts.Properties.DocumentId} — изображение {target.ImageId}" : "Изображение не выбрано.";
-    /// <summary>Неподтверждённое отправленное удаление, включая отказ, не доказывающий историческое отсутствие.</summary>
+    /// <summary>Unconfirmed submitted deletion, including rejection that does not prove historical absence.</summary>
     private bool HasUnresolvedDeletion => LastDeletionResult is { IsComplete: false };
 
     private void InitializeImageWorkflowCommands()
@@ -54,7 +54,7 @@ public sealed partial class DocumentSaveStandViewModel
             finally { ObserveDeletionRecovery(captured, interaction.DeletionObservation); }
         }, () => initialized && interaction.IsAvailable && LastDeletionResult is not null);
     }
-    /// <summary>Восстановление наблюдает только исходное удаление; даже ранее полное доказательство не разрешает смену цели.</summary>
+    /// <summary>Recovery can observe only its originating deletion; even a previously complete proof cannot authorize retargeting.</summary>
     private void ObserveDeletionRecovery(DocumentImageDeletionResult captured, DocumentImageDeletionResult? observed)
     {
         if (observed is not null && (observed.OperationId != captured.OperationId || observed.Backend != captured.Backend))

@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Поиск ID и XML с явной проверкой критериев и тремя операциями над сохранёнными найденными документами.</summary>
+/// <summary>ID and XML search with explicit criterion review and the three operations on persisted found documents.</summary>
 /// <remarks>MainWindow owns this modeless View. The controller owns all validation, writes, paging and cancellation.
 /// Closing drains the controller and owned work child. Optional criterion/saved visuals are constructed lazily;
 /// catalog pickers and complete document content belong to B09/B10 rather than WPF search event handlers.</remarks>
@@ -25,7 +25,7 @@ internal sealed partial class FoundSearchWindow : Window
     private OwnedWindowLifetime? documentWorkLifetime;
     private Task documentWorkObservation = Task.CompletedTask;
     private readonly ILogger logger;
-    /// <summary>Передаёт подтверждённые и неопределённые рабочие изменения дочернего окна обновлению архива-владельца при закрытии.</summary>
+    /// <summary>Propagates confirmed/uncertain child work mutations to the owning archive's refresh on close.</summary>
     internal bool RequiresOwnerRefresh { get; private set; }
     private readonly TextBox codes;
     private readonly TabControl inputTabs;
@@ -123,8 +123,8 @@ internal sealed partial class FoundSearchWindow : Window
             if (!ReferenceEquals(e.Source, inputTabs)) return;
             controller.InvalidateXmlReview();
             var selectedTab = inputTabs.SelectedItem;
-            // Автоматизация интерфейса завершает выбор фокусировкой вкладки. Откладываем загрузку до возврата этой
-            // операции; запуск занятой загрузки здесь отключил бы её цель фокуса.
+            // UI Automation finishes selection by focusing the tab. Defer loading until that
+            // operation returns; starting a busy load here would disable its focus target.
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
             if (closing || !ReferenceEquals(inputTabs.SelectedItem, selectedTab)) return;
             if (ReferenceEquals(inputTabs.SelectedItem, xmlTab)) EnsureXmlEditor();
@@ -142,7 +142,7 @@ internal sealed partial class FoundSearchWindow : Window
         Loaded += async (_, _) => { codes.Focus(); await controller.RefreshAsync(); };
         UpdateState();
     }
-    /// <summary>Создаёт необязательные редактор и проверку XML только при первой активации вкладки без предварительного построения скрытых элементов.</summary>
+    /// <summary>Creates the optional XML editor/review only on first tab activation; hidden visuals are not eagerly built.</summary>
     private void EnsureXmlEditor()
     {
         if (xmlInput is not null) return;
@@ -165,7 +165,7 @@ internal sealed partial class FoundSearchWindow : Window
         };
         xmlTab.Content = panel; UpdateState();
     }
-    /// <summary>Строит общие проверку и подтверждение только после анализа, позволяя визуальному и текстовому редакторам подтверждать без смены вкладки.</summary>
+    /// <summary>Builds shared review/confirmation only after analysis, so both visual and raw editors can confirm without changing tabs.</summary>
     private void EnsureXmlReview()
     {
         if (xmlReview is not null) return;
@@ -177,13 +177,13 @@ internal sealed partial class FoundSearchWindow : Window
         cancelReview = Button("Отменить подтверждение", "CancelXml", () => { controller.InvalidateXmlReview(); return Task.CompletedTask; });
         reviewActions.Children.Add(confirmXml); reviewActions.Children.Add(cancelReview); reviewHost.Children.Add(reviewActions);
     }
-    /// <summary>Передаёт выбранную поверхность ввода и действие; разбор, подтверждение и хранение остаются в контроллере.</summary>
+    /// <summary>Forwards the selected input surface and action; all parsing, confirmation and persistence remain in the controller.</summary>
     private Task SearchAsync(FoundSearchMode mode) => !ReferenceEquals(inputTabs.SelectedItem, inputTabs.Items[0])
         ? controller.SearchXmlAsync(draftXml, mode) : controller.SearchAsync(codes.Text, mode);
-    /// <summary>Фиксирует идентификатор выбранной строки; контроллер перепроверяет принадлежность текущей странице до записи.</summary>
+    /// <summary>Captures the selected row identity; controller revalidates its current-page membership before the write.</summary>
     private Task RemoveSelectedAsync() => results.SelectedItem is FoundDocument row
         ? controller.RemoveFromFoundAsync(row.DocumentId) : Task.CompletedTask;
-    /// <summary>Создаёт элементы сохранённых запросов только имён по запросу; команды жизненного цикла остаются в переносимых MVVM и Application.</summary>
+    /// <summary>Creates name-only saved-query controls on demand; lifecycle commands stay in portable MVVM/Application.</summary>
     private void EnsureSavedEditor()
     {
         if (savedList is not null) return;
@@ -250,9 +250,9 @@ internal sealed partial class FoundSearchWindow : Window
         integrityError.Text = controller.IntegrityError;
         integrityError.Visibility = controller.IntegrityError.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         codes.IsEnabled = !controller.IsBusy;
-        // Выбор вкладки включает последующую фокусировку UIA. Не отключаем
-        // заголовок до завершения операции; занятыми становятся только изменяемое содержимое и действия.
-        // Контроллер владеет заменой чтения и взаимным исключением записей.
+        // Selecting a tab includes UIA's later focus operation. Do not disable
+        // its header while that operation finishes; only mutable content/actions
+        // become busy. The controller owns read replacement and write exclusion.
         inputTabs.IsEnabled = !closing && documentWindow is null;
         if (xmlInput is not null) xmlInput.IsEnabled = !controller.IsBusy;
         if (controller.XmlReview.Length > 0 || controller.CanConfirmXml) EnsureXmlReview();
@@ -281,7 +281,7 @@ internal sealed partial class FoundSearchWindow : Window
         removeFound.IsEnabled = controller.SupportsRemoval && controller.CanSearch && documentWindow is null && results.SelectedItem is FoundDocument;
         openFound.IsEnabled = controller.CanSearch && documentWindow is null && documentWorkFactory is not null && results.SelectedItem is FoundDocument;
     }
-    /// <summary>Синхронизирует текстовый XML только после создания поверхности без аннулирования выданного снимка редактора.</summary>
+    /// <summary>Synchronizes the raw XML surface only when constructed, without invalidating a published editor snapshot.</summary>
     private void SetDraftXml(string xml)
     {
         draftXml = xml; if (xmlInput is null || xmlInput.Text == xml) return;
@@ -289,7 +289,7 @@ internal sealed partial class FoundSearchWindow : Window
         try { xmlInput.Text = xml; }
         finally { synchronizingXml = false; }
     }
-    /// <summary>Отменяет контроллер и дожидается его до снятия подписок и разрешения окончательного закрытия.</summary>
+    /// <summary>Cancels and drains the controller before releasing event subscriptions and allowing final close.</summary>
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (!e.Cancel) e.Cancel = !shutdown.RequestClose();
@@ -305,9 +305,9 @@ internal sealed partial class FoundSearchWindow : Window
         drains.Add(() => controller.DisposeAsync().AsTask());
         await SearchWindowShutdown.DrainAllAsync(drains.ToArray());
     }
-    /// <summary>Ожидается MainWindow до закрытия владельца; включает завершение ребёнка и контроллера и фактическое событие Closed.</summary>
+    /// <summary>Awaited by MainWindow before closing its owner; includes child/controller drain and the actual Closed event.</summary>
     internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
-    /// <summary>Фиксирует разрешённый идентификатор текущей страницы и владеет существующей дочерней операцией работы документа.</summary>
+    /// <summary>Captures an authorized current-page identity and owns one established document-work child workflow.</summary>
     private async Task OpenSelectedDocumentAsync()
     {
         if (closing || !controller.CanSearch || documentWindow is not null || documentWorkFactory is null ||
@@ -328,7 +328,7 @@ internal sealed partial class FoundSearchWindow : Window
         UpdateState();
     }
 
-    /// <summary>Наблюдает задачу фактического закрытия и завершения удержанного немодального ребёнка даже при прямом закрытии пользователем.</summary>
+    /// <summary>Observes the retained modeless child's actual-close/drain task even when the user closes it directly.</summary>
     private async Task ObserveDocumentWorkAsync(OwnedWindowLifetime lifetime)
     {
         try { await lifetime.Completion; }

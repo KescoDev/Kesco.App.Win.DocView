@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Использует существующие разрешённые связи, документы и прежние функции перехода по связям без изменения схемы.</summary>
+/// <summary>Uses existing authorized links/documents and legacy transitive functions without schema changes.</summary>
 /// <remarks>Called only by SqlFoundSearchStore; parameters and temporary type sets share its atomic transaction.
 /// SQL2008R2 functions fn_ВсеОснования/fn_ВсеВытекающие remain database-owned dependencies.</remarks>
 internal static class DocumentLinkSearchSql
 {
-    /// <summary>Создаёт условие с постоянными идентификаторами; необязательные объединения типов следуют согласованным правилам.</summary>
+    /// <summary>Produces a fixed-identifier predicate; optional type unions follow DIV-025.</summary>
     internal static string Compile(DocumentCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters)
     {
         if (criterion is DocumentRelationCriterion relation)

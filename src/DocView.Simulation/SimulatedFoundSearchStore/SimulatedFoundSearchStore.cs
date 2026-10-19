@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Сохранённое найденное одного искусственного оператора; имитирует атомарную замену без реальной БД и WPF.</summary>
+/// <summary>One synthetic operator's persisted found set; emulates DIV-007 without a real database or WPF.</summary>
 /// <remarks>Owns its in-memory document catalog and result set. One semaphore protects read/write snapshots;
 /// a replacement is built separately and published only after the cancellation check. No schema or production
 /// authorization is simulated. Tests may inject a pre-commit failure; callers own and await all tasks.</remarks>
@@ -45,7 +45,7 @@ public sealed partial class SimulatedFoundSearchStore : IFoundSearchStore, IFoun
     private readonly SimulatedPersonSearch people;
     private HashSet<int> found = [];
 
-    /// <summary>Создаёт изолированный каталог, снимки видимой работы и распространения и необязательный обработчик ошибки до фиксации.</summary>
+    /// <summary>Creates an isolated catalog, visible-work/distribution snapshots and optional pre-commit failure hook.</summary>
     /// <remarks>visibleWork emulates already-filtered view rows, not production permission rules.
     /// Memberships and distribution events are copied and owned by this store; the caller supplies authorized rows.
     /// currentEmployeeId resolves the dynamic work criterion independently of explicit employees.
@@ -132,7 +132,7 @@ public sealed partial class SimulatedFoundSearchStore : IFoundSearchStore, IFoun
         }
         finally { gate.Release(); }
     }
-    /// <summary>Проверяет одинаковые неизменные сведения стенда для записи и чтения сохранённых запросов.</summary>
+    /// <summary>Evaluates the same immutable stand facts for writes and read-only saved queries.</summary>
     /// <remarks>Called only while gate is held; returns an owned set and never changes Found membership.</remarks>
     private HashSet<int> MatchCriteria(FoundCriteriaSearch request, CancellationToken token)
     {
@@ -247,7 +247,7 @@ public sealed partial class SimulatedFoundSearchStore : IFoundSearchStore, IFoun
         }
         return matches;
     }
-    /// <summary>Использует подготовленные поисковые копии явных метаданных и неизменные имена для прежней подстановки пустого заголовка.</summary>
+    /// <summary>Uses prepared search copies for explicit metadata and unconverted names for legacy empty-title fallback.</summary>
     private static bool MatchesText(FoundDocument document, (string Title, string Number, string EnglishType) copies,
         DocumentTextCriterion criterion, string searchCopy)
     {
@@ -264,7 +264,7 @@ public sealed partial class SimulatedFoundSearchStore : IFoundSearchStore, IFoun
             (Match(document.TypeName, criterion.Value) || Match(copies.EnglishType, criterion.Value));
     }
 
-    /// <summary>Имитирует только поддерживаемые условия; рабочие права и правила сравнения не моделируются.</summary>
+    /// <summary>Emulates supported predicates only; production permissions/collation are not simulated.</summary>
     private static bool Matches(FoundDocument document, DocumentCriterion criterion) => criterion switch
     {
         DocumentIdsCriterion ids => ids.RequireAll ? ids.Ids.All(id => id == document.DocumentId) : ids.Ids.Contains(document.DocumentId),

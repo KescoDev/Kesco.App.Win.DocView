@@ -16,14 +16,14 @@ internal sealed partial class MainWindow
     private readonly TextBlock nativeSaveFeedback = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     internal bool CanRunSaveFollowUps => !closing && IsLoaded;
 
-    /// <summary>Сохраняет единственный исходный обратный вызов запуска до завершения подтверждённой инициализации рабочей области.</summary>
+    /// <summary>Stores the one original startup callback until authenticated workspace initialization completes.</summary>
     internal void ConfigureUdcCallback(Guid intent, string path)
     {
         if (IsLoaded || udcCallback is not null || intent == Guid.Empty || nativeSave is null) throw new InvalidOperationException("UDC callback unavailable.");
         udcCallback = (intent, path);
     }
 
-    /// <summary>Собственное продолжение запуска показывает частичные и неизвестные результаты без повторения исходной печати и сохранения.</summary>
+    /// <summary>Owned startup continuation; shows partial/unknown results without replaying the original print or save.</summary>
     private async Task OpenUdcCallbackAsync()
     {
         if (closing || !archiveLoaded || udcCallback is not { } callback || nativeSave is null) return;
@@ -49,7 +49,7 @@ internal sealed partial class MainWindow
         finally { nativeSaveBusy = false; if (!closing) UpdateState(); }
     }
 
-    /// <summary>Исходный обратный вызов и Print Return переходят по фактическим подтверждённым идентификаторам, не заменяя квитанцию фиксации при необязательной ошибке интерфейса.</summary>
+    /// <summary>Both original callback and Print Return navigate actual confirmed IDs without replacing a committed receipt on an optional UI failure.</summary>
     /// <remarks>Only the native owner performs Save/recovery. Opening a document cannot authorize another print or Save dispatch.</remarks>
     internal async Task<DocumentSaveResult> ReturnUdcAndOpenAsync(Window owner, Guid intent, string? callbackPath, CancellationToken token)
     {
@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
         return result with { FollowUpIssues = issues.Add(issue) };
     }
 
-    /// <summary>Владеет одним реальным входом под текущим зафиксированным контекстом; замкнутые ошибки не выбирают имитатор.</summary>
+    /// <summary>Owns one native entry under the current captured context; closed failures never select a simulator.</summary>
     private Task OpenNativeSaveAsync() => OpenNativeSaveCoreAsync(false);
     private Task OpenNativeRenditionAsync() => OpenNativeSaveCoreAsync(true);
     private Task OpenNativeRecoveryAsync() => OpenNativeSaveCoreAsync(false, recovery: true);
@@ -109,7 +109,7 @@ internal sealed partial class MainWindow
         finally { nativeSaveBusy = false; if (!closing) UpdateState(); }
     }
 
-    /// <summary>Использует существующую передачу собственному окну после проверки фактических идентификаторов и прав реальной службой продолжения.</summary>
+    /// <summary>Uses the existing owned window handoff after the native follow-up service checked actual IDs and rights.</summary>
     internal async Task<DocumentSaveIssue> OpenSavedNativeAsync(DocumentSaveIdentities identities, CancellationToken token)
     {
         if (!CanRunSaveFollowUps) return DocumentSaveIssue.CapabilityUnavailable;

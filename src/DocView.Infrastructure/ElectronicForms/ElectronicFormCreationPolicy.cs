@@ -4,7 +4,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Адаптер URI нового и дочернего редакторов, исправляющий исходное объединение строк без выдачи странице полномочий изменения приложения.</summary>
+/// <summary>New/child editor URI adapter fixing source concatenation without giving the page any desktop mutation authority.</summary>
 /// <remarks>Database HTTP(S) templates, no credentials/fragments, bounded query and exact reserved keys.
 /// Managed origin enforcement is optional in the user-authorized domain-stand compatibility mode.
 /// Used by B11 client handoffs; B13 separately validates an actual server-save result. No network/browser work or logging.</remarks>
@@ -40,7 +40,7 @@ public sealed class ElectronicFormCreationPolicy : IElectronicFormCreationPolicy
         foreach (var part in source.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var pair = part.Split('=', 2); string key = Decode(pair[0]);
-            // Зарезервированные ключи сравниваются после декодирования, чтобы кодированные псевдонимы не пронесли второй идентификатор документа.
+            // Reserved keys are compared after decoding, so encoded aliases cannot smuggle a second document identity.
             if (reserved.Contains(key, StringComparer.OrdinalIgnoreCase)) continue;
             query.Add(new(key, pair.Length == 2 ? Decode(pair[1]) : ""));
         }

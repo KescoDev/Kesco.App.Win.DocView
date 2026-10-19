@@ -5,14 +5,14 @@ using MimeKit;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Прежние правила SMTP: HKCU\Software\Kesco, порт 25, без явных учётных данных и TLS.</summary>
+/// <summary>Legacy SMTP relay policy: HKCU\Software\Kesco, port 25, no explicit credentials or TLS.</summary>
 public sealed class LegacyArchiveErrorMailTransport60 : IErrorEmailTransport
 {
     private readonly string host;
     private readonly string support;
     private LegacyArchiveErrorMailTransport60(string host, string support) { this.host = host; this.support = support; }
 
-    /// <summary>Фиксирует текущие настройки реестра; отсутствие и неверные значения оставляют устойчивые уведомления ожидающими.</summary>
+    /// <summary>Captures current registry settings; missing/invalid values leave durable notifications pending.</summary>
     public static IErrorEmailTransport? FromRegistry() => FromSettings(LegacyArchiveErrorMailSettings60.Read());
 
     internal static IErrorEmailTransport? FromSettings(LegacyArchiveErrorMailSettings60 settings)
@@ -35,7 +35,7 @@ public sealed class LegacyArchiveErrorMailTransport60 : IErrorEmailTransport
         using var client = new SmtpClient { Timeout = 10000 };
         await client.ConnectAsync(host, 25, SecureSocketOptions.None, token).ConfigureAwait(false);
         await client.SendAsync(message, token).ConfigureAwait(false);
-        // Подтверждение SendAsync означает успешную доставку. Ошибка отключения не должна создавать неоднозначный повтор.
+        // SendAsync acknowledgement is delivery success. Disconnect failure must not create an ambiguous retry.
         try { await client.DisconnectAsync(true, token).ConfigureAwait(false); }
         catch (Exception error) when (error is IOException or MailKit.ProtocolException or OperationCanceledException) { }
     }

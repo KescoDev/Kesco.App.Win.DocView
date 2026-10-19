@@ -2,10 +2,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Закрытая файловая команда метаданных через существующие собственные задание и стандартные потоки без декодирования изображений.</summary>
+/// <summary>Private metadata filesystem command, sharing the existing owned job/stdio transport without decoding images.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Принимает только полный ограниченный ответ и фактический нулевой выход процесса; файловый ввод-вывод не повторяет.</summary>
+    /// <summary>Accepts only a complete bounded reply and actual zero process exit; no filesystem retry.</summary>
     /// <remarks>Root/record remain private stdin. Ten seconds plus finite teardown covers even blocked native flush.
     /// Error/cancellation after a write requires exact read/CAS; this method never infers whether rename happened.</remarks>
     internal Task<PrivateJournalReply> JournalAsync(PrivateJournalRequest request, CancellationToken token)
@@ -34,9 +34,9 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Безопасная закрытая причина рабочего процесса без путей хранения, содержимого и текста системных исключений.</summary>
+/// <summary>Safe private worker reason, without storage paths/content or native exception text.</summary>
 internal sealed class PrivateJournalException(string code) : IOException("Private recovery journal operation failed.")
 {
-    /// <summary>Замкнутая причина протокола для обработки конфликта условной записи, ёмкости и ввода-вывода, а не текст поставщика.</summary>
+    /// <summary>Closed protocol reason for conditional conflict/capacity/IO handling, never provider text.</summary>
     internal string Code { get; } = code;
 }

@@ -3,19 +3,19 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Переносимый ограниченный текстовый ввод стиля, сохраняющий неверный локальный ввод без повреждения зафиксированной отметки.</summary>
+/// <summary>Portable bounded style text input, retaining invalid local input without corrupting the captured mark.</summary>
 public sealed partial class EditorAnnotationDialogViewModel
 {
     private string? fontFamilyInput, fontSizeInput, primaryRgbInput, textRgbInput;
     private CultureInfo formattingCulture = CultureInfo.CurrentCulture;
-    /// <summary>Фиксирует региональные правила чисел диалога до редактирования текста. Последующая смена языка не переосмысливает черновик.</summary>
+    /// <summary>Captures the dialog's numeric culture before text editing. Later language changes cannot reinterpret a draft.</summary>
     public void CaptureFormattingCulture(CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
         if (fontSizeInput is not null) return;
         formattingCulture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
     }
-    /// <summary>Редактируемое семейство шрифта; неверные локальные имена запрещают подтверждение, но не заменяют исходный шрифт.</summary>
+    /// <summary>Editable font family; invalid local names disable confirmation but do not replace the original font.</summary>
     public string FontFamilyInput
     {
         get => Active && IsCurrent ? fontFamilyInput ?? style.Font?.Family ?? "" : "";
@@ -28,7 +28,7 @@ public sealed partial class EditorAnnotationDialogViewModel
             Changed();
         }
     }
-    /// <summary>Размер в пунктах по региональным правилам пользователя; в черновик попадают только конечные положительные значения до 4096.</summary>
+    /// <summary>Point size in the user's numeric culture; only finite positive values up to4096 reach the draft.</summary>
     public string FontPointSizeInput
     {
         get => Active && IsCurrent ? fontSizeInput ?? style.Font?.PointSize.ToString(formattingCulture) ?? "" : "";
@@ -41,7 +41,7 @@ public sealed partial class EditorAnnotationDialogViewModel
             Changed();
         }
     }
-    /// <summary>Шесть шестнадцатеричных цифр RGB; явный ввод сохраняет отдельную основную непрозрачность.</summary>
+    /// <summary>Six hexadecimal RGB digits; explicit input preserves the separate primary opacity.</summary>
     public string PrimaryRgbInput
     {
         get => Active && IsCurrent ? primaryRgbInput ?? (style.PrimaryColor & 0xFFFFFFu).ToString("X6", CultureInfo.InvariantCulture) : "";
@@ -54,7 +54,7 @@ public sealed partial class EditorAnnotationDialogViewModel
             Changed();
         }
     }
-    /// <summary>Шесть шестнадцатеричных цифр RGB текста; явные изменения используют контракт непрозрачного переднего плана прежней системы.</summary>
+    /// <summary>Six hexadecimal text RGB digits; explicit changes use the legacy opaque foreground contract.</summary>
     public string TextRgbInput
     {
         get => Active && IsCurrent ? textRgbInput ?? (style.SecondaryColor & 0xFFFFFFu).ToString("X6", CultureInfo.InvariantCulture) : "";

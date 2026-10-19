@@ -2,7 +2,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentEditingOwnerRegistry
 {
-    /// <summary>Предоставляет потокобезопасного наблюдателя версии одного точного архивного черновика; не даёт прав освобождения.</summary>
+    /// <summary>Lends a thread-safe revision observer for one exact archived draft; never grants release rights.</summary>
     public async Task<DocumentEditingSubscription> ObserveTransportOutputAsync(EditingDocumentSaveSource source, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source);

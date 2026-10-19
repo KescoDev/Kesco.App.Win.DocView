@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный выбор архива: один раскрывающийся список, OK и Cancel из контекстного меню архивного корня.</summary>
+/// <summary>Source-shaped archive selector: one combo, OK and Cancel, opened from the archive root context menu.</summary>
 /// <remarks>Legacy PropertesCurrentPersonDialog uses a 178×72 client area. This View retains that composition,
 /// loads only one bounded directory page, and exposes page continuations inside the popup. No first-row
 /// default selection. Owns/drains its detached lookup controller before actual close; owner writes only after OK.</remarks>
@@ -29,7 +29,7 @@ internal sealed class CurrentOrganizationWindow : Window
         AutomationProperties.SetAutomationId(this, "Catalog.Organization.Window"); var canvas = new Canvas { Width = 178, Height = 72 }; Content = canvas;
         organizations = new ComboBox { Width = 160, Height = 21, MaxDropDownHeight = 200, DisplayMemberPath = nameof(Choice.Caption) };
         DialogCaptions.Name(organizations, "Архив");
-        // Автоматизация интерфейса должна объявлять видимое имя архива, а не внутреннее представление записи Choice.
+        // UI Automation must announce the visible archive name, not the internal Choice record representation.
         var choiceStyle = new Style(typeof(ComboBoxItem)); choiceStyle.Setters.Add(new Setter(MaxWidthProperty, 320d));
         choiceStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(Choice.Caption))));
         choiceStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(Choice.Id)) { StringFormat = "Catalog.Organization.Item.{0}" }));
@@ -63,11 +63,11 @@ internal sealed class CurrentOrganizationWindow : Window
         }
         finally { changing = false; }
     }
-    /// <summary>Показывает собственный выбор; завершение следует после окончания контроллера и фактического события Closed.</summary>
+    /// <summary>Shows the owned selector; completion follows the drained controller and actual Closed event.</summary>
     internal Task<int?> PickAsync() { Closed += (_, _) => completion.TrySetResult(result); Show(); return completion.Task; }
-    /// <summary>Вызывается главным владельцем; ожидает отмену и завершение поиска и фактическое событие Closed.</summary>
+    /// <summary>Called by the main owner; waits for lookup cancellation/drain and the actual Closed event.</summary>
     internal async Task CloseOwnedAsync() { Close(); await completion.Task; }
-    /// <summary>Отмена и завершение исключают бесхозные задачи поиска и не записывают настройки при отказе от диалога.</summary>
+    /// <summary>Cancel/drain avoids abandoned lookup tasks and never writes settings on dismissal.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

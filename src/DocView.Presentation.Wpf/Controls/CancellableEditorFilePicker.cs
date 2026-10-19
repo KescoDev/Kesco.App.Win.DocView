@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явный современный выбор файлов Windows с событийной отменой собственных системных диалогов в ограниченной области.</summary>
+/// <summary>Explicit modern Windows file choice with scoped event-driven cancellation of its owned native dialogs.</summary>
 /// <remarks>Called only on the editor's UI thread for user interaction, never for file processing or async
 /// synchronization. The caller supplies the finite deadline. One process/thread-filtered hook observes
 /// only this owner's #32770 dialog chain; no unrelated foreground windows are inspected/closed. Native
@@ -31,7 +31,7 @@ internal static class CancellableEditorFilePicker
         => Show(owner, token, () =>
         {
             var picker = new OpenFolderDialog { Title = "Выберите папку назначения", Multiselect = false };
-            // InitialDirectory — только подсказка оболочке; проверка остаётся в модели вывода.
+            // InitialDirectory is only a shell hint; validation remains in the output model.
             if (!string.IsNullOrWhiteSpace(currentPath)) picker.InitialDirectory = currentPath;
             return picker.ShowDialog(owner) == true ? picker.FolderName : null;
         });
@@ -56,7 +56,7 @@ internal static class CancellableEditorFilePicker
             if (Volatile.Read(ref finished) != 0 || !token.IsCancellationRequested) return;
             var current = dialog != IntPtr.Zero ? dialog : GetWindow(ownerHandle, 6);
             if (!IsDialog(current, ownerHandle)) return;
-            // Закрываем ограниченное дочернее системное окно проверки до владеющего им окна выбора; произвольные окна не обходим.
+            // Close a bounded native validation child before its owning picker; never traverse arbitrary windows.
             var chain = new List<IntPtr> { current };
             for (int depth = 0; depth < 4; depth++)
             {
@@ -73,7 +73,7 @@ internal static class CancellableEditorFilePicker
                 if (IsDialog(handle, ownerHandle)) dialog = handle;
                 Cancel();
             }
-            catch { /* Обратный вызов взаимодействия не должен раскручивать стек через ОС; вызывающий всё равно наблюдает конечный запрос. */ }
+            catch { /* An interop callback must not unwind through the OS; caller still observes the finite request. */ }
         };
         var callbackRoot = GCHandle.Alloc(callback); IntPtr hook = IntPtr.Zero;
         try

@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Неизменяемые метаданные редактора, зафиксированные до любого await проверки полномочий действующего лица или источника.</summary>
+/// <summary>Immutable editor metadata captured before any actor/source authority await.</summary>
 /// <remarks>Bound to the exact view/draft/key/revision and window-local selected stable IDs.
 /// This grants no source authority or preparation; fresh baseline and sole-consumer checks remain required.</remarks>
 public sealed class EditorArchiveCopyCapture
@@ -13,21 +13,21 @@ public sealed class EditorArchiveCopyCapture
         long revision, ImmutableArray<Guid> selectedPages, bool selectedOnly)
     { Owner = owner; DraftId = draftId; Key = key; Revision = revision; SelectedPageIds = selectedPages; SelectedOnly = selectedOnly; }
     internal DocumentEditorViewModel Owner { get; }
-    /// <summary>Точный зарегистрированный идентификатор общего черновика, независимый от совпадающих числовых архивных идентификаторов.</summary>
+    /// <summary>Exact registered shared draft identity, independent of equal numeric archive IDs.</summary>
     public Guid DraftId { get; }
-    /// <summary>Исходное происхождение источника и версия изображения для новой проверки полномочий.</summary>
+    /// <summary>Original source origin and image revision used for the fresh authority read.</summary>
     public DocumentEditingOwnerKey Key { get; }
-    /// <summary>Версия графа, синхронно подтверждённая вызывающим вывод редактора.</summary>
+    /// <summary>Graph version confirmed synchronously by the editor output caller.</summary>
     public long Revision { get; }
-    /// <summary>Собственная неизменяемая копия исходного локального выбора, а не заимствованный изменяемый набор.</summary>
+    /// <summary>Owned immutable copy of the original local selection, never a borrowed mutable set.</summary>
     public ImmutableArray<Guid> SelectedPageIds { get; }
-    /// <summary>Исходный выбор всех или выбранных страниц; последующий выбор его не меняет.</summary>
+    /// <summary>Original all/selected choice; a later selection cannot change it.</summary>
     public bool SelectedOnly { get; }
 }
 
 public sealed partial class DocumentEditorViewModel
 {
-    /// <summary>Синхронно фиксирует точные метаданные редактора в последовательном контексте представления.</summary>
+    /// <summary>Captures exact editor metadata synchronously on the serialized presentation context.</summary>
     /// <remarks>The original Copy API is also used by native new-document Save to preserve the
     /// same owner/revision/selection invariant. It creates no Copy or Save business request.</remarks>
     public EditorArchiveCopyCapture CaptureArchiveCopy(bool selectedOnly)
@@ -40,7 +40,7 @@ public sealed partial class DocumentEditorViewModel
         return new(this, view.DraftOwner.DraftId, key, current.Graph.Revision, selected, selectedOnly);
     }
 
-    /// <summary>После новых чтений отклоняет изменение владельца, ключа, версии и выбора вместо повторной фиксации.</summary>
+    /// <summary>After fresh reads, rejects any owner/key/revision/selection change rather than recapturing it.</summary>
     /// <remarks>The check and existing capture are synchronous; no dispatcher pumping or await separates them.
     /// Preparation still submits the resulting original revision to its one shared owner consumer.</remarks>
     public EditorArchiveSaveIntent CaptureArchiveSave(DocumentEditingAccess baseline, EditorArchiveCopyCapture expected)
@@ -52,7 +52,7 @@ public sealed partial class DocumentEditorViewModel
         return CaptureArchiveSave(baseline, expected.SelectedOnly);
     }
 
-    /// <summary>Определяет уже зафиксированный фрагмент или выбор SavePart после новой проверки полномочий без принятия нового графа.</summary>
+    /// <summary>Resolves an already captured fragment or SavePart choice after fresh authority, without adopting a newer graph.</summary>
     public EditorArchiveSaveIntent CaptureArchiveSelection(DocumentEditingAccess baseline, EditorArchiveCopyCapture expected,
         DocumentSaveSelection chosen)
     {
@@ -69,7 +69,7 @@ public sealed partial class DocumentEditorViewModel
         return CaptureArchiveSubset(baseline, expected.Revision, chosen);
     }
 
-    /// <summary>Читает свежие полномочия вывода для точного состояния редактора, зафиксированного до первого await.</summary>
+    /// <summary>Reads fresh output authority for the exact editor state captured before its first await.</summary>
     /// <remarks>Mail, print and download composition use this metadata-only bridge. The continuation
     /// keeps the caller's serialized presentation context; it never recaptures a newer shared draft
     /// or changed local selection. Owned preparation still rechecks the captured revision.</remarks>
@@ -86,7 +86,7 @@ public sealed partial class DocumentEditorViewModel
         return CaptureArchiveSave(baseline, expected);
     }
 
-    /// <summary>Фиксирует постоянное подмножество выбора страниц, только пока опубликована точная версия его редактора.</summary>
+    /// <summary>Captures the page chooser's stable subset only while its exact editor revision is still published.</summary>
     /// <remarks>The desktop SavePart workflow calls this after the owned chooser closes. Page numbers
     /// were resolved by the chooser; this method never interprets them against a later reordered graph.</remarks>
     public EditorArchiveSaveIntent CaptureArchiveSubset(DocumentEditingAccess baseline, long sourceRevision,
@@ -103,7 +103,7 @@ public sealed partial class DocumentEditorViewModel
         result.Validate(); return result;
     }
 
-    /// <summary>Фиксирует все включённые страницы, выбранные включённые страницы либо точный фрагмент в координатах источника для проверки сохранения.</summary>
+    /// <summary>Captures all included pages, selected included pages or one exact source-space fragment for B13 review.</summary>
     /// <remarks>Composition obtains a fresh Application editing baseline matching this owner's original image.
     /// This synchronous presentation-context capture contains metadata only. Graph-order selection is stable;
     /// a delayed crop from another revision/page is rejected. Actual registry preparation rechecks authority and

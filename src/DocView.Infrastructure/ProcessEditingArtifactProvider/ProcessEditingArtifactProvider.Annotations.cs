@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Чтение метаданных выбранной страницы с теми же ограниченными ресурсами библиотеки и сроком неизменного артефакта, что просмотр.</summary>
+/// <summary>Selected-page metadata reader sharing the same bounded native budget and immutable artifact lifetime as preview.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -31,7 +31,7 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         return InspectAnnotationsCoreAsync(artifact, target, page, token);
     }
-    /// <summary>Владеет одной отменяемой регистрацией чтения, местом допуска библиотеки, процессом и преобразованием метаданных до фактического завершения.</summary>
+    /// <summary>Owns one cancellable read registration, native admission slot, process and metadata projection until actual completion.</summary>
     /// <remarks>Called from the Application owner consumer; no UI dispatcher is captured. Closing the lease cancels
     /// queued/active work before file cleanup. Only complete metadata reaches Domain; raw blocks stay in the artifact.</remarks>
     private async Task<EditingAnnotationInspection> InspectAnnotationsCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target,

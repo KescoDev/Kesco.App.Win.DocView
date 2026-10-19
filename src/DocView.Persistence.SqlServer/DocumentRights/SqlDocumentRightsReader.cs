@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Постраничный аналог sp_ПраваНаДокумент для SQL 2008 R2 с независимо проверенным зафиксированным источником документа.</summary>
+/// <summary>Paged SQL2008R2 equivalent of sp_ПраваНаДокумент under an independently checked captured document origin.</summary>
 /// <remarks>Preserves ТипПрав&gt;0, Login&lt;&gt;'' and employee!=143, and raw work EXISTS used by the source procedure.
 /// Russian employee caption is source behavior. View list sorting is by employee caption/ID. No role/substitute/recipient
 /// filter is substituted. DataAccess owns the read connection and reader; no stored rights/grants are mutated.</remarks>

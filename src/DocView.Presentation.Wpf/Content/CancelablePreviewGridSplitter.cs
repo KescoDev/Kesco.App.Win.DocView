@@ -6,13 +6,13 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Отменяет данные изменения размера WPF до применения смещений просмотра при завершении Thumb.</summary>
+/// <summary>Cancel WPF resize data before Thumb completion can apply its preview offsets.</summary>
 internal sealed class CancelablePreviewGridSplitter : GridSplitter
 {
     private PresentationSource? dragSource;
     static CancelablePreviewGridSplitter()
     {
-        // Обработчики производного класса предшествуют обработчику GridSplitter, игнорирующему Canceled.
+        // Derived class handlers precede GridSplitter's class handler, which ignores Canceled.
         EventManager.RegisterClassHandler(typeof(CancelablePreviewGridSplitter), DragStartedEvent,
             new DragStartedEventHandler((sender, _) =>
                 ((CancelablePreviewGridSplitter)sender).dragSource = PresentationSource.FromVisual((Visual)sender)));
@@ -26,15 +26,15 @@ internal sealed class CancelablePreviewGridSplitter : GridSplitter
     }
     internal void CancelActiveResize()
     {
-        // GridSplitter.OnKeyDown(Escape) вызывает закрытый CancelResize среды;
-        // защищённый API обходит отражение закрытых полей и работает без перемещения фокуса.
+        // GridSplitter.OnKeyDown(Escape) invokes the framework's private CancelResize;
+        // the protected API avoids private-field reflection and works without moving focus.
         CancelNativeResize();
         if (IsDragging) CancelDrag();
     }
     private void CancelNativeResize()
     {
-        // У неактивного уже выгруженного элемента нет источника ввода и данных изменения размера.
-        // Во время удерживаемого жеста сохраняем его источник до завершения отмены.
+        // An inactive, already-unloaded control has no input source or resize data.
+        // During a held gesture retain its source until cancelled completion finishes.
         var source = PresentationSource.FromVisual(this) ?? dragSource;
         if (source is null) return;
         base.OnKeyDown(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Escape)
@@ -45,14 +45,14 @@ internal sealed class CancelablePreviewGridSplitter : GridSplitter
         base.OnKeyDown(args);
         if (args.Key == Key.Escape && IsDragging)
         {
-            // Базовый класс уже отбросил оформление и данные изменения размера.
+            // Base has already discarded the adorner and resize data.
             CancelDrag(); args.Handled = true;
         }
     }
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs args)
     {
-        // Среда отменяет данные изменения размера при потере фокуса. Завершаем Thumb также отменой,
-        // не удерживая захват и отсрочку до последующего обычного отпускания мыши.
+        // Framework cancels its resize data on focus loss. Finish Thumb as Cancel too,
+        // rather than retaining capture/deferral until a later normal mouse release.
         base.OnLostKeyboardFocus(args);
         if (IsDragging) CancelDrag();
     }

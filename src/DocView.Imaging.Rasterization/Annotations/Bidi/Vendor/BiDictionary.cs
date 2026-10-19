@@ -22,7 +22,9 @@ using System.Text;
 
 namespace DocView.Imaging.Rasterization.BidiVendor.Utils
 {
-    /// <summary>Простой двунаправленный словарь.</summary>
+    /// <summary>
+    /// A simple bi-directional dictionary
+    /// </summary>
     /// <typeparam name="T1">Key type</typeparam>
     /// <typeparam name="T2">Value type</typeparam>
     class BiDictionary<T1, T2>

@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный ТипПечатнойФормыSearchForm: выбранные имена, Select/Delete, OR/AND и нижняя область, клиентская область 402×166.</summary>
+/// <summary>Source ТипПечатнойФормыSearchForm: selected names, Select/Delete, OR/AND and footer (402×166 client).</summary>
 /// <remarks>Owns one optional SelectPrintingFormDialog replacement. Empty drafts open it on load as legacy does.
 /// Core owns token semantics; this editor returns a detached patch only on OK and closes/drains its child.</remarks>
 internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
@@ -56,7 +56,7 @@ internal sealed class SearchPrintedFormsWindow : Window, IOwnedLookupWindow
         cancel.Click += (_, _) => Close(); Loaded += (_, _) => { if (draft.Items.Count == 0) Select(); };
         Closed += (_, _) => completion.TrySetResult(result); Render();
     }
-    /// <summary>Владеет задачей результата ребёнка, применяет имена только при активном родителе и наблюдает ошибки редактора.</summary>
+    /// <summary>Owns the child result task, applies names only while this parent is still active and observes editor errors.</summary>
     private async Task ChooseAsync(Action render)
     {
         try

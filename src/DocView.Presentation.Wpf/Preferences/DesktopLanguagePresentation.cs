@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Культура в области Dispatcher и явно допущенные постоянные подписи собственных окон.</summary>
+/// <summary>Dispatcher-scoped culture and explicitly opted-in static captions of owned windows.</summary>
 /// <remarks>Document titles, SQL captions, bound values and unmarked controls stay untouched even
 /// when their text equals a resource. No navigation, cache invalidation or global culture mutation.</remarks>
 internal sealed class DesktopLanguagePresentation : IDisposable
@@ -46,13 +46,13 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         if (ReferenceEquals(sender, e.OriginalSource) && sender is Window window && Scopes.TryGetValue(window.Dispatcher, out var scope))
             scope.WindowLoaded(window);
     }
-    /// <summary>Помечает известный исходнику текст интерфейса; нельзя вызывать с SQL, пользовательским вводом и метаданными документа.</summary>
+    /// <summary>Marks a source-known UI literal; never call with SQL, user input or document metadata.</summary>
     internal static void Mark(DependencyObject target, DependencyProperty property)
     {
         if (!BindingOperations.IsDataBound(target, property) && target.GetValue(property) is string text)
             Captions.GetOrCreateValue(target)[property] = new(text);
     }
-    /// <summary>Обновляет проверенную постоянную подпись статуса, сохраняя канонический ресурс для переключений во время работы.</summary>
+    /// <summary>Updates a reviewed static status caption, retaining its canonical resource for live switches.</summary>
     internal static void SetStatic(DependencyObject target, DependencyProperty property, string source)
     {
         var caption = new Caption(source);
@@ -60,7 +60,7 @@ internal sealed class DesktopLanguagePresentation : IDisposable
         caption.Last = Scopes.TryGetValue(target.Dispatcher, out var scope) ? UiTextCatalog.Translate(source, scope.model.UiLanguage) : source;
         target.SetCurrentValue(property, caption.Last);
     }
-    /// <summary>Явная числовая культура интерфейса для элементов, созданных до Loaded, без общего изменения процесса.</summary>
+    /// <summary>Explicit numeric UI culture for controls constructed before Loaded; no global mutation.</summary>
     internal static System.Globalization.CultureInfo Culture(Dispatcher dispatcher) =>
         Scopes.TryGetValue(dispatcher, out var scope)
             ? OperatorLanguage.Culture(scope.model.UiLanguage) : System.Globalization.CultureInfo.CurrentCulture;

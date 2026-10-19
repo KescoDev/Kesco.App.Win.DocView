@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Ограниченная очередь однократного запуска с явной начальной готовностью и управляемым завершением.</summary>
+/// <summary>Bounded once-only launch queue; initial readiness and owned shutdown are explicit.</summary>
 /// <remarks>Only an injected consumer can perform UI/application work. Admission is not execution acceptance.
 /// No automatic replay after failures, expiry, lost transport acknowledgment or partial command completion.</remarks>
 public sealed class LegacyLaunchDispatcher : IAsyncDisposable
@@ -23,7 +23,7 @@ public sealed class LegacyLaunchDispatcher : IAsyncDisposable
     private bool stopping;
     private int disposed;
 
-    /// <summary>Запускает управляемое чтение, но команды не выполняются до явного MarkReady.</summary>
+    /// <summary>Starts the owned reader, but no command executes until MarkReady is explicitly called.</summary>
     public LegacyLaunchDispatcher(Func<LegacyLaunchCommand, CancellationToken, Task<LegacyLaunchReceipt>> execute,
         ILogger<LegacyLaunchDispatcher> logger, TimeProvider? clock = null, int capacity = 32)
     {
@@ -34,7 +34,7 @@ public sealed class LegacyLaunchDispatcher : IAsyncDisposable
         pump = PumpAsync();
     }
 
-    /// <summary>Проверяет и фиксирует запрос; повторный идентификатор не ставит ещё одно действие в очередь.</summary>
+    /// <summary>Validates and captures one request; a duplicate identity can never enqueue another effect.</summary>
     public LegacyLaunchReceipt Submit(LegacyLaunchRequest request)
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate();
@@ -59,12 +59,12 @@ public sealed class LegacyLaunchDispatcher : IAsyncDisposable
         }
     }
 
-    /// <summary>Наблюдает исходную квитанцию выполнения без новой отправки и повторения.</summary>
+    /// <summary>Observes the original execution receipt, never another submission or replay.</summary>
     public Task<LegacyLaunchReceipt> CompletionAsync(Guid requestId)
     { lock (gate) return seen.TryGetValue(requestId, out var entry) ? entry.Completion.Task : throw new KeyNotFoundException("Unknown launch request identity."); }
-    /// <summary>Владелец интерфейса открывает начальный допуск после наблюдения фактической инициализации.</summary>
+    /// <summary>The UI owner releases startup admission after its actual initialization observation.</summary>
     public void MarkReady() { lock (gate) if (!stopping) ready.TrySetResult(); }
-    /// <summary>Останавливает новые допуски и отменяет текущий обработчик; вызывающая сторона всё равно ожидает его фактического завершения.</summary>
+    /// <summary>Stops new admissions and cancels the current consumer; caller still joins its real completion.</summary>
     public void BeginShutdown()
     {
         lock (gate) { if (stopping) return; stopping = true; queue.Writer.TryComplete(); }
@@ -117,7 +117,7 @@ public sealed class LegacyLaunchDispatcher : IAsyncDisposable
         }
     }
     private static LegacyLaunchReceipt Receipt(LegacyLaunchRequest request, LegacyLaunchOutcome outcome, string code) => new(request.RequestId, outcome, code);
-    /// <summary>Дожидается того же цикла очереди и текущего обработчика до освобождения зависимостей.</summary>
+    /// <summary>Joins the same pump and its current consumer before dependencies can be released.</summary>
     public async ValueTask DisposeAsync()
     { BeginShutdown(); await pump.ConfigureAwait(false); if (Interlocked.Exchange(ref disposed, 1) == 0) lifetime.Dispose(); }
 }

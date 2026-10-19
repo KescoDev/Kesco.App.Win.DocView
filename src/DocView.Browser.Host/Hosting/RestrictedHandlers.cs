@@ -4,7 +4,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.Host;
 
-/// <summary>Проверяет источники переходов и ресурсов всех фреймов; использует стандартный отказ CEF для сертификатов и аутентификации.</summary>
+/// <summary>All-frame navigation and resource origin guard; denies certificates/authentication through CEF defaults.</summary>
 /// <remarks>Runs on CEF callbacks, with immutable configured origins and a lock-protected captured bootstrap accessor.
 /// No SQL or desktop actions are exposed. Origin policy is an application restriction, not an OS sandbox.</remarks>
 internal sealed class RestrictedRequestHandler(IReadOnlySet<string> origins,Func<BrowserBootstrap?> bootstrap,
@@ -33,7 +33,7 @@ internal sealed class RestrictedRequestHandler(IReadOnlySet<string> origins,Func
         CefTerminationStatus status,int errorCode,string errorMessage)=>blocked("RendererTerminated");
 }
 
-/// <summary>Разрешает настроенные ресурсы HTTP(S) и точный активный маршрут обратного вызова, но не другие локальные службы.</summary>
+/// <summary>Allows configured HTTP(S) resources and the exact active callback route, never other loopback services.</summary>
 internal sealed class RestrictedResources(IReadOnlySet<string> origins,Func<BrowserBootstrap?> bootstrap):ResourceRequestHandler
 {
     protected override CefReturnValue OnBeforeResourceLoad(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,
@@ -55,7 +55,7 @@ internal sealed class RestrictedResources(IReadOnlySet<string> origins,Func<Brow
     protected override bool OnProtocolExecution(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,IRequest request)=>false;
 }
 
-/// <summary>Подавляет отдельные всплывающие окна; настроенные переходы формы остаются в представлении документа-владельца.</summary>
+/// <summary>Suppresses independent popup windows; configured form navigation stays in the owning document view.</summary>
 internal sealed class RestrictedLifeSpanHandler(Action<string> blocked, Func<BrowserBootstrap?> bootstrap, Action<string> externalLink):LifeSpanHandler
 {
     protected override bool OnBeforePopup(IWebBrowser chromiumWebBrowser,IBrowser browser,IFrame frame,string targetUrl,
@@ -69,7 +69,7 @@ internal sealed class RestrictedLifeSpanHandler(Action<string> blocked, Func<Bro
     }
 }
 
-/// <summary>Предотвращает неявные загрузки браузера; выгрузка документа остаётся отдельной разрешённой операцией.</summary>
+/// <summary>Prevents implicit browser downloads; document export remains a separate authorized use case.</summary>
 internal sealed class RestrictedDownloadHandler:DownloadHandler
 {
     protected override bool CanDownload(IWebBrowser chromiumWebBrowser,IBrowser browser,string url,string requestMethod)=>false;

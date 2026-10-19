@@ -7,13 +7,13 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивное собственное окно операции; закрывается только после завершения модели и необязательного исключительного владельца операции.</summary>
+/// <summary>Passive owned feature window; closes only after model and optional exclusive workflow owner drain.</summary>
 public abstract class OwnedFeatureWindow : Window
 {
     private readonly OwnedFeatureViewModel model;
     private readonly Func<ValueTask>? release;
     private bool closing, allowClose;
-    /// <summary>Создаёт ограниченное представление операции; при наличии исключительного освобождения сборка зависимостей передаёт владение.</summary>
+    /// <summary>Creates a finite feature view; composition transfers exclusive release ownership, if supplied.</summary>
     protected OwnedFeatureWindow(OwnedFeatureViewModel model, string title, string automationId, Func<ValueTask>? release)
     {
         this.model = model; this.release = release; DataContext = model; Title = title;
@@ -21,7 +21,7 @@ public abstract class OwnedFeatureWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, automationId);
     }
-    /// <summary>Завершает отмену и удерживаемые ресурсы без блокировки Dispatcher; ошибка сохраняет владельца и окно.</summary>
+    /// <summary>Drains cancellation and held resources without blocking Dispatcher; failure retains the owner/window.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
@@ -35,14 +35,14 @@ public abstract class OwnedFeatureWindow : Window
     }
 }
 
-/// <summary>Небольшие пассивные визуальные средства C#, общие для окон операций, без ввода-вывода и предметной логики.</summary>
+/// <summary>Small passive C# visual helpers shared by new feature windows; no I/O/business logic.</summary>
 internal static class FeatureUi
 {
     internal static Button Button(string caption, string id, Func<Task> action)
     {
         var button = new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(10, 4, 10, 4), MinWidth = 90 };
         AutomationProperties.SetAutomationId(button, id);
-        button.Click += async (_, _) => { try { await action(); } catch { /* Модель отвечает за безопасные ошибки пользователя без исходного текста зависимостей. */ } };
+        button.Click += async (_, _) => { try { await action(); } catch { /* Model owns safe user errors; no raw dependency text. */ } };
         return button;
     }
     internal static TextBox Input(string property, string id, bool multiline = false)

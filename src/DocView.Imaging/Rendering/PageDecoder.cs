@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Однопоточный декодер в исключительном владении изолированного рабочего процесса; в процесс WPF не загружается.</summary>
+/// <summary>Single-threaded decoder owned exclusively by the isolated worker, never loaded by the WPF process.</summary>
 /// <remarks>
 /// Owns PDFium initialization and every native page/document/bitmap. Calls must not overlap.
 /// Files are opened read-only per request, so changes and handle ownership are explicit.
@@ -18,12 +18,12 @@ public sealed class PageDecoder : IDisposable
     private readonly IRasterPageDecoder? rasterDecoder;
     private readonly IPdfAnnotationAppearance? pdfAppearance;
     private readonly IPreviewPixelAccelerator? previewAccelerator;
-    /// <summary>Создаёт декодер рабочего процесса; PDFium загружается только при первом запросе PDF.</summary>
+    /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
     public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null,
         IPdfAnnotationAppearance? pdfAppearance = null, IPreviewPixelAccelerator? previewAccelerator = null)
     { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; this.pdfAppearance = pdfAppearance; this.previewAccelerator = previewAccelerator; }
 
-    /// <summary>Отрисовывает ограниченную страницу и передаёт её буфер BGRA писателю межпроцессного канала.</summary>
+    /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -35,7 +35,7 @@ public sealed class PageDecoder : IDisposable
             if (annotations.Request != request) throw new ArgumentException("Annotation viewport request mismatch.");
         }
         if (request.Purpose == PageRenderPurpose.Thumbnail) annotations = null;
-        // Доступ к файлам остаётся в освобождаемом рабочем процессе и отдельно сообщает отсутствие файла или отказ доступа.
+        // File access stays inside the disposable worker and reports missing/access-denied separately.
         using var sourceLease = OpenSource(request.FilePath);
         if (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF")
             TiffDiagnostics.CaptureStructure(sourceLease, request.PageIndex);
@@ -54,7 +54,7 @@ public sealed class PageDecoder : IDisposable
         return result with { Purpose = request.Purpose, DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
     }
 
-    /// <summary>Проверяет текущие заголовок и размер источника и читает ограниченные метаданные дескриптора без декодирования страницы.</summary>
+    /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
     /// <remarks>Used by the private worker cache protocol, not as authorization. Caller owns the temporary read
     /// lease; no handle is retained to block archive writers after this request.</remarks>
     public PageFileStamp? Probe(PageRequest request)
@@ -79,7 +79,7 @@ public sealed class PageDecoder : IDisposable
             throw;
         }
     }
-    /// <summary>Получает метаданные того же защищённого дескриптора; недоступное подтверждение отключает кэширование, но не допустимое новое декодирование.</summary>
+    /// <summary>Captures metadata from the same protected handle; unavailable evidence disables caching, not valid fresh decoding.</summary>
     private static PageFileStamp? CaptureStamp(FileStream source)
     {
         try
@@ -90,7 +90,7 @@ public sealed class PageDecoder : IDisposable
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException) { return null; }
     }
 
-    /// <summary>Проверяет ограниченное подтверждение идентичности файла до декодирования; удержание чтения не допускает параллельную запись и удаление Windows.</summary>
+    /// <summary>Checks bounded file identity evidence before decoding; the read lease prevents concurrent Windows writers/deleters.</summary>
     /// <remarks>Reads at most 1024 bytes. This validates declared size/format/page count, not a cryptographic content
     /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
     private static void ValidateMetadata(FileStream source, PageRequest request)
@@ -110,7 +110,7 @@ public sealed class PageDecoder : IDisposable
         }
     }
 
-    /// <summary>Черновые слои локального растра используют общую переносимую композицию; просмотр не даёт возможности преобразования и сохранения средствами формата.</summary>
+    /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
     private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, FileStream source)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color))
@@ -129,7 +129,7 @@ public sealed class PageDecoder : IDisposable
         return annotations is null ? decoder.Render(request) : RasterAnnotationPreview.Render(request, annotations, source, decoder, annotationRasterizer);
     }
 
-    /// <summary>Освобождает PDFium после закрытия всех ресурсов запросов.</summary>
+    /// <summary>Releases PDFium after all per-request resources have been closed.</summary>
     public void Dispose()
     {
         if (disposed) return;
@@ -137,10 +137,10 @@ public sealed class PageDecoder : IDisposable
         if (pdfInitialized) fpdfview.FPDF_DestroyLibrary();
     }
 
-    /// <summary>Владеет вложенными дескрипторами PDF и закрепляет только ограниченный выходной кадр; любой выход освобождает ресурсы в обратном порядке.</summary>
+    /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
-        // Сеансы только TIFF не тратятся на загрузку и инициализацию собственного PDF и не удерживают его рабочую память.
+        // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var documentWatch = Stopwatch.StartNew();
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
@@ -149,8 +149,8 @@ public sealed class PageDecoder : IDisposable
         try
         {
             int formType = fpdf_formfill.FPDF_GetFormType(document);
-            // Элементы AcroForm и подписи имеют статическое оформление и читаются без включения
-            // ввода форм или действий документа. XFA по-прежнему требует отдельного неподдерживаемого механизма компоновки.
+            // AcroForm/signature widgets have static appearances and are readable without enabling
+            // form input or document actions. XFA still needs a separate, unsupported layout engine.
             if (formType is not (0 or 1)) throw new UnsupportedDocumentFeaturesException()
                 { Diagnostic = new("PdfFeatures", "XfaFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
@@ -190,7 +190,7 @@ public sealed class PageDecoder : IDisposable
                 if (region is not null)
                 {
                     double scaleX = bitmapWidth / region.Width, scaleY = bitmapHeight / region.Height;
-                    // Целочисленная область устройства ограничивает собственные вычисления; округляется только выборка просмотра, а не сохранённая обрезка в пунктах.
+                    // Device viewport integers bound native math; only preview sampling is rounded, not the stored point crop.
                     double deviceWidth = Math.Round(sourceWidth * scaleX), deviceHeight = Math.Round(sourceHeight * scaleY);
                     if (!double.IsFinite(deviceWidth) || !double.IsFinite(deviceHeight) || deviceWidth is < 1 or > 100_000_000 || deviceHeight is < 1 or > 100_000_000)
                         throw new NotSupportedException("PDF crop exceeds bounded device coordinates.");
@@ -199,7 +199,7 @@ public sealed class PageDecoder : IDisposable
                 }
                 byte[] pixels = new byte[checked(bitmapWidth * bitmapHeight * 4)];
                 var rasterWatch = Stopwatch.StartNew();
-                // PDFium заимствует закреплённый выходной буфер; полное копирование кадра из собственной памяти в управляемую не нужно.
+                // PDFium borrows this pinned output buffer; no native-to-managed full-frame copy is needed.
                 var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
                 try
                 {
@@ -208,7 +208,7 @@ public sealed class PageDecoder : IDisposable
                     try
                     {
                         fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
-                        // Элементы форм требуют отдельного прохода статического оформления. Действия форм не выполняются.
+                        // Widgets require the separate static form appearance pass. No form actions execute.
                         fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0,
                             showLayers ? 1 : 0);
                         form?.Draw(bitmap, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0);
@@ -219,7 +219,7 @@ public sealed class PageDecoder : IDisposable
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
                 return frame with { PdfDiagnostics = new(1, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
-                    // Необязательные подробные метаданные имеют ограничение геометрии; не превращаем его в новый отказ обзорного просмотра.
+                    // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
                     SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
                         ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
             }

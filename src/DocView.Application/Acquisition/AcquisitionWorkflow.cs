@@ -3,70 +3,70 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Удерживает готовую точную версию файла для чтения; удаление оригинала не входит в обязанности интерфейса.</summary>
+/// <summary>Owned read hold on a ready exact file version; original deletion is outside this interface.</summary>
 public interface IIncomingFileRead : IAsyncDisposable
 {
-    /// <summary>Зафиксированные метаданные готового файла, неизменные до освобождения чтения.</summary>
+    /// <summary>Captured ready metadata, unchanged through the read hold.</summary>
     IncomingFile File { get; }
-    /// <summary>Принадлежащий объекту поток только для чтения. Получатель сохранения должен зарегистрировать или заимствовать его, не открывая заново путь из интерфейса.</summary>
+    /// <summary>Read-only owned stream. Save consumer must register/borrow it without reopening a UI path.</summary>
     Stream Content { get; }
 }
-/// <summary>Источник с ограниченной областью доступа, отложенным чтением, проверками версии и ограниченными уведомлениями; дескрипторы и наблюдатели принадлежат платформенному адаптеру.</summary>
+/// <summary>Scoped lazy source, version probes and bounded notifications; platform adapter owns handles/watchers.</summary>
 public interface IIncomingFileSource : IAsyncDisposable
 {
-    /// <summary>Читает имя и версию одного файла в области поиска факса без перебора всей папки; неподдерживаемый источник отклоняет запрос.</summary>
+    /// <summary>Reads one scoped basename/version for a fax locator without enumerating the whole folder; unsupported sources refuse.</summary>
     ValueTask<IncomingFile?> FindAsync(string relativeName, CancellationToken token) =>
         ValueTask.FromException<IncomingFile?>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
-    /// <summary>Читает не более 100 записей; недоступность и превышение ёмкости возвращаются как явно различимые ошибки.</summary>
+    /// <summary>Reads at most 100 entries; inaccessible/capacity conditions are explicit typed failures.</summary>
     ValueTask<IncomingFilePage> ListAsync(string? continuation, CancellationToken token);
-    /// <summary>Удерживает готовую точную версию для чтения либо возвращает отказ из-за занятости, изменения или недоступности.</summary>
+    /// <summary>Returns a ready exact-version read hold or typed busy/changed/unavailable refusal.</summary>
     ValueTask<IIncomingFileRead> OpenReadyAsync(IncomingFile file, CancellationToken token);
-    /// <summary>Только уведомления об устаревании; переполнение требует ограниченного повторного сканирования и не допускает незаметной потери изменений.</summary>
+    /// <summary>Invalidations only; overflow requires bounded rescan and never silently loses correctness.</summary>
     IAsyncEnumerable<IncomingFileChange> ChangesAsync(CancellationToken token);
 }
-/// <summary>Разделяет создание нового документа и добавление в зафиксированный текущий документ.</summary>
+/// <summary>Separate new-acquisition versus captured add-to-current intent.</summary>
 public enum AcquisitionMode
 {
-    /// <summary>Создаёт новый архивный документ после фактической проверки допуска к сохранению.</summary>
+    /// <summary>Creates a new archive document after actual B13 admission.</summary>
     NewDocument,
-    /// <summary>Добавляет данные в зафиксированный текущий документ без подписи.</summary>
+    /// <summary>Adds to a captured unsigned current-document target.</summary>
     AddToCurrent
 }
-/// <summary>Неизменные полномочия целевого объекта, полученные от владельца сохранения или редактора, а не из текущего выбора интерфейса.</summary>
+/// <summary>Immutable target authority supplied by the actual B13/editor owner, not the active UI selection.</summary>
 public sealed record AcquisitionTarget(int DocumentId, int? ImageId, Guid ContextId, bool Signed)
 {
-    /// <summary>У существующего документа может не быть изображения; ноль никогда не является идентификатором.</summary>
+    /// <summary>An image is optional for an existing document, but zero is never an identity.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsValidUnsignedTarget => DocumentId > 0 && ImageId is not <= 0 && ContextId != Guid.Empty && !Signed;
 }
-/// <summary>Один упорядоченный набор файлов; асинхронное обнаружение не должно менять адресата добавления в текущий документ.</summary>
+/// <summary>One ordered multi-file capture; add-to-current must not retarget after asynchronous discovery.</summary>
 public sealed record AcquisitionRequest(Guid IntentId, int ActorId, AcquisitionMode Mode,
     AcquisitionTarget? Target, ImmutableArray<IncomingFile> Files);
-/// <summary>Использует существующий механизм сохранения, сохраняя его регистрацию, полномочия и результат; отдельного хранилища не создаёт.</summary>
+/// <summary>B13 integration consumer; preserves its real registration/authority/save result and owns no alternative store.</summary>
 public interface IAcquisitionSaveConsumer
 {
-    /// <summary>Постоянная область механизма и исполнителя операции для подтверждения окончательного результата; null сохраняет осторожную трактовку обычных запросов.</summary>
+    /// <summary>Stable producer backend/actor scope for terminal proof; null keeps ordinary queries conservative.</summary>
     string? RecoveryAuthority => null;
-    /// <summary>Повторно проверяет полномочия исполнителя и адресата, регистрирует точные потоки и сохраняет все выбранные входные данные.</summary>
+    /// <summary>Rechecks actual target/actor authority, registers exact streams with B13, and saves all selected input.</summary>
     /// <remarks>Unknown/cancel/failure cannot authorize original deletion. Reads all borrows before returning.
     /// Native implementation supplies real EditingImportSelection/DocumentSaveRequest; no synthetic archive IDs.</remarks>
     ValueTask<DeliveryReceipt> ImportAsync(AcquisitionRequest request, ImmutableArray<IIncomingFileRead> sources, CancellationToken token);
-    /// <summary>Запрашивает результат исходной операции у существующего владельца сохранения, без повторной регистрации источников и повторного сохранения.</summary>
+    /// <summary>Queries B13's existing save authority for the original capture, without re-registering sources or saving again.</summary>
     /// <remarks>The default preserves Unknown until composition supplies an authoritative correlated recovery seam.
     /// No second save store is permitted; absence of a result cannot prove that the original import had no effect.</remarks>
     ValueTask<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token) =>
         ValueTask.FromResult(new DeliveryReceipt(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed));
-    /// <summary>Необязательное подтверждение исходного исполнителя; обычные реализации сохраняют осторожную трактовку результата запроса.</summary>
+    /// <summary>Opt-in original producer proof; ordinary implementations retain conservative query semantics.</summary>
     /// <remarks>Only an exact correlated terminal abort permits evidence. Cleanup debt remains observable and
     /// must be retried through the original owner; this call must never register inputs or submit a save.</remarks>
     async ValueTask<DeliveryReconciliation> ReconcileWithEvidenceAsync(AcquisitionRequest request, CancellationToken token) =>
         new(await ReconcileAsync(request, token).ConfigureAwait(false));
 }
 
-/// <summary>Управляет получением всех источников в пределах срока, защищая намерение от дубликатов и сохраняя зафиксированного адресата.</summary>
+/// <summary>Finite all-source acquisition owner with per-intent duplicate protection and captured target semantics.</summary>
 public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisitionSaveConsumer save, DeliveryCoordinator delivery)
 {
-    /// <summary>Запрашивает только исходное намерение сохранения; не получает потоки повторно и не вызывает ImportAsync.</summary>
+    /// <summary>Queries only the original save intent; never reacquires input streams or calls ImportAsync.</summary>
     public Task<DeliveryReceipt> ReconcileAsync(AcquisitionRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -76,7 +76,7 @@ public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisition
         return delivery.ReconcileVerifiedAsync(request.IntentId, fingerprint,
             cancellation => save.ReconcileWithEvidenceAsync(request, cancellation), token, save.RecoveryAuthority);
     }
-    /// <summary>Получает все готовые источники до сохранения; при ошибке освобождает уже удержанные источники и не отправляет неполный набор.</summary>
+    /// <summary>Acquires every ready source before save; failures release prior holds and never submit partial input.</summary>
     public Task<DeliveryReceipt> ImportAsync(AcquisitionRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -140,11 +140,11 @@ public sealed class AcquisitionWorkflow(IIncomingFileSource source, IAcquisition
     }
 }
 
-/// <summary>Фиксирует страницы, поступившие от сканера; потоки устройства или имитатора остаются во владении до завершения импорта.</summary>
+/// <summary>Scanner page callback captures; simulator/device streams remain owned until importer completes.</summary>
 public sealed record ScannerPage(int Number, Stream Content);
-/// <summary>Контракт устройства не подтверждён исходной реализацией. Реальным реализациям требуется спецификация замены.</summary>
+/// <summary>Device contract is explicitly unproven in legacy. Real implementations require a replacement specification.</summary>
 public interface IScannerSource
 {
-    /// <summary>Выдаёт не более запрошенного конечного числа страниц; отключение, ошибка или отмена не считаются полным импортом.</summary>
+    /// <summary>Produces at most the requested finite page count; disconnect/error/cancel yields no claimed full import.</summary>
     IAsyncEnumerable<ScannerPage> ScanAsync(int maximumPages, CancellationToken token);
 }

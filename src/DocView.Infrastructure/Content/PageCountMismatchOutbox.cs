@@ -4,18 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Устойчивые архивные уведомления с необязательной собственной доставкой SMTP по реестру.</summary>
+/// <summary>Durable archive notifications with optional owned registry SMTP delivery.</summary>
 public sealed record PageCountMismatchNotice(int ImageId, int DatabasePages, int ActualPages, long? Bytes, Guid CopyId,
     long? ActualBytes = null);
 
-/// <summary>Пытается устойчиво принять письмо о несовпадении с прежним подавлением повторов; ошибки хранения вызывающая сторона обрабатывает отдельно от отображения.</summary>
+/// <summary>Attempts durable mismatch mail admission, subject to legacy repeat suppression; callers handle storage failure separately from display.</summary>
 public interface IPageCountMismatchOutbox
 {
-    /// <summary>Завершается после устойчивого принятия либо подавления в прежнем двадцатиминутном окне.</summary>
+    /// <summary>Completes after durable admission or suppression within the legacy 20-minute window.</summary>
     Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token);
 }
 
-/// <summary>Устойчивый приём почты с необязательным обработчиком SMTP. Содержит скалярную диагностику без вложений и учётных данных SMB.</summary>
+/// <summary>Durable mail admission with optional SMTP consumer. Contains scalar diagnostics, never attachments or SMB credentials.</summary>
 public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? timeProvider = null,
     Func<IErrorEmailTransport?>? deliveryTransportFactory = null, ILogger? deliveryLogger = null) : IPageCountMismatchOutbox, IAsyncDisposable
 {
@@ -26,11 +26,11 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         deliveryTransportFactory, deliveryLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
     private readonly object shutdownSync = new();
     private Task? shutdown;
-    /// <summary>Постоянное место пользователя, независимое от срока хранения журналов запуска.</summary>
+    /// <summary>Stable per-user location, independent of run-log retention.</summary>
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DocView", "PendingErrorMail", "ArchiveMetadataMismatch");
 
-    /// <summary>Рабочее подключение по реестру; прежние правила не требуют признака включения JSON и учётных данных SMTP.</summary>
+    /// <summary>Production registry connector; no JSON enable flag or SMTP credentials are required by legacy policy.</summary>
     public static FilePageCountMismatchOutbox CreateRegistryConnected(ILogger logger) => new(DefaultDirectory,
         deliveryTransportFactory: LegacyArchiveErrorMailTransport60.FromRegistry, deliveryLogger: logger);
 
@@ -42,14 +42,14 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            // Прежний LogModule: узел, пользователь, функция, тема; без учёта регистра, 20 минут с первого сообщения.
-            // Поле пользователя на самом деле читает Computer; сохраняем поведение. Идентификатор изображения — данные тела, не ключ.
+            // Legacy LogModule: host/user/function/subject, case-insensitive, 20 minutes from first report.
+            // Its user field actually reads Computer; retain that behavior. Image ID is body data, not the key.
             string reason = notice.Bytes != notice.ActualBytes && notice.ActualBytes is not null ? "ArchiveMetadataMismatch" : "PageCountMismatch";
             string identity = Environment.MachineName + "\n" + Environment.MachineName + "\nProcessPageRenderer.RenderArchiveCompatibleAsync\nError [DocView]DocView.Archive:" + reason;
             var now = clock.GetUtcNow();
             foreach (var old in recent.Where(item => item.Value <= now.AddMinutes(-20)).Select(item => item.Key).ToArray()) recent.Remove(old);
             if (recent.ContainsKey(identity)) return;
-            // Все обращения к диску выполняются вне Dispatcher вызывающего; атомарное переименование публикует полную запись JSON.
+            // All disk access is off the caller's Dispatcher; atomic rename publishes a complete JSON record.
             string? published = null;
             await Task.Run(async () =>
             {
@@ -94,7 +94,7 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         finally { gate.Release(); }
     }
 
-    /// <summary>Дожидается собственного обработчика SMTP, затем отменяет незавершённую передачу через три секунды.</summary>
+    /// <summary>Drains the owned SMTP consumer, then cancels outstanding transport after three seconds.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync) return new(shutdown ??= StopDeliveryAsync());

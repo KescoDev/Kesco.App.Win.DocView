@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Адаптер интерфейса, закрывающий фактически показанное собственное окно при отмене переносимого запроса навигации.</summary>
+/// <summary>UI adapter that closes an actually displayed owned window when a portable navigation request is cancelled.</summary>
 /// <remarks>Called on the UI context. One event signal races the displayed/Closed task; no timer or blocked Dispatcher.
 /// Cancellation awaits the window's own asynchronous resource drain before propagating. It neither terminates processes
 /// nor treats responsive but still open windows as completed. Caller also closes in finally for exceptional paths.</remarks>

@@ -4,7 +4,7 @@ using Dapper;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>PhoneDALC.GetInternationalNumber через отдельно переданный DS_user, а не DS_person и DS_doc.</summary>
+/// <summary>PhoneDALC.GetInternationalNumber against separately supplied DS_user, never DS_person or DS_doc.</summary>
 public sealed class SqlFaxDialNumberResolver(IDatabaseExecutor inventory, int actorId, string workstation) : IFaxDialNumberResolver
 {
     /// <inheritdoc />

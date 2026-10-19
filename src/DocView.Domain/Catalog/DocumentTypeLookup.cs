@@ -1,17 +1,17 @@
 namespace DocView.Domain;
 
-/// <summary>Разделы справочника прежнего SelectTypeDialog, независимые от архивных фильтров документов.</summary>
+/// <summary>Directory sections of legacy SelectTypeDialog; these are independent of archive document filters.</summary>
 public enum DocumentTypeLookupSection
 {
-    /// <summary>Все локализованные именованные типы документов.</summary>
+    /// <summary>Every localized named document type.</summary>
     All,
-    /// <summary>Непосредственные потомки выбранного типа без рекурсивного раскрытия.</summary>
+    /// <summary>Immediate children of a selected type, without recursive expansion.</summary>
     Children,
-    /// <summary>Другие потомки того же безымянного родителя синонимов.</summary>
+    /// <summary>Other children of the same unnamed synonym parent.</summary>
     Similar
 }
 
-/// <summary>Явный отделённый результат выбора типа; выбор не разрешает доступ к документам.</summary>
+/// <summary>Explicit detached result of the type chooser; selecting it does not authorize document access.</summary>
 /// <param name="Entry">Positive directory identity and its observed localized caption.</param>
 /// <param name="Descendants">Include descendants when the search executes against the authoritative directory.</param>
 /// <param name="Similar">Include the catalog's similar types at search execution.</param>

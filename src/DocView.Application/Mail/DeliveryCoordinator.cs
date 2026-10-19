@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Последовательный владелец приложения для намерения однократной отправки, устойчивого барьера и явной сверки.</summary>
+/// <summary>Serial application owner for one-send intent, durable dispatch barrier and explicit reconciliation.</summary>
 /// <remarks>Used by B15/B16/B18 consumers, not a renderer/artifact store. One admitted action, immediate Busy,
 /// no retries, caller cancellation linked to a finite deadline. All dependency work is awaited to completion;
 /// production adapters must isolate uncooperative native work under their independent supervisor. Preparation
@@ -17,7 +17,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
     private IPreparedDelivery? retained;
     private bool closed;
 
-    /// <summary>Отправляет одни неизменные исходные данные. Повторный идентификатор читает исходный результат, не вызывая отправку второй раз.</summary>
+    /// <summary>Submits one immutable capture. Reusing an ID reads its original result; never invokes submit twice.</summary>
     /// <remarks>Fingerprint is computed by each typed workflow over its exact request, excluding no effectful option.
     /// prepare transfers ownership only on success; a throwing producer cleans its own resources. submit must
     /// release all transport access before returning. Cancellation after acceptance preserves its receipt.</remarks>
@@ -77,7 +77,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         finally { gate.Release(); }
     }
 
-    /// <summary>Запрашивает отправленное намерение без подготовки источников и повторения внешней отправки.</summary>
+    /// <summary>Queries a dispatched intent without preparing sources or repeating any external send.</summary>
     public async Task<DeliveryReceipt> ReconcileAsync(Guid id,
         Func<CancellationToken, ValueTask<DeliveryReceipt>> query, CancellationToken token)
     {
@@ -102,7 +102,8 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         DeliveryReceipt WithCleanup(DeliveryReceipt receipt) => retained is null ? receipt : receipt with { Issue = DeliveryIssue.CleanupFailed };
     }
 
-    /// <summary>Сверяет точное получение с необязательным окончательным подтверждением исходного исполнителя. Явно повторяет сохранённую очистку источника; ошибка устойчивой условной записи не допускает новое намерение пользователя.</summary>
+    /// <summary>Reconciles an exact acquisition capture using opt-in original producer terminal evidence.
+    /// Explicitly retries retained source cleanup; durable CAS failure cannot admit a new user intent.</summary>
     public async Task<DeliveryReceipt> ReconcileVerifiedAsync(Guid id, string fingerprint,
         Func<CancellationToken, ValueTask<DeliveryReconciliation>> query, CancellationToken token, string? authority = null)
     {
@@ -117,8 +118,8 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
             if (attempt is null || attempt.Fingerprint != fingerprint) return Unknown();
             if (attempt.VerifiedNotStarted && (authority is null || attempt.TerminalAuthority != authority)) return Unknown();
-            // Удержание источников независимо от неопределённости рабочего результата. Это явное действие владеет очисткой даже
-            // при возможности исходного производителя вернуть только Unknown; очистка никогда не меняет рабочий результат.
+            // Source holds are independent of business uncertainty. This explicit action owns cleanup even
+            // when the original producer can only return Unknown; cleanup never changes that business result.
             await ReleaseRetainedAsync().ConfigureAwait(false);
             if (!attempt.Dispatched) return WithCleanup(Previous(attempt));
             if (attempt.Receipt is { } terminal && (terminal.State == DeliveryState.Accepted ||
@@ -143,7 +144,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         DeliveryReceipt WithCleanup(DeliveryReceipt receipt) => retained is null ? receipt : receipt with { Issue = DeliveryIssue.CleanupFailed };
     }
 
-    /// <summary>Повторяет только незавершённое освобождение ресурсов, но не отправку, запись намерения в журнал и предметные действия.</summary>
+    /// <summary>Retries only incomplete resource release, never dispatch, journal intent or business effects.</summary>
     public async Task<bool> RetryCleanupAsync()
     {
         if (!await gate.WaitAsync(0).ConfigureAwait(false)) return false;
@@ -168,7 +169,7 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
         catch { return false; }
     }
 
-    /// <summary>Закрывает допуск, отменяет активный вызов и дожидается его, затем наблюдает освобождение всех переданных источников.</summary>
+    /// <summary>Closes admission, cancels and drains the active caller, then observes all transferred source releases.</summary>
     public async ValueTask DisposeAsync()
     {
         lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);

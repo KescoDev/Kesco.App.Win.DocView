@@ -32,7 +32,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Проверяет текущие закрытые указатели и права и каждое сохранённое подтверждение группы до выдачи квитанции содержимого.</summary>
+    /// <summary>Checks current private pointers/rights and every persisted group proof before exposing a content receipt.</summary>
     private DocumentSaveProbe CurrentContent(StandSaveCatalog state, StandCatalogOperation operation, bool requireCompletionProof = true)
     {
         if (!Volatile.Read(ref directory).ActorEnabled) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);

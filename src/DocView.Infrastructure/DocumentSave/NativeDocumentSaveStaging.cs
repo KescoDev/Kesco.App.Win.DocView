@@ -6,7 +6,7 @@ using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Исходное размещение реального архивного Temp через существующее хранилище закрытых артефактов и контролируемый рабочий процесс.</summary>
+/// <summary>Original native archive Temp staging using the existing private-artifact store and supervised worker.</summary>
 /// <remarks>Catalog roots and current actor are read from the native SQL repository, never UI input. No simulator
 /// marker, second store, server file movement, SQL write, ACL or share provisioning occurs. Unknown retains the
 /// original stage/private evidence. Every queued call and worker has a finite owner/deadline.</remarks>
@@ -21,7 +21,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Фиксирует заимствованные реальные полномочия без открытия файлов, регистрации прав отметки и запуска рабочего процесса.</summary>
+    /// <summary>Captures borrowed native authorities without opening files, registering marker permissions or starting a worker.</summary>
     public NativeDocumentSaveStaging(INativeDocumentSaveRepository repository, ProcessDocumentSaveArtifactStore artifacts,
         IDocumentSaveJournal journal, string workerExecutable, int actorId, ILogger<NativeDocumentSaveStaging> logger)
     {
@@ -63,7 +63,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         return true;
     }, token, operationId, NativeSaveDiagnosticStep.VerifyTemp);
 
-    /// <summary>Независимо читает фактический реальный файл по идентификатору и сравнивает точные байты с исходным защищённым подтверждением.</summary>
+    /// <summary>Independently reads the real ID-addressed native file and compares its exact bytes with original sealed evidence.</summary>
     /// <remarks>Archive is a fresh authorized SQL observation. Worker checks native ledger kind/root/token and original
     /// private evidence; it never copies a saved file, repairs metadata or treats disappearance of Temp as proof.</remarks>
     internal Task InspectAsync(DocumentSaveJournalEntry entry, NativeDocumentSaveArchive archive, CancellationToken token) => RunAsync(async ct =>
@@ -79,7 +79,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         return true;
     }, token, entry.OperationId, NativeSaveDiagnosticStep.InspectCanonical);
 
-    /// <summary>Удаляет только исходную собственную запись Temp; окончательные серверные файлы не являются целями очистки.</summary>
+    /// <summary>Deletes only the original owned Temp entry; server canonical files are never cleanup targets.</summary>
     /// <remarks>Current root must match original sealed ledger. Changed/partial native file is retained. SQL loss or
     /// failed Temp cleanup prevents private evidence release. No disposal/expiry sweep or recursive delete exists.</remarks>
     public Task ReleaseAsync(Guid operationId, CancellationToken token) => RunAsync(async ct =>
@@ -87,7 +87,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         var entry = await OriginalEntryAsync(operationId, ct).ConfigureAwait(false);
         if (entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted))
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
-        if (entry.Artifact is null) return true; // Журнал доказывает, что подготовка не достигла допуска этапа.
+        if (entry.Artifact is null) return true; // Journal proves preparation never reached stage admission.
         int archiveId = entry.ArchiveId;
         var archive = await ReadArchiveAsync(archiveId, ct).ConfigureAwait(false);
         await transport.NativeArchiveStageAsync(new(artifacts.PrivateRoot, Root(archive), archiveId, "Delete", operationId), ct).ConfigureAwait(false);
@@ -107,7 +107,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
     private async Task<NativeDocumentSaveArchive> ReadArchiveAsync(int archiveId, CancellationToken token) =>
         await repository.ReadArchiveAsync(archiveId, actorId, token).ConfigureAwait(false) ?? throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
 
-    /// <summary>Использует исходный выбор настроенного локального или сетевого корня, отклоняя корни имитатора до допуска рабочего процесса.</summary>
+    /// <summary>Uses original configured local/network root selection, rejecting simulator roots before worker admission.</summary>
     internal static string Root(NativeDocumentSaveArchive archive) => PrivateArchiveStageProtocol.ValidateNativeRoot(
         string.Equals(archive.Server, Environment.MachineName, StringComparison.OrdinalIgnoreCase) ? archive.LocalRoot : archive.NetworkRoot);
 

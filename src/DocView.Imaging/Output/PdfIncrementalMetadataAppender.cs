@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>Обновление информации только добавлением по ISO 32000-1 7.5.6. Потоки содержимого, шрифтов и изображений не читает.</summary>
+/// <summary>ISO 32000-1 7.5.6 append-only information update. Never reads content/font/image streams.</summary>
 /// <remarks>Classic, hybrid and Flate cross-reference streams; direct and compressed information dictionaries.
 /// Bounds are on metadata structure/expansion, independently of document bytes and page count. No full PDF object model.
 /// Encryption/signatures/forms must already have been refused by the independent native inspector.</remarks>
@@ -30,7 +30,7 @@ internal static class PdfIncrementalMetadataAppender
             var section = ReadSection(reader, next); sections.Add(section);
             next = section.Trailer.TryGetValue("Prev", out var previous) ? Number(previous) : -1;
         }
-        // Более поздние записи trailer имеют приоритет; унаследованные записи доступны даже в разреженных добавочных обновлениях.
+        // Later trailer entries win; inherited entries remain available even in sparse incremental updates.
         var trailer = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var section in sections) foreach (var pair in section.Trailer) trailer.TryAdd(pair.Key, pair.Value);
         if (trailer.ContainsKey("Encrypt")) Refuse();
@@ -65,7 +65,7 @@ internal static class PdfIncrementalMetadataAppender
         string update = objectText + $"xref\n{size} 1\n{objectOffset.ToString("D10", CultureInfo.InvariantCulture)} 00000 n \ntrailer\n{Serialize(trailer)}\nstartxref\n{xrefOffset}\n%%EOF\n";
         byte[] bytes = Raw.GetBytes(update);
         if (bytes.Length > DictionaryBytes * 3 || originalLength > maximumBytes - bytes.Length) Refuse();
-        // Разбор и проверка завершаются до изменения. Ошибка добавления восстанавливает собственную подготовленную начальную часть.
+        // All parsing/validation finishes before mutation. Failure while appending restores the owned prepared prefix.
         try { token.ThrowIfCancellationRequested(); file.Position = originalLength; file.Write(bytes); token.ThrowIfCancellationRequested(); file.Flush(true); }
         catch { file.SetLength(originalLength); file.Flush(true); throw; }
     }
@@ -128,7 +128,7 @@ internal static class PdfIncrementalMetadataAppender
                 {
                     var hybrid = ReadSection(reader, Number(supplement));
                     if (hybrid.StreamStart < 0) Refuse();
-                    // Дополнительный поток имеет приоритет в файле с гибридными ссылками.
+                    // The supplemental stream takes precedence in a hybrid-reference file.
                     result = ReadXrefStream(reader, hybrid, wanted) ?? result;
                 }
             }
@@ -210,7 +210,7 @@ internal static class PdfIncrementalMetadataAppender
         if (Predictor(dictionary, 1) != 1) Refuse();
         reader.ExpectStreamStart(); var section = new Section(container.Location, dictionary, reader.Position);
         using var decoded = OpenMetadataStream(reader, section);
-        // Один ограниченный временный буфер метаданных обеспечивает поиск внутри сжатого информационного объекта, но не документа.
+        // One bounded metadata spool handles seeking within a compressed information object, never the document.
         using var spool = new MemoryStream(); byte[] buffer = new byte[64 * 1024]; int read;
         while ((read = decoded.Read(buffer)) != 0)
         { reader.CheckCancellation(); if (spool.Length > MetadataStreamBytes - read) Refuse(); spool.Write(buffer, 0, read); }
@@ -276,7 +276,7 @@ internal static class PdfIncrementalMetadataAppender
     private static string EncodeName(string name) => string.Concat(name.Select(character => character is >= '!' and <= '~' && !"#%()/<>[]{}".Contains(character) ? character.ToString() : "#" + ((byte)character).ToString("X2", CultureInfo.InvariantCulture)));
     private static void Refuse() => throw new UnsupportedDocumentFeaturesException();
 
-    /// <summary>Чтение лексем с позиционированием; значения словаря сохраняют точные байты при ограниченных глубине и объёме метаданных.</summary>
+    /// <summary>Seekable token reader; dictionary values stay byte-exact, with bounded depth and metadata bytes.</summary>
     private sealed class Reader(Stream stream, CancellationToken cancellation)
     {
         internal Stream Stream => stream; internal CancellationToken Cancellation => cancellation;

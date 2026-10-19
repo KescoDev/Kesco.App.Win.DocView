@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный SelectDocUniversal: заголовок запроса, верхняя таблица результатов, лица и связи слева, просмотрщик справа.</summary>
+/// <summary>Source SelectDocUniversal composition: query header, top result grid, people/links left and viewer right.</summary>
 /// <remarks>Owns the read-only picker and surface. Explicit paging bounds lists; virtualized containers realize
 /// visible rows only. Every event awaits an observed controller task; close cancels/drains before completion.
 /// The selected anchor and linked preview are separate (DIV-051). New-window opening is a supplied B10 capability.</remarks>
@@ -44,9 +44,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private Task externalTask = Task.CompletedTask;
     private IAsyncDisposable? notifications;
     private Task initial = Task.CompletedTask;
-    /// <summary>Заново проверенный единственный выбор; null при отмене и повторе.</summary>
+    /// <summary>Freshly revalidated single choice; null on Cancel/retry.</summary>
     internal DocumentDetails? SelectedDocument { get; private set; }
-    /// <summary>Только явная кнопка Edit возвращает к точному исходному черновику запроса.</summary>
+    /// <summary>Only an explicit Edit button returns to the exact original query draft.</summary>
     internal bool Retry { get; private set; }
     internal SearchDocumentPickerWindow(SearchDocumentPickerViewModel controller, SearchDocumentPickerSurface surface,
         string summary, Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
@@ -65,7 +65,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         root.RowDefinitions.Add(new() { Height = new GridLength(1) });
         root.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 100 });
         root.RowDefinitions.Add(new() { Height = new GridLength(48) });
-        // Сохраняет исходные запрос и действия над DocGrid, оставляя обе команды видимыми при прежней минимальной ширине.
+        // Keeps source query/actions above DocGrid while making both commands visible at the legacy minimum width.
         var header = new Grid { Margin = new Thickness(8) }; root.Children.Add(header);
         header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
@@ -153,8 +153,8 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         }; DialogCaptions.Name(vertical, "Изменить размер панелей"); Grid.SetColumn(vertical, 1); lower.Children.Add(vertical);
         var viewer = new DockPanel(); Grid.SetColumn(viewer, 2); lower.Children.Add(viewer);
         DockPanel.SetDock(previewCaption, Dock.Top); viewer.Children.Add(previewCaption);
-        // Вложенный диалог выбора только для чтения заимствует ту же сборку просмотра, что и главное и отдельные окна.
-        // Его точная область запроса и отношений остаётся у независимого от среды представления выбора.
+        // The read-only nested picker borrows the same viewer composition as main/standalone windows.
+        // Its exact query/relation scope remains owned by the portable picker surface.
         if (surface.Preview is { } previewModel)
         {
             contentSurface = contentFactory?.Invoke(previewModel) ?? new DocumentContentSurface(previewModel, this.logger);
@@ -188,7 +188,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => shutdown.NotifyClosed(); Update();
     }
     private async Task InitializeAsync() { if (!controller.Loaded) await controller.LoadPageAsync(token: lifetime.Token); if (!closing) Update(); }
-    /// <summary>Подключает ограниченную регистрацию уведомлений и файлов основного владельца до Show; завершением владеет данное представление.</summary>
+    /// <summary>Attaches the main owner's bounded notification/file registration before Show; this View owns its drain.</summary>
     internal void AttachNotifications(IAsyncDisposable registration)
     { if (notifications is not null || closing) throw new InvalidOperationException("Picker registration is already attached or closed."); notifications = registration; }
     private void ConfigureLinks()
@@ -278,7 +278,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     {
         base.OnClosing(args); if (!args.Cancel) args.Cancel = !shutdown.RequestClose();
     }
-    /// <summary>Останавливает ввод и уведомления до завершения заимствованных привязок отображения и их собственных контроллеров.</summary>
+    /// <summary>Stops input/notifications before draining the borrowed display bindings and their owned controllers.</summary>
     private async Task CleanupAsync()
     {
         closing = true; incremental.Dispose(); linkPaging59?.Dispose(); IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;
@@ -286,7 +286,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         if (surface.Preview is { } preview) preview.PropertyChanged -= Changed;
         try
         {
-            // Неуправляемый браузер и привязки миниатюр должны завершить операции до освобождения заимствованного права удержания предпросмотра.
+            // Native browser and thumbnail bindings must drain before the borrowed preview lease is released.
             await SearchWindowShutdown.DrainAllAsync(
                 () => notifications?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 () => contentSurface?.DisposeAsync().AsTask() ?? Task.CompletedTask,

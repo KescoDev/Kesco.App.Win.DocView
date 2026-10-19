@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Текущие сведения нового документа из исходных представлений типов и лиц без создания документа и настроек.</summary>
+/// <summary>Current new-document facts over original type/person views, without creating a document or settings.</summary>
 /// <remarks>Used by B13 DocumentCreationReviewService on any context. CheckPersons retains its any-match
 /// holding-current view, while country checks use the distinct original person view and unordered TOP1.
 /// Independent read-committed observations are not a snapshot or dispatch authorization. DataAccess owns
@@ -71,6 +71,6 @@ public sealed class SqlDocumentCreationFactsReader(IDatabaseExecutor database) :
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Небольшое исходное сведение типа; названия, значения по умолчанию и сохранённые идентификаторы документов этот интерфейс не читает.</summary>
+    /// <summary>Small original type fact; captions, defaults and persisted document IDs are not read by this port.</summary>
     private sealed record TypeRow(int TypeId, bool HasCustomName);
 }

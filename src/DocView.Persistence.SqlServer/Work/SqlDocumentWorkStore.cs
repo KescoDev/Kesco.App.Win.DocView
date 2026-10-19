@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Адаптер разрешённых документов и размещений SQL Server; всё выполнение и ошибки проходят через отдельную сборку DataAccess.</summary>
+/// <summary>SQL Server authorized document/authorized-placement adapter; all execution and errors pass through the dedicated DataAccess assembly.</summary>
 /// <remarks>
 /// Uses SQL 2008 R2 syntax and existing views/triggers. Real 2008 R2 driver/runtime remains unverified.
 /// One query reads at most 10001 memberships; Application rejects oversized/inconsistent snapshots.
@@ -36,7 +36,7 @@ public sealed class SqlDocumentWorkStore(ITransactionalDatabaseExecutor database
         }
         catch (DatabaseFailureException error) { throw new DocumentWorkException(error.OperationId.ToString("N")); }
     }
-    /// <summary>Читает разрешённые архивные метаданные и принадлежности одним ограниченным запросом, включая документы вне работы.</summary>
+    /// <summary>Reads authorized archive metadata and authorized memberships in one bounded query, including documents outside work.</summary>
     internal const string ReadSql = WorkAuthorizationSql.Read + """
         SELECT TOP (10001) CASE WHEN d.НазваниеДокумента <> '' THEN d.НазваниеДокумента
         ELSE t.ТипДокумента
@@ -53,7 +53,7 @@ public sealed class SqlDocumentWorkStore(ITransactionalDatabaseExecutor database
         ORDER BY w.КодПапкиДокументов,
         w.КодДокументаВРаботе;
         """;
-    /// <summary>Использует уникальный ключ документа, сотрудника и папки как диапазонную блокировку, исключая прежнюю гонку проверки NOLOCK и вставки.</summary>
+    /// <summary>Uses the unique document/employee/folder key as a range lock, avoiding legacy NOLOCK check/insert races.</summary>
     internal const string AddSql = WorkAuthorizationSql.Write + """
         SET NOCOUNT ON;
         DECLARE @WorkItemId int,

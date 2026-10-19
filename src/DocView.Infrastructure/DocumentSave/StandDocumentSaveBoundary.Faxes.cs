@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class StandDocumentSaveBoundary
 {
-    /// <summary>Явно регистрирует неизменные искусственные исходные значения получения в этом закрытом пространстве стенда.</summary>
+    /// <summary>Explicitly registers immutable synthetic acquisition defaults in this private stand namespace.</summary>
     /// <remarks>Trusted test-stand composition only; never expose as a normal user action. Actual current
     /// namespace/actor and configured person identities are required. No SQL, source file selection, image
     /// identity or association is granted. Same-ID identical registration only observes existing evidence;
@@ -61,7 +61,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Наблюдает точные зарегистрированное направление и текущую связь в едином проверенном снимке каталога.</summary>
+    /// <summary>Observes exact registered direction and current association in one validated catalog snapshot.</summary>
     private static DocumentFaxSaveFacts? ReadFaxFacts(StandSaveCatalog state, DocumentSaveFax fax)
     {
         var value = state.FaxAcquisitions.SingleOrDefault(row => row.FaxId == fax.FaxId);

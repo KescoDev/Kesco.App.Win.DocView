@@ -4,10 +4,10 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Явная область прежнего EWS, заданная оператором; значения не попадают в исключения и журналы, папки ящика не угадываются.</summary>
+/// <summary>Explicit operator-provided legacy EWS scope; values never enter exceptions/logs or guess mailbox folders.</summary>
 public static class NativeMailConfiguration
 {
-    /// <summary>Отключено без явного включения. Неверная или неполная включённая конфигурация вызывает отказ без сетевого доступа.</summary>
+    /// <summary>Disabled unless enabled explicitly. Enabled malformed/partial configuration refuses without network access.</summary>
     /// <remarks>Only configuration, not permission discovery. Endpoint is HTTPS; identifiers must be actual authorized
     /// folder IDs. Pipe separates the bounded folder/sender lists; Windows credentials and TLS remain platform-owned.</remarks>
     public static EwsMailboxOptions? Read(Func<string, string?> read, int actor)

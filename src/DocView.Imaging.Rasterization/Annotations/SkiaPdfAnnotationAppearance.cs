@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Создаёт векторное оформление заметок PDF средствами формата с теми же обрезкой, формированием глифов и компоновкой, что у заметок TIFF.</summary>
+/// <summary>Creates native vector PDF note appearances using the same clipped shaping/layout as TIFF notes.</summary>
 /// <remarks>Only the isolated worker uses this backend. Native PDF stream/document and fonts are scoped to
 /// one call, with no managed stream callback or temporary file. A native Close can be uninterruptible, so
 /// the parent job's memory/deadline limit remains mandatory. The byte limit is checked before managed copy.

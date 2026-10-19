@@ -3,24 +3,24 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Полные ограниченные метаданные выбранной страницы после Ready и фактического нулевого выхода рабочего процесса.</summary>
+/// <summary>Complete bounded selected-page metadata after Ready and actual worker zero exit.</summary>
 internal sealed record InspectedEditingAnnotations(ImmutableArray<NativeAnnotationMark> Marks, bool HasOpaqueContent);
-/// <summary>Безопасная ошибка проверки формата; исходные имена файлов, теги, текст и сообщения исключений кодека не выходят из процесса.</summary>
+/// <summary>Safe native inspection failure; raw filenames/tag/text/codec exception messages never leave the process.</summary>
 internal sealed class AnnotationInspectionFailureException(string code) : Exception("Annotation inspection failed.")
 {
     internal string Code { get; } = code;
 }
 
-/// <summary>Ограниченная межпроцессная передача слоёв выбранной страницы с общим наблюдаемым владением процессом и заданием поставщика артефактов.</summary>
+/// <summary>Finite selected-page layer IPC, sharing the artifact provider's observed process/job ownership.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Принимает метаданные только после полной ограниченной структуры и фактического нулевого выхода процесса.</summary>
+    /// <summary>Accepts metadata only after complete bounded framing plus actual zero process exit.</summary>
     internal Task<InspectedEditingAnnotations> InspectAnnotationsAsync(AnnotationInspectionRequest request, CancellationToken token)
     {
         AnnotationInspectionProtocol.Validate(request);
         return RunAsync("--annotations-once-stdio", request, ReadAnnotationsAsync, TimeSpan.FromSeconds(30), token);
     }
-    /// <summary>Отклоняет частичные, переставленные, повторные и чрезмерные метаданные до состояния слоя приложения.</summary>
+    /// <summary>Rejects partial/reordered/duplicate/oversized metadata before it reaches Application state.</summary>
     private static async Task<InspectedEditingAnnotations> ReadAnnotationsAsync(Stream input, CancellationToken token)
     {
         var first = await ReadAsync<AnnotationInspectionReply>(input, AnnotationInspectionProtocol.MaximumReplyBytes, token).ConfigureAwait(false);
@@ -48,7 +48,7 @@ internal sealed partial class EditingWorkerTransport
         if (await input.ReadAsync(end, token).ConfigureAwait(false) != 0) throw new InvalidDataException("Unexpected annotation trailer.");
         return new(marks.ToImmutable(), first.HasOpaqueContent);
     }
-    /// <summary>Ошибки не могут скрыто передать частичное содержимое как успешные метаданные и распространить системный диагностический текст.</summary>
+    /// <summary>Errors cannot smuggle partial content into successful metadata or propagate native diagnostic text.</summary>
     private static void ThrowInspectionError(AnnotationInspectionReply reply)
     {
         if (reply.Kind != "Error") return;

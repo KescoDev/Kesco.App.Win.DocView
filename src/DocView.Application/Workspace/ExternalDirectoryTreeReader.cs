@@ -3,20 +3,20 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Полные метаданные каталога; пути остаются внутренними идентификаторами источника.</summary>
+/// <summary>Complete metadata for one directory; paths remain internal source identities.</summary>
 public sealed record ExternalDirectorySnapshot(string Path, ImmutableArray<IncomingFile> Files, ImmutableArray<string> Directories)
 {
-    /// <summary>Обход только дерева не должен стирать файлы, уже прочитанные для выбранной папки.</summary>
+    /// <summary>A tree-only enumeration must not erase files already read for the selected folder.</summary>
     public bool FilesLoaded { get; init; } = true;
 }
-/// <summary>Complete равен false после любого недоступного поддерева; отмена не возвращает успешный снимок.</summary>
+/// <summary>Complete is false after any inaccessible subtree; cancellation never returns a successful snapshot.</summary>
 public sealed record ExternalDirectoryTreeSnapshot(string Root, ImmutableArray<ExternalDirectorySnapshot> Directories,
     ImmutableArray<string> UnavailableDirectories)
 {
     public bool Complete => UnavailableDirectories.IsEmpty;
 }
 
-/// <summary>Немедленный последовательный обход метаданных через существующие локальные и изолированные границы источника. Без декодирования изображений и удержания наблюдателей каждого файла.</summary>
+/// <summary>Eager, sequential metadata traversal through existing local/isolated source boundaries. No image decode or retained per-file watchers.</summary>
 public sealed class ExternalDirectoryTreeReader(Func<string, IncomingFolderKind, CancellationToken, Task<IIncomingFileSource>> open,
     Action<string,Exception>? reportFailure = null)
 {
@@ -49,7 +49,7 @@ public sealed class ExternalDirectoryTreeReader(Func<string, IncomingFolderKind,
                     var page = await browser.ReadDirectoriesAsync(continuation, token).ConfigureAwait(false);
                     foreach (var child in page.Items)
                     {
-                        // Существующие поставщики исключают каталоги с точками повторного анализа. Также отклоняем выходящий за границы или неверный результат поставщика.
+                        // Existing providers exclude reparse directories. Also refuse an escaping or malformed provider result.
                         if (string.IsNullOrWhiteSpace(child.Name) || child.Name is "." or ".." || Path.GetFileName(child.Name) != child.Name)
                             throw new InvalidDataException("Invalid immediate directory.");
                         string resolved = Path.GetFullPath(Path.Combine(current, child.Name));

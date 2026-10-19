@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один владелец ограниченного чтения и наблюдения папки; никогда не импортирует, не пишет и не удаляет файл.</summary>
+/// <summary>One bounded folder read/watch owner; never imports, writes or deletes a file.</summary>
 public sealed class LocalFolderSession : IAsyncDisposable
 {
     private readonly IIncomingFileSource source;
@@ -43,7 +43,7 @@ public sealed class LocalFolderSession : IAsyncDisposable
         watch = WatchAsync(); consumer = ConsumeAsync();
     }
     public Task RefreshAsync(CancellationToken token) => ReadAsync(false, token);
-    /// <summary>Сохраняет явно открытый файл, даже если он выходит за пределы первой ограниченной страницы.</summary>
+    /// <summary>Retains the explicitly opened file even when it falls beyond the first bounded page.</summary>
     public async Task SelectFileAsync(string relativeName, CancellationToken token)
     {
         if (Path.GetFileName(relativeName) != relativeName) throw new ArgumentException("Immediate filename required.", nameof(relativeName));
@@ -100,8 +100,8 @@ public sealed class LocalFolderSession : IAsyncDisposable
             }
             linked.Token.ThrowIfCancellationRequested();
             if (revision != generation) return;
-            // Поставщики применяют тот же общий порядок до разбиения на порции. Явно найденный файл может
-            // находиться за текущим указателем; помещаем его согласно этому порядку без смены указателя.
+            // Providers apply the same global order before paging. An explicitly located file may
+            // sit beyond the current cursor; place it by that order without changing the cursor.
             var nextEntries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(row => row.IsDirectory)
                 .ThenBy(row => row, Comparer<LocalFileNavigationNode>.Create((left, right) =>
@@ -111,8 +111,8 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 !string.Equals(row.FullPath, Entries[index].FullPath, StringComparison.OrdinalIgnoreCase) ||
                 row.File != Entries[index].File).Any();
             bool notify = entriesChanged || nextFiles != filesContinuation || nextDirectories != directoriesContinuation || Error.Length != 0;
-            // Наблюдатели сообщают и о посторонних файлах. Сохраняем источник элементов и выделение,
-            // если полное чтение метаданных не обнаружило видимых изменений.
+            // Watchers also report unrelated files. Keep the item source and selection stable
+            // when a complete metadata read finds no visible change.
             if (entriesChanged) Entries = nextEntries;
             filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
             if (readPages) { loadedFilePages = filePages; loadedDirectoryPages = directoryPages; }

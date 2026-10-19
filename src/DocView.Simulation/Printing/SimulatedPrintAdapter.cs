@@ -5,12 +5,12 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Simulation;
 
-/// <summary>Собственные искусственные подготовка и просмотр печати; поддержка реального драйвера, электронной формы и UDC не подразумевается.</summary>
+/// <summary>Own synthetic print preparation/preview; no native driver, EForm render or UDC capability is implied.</summary>
 public sealed class SimulatedPrintPreparation(ImmutableArray<OutputItemFacts> facts) : IPrintPreparation
 {
-    /// <summary>Изменение текущих сведений для проверки точного права Print и отзыва источника.</summary>
+    /// <summary>Current-fact mutation for exact Print right/source revocation regression.</summary>
     public Func<OutputItemFacts, OutputItemFacts>? CurrentFacts { get; set; }
-    /// <summary>Фактические удержания имитатора, освобождаемые только после завершения отправленной, неизвестной или отменённой работы.</summary>
+    /// <summary>Actual simulator holds, released only after submitted/unknown/cancel work ends.</summary>
     public int Held { get; private set; }
     /// <inheritdoc />
     public ValueTask<OutputFactsReadResult> ReadFactsAsync(PrintRequest request, CancellationToken token)
@@ -29,7 +29,7 @@ public sealed class SimulatedPrintPreparation(ImmutableArray<OutputItemFacts> fa
         { token.ThrowIfCancellationRequested(); if (!closed) { closed = true; release(); } return ValueTask.CompletedTask; }
     }
 }
-/// <summary>Воспроизводимый имитатор заданий печати, отдельный от PDF24 и реальных UDC и очереди печати.</summary>
+/// <summary>Deterministic print job simulator, distinct from PDF24 and the actual UDC/spooler.</summary>
 public sealed class SimulatedPrintAdapter(SimulatedDeliveryEndpoint endpoint) : IPrintAdapter
 {
     /// <inheritdoc />

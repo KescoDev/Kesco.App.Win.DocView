@@ -10,7 +10,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Необязательные физические метаданные монитора Windows, отдельные от переносимой геометрии редактора и логического DPI WPF.</summary>
+/// <summary>Optional Windows monitor physical metadata, separate from portable editor geometry and WPF logical DPI.</summary>
 /// <remarks>Reads only current-session display metadata and the exact monitor's protected HKLM EDID value.
 /// Enumeration is capped at 32 adapters/two bindings, the binary value at 32 KiB, and all handles are owned/disposed
 /// within one off-UI call. Remote/mirrored/ambiguous/unsupported displays return unknown. Caller serializes requests
@@ -19,7 +19,7 @@ namespace DocView.Infrastructure;
 [SupportedOSPlatform("windows")]
 public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysicalDisplayReader> logger) : IPhysicalDisplayReader
 {
-    /// <summary>Выполняет ограниченные синхронные вызовы метаданных ОС в собственном рабочем потоке, а не Dispatcher представления.</summary>
+    /// <summary>Runs bounded synchronous OS metadata calls on an owned worker, never on the View's Dispatcher.</summary>
     public async Task<PhysicalDisplayDensity?> ReadAsync(PhysicalDisplayRegion region, CancellationToken cancellationToken)
     {
         region.Validate(); var operation = Guid.NewGuid(); long started = Stopwatch.GetTimestamp();
@@ -45,11 +45,11 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         }
     }
 
-    /// <summary>Фиксирует и перепроверяет точные привязку и режим монитора; имя и серийный номер не выходят из адаптера.</summary>
+    /// <summary>Captures and then rechecks the exact monitor binding/mode; no name or serial leaves this adapter.</summary>
     private static PhysicalDisplayDensity? Read(PhysicalDisplayRegion region, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (Native.GetSystemMetrics(0x1000) != 0) return null; // Удалённый сеанс не является физической областью просмотра локальной панели.
+        if (Native.GetSystemMetrics(0x1000) != 0) return null; // A remote session is not the local panel's physical viewport.
         var bounds = new Native.Rectangle(region.Left, region.Top, region.Left + region.Width, region.Top + region.Height);
         nint handle = Native.MonitorFromRect(ref bounds, 0);
         if (handle == 0 || !TryBinding(handle, bounds, token, out var first)) return null;
@@ -58,7 +58,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         string hardware = match.Groups[1].Value, instance = match.Groups[2].Value;
         using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Enum\DISPLAY\{hardware}\{instance}\Device Parameters", writable: false);
         if (key is null) return null;
-        // Настройки драйвера могут переопределять исходный EDID и предпочтительный режим. Адаптер отказывает, а не игнорирует их.
+        // Driver overrides can supersede raw EDID or preferred mode. This adapter declines rather than ignoring them.
         using var overrides = key.OpenSubKey("EDID_OVERRIDE", writable: false);
         if (overrides is not null) return null;
         token.ThrowIfCancellationRequested(); var data = ReadBinary(key.Handle);
@@ -69,7 +69,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         return density is not null && currentHandle == handle && TryBinding(handle, bounds, token, out var after) && after == first ? density : null;
     }
 
-    /// <summary>Отклоняет области на нескольких мониторах, неизвестное состояние адаптера, несколько привязок мониторов и несогласованный режим рабочего стола.</summary>
+    /// <summary>Rejects spanning viewports, unknown adapter state, multiple monitor bindings and inconsistent desktop mode.</summary>
     private static bool TryBinding(nint monitor, Native.Rectangle bounds, CancellationToken token, out Binding binding)
     {
         binding = default; var info = Native.MonitorInfo.Create();
@@ -99,7 +99,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         binding = new(info.Device, panel.Id, mode.Width, mode.Height, mode.Rotation); return true;
     }
 
-    /// <summary>Определяет размер двоичного EDID до выделения памяти; изменение размера и типа вызывает отказ без неограниченного повтора.</summary>
+    /// <summary>Size-probes a binary EDID value before allocation; a changed size/type fails instead of retrying unboundedly.</summary>
     private static byte[]? ReadBinary(SafeRegistryHandle handle)
     {
         uint size = 0;
@@ -112,10 +112,10 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
     [GeneratedRegex(@"\A\\\\\?\\DISPLAY#([A-Z]{3}[0-9A-F]{4})#([A-Z0-9&_-]{1,100})#\{E6F07B5F-EE97-4A90-B076-33F57BF4EAA7\}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex MonitorInterface();
 
-    /// <summary>Временное подтверждение равенства для перепроверки топологии экранов; не выдаётся, не кэшируется и не журналируется.</summary>
+    /// <summary>Transient equality evidence for rechecking display topology; never published, cached or logged.</summary>
     private readonly record struct Binding(string Device, string Interface, uint Width, uint Height, uint Rotation);
 
-    /// <summary>Только определения ABI Win32 без владения контекстом GDI и неуправляемыми ресурсами.</summary>
+    /// <summary>Win32 ABI definitions only; no GDI context or unmanaged resource ownership.</summary>
     private static class Native
     {
         [StructLayout(LayoutKind.Sequential)]

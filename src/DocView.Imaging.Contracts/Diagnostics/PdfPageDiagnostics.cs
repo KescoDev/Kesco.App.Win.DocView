@@ -1,9 +1,9 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Только счётчики и время успешного запроса PDFium; доступ к источнику и транспортное время учитываются отдельно.</summary>
+/// <summary>Successful PDFium request counters/timings only; source access and transport time are separate.</summary>
 public sealed record PdfPageDiagnostics(int DocumentOpens, double DocumentOpenMilliseconds, double PageOpenMilliseconds, double RasterMilliseconds)
 {
-    /// <summary>Отклоняет чрезмерные и неконечные транспортные счётчики независимо от данных изображения.</summary>
+    /// <summary>Rejects unbounded/nonfinite transport counters independently of the image payload.</summary>
     public void Validate()
     {
         if (DocumentOpens != 1 || new[] { DocumentOpenMilliseconds, PageOpenMilliseconds, RasterMilliseconds }

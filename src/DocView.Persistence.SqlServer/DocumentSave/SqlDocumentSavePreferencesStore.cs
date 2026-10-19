@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходная процедура настроек каждого диалога сохранения и обновления выбора в ограниченном представлении без изменения документа.</summary>
+/// <summary>Original per-save-dialog settings procedure and scoped-view choice updates, without a document mutation.</summary>
 /// <remarks>Used by DocumentSavePreferencesService. The existing procedure owns settings defaults/activity effects;
 /// the original UPDATE owns exactly two or three save-choice columns. No SID/default/audit assignment, outer
 /// transaction or retry is introduced. DataAccess owns connection/readers and finite deadlines. Actor preflight
@@ -51,7 +51,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
                 sql += ",СохранениеПослатьСообщение=@SaveSendMessage";
                 parameters.Add("SaveSendMessage", choices.SendMessage);
             }
-            // Наблюдение подтверждения только чтением не расширяет цели записи исходного UPDATE.
+            // Read-only receipt observation does not expand the original UPDATE's write targets.
             sql += """
                 ;
                 SELECT @@ROWCOUNT AS ChangedCount;
@@ -63,7 +63,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Проверяет зафиксированного оператора перед исходным вызовом в области SID; устойчивых прав записи не даёт.</summary>
+    /// <summary>Checks the captured operator before the original SID-scoped call; grants no durable write permission.</summary>
     private async Task<bool> IsCurrentActorAsync(int actorId, CancellationToken token)
     {
         var rows = await database.QueryAsync<int>("Save.Preferences.Actor", """
@@ -74,7 +74,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         return rows.Count == 1 && rows[0] == actorId;
     }
 
-    /// <summary>Сопоставляются только исходные поля выбора сохранения из результата существующей процедуры.</summary>
+    /// <summary>Only original save-choice fields from the existing procedure's result are mapped.</summary>
     private sealed class SettingsRow
     {
         public bool? СохранениеДобавитьВРаботу { get; set; }
@@ -82,6 +82,6 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
         public bool? СохранениеПослатьСообщение { get; set; }
     }
 
-    /// <summary>Число строк исходного обновления настроек, а не квитанция сохранения документа.</summary>
+    /// <summary>Number of rows reported by the original settings update; not a document save receipt.</summary>
     private sealed record Receipt(int ChangedCount);
 }

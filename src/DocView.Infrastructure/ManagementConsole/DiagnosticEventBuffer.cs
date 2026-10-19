@@ -5,13 +5,13 @@ using Serilog.Events;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Ограниченная независимая история наблюдения с отдельными исходным и защищённым представлениями.</summary>
+/// <summary>Bounded independent observer history with separate original and protected projections.</summary>
 public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
 {
     private readonly object gate = new();
     private readonly Queue<ManagementEvent> events = new();
     private long sequence;
-    /// <summary>События, вытесненные из памяти наблюдателя; допуск файловой записи не меняется.</summary>
+    /// <summary>Events retired from observer memory; file admission is unaffected.</summary>
     public long Retired { get; private set; }
     /// <inheritdoc />
     public void Emit(LogEvent value)
@@ -30,7 +30,7 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }
-    /// <summary>Представление текущей консоли до общего скрытия файловых данных, ограниченное в потоке отправителя.</summary>
+    /// <summary>Live console projection before common file redaction, bounded on the producer thread.</summary>
     public void PublishRaw<TState>(string category, Microsoft.Extensions.Logging.LogLevel level,
         Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? error, Func<TState, Exception?, string> formatter,
         Microsoft.Extensions.Logging.IExternalScopeProvider scopes, IReadOnlyList<KeyValuePair<string, object?>> protectedState)
@@ -46,8 +46,8 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             if (value is ISpanFormattable deferred && value.GetType().FullName == "Microsoft.Extensions.Logging.JustInTimeRedactor")
             { Span<char> buffer = stackalloc char[8192]; return deferred.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture) ? Bound(buffer[..written].ToString()) : "[TECHNICAL_VALUE_LIMIT]"; }
             if (value is bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal or Guid or TimeSpan or DateTime or DateTimeOffset or Enum)
-                // Примитивные значения фиксированного размера должны сохраняться при больших SQL и параметрах.
-                // При пределе поля они занимают не более нескольких КиБ отдельно от текстового бюджета.
+                // Closed-size primitives must survive large SQL/parameter payloads. They
+                // consume at most a few KiB under the field cap, separate from text budget.
                 return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
             return "[OBJECT_NOT_INSTRUMENTED:" + value.GetType().Name + "]";
         }
@@ -83,7 +83,7 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }
-    /// <summary>Отделённая ограниченная страница, также сообщающая пропуск последовательности медленным наблюдателям.</summary>
+    /// <summary>Detached bounded page, also reporting a sequence gap to slow observers.</summary>
     public (ManagementEvent[] Events, long Latest, long Gap) Read(long after, int limit = 256)
     {
         lock (gate)

@@ -2,31 +2,31 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Управляемая подписка EWS; закрывает обработчики и дожидается их без изменения учётной записи и скрытых отправок.</summary>
+/// <summary>Owned EWS subscription; closes/drains callbacks without account mutation or hidden sends.</summary>
 public interface IMailConversationSubscription : IAsyncDisposable
 {
-    /// <summary>Наблюдаемая окончательная ошибка потока или снятия подписки; без текста поставщика и автоматического повторения отправки.</summary>
+    /// <summary>Observed terminal stream/unsubscribe failure; no provider text or automatic send retry.</summary>
     DeliveryIssue Failure => DeliveryIssue.None;
 }
 
-/// <summary>Отложенная история Mails текущего оператора и подписки; произвольный URL почтового ящика не принимается.</summary>
+/// <summary>Lazy current-operator Mails history and subscriptions; no arbitrary mailbox URL is accepted.</summary>
 public interface IMailConversationSource
 {
-    /// <summary>Читает не более 100 кратких записей для разрешённого оператора и зафиксированного изображения.</summary>
+    /// <summary>Reads at most 100 summaries for the authorized operator and captured image.</summary>
     ValueTask<MailConversationPage> ReadAsync(int actorId, int imageId, string? continuation, CancellationToken token);
-    /// <summary>По требованию читает одно разрешённое сообщение и только метаданные его вложений.</summary>
+    /// <summary>Reads one authorized message on demand, with metadata only for its attachments.</summary>
     /// <remarks>The source must recheck operator/image membership and mailbox authorization, including opaque
     /// ItemId/ConversationId scope. Default refusal keeps older/unconfigured capabilities visibly unavailable.</remarks>
     ValueTask<MailMessage> ReadMessageAsync(int actorId, int imageId, MailConversation selection, CancellationToken token)
         => ValueTask.FromException<MailMessage>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
-    /// <summary>Проверяет текущую принадлежность беседе и передаёт запрошенное вложение потоком в закрытое промежуточное хранение вызывающей стороны.</summary>
+    /// <summary>Checks current conversation membership and streams a requested attachment to private caller-owned staging.</summary>
     ValueTask<long> CopyAttachmentAsync(int actorId, int imageId, MailConversation selection, string attachmentId,
         Stream destination, CancellationToken token) => ValueTask.FromException<long>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
-    /// <summary>Создаёт одну управляемую подписку; обработчики только аннулируют результаты чтения и должны быть короткими и наблюдаемыми.</summary>
+    /// <summary>Creates one owned subscription; callbacks only invalidate reads and must be short/observed.</summary>
     ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token);
 }
 
-/// <summary>Ограниченный сеанс отложенной истории с явным переподключением подписки и ограниченным устранением дубликатов событий.</summary>
+/// <summary>Finite lazy history session with explicit subscription reconnect and bounded event deduplication.</summary>
 public sealed class MailConversationSession(IMailConversationSource source, int actorId) : IAsyncDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1); // Serializes subscription replacement and shutdown.
@@ -35,12 +35,12 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
     private readonly Queue<string> order = new();
     private IMailConversationSubscription? subscription;
     private bool closed;
-    /// <summary>Безопасное уведомление об устаревании; интерфейс отвечает за передачу своему контексту и объединяет обновления.</summary>
+    /// <summary>Safe invalidation; UI owns dispatch to its presentation context and coalesces reloads.</summary>
     public event Action? Invalidated;
-    /// <summary>Наблюдаемое состояние реальной подписки, включая отказ очистки; переподключение остаётся явным действием.</summary>
+    /// <summary>Observed native subscription health, including cleanup refusal; reconnect remains an explicit action.</summary>
     public DeliveryIssue SubscriptionIssue => subscription?.Failure ?? DeliveryIssue.None;
 
-    /// <summary>Загружает одну ограниченную страницу по требованию; смена выбора вызывающей стороны отменяет устаревшие запросы.</summary>
+    /// <summary>Loads one bounded page on demand; caller selection changes cancel stale requests.</summary>
     public async ValueTask<MailConversationPage> ReadAsync(int imageId, string? continuation, CancellationToken token)
     {
         if (closed || actorId <= 0 || imageId <= 0 || continuation?.Length > 2048) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -53,7 +53,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         return page;
     }
 
-    /// <summary>Явное переподключение дожидается завершения предыдущей подписки до установки единственной замены.</summary>
+    /// <summary>Explicit reconnect drains the previous subscription before installing one replacement.</summary>
     public async Task ReconnectAsync(CancellationToken token)
     {
         using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(20));
@@ -68,7 +68,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         finally { gate.Release(); }
     }
 
-    /// <summary>Загружает точно зафиксированную краткую запись без предварительного чтения тел других бесед и байтов вложений.</summary>
+    /// <summary>Loads exactly the captured summary without preloading other conversation bodies or attachment bytes.</summary>
     public async ValueTask<MailMessage> ReadMessageAsync(int imageId, MailConversation selection, CancellationToken token)
     {
         if (closed || actorId <= 0 || imageId <= 0 || selection is null ||
@@ -86,7 +86,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         return value;
     }
 
-    /// <summary>Загружает одно явно выбранное вложение со свежей проверкой принадлежности изображению и ограниченными метаданными.</summary>
+    /// <summary>Downloads one explicitly selected attachment with fresh image membership and bounded metadata.</summary>
     public async ValueTask<long> CopyAttachmentAsync(int imageId, MailConversation selection, string attachmentId,
         Stream destination, CancellationToken token)
     {
@@ -96,7 +96,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(60));
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         long length = await source.CopyAttachmentAsync(actorId, imageId, selection, attachment.Id, destination, deadline.Token).ConfigureAwait(false);
-        // Независимо ограничиваем декодированное содержимое; издатель проверяет фактически скопированное число байтов до публикации.
+        // Bound decoded content independently; the publisher verifies the actual copied byte count before publication.
         if (length is < 0 or > 104857600) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         deadline.Token.ThrowIfCancellationRequested();
         return length;
@@ -111,10 +111,10 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
             order.Enqueue(value.EventId);
             if (order.Count > 256) events.Remove(order.Dequeue());
         }
-        try { Invalidated?.Invoke(); } catch { /* Ошибка наблюдателя не может повторить эффекты EWS или БД. */ }
+        try { Invalidated?.Invoke(); } catch { /* Observer failure cannot repeat EWS or database effects. */ }
     }
 
-    /// <summary>Закрывает единственную подписку и ожидает освобождения владения обработчиками.</summary>
+    /// <summary>Closes the single subscription and awaits callback ownership release.</summary>
     public async ValueTask DisposeAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);

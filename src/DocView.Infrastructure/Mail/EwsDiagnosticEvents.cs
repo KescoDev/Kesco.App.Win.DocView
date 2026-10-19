@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Замкнутая классификация поддержки; нераспознанные данные поставщика не становятся диагностическими значениями.</summary>
+/// <summary>Closed support classification; unrecognized provider payloads never become diagnostic values.</summary>
 internal enum EwsProtocolDiagnosticIssue { NoError, AccessDenied, ImpersonationDenied, ItemNotFound, InvalidChangeKey, ServerBusy, Unknown }
-/// <summary>Общая безопасная диагностика сети и протоколов. Без URL, SOAP/MessageText, учётных данных, ящика и непрозрачных идентификаторов EWS.</summary>
+/// <summary>Shared safe network/protocol diagnostics. No URL, SOAP/MessageText, credentials, mailbox or opaque EWS identifiers.</summary>
 internal static partial class EwsDiagnosticEvents
 {
     internal static EwsProtocolDiagnosticIssue Classify(string code) => code switch

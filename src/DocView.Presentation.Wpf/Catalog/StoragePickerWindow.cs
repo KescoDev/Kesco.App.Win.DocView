@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный SelectArchiveDialog с постоянной клиентской областью 292×273, деревом и нижними OK/Cancel.</summary>
+/// <summary>Source SelectArchiveDialog: fixed 292×273 client with tree and bottom OK/Cancel.</summary>
 /// <remarks>Owns a lazy Core controller; the source's full-load DTree is replaced by a virtualized WPF tree.
 /// Parent and leaf nodes are selectable, double-click confirms. Page actions live in the tree context menu.
 /// Close cancels/drains reads and completes only after actual window closure.</remarks>

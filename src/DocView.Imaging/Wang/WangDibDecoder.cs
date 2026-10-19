@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Ограниченный управляемый декодер самостоятельных изображений Wang OiDIB BITMAPINFOHEADER/BI_RGB.</summary>
+/// <summary>Bounded managed decoder for self-contained Wang OiDIB BITMAPINFOHEADER/BI_RGB images.</summary>
 /// <remarks>Used by the lazy annotation layer producer before Skia sees pixels. Borrows the tag payload;
 /// returns one caller-owned top-down straight-alpha BGRA buffer, at most four million pixels. No Windows
 /// bitmap parser, pointer/link following, palette inference, compression or color-profile fallback.
@@ -11,7 +11,7 @@ namespace DocView.Imaging;
 /// Unsupported DIB variants remain original and cause explicit unsupported preview, never empty success.</remarks>
 internal static class WangDibDecoder
 {
-    /// <summary>Проверяет все границы заголовка, палитры и шага строки до выделения памяти, затем преобразует ограниченный встроенный битмап.</summary>
+    /// <summary>Checks all header/palette/stride bounds before allocation, then converts one bounded embedded bitmap.</summary>
     /// <param name="payload">Borrowed self-contained DIB bytes; no source copy or lifetime transfer.</param>
     /// <param name="token">Owning worker cancellation checked before allocation and per scanline.</param>
     /// <param name="transparentRgb">Optional explicit 24-bit RGB key for stamp artwork; null retains the original Wang bottom-left key.</param>

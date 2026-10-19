@@ -4,14 +4,14 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Постоянное оформление для внутреннего использования в виде ограниченных байтов; без прежнего менеджера ресурсов и зависимости от интерфейса.</summary>
+/// <summary>Fixed internal-use artwork supplied as plain bounded bytes; no legacy resource manager or GUI dependency.</summary>
 public interface IInternalMarkArtwork
 {
-    /// <summary>Возвращает принадлежащие вызывающей стороне неизменные закодированные байты с исходной физической плотностью.</summary>
+    /// <summary>Returns caller-owned immutable encoded bytes retaining the original physical density.</summary>
     /// <remarks>Caller owns the cancellable task and bytes; no decoder runs here and no global/full-page cache is required.</remarks>
     Task<ReadOnlyMemory<byte>> ReadAsync(CancellationToken token);
 }
-/// <summary>Завершённая проверка наложений страницы и неизменный кадр либо явная недоступность или устаревание без пикселей.</summary>
+/// <summary>Completed page overlay review and immutable frame, or an explicit unavailable/obsolete result with no pixels.</summary>
 /// <remarks>A no-layer result may borrow the original immutable pixel array. File-only cache evidence is removed
 /// in every case. The owning viewer still rejects late selection generations before publishing the frame.</remarks>
 public sealed record DocumentStampComposedPageResult(DocumentStampReviewOutcome Outcome, DocumentStampPageReview? Review = null,
@@ -19,7 +19,7 @@ public sealed record DocumentStampComposedPageResult(DocumentStampReviewOutcome 
 
 public sealed partial class DocumentStampOverlayService
 {
-    /// <summary>Читает и собирает текущую страницу в одной управляемой операции без повторных проверок допуска.</summary>
+    /// <summary>Reads and composes one current page within one owned operation, without repeated admission reviews.</summary>
     /// <remarks>A fresh initial signature/page read and complete final review bracket all artwork/native work.
     /// No baseline survives this request; standalone reviewed composition retains its original checks.</remarks>
     public Task<DocumentStampComposedPageResult> ComposeCurrentPageAsync(DocumentSignatureScope scope, int page,
@@ -41,7 +41,7 @@ public sealed partial class DocumentStampOverlayService
         }, token);
     }
 
-    /// <summary>Собирает существующие штампы БД текущей страницы между полными свежими проверками, последовательно читая закодированное оформление.</summary>
+    /// <summary>Composes the current page's existing DB stamps between complete fresh reviews, reading encoded artwork sequentially.</summary>
     /// <remarks>Caller must obtain baseFrame from the authorized renderer for expected.Baseline's exact image;
     /// it stays immutable through completion. Same-render metadata proves page index/applied rotation/source
     /// units, not database authority. The page/view owner supplies its current extra quarter-turns. No editing
@@ -111,7 +111,7 @@ public sealed partial class DocumentStampOverlayService
             });
         }
 
-    /// <summary>Читает один источник при каждом продвижении потребителя; полные проверки страницы обрамляют поток, а не повторяются для каждого слоя.</summary>
+    /// <summary>Reads one source per consumer advance; full page reviews bracket this stream rather than repeat for every layer.</summary>
     /// <remarks>Existing-stamp SQL still checks exact-origin access on each read. Renderer cancellation is combined
     /// with the workflow deadline by the async iterator. The yielded bytes remain immutable through advancement.</remarks>
     private async IAsyncEnumerable<EncodedStampLayer> ReadLayersAsync(DocumentStampPageReview expected,

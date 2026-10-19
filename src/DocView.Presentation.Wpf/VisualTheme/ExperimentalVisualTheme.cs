@@ -7,7 +7,7 @@ using System.Windows.Media.Animation;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Оформление приложения, общее для всех окон WPF; Legacy является значением appsettings по умолчанию.</summary>
+/// <summary>Desktop appearance shared by every WPF window; Legacy is the appsettings default.</summary>
 /// <remarks>Owns one replaceable resource dictionary, explicit chrome brushes and window typography.
 /// Does not rebuild controls, dispatch commands, navigate, decode documents or run polling timers.</remarks>
 internal static class ExperimentalVisualTheme
@@ -33,7 +33,7 @@ internal static class ExperimentalVisualTheme
     internal static DocView.Infrastructure.InterfaceVariant Configured { get; private set; }
     internal static string SettingsPath { get; private set; } = System.IO.Path.Combine(AppContext.BaseDirectory, "appsettings.json");
 
-    /// <summary>Однократно инициализирует до первого окна приложения; локальное значение appsettings по умолчанию Legacy.</summary>
+    /// <summary>Initializes once before the first desktop window; the local appsettings default is Legacy.</summary>
     internal static void Initialize(string? settingsPath = null)
     {
         if (application is not null) return;
@@ -41,7 +41,7 @@ internal static class ExperimentalVisualTheme
         application.Dispatcher.VerifyAccess();
         if (settingsPath is not null) SettingsPath = System.IO.Path.GetFullPath(settingsPath);
         Current = Configured = DocView.Infrastructure.InterfaceAppearanceSettings.Load(SettingsPath);
-        // Сохранено для изолированных визуальных просмотров; обычные запуски используют только локальный файл.
+        // Kept for isolated visual previews; ordinary launches use only the local file.
         if (Environment.GetEnvironmentVariable("DOCVIEW_VISUAL_THEME") is { Length: > 0 } preview)
             Current = DocView.Infrastructure.InterfaceAppearanceSettings.Parse(preview);
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(WindowLoaded));
@@ -50,7 +50,7 @@ internal static class ExperimentalVisualTheme
         Apply(Current);
     }
 
-    /// <summary>Сохраняет локальное оформление для следующего запуска без изменения текущих документов и окон.</summary>
+    /// <summary>Persists local appearance for the next launch, leaving current documents and windows intact.</summary>
     /// <remarks>WPF's live Legacy-to-Fluent resource invalidation can throw after a Calendar popup was used.
     /// Never replace the template family on existing controls; apply the persisted choice before creating windows.</remarks>
     internal static async Task SaveAsync(DocView.Infrastructure.InterfaceVariant variant)
@@ -70,8 +70,8 @@ internal static class ExperimentalVisualTheme
             window.Closed += WindowClosed;
         }
         ApplyWindow(window);
-        // Позволяем DWM скруглить системную рамку, включая заголовок, без замены оформления WPF
-        // и обрезки клиентской области. Малые скругления доступны начиная с Windows 11.
+        // Let DWM round the native frame, including the title bar, without replacing WPF chrome
+        // or clipping the client area. Small corners are available on Windows 11 and later.
         if (window is not MainWindow && GetEnabled(window) && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
         {
             var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
@@ -90,7 +90,7 @@ internal static class ExperimentalVisualTheme
         if (sender is FrameworkElement element && ReferenceEquals(sender, args.OriginalSource))
         { element.SetValue(EnabledProperty, Current != DocView.Infrastructure.InterfaceVariant.Legacy && !SystemParameters.HighContrast); element.SetValue(DarkProperty, Current == DocView.Infrastructure.InterfaceVariant.Dark); }
     }
-    /// <summary>Устанавливает выбранное семейство шаблонов до создания любого окна.</summary>
+    /// <summary>Installs the selected template family before any window is created.</summary>
     private static void Apply(DocView.Infrastructure.InterfaceVariant variant)
     {
         if (application is null) { Initialize(); }
@@ -147,7 +147,7 @@ internal static class ExperimentalVisualTheme
             else if (value is FontFamily or double or Brush) window.SetCurrentValue(property, value);
         }
     }
-    /// <summary>Создаёт визуальные настройки на основе ресурсов Fluent с сохранением поведения элементов и частей шаблонов.</summary>
+    /// <summary>Creates visual settings based on Fluent resources, retaining control behavior and template parts.</summary>
     private static void InstallStyles(System.Windows.Application window, ResourceDictionary resources)
     {
         Style Style(Type type) => new(type, window.TryFindResource(type) as Style);
@@ -263,7 +263,7 @@ internal static class ExperimentalVisualTheme
         return template;
     }
 
-    /// <summary>Использует отдельное декоративное наложение затухания наведения; общие и замороженные кисти не анимирует.</summary>
+    /// <summary>Uses an independent decorative overlay for hover fades; never animates shared or frozen brushes.</summary>
     internal static ControlTemplate ButtonTemplate()
     {
         var root = new FrameworkElementFactory(typeof(Grid));

@@ -1,32 +1,32 @@
 namespace DocView.Domain;
 
-/// <summary>Лексическая роль исходного фрагмента свободного поиска без подразумеваемой трактовки по БД.</summary>
+/// <summary>Lexical role of an original free-search fragment; no database-dependent interpretation is implied.</summary>
 public enum FreeSearchTokenKind
 {
-    /// <summary>Буквальный текст, ещё требующий трактовки типа, названия, даты и номера.</summary>
+    /// <summary>Literal text still requiring type/title/date/number interpretation.</summary>
     Term,
-    /// <summary>Полное отдельное служебное слово, например «от» или from.</summary>
+    /// <summary>A complete standalone service word, such as от or from.</summary>
     ServiceWord,
-    /// <summary>Явный префикс номера №, # или буквальный No. в начале элемента, отделённого пробелами.</summary>
+    /// <summary>Explicit number prefix №, # or literal No. at the start of a whitespace-delimited token.</summary>
     NumberMarker
 }
 
-/// <summary>Исходный отрезок ввода для проверки поиска; текст здесь не переписывается и не экранируется для SQL.</summary>
+/// <summary>Original input span used by search review; text is never rewritten or SQL-escaped here.</summary>
 public sealed record FreeSearchToken(FreeSearchTokenKind Kind, string Text, int Start, int Length);
 
-/// <summary>Ограниченный лексический анализ свободного поиска с согласованными границами элементов.</summary>
+/// <summary>Bounded lexical analysis of a free-search input with approved DIV-016 token boundaries.</summary>
 /// <remarks>Used by XML criterion review and catalog-aware free-search providers.
 /// Preserves the entire original string, punctuation and token offsets. Only whitespace splits words.
 /// No guessing of dates, character folding, SQL escaping or database access belongs to this step.
 /// A single linear scan owns immutable token storage; callers can run it on the existing search queue.</remarks>
 public sealed class FreeSearchInput
 {
-    /// <summary>Точное исходное значение с пробелами для проверки и последующего хранения.</summary>
+    /// <summary>Exact source value, including whitespace, for review and later persistence.</summary>
     public string Original { get; }
-    /// <summary>Упорядоченные неизменные фрагменты; пробелы восстанавливаются по Original и смещениям.</summary>
+    /// <summary>Ordered immutable fragments; spaces remain recoverable from Original and offsets.</summary>
     public IReadOnlyList<FreeSearchToken> Tokens { get; }
 
-    /// <summary>Отклоняет чрезмерный и смыслово пустой ввод, сохраняя каждый неслужебный буквальный фрагмент.</summary>
+    /// <summary>Rejects oversized or semantically empty input while retaining every non-service literal.</summary>
     /// <remarks>No. retains the legacy case-sensitive spelling. Marker recognition occurs only at a token's
     /// beginning; embedded marker-like text remains part of the identifier. Attached marker remainders
     /// remain literal terms even when their spelling resembles a service word.</remarks>

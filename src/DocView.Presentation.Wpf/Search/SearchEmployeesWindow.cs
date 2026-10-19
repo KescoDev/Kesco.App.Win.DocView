@@ -11,7 +11,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные EmployeeList/TwoEmployeesLists с отложенными именами, историческими подсказками внутри строки и отделёнными правками XML.</summary>
+/// <summary>Source EmployeeList/TwoEmployeesLists layouts with lazy names, historical inline hints and detached XML patches.</summary>
 /// <remarks>The external chooser is an injected owned-window interaction, because its source Web.UserDialog
 /// composition depends on an external HTML baseline. This View does not substitute a generic window or navigate
 /// to production itself. The callback must honor cancellation and complete after its owned child closes.
@@ -117,7 +117,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         cancel.Click += (_, _) => Close(); draft.Changed += DraftChanged;
         Loaded += async (_, _) => await ResolveNamesAsync(); Closed += (_, _) => completion.TrySetResult(result); Update();
     }
-    /// <summary>Владеет внешней задачей выбора; отмена и закрытие владельца не выдают запоздавший выбор.</summary>
+    /// <summary>Owns the externally supplied chooser task; cancellation/owner close cannot publish a late selection.</summary>
     private async Task ChooseExternalAsync(Func<Window, SearchEmployeeChooserRequest, CancellationToken, Task<IReadOnlyList<LookupEntry>?>> chooser, SearchEmployeeChooserRequest request)
     {
         try { var entries = await chooser(this, request, lifetime.Token); if (!closing && entries is not null) draft.Add(entries, request.SecondList); }
@@ -125,7 +125,7 @@ internal sealed class SearchEmployeesWindow : Window, IOwnedLookupWindow
         catch (Exception) { if (!closing) { status.Text = "Выбор сотрудников недоступен. Исходный список сохранён."; status.ToolTip = status.Text; } }
         finally { choosing = false; if (!closing) { IsEnabled = true; ok.IsEnabled = !inputs.Any(x => x.IsBusy); } }
     }
-    /// <summary>Читает только созданные строки и запоминает предпринятые наборы против цикла повторов при недоступных именах.</summary>
+    /// <summary>Reads only realized rows and remembers attempted batches to avoid a retry loop when names are unavailable.</summary>
     private async Task ResolveNamesAsync()
     {
         if (closing || loadingNames || !IsLoaded) return;

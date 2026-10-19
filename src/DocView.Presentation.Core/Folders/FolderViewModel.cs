@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Контроллер MVVM команд папок: фиксирует назначение, владеет одним редактором и согласует результат с моделью архива.</summary>
+/// <summary>MVVM controller for folder commands: captures a destination, owns one editor and reconciles its result with the archive model.</summary>
 /// <remarks>
 /// WPF creates/closes views but delegates workflow decisions here. Called on the presentation context; no WPF types
 /// or concrete providers are referenced. MainWindow awaits completion and disposal; shutdown cancels/observes the write.
@@ -15,22 +15,22 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
     private Task completion = Task.CompletedTask;
     private Task? disposal;
     private bool stopping;
-    /// <summary>Текущее состояние редактирования, общее с пассивным окном до окончания сверки.</summary>
+    /// <summary>Current edit state, shared with its passive dialog until reconciliation finishes.</summary>
     public IFolderOperation? ActiveEditor
     { get => activeEditor; private set { if (ReferenceEquals(activeEditor, value)) return; activeEditor = value; PropertyChanged?.Invoke(this, new(null)); } }
-    /// <summary>Публикует переходы времени жизни редактора для обновления команд оболочки без обратного вызова конкретного представления.</summary>
+    /// <summary>Publishes editor lifetime transitions so shell commands update without a concrete View callback.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Создание доступно только в собственном корне или папке при отсутствии активной операции папки.</summary>
+    /// <summary>Creation is available only for an own root/folder while no folder operation is active.</summary>
     public bool CanCreate => !stopping && !archive.IsBusy && ActiveEditor is null && creator is not null && archive.SelectedFolder?.CanCreate == true;
-    /// <summary>Переименование дополнительно исключает корни сотрудников.</summary>
+    /// <summary>Rename additionally excludes employee roots.</summary>
     public bool CanRename => !stopping && !archive.IsBusy && ActiveEditor is null && renamer is not null && archive.SelectedFolder?.CanRename == true;
-    /// <summary>Удаление требует собственной некорневой папки и исключительного владения процессом подтверждения.</summary>
+    /// <summary>Deletion requires an own non-root folder and exclusive ownership of the confirmation workflow.</summary>
     public bool CanDelete => !stopping && !archive.IsBusy && ActiveEditor is null && deleter is not null && archive.SelectedFolder?.CanDelete == true;
 
-    /// <summary>Перемещение доступно для собственного некорневого источника при отсутствии операции иерархии.</summary>
+    /// <summary>Move is available for an own non-root source while no hierarchy operation is active.</summary>
     public bool CanMove => !stopping && !archive.IsBusy && ActiveEditor is null && mover is not null && archive.SelectedFolder?.CanRename == true;
 
-    /// <summary>Фиксирует один источник перетаскивания или окна назначения; само открытие не записывает данные.</summary>
+    /// <summary>Captures one source for either a drag or destination dialog; opening alone never writes.</summary>
     public FolderMoveViewModel BeginMove()
     {
         if (!CanMove) throw new InvalidOperationException("Folder move is unavailable.");
@@ -38,7 +38,7 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
         ActiveEditor = operation; return operation;
     }
 
-    /// <summary>Фиксирует подтверждённую цель без записи; удаление вызывает только явное подтверждение дочернего контроллера.</summary>
+    /// <summary>Captures the confirmed target without writing; only the child controller's explicit confirmation invokes deletion.</summary>
     public FolderDeleteViewModel BeginDelete()
     {
         if (!CanDelete) throw new InvalidOperationException("Folder deletion is unavailable.");
@@ -46,7 +46,7 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
         ActiveEditor = operation; return operation;
     }
 
-    /// <summary>Фиксирует выбранного родителя до открытия представления; поздняя навигация не перенаправляет запись.</summary>
+    /// <summary>Captures the selected parent before the view opens; later navigation cannot redirect the write.</summary>
     public IFolderNameEditor BeginCreate()
     {
         if (!CanCreate) throw new InvalidOperationException("Folder creation is unavailable.");
@@ -54,7 +54,7 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
         ActiveEditor = editor; return editor;
     }
 
-    /// <summary>Фиксирует выбранную некорневую папку до открытия представления.</summary>
+    /// <summary>Captures the selected non-root folder before the view opens.</summary>
     public IFolderNameEditor BeginRename()
     {
         if (!CanRename) throw new InvalidOperationException("Folder rename is unavailable.");
@@ -62,7 +62,7 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
         ActiveEditor = editor; return editor;
     }
 
-    /// <summary>Наблюдает закрытие редактора, применяет подтверждённое состояние и обновляет неопределённые результаты; повторные вызовы закрытия используют одну задачу.</summary>
+    /// <summary>Observes editor shutdown, applies confirmed state and refreshes uncertain outcomes; repeated close callbacks share one task.</summary>
     public Task CompleteAsync(IFolderOperation editor)
     {
         if (!completion.IsCompleted) return completion;
@@ -88,7 +88,7 @@ public sealed class FolderViewModel(ArchiveViewModel archive, FolderRenamer? ren
         finally { ActiveEditor = null; }
     }
 
-    /// <summary>Отменяет активную запись и дожидается сверки до освобождения модели архива владельцем.</summary>
+    /// <summary>Cancels the active write and drains reconciliation before the owning archive model is disposed.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

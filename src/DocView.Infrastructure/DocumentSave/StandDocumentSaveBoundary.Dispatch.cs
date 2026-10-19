@@ -56,8 +56,8 @@ public sealed partial class StandDocumentSaveBoundary
             }
             catch when (observed is not null)
             {
-                // Выделенные частные идентификаторы независимо наблюдались до отправки файла. Они допускают
-                // точную сверку, но не утверждение успешного содержимого, откат, очистку или повторную отправку.
+                // Allocated private identities were independently observed before file dispatch. They permit
+                // exact reconciliation, never a content-success claim, rollback, cleanup or another dispatch.
                 throw new DocumentSaveDispatchException(observed);
             }
             finally
@@ -71,7 +71,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Преобразует публикацию окончательного файла в одну условную версию документа, изображения и основного указателя; группу лиц не подтверждает.</summary>
+    /// <summary>Maps canonical file publication into one conditional document/image/main revision; no person group is claimed.</summary>
     private StandSaveCatalog PublishContent(StandSaveCatalog state, StandCatalogOperation operation)
     {
         var intent = operation.Intent; var ids = operation.Identities; var artifact = operation.Stage.Artifact;
@@ -93,7 +93,7 @@ public sealed partial class StandDocumentSaveBoundary
         {
             var type = Volatile.Read(ref directory).Types.Single(x => x.TypeId == intent.Properties.Values.TypeId);
             var values = intent.Properties.Values;
-            // Часы и значения по умолчанию стенда являются явными данными имитатора, не воспроизведением внутреннего устройства серверных триггеров.
+            // Stand clock/defaults are explicit simulator facts, not a reproduction of server trigger internals.
             var properties = new DocumentPropertySnapshot(ids.DocumentId, actorId, values,
                 values.Date?.ToDateTime(TimeOnly.MinValue), actorId, actorId, now, now, [], [], false,
                 type.HasCustomName, 0, DocumentPropertyFields.All);
@@ -143,18 +143,18 @@ public sealed partial class StandDocumentSaveBoundary
         };
     }
 
-    /// <summary>Находит только точную устойчивую операцию; названия, угаданные идентификаторы и совпадение количества байтов не используются.</summary>
+    /// <summary>Finds only an exact durable operation; titles, guessed identities and matching byte counts are never used.</summary>
     private static StandCatalogOperation RequireOperation(StandSaveCatalog state, Guid operationId) =>
         state.Operations.SingleOrDefault(x => x.OperationId == operationId) ?? throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
 
-    /// <summary>Находит уже проверенный ограниченный закрытый идентификатор неизменной замены без создания дополнительного массива.</summary>
+    /// <summary>Locates an already validated bounded private identity for immutable replacement, without materializing another array.</summary>
     private static int Index<T>(ImmutableArray<T> values, Func<T, bool> predicate)
     {
         for (int index = 0; index < values.Length; index++) if (predicate(values[index])) return index;
         throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
     }
 
-    /// <summary>Обеспечивает отдельную полную закрытую версию аудита даже для быстрого одинакового сохранения.</summary>
+    /// <summary>Ensures even a rapid identical save produces a distinct full private audit revision.</summary>
     private static DateTime NextTimestamp(StandSaveCatalog state)
     {
         DateTime latest = state.Documents.Select(x => x.Metadata.ModifiedAt).Concat(state.Images.Select(x => x.Metadata.ModifiedAt)).DefaultIfEmpty(DateTime.MinValue).Max();

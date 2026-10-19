@@ -6,55 +6,55 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Элемент дерева рабочих папок с постоянным идентификатором автоматизации; не требует типов WPF.</summary>
+/// <summary>A work-folder tree item with a stable automation identity; no WPF types are required.</summary>
 public sealed class FolderNode : INotifyPropertyChanged
 {
     private string name;
     private readonly ObservableCollection<FolderNode> children;
     private bool expanded, selected;
-    /// <summary>Создаёт элемент навигации из разрешённой рабочей области; каждый поставщик записи повторно проверяет полномочия.</summary>
+    /// <summary>Creates a navigation item from the authorized workspace; capability is rechecked by every write provider.</summary>
     public FolderNode(WorkFolderKey key, string name, IReadOnlyList<FolderNode> children, bool canManageFolders = false, bool canManageWork = false, FolderCounter? counter = null)
     {
         Key = key; this.name = name; Counter = counter; CanCreate = canManageFolders; CanManageWork = canManageWork || canManageFolders;
         this.children = new(children); Children = new(this.children); expanded = key.FolderId is null;
     }
-    /// <summary>Идентификаторы владельца и папки сохраняются при переименовании, меняется только подпись.</summary>
+    /// <summary>Owner/folder identity stays stable while a rename changes only the label.</summary>
     public WorkFolderKey Key { get; }
-    /// <summary>Сохранённая подпись папки; уведомления сохраняют выбор и раскрытие дерева при переименовании.</summary>
+    /// <summary>Stored folder caption; notifications preserve tree selection/expansion during a rename.</summary>
     public string Name => name;
-    /// <summary>Числа документов непосредственно в папке из достоверной рабочей области; потомки не учитываются.</summary>
+    /// <summary>Direct-folder counts from the authoritative workspace; never include descendants.</summary>
     public FolderCounter? Counter { get; private set; }
-    /// <summary>Форматирует счётчик по правилам прежней системы отдельно от редактируемого имени.</summary>
+    /// <summary>Legacy count formatting, kept separate from the editable stored name.</summary>
     public string Caption => Counter is null ? Name : Counter.Unread > 0 ? $"{Name} ({Counter.Unread}/{Counter.Total})" : $"{Name} ({Counter.Total})";
-    /// <summary>Выделяет папки с непрочитанными документами.</summary>
+    /// <summary>Highlights folders containing unread documents.</summary>
     public bool HasUnread => Counter?.Unread > 0;
-    /// <summary>Упорядоченные дочерние элементы с уведомлениями о подтверждённых добавлениях; изменениями владеет ArchiveViewModel.</summary>
+    /// <summary>Ordered children with collection notifications for confirmed creates; mutation is owned by ArchiveViewModel.</summary>
     public ReadOnlyObservableCollection<FolderNode> Children { get; }
-    /// <summary>Разрешает редактировать только собственные папки; поставщик повторно проверяет права при каждой записи.</summary>
+    /// <summary>Enables own-folder editing only; the provider rechecks authorization on every write.</summary>
     public bool CanRename => CanCreate && Key.FolderId.HasValue;
-    /// <summary>Удалять можно только собственные некорневые папки; поставщик повторно проверяет идентификатор и всё текущее поддерево.</summary>
+    /// <summary>Only own non-root folders can be deleted; the provider rechecks identity and the entire current subtree.</summary>
     public bool CanDelete => CanCreate && Key.FolderId.HasValue;
-    /// <summary>Собственные корни и папки принимают новые дочерние элементы; замещаемые архивы — нет.</summary>
+    /// <summary>Own roots and own folders accept new children; substituted archives do not.</summary>
     public bool CanCreate { get; }
-    /// <summary>Разрешает работу от имени уполномоченного сотрудника независимо от управления папками; SQL повторно проверяет каждое действие.</summary>
+    /// <summary>Permits work for this authorized employee independently of folder administration; SQL rechecks each action.</summary>
     public bool CanManageWork { get; }
-    /// <summary>Двустороннее состояние раскрытия; создание раскрывает путь назначения, не сворачивая другие ветви.</summary>
+    /// <summary>Two-way expansion state; creation expands the destination path without collapsing other branches.</summary>
     public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; Changed(nameof(IsExpanded)); } }
-    /// <summary>Передаёт выбор из модели в представление после создания и обновления; выбор пользователя поступает через SelectFolderAsync.</summary>
+    /// <summary>Model-to-view selection used after creation and refresh; user selection enters through SelectFolderAsync.</summary>
     public bool IsSelected { get => selected; internal set { if (selected == value) return; selected = value; Changed(nameof(IsSelected)); } }
-    /// <summary>Отслеживается привязкой заголовка дерева WPF.</summary>
+    /// <summary>Observed by the WPF tree header binding.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
     internal void ApplyName(string value) { name = value; Changed(nameof(Name)); Changed(nameof(Caption)); }
     internal void Append(FolderNode child) => children.Add(child);
     internal void ApplyCounter(FolderCounter? counter) { Counter = counter; Changed(nameof(Counter)); Changed(nameof(Caption)); Changed(nameof(HasUnread)); }
     private void Changed(string property) => PropertyChanged?.Invoke(this, new(property));
-    /// <summary>Постоянный селектор для целевого средства проверки интерфейса Windows.</summary>
+    /// <summary>Stable selector for the scoped Windows UI test driver.</summary>
     public string AutomationId => $"Folder.{Key.EmployeeId}.{Key.FolderId ?? 0}";
-    /// <summary>Автоматически раскрываются только корни сотрудников; глубокие уровни папок WPF загружает по требованию.</summary>
+    /// <summary>Only employee roots expand automatically; deep folder hierarchies remain lazy in WPF.</summary>
     public bool IsRoot => Key.FolderId is null;
 }
 
-/// <summary>Контроллер чтения MVVM и наблюдаемое состояние дерева архива, постраничного рабочего списка и карточки метаданных.</summary>
+/// <summary>MVVM read controller and observable state for the archive tree, paged work list and metadata card.</summary>
 /// <remarks>
 /// The View owns this framework-neutral controller and calls/awaits its methods on the presentation context. It owns bounded
 /// request slots; shutdown also drains the optional message queue and disposes the image preview.
@@ -76,18 +76,18 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
     private bool busy, cardBusy, hasMore;
     private int offset;
     private long selectionVersion;
-    /// <summary>Необязательная панель изображения только для чтения, принадлежащая модели архива; отсутствует в проверках и демонстрации только метаданных.</summary>
+    /// <summary>Optional read-only image pane, owned with the archive model; absent in metadata-only tests/demo.</summary>
     public PreviewViewModel? Preview { get; } = preview;
-    /// <summary>Необязательный контроллер чтения сообщений; принадлежит архиву и завершает работу вместе с ним.</summary>
+    /// <summary>Optional read-only message controller; owned and drained with this archive.</summary>
     public MessageViewModel? Messages { get; } = messages;
-    /// <summary>Необязательный владелец изменения сообщений и автоматического прочтения; создаётся MainWindow и завершается до общей истории.</summary>
+    /// <summary>Optional message mutation/automatic-read owner; initialized by MainWindow and drained before shared history.</summary>
     public MessageReadViewModel? ReadMarks { get; } = readMarks;
-    /// <summary>Постоянные идентификаторы выбранных заданий, по которым пассивное представление сохраняет множественный выбор при обновлении прочитанности.</summary>
+    /// <summary>Stable selected work identities used by the passive view to preserve multiple selection during read-state refresh.</summary>
     public IReadOnlyList<int> SelectedWorkItemIds { get; private set; } = [];
-    /// <summary>Синхронная защита замены: представление восстанавливает сохранённые идентификаторы, не считая сброс ItemsSource вводом пользователя.</summary>
+    /// <summary>Synchronous replacement guard: the view restores captured identities rather than interpreting ItemsSource reset as user input.</summary>
     public bool IsReconcilingSelection { get; private set; }
 
-    /// <summary>Делает чтение заданий и автоматические отметки недействительными до перехода общего View в контекст без заданий.</summary>
+    /// <summary>Invalidates work reads and automatic marks before the shared View switches to a non-work context.</summary>
     /// <remarks>Does not modify memberships or clear the authorized tree. Late completions of owned request slots are rejected.</remarks>
     public void DeactivateReadContext()
     {
@@ -97,36 +97,36 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         if (SelectedFolder is { } folder) folder.IsSelected = false;
     }
 
-    /// <summary>Уведомляет владеющий контекст представления, когда текущий запрос обновляет видимое состояние.</summary>
+    /// <summary>Notifies the owning presentation context after a current request updates visible state.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Проверенная иерархия текущей рабочей области прошедшего проверку подлинности пользователя.</summary>
+    /// <summary>Validated hierarchy for the current authenticated workspace.</summary>
     public IReadOnlyList<FolderNode> Folders { get => folders; private set => Set(ref folders, value); }
-    /// <summary>Только текущая ограниченная страница; заменяется целиком после успешной загрузки.</summary>
+    /// <summary>Only the current bounded page; replaced atomically after a successful load.</summary>
     public IReadOnlyList<WorkDocument> Documents { get => documents; private set => Set(ref documents, value); }
-    /// <summary>Текущая карточка метаданных; немедленно очищается при смене выбора или контекста.</summary>
+    /// <summary>Current metadata card; cleared immediately on selection/context changes.</summary>
     public DocumentDetails? Details { get => details; private set => Set(ref details, value); }
-    /// <summary>Папка, список которой отображается или загружается.</summary>
+    /// <summary>Folder whose list is being shown or loaded.</summary>
     public FolderNode? SelectedFolder { get => selectedFolder; private set => Set(ref selectedFolder, value); }
-    /// <summary>Видимая строка, запрошенная пользователем независимо от завершения загрузки карточки.</summary>
+    /// <summary>Visible row requested by the user, independently of card loading completion.</summary>
     public WorkDocument? SelectedDocument { get => selectedDocument; private set => Set(ref selectedDocument, value); }
-    /// <summary>Видимая пользователю информация о загрузке, пустом результате, отмене или диапазоне страниц.</summary>
+    /// <summary>User-visible loading, empty, cancellation or page-range information.</summary>
     public string Status { get => status; private set => Set(ref status, value); }
-    /// <summary>Безопасное описание ошибки с возможным действием; не содержит сообщения драйвера или содержимого документа.</summary>
+    /// <summary>Sanitized actionable failure text; contains no driver message or document content.</summary>
     public string Error { get => error; private set => Set(ref error, value); }
-    /// <summary>Запрос навигации или списка ещё принадлежит выделенному месту навигации.</summary>
+    /// <summary>A navigation/list request is still owned by the navigation slot.</summary>
     public bool IsBusy { get => busy; private set => Set(ref busy, value); }
-    /// <summary>Выделенное место метаданных загружает выбранный документ.</summary>
+    /// <summary>The metadata slot is loading the selected document.</summary>
     public bool IsCardBusy { get => cardBusy; private set => Set(ref cardBusy, value); }
-    /// <summary>Разрешает переход вперёд только после успешного результата проверки следующей страницы.</summary>
+    /// <summary>Enables forward paging only after a successful look-ahead result.</summary>
     public bool HasMore { get => hasMore; private set => Set(ref hasMore, value); }
-    /// <summary>Начало текущей страницы в серверном порядке.</summary>
+    /// <summary>Start of the current page in server ordering.</summary>
     public int Offset { get => offset; private set => Set(ref offset, value); }
 
-    /// <summary>Загружает разрешённую навигацию и первый корневой список. Для незарегистрированного имени входа явно показывает пустую рабочую область.</summary>
+    /// <summary>Loads authorized navigation and the first root list. An unregistered login produces an explicit empty-workspace state.</summary>
     public async Task RefreshAsync()
     { await RefreshCoreAsync(SelectedFolder?.Key); if (Error.Length == 0) ReadMarks?.Reconciled(); }
 
-    /// <summary>Согласует действие рабочей области, сохраняя текущую ограниченную страницу, если её папка существует.</summary>
+    /// <summary>Reconciles a workspace action while keeping the current bounded page when its folder survives.</summary>
     /// <remarks>Uses authoritative direct-folder counters to clamp a vanished last page before the list read.
     /// Unlike initial RefreshAsync, this does not force page zero after each write. No hidden card is probed.</remarks>
     public async Task RefreshCurrentAsync()
@@ -153,7 +153,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         }
     }
 
-    /// <summary>Меняет видимую папку и сбрасывает разбиение на страницы, делая прежнюю карточку недействительной до загрузки.</summary>
+    /// <summary>Switches the visible folder and resets paging, invalidating the previous card before loading.</summary>
     public Task SelectFolderAsync(FolderNode folder)
         => SelectFolderPageAsync(folder, 0);
     private Task SelectFolderPageAsync(FolderNode folder, int pageOffset)
@@ -161,7 +161,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         folder = Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key) ?? throw new ArgumentException("Folder is not in the visible workspace.");
         if (SelectedFolder is { } previous) previous.IsSelected = false;
         SelectedFolder = folder;
-        // Сначала задаём модель, чтобы уведомления выбора WPF не запустили второе чтение той же папки.
+        // Set the model first so WPF selection notifications cannot issue a second read for the same folder.
         var parents = Flatten(Folders).SelectMany(x => x.Children.Select(child => (child.Key, Parent: x))).ToDictionary(x => x.Key, x => x.Parent);
         var current = folder;
         while (parents.TryGetValue(current.Key, out var parent)) { parent.IsExpanded = true; current = parent; }
@@ -169,7 +169,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         return LoadPageAsync(pageOffset);
     }
 
-    /// <summary>Меняет одну страницу с сохранением серверного порядка; интерфейс разрешает действия только при известных границах.</summary>
+    /// <summary>Changes one page while retaining server ordering; the UI enables these actions only for known boundaries.</summary>
     public Task ChangePageAsync(int direction) => direction switch
     {
         1 when HasMore => LoadPageAsync(Offset + 100),
@@ -177,12 +177,12 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         _ => Task.CompletedTask
     };
 
-    /// <summary>Текущий порядок всего рабочего списка; пустое значение сохраняет исходный порядок по времени сообщения.</summary>
+    /// <summary>Current whole-work-list ordering; empty retains the source message-time default.</summary>
     public DocumentSort Sort { get; private set; } = DocumentSort.Default;
-    /// <summary>Подготавливает исходный порядок до навигации, избегая чтения ранее выбранной папки.</summary>
+    /// <summary>Prepares a source-style order before navigation, avoiding a read of the previously selected folder.</summary>
     public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort = sort; }
 
-    /// <summary>Делает прежние страницу и карточку недействительными и ожидает новую первую страницу через принадлежащее модели место навигации.</summary>
+    /// <summary>Invalidates the old page/card and awaits a new first page through the owned navigation slot.</summary>
     public Task SetSortAsync(DocumentSort sort)
     {
         ArgumentNullException.ThrowIfNull(sort);
@@ -190,17 +190,17 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         Sort = sort; return LoadPageAsync(0);
     }
 
-    /// <summary>Сохраняет одиночный или множественный выбор интерфейса по постоянным идентификаторам заданий до загрузки необязательной карточки одного документа.</summary>
+    /// <summary>Captures single/multiple UI selection by stable work identity before loading the optional single-document card.</summary>
     public Task SelectDocumentsAsync(IReadOnlyList<WorkDocument> selected, bool allowSingleCard = true)
     {
         if (selected.Any(d => !Documents.Contains(d))) throw new ArgumentException("Selection is not in the current page.");
         SelectedWorkItemIds = selected.Select(d => d.WorkItemId).Distinct().ToArray();
         return SelectDocumentAsync(allowSingleCard && selected.Count == 1 ? selected[0] : null);
     }
-    /// <summary>Очищает видимые выбор заданий и карточку, не меняя папку или разбиение на страницы.</summary>
+    /// <summary>Clears the visible Work selection/card without changing folder or paging state.</summary>
     public void ClearDocumentSelection() { SelectedWorkItemIds = []; SelectedDocument = null; Details = null; selection.Cancel(); ReadMarks?.CancelAutomatic(); Preview?.Clear(); Messages?.Clear(); }
 
-    /// <summary>Загружает метаданные видимой строки и необязательный предварительный просмотр, отклоняя устаревшие завершения на каждом шаге.</summary>
+    /// <summary>Loads a visible row's metadata and optional preview, rejecting stale completions at each stage.</summary>
     public async Task SelectDocumentAsync(WorkDocument? document)
     {
         external.Cancel();
@@ -225,7 +225,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         }
     }
 
-    /// <summary>Повторно загружает счётчики и текущую страницу после отметок, не открывая изображение заново и не возобновляя автоматическое прочтение после явной отметки «не прочитано».</summary>
+    /// <summary>Reloads counts/current page after marks without reopening the image or rearming automatic reading after an explicit unread.</summary>
     /// <remarks>The navigation slot invalidates superseded results. Selection may change during I/O; the currently selected IDs
     /// are retained at apply time, not the initiating mark's IDs. No UI dependency; the view restores these IDs synchronously.</remarks>
     public async Task ReconcileReadAsync()
@@ -264,7 +264,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         else if (applied) Messages?.Clear();
     }
 
-    /// <summary>Обновляет последствия отправки для сообщений и заданий, затем выбирает сохранённый следующий идентификатор, только если навигация всё ещё относится к источнику отправки.</summary>
+    /// <summary>Refreshes sent-message/work effects, then selects the captured next identity only if navigation still refers to the send source.</summary>
     /// <remarks>Used after composer close. Stable IDs survive resorting; an unavailable successor clears selection.
     /// Caller owns this task; normal navigation cancellation/error handling remains in the existing read slots.</remarks>
     public async Task ReconcileSendAsync(WorkFolderKey source, int? sentDocumentId, int? nextDocumentId, bool advance)
@@ -280,10 +280,10 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         await SelectDocumentsAsync(next is null ? [] : [next]);
     }
 
-    /// <summary>Отменяет незавершённое чтение; содержимое ранее выбранного документа остаётся очищенным.</summary>
+    /// <summary>Cancels outstanding reads; previously selected document contents stay cleared.</summary>
     public void Cancel() { external.Cancel(); ReadMarks?.Cancel(); selectionVersion++; navigation.Cancel(); selection.Cancel(); Preview?.Cancel(); Messages?.Cancel(); Status = "Загрузка отменена."; }
 
-    /// <summary>Повторно запрашивает разрешённую рабочую область, текущую страницу и карточку после уведомлений, не сбрасывая неизменившиеся навигацию и изображения.</summary>
+    /// <summary>Requeries the authorized workspace/current page/card after notifications without resetting unchanged navigation or images.</summary>
     /// <remarks>
     /// Called on the presentation context by NotificationCoordinator through the WPF dispatcher. All I/O uses
     /// existing ArchiveBrowser reads; no database contracts or writes change. User navigation cancels this slot.
@@ -352,17 +352,17 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         }
     }
 
-    /// <summary>Показывает зарегистрированную ошибку представления, не раскрывая произвольные сообщения исключений.</summary>
+    /// <summary>Surfaces a logged presentation failure without exposing arbitrary exception messages.</summary>
     public void ShowInteractionFailure() { Error = "Не удалось выполнить действие. Подробности записаны в журнале."; }
 
-    /// <summary>Применяет подтверждённое переименование по идентификатору, сохраняя текущие папку, документ и страницу, даже если выбор изменился во время сохранения.</summary>
+    /// <summary>Applies a confirmed rename by identity, preserving the current folder/document/page even if selection moved while saving.</summary>
     /// <remarks>The owner disables workspace refresh while the rename dialog exists, so a pre-write hierarchy read cannot overwrite this label.</remarks>
     public void ApplyRenamedFolder(WorkFolder folder)
     {
         Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key)?.ApplyName(folder.Name);
     }
 
-    /// <summary>Добавляет и выбирает подтверждённый дочерний элемент, очищает прежние список, карточку и просмотр и отменяет устаревшее чтение.</summary>
+    /// <summary>Appends and selects a confirmed new child, clearing the old list/card/preview and cancelling obsolete reads.</summary>
     /// <remarks>The owner prevents workspace refresh during the editor lifetime. Called/awaited on the presentation context.</remarks>
     public Task ApplyCreatedFolderAsync(WorkFolder folder)
     {
@@ -375,7 +375,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         return SelectFolderAsync(child);
     }
 
-    /// <summary>Повторно загружает достоверное состояние после удаления; выбирает сохранившегося родителя, только если выбор находился в удалённом поддереве.</summary>
+    /// <summary>Reloads authoritative state after deletion; selects the surviving parent only if the selection was in the removed subtree.</summary>
     /// <remarks>Clears stale documents/card/preview before the asynchronous read. Navigation elsewhere during confirmation is retained.</remarks>
     public Task ApplyDeletedFolderAsync(FolderDeletion deletion)
     {
@@ -384,16 +384,16 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         return RefreshCoreAsync(selectionRemoved ? deletion.Parent : SelectedFolder?.Key);
     }
 
-    /// <summary>Согласует всё упорядоченное дерево после подтверждённого перемещения и раскрывает и выбирает перемещённый источник, как перетаскивание в прежней системе.</summary>
+    /// <summary>Reconciles the entire ordered tree after a confirmed move and reveals/selects the moved source, as legacy drag does.</summary>
     public Task ApplyMovedFolderAsync(WorkFolder folder) => RefreshCoreAsync(folder.Key);
 
-    /// <summary>Показывает безопасный результат перемещения из контроллера, когда у перетаскивания нет собственного диалога ошибки.</summary>
+    /// <summary>Displays the controller's sanitized move outcome when drag has no owned dialog for its error.</summary>
     public void ShowFolderOperationError(string message) => Error = message;
 
-    /// <summary>Отменяет и наблюдает завершение метаданных, навигации и необязательного просмотра при закрытии окна архива.</summary>
+    /// <summary>Cancels and observes metadata, navigation and optional preview when the archive window closes.</summary>
     public async ValueTask DisposeAsync() { await external.DisposeAsync(); if (ReadMarks is not null) await ReadMarks.DisposeAsync(); selectionVersion++; Preview?.Cancel(); Messages?.Cancel(); await navigation.DisposeAsync(); await selection.DisposeAsync(); if (Preview is not null) await Preview.DisposeAsync(); if (Messages is not null) await Messages.DisposeAsync(); }
 
-    /// <summary>Добавляет одну ограниченную упорядоченную порцию, не перезапуская изображение, карточку или выбор для отметки прочтения.</summary>
+    /// <summary>Appends one bounded ordered portion without restarting media, card or read-mark selection.</summary>
     public Task LoadMoreAsync()
     {
         if (IsBusy || !HasMore || SelectedFolder is not { } folder) return Task.CompletedTask;
@@ -433,7 +433,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         Status = "Ошибка загрузки.";
     }
 
-    /// <summary>Строит уже проверенную иерархию владельцев в порядке L с корнем для каждого уполномоченного сотрудника.</summary>
+    /// <summary>Builds the already validated ownership hierarchy in L order, with a root for each authorized employee.</summary>
     private static IReadOnlyList<FolderNode> BuildTree(ArchiveWorkspace snapshot)
     {
         var children = snapshot.Folders.OrderBy(x => x.SortOrder).ToLookup(x => (x.Key.EmployeeId, x.ParentId));
@@ -449,7 +449,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             {
                 var nodes = descendants.Select(x => built[x.Key]).ToArray();
                 built[entry.Key] = new(entry.Key, entry.Name, nodes, editableOwners.Contains(entry.Key.EmployeeId), true, counts.GetValueOrDefault(entry.Key));
-                // Раскрываем пути к непрочитанным потомкам, как при обновлениях исходного WorkFolderNode; не суммируем их счётчики.
+                // Reveal paths to unread descendants, as legacy WorkFolderNode updates do; do not aggregate their counts.
                 if (nodes.Any(n => n.HasUnread || n.IsExpanded)) built[entry.Key].IsExpanded = true;
             }
             else

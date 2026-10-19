@@ -4,7 +4,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Ограниченное системное всплывающее окно MSHTML с сохранением ppDisp, opener и cookie внутри процесса владельца браузера.</summary>
+/// <summary>Bounded native MSHTML popup preserving ppDisp/opener/cookies within the browser owner's process.</summary>
 internal sealed class LegacyPopupWindow57 : Form
 {
     private readonly LegacyCookieBrowser browser;
@@ -53,7 +53,7 @@ internal sealed class LegacyPopupWindow57 : Form
     }
     private void Navigating(object? sender, WebBrowserNavigatingEventArgs args)
     {
-        // Только начальный ppDisp без выполненного перехода может инициализировать about:blank. Цели HTTP сохраняют точное зафиксированное происхождение.
+        // Only the initial non-navigated ppDisp may initialize about:blank. HTTP targets remain exact captured origins.
         bool blank = args.Url?.AbsoluteUri == "about:blank" && browser.Url is null;
         args.Cancel = !blank && (args.Url is null || !BrowserOrigins.IsHttp(args.Url) || !origins.Contains(BrowserOrigins.Origin(args.Url)));
         observe("PopupNavigation", args.Url?.AbsoluteUri, args.Cancel ? "Denied" : "Allowed");

@@ -1,17 +1,17 @@
 namespace DocView.Domain;
 
-/// <summary>Один выбранный тип документа с необязательным расширением на похожие типы и потомков.</summary>
+/// <summary>One selected document type with optional similar-type and descendant expansion.</summary>
 /// <remarks>Similar types use the legacy catalog relationship, not text similarity. Both flags may be combined.
 /// Catalog resolution belongs to the provider; this value neither snapshots IDs nor grants document access.</remarks>
 public sealed record DocumentTypeSelection
 {
-    /// <summary>Положительный идентификатор каталога типов документов.</summary>
+    /// <summary>Positive identity from the document-type catalog.</summary>
     public int TypeId { get; }
-    /// <summary>Определить похожие типы каталога до раскрытия потомков.</summary>
+    /// <summary>Resolve the catalog's similar types before descendant expansion.</summary>
     public bool Similar { get; }
-    /// <summary>Включить каждый определённый тип и его потомков.</summary>
+    /// <summary>Include each resolved type and its descendants.</summary>
     public bool Descendants { get; }
-    /// <summary>Фиксирует явный выбор независимо от интерфейса и синтаксиса поставщика.</summary>
+    /// <summary>Captures an explicit selection independently of UI and provider syntax.</summary>
     public DocumentTypeSelection(int typeId, bool similar = false, bool descendants = false)
     {
         if (typeId <= 0) throw new ArgumentOutOfRangeException(nameof(typeId));
@@ -19,14 +19,14 @@ public sealed record DocumentTypeSelection
     }
 }
 
-/// <summary>Объединение выбранных типов документов; более узкие дубликаты не отбрасывают более широкие варианты.</summary>
+/// <summary>Union of document-type selections; DIV-018 prevents narrower duplicates from discarding broader ones.</summary>
 /// <remarks>Used by XML search and future type pickers. Owns immutable selections, deduplicating only exact
 /// ID/flag triples. Resolution occurs at execution against the catalog, within the found-set transaction.</remarks>
 public sealed class DocumentTypeCriterion : DocumentCriterion
 {
-    /// <summary>Каждый выбранный вариант входит в объединение независимо от порядка ввода.</summary>
+    /// <summary>Every selection contributes to the union, irrespective of input order.</summary>
     public IReadOnlyList<DocumentTypeSelection> Selections { get; }
-    /// <summary>Ограничивает и фиксирует выбор до асинхронного выполнения.</summary>
+    /// <summary>Bounds and captures the selections before asynchronous execution.</summary>
     public DocumentTypeCriterion(IReadOnlyList<DocumentTypeSelection> selections)
     {
         ArgumentNullException.ThrowIfNull(selections);

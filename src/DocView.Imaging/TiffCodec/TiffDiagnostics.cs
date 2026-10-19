@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Монотонные измерения внутри рабочего процесса, одинаково используемые двумя адаптерами выбранных кодеков.</summary>
+/// <summary>Worker-local monotonic measurements shared symmetrically by the two selected codec adapters.</summary>
 public sealed class TiffDiagnostics : IDisposable
 {
     [ThreadStatic] private static TiffDiagnostics? current;
@@ -20,14 +20,14 @@ public sealed class TiffDiagnostics : IDisposable
     private long libraryFirstStart, libraryRootStart, libraryUnionTicks;
     private TiffDiagnostics(bool captureLibraryCalls)
     { previous = current; current = this; libraryCalls = captureLibraryCalls ? [] : null; }
-    /// <summary>Начинает один синхронный запрос рабочего процесса; области восстанавливают предыдущий контекст потока.</summary>
+    /// <summary>Begins one synchronous worker request; scopes restore their previous thread context.</summary>
     public static TiffDiagnostics BeginRequest(bool? captureLibraryCalls = null) =>
         new(captureLibraryCalls ?? Environment.GetEnvironmentVariable("DOCVIEW_CODEC_INTERVALS") == "1");
-    /// <summary>Возвращает идентификатор реализации, скомпилированной в этот рабочий процесс.</summary>
+    /// <summary>Returns the identity of the implementation compiled into this worker.</summary>
     public static TiffBackendIdentity Identity() => TiffCodec.Tiff.Identity();
     internal static IDisposable Measure(string stage, bool inclusive = false) => new Timing(current, stage, inclusive);
     internal static LibraryTiming? MeasureLibrary(string library) => current?.libraryCalls is not null ? new(current, library) : null;
-    /// <summary>Фиксирует ограниченные суммы стадий. Вложенные включительные интервалы нельзя складывать.</summary>
+    /// <summary>Snapshots bounded stage aggregates. Nested inclusive intervals must never be summed.</summary>
     public TiffRequestDiagnostics Snapshot()
     {
         var identity = Identity();
@@ -46,7 +46,7 @@ public sealed class TiffDiagnostics : IDisposable
             LibraryCalls = libraryCalls is null ? null : new("Stopwatch", libraryCalls.ToArray(), directCalls, droppedCalls,
                 droppedCalls == 0, "SelectedTiffApiUntilSnapshotIncludingIoCallbacks.NotWholeAction")
         };
-        // Делим существующий ответ 8 КиБ с полями ошибки и геометрии; необязательный захват не должен нарушать IPC.
+        // Share the existing 8 KiB reply with failure/geometry fields; optional capture never breaks IPC.
         while (System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length > 4096)
         {
             if (result.LibraryCalls is { Intervals.Length: > 0 } calls)
@@ -58,7 +58,7 @@ public sealed class TiffDiagnostics : IDisposable
         }
         return result;
     }
-    /// <summary>Восстанавливает предыдущий контекст измерения.</summary>
+    /// <summary>Restores the previous measurement context.</summary>
     public void Dispose() => current = previous;
     internal sealed class LibraryTiming(TiffDiagnostics owner, string library) : IDisposable
     {

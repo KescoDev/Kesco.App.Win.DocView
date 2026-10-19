@@ -7,7 +7,7 @@ using DocView.Application;
 
 namespace DocView.DataAccess;
 
-/// <summary>Центральная граница соединения SQL Server, выполнения ADO.NET и Dapper и обработки ошибок адаптеров хранения.</summary>
+/// <summary>Central SQL Server connection, ADO.NET/Dapper execution and error boundary for persistence adapters.</summary>
 /// <remarks>
 /// Immutable and safe to share. Each call owns a pooled connection and buffered result, with asynchronous
 /// open/execute/disposal, a finite command timeout and propagated cancellation. No UI context is captured.
@@ -27,7 +27,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
     private readonly string databaseKey;
     private readonly IManagementDiagnostics? management;
 
-    /// <summary>Создаёт исполнитель; вызывающая сторона задаёт конфигурацию, но не журналирует строку соединения.</summary>
+    /// <summary>Creates an executor; the caller supplies configuration but never logs the connection string.</summary>
     public SqlDatabaseExecutor(string connectionString, ILogger<SqlDatabaseExecutor> logger, int commandTimeoutSeconds = DatabaseAwareDeadline.CommandTimeoutSeconds,
         bool resolveLegacyWorkstation = false, ISqlDiagnosticPublisher? diagnostics = null, string databaseKey = "DS_doc", IManagementDiagnostics? management = null)
     {
@@ -55,7 +55,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         CancellationToken token, CommandType commandType = CommandType.Text)
         => ExecuteAsync<T>(operationName, sql, parameters, token, commandType, false, true);
 
-    /// <summary>Управляет освобождением и откатом необязательной транзакции и сохраняет подтверждённую фиксацию даже при последующей отмене.</summary>
+    /// <summary>Owns optional transaction disposal/rollback and preserves confirmed commits even if cancellation arrives afterwards.</summary>
     private async Task<IReadOnlyList<T>> ExecuteAsync<T>(string operationName, string sql, object? parameters,
         CancellationToken cancellationToken, CommandType commandType, bool write, bool nonAtomicWrite = false)
     {
@@ -84,7 +84,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
             observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true, rawConnection: actualConfiguration);
             var command = new CommandDefinition(sql, new ObservedDapperParameters(parameters, observation, actual => ApplyCommandBudget(actual, operationName)), transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
-            if (nonAtomicWrite) committing = true; // Любой оператор может зафиксировать изменения; последующая ошибка не доказывает откат.
+            if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.
 
             var rows = await connection.QueryAsync<T>(command).ConfigureAwait(false);
             var result = rows.AsList().AsReadOnly();
@@ -115,7 +115,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
         finally { observation?.End(outcome == "Cancelled" ? OperationOutcome.Cancelled : outcome == "Timeout" ? OperationOutcome.Timeout : OperationOutcome.Error); logger.LogInformation("Database operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); }
     }
 
-    /// <summary>Отделяет превышение времени и ошибки аутентификации от транспортных сбоев; неизвестные ошибки SQL остаются ошибками выполнения.</summary>
+    /// <summary>Separates timeout/authentication from transport faults; unknown SQL failures stay execution errors.</summary>
     internal static DatabaseFailureKind Classify(int number) => number switch
     {
         -2 => DatabaseFailureKind.Timeout,

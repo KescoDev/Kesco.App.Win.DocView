@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Объединяет точную область подписи только для чтения с общим портом подготовки черновика рабочего стола.</summary>
+/// <summary>Combines exact readonly signature scope with the common desktop draft preparation port.</summary>
 /// <remarks>Composition creates one adapter per readonly signature panel. The callback routes to the
 /// shared editing host on the presentation context; no second draft, fake save or permission derives from
 /// readonly pixels. Caller owns the cancellable preparation task before B11 reserves/writes the signature.</remarks>

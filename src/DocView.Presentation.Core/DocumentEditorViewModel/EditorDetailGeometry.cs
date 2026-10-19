@@ -3,13 +3,13 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Точная исходная обрезка и размещение в существующей логической геометрии наложения полной страницы.</summary>
+/// <summary>Exact source crop plus placement in the existing full-page logical overlay geometry.</summary>
 public sealed record EditorDetailViewport(EditingRectangle Source, EditingRectangle Placement, int Width, int Height);
 
-/// <summary>Чистое преобразование видимых DIP в исходную область интереса по существующей обрезке и преобразованию D4.</summary>
+/// <summary>Pure visible DIP to source-native ROI mapping through the existing crop/D4 transform.</summary>
 public static class EditorDetailGeometry
 {
-    /// <summary>Запрашивает детализацию только при недостаточной плотности обзора; TIFF не выдумывает исходные отсчёты.</summary>
+    /// <summary>Requests details only where overview density is insufficient; TIFF never invents source samples.</summary>
     public static EditorDetailViewport? For(EditingPage page, EditorDisplayLayout layout, EditorViewportMetrics viewport,
         double scrollX, double scrollY)
     {
@@ -19,8 +19,8 @@ public static class EditorDetailGeometry
         double densityX = layout.Width * viewport.PixelsPerUnitX / layout.RenderWidth;
         double densityY = layout.Height * viewport.PixelsPerUnitY / layout.RenderHeight;
         if (densityX <= 1.01 && densityY <= 1.01) return null;
-        // Увеличение растрового изображения, уже отрисованного в собственном разрешении, не выявляет
-        // дополнительных исходных отсчётов. Сохраняем векторные детали PDF и уменьшенную растровую область ROI.
+        // Enlarging a raster already rendered at native resolution cannot reveal
+        // additional source samples. Keep PDF vector detail and reduced raster ROI.
         if (page.Geometry.Space != EditingCoordinateSpace.PdfPoints &&
             layout.RenderWidth >= layout.Geometry.Width && layout.RenderHeight >= layout.Geometry.Height) return null;
         double left = Math.Min(scrollX, layout.Width), top = Math.Min(scrollY, layout.Height);

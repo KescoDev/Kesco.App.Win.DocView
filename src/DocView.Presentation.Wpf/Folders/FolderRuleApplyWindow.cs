@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный выбор области с единственным выбором, признаком вложенных папок и явными просмотром и применением.</summary>
+/// <summary>Source scope chooser with a single selection, nested-folder flag and explicit preview/application.</summary>
 /// <remarks>Replaces PropertiesFolderRuleApplyDialog. IDs, not captions, determine scope and destination.
 /// Virtualized path list retains source hierarchy labels without eagerly realizing a complete visual tree.
 /// The ViewModel checks known conflicts, distinguishes exact history from server acknowledgement and owns completion.</remarks>

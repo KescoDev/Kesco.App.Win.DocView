@@ -2,16 +2,16 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Строгая проверка структуры записи восстановления, общая для управления операцией и устойчивых технических адаптеров.</summary>
+/// <summary>Strict recovery-record shape checks shared by orchestration and durable technical adapters.</summary>
 /// <remarks>A valid record proves recorded observations only; it does not grant current access or server idempotency.</remarks>
 public static class DocumentSaveJournalRules
 {
-    /// <summary>Признак пересечения устойчивого барьера отправки, запрещающего автоматическое повторное отправление.</summary>
+    /// <summary>Whether the record crosses the durable dispatch barrier and forbids automatic resubmission.</summary>
     public static bool MayHaveDispatched(DocumentSaveJournalEntry entry) => entry.Phase is
         DocumentSavePhase.DispatchIntent or DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
         DocumentSavePhase.Finalized or DocumentSavePhase.Completed;
 
-    /// <summary>Отклоняет невозможные и неполные сочетания идентичности и фазы до использования их подтверждений при восстановлении.</summary>
+    /// <summary>Rejects impossible or partial identity/phase combinations before recovery uses their evidence.</summary>
     public static void Validate(DocumentSaveJournalEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -43,11 +43,11 @@ public static class DocumentSaveJournalRules
             throw new InvalidDataException("Invalid save recovery record.");
         entry.Artifact?.Validate(); entry.Identities?.Validate();
         entry.ExpectedImage.Validate();
-        // Сохраняем даже неожиданные положительные идентификаторы ответа как наблюдения для сверки.
-        // Только ConfirmsContent может связать их с одобренным назначением и источником.
+        // Preserve even unexpected positive response IDs as observations for reconciliation.
+        // Only ConfirmsContent may bind them to the approved destination/source.
     }
 
-    /// <summary>Сверяет точную разрешённую проверку со всеми физическими сведениями промежуточного файла и положительными достоверными идентификаторами.</summary>
+    /// <summary>Checks an exact authorized probe against all physical staged facts and positive canonical identities.</summary>
     public static bool ConfirmsContent(DocumentSaveJournalEntry entry, DocumentSaveProbe? probe)
     {
         Validate(entry);
@@ -69,7 +69,7 @@ public static class DocumentSaveJournalRules
             (probe.Completed & ~entry.Required) == 0 && (probe.Completed & entry.Completed) == entry.Completed;
     }
 
-    /// <summary>Проверяет условные обновления только вперёд, не меняя неизменные сведения запроса, происхождения и целостности.</summary>
+    /// <summary>Checks forward-only conditional updates without altering immutable request/provenance/integrity facts.</summary>
     /// <remarks>Only a caller with proven no-effects may request DispatchIntent→Aborted. The journal does not
     /// establish that proof itself; this edge cannot be used to infer retry permission after a transport error.</remarks>
     public static void ValidateTransition(DocumentSaveJournalEntry? before, DocumentSaveJournalEntry next)

@@ -3,7 +3,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Обрезка, поворот средствами формата и отражение без аннотаций только рабочего процесса на изолированной одностраничной выходной копии.</summary>
+/// <summary>Worker-only native crop/rotation and annotation-free mirror on an isolated one-page output copy.</summary>
 /// <remarks>The enclosing writer must import into a private single-page document before calling, keeping
 /// shared source/resources untouched. Owns its loaded page/matrix/rectangle; caller owns the document and
 /// serialization/reopen. No rasterization, DB access, permission grant or save receipt. Errors may leave
@@ -12,7 +12,7 @@ namespace DocView.Imaging;
 /// because PDFium's annotation transform changes Rect without a complete appearance transformation.</remarks>
 public static class PdfNativePageEditing
 {
-    /// <summary>Применяет зафиксированные исходные обрезку и отражения, затем четверти оборота по часовой стрелке ровно один раз.</summary>
+    /// <summary>Applies captured source-space crop/flips then clockwise quarter turns exactly once.</summary>
     /// <remarks>Single-page isolation is mandatory: the native content transform also updates pattern
     /// resource matrices, which must not alter other pages in a shared output/source document. CPU/native
     /// work is synchronous only inside the separately supervised worker; its caller owns cancellation.</remarks>
@@ -28,7 +28,7 @@ public static class PdfNativePageEditing
         try
         {
             var actual = PdfNativeGeometry.Read(page);
-            // Импорт может материализовать унаследованные непосредственные рамки; сравниваем действующий смысл с исследованным источником.
+            // Import may materialize inherited direct boxes; compare effective semantics against the inspected source.
             if (actual.QuarterTurns != prepared.Pdf.QuarterTurns || actual.EffectiveBox != prepared.Pdf.EffectiveBox ||
                 fpdfview.FPDF_GetPageWidthF(page) != prepared.Width || fpdfview.FPDF_GetPageHeightF(page) != prepared.Height)
                 throw new FileMetadataMismatchException();
@@ -54,7 +54,7 @@ public static class PdfNativePageEditing
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Однократно оборачивает исходное содержимое обрезкой и аффинной матрицей выходных координат, сохраняя текст и ресурсы.</summary>
+    /// <summary>Wraps original content once in an output-space clip/affine matrix, preserving text/resources.</summary>
     private static void Mirror(FpdfPageT page, PdfSourceGeometry geometry, PageRenderRegion crop, int turns, CancellationToken token)
     {
         int annotations = fpdf_annot.FPDFPageGetAnnotCount(page);
@@ -75,14 +75,14 @@ public static class PdfNativePageEditing
         if (objects < 0) throw new InvalidDataException("Invalid native PDF content count.");
         if (objects != 0 && fpdf_transformpage.FPDFPageTransFormWithClip(page, matrix, clip) == 0)
             throw new UnsupportedDocumentFeaturesException();
-        // Страницы без содержимого и слоёв пусты; их геометрию можно менять без создания вымышленного потока содержимого.
+        // No-content/no-layer pages are blank; their geometry can change without fabricating a content stream.
         fpdf_edit.FPDFPageSetRotation(page, 0);
         fpdf_transformpage.FPDFPageSetMediaBox(page, 0, 0, clip.Right, clip.Top);
         fpdf_transformpage.FPDFPageSetCropBox(page, 0, 0, clip.Right, clip.Top);
         if (turns != 0) fpdf_edit.FPDFPageSetRotation(page, turns);
     }
 
-    /// <summary>Отклоняет неконечные и непредставимые исходные координаты до передачи через ABI float PDFium.</summary>
+    /// <summary>Rejects nonfinite/unrepresentable native coordinates before crossing PDFium's float ABI.</summary>
     private static float Single(double value)
     {
         float result = (float)value;

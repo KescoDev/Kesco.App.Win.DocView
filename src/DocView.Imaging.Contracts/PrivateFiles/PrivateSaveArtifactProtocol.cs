@@ -1,37 +1,37 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытое неизменное подтверждение артефакта без свойств документа, пользовательских путей и повторно исполнимых запросов.</summary>
+/// <summary>Private immutable artifact evidence retained without document properties, user paths or replayable requests.</summary>
 public sealed record PrivateSaveArtifactDescriptor(Guid ArtifactId, string Format, int Pages, long Bytes, string Sha256);
 
-/// <summary>Одна управляемая команда копирования, чтения и удаления; только доверенная инфраструктура определяет временную исходную рабочую область.</summary>
+/// <summary>One owned copy/read/delete command; only trusted Infrastructure resolves the temporary source workspace.</summary>
 /// <remarks>Copy never mutates or deletes source. Root/Workspace/fingerprint are private stdio data, never CLI/log fields.
 /// This is filesystem durability, not a SQL/native save receipt or authority to reset a document's dirty state.</remarks>
 public sealed record PrivateSaveArtifactRequest(string Root, string Action, Guid OperationId,
     PrivateSaveArtifactDescriptor? Artifact = null, string? SourceWorkspace = null, int Version = 1);
 
-/// <summary>Подтверждение из замкнутого набора после физической проверки; ошибки не раскрывают пути, содержимое и сообщения исключений.</summary>
+/// <summary>Closed acknowledgement after physical validation; errors expose no paths, content or exception messages.</summary>
 public sealed record PrivateSaveArtifactReply(Guid OperationId, Guid ArtifactId, bool Sealed = false,
     bool Removed = false, string? Error = null, int Version = 1);
 
-/// <summary>Пределы области, идентификаторов и байтов закрытых артефактов сохранения, общие для родителя и изолированного файлового процесса.</summary>
+/// <summary>Scope, identity and byte bounds for private save artifacts shared by parent and isolated filesystem host.</summary>
 public static class PrivateSaveArtifactProtocol
 {
-    /// <summary>Ограниченная скалярная запись владения без байтов документа и наборов метаданных изображений.</summary>
+    /// <summary>Bounded scalar ownership record, never document bytes or imaging metadata batches.</summary>
     public const int MaximumRecordBytes = 8192;
-    /// <summary>Предел пакета закрытых команд и подтверждений.</summary>
+    /// <summary>Private command/acknowledgement framing limit.</summary>
     public const int MaximumMessageBytes = 16384;
-    /// <summary>Максимум незавершённых записей операций, включая прерванные копии.</summary>
+    /// <summary>Maximum unresolved operation records, including interrupted copies.</summary>
     public const int MaximumOperations = 256;
-    /// <summary>Зарезервированный дисковый объём всех сохранённых описаний, включая копирование, прерванное до закрепления.</summary>
+    /// <summary>Reserved disk budget across persisted descriptors, including copies interrupted before sealing.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
-    /// <summary>Предел одного сжатого файла; потоковая передача не выделяет такой объём памяти.</summary>
+    /// <summary>One compressed file bound; streaming does not allocate this many bytes.</summary>
     public const long MaximumArtifactBytes = 1024L * 1024 * 1024;
-    /// <summary>Буквальная отметка владения этого закрытого хранилища.</summary>
+    /// <summary>Literal ownership marker for this private store.</summary>
     public const string Marker = "DOCVIEW-SAVE-ARTIFACTS-v1";
-    /// <summary>Место пользователя, независимое от временных областей редактирования и каталогов приложения и журналов.</summary>
+    /// <summary>Per-user location independent of temporary editing workspaces and executable/log directories.</summary>
     public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "SaveArtifacts");
 
-    /// <summary>Ограничивает право копирования и удаления хранилищем по умолчанию либо одним уникально названным тестовым каталогом TEMP.</summary>
+    /// <summary>Limits copy/delete authority to the default store or one uniquely named TEMP fixture.</summary>
     public static string ValidateRoot(string root)
     {
         if (string.IsNullOrWhiteSpace(root) || root.Length > 2048 || !Path.IsPathFullyQualified(root) || root.StartsWith(@"\\", StringComparison.Ordinal))
@@ -47,7 +47,7 @@ public static class PrivateSaveArtifactProtocol
         throw new ArgumentException("Private artifact store is outside its owned scope.");
     }
 
-    /// <summary>Проверяет реальные неизменные скалярные подтверждения без декодирования и доверия расширению имени файла.</summary>
+    /// <summary>Validates native immutable scalar evidence without decoding or trusting a filename suffix.</summary>
     public static void ValidateDescriptor(PrivateSaveArtifactDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
@@ -57,7 +57,7 @@ public static class PrivateSaveArtifactProtocol
             throw new ArgumentException("Invalid private save artifact evidence.");
     }
 
-    /// <summary>Отклоняет противоречивые версии, действия и исходные идентификаторы до работы с файловой системой.</summary>
+    /// <summary>Rejects contradictory versions/actions/source identities before any filesystem work.</summary>
     public static void Validate(PrivateSaveArtifactRequest request)
     {
         ArgumentNullException.ThrowIfNull(request); _ = ValidateRoot(request.Root);
@@ -73,7 +73,7 @@ public static class PrivateSaveArtifactProtocol
         if (request.Version != 1 || request.OperationId == Guid.Empty || !valid) throw new ArgumentException("Invalid private artifact command.");
     }
 
-    /// <summary>Определяет только закрытый файл данной операции; переданное вызывающей стороной имя и рекурсивный путь не принимаются.</summary>
+    /// <summary>Derives only this operation's private file; no caller-provided basename or recursive path is accepted.</summary>
     public static string Resolve(string root, Guid operationId, PrivateSaveArtifactDescriptor artifact)
     {
         string full = ValidateRoot(root); ValidateDescriptor(artifact);

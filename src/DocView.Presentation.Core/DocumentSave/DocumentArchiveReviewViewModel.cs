@@ -5,42 +5,42 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Различные зафиксированные проверки; удаление электронных данных отличается от удаления печатного изображения.</summary>
+/// <summary>Distinct captured reviews; electronic data deletion is not printed-image deletion.</summary>
 public enum DocumentArchiveReviewKind
 {
-    /// <summary>Отдельная проверка сохраняемого документа, описания и известного состава двух документов.</summary>
+    /// <summary>Detached survivor/description and known inventory review for two documents.</summary>
     Merge,
-    /// <summary>Подтверждение всего зафиксированного документа, а не одного изображения.</summary>
+    /// <summary>Confirmation of the whole captured document, never just an image.</summary>
     DocumentDelete,
-    /// <summary>Подтверждение удаления электронных данных, отдельное от печатного изображения.</summary>
+    /// <summary>Confirmation of electronic data deletion, distinct from a printed image.</summary>
     ElectronicFormDelete
 }
 
-/// <summary>Конечные наблюдения проверки и собственного механизма; серверное подтверждение ограничено исходной границей.</summary>
+/// <summary>Review/native terminal observations; server confirmation is scoped to the original boundary.</summary>
 public enum DocumentArchiveReviewOutcome
 {
-    /// <summary>После отказа, закрытия крестиком или отмены принятого выбора нет.</summary>
+    /// <summary>No accepted choice after No/X/cancellation.</summary>
     Cancelled,
-    /// <summary>Полные текущие сведения отличаются от зафиксированного исходного состояния.</summary>
+    /// <summary>Complete current facts differ from the captured baseline.</summary>
     Conflict,
-    /// <summary>Зафиксированная цель не имеет немедленно необходимого разрешения записи.</summary>
+    /// <summary>Captured target lacks the immediate required write permission.</summary>
     Denied,
-    /// <summary>Проверка не может выполняться через доказанный исходный серверный контракт.</summary>
+    /// <summary>Review cannot execute through a proven original server contract.</summary>
     CapabilityUnavailable,
-    /// <summary>Исходная граница собственного сервера ответила штатно, и наблюдаемые постусловия сохранены.</summary>
+    /// <summary>The original native server boundary replied normally and its observed postconditions were retained.</summary>
     ServerConfirmed,
-    /// <summary>Часть исходных изменений могла зафиксироваться; разрешено только точное историческое восстановление.</summary>
+    /// <summary>Some original effects may have committed; only exact historical recovery is allowed.</summary>
     OutcomeUnknown
 }
 
-/// <summary>Явный конечный адаптер подтверждения без записей в архив и предполагаемых серверных разрешений.</summary>
+/// <summary>Explicit, finite confirmation adapter without archive writes or guessed server permission.</summary>
 public interface IDocumentArchiveReviewInteraction : IDocumentMergeChoiceInteraction
 {
-    /// <summary>Подтверждает именно этот зафиксированный документ или цель электронных данных; отказ и крестик возвращают false.</summary>
+    /// <summary>Confirms exactly this captured document or electronic data target; No/X returns false.</summary>
     Task<bool> ConfirmDeletionAsync(DocumentArchiveReviewKind kind, DocumentMergeFacts target, CancellationToken token);
 }
 
-/// <summary>Переносимая проверка архива с подключением, использующая существующие правила объединения и свежие полные метаданные.</summary>
+/// <summary>Portable connected archive review using existing merge rules and fresh complete metadata.</summary>
 /// <remarks>An explicitly composed native boundary executes original SQL after full fresh admission;
 /// review-only composition retains its capability refusal. Server-confirmed and uncertain effects are
 /// distinct; recovery reads the retained receipt without repeating writes. Closing joins owned tasks.</remarks>
@@ -55,7 +55,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
     private bool closing;
     private Task? shutdown;
 
-    /// <summary>Фиксирует одну цель или различные цели объединения с одинаковыми полномочиями без ввода-вывода и изменений.</summary>
+    /// <summary>Captures one target, or distinct same-authority merge targets, without IO or mutation.</summary>
     public DocumentArchiveReviewViewModel(DocumentArchiveReviewKind kind, DocumentMergeFacts first,
         DocumentMergeFacts? second, IDocumentSaveTargetCatalog? catalog, IDocumentArchiveReviewInteraction interaction, ILoggerFactory logging,
         INativeArchiveMutationWorkflow? native = null)
@@ -84,7 +84,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Восстанавливает точные исторические цели, связанные с исполнителем, после перезапуска; Confirm остаётся запрещённым даже при исчезновении текущего источника.</summary>
+    /// <summary>Restores exact actor-bound historical targets after restart; Confirm stays disabled even when current source vanished.</summary>
     public void RestoreNativeOperation(NativeArchiveMutationRequest request, NativeArchiveMutationResult previous)
     {
         request.Validate();
@@ -96,25 +96,25 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
         if (MergeChoice is not null) MergeChoice.RestoreHistoricalSelection(request.Merge!);
         submitted = request; Apply(previous);
     }
-    /// <summary>Конкретное зафиксированное проверяемое действие.</summary>
+    /// <summary>The distinct captured action being reviewed.</summary>
     public DocumentArchiveReviewKind Kind { get; }
-    /// <summary>Известные неизменяемые метаданные, а не полный серверный состав передачи.</summary>
+    /// <summary>Known immutable metadata, never a full server transfer inventory.</summary>
     public DocumentMergeFacts First { get; }
-    /// <summary>Вторая неизменяемая цель объединения; null для удаления.</summary>
+    /// <summary>Second immutable merge target; null for deletion.</summary>
     public DocumentMergeFacts? Second { get; }
-    /// <summary>Существующее состояние сохраняемого документа, описания и конфликтов по структуре источника без выполнения.</summary>
+    /// <summary>Existing source-shaped survivor/description/conflict state, without execution.</summary>
     public DocumentMergeSelectionViewModel? MergeChoice { get; }
-    /// <summary>Конечное наблюдение проверки, отдельное от подтверждений сохранения и удаления.</summary>
+    /// <summary>Terminal review observation, separate from save/deletion receipts.</summary>
     public DocumentArchiveReviewOutcome? Outcome { get; private set; }
-    /// <summary>Безопасное видимое состояние проверки. Неизвестный состав никогда не представляется пустой коллекцией.</summary>
+    /// <summary>Safe visible review state. Unknown inventory is never represented as an empty collection.</summary>
     public string Status { get; private set; } = "Проверьте выбранные документы. Выполнение недоступно в текущем подключении.";
-    /// <summary>Владеет чтением текущих сведений и явным подтверждением; никогда не отправляет изменение.</summary>
+    /// <summary>Owns current-facts reads and explicit confirmation; never dispatches a mutation.</summary>
     public AsyncUiCommand ConfirmCommand { get; }
-    /// <summary>Читает только долговременное историческое подтверждение зафиксированного изменения без повторных серверных вызовов.</summary>
+    /// <summary>Reads only the captured mutation's durable historical receipt, without repeating server calls.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Ограниченное фактическое наблюдение собственного механизма; null для путей одной проверки или без отправки.</summary>
+    /// <summary>Scoped actual native observation; null for review-only/undispatched paths.</summary>
     public NativeArchiveMutationResult? NativeResult { get; private set; }
-    /// <summary>Настроенная исходная граница собственного механизма; имитация серверного состава передачи не подразумевается.</summary>
+    /// <summary>Configured original native boundary; no server-transfer inventory simulation is implied.</summary>
     public bool HasNativeBoundary => native is not null;
 
     private async Task ConfirmAsync(CancellationToken token)
@@ -162,12 +162,12 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
         }
     }
 
-    /// <summary>Свежее чтение каждой полной зафиксированной цели с независимыми конечными сроками.</summary>
+    /// <summary>Fresh read of each complete captured target with independent finite deadlines.</summary>
     private async Task<bool> CurrentAsync(CancellationToken token)
     {
         foreach (var captured in Second is null ? new[] { First } : new[] { First, Second })
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); // SQL использует срок ожидания исполнителя.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); // SQL uses the executor timeout.
             var current = native is not null ? await native.ReadAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token)
                 : await catalog!.ReadTargetAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token);
             if (current is null || !captured.HasSameRevision(current)) return false;
@@ -220,7 +220,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
     private void ChoiceChanged(object? sender, PropertyChangedEventArgs args)
     { ConfirmCommand?.NotifyCanExecuteChanged(); RecoverCommand?.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
 
-    /// <summary>Совместно использует одно наблюдение отмены и ожидания завершения; отменённая проверка не создаёт операции или подтверждения.</summary>
+    /// <summary>Shares one cancellation/join observation; cancelled review creates no operation or receipt.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);

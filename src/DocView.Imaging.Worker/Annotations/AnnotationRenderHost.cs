@@ -7,7 +7,7 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Закрытая однократная отрисовка черновика: ограниченные упорядоченные метаданные, конец ввода, рисование средствами формата, ограниченный пиксельный ответ и фактическое завершение.</summary>
+/// <summary>Private one-shot draft renderer: bounded ordered metadata, EOF, native draw, one bounded pixel reply and actual exit.</summary>
 /// <remarks>Parent owns job/deadline/cancellation. No source/native access precedes complete input; no partial
 /// frame is published on error. Labels/text/fonts never appear in stdout diagnostics, stderr or error codes.</remarks>
 internal static class AnnotationRenderHost
@@ -72,12 +72,12 @@ internal static class AnnotationRenderHost
                 try { diagnostics = measurement.Snapshot(); } catch { }
                 Write(output, prefix, new(0, 0, 0, 0, code, 0) { Failure = detail, TiffDiagnostics = diagnostics }); output.Flush();
             }
-            catch { /* Закрытие родительского канала владеет отменой. */ }
+            catch { /* Parent pipe closure owns cancellation. */ }
             return 4;
         }
     }
 
-    /// <summary>Проверяет длину пакета до выделения памяти, точный порядок, вариант и версию до удержания содержимого.</summary>
+    /// <summary>Checks frame length before allocation, exact ordering and union/version before retaining any content.</summary>
     private static AnnotationRenderInput Read(Stream input, byte[] prefix, string expected, int position)
     {
         input.ReadExactly(prefix); int count = BinaryPrimitives.ReadInt32LittleEndian(prefix);

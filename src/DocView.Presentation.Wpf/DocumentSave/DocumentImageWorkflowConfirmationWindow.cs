@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явные исходные «Да/Нет» для зафиксированного изображения; «Нет», крестик и Escape не одобряют удаление и замену.</summary>
+/// <summary>Explicit source-shaped Yes/No for one captured image; No/X/Escape never approves deletion or replacement.</summary>
 /// <remarks>The save/deletion interaction owns its finite modeless lifetime. This prompt grants neither
 /// current provider authority nor draft discard; affected-owner disposition is a separate observed action.</remarks>
 internal sealed class DocumentImageWorkflowConfirmationWindow : Window, IOwnedLookupWindow

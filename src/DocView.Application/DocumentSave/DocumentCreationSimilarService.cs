@@ -5,18 +5,18 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Исходный интерфейс чтения Similar при создании; поставщик может возвращать только ограниченные видимые строки.</summary>
+/// <summary>Original creation Similar read port; only bounded visible rows may leave the provider.</summary>
 public interface IDocumentCreationSimilarReader
 {
-    /// <summary>Null означает недоступность текущего исполнителя или типа; превышение ёмкости и ошибка не превращаются в успешное отсутствие совпадений.</summary>
+    /// <summary>Null means current actor/type unavailable; capacity/failure cannot become a successful empty match.</summary>
     Task<ImmutableArray<SimilarDocument>?> ReadAsync(DocumentCreationSimilarQuery query, CancellationToken token);
 }
 
-/// <summary>Ограниченные неизменные видимые метаданные точного кандидата и режима создания; не разрешение записи в цель.</summary>
+/// <summary>Bounded immutable visible metadata for one exact creation candidate/mode; not a target write authorization.</summary>
 public sealed record DocumentCreationSimilarSnapshot(Guid OperationId, DocumentPropertyDraft Candidate,
     SimilarDocumentMode Mode, ImmutableArray<SimilarDocument> Items);
 
-/// <summary>Исходный поиск Similar нового документа до выбора новой или существующей цели в модели представления сохранения.</summary>
+/// <summary>Source new-document Similar lookup before choosing new/existing target in the B13 ViewModel.</summary>
 /// <remarks>One active lookup plus16 waiting,30s including queue, caller-owned task. No UI context/background
 /// retry, Found/Work/file mutation or result selection. Caller discards a changed-input/mode result and rechecks
 /// any chosen existing target independently. Rows contain private metadata and never enter diagnostics.</remarks>
@@ -26,7 +26,7 @@ public sealed class DocumentCreationSimilarService(IDocumentCreationSimilarReade
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Читает структурно допустимого кандидата проверки, не требуя и не выдумывая сохранённый идентификатор.</summary>
+    /// <summary>Reads the structurally valid review candidate without requiring or inventing a saved ID.</summary>
     public async Task<DocumentCreationSimilarSnapshot?> ReadAsync(DocumentCreationReview review, SimilarDocumentMode mode, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(review); ArgumentNullException.ThrowIfNull(review.Validation);

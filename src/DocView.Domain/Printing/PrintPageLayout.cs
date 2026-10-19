@@ -1,10 +1,10 @@
 namespace DocView.Domain;
 
-/// <summary>Вычисленный прямоугольник изображения внутри физического листа в единицах 1/96 дюйма.</summary>
+/// <summary>Computed image rectangle inside a physical sheet, in 1/96-inch units.</summary>
 public sealed record PrintPageLayout(double X, double Y, double Width, double Height,
     double ClipX, double ClipY, double ClipWidth, double ClipHeight)
 {
-    /// <summary>Вписывает или обрезает точную физическую страницу с учётом пользовательских и аппаратных полей, не искажая пропорции.</summary>
+    /// <summary>Fits or clips the exact physical page inside both user and hardware margins; never stretches aspect ratio.</summary>
     public static PrintPageLayout Calculate(PrintScale scale, PrintMargins margins, double imageWidthMm, double imageHeightMm,
         double paperWidth, double paperHeight, double hardLeft, double hardTop, double printableWidth, double printableHeight)
     {

@@ -4,27 +4,27 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Отдельный локальный черновик связей; исходные значения, изменения и отмена никогда не пишут в хранилище.</summary>
+/// <summary>Detached local link draft; defaults, edits and cancellation never write a store.</summary>
 public sealed class DocumentLinkSettingsDraft : INotifyPropertyChanged
 {
     private readonly CultureInfo culture;
     private int sort, mode;
     private string threshold;
-    /// <summary>Однократно фиксирует региональные правила чисел, чтобы последующая смена языка интерфейса не переосмыслила ожидающий ввод.</summary>
+    /// <summary>Captures numeric culture once so a later UI language change cannot reinterpret pending input.</summary>
     public DocumentLinkSettingsDraft(DocumentLinkDisplayPreference value, CultureInfo culture)
     {
         value.Validate(); this.culture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
         sort = value.Sort; mode = value.Mode; threshold = value.TypeGroupingThreshold.ToString(this.culture);
     }
-    /// <summary>Импортированный порядок типов источника сохраняется без вымышленного действия текущей сортировки.</summary>
+    /// <summary>Imported source type ordering is preserved but has no invented live sorting action.</summary>
     public int Mode => mode;
-    /// <summary>Исходный индекс сортировки документов 0/1/2, независимый от локализованных подписей.</summary>
+    /// <summary>Source document sorting index0/1/2, independent of localized captions.</summary>
     public int Sort { get => sort; set { if (sort == value) return; sort = value; Changed(); } }
-    /// <summary>Неотрицательное число, разбираемое только по зафиксированным региональным правилам ввода.</summary>
+    /// <summary>Nonnegative count, parsed only in the captured input culture.</summary>
     public string Threshold { get => threshold; set { if (threshold == value) return; threshold = value; Changed(); } }
-    /// <summary>Сбрасывает только этот черновик к исходным значениям.</summary>
+    /// <summary>Resets this draft alone to source values.</summary>
     public void Defaults() { sort = 2; mode = 1; threshold = 15.ToString(culture); Changed(); }
-    /// <summary>Создаёт только проверенный снимок; вызывающий код явно применяет его к существующему владельцу профиля.</summary>
+    /// <summary>Builds only a validated snapshot; caller explicitly applies it to its existing profile owner.</summary>
     public bool TryBuild(out DocumentLinkDisplayPreference? value)
     {
         value = null;

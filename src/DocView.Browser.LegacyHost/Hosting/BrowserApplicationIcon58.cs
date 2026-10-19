@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Каждая системная Form владеет независимым Icon с сохранением исходных размеров ICO.</summary>
+/// <summary>Each native Form owns an independent Icon retaining the original ICO frames.</summary>
 internal sealed class BrowserApplicationIcon58 : IDisposable
 {
     internal Icon Original { get; }

@@ -3,14 +3,14 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Ограниченный декодер штампов только рабочего процесса с сохранением записанной физической плотности и прежних правил цветового ключа.</summary>
+/// <summary>Worker-only bounded stamp decoder preserving recorded physical density and legacy color-key semantics.</summary>
 /// <remarks>BMP uses the managed Wang sample decoder; admitted PNG delegates pixels to a worker-local backend.
 /// No GDI, file/network IO, screen-DPI guess or source copy. Unsupported formats
 /// fail before a misleading placement preview. Encoded memory is borrowed; caller owns the single returned BGRA
 /// array. Parent job/deadline bounds process lifetime; cancellation is observed per decoded scanline.</remarks>
 public static partial class StampBitmapDecoder
 {
-    /// <summary>Декодирует выбранное определение или постоянное оформление ДСП; вид подписи и полномочия остаются вне обработки изображений.</summary>
+    /// <summary>Decodes one selected definition or the fixed DSP artwork; signature kind/authority remain outside imaging.</summary>
     public static StampBitmap Decode(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token,
         IPngRasterDecoder? pngDecoder = null)
     {
@@ -30,7 +30,7 @@ public static partial class StampBitmapDecoder
             throw new UnsupportedDocumentFeaturesException();
         int horizontal = I32(dib, 24), vertical = I32(dib, 28);
         if (horizontal <= 0 || vertical <= 0) throw new UnsupportedDocumentFeaturesException();
-        // Обычный MakeTransparent в GDI использует RGB нижнего левого угла; GetDSP сначала явно выбирает белый.
+        // GDI's ordinary MakeTransparent uses bottom-left RGB; GetDSP explicitly chooses white first.
         var image = WangDibDecoder.Decode(encoded[14..], token, internalMark ? 0xFFFFFFu : null);
         return new(image, horizontal * 0.0254, vertical * 0.0254);
     }

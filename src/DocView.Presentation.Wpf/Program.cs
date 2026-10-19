@@ -10,14 +10,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Корень сборки зависимостей внедряет архивный адаптер, диагностику и состояние без выполнения SQL.</summary>
+/// <summary>Composition root: injects the archive adapter, diagnostics and state; performs no SQL execution.</summary>
 internal static partial class Program
 {
     [STAThread]
     private static int Main(string[] args)
     {
-        // Вспомогательные исключительные протоколы выполняются до композиции журналирования, App и SQL. Вызывающий владеет
-        // их закрытыми каналами, конечными сроками и завершением процессов; обычного резервного интерфейса нет.
+        // Exclusive protocol helpers run before logging/App/SQL composition. The caller owns
+        // their private pipes, finite deadlines and process drain; no ordinary UI fallback.
         if (args.Length == 2 && args[0] == "--native-print-worker")
             return NativePrintWorker.Run(args[1]);
         if (args.Length == 3 && args[0] == "--native-incoming-worker")
@@ -44,8 +44,8 @@ internal static partial class Program
             var remaining = startup.RemainingArguments;
             bool udcCallback = remaining.Count == 1 && Path.GetExtension(remaining[0]).Equals(".tif", StringComparison.OrdinalIgnoreCase) &&
                 UdcPendingJob.TryReadIntent(Path.GetFileName(remaining[0]), out _);
-            // Только явные искусственные идентификаторы вызова отделяют стенды от маршрутизации работающих экземпляров.
-            // Долговременный барьер фиксации и дубликатов UDC сохраняет исключительное владение обратным вызовом.
+            // Only explicit synthetic invocation identities isolate stands from resident routing.
+            // The UDC durable capture/duplicate barrier retains sole ownership of its callback.
             if (!udcCallback)
             {
                 launches = new((command, token) => launchOwner is { } owner
@@ -69,7 +69,7 @@ internal static partial class Program
         catch (Exception) { Console.Error.WriteLine("StartupFailure"); return 1; }
         finally
         {
-            // MainWindow дожидается своей очереди до заимствованных служб. Ошибки до интерфейса отменяют неосвобождённый барьер готовности.
+            // MainWindow joins its queue before borrowed services. Pre-UI failures cancel an unreleased ready barrier.
             launches?.BeginShutdown();
             try { JoinLaunchOwner(launchIpc?.DisposeAsync().AsTask()); }
             finally
@@ -110,7 +110,7 @@ internal static partial class Program
         bool pendingRenderDemo = args.Contains("--demo-pending-render", StringComparer.OrdinalIgnoreCase);
         if (pendingRenderDemo && !demo) throw new ArgumentException("Pending render fixture requires explicit demo mode.");
         if (sqlNotifications && demo) throw new ArgumentException("SQL notifications cannot be combined with demo mode.");
-        // Явный образец TEMP позволяет проверять повторное открытие профиля через интерфейс без изменения настроек оператора.
+        // Explicit TEMP fixture enables profile-reopen GUI tests without touching an operator's settings.
         int profileArgument = Array.FindIndex(args, x => string.Equals(x, "--demo-display-profile", StringComparison.OrdinalIgnoreCase));
         string? demoProfile = null;
         if (profileArgument >= 0)
@@ -479,7 +479,7 @@ internal static partial class Program
             if (!string.IsNullOrWhiteSpace(selected)) return selected;
             try { logging.CreateLogger("NativePrint").LogWarning("Print chooser refused: {IssueCode}, step {Step}, outcome {Outcome}",
                 DeliveryIssue.Unavailable, "PrinterSelection", "Unconfigured"); }
-            catch { /* Ошибка сборщика не должна менять установленный отказ подготовки. */ }
+            catch { /* A collector failure must not alter the established preparation refusal. */ }
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         }
         string? faxInSetting = Environment.GetEnvironmentVariable("DOCVIEW_FAX_IN_FOLDER_ID");

@@ -1,44 +1,44 @@
 namespace DocView.Domain;
 
-/// <summary>Разрешённая область сообщений архивного поиска, независимая от транспорта и интерфейса.</summary>
+/// <summary>Authorized message scope used by the archive search, independently of transport or UI.</summary>
 public enum MessageSearchScope
 {
-    /// <summary>Сообщения, видимые во входящем представлении оператора.</summary>
+    /// <summary>Messages visible in the operator's incoming view.</summary>
     Incoming,
-    /// <summary>Сообщения, видимые в исходящем представлении оператора.</summary>
+    /// <summary>Messages visible in the operator's outgoing view.</summary>
     Outgoing,
-    /// <summary>Любое разрешённое сообщение с необязательными фильтрами отправителя и получателя.</summary>
+    /// <summary>Any authorized message with optional sender and recipient filters.</summary>
     FromTo
 }
 
-/// <summary>Одно сообщение должно удовлетворять всем зафиксированным фильтрам участников, даты, текста и прочтения.</summary>
+/// <summary>One message must satisfy every captured participant, date, text and reading filter.</summary>
 /// <remarks>Used by B08 XML search. DIV-024 requires both participant lists on the same message.
 /// Lists always use OR internally. Both Read and Unread intentionally produce no match, as in legacy.
 /// Hierarchy filters retain the legacy current-principal hierarchy and explicit excluded employee.</remarks>
 public sealed class MessageSearchCriterion : DocumentCriterion
 {
-    /// <summary>Входящие и исходящие определяются относительно разрешённого выполняющего оператора; FromTo использует разрешённые общие сообщения.</summary>
+    /// <summary>Incoming/outgoing are relative to the authorized executing operator; FromTo uses authorized general messages.</summary>
     public MessageSearchScope Scope { get; }
-    /// <summary>Подходит любой перечисленный отправитель; пустой список не ограничивает отправителя.</summary>
+    /// <summary>Any listed sender may match; an empty list imposes no sender restriction.</summary>
     public IReadOnlyList<int> Senders { get; }
-    /// <summary>Подходит любой перечисленный получатель; пустой список не ограничивает получателя.</summary>
+    /// <summary>Any listed recipient may match; an empty list imposes no recipient restriction.</summary>
     public IReadOnlyList<int> Recipients { get; }
-    /// <summary>Необязательный интервал даты отправки. Поиск отсутствующей даты отличается от отсутствия условия даты.</summary>
+    /// <summary>Optional sending-date interval. Missing-date matching is distinct from an omitted date condition.</summary>
     public DocumentDateCriterion? Date { get; }
-    /// <summary>Исходный буквальный текст сообщения без нормализации названия и номера.</summary>
+    /// <summary>Original literal message text, with no title/number normalization.</summary>
     public string Text { get; }
-    /// <summary>Поиск вхождения вместо прежнего совпадения начала строки.</summary>
+    /// <summary>Contains rather than legacy prefix matching.</summary>
     public bool ContainsText { get; }
-    /// <summary>Требует существующую отметку времени прочтения.</summary>
+    /// <summary>Requires an existing read timestamp.</summary>
     public bool Read { get; }
-    /// <summary>Требует отсутствие отметки времени прочтения.</summary>
+    /// <summary>Requires an absent read timestamp.</summary>
     public bool Unread { get; }
-    /// <summary>Требует отправителя из представления руководителей выполняющего оператора, исключая самого сотрудника.</summary>
+    /// <summary>Requires a sender in the executing operator's managers view, excluding this employee.</summary>
     public int? ManagersExcluding { get; }
-    /// <summary>Требует отправителя из представления подчинённых выполняющего оператора, исключая самого сотрудника.</summary>
+    /// <summary>Requires a sender in the executing operator's subordinates view, excluding this employee.</summary>
     public int? SubordinatesExcluding { get; }
 
-    /// <summary>Фиксирует ограниченный неизменный ввод до асинхронного выполнения; поставщики сохраняют ответственность за доступ.</summary>
+    /// <summary>Captures bounded immutable inputs before asynchronous dispatch; providers retain authorization.</summary>
     public MessageSearchCriterion(MessageSearchScope scope, IReadOnlyList<int>? senders = null,
         IReadOnlyList<int>? recipients = null, DocumentDateCriterion? date = null, string text = "",
         bool containsText = false, bool read = false, bool unread = false,

@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный ХранилищеSearchForm: текущее имя, выбор, включение потомков и нижняя область, клиентская область 346×143.</summary>
+/// <summary>Source ХранилищеSearchForm: current name, Choose, include descendants, inherited footer (346×143 client).</summary>
 /// <remarks>Owns the field controller and optional source tree chooser. Name lookup is read-only; only the chooser
 /// edits the detached ID. Close drains both lifetimes before the parent search may complete its XML session.</remarks>
 internal sealed class SearchStorageWindow : Window, IOwnedLookupWindow

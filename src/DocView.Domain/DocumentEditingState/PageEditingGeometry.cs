@@ -1,31 +1,31 @@
 namespace DocView.Domain;
 
-/// <summary>Исходные координаты, независимые от разрешения просмотра: растровые пиксели или пункты PDF.</summary>
+/// <summary>Native coordinates retained independently of preview resolution: raster pixels or PDF points.</summary>
 public enum EditingCoordinateSpace
 {
-    /// <summary>Координаты пикселей TIFF и изображений с отдельно записанной горизонтальной и вертикальной плотностью.</summary>
+    /// <summary>TIFF/image pixel coordinates with independently recorded horizontal and vertical density.</summary>
     Pixels,
-    /// <summary>Координаты страницы PDF: 72 пункта на дюйм, а не выбранное DPI отрисовки.</summary>
+    /// <summary>PDF page coordinates, using 72 points per inch rather than a chosen rendering DPI.</summary>
     PdfPoints
 }
 
-/// <summary>Конечная точка исходной страницы для редактора и адаптеров без типов WPF и рисования.</summary>
+/// <summary>Finite native page point used by the editor and adapters, without WPF or drawing types.</summary>
 public readonly record struct EditingPoint(double X, double Y);
 
-/// <summary>Исходный прямоугольник; пустое выделение допустимо, но проверка сохраняемой обрезки его отклоняет.</summary>
+/// <summary>Native rectangle; an empty selection is allowed, but persistent crop validation rejects it.</summary>
 public readonly record struct EditingRectangle(double X, double Y, double Width, double Height)
 {
-    /// <summary>Дальний горизонтальный край в тех же исходных координатах.</summary>
+    /// <summary>Far horizontal edge in the same native coordinate space.</summary>
     public double Right => X + Width;
-    /// <summary>Дальний вертикальный край в тех же исходных координатах.</summary>
+    /// <summary>Far vertical edge in the same native coordinate space.</summary>
     public double Bottom => Y + Height;
-    /// <summary>Признак возможности представить конечное выделение, включая пустое пересечение.</summary>
+    /// <summary>Whether the rectangle can represent a finite selection, including an empty intersection.</summary>
     public bool IsFinite => double.IsFinite(X) && double.IsFinite(Y) && double.IsFinite(Width) &&
         double.IsFinite(Height) && double.IsFinite(Right) && double.IsFinite(Bottom) && Width >= 0 && Height >= 0;
-    /// <summary>Ограничивает перетаскивание любого направления без округления исходных координат PDF.</summary>
+    /// <summary>Bounds a drag in either direction, without rounding native PDF coordinates.</summary>
     public static EditingRectangle Between(EditingPoint first, EditingPoint second) =>
         new(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Abs(first.X - second.X), Math.Abs(first.Y - second.Y));
-    /// <summary>Обрезает только временное выделение; команды обрезки отдельно отклоняют неверные и пустые значения.</summary>
+    /// <summary>Clips only transient selection; crop commands separately reject invalid or empty values.</summary>
     public EditingRectangle Intersect(EditingRectangle other)
     {
         if (!IsFinite || !other.IsFinite) throw new ArgumentException("Selection bounds must be finite.");
@@ -34,16 +34,16 @@ public readonly record struct EditingRectangle(double X, double Y, double Width,
     }
 }
 
-/// <summary>Неизменные размеры и плотность исходной страницы для проверки обрезки, физического размера и контрактов записи.</summary>
+/// <summary>Immutable source page extent/density; used by crop validation, physical sizing and writer contracts.</summary>
 /// <remarks>TIFF preserves separate DPI axes; absent/unitless source density stays unknown, never guessed.
 /// PDF dimensions stay in points and density is 72 on both axes.
 /// Default struct values are invalid and must pass Validate before entering an editing graph.</remarks>
 public readonly record struct EditingPageGeometry(double Width, double Height, double? DpiX, double? DpiY,
     EditingCoordinateSpace Space)
 {
-    /// <summary>Неизменные исходные границы; отмена обрезки восстанавливает точно этот прямоугольник.</summary>
+    /// <summary>Unmodified source extent; uncrop restores precisely this rectangle.</summary>
     public EditingRectangle Bounds => new(0, 0, Width, Height);
-    /// <summary>Отклоняет неполные метаданные проверки до принятия редактором любой операции.</summary>
+    /// <summary>Rejects incomplete inspection metadata before an editor can accept any operation.</summary>
     public void Validate()
     {
         if (!Enum.IsDefined(Space) || !double.IsFinite(Width) || !double.IsFinite(Height) || Width <= 0 || Height <= 0 ||
@@ -53,7 +53,7 @@ public readonly record struct EditingPageGeometry(double Width, double Height, d
             Space == EditingCoordinateSpace.Pixels && (Width != Math.Truncate(Width) || Height != Math.Truncate(Height)))
             throw new ArgumentException("Invalid native page geometry.");
     }
-    /// <summary>Проверяет положительные полные границы; в отличие от прежней реализации Right и Bottom не выходят за страницу.</summary>
+    /// <summary>Validates positive full bounds; unlike legacy, Right/Bottom cannot escape the page.</summary>
     /// <remarks>Raster crop is integral in source pixels; PDF crop preserves fractional point precision.</remarks>
     public bool AllowsCrop(EditingRectangle crop)
     {
@@ -65,18 +65,18 @@ public readonly record struct EditingPageGeometry(double Width, double Height, d
     }
 }
 
-/// <summary>Преобразование физической правки: отражения исходных осей, затем четверти оборота по часовой стрелке, как в PageModel.</summary>
+/// <summary>Physical edit transform: flips of original axes followed by clockwise quarter turns, matching PageModel.</summary>
 /// <remarks>Crop remains in source coordinates. These methods translate editor selection/overlays, never
 /// decode or modify a bitmap. Presentation applies its viewport DIP/scroll mapping before calling ToSource.</remarks>
 public readonly record struct EditingPageTransform(int QuarterTurns, bool FlipX = false, bool FlipY = false)
 {
-    /// <summary>Отклоняет неверную ориентацию до изменения графа и результата.</summary>
+    /// <summary>Rejects invalid orientation before any graph or output mutation.</summary>
     public void Validate()
     { if (QuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(QuarterTurns)); }
-    /// <summary>Добавляет один поворот по часовой стрелке или против неё без изменения признаков отражения исходных осей.</summary>
+    /// <summary>Composes one clockwise/counterclockwise edit without affecting original-axis flip flags.</summary>
     public EditingPageTransform Rotate(int quarterTurns)
     { Validate(); return this with { QuarterTurns = (int)(((long)QuarterTurns + quarterTurns) % 4 + 4) % 4 }; }
-    /// <summary>Преобразует исходные координаты в обрезанную ориентированную страницу до масштабирования видимой области.</summary>
+    /// <summary>Maps original native coordinates to the cropped, oriented page before viewport scaling.</summary>
     public EditingPoint ToDisplay(EditingPoint source, EditingRectangle crop)
     {
         ValidatePoint(source, crop); double x = source.X - crop.X, y = source.Y - crop.Y;
@@ -89,7 +89,7 @@ public readonly record struct EditingPageTransform(int QuarterTurns, bool FlipX 
             _ => new(y, crop.Width - x)
         };
     }
-    /// <summary>Обращает физическое преобразование ровно один раз, восстанавливая смещения обрезки в исходных координатах.</summary>
+    /// <summary>Reverses the physical transform exactly once, restoring source-space crop offsets.</summary>
     public EditingPoint ToSource(EditingPoint display, EditingRectangle crop)
     {
         ValidatePoint(display, crop);
@@ -103,20 +103,20 @@ public readonly record struct EditingPageTransform(int QuarterTurns, bool FlipX 
         double x = FlipX ? crop.Width - original.X : original.X, y = FlipY ? crop.Height - original.Y : original.Y;
         return new(x + crop.X, y + crop.Y);
     }
-    /// <summary>Переводит временный отображаемый прямоугольник обратно в исходные координаты без неявной обрезки и округления.</summary>
+    /// <summary>Converts a transient displayed rectangle back to source space, without implicit clipping or rounding.</summary>
     public EditingRectangle SelectionToSource(EditingRectangle selection, EditingRectangle crop)
     {
         if (!selection.IsFinite) throw new ArgumentException("Selection must be finite.", nameof(selection));
         return EditingRectangle.Between(ToSource(new(selection.X, selection.Y), crop), ToSource(new(selection.Right, selection.Bottom), crop));
     }
-    /// <summary>Возвращает исходные выходные ширину, высоту и плотность; нечётный поворот меняет местами обе физические оси.</summary>
+    /// <summary>Returns output native width/height and density; odd rotations exchange both physical axes.</summary>
     public EditingPageGeometry OutputGeometry(EditingPageGeometry source, EditingRectangle crop)
     {
         Validate(); if (!source.AllowsCrop(crop)) throw new ArgumentException("Crop lies outside source bounds.", nameof(crop));
         return QuarterTurns % 2 == 0 ? source with { Width = crop.Width, Height = crop.Height } :
             new(crop.Height, crop.Width, source.DpiY, source.DpiX, source.Space);
     }
-    /// <summary>Общая проверка конечных координат; аннотации вне страницы остаются представимыми до явной обрезки.</summary>
+    /// <summary>Shared finite-coordinate guard; off-page annotations remain representable until explicit clipping.</summary>
     private void ValidatePoint(EditingPoint point, EditingRectangle crop)
     {
         Validate(); if (!crop.IsFinite || crop.Width <= 0 || crop.Height <= 0 || !double.IsFinite(point.X) || !double.IsFinite(point.Y))

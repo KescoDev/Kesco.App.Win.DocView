@@ -25,6 +25,6 @@ public sealed partial class SqlDatabaseExecutor
                 error.GetType().Name, error.HResult, error.Message));
             return true;
         }
-        catch { return false; /* Ошибка приёмника диагностики не меняет смысл SQL. */ }
+        catch { return false; /* A failed diagnostic sink never changes SQL semantics. */ }
     }
 }

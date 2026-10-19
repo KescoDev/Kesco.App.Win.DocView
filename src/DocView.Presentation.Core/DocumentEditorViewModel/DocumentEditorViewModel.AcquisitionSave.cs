@@ -5,7 +5,7 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class DocumentEditorViewModel
 {
-    /// <summary>Фиксирует SaveAll точного текущего неархивированного черновика без подготовки байтов и изменения признака правок или истории.</summary>
+    /// <summary>Captures SaveAll of the exact current unarchived draft without preparing bytes or changing dirty/history.</summary>
     /// <remarks>Called on the view's serialized presentation context to open B13 new-document review.
     /// The original acquisition supplies defaults/association; preparation later rechecks source and revision
     /// in the shared owner queue. All included pages are captured in graph order; subsets are not implied by

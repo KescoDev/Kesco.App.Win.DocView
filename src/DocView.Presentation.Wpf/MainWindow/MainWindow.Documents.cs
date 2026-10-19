@@ -8,7 +8,7 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Ограниченные собственные окна документов и их маршрутизация через существующую корневую очередь уведомлений.</summary>
+/// <summary>Bounded owned-document windows and their routing through the existing root notification queue.</summary>
 internal sealed partial class MainWindow
 {
     private readonly Dictionary<DocumentSessionKey, DocumentWindow> documentWindows = [];
@@ -21,7 +21,7 @@ internal sealed partial class MainWindow
     private bool RootCanReconcile => archiveLoaded && IsActive && WindowState != WindowState.Minimized && !closing
         && folderViewModel.ActiveEditor is null && catalogDialog is null && workWindow is null && history?.IsBusy != true && model.ReadMarks?.IsBusy != true;
 
-    /// <summary>Открывает только зафиксированный источник; повтор ключа сохраняет видимую область, другая область её не заменяет.</summary>
+    /// <summary>Opens only the captured origin; same-key reuse preserves viewport, another scope never replaces it.</summary>
     internal Task OpenDocumentAsync(DocumentReadContext context, int id, CancellationToken token = default)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -49,7 +49,7 @@ internal sealed partial class MainWindow
     private Task OpenCurrentDocumentAsync() => workspace.ReadContext is { } context && workspace.Details is { } document
         ? OpenDocumentAsync(context, document.DocumentId) : Task.CompletedTask;
 
-    /// <summary>Регистрирует выбор только для чтения в той же очереди владельца с сохранением точных зависимостей опоры и цели.</summary>
+    /// <summary>Registers one read-only picker in the same owner queue, retaining exact anchor/target dependencies.</summary>
     internal IAsyncDisposable RegisterDocumentPicker(SearchDocumentPickerWindow view, SearchDocumentPickerSurface surface)
     {
         Dispatcher.VerifyAccess(); if (closing) throw new OperationCanceledException();
@@ -57,7 +57,7 @@ internal sealed partial class MainWindow
         var registration = new PickerRegistration(this, view, surface, documentFileObserverFactory?.Invoke(hint => notifications.Publish(hint)));
         documentPickers.Add(view, registration); registration.Attach(); UpdateDocumentSubscriptions(); return registration;
     }
-    /// <summary>Устраняет дубликаты только зависимостей устаревания; общий идентификатор не объединяет полномочия и состояние представления.</summary>
+    /// <summary>Deduplicates only invalidation dependencies; shared ID never merges authorization/view state.</summary>
     private void UpdateDocumentSubscriptions()
     {
         var ids = documentWindows.Keys.SelectMany(x => DocumentNotificationDependencies.For(x.Context, x.DocumentId))
@@ -69,7 +69,7 @@ internal sealed partial class MainWindow
         subscriptions?.SelectAdditionalDocuments(ids);
     }
 
-    /// <summary>Одна очередь обновляет корень и детей. Правка корня остаётся приостановленной, пока активные дети только для чтения могут сверяться.</summary>
+    /// <summary>One queue dispatches root/child refreshes. A root edit remains suspended while active read-only children can reconcile.</summary>
     private async Task ReconcileDocumentViewsAsync(NotificationBatch batch, CancellationToken token)
     {
         if (closing) return;
@@ -105,7 +105,7 @@ internal sealed partial class MainWindow
     }
     private void EditingViewsChanged(object? sender, EventArgs args) => UpdateDocumentSubscriptions();
 
-    /// <summary>Подписка в контексте интерфейса во владении представления; файловый поиск использует свой ограниченный рабочий поток и общую очередь уведомлений.</summary>
+    /// <summary>View-owned UI-context subscription; file lookup uses its own bounded worker and common hint queue.</summary>
     private sealed class PickerRegistration(MainWindow owner, SearchDocumentPickerWindow view, SearchDocumentPickerSurface surface,
         SelectedImageFileObserver? files) : IAsyncDisposable
     {

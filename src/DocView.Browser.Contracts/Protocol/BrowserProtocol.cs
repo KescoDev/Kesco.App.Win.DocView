@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace DocView.Browser.Contracts;
 
-/// <summary>Закрытый протокол родителя и узла браузера; сообщения не используются как журнал и внешний HTTP API.</summary>
+/// <summary>Private parent/host protocol; never use these messages as logs or an external HTTP API.</summary>
 /// <remarks>One owned stdio writer per direction. Each frame is bounded before allocation and callers own streams.
 /// Cancellation terminates a partial frame's transport; it must not be reused for a subsequent command.</remarks>
 public static class BrowserProtocol
@@ -11,11 +11,11 @@ public static class BrowserProtocol
     // Private IPC JSON is never HTML or executable script. UTF-8 avoids inflating Cyrillic search input
     // sixfold; the same strict byte/depth limits still apply. Browser JavaScript uses a separate safe serializer.
     private static readonly JsonSerializerOptions WriteOptions = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-    /// <summary>Версия передачи, независимая от общедоступной версии обратного вызова приложения и веб-формы.</summary>
+    /// <summary>Wire version independent of the public desktop/web callback version.</summary>
     public const int Version = 2;
-    /// <summary>Максимальный размер сериализованных начальных данных, команды или события без четырёхбайтового префикса с порядком от младшего байта.</summary>
+    /// <summary>Maximum serialized bootstrap/command/event, excluding its four-byte little-endian prefix.</summary>
     public const int MaxBytes = 16 * 1024;
-    /// <summary>Читает один пакет, возвращая null только при чистом завершении потока до заголовка.</summary>
+    /// <summary>Reads one frame, returning null only for clean EOF before its header.</summary>
     public static async Task<T?> ReadAsync<T>(Stream stream, CancellationToken cancellationToken) where T : class
     {
         byte[] header = new byte[4];
@@ -36,7 +36,7 @@ public static class BrowserProtocol
         })
             ?? throw new InvalidDataException("Invalid browser frame.");
     }
-    /// <summary>Закрытые оболочки остаются однозначными и для вложенных начальных данных и предложений; глубина и байты JSON уже ограничены.</summary>
+    /// <summary>Private envelopes remain unambiguous even for nested bootstrap/proposal objects; JSON depth/bytes are already bounded.</summary>
     private static void RejectDuplicateMembers(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
@@ -48,7 +48,7 @@ public static class BrowserProtocol
         else if (element.ValueKind == JsonValueKind.Array)
             foreach (var item in element.EnumerateArray()) RejectDuplicateMembers(item);
     }
-    /// <summary>Сериализует один ограниченный пакет. Отменённая запись аннулирует транспорт вызывающей стороны.</summary>
+    /// <summary>Serializes one bounded frame. A canceled write invalidates the caller-owned transport.</summary>
     public static async Task WriteAsync<T>(Stream stream, T value, CancellationToken cancellationToken)
     {
         byte[] payload = JsonSerializer.SerializeToUtf8Bytes(value, WriteOptions);
@@ -60,48 +60,48 @@ public static class BrowserProtocol
     }
 }
 
-/// <summary>Только разрешённые команды родителя; произвольные команды сценария, файловой системы, БД и запуска отсутствуют.</summary>
+/// <summary>Only permitted parent commands; no arbitrary script, filesystem, database or executable command exists.</summary>
 public enum BrowserCommandKind
 {
-    /// <summary>Прикрепляет один браузер к проверенному системному родительскому окну приложения.</summary>
+    /// <summary>Attaches one browser to a validated desktop-owned native parent.</summary>
     Open,
-    /// <summary>Загружает разрешённый адрес основного фрейма с необязательными зафиксированными начальными данными выбора.</summary>
+    /// <summary>Loads an allowed main-frame address with optional captured selection bootstrap.</summary>
     Navigate,
-    /// <summary>Применяет текущие размеры видимой области владельца в физических пикселях.</summary>
+    /// <summary>Applies the owner's current physical-pixel viewport extent.</summary>
     Resize,
-    /// <summary>Передаёт клавиатурный фокус системному элементу формы.</summary>
+    /// <summary>Transfers keyboard focus into the native form control.</summary>
     Focus,
-    /// <summary>Доставляет безопасное подтверждение выбора слоя приложения без рекурсивного подтверждения узла.</summary>
+    /// <summary>Delivers a safe Application selection acknowledgement without a recursive host acknowledgement.</summary>
     SelectionReply,
-    /// <summary>Закрывает принадлежащее владельцу представление и дожидается освобождения его системных ресурсов.</summary>
+    /// <summary>Closes this owned view and drains its native resources.</summary>
     Close,
-    /// <summary>Передаёт общее состояние ожидания приложения его дочернему системному окну без изменения навигации.</summary>
+    /// <summary>Projects the desktop's shared wait state into its owned native child, without changing navigation.</summary>
     DesktopCursor
 }
-/// <summary>Конечное состояние браузера; сообщения намеренно не содержат URL, названия и содержимое страниц.</summary>
+/// <summary>Finite native browser state; messages intentionally omit URLs, captions and page contents.</summary>
 public enum BrowserState
 {
-    /// <summary>Инициализация движка либо команда вне навигации завершена.</summary>
+    /// <summary>Native initialization or a non-navigation command completed.</summary>
     Ready,
-    /// <summary>Разрешённый основной фрейм загружен; сохранение формы этим не подтверждается.</summary>
+    /// <summary>Allowed main frame loaded; this does not prove form-save behavior.</summary>
     Loaded,
-    /// <summary>Операция браузера отклонена настроенными правилами источников или действий.</summary>
+    /// <summary>A browser operation was denied by configured origin/action policy.</summary>
     Blocked,
-    /// <summary>Принадлежащий владельцу браузер или переход завершился ошибкой с безопасным кодом.</summary>
+    /// <summary>The owned browser or navigation failed with a safe code.</summary>
     Failed,
-    /// <summary>Представление браузера закрыто.</summary>
+    /// <summary>This browser view closed.</summary>
     Closed,
-    /// <summary>Безопасный ход запуска; не подтверждает команду Open и не даёт полномочий навигации и выбора.</summary>
+    /// <summary>Safe startup progress; never acknowledges an Open command or grants navigation/selection authority.</summary>
     Starting
 }
 
-/// <summary>Начальные данные доступа доставляются только точному разрешённому источнику основного фрейма.</summary>
+/// <summary>Capability bootstrap delivered only to the exact authorized main-frame origin.</summary>
 public sealed record BrowserBootstrap(Guid SessionId, string CallbackUri, string Capability, string Origin, BrowserLookupIntent? Intent = null,
     bool CookieResponseOnly = false)
 {
-    /// <summary>Предотвращает случайное раскрытие через автоматически созданное форматирование записи.</summary>
+    /// <summary>Prevents accidental diagnostic disclosure by generated record formatting.</summary>
     public override string ToString() => $"BrowserBootstrap({SessionId})";
-    /// <summary>Проверяет общедоступный маршрут слушателя и структуру доступа, не трактуя контекст БД.</summary>
+    /// <summary>Validates the public listener route and capability shape without interpreting a database context.</summary>
     public void Validate()
     {
         if (CookieResponseOnly)
@@ -121,30 +121,30 @@ public sealed record BrowserBootstrap(Guid SessionId, string CallbackUri, string
     }
 }
 
-/// <summary>Подсказки отображения выбора, зафиксированные приложением; не разрешают идентификаторы и не меняют сеанс слоя приложения.</summary>
+/// <summary>Desktop-captured selector presentation hints; these never authorize IDs or change the Application session.</summary>
 /// <remarks>Query is original user input, not SQL or executable JavaScript. Employee message-party/list purpose
 /// preserves the source chooser intent. Real production pages must adopt this explicit bootstrap contract.</remarks>
 public sealed record BrowserLookupIntent(string Kind, bool Multiple, string Query, bool MessageParties = false, bool SecondList = false)
 {
-    /// <summary>Отклоняет неподдерживаемые виды, чрезмерный ввод и противоречивые подсказки выбора.</summary>
+    /// <summary>Rejects unsupported kinds, oversized input and contradictory selector hints.</summary>
     public void Validate()
     {
         if (Kind is not ("person" or "employee") || Query is null || Query.Length > 4000 ||
            Kind == "person" && (MessageParties || SecondList) || SecondList && !MessageParties)
             throw new InvalidDataException("Invalid browser lookup intent.");
     }
-    /// <summary>Исключает пользовательский поисковый текст из диагностики.</summary>
+    /// <summary>Omits the user's search text from diagnostics.</summary>
     public override string ToString() => $"BrowserLookupIntent({Kind}, multiple={Multiple})";
 }
 
-/// <summary>Транспортный запрос, зафиксированный адаптером WPF, а не предоставленный веб-страницей.</summary>
+/// <summary>Transport request captured by the WPF adapter, never supplied by a web page.</summary>
 public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kind, long ParentHandle = 0,
     int ParentProcessId = 0, int Width = 1, int Height = 1, string[]? Origins = null, string? Address = null,
     BrowserBootstrap? Bootstrap = null, EmbeddedSelectionReply? SelectionReply = null, bool? DesktopWaiting = null)
 {
-    /// <summary>Безопасное представление исключает параметры перехода и возможность доступа.</summary>
+    /// <summary>Safe representation excludes navigation query and capability.</summary>
     public override string ToString() => $"BrowserCommand({Id}, {Kind})";
-    /// <summary>Обеспечивает основные системные и транспортные ограничения; узел независимо проверяет принадлежность родительского HWND процессу.</summary>
+    /// <summary>Enforces basic native/wire bounds; the host independently checks parent HWND process ownership.</summary>
     public void Validate()
     {
         if (Version != BrowserProtocol.Version || Id == Guid.Empty || !Enum.IsDefined(Kind) ||
@@ -161,11 +161,11 @@ public sealed record BrowserCommand(int Version, Guid Id, BrowserCommandKind Kin
     }
 }
 
-/// <summary>Подтверждение узла или событие состояния. Пустой идентификатор команды означает незапрошенное безопасное событие состояния.</summary>
+/// <summary>Host acknowledgement or state event. Empty command ID denotes an unsolicited, safe state event.</summary>
 public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState State, string? Code = null, EmbeddedSelectionProposal? Selection = null,
     Guid NavigationId = default, BrowserDiagnostic? Diagnostic = null, BrowserExternalLink59? ExternalLink = null)
 {
-    /// <summary>Отклоняет неизвестные версии и состояния и чрезмерный диагностический текст до представления.</summary>
+    /// <summary>Rejects unknown versions/states and unbounded diagnostic text before presentation.</summary>
     public void Validate()
     {
         if (Version != BrowserProtocol.Version || !Enum.IsDefined(State) || Code?.Length > 64 ||
@@ -180,15 +180,15 @@ public sealed record BrowserNotice(int Version, Guid CommandId, BrowserState Sta
                 throw new InvalidDataException("Invalid external link envelope.");
         }
     }
-    /// <summary>Диагностический текст намеренно исключает возможность доступа предложения и выбранные значения.</summary>
+    /// <summary>Diagnostic text deliberately omits proposal capability and selected values.</summary>
     public override string ToString() => $"BrowserNotice({CommandId}, {State}, {Code})";
 }
 
-/// <summary>Ограниченное предложение браузерного канала. Фактический источник фрейма задаёт CEF, а не JSON страницы.</summary>
+/// <summary>Bounded native bridge proposal. Actual frame origin is assigned by CEF, never read from page JSON.</summary>
 public sealed record EmbeddedSelectionProposal(Guid MessageId, Guid SessionId, string Capability, string Origin,
     string Action, string Kind, int[] Ids)
 {
-    /// <summary>Проверяет структуру передачи; слой приложения отдельно проверяет доступные для выбора идентификаторы и права.</summary>
+    /// <summary>Checks transport shapes; Application still independently validates selectable IDs and permissions.</summary>
     public void Validate()
     {
         if (MessageId == Guid.Empty || SessionId == Guid.Empty || Capability is null || Capability.Length != 64 ||
@@ -197,9 +197,9 @@ public sealed record EmbeddedSelectionProposal(Guid MessageId, Guid SessionId, s
             Ids.Any(x => x <= 0) || Ids.Distinct().Count() != Ids.Length || Action == "cancel" && Ids.Length != 0)
             throw new InvalidDataException("Invalid native selection proposal.");
     }
-    /// <summary>Предотвращает раскрытие возможности доступа и выбора через автоматически созданное форматирование записи.</summary>
+    /// <summary>Prevents capability/selection disclosure through generated record formatting.</summary>
     public override string ToString() => $"EmbeddedSelectionProposal({MessageId}, {SessionId})";
-    /// <summary>Строго разбирает небольшую строку JSON из CefSharp.PostMessage, отклоняя неизвестные и повторные поля.</summary>
+    /// <summary>Strictly parses the small JSON string accepted from CefSharp.PostMessage; rejects unknown or duplicated fields.</summary>
     public static EmbeddedSelectionProposal Parse(string json, string actualOrigin)
     {
         if (json.Length > BrowserProtocol.MaxBytes || System.Text.Encoding.UTF8.GetByteCount(json) > BrowserProtocol.MaxBytes)
@@ -219,10 +219,10 @@ public sealed record EmbeddedSelectionProposal(Guid MessageId, Guid SessionId, s
     }
 }
 
-/// <summary>Безопасное подтверждение браузерного канала; состояние и код не содержат данных документа и диагностики БД.</summary>
+/// <summary>Safe native bridge acknowledgement; state/code carry no document data or database diagnostics.</summary>
 public sealed record EmbeddedSelectionReply(Guid MessageId, Guid SessionId, string State, string? Code = null)
 {
-    /// <summary>Веб-страница получает только общедоступное состояние протокола и ограниченные безопасные коды ошибок.</summary>
+    /// <summary>Only public protocol state and bounded safe error codes may reach the web page.</summary>
     public void Validate()
     {
         if (MessageId == Guid.Empty || SessionId == Guid.Empty || State is not ("pending" or "completed" or "cancelled" or "expired") ||
@@ -231,25 +231,25 @@ public sealed record EmbeddedSelectionReply(Guid MessageId, Guid SessionId, stri
     }
 }
 
-/// <summary>Чистые правила источников, общие для узла браузера и клиента WPF; не дают полномочий документа и БД.</summary>
+/// <summary>Pure origin policy shared by native host and its WPF client; it grants no document/database authority.</summary>
 public static class BrowserOrigins
 {
-    /// <summary>Необязательное настроенное ограничение навигации; отключено для разрешённого пользователем доменного стенда.</summary>
+    /// <summary>Optional configured navigation restriction; disabled for the user-authorized domain stand.</summary>
     public static bool EnforceNavigationOrigins => string.Equals(
         Environment.GetEnvironmentVariable("DOCVIEW_BROWSER_ENFORCE_ORIGINS"), "true", StringComparison.OrdinalIgnoreCase);
-    /// <summary>По умолчанию разрешает обычные переходы HTTP(S) без требования списка разрешений.</summary>
+    /// <summary>Allows normal HTTP(S) navigation without requiring an allow-list by default.</summary>
     public static bool AllowsNavigation(string address, IReadOnlySet<string> origins) =>
         Uri.TryCreate(address, UriKind.Absolute, out var uri) && IsHttp(uri) &&
         (!EnforceNavigationOrigins || origins.Contains(Origin(uri)));
-    /// <summary>Только HTTP(S), без встроенных учётных данных и фрагмента.</summary>
+    /// <summary>HTTP(S) only, with no embedded credentials or fragment.</summary>
     public static bool IsHttp(Uri uri) => uri.IsAbsoluteUri && uri.Scheme is "http" or "https" && uri.UserInfo.Length == 0;
-    /// <summary>Канонический идентификатор схемы, узла и порта без любого пути и запроса.</summary>
+    /// <summary>Canonical scheme/host/port identity, excluding every path or query.</summary>
     public static string Origin(Uri uri) => uri.GetLeftPart(UriPartial.Authority);
-    /// <summary>Настроенный источник должен быть точным и каноническим, без шаблона и произвольного пути.</summary>
+    /// <summary>Configured origin must be exact and canonical, not a wildcard or arbitrary path.</summary>
     public static bool IsOrigin(string? value) => value is not null && value.Length <= 512 &&
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && IsHttp(uri) && uri.AbsolutePath == "/" &&
         uri.Query.Length == 0 && uri.Fragment.Length == 0 && Origin(uri) == value;
-    /// <summary>Разрешает только адреса HTTP(S) из зафиксированного набора источников.</summary>
+    /// <summary>Allows only HTTP(S) addresses in the captured origin set.</summary>
     public static bool Allows(string address, IReadOnlySet<string> origins) =>
         address.Length <= 4096 && Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
         IsHttp(uri) && origins.Contains(Origin(uri));

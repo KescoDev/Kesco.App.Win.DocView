@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
         _ => throw new ArgumentOutOfRangeException(nameof(id))
     };
 
-    /// <summary>Одно зафиксированное реальное создание и представление владеют допуском команд до фактического завершения и Closed.</summary>
+    /// <summary>One captured native construction/view owns command admission until its actual drain and Closed event.</summary>
     private async Task OpenNativeCommandWindowAsync(string key, int[] capturedDocuments, Func<CancellationToken, Task<Window>> factory)
     {
         if (closing || nativeSaveBusy || NativeCommandIsOpen) return;
@@ -84,7 +84,7 @@ internal sealed partial class MainWindow
         finally { nativeEntryPending = false; if (!closing) UpdateState(); }
     }
 
-    /// <summary>Удерживает собственный источник и запрещает ввод через исходный интерфейс нового представления, а не Replace.</summary>
+    /// <summary>Retains the owned source and freezes user input through the original new-rendition port; never Replace.</summary>
     private async Task OpenNativeCopyAsync()
     {
         if (!shell.CanExecute("Menu.NativeCopy") || NativeCopyFactory is not { } factory ||
@@ -96,7 +96,7 @@ internal sealed partial class MainWindow
         nativeSaveBusy = true; UpdateState();
         try
         {
-            // Другие собственные представления могут разделять этот черновик. Блокируем их ввод вместе с основным редактором до любого ожидания.
+            // Other owned views may share this draft. Freeze their input as well as the main editor before any await.
             foreach (Window window in System.Windows.Application.Current.Windows)
             {
                 if (window == this || !window.IsVisible) continue;
@@ -109,7 +109,7 @@ internal sealed partial class MainWindow
             workWindow = prompt; UpdateState();
             try { if (prompt.ShowDialog() != true || closing) return; }
             finally { if (ReferenceEquals(workWindow, prompt)) workWindow = null; }
-            // Интерфейс и навигация остаются заблокированными, пока порт внешнего кода не зафиксирует и не использует именно этот редактор.
+            // The UI and navigation remain frozen until the native port captures and consumes this exact editor.
             if (!ReferenceEquals(NativeCopyEditor, editor) || !editor.CanEdit || editor.State?.Graph.Revision != revision ||
                 !selectedPages.SetEquals(editor.SelectedPages))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);

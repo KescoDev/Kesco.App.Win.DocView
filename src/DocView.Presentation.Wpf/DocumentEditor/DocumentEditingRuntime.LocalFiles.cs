@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentEditingRuntime
 {
-    /// <summary>Подготавливает фактически выбранный файл с существующей изоляцией рабочего процесса; возвращённым локальным представлением владеет вызывающая сторона.</summary>
+    /// <summary>Prepares the actual selected file under existing worker isolation; the caller owns the returned local view.</summary>
     internal async Task<DocumentEditorViewModel> OpenLocalFileAsync(string path, Window owner, CancellationToken token)
     {
         VerifyDesktop(); token.ThrowIfCancellationRequested();

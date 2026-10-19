@@ -3,7 +3,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Идентичность файловой системы Windows не даёт подмене с теми же именем, длиной и временем повторно использовать проверку готовности.</summary>
+/// <summary>Windows filesystem identity prevents same-name/length/time replacement from reusing a readiness probe.</summary>
 /// <remarks>Only metadata, no document-byte read. An exclusively locked file gets a nonready identity marker;
 /// refresh after unlock captures the real identity. FileInfo metadata and actual read-hold validation still apply.</remarks>
 internal static class WindowsIncomingFileIdentity

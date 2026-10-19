@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Ограниченное устойчивое подтверждение исключения, независимое от повреждённого канала родителя. Ошибку не подавляет.</summary>
+/// <summary>Bounded durable exception evidence independent of a broken parent pipe. Never suppresses the failure.</summary>
 internal static class LegacyHostFatal59
 {
     private static readonly string Invocation = Guid.NewGuid().ToString("N");
@@ -35,11 +35,11 @@ internal static class LegacyHostFatal59
             using (var file = new FileStream(Path.Combine(Root, Interlocked.Increment(ref sequence) + ".json"), FileMode.CreateNew,
                 FileAccess.Write, FileShare.Read, 4096, FileOptions.WriteThrough))
             { byte[] bytes = System.Text.Encoding.UTF8.GetBytes(json); file.Write(bytes); file.Flush(true); }
-            // Устойчивая запись завершена до обращения к stderr; неработающий канал не сотрёт свидетельства неустранимой ошибки.
+            // The durable record is complete before touching stderr; a dead pipe cannot erase fatal evidence.
             try { Console.Error.WriteLine(json); Console.Error.Flush(); } catch (IOException) { }
         }
         catch (Exception loggingError) when (loggingError is IOException or UnauthorizedAccessException or System.Security.SecurityException or RegexMatchTimeoutException)
-        { /* Сбор свидетельств не может подменить исходное исключение завершения. */ }
+        { /* Evidence collection cannot replace the original terminating exception. */ }
     }
     private static string Safe(string text, int limit)
     {

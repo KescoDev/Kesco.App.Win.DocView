@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Связывает просмотр со слоями БД независимо от разрешения физического редактирования и кэшей основы файла.</summary>
+/// <summary>B10 viewing bridge to B12 DB layers; independent of physical-edit permission and file-only caches.</summary>
 /// <remarks>Called only for a requested visible full page/thumbnail. Base pixels are borrowed and unchanged;
 /// overlays perform sequential lazy reads and bounded worker composition. Caller owns/cancels the task and
 /// rejects late viewport generations. One cumulative deadline includes metadata, signing and native work.</remarks>
@@ -28,7 +28,7 @@ public sealed class DocumentStampPageComposer(IDocumentContentReader content, Do
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token, DocumentImagePage? reviewedSource = null)
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(baseFrame);
-        ArgumentNullException.ThrowIfNull(signatures); // Сохраняем существующий договор конструктора сборки зависимостей.
+        ArgumentNullException.ThrowIfNull(signatures); // Retain the established composition constructor contract.
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || expectedStoredQuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(pageIndex));
         using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);

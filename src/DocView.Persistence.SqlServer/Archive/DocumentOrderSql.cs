@@ -2,12 +2,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Разрешённый набор сортировок SQL 2008 R2 уже разрешённого представления документов CTE.</summary>
+/// <summary>SQL2008R2 allowlist for ordering an already authorized, projected document CTE.</summary>
 /// <remarks>Used only before ROW_NUMBER in providers. Aliases are fixed provider-owned strings;
 /// no profile values are interpolated. Existing database collation and NULL ordering are retained.</remarks>
 internal static class DocumentOrderSql
 {
-    /// <summary>Создаёт приоритетный порядок с постоянным разрешением равенства по идентификатору; Default сохраняет исходную сортировку.</summary>
+    /// <summary>Creates prioritized order and a stable identity tie-breaker; Default preserves source ordering.</summary>
     internal static string For(DocumentSort sort, string defaultOrder, bool work = false)
     {
         if (sort.Terms.Count == 0) return defaultOrder;

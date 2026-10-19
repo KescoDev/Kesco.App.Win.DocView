@@ -6,36 +6,36 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимый элемент исходного MenuList, сохраняющий только одну порцию непосредственной группы и заполнитель раскрытия.</summary>
+/// <summary>Portable source MenuList item, retaining only one direct group page and an expansion placeholder.</summary>
 public sealed class DocumentLinkPopupNode : INotifyPropertyChanged
 {
     private bool expanded;
-    /// <summary>Зафиксированное направление, независимое от направления охватывающего закреплённого контекста документа.</summary>
+    /// <summary>Captured direction, independent of the direction of an enclosing pinned document context.</summary>
     public CatalogLinkDirection Direction { get; }
-    /// <summary>Null допустим только для корня оснований или результатов; идентификатор группы или листа поступает от поставщика.</summary>
+    /// <summary>Null only for the Bases/Results root; group/leaf identity comes from the provider.</summary>
     public DocumentLinkTreeItem? Item { get; }
-    /// <summary>Подсказка незагруженного раскрытия никогда не становится запросом поставщика или командой документа.</summary>
+    /// <summary>An unloaded expansion hint never becomes a provider request or a document command.</summary>
     public bool IsPlaceholder { get; }
-    /// <summary>Исходное название корня, группы или документа.</summary>
+    /// <summary>Original root/group/document caption.</summary>
     public string Caption { get; }
-    /// <summary>Устойчивый селектор интерфейса в области всплывающего окна; листья связей используют идентификаторы связей вместо названий.</summary>
+    /// <summary>Stable popup-scoped UI selector; relation leaves use link IDs rather than captions.</summary>
     public string AutomationId => IsPlaceholder ? "Links.Placeholder" : $"Links.Node.{Direction}.{Item?.Key.Kind.ToString() ?? "Root"}.{Item?.Key.Id ?? 0}";
-    /// <summary>Только сохранённая текущая порция непосредственных потомков.</summary>
+    /// <summary>Only the retained current direct page.</summary>
     public ObservableCollection<DocumentLinkPopupNode> Children { get; } = [];
-    /// <summary>Подтверждённое владение порцией не означает чтения всех потомков.</summary>
+    /// <summary>Confirmed page ownership, not a claim that all children have been read.</summary>
     public bool Loaded { get; private set; }
-    /// <summary>Текущая позиция порции непосредственных потомков.</summary>
+    /// <summary>Current direct child page position.</summary>
     public int Offset { get; private set; }
-    /// <summary>Доступность следующей явной порции по опережающей проверке.</summary>
+    /// <summary>Look-ahead availability for another explicit page.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Состояние раскрытия управляется независимо от WPF.</summary>
+    /// <summary>Expansion state controlled without depending on WPF.</summary>
     public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; PropertyChanged?.Invoke(this, new(nameof(IsExpanded))); } }
     internal DocumentLinkPopupNode(CatalogLinkDirection direction, DocumentLinkTreeItem? item = null, bool placeholder = false)
     {
         Direction = direction; Item = item; IsPlaceholder = placeholder; Caption = placeholder ? "Загрузка…" : item?.Document is { } doc ? DocumentCaptionFormatter.Full(doc) : item?.Caption ?? (direction == CatalogLinkDirection.Bases ? "Основания" : "Вытекающие");
         if (!placeholder && (item is null || item.HasChildren)) Children.Add(new(direction, placeholder: true));
     }
-    /// <summary>Заменяет только подтверждённую порцию непосредственных потомков, освобождая прежнюю порцию с потомками.</summary>
+    /// <summary>Replaces only the confirmed direct page, releasing the previous page and its descendants.</summary>
     internal void Apply(DocumentLinkTreePage page, int offset)
     { Children.Clear(); foreach (var item in page.Items) Children.Add(new(Direction, item)); Loaded = true; Offset = offset; HasMore = page.HasMore; PropertyChanged?.Invoke(this, new(null)); }
     internal void Append(DocumentLinkTreePage page, int offset)
@@ -48,7 +48,7 @@ public sealed class DocumentLinkPopupNode : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Одна ограниченная очередь чтения собственного окна связей прежнего приложения без зависимостей от БД и окон.</summary>
+/// <summary>One bounded read queue for an owned legacy link popup, without database or window dependencies.</summary>
 /// <remarks>One active and one replaceable pending read. Producers are popup load/expand/page actions;
 /// the presentation-context consumer observes every failure/cancellation. New reads cancel stale work,
 /// writes do not belong to this controller. Dismissal rejects new jobs and drains the consumer. Cached
@@ -71,37 +71,37 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
     private Task? consumer, disposal;
     private long revision;
     private bool closed;
-    /// <summary>Исходный документ остаётся зафиксированным даже при смене выделения владельцем.</summary>
+    /// <summary>Source document remains captured even if the owner changes its selection.</summary>
     public int DocumentId => documentId;
-    /// <summary>Область доступа к исходному документу, повторно проверяемая для каждого чтения окна.</summary>
+    /// <summary>Rechecked source access scope for every popup read.</summary>
     public DocumentReadContext Context => context;
-    /// <summary>Корни направлений сохраняются; первые успешные чтения скрывают отсутствующие направления.</summary>
+    /// <summary>Direction roots are kept stable; initial successful reads hide absent directions.</summary>
     public IReadOnlyList<DocumentLinkPopupNode> Roots { get; private set; } = [];
-    /// <summary>Текущее наблюдаемое чтение выполняется или ожидает.</summary>
+    /// <summary>Current observed read is active or pending.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Начальное чтение завершено без ошибки поставщика; ошибка не должна выглядеть отсутствием связей.</summary>
+    /// <summary>Initial read completed without a provider error; failure must not masquerade as no links.</summary>
     public bool Initialized { get; private set; }
-    /// <summary>Исходное окно допускает ручной обмен соседей только при сортировке по сохранённому порядку связей.</summary>
+    /// <summary>Source popup permits manual adjacent exchange only in persisted link-order sorting.</summary>
     public bool CanManualOrder => settings.Sort == 0;
-    /// <summary>Преобразует только сохранённый непосредственный лист в точный идентификатор связи и группы.</summary>
+    /// <summary>Translates only a currently retained direct leaf to its exact relation/group identity.</summary>
     public DocumentLinkSelection? SelectionFor(DocumentLinkPopupNode node)
     {
         if (closed || node.Item is not { Key.Kind: DocumentLinkNodeKind.Document } item) return null;
         var parent = Flatten().FirstOrDefault(x => x.Children.Contains(node));
         return parent is null ? null : new(item.Key.Id, parent.Item?.Key);
     }
-    /// <summary>Возвращает только соседний видимый узел того же уровня в исходном порядке; границы порций и заголовки групп не становятся соседями.</summary>
+    /// <summary>Returns only an adjacent visible sibling in source order; page boundaries and group headings never become neighbors.</summary>
     public DocumentLinkSelection? NeighborFor(DocumentLinkPopupNode node, int delta)
     {
         if (!CanManualOrder || delta is not (-1 or 1) || SelectionFor(node) is null) return null;
         var parent = Flatten().First(x => x.Children.Contains(node)); int index = parent.Children.IndexOf(node) + delta;
         return index >= 0 && index < parent.Children.Count ? SelectionFor(parent.Children[index]) : null;
     }
-    /// <summary>Безопасное состояние загрузки, пустого результата или ошибки окна.</summary>
+    /// <summary>Safe popup loading/empty/failure status.</summary>
     public string Status { get; private set; } = "Загрузка связей…";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Последовательно читает обе непосредственные порции направлений и публикует подтверждённую пару вместе.</summary>
+    /// <summary>Reads both direct direction pages serially and publishes the confirmed pair together.</summary>
     public Task LoadAsync() => Submit(async token =>
     {
         var bases = await browser.LinkTreeAsync(context, documentId, CatalogLinkDirection.Bases, null, settings, new(), token); token.ThrowIfCancellationRequested();
@@ -111,18 +111,18 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
             if (page.Items.Count > 0) { var root = new DocumentLinkPopupNode(direction); root.Apply(page, 0); root.IsExpanded = true; roots.Add(root); }
         Roots = roots; Initialized = true; Status = roots.Count == 0 ? "Связи не найдены." : "";
     });
-    /// <summary>Загружает только раскрытую группу поля или типа; устаревшие отсоединённые узлы не могут отправлять запросы.</summary>
+    /// <summary>Loads only an expanded field/type group; stale detached nodes cannot issue new requests.</summary>
     public Task ExpandAsync(DocumentLinkPopupNode node) => node.Loaded ? Task.CompletedTask : PageAsync(node, 0);
-    /// <summary>Следующую порцию могут запросить только раскрытые загруженные группы; свёрнутые ветви не вызывают чтений.</summary>
+    /// <summary>Only expanded loaded groups may request another portion; collapsed branches cause no reads.</summary>
     public DocumentLinkPopupNode? IncrementalTarget => VisibleGroups(Roots).FirstOrDefault(node=>node.Loaded&&node.HasMore);
-    /// <summary>Количество сохранённых узлов метаданных для остановки повторов без продвижения.</summary>
+    /// <summary>Number of retained metadata nodes, used to stop no-progress retry loops.</summary>
     public int LoadedNodeCount => Flatten().Count();
     private static IEnumerable<DocumentLinkPopupNode> VisibleGroups(IEnumerable<DocumentLinkPopupNode> nodes)
     {
         foreach (var node in nodes.Where(node=>node.IsExpanded&&!node.IsPlaceholder))
         { yield return node; foreach (var child in VisibleGroups(node.Children)) yield return child; }
     }
-    /// <summary>Добавляет данные в одну раскрытую группу с имеющимися полномочиями чтения и конечным пределом узлов.</summary>
+    /// <summary>Appends to one expanded group with the existing read authority and finite node bound.</summary>
     public Task LoadMoreAsync()
     {
         if (closed || IsBusy || IncrementalTarget is not { } node) return Task.CompletedTask;
@@ -135,7 +135,7 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
             token.ThrowIfCancellationRequested(); node.Append(page,next); Status = "";
         });
     }
-    /// <summary>Заменяет одну непосредственную видимую порцию; продолжение явно запрашивается контекстным меню окна.</summary>
+    /// <summary>Replaces one direct viewport; a popup context menu requests continuation explicitly.</summary>
     public Task PageAsync(DocumentLinkPopupNode node, int offset) => Submit(async token =>
     {
         if (node.IsPlaceholder || node.Item is { HasChildren: false } || !Flatten().Contains(node)) return;
@@ -146,7 +146,7 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
     private IEnumerable<DocumentLinkPopupNode> Flatten() => Roots.SelectMany(x => Descendants(x).Prepend(x));
     private static IEnumerable<DocumentLinkPopupNode> Descendants(DocumentLinkPopupNode node)
     { foreach (var child in node.Children) { yield return child; foreach (var descendant in Descendants(child)) yield return descendant; } }
-    /// <summary>Принимает не более одного ожидающего действия, наблюдая вытесненные вызовы и отменяя активное чтение до постановки в очередь.</summary>
+    /// <summary>Accepts at most one pending action, observing replaced callers and cancelling the active read before enqueueing.</summary>
     private Task Submit(Func<CancellationToken, Task> action)
     {
         if (closed) return Task.CompletedTask; active?.Cancel(); long version = ++revision;
@@ -155,7 +155,7 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
         if (!queue.Writer.TryWrite(new(version, action, completion))) throw new InvalidOperationException("Link popup queue invariant.");
         IsBusy = true; consumer ??= ConsumeAsync(); Changed(); return completion.Task;
     }
-    /// <summary>Единственный потребитель контекста представления владеет каждым источником отмены и преобразует ошибки в безопасное видимое состояние.</summary>
+    /// <summary>The only presentation-context consumer owns each cancellation source and turns failures into safe visible state.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var job in queue.Reader.ReadAllAsync())
@@ -168,8 +168,8 @@ public sealed class DocumentLinkPopupViewModel(CatalogBrowser browser, DocumentR
         }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Отклоняет новые команды, делает чтения недействительными и ожидает единственного потребителя до освобождения служб владельцем.</summary>
+    /// <summary>Rejects new commands, invalidates reads and awaits the only consumer before the owner disposes services.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= CloseAsync());
-    /// <summary>Делает принятые чтения недействительными и ожидает их наблюдаемые Task до освобождения ресурсов времени жизни окна.</summary>
+    /// <summary>Invalidates accepted reads and drains their observed Tasks before releasing popup lifetime resources.</summary>
     private async Task CloseAsync() { closed = true; revision++; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }
 }

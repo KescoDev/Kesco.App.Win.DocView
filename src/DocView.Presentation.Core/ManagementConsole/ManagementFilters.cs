@@ -11,7 +11,7 @@ public enum ManagementImportance { All, WarningsAndErrors, Errors }
 public enum ManagementExecutionState { All, Active, Completed }
 public enum ManagementQuickFilter { Custom, AllEvents, AllErrors, WarningsAndErrors, AllSql, SqlErrors, SqlWarningsAndErrors, SlowSql }
 
-/// <summary>Одно неизменяемое смысловое состояние и состояние представления; строки являются обычным текстом только сеанса, а не выражениями.</summary>
+/// <summary>One immutable semantic/presentation state; strings are session-only plain text, never expressions.</summary>
 public sealed record ManagementFilters
 {
     public const int MaximumQueryLength = 16384;
@@ -54,14 +54,14 @@ public sealed record ManagementFilters
         if (result.Source != ManagementSource.Components) result = result with { ComponentIds = [], ComponentContains = "" };
         return result;
     }
-    /// <summary>Явный источник All или компонентов очищает все условия только SQL.</summary>
+    /// <summary>Explicit All/components source clears every SQL-only condition.</summary>
     public ManagementFilters SelectSource(ManagementSource source) => (source == ManagementSource.Sql
         ? this with { Source = source, ComponentIds = [], ComponentContains = "", Quick = ManagementQuickFilter.Custom }
         : this with { Source = source, ConnectionIds = [], DatabaseKeys = [], DurationGreaterThan = null,
             SqlText = "", ConnectionSearch = "", Quick = ManagementQuickFilter.Custom,
             ComponentIds = source == ManagementSource.Components ? ComponentIds : [],
             ComponentContains = source == ManagementSource.Components ? ComponentContains : "" }).Validate();
-    /// <summary>Явная замена всего условия, а не переключение поверх устаревших предикатов.</summary>
+    /// <summary>Explicit whole-condition replacement, never a toggle over stale predicates.</summary>
     public static ManagementFilters ForQuick(ManagementQuickFilter quick, ManagementPreset presentation, double slowThreshold = 1000)
         => new ManagementFilters
         {
@@ -73,7 +73,7 @@ public sealed record ManagementFilters
             State = quick == ManagementQuickFilter.SlowSql ? ManagementExecutionState.Completed : ManagementExecutionState.All,
             DurationGreaterThan = quick == ManagementQuickFilter.SlowSql ? slowThreshold : null, Quick = quick
         }.Validate();
-    /// <summary>Конечные десятичные миллисекунды с учётом региональных правил; разделители тысяч и групп не переосмысливаются незаметно.</summary>
+    /// <summary>Finite, culture-aware decimal milliseconds; thousands/grouping are not silently reinterpreted.</summary>
     public static bool TryDuration(string text, out double? duration)
     {
         duration = null; if (string.IsNullOrWhiteSpace(text)) return true;
@@ -85,7 +85,7 @@ public sealed record ManagementFilters
     public static string ComponentId(string component) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(component)));
 }
 
-/// <summary>Отдельные изменения. Представление не меняется до Commit; Escape просто отбрасывает объект.</summary>
+/// <summary>Detached edits. Nothing changes in the view until Commit; Escape simply drops this object.</summary>
 public sealed class ManagementFilterDraft(ManagementFilters initial)
 {
     private ManagementFilters value = initial;

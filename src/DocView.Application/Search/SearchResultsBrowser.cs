@@ -4,31 +4,31 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Интерфейс поиска основной таблицы только для чтения: сохранённый Found и прямое выполнение сохранённого запроса используют типизированные контексты доступа.</summary>
+/// <summary>Read-only main-grid search port: persisted Found and direct saved-query execution share typed access contexts.</summary>
 /// <remarks>Providers retain SID/substitution restrictions on every read. No method updates found membership,
 /// saved queries, read marks or work placements. Callers await operations and own their cancellation.</remarks>
 public interface ISearchResultsReader
 {
-    /// <summary>Читает страницу результатов по убыванию даты с разрешением равенства по идентификатору и одной строкой проверки продолжения.</summary>
+    /// <summary>Reads one date-descending result page with an ID tie-breaker and one look-ahead row.</summary>
     Task<FoundDocumentPage> ReadDocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token);
-    /// <summary>Перепроверяет текущую принадлежность источнику и возвращает видимую карточку метаданных либо null после потери доступа или принадлежности.</summary>
+    /// <summary>Rechecks current source membership and returns a visible metadata card, or null after access/membership loss.</summary>
     Task<DocumentDetails?> ReadDetailsAsync(SearchResultsContext context, int documentId, CancellationToken token);
-    /// <summary>Читает только разрешённые названия запросов одного владельца узла; XML загружается отложенно.</summary>
+    /// <summary>Reads only authorized query names for one node owner; XML remains lazy.</summary>
     Task<SavedQueryPage> ReadQueriesAsync(int employeeId, PageRequest page, CancellationToken token);
-    /// <summary>Получает исходный XML одного разрешённого узла сохранённого запроса без выполнения.</summary>
+    /// <summary>Fetches original XML for one authorized saved-query node, without executing it.</summary>
     Task<SavedQuerySnapshot?> ReadQueryAsync(int employeeId, int queryId, CancellationToken token);
-    /// <summary>Находит страницу из 100 строк для одного разрешённого имени без выдачи и перебора всего справочника.</summary>
+    /// <summary>Locates one authorized name's hundred-row page without returning/scanning the full directory.</summary>
     Task<int?> LocateQueryAsync(int employeeId, int queryId, CancellationToken token)
         => throw new NotSupportedException("Saved query location is unavailable.");
 }
 
-/// <summary>Проверяет навигацию поиска только для чтения, оставляя разбор, подтверждение и выдачу последней версии слою MVVM.</summary>
+/// <summary>Validates read-only search navigation, leaving parsing/confirmation and latest-revision publication to MVVM.</summary>
 /// <remarks>Used by the main workspace's search-results controller. No UI context is required; cancellation and a
 /// 30-second deadline propagate to providers. Calls may overlap; controller request slots bound them. Tasks are
 /// owned/awaited by the caller, no retries or background tasks are created. Logs contain no query names/XML/content.</remarks>
 public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<SearchResultsBrowser> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Восстанавливает новый сохранённый узел по идентификатору ограниченным чтением поставщика; null означает отзыв доступа или удаление.</summary>
+    /// <summary>Restores a newly saved node by identity with a bounded provider read; null means revoked/deleted.</summary>
     public Task<int?> LocateQueryAsync(int employeeId, int id, CancellationToken token = default) => RunAsync("SearchResults.LocateQuery", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
@@ -37,7 +37,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
         if (result is { } offset && (offset < 0 || offset % 100 != 0)) throw new InvalidDataException("Invalid query offset.");
         return result;
     }, token);
-    /// <summary>Читает ограниченную страницу и отклоняет устаревшие отменённые, чрезмерные и дублирующиеся результаты.</summary>
+    /// <summary>Reads a bounded page and rejects stale-cancelled, oversized or duplicate results.</summary>
     public Task<FoundDocumentPage> DocumentsAsync(SearchResultsContext context, PageRequest page, CancellationToken token) => RunAsync("SearchResults.List", async ct =>
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentNullException.ThrowIfNull(page);
@@ -48,7 +48,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
             throw new InvalidDataException("Invalid search result page.");
         return result;
     }, token);
-    /// <summary>Загружает зафиксированный идентификатор только в текущем типизированном источнике; null означает потерю принадлежности.</summary>
+    /// <summary>Loads a captured identity only in the current typed source; null means it is no longer a member.</summary>
     public Task<DocumentDetails?> DetailsAsync(SearchResultsContext context, int id, CancellationToken token) => RunAsync("SearchResults.Card", async ct =>
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
@@ -56,7 +56,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
         if (result is not null && result.DocumentId != id) throw new InvalidDataException("Mismatched search card.");
         return result;
     }, token);
-    /// <summary>Отложенно читает дочерние сохранённые запросы; поставщик отвечает за полномочия представленных сотрудников.</summary>
+    /// <summary>Reads lazy saved-query children; the provider owns authorization for represented employees.</summary>
     public Task<SavedQueryPage> QueriesAsync(int employeeId, PageRequest page, CancellationToken token) => RunAsync("SearchResults.Queries", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId);
@@ -66,7 +66,7 @@ public sealed class SearchResultsBrowser(ISearchResultsReader reader, ILogger<Se
             throw new InvalidDataException("Invalid query page.");
         return result;
     }, token);
-    /// <summary>Читает один ограниченный исходный снимок перед проверкой; отсутствие не превращается в неограниченный запрос.</summary>
+    /// <summary>Reads one bounded original snapshot before review; absence never becomes an unrestricted query.</summary>
     public Task<SavedQuerySnapshot?> QueryAsync(int employeeId, int id, CancellationToken token) => RunAsync("SearchResults.Query", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);

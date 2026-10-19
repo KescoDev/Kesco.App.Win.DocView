@@ -4,13 +4,13 @@ using System.Text;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Общие проверки владения и разрешений изолированных закрытых журналов и устойчивых артефактов сохранения.</summary>
+/// <summary>Shared ownership/permission guards for isolated private journals and durable save artifacts.</summary>
 /// <remarks>Callers first validate their own narrow root scope. Only an empty directory may be adopted;
 /// marker/permissions apply to that owned root, never machine accounts or arbitrary document folders.
 /// Derived entries reject reparse points before read/write/delete. No recursive cleanup is provided.</remarks>
 internal static class PrivateOwnedFileScope
 {
-    /// <summary>Принимает пустой проверенный корень во владение и проверяет точную буквальную отметку каждой операции.</summary>
+    /// <summary>Adopts an empty validated root and verifies its exact literal marker on every operation.</summary>
     internal static void Initialize(string root, string markerName, string markerValue)
     {
         RejectAncestors(root);
@@ -34,16 +34,16 @@ internal static class PrivateOwnedFileScope
         if (!actual.AsSpan().SequenceEqual(expected)) throw new InvalidDataException("Invalid private ownership marker.");
     }
 
-    /// <summary>Создаёт вычисленный подкаталог без перехода по существующему перенаправлению.</summary>
+    /// <summary>Creates a derived subdirectory without following an existing redirect.</summary>
     internal static void EnsureDirectory(string path) { RejectReparse(path); Directory.CreateDirectory(path); }
 
-    /// <summary>Отклоняет перенаправленные родительские каталоги до принятия закрытой отметки и заимствования источника.</summary>
+    /// <summary>Rejects redirected ancestors before private marker adoption or source borrowing.</summary>
     internal static void RejectAncestors(string root)
     {
         for (DirectoryInfo? directory = new(root); directory is not null; directory = directory.Parent) RejectReparse(directory.FullName);
     }
 
-    /// <summary>Отклоняет перенаправленные файлы и каталоги до чтения, замены и удаления собственной записи.</summary>
+    /// <summary>Refuses redirected files/directories before reading, replacing or deleting an owned entry.</summary>
     internal static void RejectReparse(string path)
     {
         FileAttributes attributes;
@@ -54,7 +54,7 @@ internal static class PrivateOwnedFileScope
             throw new InvalidDataException("Private storage refuses redirected entries.");
     }
 
-    /// <summary>Ограничивает только новый принятый закрытый корень; унаследованные потомки сохраняют эти права.</summary>
+    /// <summary>Restricts only a newly adopted private root; inherited children retain these permissions.</summary>
     private static void RestrictPermissions(string root)
     {
         if (OperatingSystem.IsWindows())

@@ -2,22 +2,22 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Адаптер представления редактора; архивные представления по-прежнему передают каждое решение о времени жизни исходному защищённому узлу.</summary>
+/// <summary>Editor view adapter; archive views still delegate every lifetime decision to their original protected host.</summary>
 public interface IEditorViewLifetime : IAsyncDisposable
 {
-    /// <summary>Фактический владелец закрытого черновика.</summary>
+    /// <summary>Actual private draft owner.</summary>
     IDocumentEditingDraftOwner DraftOwner { get; }
-    /// <summary>Принадлежащая владельцу подписка публикации состояния.</summary>
+    /// <summary>Owned state publication subscription.</summary>
     DocumentEditingSubscription Subscription { get; }
-    /// <summary>Фиксация архивного источника, отсутствующая для внешних файлов.</summary>
+    /// <summary>Archive capture, absent for external files.</summary>
     DocumentEditingOwnerKey? ArchiveKey { get; }
-    /// <summary>Фактическое зарегистрированное получение, отсутствующее для внешних файлов.</summary>
+    /// <summary>Actual registered acquisition, absent for external files.</summary>
     AcquiredFaxDocumentSaveSource? Acquisition { get; }
-    /// <summary>Указывает успех условного закрытия.</summary>
+    /// <summary>Whether the conditional close succeeded.</summary>
     bool IsReleased { get; }
-    /// <summary>Проверяет несохранённые изменения до зафиксированной навигации или закрытия.</summary>
+    /// <summary>Reviews dirty state before the captured navigation or close.</summary>
     Task<EditingHostDecision> PrepareLeaveAsync(EditingLeaveReason reason, CancellationToken token);
-    /// <summary>Проверяет архивное подписание; локальные файлы не дают прав подписи.</summary>
+    /// <summary>Reviews archive signing; local files grant no signing rights.</summary>
     Task<EditingHostDecision> PrepareSignatureAsync(CancellationToken token);
 }
 
@@ -33,12 +33,12 @@ internal sealed class HostedEditorViewLifetime(DocumentEditingViewLease view) : 
     public ValueTask DisposeAsync() => view.DisposeAsync();
 }
 
-/// <summary>Владеет одним редактором локального файла; навигация и закрытие не могут отбросить изменённые страницы без зафиксированного явного решения.</summary>
+/// <summary>Owns one local-file editor; navigation/close cannot discard changed pages without a captured explicit decision.</summary>
 public sealed class LocalEditorViewLifetime : IEditorViewLifetime
 {
     private readonly LocalDocumentEditingOwner owner;
     private readonly IEditingDraftInteraction interaction;
-    /// <summary>Передаёт одного локального владельца представлению с явным взаимодействием о несохранённом черновике.</summary>
+    /// <summary>Transfers one local owner into a view with an explicit dirty-draft interaction.</summary>
     public LocalEditorViewLifetime(LocalDocumentEditingOwner owner, IEditingDraftInteraction interaction)
     { this.owner = owner; this.interaction = interaction; Subscription = owner.Subscribe(); }
     /// <inheritdoc />

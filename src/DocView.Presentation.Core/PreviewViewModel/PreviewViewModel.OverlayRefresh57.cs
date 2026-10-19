@@ -4,9 +4,9 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class PreviewViewModel
 {
-    /// <summary>Уведомление об успешном обновлении составных пикселей, независимое от неизменяемой версии файла.</summary>
+    /// <summary>Successful composed-pixel refresh notification, independent of the immutable file revision.</summary>
     public long OverlayRevision { get; private set; }
-    /// <summary>Обновляет составные пиксели полной страницы после подтверждения подписи без сброса базовых миниатюр.</summary>
+    /// <summary>Refreshes composed full-page pixels after a signature receipt without invalidating base thumbnails.</summary>
     /// <remarks>Called/awaited by the owner's existing notification consumer. Page source/access and fresh
     /// overlays are still read by the catalog. Latest navigation cancels late publication; draft guards remain owned
     /// by the editing host. False means the context moved or rendition failed, never a failed signature mutation.</remarks>

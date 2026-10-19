@@ -9,7 +9,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Строгий закрытый репозиторий сопоставления и условной замены полномочий отдельного сохранения; решения маршрута остаются у владельцев.</summary>
+/// <summary>Strict private mapping/CAS repository for standalone save authority; route decisions remain owner responsibilities.</summary>
 /// <remarks>Validates configured actor/archive/root, complete snapshot shapes and references before any metadata write.
 /// The opaque filesystem port owns IO/deadlines. Caller owns awaited tasks and never retries unknown publication.
 /// No SQL, native finalizer, dirty checkpoint or guessed identity is supplied by this repository.</remarks>
@@ -29,7 +29,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
     };
     private readonly string rootBinding = PrivateArchiveStageProtocol.ValidateStandRoot(standRoot);
 
-    /// <summary>Наблюдает точную публикацию всей записи после потерянного ответа без повторения записи.</summary>
+    /// <summary>Observes exact whole-record publication after a lost response without ever repeating a write.</summary>
     /// <remarks>Caller still handles late cancellation and partial workflow outcomes. Independent ten-second
     /// observation can confirm only the exact requested digest; another revision or failed read preserves uncertainty.</remarks>
     internal async Task<StandCatalogRevision> WriteObservedAsync(StandCatalogRevision? original, StandSaveCatalog next, CancellationToken token)
@@ -45,12 +45,12 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
                 var actual = await ReadAsync(observation.Token).ConfigureAwait(false);
                 if (actual is not null && actual.Sha256 == expected) return actual;
             }
-            catch { /* Исходная неопределённость публикации сохраняется и не преобразуется в повтор. */ }
+            catch { /* Original publication uncertainty is preserved, never translated into a retry. */ }
             throw;
         }
     }
 
-    /// <summary>Читает одно строгое фактическое закрытое состояние либо отсутствие; неверное состояние не становится пустым и новым каталогом.</summary>
+    /// <summary>Reads one strict actual private state or absence; malformed state never becomes an empty/new catalog.</summary>
     internal async Task<StandCatalogRevision?> ReadAsync(CancellationToken token)
     {
         try
@@ -67,7 +67,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
         catch (IOException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Публикует проверенную следующую полную версию; начальная публикация — пустое исключительное пространство, а не импортированное реальное состояние.</summary>
+    /// <summary>Publishes one validated next whole revision; initial publication is an empty exclusive namespace, never imported native state.</summary>
     internal async Task<StandCatalogRevision> WriteAsync(StandCatalogRevision? original, StandSaveCatalog next, CancellationToken token)
     {
         try
@@ -98,7 +98,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             if (Utf8.GetByteCount(record) > PrivateStandCatalogProtocol.MaximumPayloadBytes)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             await storage.WriteAsync(record, original?.Sha256, token).ConfigureAwait(false);
-            // Техническое подтверждение независимо прочитало точные штатно опубликованные байты и вычислило их хеш под своей блокировкой.
+            // The technical acknowledgement independently read/digested the normally published exact bytes under its lock.
             return new(next, Convert.ToHexString(SHA256.HashData(Utf8.GetBytes(record))));
         }
         catch (PrivateStandCatalogException error) { throw Map(error); }
@@ -108,7 +108,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
         catch (IOException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Проверяет пространство, границы и сохранённые перекрёстные ссылки без замены допуска маршрута, прав и версии источника.</summary>
+    /// <summary>Enforces namespace/bounds and stored cross-references, without replacing route/rights/source-revision admission.</summary>
     private void Validate(StandSaveCatalog state)
     {
         if (actorId <= 0 || archiveId <= 0 || state.Version != 1 || state.CatalogId == Guid.Empty || state.ActorId != actorId ||
@@ -161,7 +161,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             throw new InvalidDataException("Invalid standalone relation references.");
     }
 
-    /// <summary>Проверяет структуру закрытого зафиксированного намерения и подтверждения; существующая операция не даёт новой инструкции отправки.</summary>
+    /// <summary>Checks private captured intent/evidence shapes; an existing operation never supplies a new dispatch instruction.</summary>
     private void Operation(StandSaveCatalog state, StandCatalogOperation operation)
     {
         operation.Identities.Validate(); operation.Intent.Validate(); operation.Stage.Artifact.Validate();
@@ -193,7 +193,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
         }
     }
 
-    /// <summary>Проверяет полную структуру скаляров и массивов свойств и явного закрытого исполнителя; один снимок не даёт редактирования.</summary>
+    /// <summary>Checks full property scalar/array shapes and explicit private actor; does not grant editing from a snapshot alone.</summary>
     private void Property(DocumentPropertySnapshot value)
     {
         if (value.Values is null || value.DocumentId <= 0 || value.ActorId != actorId || value.Values.TypeId <= 0 || value.Values.Name is null || value.Values.Name.Length > 100 ||
@@ -206,7 +206,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             value.Signatures.Any(x => x.ActorId <= 0 || x.EmployeeForId <= 0 || x.ImageId is <= 0)) throw new InvalidDataException("Invalid standalone property references.");
     }
 
-    /// <summary>Проверяет только скалярные сохранённые сведения изображения; фактические байты и подтверждение повторного открытия принадлежат файловому адаптеру проверки.</summary>
+    /// <summary>Checks scalar stored image facts only; actual bytes/reopen proof is owned by the file/probe adapter.</summary>
     private static void Image(DocumentImageMetadata value)
     {
         if (value.ImageId <= 0 || value.DocumentId <= 0 || value.SavedBy <= 0 || value.ModifiedBy <= 0 || value.OriginalStorageId < 0 ||
@@ -215,14 +215,14 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             throw new InvalidDataException("Invalid standalone image shape.");
     }
 
-    /// <summary>Отклоняет неверные и чрезмерные декодированные наборы до обхода метаданных и принятия ссылок.</summary>
+    /// <summary>Rejects malformed/unbounded decoded collections before traversing metadata or accepting its references.</summary>
     private static void Bound<T>(ImmutableArray<T> values, int maximum)
     { if (values.IsDefault || values.Length > maximum || values.Any(x => x is null)) throw new InvalidDataException("Invalid bounded standalone array."); }
-    /// <summary>Не допускает создание неоднозначной закрытой версии повторными и подставными фактическими идентификаторами строк.</summary>
+    /// <summary>Prevents duplicate/placeholder actual row identities from manufacturing an ambiguous private revision.</summary>
     private static void Unique(IEnumerable<int> values)
     { var captured = values.ToArray(); if (captured.Any(x => x <= 0) || captured.Distinct().Count() != captured.Length) throw new InvalidDataException("Invalid standalone identities."); }
 
-    /// <summary>Требует точные сохранённые наблюдения групп вместо присваивания признаков завершения по произвольному наличию в каталоге.</summary>
+    /// <summary>Requires exact persisted group observations rather than granting completed bits from arbitrary catalog presence.</summary>
     private void ValidateProof(StandCatalogOperation operation)
     {
         var proof = operation.Proof; Bound(proof.Links, 1024);
@@ -245,7 +245,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             proof.Fax.ImageId != operation.Identities.ImageId)) throw new InvalidDataException("Standalone fax proof differs from capture.");
     }
 
-    /// <summary>Сохраняет точные идентичность и исходные данные операции и монотонную историю фаз и подтверждений при последующей публикации всего каталога.</summary>
+    /// <summary>Preserves exact operation identity/capture and monotonic phase/proof history across later whole-catalog publication.</summary>
     private static void PreserveOperations(StandSaveCatalog before, StandSaveCatalog after)
     {
         var next = after.Operations.ToDictionary(x => x.OperationId);
@@ -268,7 +268,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             Proof = new(null, ImmutableArray<StandCatalogLink>.Empty, null)
         }, Json);
     }
-    /// <summary>Передаёт слою приложения только замкнутые технические ошибки, а не закрытые данные и сообщения исключений файловой системы.</summary>
+    /// <summary>Maps only closed technical failures, never private payloads or filesystem exception messages, to Application.</summary>
     private static DocumentSaveOperationException Map(PrivateStandCatalogException error) => new(error.Code switch
     {
         "Conflict" => DocumentSaveIssue.Conflict,

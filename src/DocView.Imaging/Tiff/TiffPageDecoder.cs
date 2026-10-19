@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Отображение TIFF только для чтения с ограниченным кэшем, усреднением по площади допустимых серых и цветных миниатюр и билинейным запасным путём.</summary>
+/// <summary>Read-only TIFF rendition using bounded caching and coverage grayscale/bilinear color display resampling.</summary>
 /// <remarks>
 /// Called only by PageDecoder inside the worker. Never allocates a whole multi-page document.
 /// LibTiff RGBA conversion matches legacy's 8-bit display path; ICC/color-managed editing is not claimed.
@@ -11,7 +11,7 @@ namespace DocView.Imaging;
 /// </remarks>
 internal static class TiffPageDecoder
 {
-    /// <summary>Декодирует запрошенную директорию в исходном порядке, затем преобразует ограниченный кадр без перезаписи тегов на диске.</summary>
+    /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
         IPreviewPixelAccelerator? accelerator = null, INativeRasterPixelDecoder? rasterPixels = null)
     {
@@ -20,8 +20,8 @@ internal static class TiffPageDecoder
         int count = file.NumberOfDirectories();
         if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
             throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
-        // Читаем выбранный исходный тег с ограничением байтов до типизированного декодирования; не используем глобальное расширение тегов
-        // или выделение памяти собственным GetField для непроверенного содержимого аннотаций.
+        // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
+        // or native GetField allocation of an unchecked annotation payload.
         using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         TiffDiagnostics.CaptureStructure(tagSource, request.PageIndex, file.CurrentDirOffset());
         byte[]? annotationTag;
@@ -45,19 +45,19 @@ internal static class TiffPageDecoder
         if (annotations is not null && orientation != 1) throw new UnsupportedDocumentFeaturesException()
             { Diagnostic = new("TiffAnnotations", "AnnotatedOrientationUnsupported", Orientation: orientation) };
         var compatibility = TiffPreviewCompatibility.Inspect(file, tagSource, width, height);
-        // Некоторые старые экспортёры помечают одноканальный JPEG как RGB. Число каналов
-        // однозначно указывает на оттенки серого; нормализуем только временный каталог декодера. Кодек JPEG
-        // по-прежнему проверяет фактические компоненты и длину, а теги источника и результата остаются нетронутыми.
+        // Some legacy exporters label a single-channel JPEG as RGB. The channel count is
+        // unambiguously grayscale; normalize only this ephemeral decoder directory. The JPEG
+        // codec still validates its actual components/length, and source/output tags stay intact.
         if (file.GetFieldDefaulted(TiffTag.COMPRESSION)[0].ToInt() == 7 &&
             file.GetFieldDefaulted(TiffTag.SAMPLESPERPIXEL)[0].ToInt() == 1 &&
             file.GetFieldDefaulted(TiffTag.BITSPERSAMPLE)[0].ToInt() == 8 &&
             file.GetField(TiffTag.PHOTOMETRIC)?[0].ToInt() == 2 &&
             file.GetFieldDefaulted(TiffTag.PLANARCONFIG)[0].ToInt() == 1)
             file.SetField(TiffTag.PHOTOMETRIC, Photometric.MINISBLACK);
-        // Явные преобразования цвета выбирают перед интерполяцией те же беззнаковые значения, что и модуль записи.
-        // Заимствованный кодек остаётся у внешнего запроса; кэш отсчётов страницы освобождается раньше его дескриптора.
+        // Explicit colour conversions sample the same unsigned values as the writer before interpolation.
+        // Borrowed codec stays owned by this outer request; per-page sample cache dies before that handle.
         using var monochrome = NativePixelColorConversion.IsMonochrome(request.Color) ? TiffNativeSamples.BorrowForMonochrome(file) : null;
-        // Нормализуем только тег декодера в памяти; источник открыт только для чтения и никогда не перезаписывается.
+        // Normalize only the decoder's in-memory tag; the source is opened read-only and is never rewritten.
         file.SetField(TiffTag.ORIENTATION, Orientation.TOPLEFT);
         bool transposed = orientation >= 5;
         int orientedWidth = transposed ? height : width, orientedHeight = transposed ? width : height;
@@ -82,7 +82,7 @@ internal static class TiffPageDecoder
             byte gray = monochrome.MonochromePixel(x, y, request.Color, CancellationToken.None);
             return unchecked((int)(0xff000000u | (uint)gray * 0x010101u));
         }
-        // Декодируем в порядке строк источника даже при повороте: обход столбцов повторно распаковывает полосы.
+        // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
         bool areaRendered = false;
         if (coverage is not null)
         {
@@ -96,14 +96,14 @@ internal static class TiffPageDecoder
             }
             catch (InvalidDataException) when (coverage.Channels == 3)
             {
-                // Короткие полосы RGB прежней системы используют существующее проверяемое восстановление ниже. Не публикуем
-                // частичный накопитель области; невосстановимый блок также вызывает ошибку пути RGBA.
+                // Short legacy RGB strips still use the existing checked recovery below. Never publish
+                // a partial area accumulator; an unrecoverable block also fails in the RGBA path.
             }
         }
         if (!areaRendered && rawWidth == sourceWidth && rawHeight == sourceHeight)
         {
-            // Просмотру 1:1 не нужна интерполяция. Читаем каждый исходный отсчёт один раз вместо четырёх
-            // одинаковых выборок и двенадцати сочетаний каналов с плавающей точкой на выходной пиксель.
+            // A 1:1 view needs no interpolation. Read each source sample once instead of four
+            // identical taps and twelve floating-point channel combinations per output pixel.
             for (int y = 0; y < rawHeight; y++)
                 for (int x = 0; x < rawWidth; x++)
                 {
@@ -116,8 +116,8 @@ internal static class TiffPageDecoder
         }
         else if (!areaRendered)
         {
-            // Горизонтальные выборки неизменны между строками, вертикальные — внутри строки.
-            // Предварительный расчёт сохраняет билинейный результат, исключая повторные деления и ограничения значений.
+            // Horizontal taps are invariant across rows, and vertical taps across a row.
+            // Precomputing them keeps the bilinear result unchanged while removing repeated division/clamping.
             var columns = new (int First, int Second, double Fraction)[rawWidth];
             for (int x = 0; x < rawWidth; x++)
             {
@@ -135,7 +135,7 @@ internal static class TiffPageDecoder
                     int dest = (y * rawWidth + x) * 4;
                     for (int channel = 0; channel < 3; channel++)
                     {
-                        int shift = (2 - channel) * 8; // Преобразуем целое ABGR LibTiff в байты BGRA с наложением на белый фон.
+                        int shift = (2 - channel) * 8; // LibTiff ABGR integer to BGRA bytes, composited on white.
                         static int Component(int rgba, int shift) => Math.Min(255, ((rgba >> shift) & 255) + 255 - (int)((uint)rgba >> 24));
                         double top = Component(a, shift) * (1 - fx) + Component(b, shift) * fx;
                         double bottom = Component(c, shift) * (1 - fx) + Component(d, shift) * fx;
@@ -195,7 +195,7 @@ internal static class TiffPageDecoder
             SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
     }
 
-    /// <summary>Обращает исходную ориентацию TIFF для краевых координат; выборка области остаётся в порядке исходных полос.</summary>
+    /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>
     private static (double X, double Y) ToRaw(double x, double y, int width, int height, int orientation) => orientation switch
     {
         2 => (width - x, y),
@@ -208,7 +208,7 @@ internal static class TiffPageDecoder
         _ => (x, y)
     };
 
-    /// <summary>Не более 1024 декодированных блоков и 128 МиБ с повторным использованием вытесненной памяти; достаточно для удержания ряда плиток.</summary>
+    /// <summary>At most 1024 decoded blocks/128 MiB, with recycled evictions; enough to retain a row of tiles.</summary>
     private sealed class Blocks
     {
         private readonly Tiff file;
@@ -235,8 +235,8 @@ internal static class TiffPageDecoder
         internal int Pixel(int x, int y)
         {
             var key = (X: x / blockWidth, Y: y / blockHeight);
-            // Соседние выборки изменения размера обычно относятся к одному блоку. Избегаем миллионов записей словаря
-            // на отображаемую страницу; возраст LRU достаточно обновлять только при смене активного блока.
+            // Adjacent resampling taps normally share a block. Avoid millions of dictionary writes
+            // per displayed page; LRU age only needs updating when the active block changes.
             int actualHeight = tiled ? blockHeight : Math.Min(blockHeight, height - key.Y * blockHeight);
             int index = (actualHeight - 1 - y % blockHeight) * blockWidth + x % blockWidth;
             if (lastX == key.X && lastY == key.Y) return lastPixels![index];

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Область лиц свойств с загрузкой по требованию: одно активное и одно объединённое ожидающее чтение без неограниченного кэша имён.</summary>
+/// <summary>Lazy property-person viewport: one active plus one coalesced pending read, with no unbounded name cache.</summary>
 /// <remarks>Property editor produces captured immutable input/page intents on its presentation context. One consumer owns
 /// cancellation/errors/completion; new input cancels and replaces old reads, never publishes a stale date/name result.
 /// At most 100 display rows are retained. No timer/WPF/provider types or automatic directory writes. Owner drains this
@@ -23,18 +23,18 @@ public sealed class DocumentPropertyPersonsViewModel(DocumentPropertyPersonsServ
     private Task? consumer, disposal;
     private long generation;
     private bool closed;
-    /// <summary>Только текущая видимая область лиц; изменения ввода делают её недействительной до любого нового чтения.</summary>
+    /// <summary>Only the current visible person viewport; input changes invalidate it before any new read.</summary>
     public DocumentPropertyPersonPage? Page { get; private set; }
-    /// <summary>Смещение текущей видимой страницы для явных переходов вперёд и назад.</summary>
+    /// <summary>Current visible page offset, for explicit next/previous navigation.</summary>
     public int Offset { get; private set; }
-    /// <summary>Одно чтение активно или ожидает; отдельно от занятости записи свойств.</summary>
+    /// <summary>One read is active or pending; separate from property-write busy state.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Безопасный текст загрузки, пустого результата, ошибки или отзыва прав; подписи лиц не становятся текстом диагностики.</summary>
+    /// <summary>Safe loading/empty/error/revocation text; personal captions never become diagnostic text.</summary>
     public string Status { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Вызывается только при видимом разделе лиц; вытесненные вызовы завершаются без выдачи следующей записи справочника.</summary>
+    /// <summary>Called only when the person section is visible; superseded calls complete without issuing another directory write.</summary>
     public Task ShowAsync(DocumentPropertySnapshot original, DocumentPropertyDraft draft, PageRequest page)
     {
         if (closed) return Task.CompletedTask;
@@ -47,7 +47,7 @@ public sealed class DocumentPropertyPersonsViewModel(DocumentPropertyPersonsServ
         consumer ??= ConsumeAsync(); Changed(); return completion.Task;
     }
 
-    /// <summary>Изменения черновика, даты или отзыва прав очищают подписи и отменяют ожидающие чтения; невидимый раздел не запускает ввод-вывод автоматически.</summary>
+    /// <summary>Draft/date/revocation changes clear labels and cancel pending reads; no invisible section starts I/O automatically.</summary>
     public void Invalidate()
     {
         if (closed) return;
@@ -86,9 +86,9 @@ public sealed class DocumentPropertyPersonsViewModel(DocumentPropertyPersonsServ
     {
         if (closed) return;
         try { PropertyChanged?.Invoke(this, new(null)); }
-        catch (Exception error) { try { logger.LogWarning(error, "Property person view notification failed"); } catch { /* Сохраняем владение очередью, даже если диагностика тоже завершится ошибкой. */ } }
+        catch (Exception error) { try { logger.LogWarning(error, "Property person view notification failed"); } catch { /* Preserve queue ownership even if diagnostics also fails. */ } }
     }
-    /// <summary>Отклоняет новых производителей, отменяет ввод-вывод, завершает ожидающих вызывающих и дожидается единственного потребителя.</summary>
+    /// <summary>Rejects new producers, cancels I/O, completes pending callers and joins the single consumer.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     { closed = true; ++generation; lifetime.Cancel(); active?.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); PropertyChanged = null; }

@@ -6,12 +6,12 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Однократный процесс метаданных аннотаций выбранной страницы; срок, задание и отмена принадлежат родителю.</summary>
+/// <summary>One-shot selected-page annotation metadata host; parent owns deadline, job and cancellation.</summary>
 /// <remarks>Stdout contains framed bounded metadata only; source/text/tag contents are never diagnostics.
 /// A partial stream never transfers ownership. Errors are fixed codes, and native stderr is suppressed.</remarks>
 internal static class AnnotationInspectionHost
 {
-    /// <summary>Читает один закрытый запрос и завершается нулём только после полной проверки и выдачи Ready.</summary>
+    /// <summary>Reads one private request and exits zero only after complete inspection/Ready publication.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -34,11 +34,11 @@ internal static class AnnotationInspectionHost
                 UnsupportedDocumentFeaturesException or NotSupportedException => "UnsupportedContent",
                 _ => "InspectionFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Закрытие родительского канала управляет отменой. */ }
+            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Closing parent pipe owns cancellation. */ }
             return 4;
         }
     }
-    /// <summary>Формирует пакет одной ограниченной записи; JSON всего документа, исходный DIB и изменяемое состояние не передаются.</summary>
+    /// <summary>Frames one bounded record; no whole-document JSON, source DIB or mutable state enters the transport.</summary>
     private static void Write(Stream output, byte[] prefix, AnnotationInspectionReply reply)
     {
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(reply);

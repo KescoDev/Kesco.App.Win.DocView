@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Явная команда рабочей очереди репликации, отключённая на импортированном стенде разработки.</summary>
+/// <summary>Explicit production replication queue command; disabled on the imported development stand.</summary>
 /// <remarks>Composition must affirm the external native/master capability before enabling this adapter. Disabled means
 /// no database/native procedure call. Enabled calls the original RPC with Int InputOutput Wait=1; the server
 /// owns copy/queue selection. Read-only preflight and subsequent receipt are not atomic with that original call.
@@ -63,7 +63,7 @@ public sealed class SqlArchiveCopyRequester(IDatabaseExecutor database, bool ena
             var waits = response.Outputs.Where(value => value.Name == "@Wait").ToArray();
             if (waits.Length != 1 || waits[0].Value is not int wait || wait is not (0 or 1))
                 throw new DocumentContentException("Результат копирования не подтверждён. Проверьте архив перед повтором.");
-            // Исходный @Wait управляет сервером, но неизменившийся ввод не является подтверждением физического файла.
+            // Original @Wait controls server behavior, but an unchanged input is not a physical file receipt.
             var rows = await database.QueryAsync<CopyReceipt>("Content.RequestCopy.Receipt", """
                 IF EXISTS (
                     SELECT 1

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Владеет закрытым редактором явно выбранного локального файла; не выдумывает архивную или факсовую идентичность.</summary>
+/// <summary>Owns an explicitly selected local file's private editor; no archive or fax identity is fabricated.</summary>
 public sealed class LocalDocumentEditingOwner : IDocumentEditingDraftOwner, IAsyncDisposable
 {
     private readonly DocumentEditingSession session;
@@ -14,9 +14,9 @@ public sealed class LocalDocumentEditingOwner : IDocumentEditingDraftOwner, IAsy
     public CancellationToken Lifetime => session.Lifetime;
     /// <inheritdoc />
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => session.ExecuteAsync(request, token);
-    /// <summary>Подписывает одно принадлежащее владельцу представление редактора на обычный поток публикаций.</summary>
+    /// <summary>Subscribes one owned editor view to the ordinary publication stream.</summary>
     public DocumentEditingSubscription Subscribe() => session.Subscribe();
-    /// <summary>Передаёт только уже проверенный рабочий источник вызывающей стороны после успешной проверки текущих локальных полномочий.</summary>
+    /// <summary>Transfers only an already inspected caller-owned working lease after current local authority succeeds.</summary>
     public static async Task<LocalDocumentEditingOwner> OpenAsync(Guid sourceId, IEditingArtifactLease prepared,
         Func<CancellationToken, Task<DocumentEditingAvailability>> recheck, IEditingArtifactProvider provider,
         IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations, IEditingAnnotationAuthorReader authors,
@@ -31,7 +31,7 @@ public sealed class LocalDocumentEditingOwner : IDocumentEditingDraftOwner, IAsy
             prepared, provider, renderer, annotations, authors, logger, TimeSpan.FromSeconds(30),
             new EditingRenditionCache(new DocumentFullPageCacheOptions(Enabled: false)))), token).ConfigureAwait(false);
     }
-    /// <summary>Условное закрытие использует обычную очередь и сохраняет более позднюю версию или черновик с правками без принятого решения.</summary>
+    /// <summary>Conditional close uses the ordinary queue and preserves a later revision or an undecided dirty draft.</summary>
     public async Task<bool> CloseAsync(long revision, bool discard, CancellationToken token)
     {
         var result = await session.ExecuteAsync(new CloseEditingOwner(revision, discard), token).ConfigureAwait(false);

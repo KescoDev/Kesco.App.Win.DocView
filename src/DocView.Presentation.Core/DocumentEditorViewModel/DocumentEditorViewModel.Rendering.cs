@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ограниченный просмотр черновика в пределах окна; владение собственными ресурсами и источником остаётся у редактора Application.</summary>
+/// <summary>Window-local bounded draft preview; native/source ownership remains with the Application editor.</summary>
 public sealed partial class DocumentEditorViewModel
 {
     private readonly LatestOperation renderSlot = new();
@@ -12,12 +12,12 @@ public sealed partial class DocumentEditorViewModel
     private bool rendering;
     private string renderError = "";
 
-    /// <summary>Заимствованные неизменяемые ограниченные пиксели активной включённой страницы или null после недействительности из-за выбора, изменения, доступа или закрытия.</summary>
+    /// <summary>Borrowed immutable bounded pixels for the active included page, or null after selection/edit/access/close invalidation.</summary>
     /// <remarks>Managed frame ownership belongs to this view until replacement. A late publication is checked against
     /// the owner's current immutable state even before asynchronous metadata projection reaches this view. This is
     /// neither the original full-resolution page nor serialized output. WPF/Avalonia owns only its display copy.</remarks>
     public PageFrame? Frame => CurrentRenderedPage?.Frame;
-    /// <summary>Обрезка и ориентация собственного механизма и постоянный идентификатор черновика, связанные с отображаемым буфером.</summary>
+    /// <summary>Native crop/orientation and stable draft identity associated with the displayed buffer.</summary>
     public EditingRenderedPage? CurrentRenderedPage
     {
         get
@@ -29,12 +29,12 @@ public sealed partial class DocumentEditorViewModel
                 published.State.Graph.Revision != candidate.GraphRevision ? null : candidate;
         }
     }
-    /// <summary>Одно активное запрошенное представление; физические команды используют собственные наблюдаемые задачи и допускают отмену.</summary>
+    /// <summary>One active requested rendition; physical commands use their own observed tasks and remain cancellable.</summary>
     public bool IsRendering => rendering;
-    /// <summary>Безопасный отказ или ошибка отрисовки; исходные пути, текст исключения собственного механизма и содержимое файлов никогда не попадают в это состояние.</summary>
+    /// <summary>Sanitized render refusal/failure; source paths, native exception text and file contents never enter this state.</summary>
     public string RenderError => renderError;
 
-    /// <summary>Запрашивает только активную включённую страницу в ограниченных размерах отображения, а не все страницы документа.</summary>
+    /// <summary>Requests only the active included page at bounded display dimensions, never all document pages.</summary>
     /// <remarks>View calls and awaits this on its serialized presentation context when its active viewport needs
     /// pixels. One latest-operation slot cancels obsolete selection/size requests; the shared queue rechecks exact
     /// graph revision and authority before/after the isolated native render. Publication rejects later edits/close
@@ -50,7 +50,7 @@ public sealed partial class DocumentEditorViewModel
         { InvalidateRenderedPage(); Changed(); return; }
         long revision = state.Graph.Revision;
         long filterRevision = annotationViewRevision; var capturedView = annotationView;
-        // Сохраняем всё ещё разрешённый обзор, пока ожидается другое разрешение изображения.
+        // Retain the still-authorized overview while a different resolution is pending.
         renderSlot.Cancel(); renderError = ""; Changed();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await renderSlot.RunAsync(async ct =>
@@ -85,7 +85,7 @@ public sealed partial class DocumentEditorViewModel
             value => { rendering = value; Changed(); }, linked.Token);
     }
 
-    /// <summary>Немедленно делает принадлежащую модели работу отображения недействительной; неизменяемые исходные артефакты и общие черновик и история сохраняются.</summary>
+    /// <summary>Invalidates owned display work immediately; immutable source artifacts and shared draft/history remain intact.</summary>
     private void InvalidateRenderedPage()
     { renderSlot.Cancel(); renderedPage = null; renderError = ""; InvalidateDetail(); }
 }

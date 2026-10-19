@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Совместимая с SQL 2008 R2 фиксация сообщения и очереди и чтение подписчиков; всё выполнение принадлежит DataAccess.</summary>
+/// <summary>SQL2008R2-compatible message/queue commit and read-only subscriber adapter; all execution belongs to DataAccess.</summary>
 /// <remarks>Preserves original insert triggers, sender SID attribution and personal/common fields. DIV-003 checks
 /// every recipient under HOLDLOCK before inserting, including saved inactive recipients that still exist.
 /// Dispatch remains separate from commit, through an explicit production or stand adapter. No DDL or retry.</remarks>
@@ -14,7 +14,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
     /// <inheritdoc />
     public async Task<MessageQueuedReceipt?> PrepareAsync(MessageSubmission message,CancellationToken token)
     {
-        // Защищаем порт хранения, даже если адаптер вызван вне проверенного плана отправки Application.
+        // Protect the persistence port even if an adapter is called outside the validated Application send plan.
         var validated=MessageSendPlan.Create([message.DocumentId],message.Personal?"":message.Body,
             message.RecipientIds.Select(id=>new MessageRecipientDraft(id,!message.Personal,message.Personal?message.Body:"")).ToArray());
         if(validated.Messages.Count!=1 || validated.Messages[0].Body!=message.Body)throw new ArgumentException("Invalid normalized message.");
@@ -90,7 +90,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
         WHERE SID = SUSER_SID ();
         
         """;
-    /// <summary>Блокирует идентификаторы оператора, документов и получателей, отклоняет любой отсутствующий, затем передаёт предметные правила и аудит исходным триггерам.</summary>
+    /// <summary>Locks operator/document/recipient identities, rejects any missing ID, then lets original triggers perform business/audit rules.</summary>
     internal const string PrepareSql="""
         SET NOCOUNT ON;
         DECLARE @Current int,

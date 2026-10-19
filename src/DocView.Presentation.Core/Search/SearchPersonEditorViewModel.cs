@@ -7,16 +7,16 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один точный элемент лица; разрешение имени только для чтения не переписывает, не объединяет и не удаляет импортированные идентификаторы.</summary>
+/// <summary>One exact person token; read-only name resolution does not rewrite, deduplicate or delete imported identities.</summary>
 public sealed class SearchPersonDraftRow : INotifyPropertyChanged
 {
-    /// <summary>Неизменённый исходный элемент или явно добавленный положительный идентификатор.</summary>
+    /// <summary>Unchanged original token or an explicitly added positive ID.</summary>
     public string Token { get; }
-    /// <summary>Положительный идентификатор, для которого допустимо разрешение имени в области просмотра.</summary>
+    /// <summary>Positive identity eligible for viewport name resolution.</summary>
     public int? Id { get; }
-    /// <summary>Разрешённое краткое имя либо явно указанный код при его отсутствии.</summary>
+    /// <summary>Resolved short name or explicit code fallback.</summary>
     public string Caption { get; private set; }
-    /// <summary>Получена ли подпись чтением имени или явным выбором.</summary>
+    /// <summary>Whether a name read or explicit selection supplied the caption.</summary>
     public bool NameResolved { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -25,7 +25,7 @@ public sealed class SearchPersonDraftRow : INotifyPropertyChanged
     internal void Resolve(string caption) { Caption = caption; NameResolved = true; PropertyChanged?.Invoke(this, new(nameof(Caption))); }
 }
 
-/// <summary>Независимое от среды состояние PersonListNewSearchForm и PersonBlock исходной системы с явной записью недавнего использования.</summary>
+/// <summary>Portable source PersonListNewSearchForm/PersonBlock state with explicit recent-use side effects.</summary>
 /// <remarks>Hints and visible names have separate latest read slots. Explicit choices use one capacity-one queue
 /// and one consumer; duplicate concurrent commands share its accepted task. Choice edits the detached list before
 /// remembering it, matching legacy; history failure never silently removes the choice. Cancel of the parent does
@@ -43,27 +43,27 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
     private TaskCompletionSource? completion;
     private bool changed, disposed;
     private long hintRevision;
-    /// <summary>Независимый упорядоченный набор выбранных элементов, включая неизвестные и недопустимые импортированные записи.</summary>
+    /// <summary>Detached ordered selected tokens, including unknown/invalid imported entries.</summary>
     public ObservableCollection<SearchPersonDraftRow> Items { get; } = [];
-    /// <summary>Исходный режим И/ИЛИ, применяемый только при отсутствии активных скрытых условий атрибутов.</summary>
+    /// <summary>Source AND/OR mode, applied only when no hidden attribute criteria are active.</summary>
     public bool Every { get; set; }
-    /// <summary>Расширенные группы исходной системы скрыты; непустые существующие атрибуты запрещают правку простого списка.</summary>
+    /// <summary>Source advanced groups are hidden; existing nonempty attributes disable editing the simple list.</summary>
     public bool HasHiddenConstraints { get; }
-    /// <summary>Не более десяти подсказок недавних лиц; не являются полным внешним справочником.</summary>
+    /// <summary>At most ten recent-person suggestions; these are not the complete external directory.</summary>
     public IReadOnlyList<LookupEntry> Candidates { get; private set; } = [];
-    /// <summary>При числе кандидатов более десяти требуется отдельное окно полного справочника.</summary>
+    /// <summary>More than ten candidates requires the separate full-directory chooser.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Выполняется явный выбор и запись недавнего использования.</summary>
+    /// <summary>An explicit choice and its recent-use writes are executing.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Загружаются подсказки недавних элементов источника.</summary>
+    /// <summary>Source recent hints are loading.</summary>
     public bool HintsBusy { get; private set; }
-    /// <summary>Изменяется при явно принятом выборе, позволяя очистить исходный ввод после выбора даже при ошибке истории.</summary>
+    /// <summary>Advances on an explicit accepted selection, allowing the source input to clear after choice even if history fails.</summary>
     public long SelectionVersion { get; private set; }
-    /// <summary>Безопасный результат недавних элементов и истории; рабочий текст ошибки не содержит SQL поставщика и сведений о лице.</summary>
+    /// <summary>Safe recent/history feedback; no provider SQL or person details enter operational error text.</summary>
     public string Status { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Фиксирует исходный ввод и правило видимости без запроса и обновления недавних элементов.</summary>
+    /// <summary>Captures the source input and visibility rule without querying or updating recents.</summary>
     public SearchPersonEditorViewModel(SearchEditorOption option, CatalogBrowser browser)
     {
         if (option.Name != "ЛицаКонтрагенты") throw new ArgumentException("Expected a person-list criterion.");
@@ -77,13 +77,13 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
         HasHiddenConstraints = hidden.Any(key => !string.IsNullOrEmpty(option.Attributes.GetValueOrDefault(key)));
         if (HasHiddenConstraints) Status = "Сохранены дополнительные ограничения лиц; простой список недоступен для изменения.";
     }
-    /// <summary>Загружает недавние подсказки при изменении ввода без правки списка и истории.</summary>
+    /// <summary>Loads recent suggestions on input changes without editing the list or history.</summary>
     public Task InputAsync(string text)
     {
         if (HasHiddenConstraints || IsBusy || disposed) return Task.CompletedTask;
         hintRevision++; return ReadHintsAsync(text);
     }
-    /// <summary>Сводит действие поиска к единственному недавнему выбору, ограниченному списку или внешнему окну выбора без последствий устаревшего ввода.</summary>
+    /// <summary>Resolves a Find action to unique recent choice, bounded popup, or external chooser without stale-input effects.</summary>
     /// <returns>Null if superseded; true requests the external directory, false leaves the current suggestions/choice visible.</returns>
     public async Task<bool?> FindAsync(string text)
     {
@@ -101,9 +101,9 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
         { Candidates = page.Items; HasMore = page.HasMore; loaded?.Invoke(); Changed(); },
         _ => { Status = "Список недавно использованных лиц недоступен."; Changed(); }, busy => { HintsBusy = busy; Changed(); });
     }
-    /// <summary>Принимает одну явную текущую подсказку; заменённая или занятая подсказка не меняет черновик.</summary>
+    /// <summary>Accepts one explicit current hint; a superseded or busy hint cannot alter the draft.</summary>
     public Task ChooseHintAsync(LookupEntry entry) => HintsBusy || !Candidates.Contains(entry) ? Task.CompletedTask : AddAsync([entry]);
-    /// <summary>Фиксирует явные результаты окна выбора и последовательно выполняет исходную запись недавнего использования после публикации списка.</summary>
+    /// <summary>Captures explicit chooser results and serializes the original recent-use side effects after list publication.</summary>
     public Task AddAsync(IReadOnlyList<LookupEntry> entries)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -129,10 +129,10 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
         })) throw new InvalidOperationException("Person choice queue invariant violated.");
         consumer ??= ConsumeAsync(); Changed(); return active;
     }
-    /// <summary>Удаляет только явно выбранные строки; независимая история недавнего использования остаётся неизменной.</summary>
+    /// <summary>Removes only explicit selected rows; recent-use history is independent and remains unchanged.</summary>
     public void Remove(IEnumerable<SearchPersonDraftRow> rows)
     { if (HasHiddenConstraints || IsBusy) return; foreach (var row in rows.ToArray()) changed |= Items.Remove(row); Changed(); }
-    /// <summary>Разрешает только реализованные выбранные идентификаторы; устаревшее завершение не может восстановить удалённые строки.</summary>
+    /// <summary>Resolves only realized selected IDs; stale completions cannot recreate removed rows.</summary>
     public Task ResolveNamesAsync(IEnumerable<SearchPersonDraftRow> visible)
     {
         var captured = visible.Where(Items.Contains).Distinct().Take(100).ToArray();
@@ -141,9 +141,9 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
         { foreach (var row in captured.Where(Items.Contains)) { var entry = result.FirstOrDefault(e => e.Id == row.Id); if (entry is not null) row.Resolve(entry.Caption); } },
         _ => { Status = "Имена лиц недоступны. Исходные коды сохранены."; Changed(); }, _ => { });
     }
-    /// <summary>Сбрасывает подсказки и ожидающее намерение поиска до перехода владения к другому взаимодействию.</summary>
+    /// <summary>Invalidates hints and any pending Find intent before another interaction takes ownership.</summary>
     public void CancelHints() { hintRevision++; hints.Cancel(); Candidates = []; HasMore = false; Changed(); }
-    /// <summary>Возвращает только изменение простого списка; скрытые атрибуты не включаются и остаются нетронутыми.</summary>
+    /// <summary>Returns only the simple-list patch; hidden attributes are never included and therefore survive untouched.</summary>
     public IReadOnlyDictionary<string, string> Attributes()
     {
         if (IsBusy) throw new InvalidOperationException("Дождитесь завершения выбора лица.");
@@ -151,7 +151,7 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
         if (!HasHiddenConstraints && Every != initialEvery) result["mode"] = Every ? "and" : "or";
         return result;
     }
-    /// <summary>Единственный обработчик контекста представления наблюдает каждый исход записи недавнего использования и завершает задачу принятого выбора.</summary>
+    /// <summary>One presentation-context consumer observes every recent-use outcome and completes the accepted choice task.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var action in choices.Reader.ReadAllAsync())
@@ -169,7 +169,7 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
     private async Task DisposeCoreAsync()
     {
         disposed = true; lifetime.Cancel(); choices.Writer.TryComplete();
-        // Все места чтения немедленно закрываются; медленный поставщик подсказок не должен оставлять определение имени активным.
+        // All read slots become closed immediately; a slow hint provider must not leave name resolution active.
         var hintShutdown = hints.DisposeAsync().AsTask();
         var nameShutdown = names.DisposeAsync().AsTask();
         await Task.WhenAll(hintShutdown, nameShutdown);

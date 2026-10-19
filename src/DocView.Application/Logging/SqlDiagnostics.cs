@@ -4,50 +4,50 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Application;
 
-/// <summary>Фаза границы, выбранная исполнителем SQL; добровольная отмена не является превышением времени.</summary>
+/// <summary>Boundary phase chosen by the SQL producer; voluntary cancellation is not a timeout.</summary>
 public enum SqlDiagnosticKind
 {
-    /// <summary>Ошибка открытия соединения.</summary>
+    /// <summary>Opening a connection failed.</summary>
     Connection,
-    /// <summary>Ошибка команды или процедуры.</summary>
+    /// <summary>A command or procedure failed.</summary>
     Execution,
-    /// <summary>Истёк срок соединения или команды.</summary>
+    /// <summary>Connection/command deadline expired.</summary>
     Timeout
 }
 
-/// <summary>Постоянное имя операции от исполнителя, без текста SQL, параметров и значений соединения.</summary>
+/// <summary>Producer-supplied stable operation name, never SQL text/parameters or connection values.</summary>
 public sealed record SqlDiagnostic(string DatabaseKey, SqlDiagnosticKind Kind, string Operation, string CommandType,
     int Number, int State, int Severity, string ProviderType, int HResult, string Reason)
 {
     /// <inheritdoc />
     public override string ToString() => $"SqlDiagnostic({DatabaseKey}, {Kind}, {Number})";
 }
-/// <summary>Отделённый снимок с защищёнными секретами после допуска сеанса; отпечаток содержит только хеш.</summary>
+/// <summary>Detached secret-protected snapshot after session admission; fingerprint contains only a digest.</summary>
 public sealed record AdmittedSqlDiagnostic(SqlDiagnostic Diagnostic, long Suppressed, string Fingerprint)
 {
     /// <inheritdoc />
     public override string ToString() => $"AdmittedSqlDiagnostic({Diagnostic.DatabaseKey}, {Diagnostic.Kind})";
 }
-/// <summary>Общий интерфейс исполнителя SQL; исходные исключение и результат остаются его ответственностью.</summary>
+/// <summary>One common SQL producer port; original exception/outcome remains the producer's responsibility.</summary>
 public interface ISqlDiagnosticPublisher
 {
-    /// <summary>True при допуске, false при подавлении или остановке; операцию БД не повторяет.</summary>
+    /// <summary>True when admitted, false when suppressed/stopped; never retries a database operation.</summary>
     bool Publish(SqlDiagnostic diagnostic);
 }
-/// <summary>Ошибка поставщика из замкнутого набора уже принадлежит допуску SQL текущего запуска, включая подавленный дубликат.</summary>
+/// <summary>Closed provider failure already owned by run SQL admission, including a suppressed duplicate.</summary>
 public interface ISqlDiagnosticFailure
 {
-    /// <summary>Внешнее журналирование ошибки не должно обходить допуск SQL; исходные исключение и результат не меняются.</summary>
+    /// <summary>Outer error logging must not bypass SQL admission; original exception/outcome remains unchanged.</summary>
     bool SqlDiagnosticPublished { get; }
 }
-/// <summary>Управляемая подписка интерфейса; отключённые уведомления не запрещают запись журнала.</summary>
+/// <summary>Owned UI subscription; disabled notifications still admit logs.</summary>
 public interface ISqlDiagnosticNotifications
 {
-    /// <summary>Обработчики ставят ограниченную доставку в очередь без синхронного ожидания интерфейса.</summary>
+    /// <summary>Handlers enqueue bounded delivery, without synchronously waiting for the UI.</summary>
     event Action<AdmittedSqlDiagnostic>? Notification;
 }
 
-/// <summary>Один потокобезопасный допуск текущего запуска перед журналами и интерфейсом; без таймера, повтора и вытеснения активных ключей.</summary>
+/// <summary>One run-owned thread-safe admission before sinks/UI; no timer/replay or active-key eviction.</summary>
 public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnosticNotifications, IDisposable
 {
     private sealed class Entry(long timestamp) { public long Timestamp = timestamp; public long Suppressed; }
@@ -61,13 +61,13 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
     private readonly int capacity;
     private bool closed;
     private long saturated, deliveryFailures;
-    /// <summary>Новые отпечатки отклоняются, пока ограниченный кэш содержит только активные ключи.</summary>
+    /// <summary>New fingerprints refused while the bounded cache contains only active keys.</summary>
     public long SaturatedCount { get { lock (gate) return saturated; } }
-    /// <summary>Наблюдаемые ошибки приёмника и представления; не заменяют исходную ошибку SQL.</summary>
+    /// <summary>Observed sink/presenter failures; they never replace the original SQL failure.</summary>
     public long DeliveryFailureCount { get { lock (gate) return deliveryFailures; } }
     /// <inheritdoc />
     public event Action<AdmittedSqlDiagnostic>? Notification;
-    /// <summary>Управляет монотонным допуском одного запуска; protect удаляет секреты до вычисления хеша и хранения.</summary>
+    /// <summary>Owns monotonic admission for one run; protect removes secrets before digest/storage.</summary>
     public SqlDiagnosticSession(Action<AdmittedSqlDiagnostic> log, Func<string, string> protect, bool showNotifications = true,
         TimeProvider? clock = null, int capacity = 4096, bool disableAnonymization = true)
     {
@@ -88,11 +88,11 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
         string reason = Regex.Replace(safe.Reason.Trim(), @"\s+", " ", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         string fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", safe.DatabaseKey,
             safe.Kind, safe.Operation, safe.CommandType, safe.Number, safe.State, safe.Severity, safe.ProviderType, safe.HResult, reason))));
-        // Обратные вызовы последовательны относительно закрытия и приёма; должны только ставить работу в очередь, не вызывая интерфейс синхронно.
+        // Callbacks serialize with close/admission; callbacks must only enqueue and never synchronously invoke UI.
         lock (gate)
         {
             if (closed) return false;
-            // Файл фиксирует каждую фактическую публикацию. Пауза применяется только к уведомлению человека.
+            // File records every actual publication. Only the human notification uses cooldown.
             try { log(new(readable ? safe : safe with { Reason = "[REDACTED]" }, 0, fingerprint)); }
             catch { deliveryFailures++; }
             long now = time.GetTimestamp(), suppressed = 0;
@@ -118,6 +118,6 @@ public sealed class SqlDiagnosticSession : ISqlDiagnosticPublisher, ISqlDiagnost
         }
     }
     private static bool Stable(string? value) => value is { Length: >= 1 and <= 160 } && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-');
-    /// <summary>Останавливает новую доставку, очищает состояние запуска и отключает подписчиков.</summary>
+    /// <summary>Stops new delivery, clears run state and detaches subscribers.</summary>
     public void Dispose() { lock (gate) { closed = true; entries.Clear(); Notification = null; } }
 }

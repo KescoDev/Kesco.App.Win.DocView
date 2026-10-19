@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходная оболочка SearchOptionsDialog: заголовки категорий, флажки условий, разделитель, итог запроса и нижняя область.</summary>
+/// <summary>Source SearchOptionsDialog shell: category headers, condition checkboxes, splitter, query summary and footer.</summary>
 /// <remarks>Client baseline is 560×446. Results belong exclusively to the main DocGrid. Owned condition and save
 /// Views are supplied by composition and edit detached drafts. This window awaits controller operations and
 /// drains children/controller before closing. It performs no XML parsing, SQL, search predicates or I/O itself.</remarks>
@@ -30,17 +30,17 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private SearchEditorDocument? rendered;
     private bool synchronizing, childOpen, closing, allowClose;
-    /// <summary>Только подтверждённый успешный поиск закрывается с этой квитанцией; основное окно выбирает собственный корень Found.</summary>
+    /// <summary>Only a confirmed successful search closes with this receipt; main selects its own Found root.</summary>
     internal FoundSearchReceipt? SearchReceipt { get; private set; }
-    /// <summary>Проверенный запрос вложенного выбора только для чтения; завершение не обновляет сохранённый Found.</summary>
+    /// <summary>Reviewed nested-picker query; this completion never updates the persisted Found set.</summary>
     internal FoundCriteriaSearch? ReadQuery { get; private set; }
-    /// <summary>Подтверждённое завершение сохранения возвращает идентификатор запроса дерева без записи Found.</summary>
+    /// <summary>Confirmed save completion returns to the tree query identity, without writing Found.</summary>
     internal int? SavedQueryId { get; private set; }
-    /// <summary>Исходный и текущий черновик сохраняются для следующего поиска и исходного повторения нулевого результата.</summary>
+    /// <summary>Original/current draft retained for the next search and the source zero-results retry flow.</summary>
     internal string DraftXml => controller.CriteriaDocument?.Xml ?? initialXml;
-    /// <summary>Ограниченный отображаемый итог, сохраняемый вложенным выбором после закрытия этого окна и контроллера.</summary>
+    /// <summary>Bounded displayed summary retained by a nested chooser after this window and controller close.</summary>
     internal string SummaryText => string.Join(Environment.NewLine, summary.Items.Cast<SummaryRow>().Select(x => x.Caption));
-    /// <summary>Владеет немодальным сроком жизни; завершается после окончания ребёнка и контроллера и фактического Closed.</summary>
+    /// <summary>Owns the modeless lifetime; completion follows child/controller drain and actual Closed.</summary>
     internal Task ShowAsync() { Show(); return completion.Task; }
 
     internal SourceSearchWindow(FoundSearchViewModel controller, string initialXml,
@@ -68,8 +68,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         categories.SelectionChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.Source, categories) || synchronizing || closing || childOpen || categories.SelectedItem is not TabItem { Tag: int id }) return;
-            // Завершаем собственный обработчик выбора или обработчик UIA до отключения его селектора состоянием занятости.
-            // Новая навигация вытесняет этот ожидающий запрос одного отображения; таймеры и опрос не используются.
+            // Finish the native/UIA selection callback before busy state disables its owning selector.
+            // A newer navigation supersedes this queued display-only request; no timer or polling is involved.
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
             if (closing || childOpen || controller.IsBusy || categories.SelectedItem is not TabItem { Tag: int current } || current != id) return;
             await controller.SelectCategoryAsync(id); Render(true);
@@ -84,8 +84,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
         checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
         options.ItemTemplate = new DataTemplate { VisualTree = checkbox };
-        // Наблюдаем изменения состояния, чтобы клавиатура, мышь и доступный вспомогательным средствам TogglePattern использовали общий процесс.
-        // Инициализация привязки игнорируется; только отличие от отдельного снимка строки меняет запрос.
+        // Observe state changes so keyboard, mouse and accessibility TogglePattern share the same workflow.
+        // Binding initialization is ignored; only a change from the detached row snapshot edits the query.
         RoutedEventHandler conditionChanged = async (_, args) =>
         {
             if (synchronizing || closing || childOpen || controller.IsBusy || args.OriginalSource is not CheckBox { DataContext: ConditionRow row } control) return;
@@ -160,7 +160,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         return button;
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();
-    /// <summary>Перестраивает ограниченные модели строк только при изменении черновика; виртуализированные элементы создают видимые строки отложенно.</summary>
+    /// <summary>Rebuilds bounded row models only on a changed draft; virtualized controls realize visible rows lazily.</summary>
     private void Render(bool force = false)
     {
         if (closing) return;
@@ -255,7 +255,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         }
         finally { childOpen = false; if (!closing) { status.Text = controller.SavedStatus; Render(); } }
     }
-    /// <summary>Завершает все собственные диалоги и последовательный поиск до снятия подписок; поздний ребёнок не открывает окно заново.</summary>
+    /// <summary>Drains all owned dialogs and the serialized search before releasing subscriptions; no late child reopens the window.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;

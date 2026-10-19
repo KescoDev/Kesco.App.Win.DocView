@@ -3,16 +3,16 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Явные стендовые данные каталога, общие для демонстрационного подключения и сценариев имитатора.</summary>
+/// <summary>Explicit B09 stand fixtures, shared by demo composition and later stage-level simulator scenarios.</summary>
 /// <remarks>No production discovery, fallback or permissions are implied. All documents/directory names are synthetic.</remarks>
 public static class CatalogDemo
 {
-    /// <summary>Одна неизменная иерархия типов, общая для адаптеров архива, выбора и поиска найденного на стенде.</summary>
+    /// <summary>One immutable type hierarchy shared by the archive, chooser and found-search stand adapters.</summary>
     public static IReadOnlyList<SimulatedCatalogType> TypeFacts {get;}=Array.AsReadOnly(new SimulatedCatalogType[]
     {new(1,null,"Договор"),new(2,1,"Приложение к договору"),new(3,null,"Тестовая группа похожих типов",true),new(4,3,"Тестовый акт"),new(5,3,"Тестовый счёт")});
-    /// <summary>Те же идентификаторы и родители для имитатора поиска; типы без документов не исчезают из справочника.</summary>
+    /// <summary>The same identities/parents for the B08 simulator; types without documents must not disappear from its directory.</summary>
     public static IReadOnlyList<SimulatedDocumentType> SearchTypeFacts {get;}=Array.AsReadOnly(TypeFacts.Select(x=>new SimulatedDocumentType(x.Id,x.Parent,x.SynonymGroup)).ToArray());
-    /// <summary>Создаёт 125 документов с разбиением на страницы, вложенные типы, трёх лиц и все фактические виды справочников.</summary>
+    /// <summary>Creates 125 paged documents, nested types, three persons and every actual lookup kind.</summary>
     /// <returns>A stand store owned and disposed by the composition root after its controller is drained.</returns>
     public static SimulatedCatalogStore Create(IArchiveReader? work=null)
     {
@@ -41,7 +41,7 @@ public static class CatalogDemo
     }
 }
 
-/// <summary>Сообщения стенда для зафиксированного документа каталога без получения через выдуманный рабочий ключ.</summary>
+/// <summary>Stand-only messages for the captured catalog document, never obtained through a fabricated work key.</summary>
 /// <remarks>The work adapter is delegated unchanged. Catalog reads recheck the synthetic facts/preferences;
 /// no read marks or real delivery occur. This is not proof of production receipt/substitution behavior.</remarks>
 public sealed class SimulatedCatalogMessageReader(IMessageReader work,ICatalogReader catalog,ISearchResultsReader? search=null,ISharedFolderStore? shared=null) : IMessageReader

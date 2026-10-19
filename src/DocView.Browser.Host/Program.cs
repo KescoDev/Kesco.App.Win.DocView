@@ -7,7 +7,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.Host;
 
-/// <summary>Управляемая точка входа узла браузера; не принимает БД, рабочий URL и произвольный сценарий.</summary>
+/// <summary>Owned native browser entry point; no database, production URL or arbitrary script is accepted.</summary>
 /// <remarks>Only this isolated STA initializes/shuts down CEF. Parent deadlines/job terminate native stalls.
 /// RunAsync owns input/output tasks and observes failures before stopping the dispatcher. No UI error dialogs.</remarks>
 internal static class Program
@@ -27,7 +27,7 @@ internal static class Program
         finally { if (Cef.IsInitialized == true) Cef.Shutdown(); }
     }
 
-    /// <summary>Позволяет упакованному приложению запуска CEF наследовать ту же частную среду выполнения, которую выбрало наше приложение запуска.</summary>
+    /// <summary>Lets CEF's packaged apphost inherit the same private runtime already chosen by our own apphost.</summary>
     /// <remarks>Only the current browser-host process environment changes. Ordinary builds keep system discovery.
     /// The runtime marker is distributed with our stand package; paths are never accepted over IPC or logged.</remarks>
     private static void ConfigurePrivateSubprocessRuntime()
@@ -40,7 +40,7 @@ internal static class Program
         Environment.SetEnvironmentVariable("DOTNET_ROOT_X64", root);
     }
 
-    /// <summary>Обрабатывает не более одной команды одновременно; переполнение очереди и неверная межпроцессная передача завершают узел.</summary>
+    /// <summary>Processes at most one command at a time; queue pressure or malformed IPC ends this host.</summary>
     private static async Task RunAsync(System.Windows.Application app, HostLifetime state)
     {
         using var lifetime = new CancellationTokenSource();
@@ -105,7 +105,7 @@ internal static class Program
         }
         finally
         {
-            // Освобождение собственного механизма может зависнуть, но затронет только процесс, принадлежащий родителю.
+            // Native disposal may stall, but only the parent-owned process can be affected.
             window?.DisposeBrowser(); window?.Close(); notices.Writer.TryComplete();
             try { await writer; } catch { state.ExitCode = 1; }
             if (droppedDiagnostics > 0) Console.Error.WriteLine("DroppedBrowserDiagnostics=" + droppedDiagnostics);
@@ -113,7 +113,7 @@ internal static class Program
         }
     }
 
-    /// <summary>Единственный владелец stdout с пятисекундной записью; перегрузка отправителей прерывает узел, а не теряет подтверждения.</summary>
+    /// <summary>Single stdout owner with five-second writes; producer overload aborts the host rather than dropping acknowledgements.</summary>
     private static async Task WriteAsync(Stream output, ChannelReader<BrowserNotice> notices, CancellationTokenSource lifetime, Action diagnosticRead)
     {
         try
@@ -129,6 +129,6 @@ internal static class Program
         catch { lifetime.Cancel(); throw; }
     }
 
-    /// <summary>Владеет асинхронным циклом команд до остановки диспетчера WPF; ни одна задача не остаётся вне владения узла.</summary>
+    /// <summary>Owns the asynchronous command loop until the WPF dispatcher stops; no task escapes the host.</summary>
     private sealed class HostLifetime { internal Task? Run; internal int ExitCode = 1; }
 }

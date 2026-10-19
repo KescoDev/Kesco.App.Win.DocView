@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Справочник выбора типов, отделённый от папок архива, чьи фильтры организации, даты и документов исключили бы допустимые варианты.</summary>
+/// <summary>Type chooser directory, separate from archive folders whose organization/date/document filters would omit valid choices.</summary>
 /// <remarks>Used by B09 SelectTypeDialog replacement. All methods are read-only and preserve caller cancellation;
 /// providers localize names and page in deterministic caption/ID order. No settings initialization or synonym snapshot writes.</remarks>
 public interface ITypeLookupReader
 {
-    /// <summary>Читает страницу именованных типов, прямых потомков или синонимов безымянного родителя; для связанных разделов требуется родитель.</summary>
+    /// <summary>Reads one named-type, direct-child or unnamed-parent synonym page; parent is required for related sections.</summary>
     Task<LookupPage> ReadTypeLookupAsync(DocumentTypeLookupSection section,int? parentId,string text,PageRequest page,CancellationToken token);
-    /// <summary>Проверяет наличие любого непосредственного потомка, включая скрытые в списках безымянные группы; управляет исходным значением флажка C.</summary>
+    /// <summary>Tests existence of any immediate child, including unnamed groups omitted from visible lists; controls the source default C checkbox.</summary>
     Task<bool> HasTypeChildrenAsync(int typeId,CancellationToken token);
-    /// <summary>Находит страницу основного списка для именованного типа при переходе двойным щелчком по связанному элементу; null означает недоступность выбора.</summary>
+    /// <summary>Locates a named type's main-list page for related-item double-click navigation; null means it is no longer selectable.</summary>
     Task<int?> LocateTypeLookupAsync(int typeId,CancellationToken token);
-    /// <summary>Разрешает не более 100 исходных выбранных идентификаторов, включая безымянные группы; отсутствующие не заменяет.</summary>
+    /// <summary>Resolves at most 100 original selected IDs, including unnamed groups; missing IDs remain absent, never replaced.</summary>
     Task<IReadOnlyList<LookupEntry>> ReadTypeNamesAsync(IReadOnlyList<int> ids,CancellationToken token);
 }

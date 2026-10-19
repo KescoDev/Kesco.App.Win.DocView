@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходная двухшаговая проверка нового документа AddDBDoc на переносимом состоянии сохранения и явном выборе справочников.</summary>
+/// <summary>Source-shaped two-step AddDBDoc new-document review over portable save state and explicit directory choices.</summary>
 /// <remarks>Composition supplies borrowed current services and bounded stand choices, never a native fallback.
 /// This window owns its ViewModel/initialization/actual Closed observation. UI events replace detached input
 /// or invoke commands; no SQL, filesystem or encoding logic belongs here. Unknown outcomes expose recovery
@@ -41,7 +41,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private readonly CancellationTokenSource directoryLifetime = new();
     private readonly Button chooseType = new() { Content = "…", MinWidth = 24 }, choosePersons = DialogCaptions.Static(new Button(){ Content = "Выбрать…" }, ContentControl.ContentProperty), chooseStorage = new() { Content = "…", MinWidth = 24 };
 
-    /// <summary>Создаёт только визуальные разделы; показ справочника не разрешает запись и не открывает выбранные файлы.</summary>
+    /// <summary>Constructs visual sections only; directory display does not authorize writes or open selected files.</summary>
     internal DocumentSaveWindow(DocumentSaveViewModel model, ILoggerFactory logging,
         IReadOnlyList<LookupEntry> types, IReadOnlyList<LookupEntry> persons, IReadOnlyList<LookupEntry> storages, bool nativeDirectories = false,
         PagedSaveDirectoryViewModel? directories = null)
@@ -84,13 +84,13 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         Render();
     }
 
-    /// <summary>Показывает и владеет инициализацией до фактического закрытия; вызывающая сторона наблюдает отмену через OwnedWindowRequest.</summary>
+    /// <summary>Shows and owns initialization until actual close; callers observe cancellation through OwnedWindowRequest.</summary>
     internal async Task ShowAsync()
     {
         Show(); initialization = InitializeAsync(); await initialization; await closed.Task;
     }
 
-    /// <summary>Отклоняет неверные и чрезмерные тестовые списки без предположения о полномочиях реального справочника.</summary>
+    /// <summary>Rejects malformed/unbounded fixture lists without assuming native directory authority.</summary>
     private static void ValidateChoices(IReadOnlyList<LookupEntry> values, bool allowZero = false)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -106,7 +106,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
             "OriginalStorage" => "Хранилище оригинала", "ChooseType" => "Выбрать тип документа", "ChooseStorage" => "Выбор хранилища", "Persons" => "Выбор лиц", _ => null };
         if (caption is not null && value is UIElement input) DialogCaptions.Name(input, caption);
     }
-    /// <summary>Использует повторно применяемые контейнеры; передача вариантов отображения не выполняет отрисовку, файловые операции и чтение текущих прав.</summary>
+    /// <summary>Uses recycled item containers; supplying display choices performs no rendering/file or current permission read.</summary>
     private static void Virtualize(ItemsControl items)
     {
         VirtualizingPanel.SetIsVirtualizing(items, true); VirtualizingPanel.SetVirtualizationMode(items, VirtualizationMode.Recycling);
@@ -120,7 +120,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     }
     private void ModelChanged(object? sender, PropertyChangedEventArgs args) => Render();
 
-    /// <summary>Копирует исходный ввод интерфейса в отделённый черновик; выбранные лица сохраняют существующий порядок перед новыми вариантами.</summary>
+    /// <summary>Copies raw UI input to a detached draft; selected persons keep existing order before newly added choices.</summary>
     private void WireInput()
     {
         void InputChanged()

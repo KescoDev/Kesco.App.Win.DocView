@@ -11,12 +11,12 @@ internal sealed partial class MainWindow
     private MessageSettingsViewModel? messagePreferences;
     internal MessageSettingsViewModel? ConfirmedMessagePreferences => messagePreferences;
     private MessageSettingsWindow? messageSettingsWindow;
-    /// <summary>Независимое расширение, устанавливающее только ранее недоступную общую команду.</summary>
+    /// <summary>Independent DEP-A19 extension; installs only the previously unavailable global command.</summary>
     internal void AttachMessagePreferences(MessageSettingsViewModel? preferences)
     {
         if (preferences is null || messagePreferences is not null || closing) return;
         var item = FindMessageSettings(this);
-        if (item is null || item.Command is not null) return; // Не заменяем существующее работающее подключение команд.
+        if (item is null || item.Command is not null) return; // Never replace B's functional wiring.
         messagePreferences = preferences;
         item.Command = shell.Register("Menu.MessageSettings", OpenMessageSettingsAsync); item.IsEnabled = true;
         preferences.Changed += MessagePreferencesChanged;

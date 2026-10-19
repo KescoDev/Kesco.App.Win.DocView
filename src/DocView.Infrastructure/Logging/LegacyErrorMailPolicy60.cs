@@ -6,16 +6,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Явное намерение почты перенесённых исполнителей DetailedException/LogicalException.</summary>
+/// <summary>Explicit mail intent for migrated DetailedException/LogicalException producers.</summary>
 public interface ILegacyErrorMailIntent60
 {
-    /// <summary>Признак добавления этим исключением разрешения почты цепочке его оболочек.</summary>
+    /// <summary>Whether this exception contributes mail permission to its wrapper chain.</summary>
     bool SendMail { get; }
-    /// <summary>ExternalError/Alarm требует непустой домен рабочего места, как прежний LogModule приложения.</summary>
+    /// <summary>ExternalError/Alarm requires a nonempty workstation domain, as in legacy desktop LogModule.</summary>
     bool ExternalOrAlarm { get; }
 }
 
-/// <summary>Допустимость Kesco.Log; исходные сообщения и объекты исключений не сериализует.</summary>
+/// <summary>Kesco.Log eligibility; never serializes raw messages or exception objects.</summary>
 internal static class LegacyErrorMailPolicy60
 {
     private static readonly int[] ExternalSql = [-2,-1,2,51,53,64,233,10054,10060,10061,11001,17806,17142,17147,17148,17809,18452,18456,1385,4064,7411,229,8645,1205,6005,9002];
@@ -28,7 +28,7 @@ internal static class LegacyErrorMailPolicy60
     internal static bool Allows(LogLevel level, EventId eventId, SafeLogState state, Exception? error, bool domainPresent)
     {
         if (level is not (LogLevel.Error or LogLevel.Critical)) return false;
-        // Общая публикация SQL не имеет объекта исключения; сохраняем исходное исключение по серьёзности.
+        // Central SQL publication has no exception object; retain the original severity exclusion.
         if (eventId.Name == "SqlDiagnostic" && state.Any(x => x.Key == "Severity" && x.Value is byte or int && Convert.ToInt32(x.Value) == 12)) return false;
         bool send = error is null, external = false;
         Exception? deepest = null;

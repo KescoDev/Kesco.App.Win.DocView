@@ -2,42 +2,42 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Отделяет фиксацию сообщения и очереди получателей от прежнего нетранзакционного вызова доставки.</summary>
+/// <summary>Separates message/recipient-queue commit from the legacy nontransactional dispatch call.</summary>
 /// <remarks>Each provider owns its connections/resources and current-principal authorization.
 /// A committed queue receipt must survive dispatch failure. Neither operation may automatically retry.</remarks>
 public interface IMessageSendStore
 {
-    /// <summary>Повторно проверяет доступ к документу и существование всех выбранных получателей внутри транзакции до вставки; null означает недоступность без записи.</summary>
+    /// <summary>Rechecks document access and existence of every selected recipient inside the transaction before any insert (DIV-003); null means unavailable with no write.</summary>
     Task<MessageQueuedReceipt?> PrepareAsync(MessageSubmission message, CancellationToken token);
-    /// <summary>Применяет исходящие правила и запрашивает доставку уже зафиксированного сообщения; false означает недоступность.</summary>
+    /// <summary>Applies outgoing rules and requests delivery for an already committed message; false means unavailable.</summary>
     /// <remarks>Delivery may be asynchronous. Failure/cancellation may leave partial dispatch effects; never create the message again implicitly.</remarks>
     Task<bool> DispatchAsync(MessageQueuedReceipt receipt, CancellationToken token);
 }
 
-/// <summary>Адаптер доставки зафиксированного сообщения; рабочий запуск и явная имитация стенда имеют отдельные реализации.</summary>
+/// <summary>Dispatch adapter for a committed message; production launch and explicit stand emulation have separate implementations.</summary>
 public interface IMessageDispatcher
 {
-    /// <summary>Применяет исходящие правила и запускает доставку; ошибка может оставить частичные последствия и не допускает неявного повтора.</summary>
+    /// <summary>Applies outgoing rules and starts delivery; failure can leave partial effects and must never be retried implicitly.</summary>
     Task<bool> DispatchAsync(MessageQueuedReceipt receipt,CancellationToken token);
 }
 
-/// <summary>Разрешённый контекст составления: реальный оператор и первоначально неотмеченные подписчики документа.</summary>
+/// <summary>Authorized compose context: the real operator and initial unchecked document subscribers.</summary>
 public sealed record MessageComposeContext(int CurrentEmployeeId,IReadOnlyList<MessageEmployee> Subscribers)
 {
-    /// <summary>Прежняя настройка чтения для Send одного документа без удаления; при отсутствии настроек используется true.</summary>
+    /// <summary>Legacy read-only preference for single-document Send (without removal); missing settings default to true.</summary>
     public bool GoToNext {get;init;}=true;
 }
 
-/// <summary>Инициализация составления только для чтения; поиск не скрывает отметок сообщений и записи.</summary>
+/// <summary>Read-only composer initialization; no message mark or write is hidden in this lookup.</summary>
 public interface IMessageComposeReader
 {
-    /// <summary>Перепроверяет все выбранные документы и возвращает не более 10000 различных подписчиков; null означает недоступность документов или оператора.</summary>
+    /// <summary>Rechecks all selected documents and returns at most 10000 distinct subscribers; null denotes unavailable documents/operator.</summary>
     Task<MessageComposeContext?> LoadAsync(IReadOnlyList<int> documents,CancellationToken token);
 }
 
-/// <summary>Безопасная ошибка поставщика для составления сообщения; исходные сообщения БД, тела и получатели не раскрываются.</summary>
+/// <summary>Safe provider failure for the composer; raw database messages, bodies and recipients must not escape.</summary>
 public sealed class MessageSendException(string operationId) : Exception("Message send failed.")
 {
-    /// <summary>Несекретный токен связи для рабочей диагностики.</summary>
+    /// <summary>Non-sensitive correlation token for operational diagnosis.</summary>
     public string OperationId { get; } = operationId;
 }

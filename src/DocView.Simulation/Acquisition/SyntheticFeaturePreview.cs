@@ -3,13 +3,13 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Simulation;
 
-/// <summary>Искусственное отображение для проверки операций без утверждения о точности документа и формата.</summary>
+/// <summary>Synthetic display rendition for feature-flow verification; no document/native fidelity claim.</summary>
 public sealed class SyntheticFeaturePreview : IIncomingPreviewRenderer
 {
     /// <inheritdoc />
     public ValueTask<PageFrame> RenderAsync(IIncomingFileRead source, int pageIndex, CancellationToken token)
     { token.ThrowIfCancellationRequested(); if (pageIndex != 0) throw new ArgumentOutOfRangeException(nameof(pageIndex)); return ValueTask.FromResult(Create()); }
-    /// <summary>Строит ограниченную тестовую страницу BGRA с цветной контрольной полосой; TIFF/PDF не декодирует.</summary>
+    /// <summary>Builds one bounded BGRA test page with a coloured check band; no TIFF/PDF is decoded.</summary>
     public static PageFrame Create()
     {
         const int width = 240, height = 320;

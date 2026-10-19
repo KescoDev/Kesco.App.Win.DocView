@@ -3,10 +3,10 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Восстанавливает активную область просмотра архива после достоверного обновления без изменения серверных фильтров.</summary>
+/// <summary>Restores the active archive viewport after authoritative refresh without changing server filters.</summary>
 public sealed partial class CatalogViewModel
 {
-    /// <summary>Повторно проверяет настройки, закрепления, маршрут и выбранные метаданные в существующем единственном потребителе.</summary>
+    /// <summary>Rechecks settings, pins, route and selected metadata in the existing single consumer.</summary>
     /// <remarks>Called by F5 and notification reconciliation. A changed settings snapshot discards old paths;
     /// unchanged settings retain the viewport and selected authorized card. No settings are initialized,
     /// no mutation is replayed, and cancellation prevents publication of late reads. The caller owns the Task.</remarks>
@@ -72,7 +72,7 @@ public sealed partial class CatalogViewModel
             if (!same && captured is CatalogDocumentContext) Status = "Настройки каталога изменились. Выбран корень архива.";
         });
     }
-    /// <summary>Фиксирует только загруженную цепочку предков до освобождения кэшей дерева обновлением; обход ограничен допустимым числом узлов контроллера.</summary>
+    /// <summary>Captures only the loaded ancestor chain before refresh releases tree caches; traversal is bounded by the controller's node budget.</summary>
     private IReadOnlyList<CatalogPath> LoadedRoute(CatalogPath target)
     {
         var pending = new Queue<(CatalogNavigationNode Node, IReadOnlyList<CatalogPath> Route)>();

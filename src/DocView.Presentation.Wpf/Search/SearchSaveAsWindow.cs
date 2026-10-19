@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежний SaveAsDialog: сохранённые имена над новым именем, затем Save/Cancel, клиентская область 224×237.</summary>
+/// <summary>Legacy SaveAsDialog layout: saved names above a new name, then Save/Cancel (224×237 client).</summary>
 /// <remarks>Names load one bounded page on opening; a context menu exposes further pages without eager catalog
 /// materialization. The borrowed FoundSearchViewModel owns CAS/overwrite/reconciliation. Closing cancels and
 /// awaits only this View's accepted task; its search-window owner disposes the shared controller afterwards.</remarks>
@@ -78,7 +78,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
         accepted = controller.SavedWriteVersion > version && !controller.SavedRequiresReconciliation;
         if (accepted && !closing) Close();
     }
-    /// <summary>Одна принятая задача одновременно; завершение ожидает её без получения владения общим контроллером.</summary>
+    /// <summary>One accepted task at a time; shutdown drains this task without taking ownership of the shared controller.</summary>
     private Task RunAsync(Func<Task> action)
     {
         if (closing || busy) return active;
@@ -95,7 +95,7 @@ internal sealed class SearchSaveAsWindow : Window, IOwnedLookupWindow
         apply.Content = controller.SavedRequiresReconciliation ? "Проверить" : "Сохранить";
         status.Text = controller.SavedStatus; status.ToolTip = controller.SavedStatus;
     }
-    /// <summary>Завершается при фактическом закрытии; false означает отсутствие подтверждённого сохранения в этом собственном диалоге.</summary>
+    /// <summary>Completes on actual closure; false means no confirmed save during this owned dialog.</summary>
     internal Task<bool> SaveAsAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }

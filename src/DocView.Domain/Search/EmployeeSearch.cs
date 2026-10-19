@@ -1,17 +1,17 @@
 namespace DocView.Domain;
 
-/// <summary>Прежняя нормализация поиска имени и логина сотрудника, общая для SQL и явного имитатора справочника.</summary>
+/// <summary>Legacy employee name/login query normalization shared by SQL and the explicit directory simulator.</summary>
 /// <remarks>EmployeeParser accepts one to three name parts and replaces visually similar Cyrillic letters
 /// for the database's RL columns. This is not transliteration. The picker searches one expression at a time.</remarks>
 public sealed class EmployeeSearch
 {
-    /// <summary>Части имени после начального разбиения; удаление пунктуации для буквального ввода отключено.</summary>
+    /// <summary>Name parts after initial splitting; punctuation removal is disabled for B08 literal input.</summary>
     public IReadOnlyList<string> Words { get; }
-    /// <summary>Части со зрительно равнозначными кириллическими и латинскими символами для сопоставления со столбцами имён RL.</summary>
+    /// <summary>Parts with visual Cyrillic/Latin equivalents, matched to RL name columns.</summary>
     public IReadOnlyList<string> Folded { get; }
-    /// <summary>Явный просмотр с пустым вводом разбивается на страницы поставщиком.</summary>
+    /// <summary>Explicit empty-input browsing is paged by the provider.</summary>
     public bool Browse { get; }
-    /// <summary>Фиксирует ограниченное поисковое выражение; неподдерживаемое число частей не совпадает ни с одним сотрудником.</summary>
+    /// <summary>Captures a bounded search expression; unsupported part counts match no employees.</summary>
     /// <param name="preserveLiterals">B08 opt-in keeps punctuation in the search copy; existing mailing-list callers retain their contract.</param>
     /// <param name="query">One expression; the owning editor separates multiple employee expressions.</param>
     public EmployeeSearch(string query, bool preserveLiterals = false)
@@ -24,7 +24,7 @@ public sealed class EmployeeSearch
         Words=cleaned.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
         Folded=Words.Select(Fold).ToArray();
     }
-    /// <summary>Воспроизводит Replacer.ReplaceRusLat для заранее вычисленных полей RL справочника.</summary>
+    /// <summary>Reproduces Replacer.ReplaceRusLat for the directory's precomputed RL fields.</summary>
     public static string Fold(string text)
     {
         return new string(text.Select(c=>char.ToUpperInvariant(c) switch

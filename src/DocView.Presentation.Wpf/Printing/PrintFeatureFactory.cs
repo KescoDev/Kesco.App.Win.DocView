@@ -5,10 +5,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Граница меню Print/PrintDoc; фабрика не выполняет драйверный, файловый и предметный ввод-вывод.</summary>
+/// <summary>B-owned Print/PrintDoc menu seam; no driver, filesystem or business I/O occurs in this factory.</summary>
 public static class PrintFeatureFactory
 {
-    /// <summary>Создаёт зафиксированное представление настроек и просмотра и одного исключительного ограниченного владельца доставки без скрытого запасного адаптера.</summary>
+    /// <summary>Creates captured settings/preview view and one exclusive finite delivery owner; no hidden fallback adapter.</summary>
     public static PrintWindow Create(Window owner, PrintRequest request, IDeliveryAttemptStore journal,
         IPrintPreparation preparation, IPrintAdapter adapter,
         Func<DeliveryReceipt, CancellationToken, Task<DocumentSaveResult>>? returnToDocument = null,

@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Направляет асинхронное выполнение существующей команды; владелец продолжает наблюдать ошибки, отмену и завершение.</summary>
+/// <summary>Routes the existing command's asynchronous execution; its owner still observes errors, cancellation and completion.</summary>
 internal sealed class PanelScopedCommand(ICommand command, DatabaseWaitCursor.PanelRegistration panel) : ICommand
 {
     public bool CanExecute(object? parameter) => command.CanExecute(parameter);

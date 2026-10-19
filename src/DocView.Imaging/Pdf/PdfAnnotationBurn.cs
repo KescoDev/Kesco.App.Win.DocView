@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Явное включение допустимых статических исходных оформлений PDF в собственное содержимое изолированной страницы только в рабочем процессе.</summary>
+/// <summary>Worker-only explicit Burn of admitted static original PDF appearances into an isolated page's native contents.</summary>
 /// <remarks>Called by PdfDocumentOutputWriter after explicit removals, before spatial edits. Caller owns
 /// the one-page document and may discard it on any failure; this adapter owns every page/annotation/bitmap
 /// handle and pin it creates. No whole-page raster replaces the PDF: bounded renditions only detect native
@@ -18,7 +18,7 @@ internal static class PdfAnnotationBurn
     private const int MaximumPageObjects = 16384;
     private const int AllowedFlags = 4 | 64 | 128 | 512; // Print/read-only/locked/locked-contents do not alter normal-display placement.
 
-    /// <summary>Проверяет поддержку сохранённых статических оформлений на заимствованной закрытой странице без растеризации основы и объединения слоёв.</summary>
+    /// <summary>Checks retained static appearance capabilities on a borrowed private page without base rasterization or flattening.</summary>
     /// <remarks>Used by PDF-to-TIFF admission after applying explicit authoring/removals. Native AP probes
     /// retain the enclosing process memory/deadline protection. The caller owns the page and discards its
     /// copy afterwards; write still performs the actual geometry/rendition flatten sentinel.</remarks>
@@ -33,7 +33,7 @@ internal static class PdfAnnotationBurn
         ValidateAnnotations(page, expectedAnnotations, token);
     }
 
-    /// <summary>Проверяет все сохранённые слои, однократно объединяет, перезагружает и проверяет геометрию и ограниченное точное представление до сериализации.</summary>
+    /// <summary>Validates all retained layers, flattens once, reloads and verifies geometry plus a bounded exact rendition before serialization.</summary>
     internal static void Apply(FpdfDocumentT onePage, int expectedAnnotations, CancellationToken token)
     {
         if (expectedAnnotations == 0) return;
@@ -51,8 +51,8 @@ internal static class PdfAnnotationBurn
             before = RenditionHash(page, size, includeAnnotations: true, token);
             token.ThrowIfCancellationRequested();
             if (fpdf_flatten.FPDFPageFlatten(page, 0) != 1) throw new UnsupportedDocumentFeaturesException();
-            // Flatten может заменить MediaBox на CropBox. Восстанавливаем исходную семантику страницы перед дальнейшими
-            // преобразованиями редактора; отсутствующая обрезка может стать явной, но не выдуманным форматом letter/A4 по умолчанию.
+            // Flatten can replace MediaBox with CropBox. Restore source page semantics before subsequent
+            // editor transforms; absent crop may become explicit, never an invented letter/A4 default.
             var media = original.MediaBox!; var crop = original.CropBox ?? original.EffectiveBox;
             fpdf_transformpage.FPDFPageSetMediaBox(page, (float)media.Left, (float)media.Bottom, (float)media.Right, (float)media.Top);
             fpdf_transformpage.FPDFPageSetCropBox(page, (float)crop.Left, (float)crop.Bottom, (float)crop.Right, (float)crop.Top);
@@ -60,7 +60,7 @@ internal static class PdfAnnotationBurn
         finally { fpdfview.FPDF_ClosePage(page); }
 
         token.ThrowIfCancellationRequested();
-        // Перезагружаем вместо доверия устаревшим содержимому и списку аннотаций разобранной страницы до Flatten.
+        // Reload instead of trusting a parsed page object's stale pre-flatten contents/annotation list.
         page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new FileMetadataMismatchException();
         try
         {
@@ -74,7 +74,7 @@ internal static class PdfAnnotationBurn
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Отклоняет возможности, которые объединение PDFium может скрыто пропустить; проверяет только ограниченные метаданные без журналирования и удержания декодированного текста AP.</summary>
+    /// <summary>Rejects capabilities PDFium flatten can silently omit; probes only bounded metadata, never logs or retains decoded AP text.</summary>
     private static void ValidateAnnotations(FpdfPageT page, int expected, CancellationToken token)
     {
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);
@@ -96,8 +96,8 @@ internal static class PdfAnnotationBurn
                 if (fpdf_annot.FPDFAnnotGetRect(annotation, rectangle) == 0) throw new UnsupportedDocumentFeaturesException();
                 ValidateBox(new(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top));
                 ushort ignored = 0;
-                // Назначение нулевой длины предотвращает выделение AP в управляемой памяти. Декодирование внешним кодом по-прежнему
-                // защищено пределом памяти процесса обработчика; проверка API не является ограничением до декодирования.
+                // A zero-length destination prevents a managed AP allocation. Native decoding is still
+                // protected by the worker's process memory limit; the API probe is not a pre-decode bound.
                 ulong bytes = fpdf_annot.FPDFAnnotGetAP(annotation, 0, ref ignored, 0);
                 if (bytes <= 2 || bytes % 2 != 0 || bytes > MaximumAppearanceBytes ||
                     (totalBytes += bytes) > MaximumPageAppearanceBytes) throw new UnsupportedDocumentFeaturesException();
@@ -116,7 +116,7 @@ internal static class PdfAnnotationBurn
             throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Владеет не более чем одним непрозрачным буфером BGRA 1024×1024 и заимствованным системным битмапом; после вызова остаётся только закрытый хеш.</summary>
+    /// <summary>Owns at most one 1024x1024 opaque BGRA buffer and borrowed native bitmap; only a private digest survives each call.</summary>
     private static byte[] RenditionHash(FpdfPageT page, (int Width, int Height) size, bool includeAnnotations, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); var pixels = new byte[checked(size.Width * size.Height * 4)];

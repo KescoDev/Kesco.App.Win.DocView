@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходная процедура удаления изображения и проверки с сохранением серверных истории удаления, основного указателя и аудита.</summary>
+/// <summary>Original image-delete procedure and guards, retaining server-owned deleted history/main/audit.</summary>
 /// <remarks>No direct image/table/audit writes, new parameters, outer transaction, physical cleanup or retry.
 /// Fresh reads are preflights; the original procedure remains authority and keeps its original commit boundaries.</remarks>
 public sealed class SqlNativeImageDeletionRepository(INonTransactionalDatabaseExecutor database,
@@ -33,7 +33,7 @@ public sealed class SqlNativeImageDeletionRepository(INonTransactionalDatabaseEx
             return DocumentSaveIssue.Denied;
         if (!request.Original.HasSameRevision(current)) return DocumentSaveIssue.Conflict;
         if (DocumentMergeRules.ReviewImageDeletion(current, request.ImageId) != DocumentArchiveMutationIssue.None) return DocumentSaveIssue.Denied;
-        // Точно сохраняем исходное соединение истории факсов, включая исторические столбцы. Не «исправляем» серверную семантику.
+        // Preserve the original fax history join exactly, including its historical columns. Do not 'repair' server semantics.
         var history = await database.QueryAsync<int>("Save.DeleteImage.History", """
             SELECT CASE WHEN EXISTS (
                 SELECT 1

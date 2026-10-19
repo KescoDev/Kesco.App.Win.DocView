@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Зафиксированная локальная версия файла для окна свойств, а не архивный идентификатор документа.</summary>
+/// <summary>Captured local file version for a properties dialog, never an archive document identity.</summary>
 public sealed record LocalImageFileFacts60(string Path, long Bytes, DateTime CreatedUtc, DateTime WrittenUtc);
 
-/// <summary>Ввод-вывод свойств файла и переименование описания сканера по исходным правилам вне обработчиков представления.</summary>
+/// <summary>File properties I/O and source-shaped scanner description rename, outside presentation handlers.</summary>
 public static class LocalImageFileProperties60
 {
-    /// <summary>Получает фактические метаданные вне потока представления.</summary>
+    /// <summary>Captures actual metadata off the presentation thread.</summary>
     public static Task<LocalImageFileFacts60> ReadAsync(string path, CancellationToken token)
         => Task.Run(() => { token.ThrowIfCancellationRequested(); return Read(path); }, token);
 
@@ -20,7 +20,7 @@ public static class LocalImageFileProperties60
         return new(file.FullName, file.Length, file.CreationTimeUtc, file.LastWriteTimeUtc);
     }
 
-    /// <summary>Сохраняет время сканирования, отклоняет изменившийся ввод и не перезаписывает другой файл.</summary>
+    /// <summary>Preserves the scan timestamp, refuses changed input and never overwrites another file.</summary>
     public static Task<string> RenameScanAsync(LocalImageFileFacts60 captured, string description, CancellationToken token)
     {
         string target = ScanRenameTarget(captured, description);
@@ -31,12 +31,12 @@ public static class LocalImageFileProperties60
             if (string.Equals(captured.Path, target, StringComparison.OrdinalIgnoreCase)) return captured.Path;
             token.ThrowIfCancellationRequested();
             File.Move(captured.Path, target, overwrite: false);
-            // Подтверждённое переименование переживает отмену после операции файловой системы.
+            // A confirmed rename survives cancellation after the filesystem operation.
             return target;
         }, token);
     }
 
-    /// <summary>Проверяет предлагаемое описание до закрытия активного редактора владельцем окна.</summary>
+    /// <summary>Validates the proposed description before the host closes an active editor.</summary>
     public static string ScanRenameTarget(LocalImageFileFacts60 captured, string description)
     {
         ArgumentNullException.ThrowIfNull(captured); ArgumentNullException.ThrowIfNull(description);

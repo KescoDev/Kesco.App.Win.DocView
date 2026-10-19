@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Граница типизированного отправителя с ограниченным состоянием операции и общим безопасным файловым журналом.</summary>
+/// <summary>Typed producer boundary with bounded operation state and the common safe file pipeline.</summary>
 public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogger logger, TimeProvider? time = null) : IManagementDiagnostics
 {
     private readonly TimeProvider clock = time ?? TimeProvider.System;
@@ -61,10 +61,10 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
         if (string.IsNullOrWhiteSpace(command.SafeCommandText)) return "[TEXT_UNAVAILABLE]";
         if (command.CommandType == "StoredProcedure") return Name.IsMatch(command.SafeCommandText) ? command.SafeCommandText : "[TEXT_UNAVAILABLE]";
         if (!command.SourceControlledText) return "[TEXT_UNAVAILABLE_DYNAMIC]";
-        // Допускаются только проверенные шаблоны под управлением версий. Значения остаются параметризованными.
+        // Only reviewed source-controlled templates are admitted. Values remain parameterized.
         return DiagnosticText.Protect(command.SafeCommandText);
     }
-    /// <summary>Счётчики процесса измеряются только по запросу; неизвестные показатели отправителя сохраняют null.</summary>
+    /// <summary>Process counters are sampled only on demand; unknown producer metrics stay nullable.</summary>
     public ResidentSnapshot Snapshot()
     {
         using var process = Process.GetCurrentProcess();

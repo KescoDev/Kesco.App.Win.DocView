@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Диагностические идентификаторы фактических загрузок представлений, а не управление курсором и владение активностью БД.</summary>
+/// <summary>Diagnostic identities of actual view loads; never a cursor writer or database activity owner.</summary>
 internal static class DesktopPageLoadObservation
 {
     private static readonly ConcurrentDictionary<Guid, Guid> scopes = new();
@@ -16,7 +16,7 @@ internal static class DesktopPageLoadObservation
     private static void Notify()
     {
         if (Changed is not { } observers) return;
-        foreach (Action observer in observers.GetInvocationList()) try { observer(); } catch { /* Наблюдение не может удерживать право загрузки. */ }
+        foreach (Action observer in observers.GetInvocationList()) try { observer(); } catch { /* Observation cannot retain a load lease. */ }
     }
     private sealed class Lease(Guid id) : IDisposable
     {

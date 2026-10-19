@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Управляет чтением рабочих областей, рабочего списка и карточки метаданных по запросам модели представления архива.</summary>
+/// <summary>Orchestrates workspace, work-list and metadata-card reads initiated by the archive presentation model.</summary>
 /// <remarks>
 /// No writes or transaction spanning requests. Can run on any context; never requires a UI dispatcher.
 /// The caller owns/awaits each Task and supplies cancellation. A deadline also cancels provider work.
@@ -14,7 +14,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
 {
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
 
-    /// <summary>Загружает и проверяет разрешённый снимок навигации до передачи в интерфейс.</summary>
+    /// <summary>Loads and validates an authorized navigation snapshot before it is exposed to the UI.</summary>
     public Task<ArchiveWorkspace> LoadWorkspaceAsync(CancellationToken cancellationToken) => RunAsync("Workspace", async token =>
     {
         var workspace = await reader.GetWorkspaceAsync(token).ConfigureAwait(false);
@@ -22,7 +22,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
         return workspace;
     }, cancellationToken);
 
-    /// <summary>Загружает одну страницу папки; поставщик обязан проверять видимость строк даже при подставном идентификаторе папки.</summary>
+    /// <summary>Loads one folder page; the provider must enforce row visibility even for a forged folder identity.</summary>
     public Task<DocumentPage> LoadDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken cancellationToken) =>
         RunAsync("WorkDocuments", async token =>
         {
@@ -32,7 +32,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
             return result;
         }, cancellationToken);
 
-    /// <summary>Загружает карточку метаданных без открытия изображения и отметки о прочтении, свойственных прежней реализации.</summary>
+    /// <summary>Loads a metadata card without invoking legacy image-opening/read-marking side effects.</summary>
     public Task<DocumentDetails?> LoadDocumentAsync(WorkFolderKey folder, int documentId, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
@@ -44,7 +44,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
         }, cancellationToken);
     }
 
-    /// <summary>Управляет сроком запроса и диагностикой; сохраняет отмену вызывающей стороны и различает превышение времени зависимости.</summary>
+    /// <summary>Owns the request deadline and diagnostics; preserves caller cancellation and separates dependency timeout.</summary>
     private async Task<T> RunAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
     {
         using var timer = new DocView.Application.DatabaseAwareDeadline(deadline);
@@ -71,7 +71,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
         }
         catch (Exception error)
         {
-            // Сообщения исключений могут содержать SQL или внешние данные; записываем только типы цепочки.
+            // Exception messages may contain SQL or external data; record the chain's types only.
             var types = new List<string>();
             for (Exception? current = error; current is not null; current = current.InnerException) types.Add(current.GetType().Name);
             logger.LogError(error,"Archive operation failed: {ExceptionTypes}", string.Join(" -> ", types));

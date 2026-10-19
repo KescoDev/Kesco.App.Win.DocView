@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Намерение одной исходной кнопки подписанта; удаление доступно только для прошедшего проверку действующего лица.</summary>
+/// <summary>One source signer button intent; removal is available only for the authenticated actor.</summary>
 public sealed record SignatureEmployeeChoice(int EmployeeId, bool RemoveFromWork = false);
 
-/// <summary>Независимое от среды состояние исходного SelectSignEmployeeDialog с фиксированными сотрудниками и параметрами и наблюдаемым сохранением исходной настройки.</summary>
+/// <summary>Portable source SelectSignEmployeeDialog state with frozen employees/options and observed source preference persistence.</summary>
 /// <remarks>Created after a current signature review, using the independently read user default. Selecting a final/annul
 /// button persists the message preference before returning an intent; no SQL signature is performed here. Parent owns
 /// the returned choice and awaits disposal. Cancel/close cannot be mistaken for selection. No UI/provider types or timers.</remarks>
@@ -16,21 +16,21 @@ public sealed class SignatureEmployeeChoiceViewModel : INotifyPropertyChanged, I
 {
     private bool stopping, sendMessage;
     private Task? disposal;
-    /// <summary>Зафиксированные сведения о подписи и сотрудниках для создания кнопок; подписи кнопок не журналируются.</summary>
+    /// <summary>Captured signature/employee facts for button construction; captions are never logged.</summary>
     public DocumentSignatureSnapshot Snapshot { get; }
-    /// <summary>Деловая операция первичной, окончательной подписи или аннулирования; геометрия штампа относится к другому процессу.</summary>
+    /// <summary>Primary/final/annul business operation; stamp geometry belongs to a different workflow.</summary>
     public DocumentSignatureKind Kind { get; }
-    /// <summary>Явный флажок; ввод заморожен во время сохранения одного выбора.</summary>
+    /// <summary>Explicit checkbox; input is frozen while one choice is persisted.</summary>
     public bool SendMessage { get => sendMessage; set { if (!stopping && !ChooseCommand.IsRunning) { sendMessage = value; Changed(); } } }
-    /// <summary>Только принятая кнопка создаёт неизменяемое намерение подписанта; null означает отмену или незавершённость.</summary>
+    /// <summary>Only an accepted button produces the immutable signer intent; null means cancel/incomplete.</summary>
     public DocumentSignatureIntent? Result { get; private set; }
-    /// <summary>Безопасная ошибка настройки; неудачный выбор не сообщает о созданной подписи.</summary>
+    /// <summary>Safe preference error; a failed choice never claims a created signature.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Проверяет выбор сотрудника и удаления, сохраняет исходную настройку оператора, когда применимо.</summary>
+    /// <summary>Validates employee/removal choices and persists the source operator preference where applicable.</summary>
     public AsyncUiCommand ChooseCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Фиксирует проверенную область и только что прочитанное вызывающим значение сообщения по умолчанию без запуска ввода-вывода.</summary>
+    /// <summary>Captures a reviewed scope and the caller's freshly read message default without starting I/O.</summary>
     public SignatureEmployeeChoiceViewModel(DocumentSignatureSnapshot snapshot, DocumentSignatureKind kind, bool messageDefault,
         SignaturePreferencesService preferences, ILogger<SignatureEmployeeChoiceViewModel> logger)
     {
@@ -53,7 +53,7 @@ public sealed class SignatureEmployeeChoiceViewModel : INotifyPropertyChanged, I
             Snapshot.Employees.Any(x => x.Id == choice.EmployeeId) && (!choice.RemoveFromWork || choice.EmployeeId == Snapshot.Properties.ActorId));
     }
     private void Changed() { if (!stopping) PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Отменяет выбор настройки и ожидает его завершения до закрытия собственного диалога родителем.</summary>
+    /// <summary>Cancels/joins preference choice before parent closes the owned chooser.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync() { stopping = true; await ChooseCommand.DisposeAsync(); PropertyChanged = null; }
 }

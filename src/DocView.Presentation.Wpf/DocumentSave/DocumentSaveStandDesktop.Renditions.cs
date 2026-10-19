@@ -7,14 +7,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Подключение существующей цели приложения к тому же механизму отдельного сохранения и реестру затронутых редакторов.</summary>
+/// <summary>Existing-target desktop composition over the same standalone save engine and affected editor registry.</summary>
 internal sealed partial class DocumentSaveStandDesktop
 {
     private DocumentRenditionSaveWindow? renditionWindow;
     private DocumentContentSnapshot? committedContent;
     private readonly bool renditionResponseLoss = ReadRenditionResponseLoss();
     private Guid? renditionOperation;
-    /// <summary>Замкнутый выбор ошибки только отдельного стенда; реальное подключение и обычные значения по умолчанию его не устанавливают.</summary>
+    /// <summary>Closed standalone-only fault selector; no native composition or ordinary default installs this seam.</summary>
     private static bool ReadRenditionResponseLoss() => Environment.GetEnvironmentVariable("DOCVIEW_SAVE_RENDITION_RESPONSE_LOSS") switch
     {
         null or "" or "None" => false,
@@ -24,13 +24,13 @@ internal sealed partial class DocumentSaveStandDesktop
     /// <inheritdoc />
     public DocumentContentSnapshot? CommittedContent => committedContent;
 
-    /// <summary>Перезагружает метаданные только по фактическому полному ответу без контрольной точки и повторного открытия источника.</summary>
+    /// <summary>Reloads metadata only from an actual complete response, without checkpointing or reopening the source.</summary>
     private async Task RefreshCommittedContentAsync(DocumentSaveResult actual, CancellationToken token)
     {
         if (!actual.IsComplete || actual.Backend != DocumentSaveBackend.SimulatorArchive || actual.Identities is null)
             throw new InvalidOperationException("A complete standalone receipt is required.");
-        // Уже завершённая публикация остаётся наблюдаемой, даже если закрытие диалога отменило его ввод.
-        // Этот отдельно ограниченный запрос только для чтения всё равно ожидается корнем до завершения зависимостей.
+        // An already completed publication remains observable even if the dialog's close cancelled its input.
+        // This separately bounded readonly request is still awaited by the root before dependency teardown.
         using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         await RefreshChosenContentAsync(actual.Identities.DocumentId, observation.Token);
     }
@@ -59,7 +59,7 @@ internal sealed partial class DocumentSaveStandDesktop
         return await ShowRenditionAsync(target.Facts, printedForm, token);
     }
 
-    /// <summary>Разделяет существующую проверку локального импорта между проверенными целями квитанций и свежими целями каталога.</summary>
+    /// <summary>Shares existing local-import review between verified receipt destinations and fresh catalog destinations.</summary>
     private async Task<DocumentSaveResult?> ShowRenditionAsync(DocumentMergeFacts target, bool printedForm, CancellationToken token)
     {
         if (!IsAvailable || renditionWindow is not null) throw new InvalidOperationException("Rendition review unavailable.");
@@ -96,7 +96,7 @@ internal sealed partial class DocumentSaveStandDesktop
         finally
         {
             renditionOperation = null;
-            // Ошибка закрытия не должна стирать фактическую публикацию, неизвестный ответ или точный дескриптор восстановления корневого владельца.
+            // A failed close must not erase an actual publication/unknown response or its exact root recovery handle.
             if (model?.Result is { } actual) saveObservation = actual;
             if (window is not null) { await window.CloseOwnedAsync(); renditionWindow = null; }
             else if (model is not null) await model.DisposeAsync();
@@ -104,7 +104,7 @@ internal sealed partial class DocumentSaveStandDesktop
         }
     }
 
-    /// <summary>Ограниченное подтверждение точной цели и существующая проверка правок; резервированием группы владеет только отправка.</summary>
+    /// <summary>Finite exact-target confirmation and existing dirty review; dispatch alone owns group reservation.</summary>
     private sealed class RenditionInteraction(DocumentSaveStandDesktop desktop, IDocumentSaveInteraction warnings,
         DocumentMergeFacts target, Func<Window> parent) : IDocumentRenditionSaveInteraction
     {

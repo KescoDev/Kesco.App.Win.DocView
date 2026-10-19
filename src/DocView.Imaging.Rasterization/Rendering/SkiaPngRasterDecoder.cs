@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Механизм пикселей PNG изолированного рабочего процесса; правила контейнера, плотности и ключа остаются в декодере штампов.</summary>
+/// <summary>Isolated-worker PNG pixel backend; container/density/key policy remains in the stamp decoder.</summary>
 /// <remarks>Pins borrowed input only through codec disposal and transfers one managed unpremultiplied BGRA buffer.
 /// No streams, source clone, UI, color conversion or implicit orientation. The caller's process job/deadline
 /// bounds a native decode that cannot be interrupted cooperatively; cancellation is observed around the call.</remarks>
@@ -23,7 +23,7 @@ public sealed class SkiaPngRasterDecoder : IPngRasterDecoder
             codec.FrameCount > 1 || codec.EncodedOrigin != SKEncodedOrigin.TopLeft)
             throw new NotSupportedException("Unsupported stamp encoding.");
         byte[] pixels = new byte[checked(width * height * 4)];
-        // Null в целевом цветовом пространстве сохраняет разрешённые значения отсчётов sRGB без преобразования профиля и предварительного умножения.
+        // Null destination color space keeps admitted sRGB sample values; no profile conversion or premultiplication.
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         if (codec.GetPixels(info, pixels) != SKCodecResult.Success) throw new InvalidDataException("Incomplete stamp decode.");
         token.ThrowIfCancellationRequested();

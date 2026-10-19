@@ -4,13 +4,13 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Закрытое сопоставление идентификаторов и намерения после отдельного допуска до публикации окончательного файла.</summary>
+/// <summary>Private identity/intent mapping after standalone admission, before any canonical file publication.</summary>
 /// <remarks>No IO or native capability is granted here. The caller must durably CAS Next through the repository
 /// before dispatch. Existing operation IDs never allocate again; whole source/target revisions and catalog origins
 /// are pinned, not inferred from matching integer IDs. Directory/confirmation/signature policy belongs to admission.</remarks>
 internal static class StandSaveCatalogAllocation
 {
-    /// <summary>Выделяет фактические закрытые идентификаторы и фиксирует одну неповторяемую операцию; видимые документ и изображение ещё не создаются.</summary>
+    /// <summary>Allocates actual private identities and captures one nonreplayable operation; no visible document/image is created yet.</summary>
     internal static StandCatalogAllocation Allocate(StandSaveCatalog current, DocumentSaveRequest request, DocumentSaveStage stage)
     {
         request.Validate(); stage.Artifact.Validate();
@@ -81,7 +81,7 @@ internal static class StandSaveCatalogAllocation
         return new(next, operation);
     }
 
-    /// <summary>Отклоняет реальные и чужие каталоги даже при совпадении всех числовых идентификаторов документов.</summary>
+    /// <summary>Rejects native/other-catalog origins even when all their numeric document identities coincide.</summary>
     private static void Origin(StandSaveCatalog current, DocumentReadContext origin)
     {
         if (origin is not SimulatorDocumentContext value || value.CatalogId != current.CatalogId || value.ActorId != current.ActorId)
@@ -89,7 +89,7 @@ internal static class StandSaveCatalogAllocation
     }
 }
 
-/// <summary>Неопубликованная следующая закрытая версия и фактически выделенная операция; вызывающая сторона выполняет устойчивую условную замену до отправки файла.</summary>
+/// <summary>Unpublished next private revision plus actual allocated operation; caller owns durable CAS before file dispatch.</summary>
 internal sealed record StandCatalogAllocation(StandSaveCatalog Next, StandCatalogOperation Operation)
 {
     public override string ToString() => nameof(StandCatalogAllocation);

@@ -2,18 +2,18 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Сортировка всего тестового набора до Skip/Take без имитации правил сравнения SQL и создания визуальных строк.</summary>
+/// <summary>Whole-fixture ordering before Skip/Take, without simulating SQL collation or materializing visual rows.</summary>
 internal static class SimulatedDocumentOrder
 {
-    /// <summary>Сортирует Work по тем же отображаемым значениям и идентификатору WorkItem, что представление SQL.</summary>
+    /// <summary>Orders Work using the same displayed values and WorkItem identity as the SQL projection.</summary>
     internal static IEnumerable<WorkDocument> Work(IEnumerable<WorkDocument> rows, DocumentSort sort) =>
         sort.Terms.Count == 0 ? rows : Apply(rows, sort, (row, field) => Value(field, row.DocumentId, row.Title, row.TypeName,
             row.Number, row.DocumentDate, row.MessageAt, row.IsRead, row.AccountingMarks, row.Description)).ThenByDescending(x => x.WorkItemId);
-    /// <summary>Сортирует разрешённые строки каталога до выбора ограниченной страницы.</summary>
+    /// <summary>Orders authorized catalog rows before the bounded page is taken.</summary>
     internal static IEnumerable<CatalogDocument> Catalog(IEnumerable<CatalogDocument> rows, DocumentSort sort) =>
         sort.Terms.Count == 0 ? rows.OrderBy(x => x.DocumentId) : Apply(rows, sort, (row, field) => Value(field, row.DocumentId,
             row.Title, row.TypeName, row.Number, row.DocumentDate, null, row.IsRead, row.AccountingMarks, row.Description)).ThenBy(x => x.DocumentId);
-    /// <summary>Сортирует текущие строки Found и прямого запроса с сохранением существующего исходного порядка по умолчанию.</summary>
+    /// <summary>Orders current Found/direct-query rows, retaining the existing source default.</summary>
     internal static IEnumerable<FoundDocument> Found(IEnumerable<FoundDocument> rows, DocumentSort sort) =>
         sort.Terms.Count == 0 ? rows.OrderByDescending(x => x.DocumentDate).ThenByDescending(x => x.DocumentId) :
         Apply(rows, sort, (row, field) => Value(field, row.DocumentId, row.Title, row.TypeName, row.Number,

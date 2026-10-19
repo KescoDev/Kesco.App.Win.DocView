@@ -3,10 +3,10 @@ using System.Text;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Версионированная идентичность продукта без путей установки и отдельных рабочих ключей запуска.</summary>
+/// <summary>Versioned product identity, without installation paths or per-launch production keys.</summary>
 public static class LaunchRouteIdentity
 {
-    /// <summary>Искусственное пространство задаётся явно; из демонстрационного префикса не выводится.</summary>
+    /// <summary>A synthetic namespace must be explicitly supplied; it never follows from a demo prefix.</summary>
     public static string Create(string ownerSid, int sessionId, Guid? syntheticInvocation = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ownerSid);

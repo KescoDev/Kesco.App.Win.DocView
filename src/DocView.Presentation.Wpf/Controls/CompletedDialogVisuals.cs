@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явные средства компоновки диалогов каталога, папок и поиска.</summary>
+/// <summary>Explicit layout aids reserved for the completed Catalog/Folder/Search dialog batch.</summary>
 /// <remarks>No implicit styles, handlers, model writes or lifetime work. Heights are device-independent;
 /// WPF owns native DPI scaling. Full text is taken only from an already displayed authorized caption.</remarks>
 internal static class CompletedDialogVisuals
@@ -13,7 +13,7 @@ internal static class CompletedDialogVisuals
     private static readonly IValueConverter CaptionTooltip = new CaptionTooltipConverter();
     private static readonly DataTemplate TooltipContent = TooltipTemplate();
 
-    /// <summary>Строит повторно используемый шаблон переноса с ограниченной прокручиваемой текстовой областью.</summary>
+    /// <summary>Builds a reusable wrapping template with a bounded scrollable text surface.</summary>
     /// <remarks>The default string tooltip clips a long caption into one monitor-wide line. This template
     /// retains the authorized text without changing the ordinary hover delay/duration or command focus.</remarks>
     private static DataTemplate TooltipTemplate()
@@ -30,7 +30,7 @@ internal static class CompletedDialogVisuals
         scroll.AppendChild(text);
         return new DataTemplate { VisualTree = scroll };
     }
-    /// <summary>Ограничивает существующее сообщение, чтобы оно не занимало список и нижнюю панель; полный текст сохраняется во всплывающей подсказке.</summary>
+    /// <summary>Bounds an existing message so it cannot consume the list or footer; retains its full tooltip text.</summary>
     internal static void BoundedText(TextBlock text, double maximumHeight = 42)
     {
         text.MaxHeight = maximumHeight;
@@ -39,7 +39,7 @@ internal static class CompletedDialogVisuals
         text.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(TextBlock.Text)) { RelativeSource = RelativeSource.Self, Converter = CaptionTooltip });
     }
 
-    /// <summary>Оставляет длинное подтверждение полностью читаемым без смещения кнопок ответа.</summary>
+    /// <summary>Lets a potentially long confirmation remain fully readable without displacing its response buttons.</summary>
     internal static ScrollViewer Prompt(TextBlock text, double maximumHeight = 260) => new()
     {
         Content = text,
@@ -49,11 +49,11 @@ internal static class CompletedDialogVisuals
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto
     };
 
-    /// <summary>Сохраняет полное название строки независимо от горизонтальной прокрутки и ограниченного отрывка ячейки.</summary>
+    /// <summary>Retains a full row caption independently of the horizontal scrolling or bounded cell excerpt.</summary>
     internal static void FullCaption(Style containerStyle, string captionPath) =>
         containerStyle.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new Binding(captionPath) { Converter = CaptionTooltip }));
 
-    /// <summary>Добавляет подсказки названий без изменения существующих шаблона элемента, источника и виртуализации.</summary>
+    /// <summary>Adds caption tooltips without changing an existing item template, item source or virtualization.</summary>
     internal static void RowCaptions(ListBox list, string captionPath)
     {
         var style = new Style(typeof(ListBoxItem), list.ItemContainerStyle);
@@ -61,19 +61,19 @@ internal static class CompletedDialogVisuals
         list.ItemContainerStyle = style;
     }
 
-    /// <summary>Ограничивает шаблоны элементов с переносом видимой областью, сохраняя виртуализированную вертикальную прокрутку.</summary>
+    /// <summary>Constrains wrapped item templates to the viewport while retaining virtualized vertical scrolling.</summary>
     internal static void WrapRows(ListBox list)
     {
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
-        // Одна строка с переносами может быть выше области просмотра. Пиксельная прокрутка открывает её
-        // последнюю строку, тогда как поэлементная может считать всю строку уже видимой.
+        // A single wrapped row may exceed the viewport. Pixel scrolling exposes its
+        // last line while item scrolling can consider that entire row already visible.
         VirtualizingPanel.SetScrollUnit(list, ScrollUnit.Pixel);
         var style = new Style(typeof(ListBoxItem), list.ItemContainerStyle);
         style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
         list.ItemContainerStyle = style;
     }
 
-    /// <summary>Ограниченный перенос названия таблицы только для чтения без замены существующей текстовой привязки столбца.</summary>
+    /// <summary>Bounded wrapping for a read-only grid caption; does not replace the column's existing text binding.</summary>
     internal static Style CaptionCell(string captionPath)
     {
         var style = new Style(typeof(TextBlock));
@@ -84,7 +84,7 @@ internal static class CompletedDialogVisuals
         return style;
     }
 
-    /// <summary>Создаёт всплывающий элемент для каждого созданного названия; состояние размещения между виртуализированными строками не разделяет.</summary>
+    /// <summary>Allocates a popup for each realized caption; never shares placement state between virtualized rows.</summary>
     private sealed class CaptionTooltipConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is string { Length: > 0 } caption ?

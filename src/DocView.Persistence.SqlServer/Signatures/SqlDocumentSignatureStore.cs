@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Адаптер подписей с исходной процедурой возможностей, триггерами вставки и удаления и финансовым представлением записи.</summary>
+/// <summary>B11 signature adapter retaining original capability procedure, insert/delete triggers and financial writable view.</summary>
 /// <remarks>Read-only full revision/authority preflight, then original separate autocommit commands. No atomic CAS,
 /// outer transaction, new column writes or retry. Original dynamic insert/GETUTCDATE/@@IDENTITY and ID-only delete
 /// preserve source boundaries. Independent receipts use the central SQL timeout and retain normal late-cancel completion; financial-prefix
@@ -14,7 +14,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     /// <inheritdoc />
     public Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token) => ReadCoreAsync(scope, "Signature.Read", token);
 
-    /// <summary>Использует то же разрешённое представление, различая время чтения и квитанции и внедрённые ошибки стенда.</summary>
+    /// <summary>Shares the same authorized projection while keeping read/receipt timing and injected stand faults distinguishable.</summary>
     private async Task<DocumentSignatureSnapshot?> ReadCoreAsync(DocumentSignatureScope scope, string operation, CancellationToken token)
     {
         var values = Values(scope, out var prelude, out var filter);
@@ -27,7 +27,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         return Snapshot(rows.Single(), scope);
     }
 
-    /// <summary>Сопоставляет ограниченные разрешённые проверки и независимые квитанции без раскрытия данных версий поставщика.</summary>
+    /// <summary>Maps bounded authorized reviews and independent receipts without leaking provider-owned revision payloads.</summary>
     private static DocumentSignatureSnapshot Snapshot(SnapshotRow row, DocumentSignatureScope scope)
     {
         var properties = SqlDocumentPropertyStore.Snapshot([row], scope.DocumentId)!;
@@ -43,7 +43,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     /// <inheritdoc />
     public Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token)
     {
-        // Штампы требуют точных проверок выбранного изображения и страницы через отдельный порт размещения.
+        // Stamps require exact chosen artwork/page guards through the dedicated placement port.
         if (intent.Kind is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal || !DocumentSignatureRules.CanAdd(expected, intent))
             return Task.FromResult(new DocumentSignatureReceipt(DocumentSignatureOutcome.Denied));
         return Mutate(expected, intent, null, false, token);
@@ -76,7 +76,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         return rows.SingleOrDefault();
     }
 
-    /// <summary>Предварительно проверяет полные зафиксированные сведения, однократно отправляет исходные независимые команды и наблюдает точные разрешённые последствия.</summary>
+    /// <summary>Preflights full captured facts, dispatches original independent commands once and observes exact authorized effects.</summary>
     /// <remarks>Producer owns the awaited task. Financial deletion precedes signature deletion and may survive its failure.
     /// Receipts use the central SQL timeout independently of late caller cancellation; preflight is not atomic authorization.</remarks>
     private async Task<DocumentSignatureReceipt> Mutate(DocumentSignatureSnapshot expected, DocumentSignatureIntent? intent,
@@ -123,7 +123,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
                 var beforeSignature = await ReadAsync(target, token).ConfigureAwait(false);
                 if (beforeSignature is null || !adjusted.HasSameRevision(beforeSignature))
                     throw new InvalidDataException("Signature review changed before the separate deletion.");
-                // Поздняя отмена останавливает удаление подписи; не отменяет независимо подтверждённую финансовую начальную часть операции.
+                // A later cancellation stops signature deletion; it cannot undo the independently confirmed financial prefix.
                 token.ThrowIfCancellationRequested();
             }
             Dictionary<string, object?> parameters; string sql;
@@ -180,7 +180,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         }
     }
 
-    /// <summary>Строит только исходные необязательные столбцы и скалярные типы; дата и угол принадлежат серверным часам и исходному триггеру.</summary>
+    /// <summary>Builds only the original optional columns and scalar types; the server clock and original trigger own date/angle.</summary>
     private static (string Sql, Dictionary<string, object?> Values) OriginalInsert(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent)
     {
         List<string> columns = ["КодДокумента"]; List<string> expressions = ["@КодДокумента"];
@@ -202,16 +202,16 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
             """, values);
     }
 
-    /// <summary>Наблюдает закреплённое разрешённое содержимое после нормального ответа, сохраняя полномочия Work/Shared и исходную область интерфейса.</summary>
+    /// <summary>Observes pinned authorized content after a normal response, preserving Work/Shared authority and original UI scope.</summary>
     private async Task<DocumentSignatureSnapshot?> ReadReceiptAsync(DocumentSignatureScope scope, bool financial = false)
     {
-        // Независимое подтверждение SQL использует срок ожидания исполнителя, переживая позднюю отмену вызывающего.
+        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
         var origin = scope.Origin is CatalogDocumentContext or SearchResultsContext ? new DocumentNodeContext(scope.DocumentId) : scope.Origin;
         var receipt = await ReadCoreAsync(scope with { Origin = origin }, financial ? "Signature.FinancialReceipt" : "Signature.Receipt", CancellationToken.None).ConfigureAwait(false);
         return receipt is null ? null : receipt with { Scope = scope };
     }
 
-    /// <summary>Нормальное завершение команды необходимо, но только последующее разрешённое наблюдение доказывает последствия.</summary>
+    /// <summary>Normal command completion is necessary, but only a subsequent authorized observation proves its effects.</summary>
     private static void RequireResponse(IReadOnlyList<ResponseRow> rows)
     { if (rows.Count != 1 || rows[0].Responded != 1) throw new InvalidDataException("Original signature command response is missing."); }
 
@@ -222,7 +222,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         values["ImageId"] = scope.ImageId; return values;
     }
 
-    /// <summary>Требует фактическую существующую форму или изображение; ограничивает строки процедуры и сериализацию крупных электронных данных до создания результата.</summary>
+    /// <summary>Requires an actual existing form/image; bounds procedure rows and electronic LOB serialization before materialization.</summary>
     private static string Guard(DocumentSignatureScope scope, string filter) => $$"""
         IF NOT EXISTS (
             SELECT 1
@@ -268,7 +268,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         END;
         """;
 
-    /// <summary>Полные токены поставщика, ограниченные до передачи; непрозрачный электронный текст не является полем представления.</summary>
+    /// <summary>Full provider-owned tokens, bounded before transport; opaque electronic text is not a presentation field.</summary>
     private const string Revisions = """
         DECLARE @ContentRevision nvarchar (max),
         @FinancialRevision nvarchar (max),
@@ -304,7 +304,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
         END;
         """;
 
-    /// <summary>Фиксирует OUTPUT процедуры только после завершения INSERT EXEC; искусственные строки создателя и редактора сохраняются.</summary>
+    /// <summary>Captures procedure OUTPUT only after INSERT EXEC completes; synthetic creator/editor rows are retained.</summary>
     private const string Display = """
         DECLARE @Capability smallint;
         DECLARE @Display table (Id int, ActorId int, EmployeeForId int, [At] datetime, Caption varchar (100), ActorCaption varchar (100),

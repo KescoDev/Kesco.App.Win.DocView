@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Общая связь ILogger проекта вокруг заимствованного реального транспорта без данных сообщений и конечных точек.</summary>
+/// <summary>Common project ILogger correlation around the borrowed native transport, without message/endpoint data.</summary>
 /// <remarks>Does not own or repeat transport work. Actual typed receipt and exception flow unchanged; no inferred delivery.</remarks>
 public sealed partial class DiagnosedMailTransport(IMailTransport transport, ILogger<DiagnosedMailTransport> logger) : IMailTransport
 {

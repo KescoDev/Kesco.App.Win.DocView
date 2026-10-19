@@ -5,21 +5,21 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Метаданные основного изображения и места чтения, зафиксированные при допуске к загрузке.</summary>
+/// <summary>Main-image metadata and read locations captured during image-load admission.</summary>
 /// <remarks>Archive roots are adapter configuration, not user input. No stream or native handle crosses this boundary.
 /// DeclaredBytes is null for unavailable size metadata; a positive size is checked in the isolated decoder.</remarks>
 public sealed record DocumentImage(int ImageId, int DocumentId, string Format, int DeclaredPages,
     IReadOnlyList<string> ArchiveRoots, int StoredQuarterTurns, long? DeclaredBytes = null)
 {
-    /// <summary>Зафиксированное пространство чтения для технической маршрутизации; идентификаторы имитатора не преобразуются в имена реального архива.</summary>
+    /// <summary>Captured read namespace for technical routing; simulator IDs cannot fall through to native archive naming.</summary>
     /// <remarks>Set by Application before rendering. This is provenance, not permission; current providers still reauthorize.</remarks>
     public DocumentReadContext? ReadOrigin { get; init; }
 }
 
-/// <summary>Находит основное изображение с сохранением видимости документа и папки и сохранённого поворота страницы.</summary>
+/// <summary>Looks up the main image while preserving document/folder visibility and stored page rotation.</summary>
 public interface IDocumentImageCatalog
 {
-    /// <summary>Поставщики совместимости загружают все повороты при допуске; SQL-адаптеры заменяют это единым чтением набора.</summary>
+    /// <summary>Compatibility providers hydrate every rotation during admission; SQL adapters override with one set read.</summary>
     async Task<IReadOnlyDictionary<int,int>> ReadMainImageRotationsAsync(DocumentReadContext context,DocumentImage image,CancellationToken token)
     {
         if(image.DeclaredPages is < 1 or > DocumentEditingState.MaximumPages) throw new InvalidDataException("Invalid main image page count.");
@@ -32,33 +32,33 @@ public interface IDocumentImageCatalog
         }
         return result;
     }
-    /// <summary>Возвращает null при отсутствии изображения или видимой копии; поставщик проверяет полномочия при каждом вызове.</summary>
+    /// <summary>Returns null for no image/no visible copy; the provider rechecks authorization on every call.</summary>
     Task<DocumentImage?> FindMainImageAsync(WorkFolderKey folder, int documentId, int pageIndex, CancellationToken cancellationToken);
-    /// <summary>Повторно проверяет типизированный контекст чтения общего просмотрщика; неподдерживаемый адаптер возвращает ошибку, а не выдумывает принадлежность рабочему списку.</summary>
+    /// <summary>Rechecks the shared viewer's typed read context; unsupported adapters must fail rather than invent work membership.</summary>
     Task<DocumentImage?> FindMainImageInContextAsync(DocumentReadContext context, int documentId, int pageIndex, CancellationToken cancellationToken)
         => context is WorkDocumentContext work ? FindMainImageAsync(work.Folder, documentId, pageIndex, cancellationToken)
         : throw new NotSupportedException("This image adapter does not support catalog reads.");
 }
 
-/// <summary>Интерфейс отрисовки страниц ограниченного размера; рабочая реализация использует отдельный управляемый процесс декодера вне интерфейса.</summary>
+/// <summary>Port for bounded page renditions; production uses an owned decoder process outside the UI.</summary>
 public interface IImagePageRenderer : IAsyncDisposable
 {
-    /// <summary>Передаёт новый BGRA-кадр вызывающей стороне; отмена завершает принадлежащую операции работу без изменения исходного файла.</summary>
+    /// <summary>Transfers a new BGRA frame to the caller; cancellation closes owned work without changing the source file.</summary>
     Task<PageFrame> RenderAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken cancellationToken);
 }
 
-/// <summary>Необязательная отрисовка области в исходном разрешении; неподдерживающие средства не должны незаметно увеличивать обзорный кадр.</summary>
+/// <summary>Optional source-native ROI capability; unsupported renderers never silently upscale an overview.</summary>
 public interface IImageRegionRenderer
 {
-    /// <summary>Отрисовывает только ограниченную область источника с теми же разрешениями и владением, что и для страницы.</summary>
+    /// <summary>Renders only a bounded source region under the same authorized source ownership as a page.</summary>
     Task<PageFrame> RenderRegionAsync(DocumentImage image, int pageIndex, int width, int height, int quarterTurns,
         PageRenderRegion region, CancellationToken token);
 }
 
-/// <summary>Безопасная ошибка просмотра, понятная представлению; не содержит имени файла и исходного сообщения кодека или ОС.</summary>
+/// <summary>Safe preview failure understood by presentation; never carries a filename or raw codec/OS message.</summary>
 public sealed class PreviewException(string message) : Exception(message);
 
-/// <summary>Управляет чтением основного изображения после выбора метаданных и при смене страницы или поворота.</summary>
+/// <summary>Coordinates read-only main-image preview after metadata selection and on page/rotation changes.</summary>
 /// <remarks>
 /// Captures SQL visibility at image admission; page selection reuses that explicitly invalidated snapshot.
 /// Does not mark messages read or register notifications.
@@ -67,11 +67,11 @@ public sealed class PreviewException(string message) : Exception(message);
 /// </remarks>
 public sealed partial class DocumentPreview(IDocumentImageCatalog catalog, IImagePageRenderer renderer, ILogger<DocumentPreview> logger)
 {
-    /// <summary>Загружает разрешённое текущее основное изображение и страницу ограниченного размера либо null, если видимое изображение недоступно.</summary>
+    /// <summary>Loads the currently authorized main image and a bounded page, or null if no visible image is available.</summary>
     public Task<PageFrame?> LoadAsync(WorkFolderKey folder, int documentId, int pageIndex, int width, int height,
         int quarterTurns, CancellationToken cancellationToken) => LoadInContextAsync(new WorkDocumentContext(folder), documentId, pageIndex, width, height, quarterTurns, cancellationToken);
 
-    /// <summary>Загружает страницу из допущенного снимка рабочего списка или каталога; ресурсами интерфейса не владеет.</summary>
+    /// <summary>Loads a page from the admitted work/catalog snapshot; owns no UI resources.</summary>
     public async Task<PageFrame?> LoadInContextAsync(DocumentReadContext context, int documentId, int pageIndex, int width, int height,
         int quarterTurns, CancellationToken cancellationToken)
     {

@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Проверка физической защиты рабочей копии для повторного использования кэша черновика; полномочия БД остаются в Application.</summary>
+/// <summary>Physical working-copy seal validation for draft-cache reuse; database authority remains in Application.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />

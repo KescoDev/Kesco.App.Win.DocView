@@ -4,35 +4,35 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Закреплённый корень DocumentNode прежнего приложения или непосредственная группа оснований и результатов; граф документов рекурсивно не раскрывается.</summary>
+/// <summary>Legacy pinned DocumentNode root or a direct Bases/Results group; never recursively expands the document graph.</summary>
 /// <remarks>Roots retain stable document identity. Expansion loads at most two groups; their DocGrid pages are
 /// independently lazy. Cyclic links therefore cannot create unbounded recursive tree nodes.</remarks>
 public sealed class CatalogDocumentNode(int documentId,string caption,CatalogLinkDirection direction=CatalogLinkDirection.Both,bool root=true,bool placeholder=false) : INotifyPropertyChanged
 {
     private bool expanded,selected;
-    /// <summary>Разрешённый сохранённый идентификатор документа, независимый от исполняющего оператора и архивного лица.</summary>
+    /// <summary>Authorized stored document identity, independent of the executing operator and archive person.</summary>
     public int DocumentId {get;}=documentId;
-    /// <summary>Одно направление прямых связей либо объединение корня.</summary>
+    /// <summary>One direct link direction, or the root union.</summary>
     public CatalogLinkDirection Direction {get;}=direction;
-    /// <summary>Только корни могут раскрываться и удаляться из настройки закрепления.</summary>
+    /// <summary>Only roots can expand and be removed from the pinned setting.</summary>
     public bool IsRoot {get;}=root;
-    /// <summary>Подсказка раскрытия, не документ или контекст полномочий.</summary>
+    /// <summary>Expansion hint, never a document or authorization context.</summary>
     public bool IsPlaceholder {get;}=placeholder;
-    /// <summary>Исходное отображаемое название или подпись группы.</summary>
+    /// <summary>Original source display caption or group label.</summary>
     public string Caption {get;}=caption;
-    /// <summary>Заголовки DocumentNode не являются счётчиками непрочитанного рабочих папок.</summary>
+    /// <summary>DocumentNode headers do not represent work unread counters.</summary>
     public bool HasUnread=>false;
-    /// <summary>Селектор общего дерева в области корня или группы, а не произвольного рабочего идентификатора.</summary>
+    /// <summary>Shared-tree selector, scoped by root/group rather than an arbitrary work ID.</summary>
     public string AutomationId=>IsPlaceholder?"Pinned.Placeholder":$"Pinned.{DocumentId}.{Direction}";
-    /// <summary>Не более двух групп прямых связей; заполнители не вызывают предварительных чтений графа.</summary>
+    /// <summary>At most two direct relation groups; placeholders create no eager graph reads.</summary>
     public ObservableCollection<CatalogDocumentNode> Children {get;}=root&&!placeholder?[new(documentId,"Раскрыть связи…",root:false,placeholder:true)]:[];
-    /// <summary>Наличие групп корня загружено.</summary>
+    /// <summary>The root's group presence has been loaded.</summary>
     public bool Loaded {get;private set;}
-    /// <summary>Независимое состояние раскрытия.</summary>
+    /// <summary>Portable expansion state.</summary>
     public bool IsExpanded {get=>expanded;set{if(expanded==value)return;expanded=value;PropertyChanged?.Invoke(this,new(nameof(IsExpanded)));}}
-    /// <summary>Восстановленное выделение модели.</summary>
+    /// <summary>Restored model selection.</summary>
     public bool IsSelected {get=>selected;internal set{if(selected==value)return;selected=value;PropertyChanged?.Invoke(this,new(nameof(IsSelected)));}}
-    /// <summary>Публикует только существующие разрешённые прямые группы; их раскрытие намеренно отключено.</summary>
+    /// <summary>Publishes only existing authorized direct groups; their expansion is deliberately disabled.</summary>
     internal void Apply(bool bases,bool results)
     {Children.Clear();if(bases)Children.Add(new(DocumentId,"Основания",CatalogLinkDirection.Bases,false));if(results)Children.Add(new(DocumentId,"Вытекающие",CatalogLinkDirection.Results,false));Loaded=true;PropertyChanged?.Invoke(this,new(null));}
     /// <inheritdoc />

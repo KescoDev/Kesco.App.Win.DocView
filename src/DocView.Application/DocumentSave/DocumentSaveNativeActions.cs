@@ -2,23 +2,23 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Управляемые передачи оконным операциям после проверенного реального завершения сохранения и проверки текущих исполнителя и документа.</summary>
+/// <summary>Owned desktop handoffs after B13's verified native completion and current actor/document checks.</summary>
 /// <remarks>Platform composition supplies actual finite window/navigation/form workflows. Handoffs cannot
 /// save the file again, mutate an unrelated draft, or treat an opened form as a persisted server result.
 /// Message completion distinguishes confirmed dispatch, explicit user cancel and uncertain/failed dispatch.</remarks>
 public interface IDocumentSaveDesktopActions
 {
-    /// <summary>Регистрирует окно сохранённого документа; завершение означает передачу владения, а не последующее закрытие пользователем.</summary>
+    /// <summary>Registers a saved-document window; completion means ownership transfer, not eventual user close.</summary>
     Task<DocumentSaveIssue> OpenWindowAsync(DocumentSaveIdentities identities, CancellationToken token);
-    /// <summary>Владеет существующим редактором сообщения и дожидается его, включая отмену и дочерние окна списков рассылки.</summary>
+    /// <summary>Owns and drains the existing message composer, including cancellation and mailing-list children.</summary>
     Task<DocumentSaveMessageResult> ComposeMessageAsync(int actorId, DocumentSaveIdentities identities, bool forced, CancellationToken token);
-    /// <summary>Ставит отмену устаревших данных и необязательную навигацию в очередь по зафиксированным сохранённым идентификаторам и текущему контексту.</summary>
+    /// <summary>Queues invalidation and optional navigation using the captured saved identities and current context.</summary>
     Task<DocumentSaveIssue> RefreshAndNavigateAsync(DocumentSaveIdentities identities, bool navigate, CancellationToken token);
-    /// <summary>Передаёт владение обычной или подчинённой формой существующей операции форм без утверждения о сохранении.</summary>
+    /// <summary>Transfers ordinary/slave form ownership to the existing form workflow, without claiming persistence.</summary>
     Task<DocumentSaveIssue> OpenFormAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token);
 }
 
-/// <summary>Реальные необязательные действия сохранения на основе существующих операций Work, свойств и управляемых передач оконным операциям.</summary>
+/// <summary>Native B13 optional actions backed by existing Work/property use cases and owned desktop handoffs.</summary>
 /// <remarks>Used only by DocumentSaveFollowUps after complete native provenance validation; the stand runtime
 /// must never compose this adapter. Binds the authenticated actor, rechecks exact DocumentNodeContext before
 /// each handoff and adds Work at that actor's root. Existing services own provider rights and original writes;
@@ -31,7 +31,7 @@ public sealed class DocumentSaveNativeActions : IDocumentSavePostSaveActions
     private readonly DocumentPropertyService properties;
     private readonly IDocumentSaveDesktopActions desktop;
 
-    /// <summary>Связывает реальные операции с одним подтверждённым исполнителем; создание объекта не обращается к поставщику.</summary>
+    /// <summary>Binds native use cases to one authenticated actor; constructing it performs no provider operation.</summary>
     public DocumentSaveNativeActions(int actorId, DocumentWorkService work, DocumentPropertyService properties,
         IDocumentSaveDesktopActions desktop)
     {
@@ -49,7 +49,7 @@ public sealed class DocumentSaveNativeActions : IDocumentSavePostSaveActions
         if (current is null) return DocumentSaveIssue.Denied;
         token.ThrowIfCancellationRequested();
         var receipt = await work.AddAsync(identities.DocumentId, new(actorId, null), token).ConfigureAwait(false);
-        // Обычное проверенное подтверждение записи сохраняется при поздней отмене вызывающего; автоматического повтора нет.
+        // A normal verified write receipt survives late caller cancellation; there is no automatic retry.
         return receipt is null ? DocumentSaveIssue.Denied : DocumentSaveIssue.None;
     }
 
@@ -74,7 +74,7 @@ public sealed class DocumentSaveNativeActions : IDocumentSavePostSaveActions
         await IsCurrentAsync(identities, token).ConfigureAwait(false)
             ? await desktop.OpenFormAsync(identities, slave, token).ConfigureAwait(false) : DocumentSaveIssue.Denied;
 
-    /// <summary>Повторно проверяет точный реальный документ и подтверждённого исполнителя; числовые идентификаторы сами по себе не дают полномочий.</summary>
+    /// <summary>Rechecks the native exact document and authenticated actor; numeric IDs are not authority on their own.</summary>
     private async Task<bool> IsCurrentAsync(DocumentSaveIdentities identities, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(identities); identities.Validate(); token.ThrowIfCancellationRequested();

@@ -11,7 +11,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class EwsMailboxClient
 {
-    /// <summary>Читает не более 100 кратких записей одной явно настроенной папки; тела и содержимое вложений не запрашиваются.</summary>
+    /// <summary>Reads at most 100 summaries from one explicitly configured folder; bodies/attachment content stay unrequested.</summary>
     public async ValueTask<MailConversationPage> ReadAsync(int actorId, ImmutableArray<string> conversations,
         string? continuation, CancellationToken token)
     {
@@ -60,7 +60,7 @@ public sealed partial class EwsMailboxClient
         return new(summaries.ToImmutable(), next is null ? null : JsonSerializer.Serialize(next));
     }
 
-    /// <summary>Перепроверяет фактические ItemId, ConversationId и настроенную папку до выдачи неисполняемого тела и метаданных вложений.</summary>
+    /// <summary>Revalidates actual ItemId, ConversationId and configured folder before exposing a passive body or attachment metadata.</summary>
     public async ValueTask<MailMessage> ReadMessageAsync(int actorId, MailConversation selection, CancellationToken token)
     {
         Actor(actorId);

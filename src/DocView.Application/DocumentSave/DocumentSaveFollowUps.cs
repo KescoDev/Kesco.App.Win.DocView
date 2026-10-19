@@ -5,59 +5,59 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Подтверждённый результат взаимодействия с сообщением; показ диалога выбора не означает успешную отправку.</summary>
+/// <summary>Confirmed message-interaction outcome; displaying a chooser is not successful dispatch.</summary>
 public enum DocumentSaveMessageOutcome
 {
-    /// <summary>Владеющая операция сообщений подтвердила фактическую отправку, а не только открытие диалога выбора.</summary>
+    /// <summary>The owning message use case confirmed actual dispatch, not merely an opened chooser.</summary>
     Accepted,
-    /// <summary>Пользователь явно отменил действие; только это состояние разрешает исходный переход к Work при принудительном сообщении.</summary>
+    /// <summary>The user explicitly cancelled; only this state permits the source forced-message Work fallback.</summary>
     Cancelled,
-    /// <summary>Отправка или передача не подтверждены либо недоступны; отмена не предполагается, автоматическая повторная отправка запрещена.</summary>
+    /// <summary>Dispatch/handoff is unconfirmed or unavailable; no Cancel inference or automatic resend.</summary>
     Failed
 }
-/// <summary>Необязательный результат сообщения из замкнутого набора; только явная пользовательская Cancel разрешает исходный переход к Work при принудительном сообщении.</summary>
+/// <summary>Closed optional message result; only explicit user Cancel permits the original forced-message Work fallback.</summary>
 public sealed record DocumentSaveMessageResult(DocumentSaveMessageOutcome Outcome, DocumentSaveIssue Issue = DocumentSaveIssue.None);
-/// <summary>Постоянные имена необязательных действий для безопасных рабочих журналов, без закрытого пользовательского выбора и тел сообщений.</summary>
+/// <summary>Stable optional action names for safe operational logs, never private user choices or message bodies.</summary>
 public enum DocumentSaveFollowUpKind
 {
-    /// <summary>Исходное необязательное обновление настроек выбора сохранения, отдельное от завершения документа.</summary>
+    /// <summary>Original optional save-choice settings update, separate from document completion.</summary>
     Preferences,
-    /// <summary>Исходное выбранное действие AddToWork.</summary>
+    /// <summary>Original selected AddToWork action.</summary>
     Work,
-    /// <summary>Управляемая передача новому окну сохранённого документа.</summary>
+    /// <summary>Owned new saved-document window handoff.</summary>
     NewWindow,
-    /// <summary>Одно зафиксированное взаимодействие с сообщением и подтверждённые отправка или отмена.</summary>
+    /// <summary>One captured message interaction and confirmed send/cancel.</summary>
     Message,
-    /// <summary>Исходный переход к AddToWork после явной отмены принудительного сообщения.</summary>
+    /// <summary>Original AddToWork fallback after explicit forced-message cancellation.</summary>
     ForcedCancelWork,
-    /// <summary>Обновление текущего контекста и необязательный выбор фактических сохранённых идентификаторов.</summary>
+    /// <summary>Current-context refresh and optional selection of actual saved IDs.</summary>
     Navigation,
-    /// <summary>Передача существующему редактору обычной электронной формы без утверждения о сохранении.</summary>
+    /// <summary>Existing ordinary electronic-form editor handoff, without a persistence claim.</summary>
     ElectronicForm,
-    /// <summary>Отдельная исходная операция подчинённой формы и выбор текущего договора.</summary>
+    /// <summary>Distinct source slave-form workflow and current contract selection.</summary>
     SlaveForm
 }
 
-/// <summary>Существующие операции Work, сообщений, навигации и форм за переносимыми интерфейсами действий после сохранения.</summary>
+/// <summary>Existing Work/message/navigation/form use cases behind portable B13 post-save ports.</summary>
 /// <remarks>Composition supplies owned finite implementations with current actor/rights checks and original DB
 /// access patterns. No new fields/procedures/client transaction are authorized. Opening a window/form completes
 /// on the owned handoff, not its eventual user close; message completes only on actual dispatch or explicit Cancel.
 /// Ports propagate cancellation and observe/drain their tasks, including loss of the owning window.</remarks>
 public interface IDocumentSavePostSaveActions
 {
-    /// <summary>Использует исходную операцию AddDocToEmployee для зафиксированных фактических исполнителя и документа.</summary>
+    /// <summary>Uses the original AddDocToEmployee workflow for the captured actual actor/document.</summary>
     Task<DocumentSaveIssue> AddToWorkAsync(int actorId, DocumentSaveIdentities identities, CancellationToken token);
-    /// <summary>Открывает управляемое новое окно документа по фактическим идентификаторам; не очищает посторонний черновик редактирования.</summary>
+    /// <summary>Initiates an owned new document window for actual IDs; does not clear an unrelated editing draft.</summary>
     Task<DocumentSaveIssue> OpenWindowAsync(DocumentSaveIdentities identities, CancellationToken token);
-    /// <summary>Выполняет управляемый выбор сообщения и отправку; ошибка и потеря ответа не превращаются в пользовательскую Cancel.</summary>
+    /// <summary>Runs the owned message chooser/send; failure or lost response is never translated into user Cancel.</summary>
     Task<DocumentSaveMessageResult> ComposeMessageAsync(int actorId, DocumentSaveIdentities identities, bool forced, CancellationToken token);
-    /// <summary>Обновляет исходный контекст и при необходимости выбирает сохранённый документ после проверки текущей области.</summary>
+    /// <summary>Refreshes the original context and optionally selects the saved document after current-scope validation.</summary>
     Task<DocumentSaveIssue> RefreshAndNavigateAsync(DocumentSaveIdentities identities, bool navigate, CancellationToken token);
-    /// <summary>Использует существующую отдельную передачу обычной или подчинённой форме; открытие URL не считается сохранением в БД.</summary>
+    /// <summary>Uses the existing distinct B11 ordinary/slave form handoff, never treating an opened URL as a DB save.</summary>
     Task<DocumentSaveIssue> OpenFormAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token);
 }
 
-/// <summary>Необязательные реальные действия после точного обязательного завершения; ошибка не повторяет и не отменяет сохранение.</summary>
+/// <summary>Optional native post-save actions after exact required completion; failure never replays or revokes the save.</summary>
 /// <remarks>Called once by DocumentSaveCoordinator, never by recovery/reload. One active action+sixteen waiting
 /// caller-owned tasks, two-minute deadline including queue, no Dispatcher or fire-and-forget. DIV-125 serializes
 /// interactions; current ports retain original Work/message/form contracts. Simulator receipts are rejected before

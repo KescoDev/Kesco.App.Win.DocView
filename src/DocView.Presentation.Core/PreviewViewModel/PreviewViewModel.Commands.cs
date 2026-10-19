@@ -5,12 +5,12 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Переносимые подпись и идентификатор элемента полосы содержимого; содержит только метаданные без пикселей и объектов браузера.</summary>
+/// <summary>Portable caption/identity of a content-strip item; carries metadata only, never pixels or browser objects.</summary>
 public sealed record DocumentVariantChoice(DocumentContentVariant Variant)
 {
-    /// <summary>Постоянный идентификатор визуальной проверки, общий для адаптеров интерфейса.</summary>
+    /// <summary>Stable visual test identity shared by UI adapters.</summary>
     public string AutomationId => $"Preview.Variant.{Variant.Key.Kind}.{Variant.Key.Value}";
-    /// <summary>Узнаваемая исходная подпись на основе независимо сопоставленных метаданных основного изображения, печатного, оригинала и проверки.</summary>
+    /// <summary>Recognizable source caption based on independently mapped main/printed/original/audit metadata.</summary>
     public string Caption => Variant.Image is not { } image ? "Электронная форма" :
         string.Join(" · ", new[] { Variant.IsMain ? "Основное" : "Версия", image.IsPrinted ? image.PrintedFormName : "",
             image.HasOriginal ? "оригинал" : "", image.Format, image.SavedAt.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) }.Where(x => x.Length > 0));
@@ -23,41 +23,41 @@ public sealed partial class PreviewViewModel
     private bool notifyingCommands;
     private bool thumbnailsVisible = true;
     private readonly List<AsyncUiCommand> commands = [];
-    /// <summary>Отдельный ввод панели инструментов с единицы; неверный текст сохраняется, пока текущая страница остаётся видимой.</summary>
+    /// <summary>Detached one-based toolbar input; invalid text is retained while the current page stays visible.</summary>
     public string PageNumber { get => pageNumber; set => Set(ref pageNumber, value ?? ""); }
-    /// <summary>Привязанная полоса только метаданных; варианты и изображения страниц загружаются по требованию.</summary>
+    /// <summary>Bound metadata-only strip; variants and page visuals remain lazy.</summary>
     public IReadOnlyList<DocumentVariantChoice> VariantChoices => variantChoices;
-    /// <summary>Видимость миниатюр в пределах окна; скрытие отзывает область просмотра представления без изменения содержимого или кэшей.</summary>
+    /// <summary>Window-local thumbnail visibility; hiding withdraws the view's viewport without changing content or caches.</summary>
     public bool ThumbnailsVisible { get => thumbnailsVisible; private set => Set(ref thumbnailsVisible, value); }
-    /// <summary>Переключает загрузку миниатюр по требованию через компактную панель инструментов любой библиотеки интерфейса.</summary>
+    /// <summary>Toggles the lazy thumbnail lane through either UI framework's compact toolbar.</summary>
     public AsyncUiCommand ToggleThumbnailsCommand { get; private set; } = null!;
-    /// <summary>Действия с изображением требуют разрешённого текущего кадра вне загрузки и защитных проверок редактирования.</summary>
+    /// <summary>Image actions require an authorized current frame outside loads and edit guards.</summary>
     public bool IsImageReady => !IsBusy && !IsContentBusy && !IsTransitionBusy && Frame is not null;
-    /// <summary>Намерение сменить вариант остаётся доступным во время завершения вытесненной проверки или отрисовки.</summary>
+    /// <summary>Variant intent remains available while a superseded guard/render drains.</summary>
     public bool CanSelectVariant => !IsContentBusy;
-    /// <summary>Последняя неожиданная ошибка команды; ожидаемые результаты проверки и загрузки остаются в Status.</summary>
+    /// <summary>Last unexpected command failure; expected validation/loading outcomes remain in Status.</summary>
     public string CommandError => commands.Select(x => x.Error).FirstOrDefault(x => x.Length > 0) ?? "";
-    /// <summary>Первая страница без декодирования промежуточных страниц.</summary>
+    /// <summary>First page, without decoding intervening pages.</summary>
     public AsyncUiCommand FirstCommand { get; private set; } = null!;
-    /// <summary>Предыдущая страница в текущих декодированных границах.</summary>
+    /// <summary>Previous page within current decoded bounds.</summary>
     public AsyncUiCommand PreviousCommand { get; private set; } = null!;
-    /// <summary>Проверяет привязанный ввод с единицы до перехода; неверный ввод сохраняет текущий кадр.</summary>
+    /// <summary>Validates the bound one-based input before moving; invalid input preserves the current frame.</summary>
     public AsyncUiCommand GoCommand { get; private set; } = null!;
-    /// <summary>Следующая страница в текущих декодированных границах.</summary>
+    /// <summary>Next page within current decoded bounds.</summary>
     public AsyncUiCommand NextCommand { get; private set; } = null!;
-    /// <summary>Последняя страница без декодирования промежуточных страниц.</summary>
+    /// <summary>Last page, without decoding intervening pages.</summary>
     public AsyncUiCommand LastCommand { get; private set; } = null!;
-    /// <summary>Поворачивает только эту область просмотра, не сохранённое содержимое.</summary>
+    /// <summary>Rotates only this viewport, never stored content.</summary>
     public AsyncUiCommand RotateCommand { get; private set; } = null!;
-    /// <summary>Поворот просмотра против часовой стрелки через того же владельца отрисовки.</summary>
+    /// <summary>Counterclockwise view-only rotation using the same rendering owner.</summary>
     public AsyncUiCommand RotateLeftCommand { get; private set; } = null!;
-    /// <summary>Уменьшает разрешение до явной нижней границы.</summary>
+    /// <summary>Reduces resolution to the explicit lower bound.</summary>
     public AsyncUiCommand ZoomOutCommand { get; private set; } = null!;
-    /// <summary>Увеличивает разрешение в пределах ограничений пикселей и памяти.</summary>
+    /// <summary>Increases resolution within the pixel/memory budget.</summary>
     public AsyncUiCommand ZoomInCommand { get; private set; } = null!;
-    /// <summary>Явное событийное копирование в архив; неопределённая запись никогда не повторяется автоматически.</summary>
+    /// <summary>Explicit event-driven archive copy; never automatically retries uncertain writes.</summary>
     public AsyncUiCommand RequestCopyCommand { get; private set; } = null!;
-    /// <summary>Принимает DocumentContentKey или выбор метаданных и выполняет существующую переносимую защитную проверку перехода.</summary>
+    /// <summary>Accepts a DocumentContentKey or metadata choice and runs the existing portable transition guard.</summary>
     public AsyncUiCommand SelectVariantCommand { get; private set; } = null!;
     private void InitializeCommands(ILogger logger)
     {

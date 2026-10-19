@@ -6,7 +6,7 @@ namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlFolderRuleStore
 {
-    /// <summary>Сохраняет единственную исходную команду сохранения после рекомендательных проверок; независимая квитанция использует центральный срок SQL несмотря на позднюю отмену.</summary>
+    /// <summary>Preserves one original save command after advisory checks; an independent receipt uses the central SQL timeout despite late cancellation.</summary>
     /// <remarks>Caller owns the task. No transaction, retry or write lock. INSERT identity is a supplementary
     /// read-only observation, not an original server output or post-trigger success. Audit fields stay server-owned.</remarks>
     private async Task<FolderRuleWriteResult> SaveOriginalAsync(WorkFolderKey destination, FolderRuleDefinition definition,
@@ -30,7 +30,7 @@ public sealed partial class SqlFolderRuleStore
             """, null, token).ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw Failure(error.OperationId, false, 0); }
         if (actors.Count != 1 || actors[0] <= 0) return new(FolderRuleOutcome.Unavailable);
-        // Отправляем только исходные доступные записи поля, а не закрытый XML версии или значения предварительной проверки исполнителя.
+        // Submit only the original writable fields, not the private revision XML or actor preflight values.
         var input = new Dictionary<string, object?>(); AddDefinition(input, definition);
         if (original is null) input["FolderId"] = destination.FolderId; else input["Id"] = original.Id;
         bool dispatched = false;
@@ -41,7 +41,7 @@ public sealed partial class SqlFolderRuleStore
             if (response.Count != 1) throw new InvalidDataException("Original rule response unavailable.");
             int actualId = original?.Id ?? CandidateId(response[0].CandidateId);
             if (original is not null && response[0].Responded != 1) throw new InvalidDataException("Original rule response incomplete.");
-            // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
             var after = await ReadRuleReceiptAsync(destination, actualId, CancellationToken.None).ConfigureAwait(false);
             if (after is null || after.Definition != definition || after.ModifiedBy != actors[0])
                 throw new InvalidDataException("Original rule state unavailable.");
@@ -52,7 +52,7 @@ public sealed partial class SqlFolderRuleStore
         catch (FolderRuleException) when (dispatched) { throw Failure(Guid.NewGuid(), true, 0); }
     }
 
-    /// <summary>Проверяет полный зафиксированный набор, затем сохраняет исходные отдельные удаления только по ID в порядке ввода.</summary>
+    /// <summary>Checks the complete captured set then preserves original individual ID-only deletes in input order.</summary>
     /// <remarks>Preflight does not exclude concurrent edits/revocations between commands. Each normal response
     /// is independently verified under the central SQL timeout before the next command. Failed response does not begin
     /// another command, even if its row disappeared. The owning presentation queue quarantines uncertain state.</remarks>
@@ -80,12 +80,12 @@ public sealed partial class SqlFolderRuleStore
                 var response = await commands.ExecuteNonAtomicAsync<OriginalRuleResponse>("FolderRule.Delete", FolderRuleSql.DeleteOne,
                     new Dictionary<string, object?> { ["ID"] = original.Id }, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0].Responded != 1) throw new InvalidDataException("Original deletion response incomplete.");
-                // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
+                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
                 if (await ReadRuleReceiptAsync(destination, original.Id, CancellationToken.None).ConfigureAwait(false) is not null)
                     throw new InvalidDataException("Original deletion state unavailable.");
                 confirmed++;
             }
-            // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
+            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
             var after = await ReadRowsAsync("Delete.Receipt", FolderRuleSql.DeleteReceipt, Parameters(destination, originals), CancellationToken.None).ConfigureAwait(false);
             if (after.Count != 1 || after[0].Deleted != 0) throw new InvalidDataException("Original deletion series unavailable.");
             return new(FolderRuleOutcome.Completed, confirmed);
@@ -95,14 +95,14 @@ public sealed partial class SqlFolderRuleStore
         catch (Exception) when (dispatched) { throw Failure(Guid.NewGuid(), true, confirmed); }
     }
 
-    /// <summary>Полная проверка версии чтением; пустой результат означает отказ, а не разрешённый пустой набор.</summary>
+    /// <summary>Read-only complete revision check; an empty result is denied, not an authorized empty set.</summary>
     private async Task<FolderRuleOutcome> CheckDeleteAsync(WorkFolderKey destination, FolderRuleSnapshot[] originals, CancellationToken token)
     {
         var rows = await ReadRowsAsync("Delete.Preflight", FolderRuleSql.DeletePreflight, Parameters(destination, originals), token).ConfigureAwait(false);
         return rows.SingleOrDefault()?.Outcome ?? FolderRuleOutcome.Unavailable;
     }
 
-    /// <summary>Независимо читает точный идентификатор кандидата; разрешённое отсутствие значимо только после нормального завершения команды.</summary>
+    /// <summary>Independently reads the exact candidate identity; authorized absence is meaningful only after normal command completion.</summary>
     private async Task<FolderRuleSnapshot?> ReadRuleReceiptAsync(WorkFolderKey destination, int id, CancellationToken token)
     {
         var values = Parameters(destination); values["Id"] = id;
@@ -111,13 +111,13 @@ public sealed partial class SqlFolderRuleStore
         return rows[0].Id is null ? null : Snapshot(rows[0], destination);
     }
 
-    /// <summary>Отклоняет NULL, дробные и выходящие за пределы идентификаторы без создания запасного значения.</summary>
+    /// <summary>Rejects NULL/fractional/out-of-range identity observations without manufacturing a fallback identity.</summary>
     private static int CandidateId(decimal? value) => value is { } id && id > 0 && id <= int.MaxValue && decimal.Truncate(id) == id
         ? checked((int)id) : throw new InvalidDataException("Original rule identity unavailable.");
 
     private static FolderRuleException Failure(Guid operationId, bool possible, int confirmed) => new(operationId.ToString("N"), possible, confirmed);
 
-    /// <summary>Закрытое подтверждение команды; скалярный идентификатор не доказывает успех триггера.</summary>
+    /// <summary>Private command acknowledgement; the scalar identity does not establish trigger success.</summary>
     private sealed class OriginalRuleResponse
     {
         public decimal? CandidateId { get; set; }

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное окно прежнего веб-выбора; cookie закрытия страницы предлагают идентификаторы через закрытый транспорт стандартных потоков.</summary>
+/// <summary>Owned legacy web-selector window; page-close cookies propose IDs through the private stdio transport.</summary>
 /// <remarks>WebSelectionWorkflow opens this View for one captured search draft. The Application controller owns
 /// the finite session wait; this window owns its endpoint and native browser. Closing cancels selection immediately,
 /// drains startup/browser/endpoint and actually closes the HWND before DisposeAsync completes. No modal message
@@ -67,7 +67,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
         };
     }
 
-    /// <summary>Прикрепляет, затем открывает собственный браузер; любая частичная ошибка закрывает все полученные ресурсы до распространения.</summary>
+    /// <summary>Attaches then opens the owned browser; any partial failure closes all acquired resources before propagating.</summary>
     internal static async Task<IAsyncDisposable> OpenAsync(Window owner, WebSelectionSession session, WebSelectionEndpoint endpoint,
         Uri address, IReadOnlySet<string> origins, BrowserLookupIntent intent, ILogger logger, CancellationToken token)
     {
@@ -104,7 +104,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
         };
         if (source is not null) DesktopLanguagePresentation.SetStatic(status, TextBlock.TextProperty, source);
     }
-    /// <summary>Закрывает в Dispatcher владельца и ожидает фактическое завершение HWND и ресурсов, включая пользовательское закрытие.</summary>
+    /// <summary>Closes on the owning Dispatcher and waits for actual HWND/resource completion, including user-initiated closure.</summary>
     public async ValueTask DisposeAsync() { Dispatcher.VerifyAccess(); if (!closing) Close(); await completion.Task; }
     private void OwnerClosing(object? sender, CancelEventArgs args)
     {
@@ -124,8 +124,8 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
     private void OnClosing(object? sender, CancelEventArgs args)
     {
         if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        // Ставим всё ожидание завершения в очередь вне Closing, включая случай синхронного завершения.
-        // Одна задача владеет всеми ошибками; завершение публикуется только по фактическому Closed.
+        // Queue the entire drain outside Closing, including the synchronously completed case.
+        // One task owns all errors; completion is published only by actual Closed.
         shutdown = ObserveCloseAsync(Dispatcher.InvokeAsync(CloseCoreAsync).Task.Unwrap());
     }
     private async Task ObserveCloseAsync(Task drain)
@@ -163,7 +163,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
             try { allowClose = true; Close(); }
             catch (Exception error)
             {
-                // Ошибка Dispatcher или закрытия должна наблюдаться DisposeAsync, не async-void.
+                // A Dispatcher/close failure must be observed by DisposeAsync, never async-void.
                 completion.TrySetException(cleanupFailure is null ? error : new AggregateException(cleanupFailure, error));
             }
         }

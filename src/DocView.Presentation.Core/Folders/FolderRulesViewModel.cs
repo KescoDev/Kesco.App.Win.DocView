@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владелец MVVM состояния списка, редактора и применения правил и их единственной очереди асинхронных команд.</summary>
+/// <summary>MVVM owner of rule list/editor/application state and its single asynchronous command queue.</summary>
 /// <remarks>The owning View invokes on its presentation context and awaits commands. Capacity one, single
 /// consumer; duplicate commands observe the active task. Child windows own detached drafts, not provider state.
 /// Closing cancels active I/O and drains all accepted jobs. Confirmed changes enter shared history before
@@ -21,40 +21,40 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
     private Task active = Task.CompletedTask;
     private bool disposed;
     private FolderRuleApplyRequest? previewed;
-    /// <summary>Зафиксированные идентификаторы владельца и папки; переход в другое место не перенаправляет этот процесс.</summary>
+    /// <summary>Captured owner/folder identity; navigation elsewhere cannot redirect this workflow.</summary>
     public WorkFolderKey Destination { get; } = destination;
-    /// <summary>Исходная подпись для узнаваемых заголовков окон; никогда не используется как идентификатор.</summary>
+    /// <summary>Source caption for recognizable window titles, never used as an identity.</summary>
     public string Caption { get; } = caption;
-    /// <summary>Одна виртуализированная страница списка; полное чтение таблицы не выполняется, визуальные объекты не удерживаются.</summary>
+    /// <summary>One virtualized list page; no whole-table read or visual object is retained.</summary>
     public IReadOnlyList<FolderRuleSnapshot> Items { get; private set; } = [];
-    /// <summary>Текущее смещение страницы правил.</summary>
+    /// <summary>Current rule page offset.</summary>
     public int Offset { get; private set; }
-    /// <summary>Проверка следующей страницы указывает её наличие.</summary>
+    /// <summary>Look-ahead indicates a subsequent rule page.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Одна команда очереди владеет состоянием.</summary>
+    /// <summary>One queue command owns the state.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Неподтверждённая запись блокирует новые изменения до явного успешного чтения списка.</summary>
+    /// <summary>An unconfirmed write blocks new mutations until an explicit successful list read.</summary>
     public bool IsUncertain { get; private set; }
-    /// <summary>Безопасное описание состояния или ошибки с возможным действием для владеющего View.</summary>
+    /// <summary>Safe actionable state/error message for the owning View.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Текущий отдельный редактор или null после подтверждённого сохранения либо отмены.</summary>
+    /// <summary>Current detached editor, or null after confirmed save/cancel.</summary>
     public FolderRuleEditDraft? Editor { get; private set; }
-    /// <summary>Полная версия правила, зафиксированная при открытии окна области.</summary>
+    /// <summary>Complete rule revision captured when the scope window opens.</summary>
     public FolderRuleSnapshot? Applying { get; private set; }
-    /// <summary>Разрешённые варианты области того же владельца, загружаемые только при открытии диалога применения.</summary>
+    /// <summary>Authorized same-owner scope choices, loaded only when the application dialog opens.</summary>
     public IReadOnlyList<FolderDestination> Sources { get; private set; } = [];
-    /// <summary>Последний предварительный результат, делающийся недействительным при каждом изменении области.</summary>
+    /// <summary>Last advisory result, invalidated by every scope change.</summary>
     public FolderRulePreview? Preview { get; private set; }
-    /// <summary>Монотонная отметка подтверждённого сохранения, сохраняемая даже при ошибке последующего чтения страницы.</summary>
+    /// <summary>Monotonic confirmed save marker, retained even if a follow-up page read fails.</summary>
     public long SavedVersion { get; private set; }
-    /// <summary>Монотонная отметка завершения, включая явное серверное подтверждение без точных переходов отмены.</summary>
+    /// <summary>Monotonic completion marker, including an explicit server acknowledgement without exact undo transitions.</summary>
     public long AppliedVersion { get; private set; }
-    /// <summary>Основная рабочая область должна обновиться после подтверждённой или неопределённой записи принадлежности.</summary>
+    /// <summary>Main workspace must refresh after a confirmed or unknown membership write.</summary>
     public bool NeedsWorkspaceRefresh { get; private set; }
-    /// <summary>Отслеживается владеющими представлениями списка, редактора и области в том же контексте.</summary>
+    /// <summary>Observed by the owning list/editor/scope Views on the same context.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Явное повторное чтение также согласует неопределённую запись правила; неудачное чтение не снимает неопределённость.</summary>
+    /// <summary>Explicit reread also reconciles an uncertain rule write; a failed read cannot clear uncertainty.</summary>
     public Task LoadAsync(int offset = 0) => Enqueue(false, async token =>
     {
         var page = await service.ReadAsync(Destination, new(offset), token);
@@ -62,16 +62,16 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
         Items = page.Items; Offset = offset; HasMore = page.HasMore; IsUncertain = false;
         Status = $"Правил на странице: {Items.Count}.";
     });
-    /// <summary>Создаёт один черновик из текущего видимого правила без изменения хранилища.</summary>
+    /// <summary>Creates one draft from a current visible rule, without any storage mutation.</summary>
     public FolderRuleEditDraft BeginEdit(FolderRuleSnapshot? rule = null)
     {
         RequireIdle(); if (Editor is not null || Applying is not null) throw new InvalidOperationException("A child workflow is open.");
         if (rule is not null && !Items.Any(x => ReferenceEquals(x, rule))) throw new ArgumentException("Rule is not in the current page.");
         Editor = new(rule); Status = ""; Changed(); return Editor;
     }
-    /// <summary>Отбрасывает только соответствующий отдельный черновик после завершения принятой для него команды.</summary>
+    /// <summary>Discards only the matching detached draft, after its accepted command has drained.</summary>
     public void CancelEdit(FolderRuleEditDraft draft) { if (!IsBusy && ReferenceEquals(Editor, draft)) { Editor = null; Changed(); } }
-    /// <summary>Фиксирует намерение интерфейса до постановки в очередь; само сохранение не меняет размещения заданий.</summary>
+    /// <summary>Captures UI intent before enqueue; save alone never changes work placements.</summary>
     public Task SaveAsync(FolderRuleEditDraft draft)
     {
         if (!ReferenceEquals(Editor, draft)) throw new ArgumentException("Editor is no longer owned.");
@@ -87,7 +87,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             if (page is not null) { Items = page.Items; HasMore = page.HasMore; }
         });
     }
-    /// <summary>Фиксирует подтверждённый выбор; частичное удаление источников блокирует записи до явной повторной загрузки.</summary>
+    /// <summary>Captures the confirmed selection; partial source deletions quarantine writes until explicit reload.</summary>
     public Task DeleteAsync(IReadOnlyList<FolderRuleSnapshot> selected)
     {
         RequireIdle(); if (selected.Any(x => !Items.Any(r => ReferenceEquals(x, r)))) throw new ArgumentException("Stale selection.");
@@ -100,7 +100,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             if (page is not null) { Items = page.Items; HasMore = page.HasMore; }
         });
     }
-    /// <summary>Фиксирует правило, затем загружает достоверное исходное дерево того же владельца для диалога применения.</summary>
+    /// <summary>Captures a rule then loads the authoritative same-owner source tree for the application dialog.</summary>
     public Task BeginApplyAsync(FolderRuleSnapshot rule)
     {
         RequireIdle(); if (Editor is not null || Applying is not null || !Items.Any(x => ReferenceEquals(x, rule))) throw new ArgumentException("Rule is not available.");
@@ -120,9 +120,9 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             Sources = result.AsReadOnly(); Status = "Выберите исходную папку и выполните предварительный просмотр.";
         });
     }
-    /// <summary>Каждое изменение области делает прежний предварительный результат недействительным; он не может разрешить другое применение.</summary>
+    /// <summary>Every scope edit invalidates the previous advisory result; it cannot authorize a different application.</summary>
     public void InvalidatePreview() { previewed = null; Preview = null; Changed(); }
-    /// <summary>Предварительный просмотр не меняет задания или историю.</summary>
+    /// <summary>Preview does not mutate work or history.</summary>
     public Task PreviewAsync(WorkFolderKey source, bool includeSubfolders)
     {
         var request = CaptureApply(source, includeSubfolders); InvalidatePreview();
@@ -135,9 +135,9 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
                 Status += " Сервер использует все доступные рабочие пространства; корень и вложенные папки могут затронуть другие пространства.";
         });
     }
-    /// <summary>Указывает, успешно ли просмотрена точная область и можно ли её явно применить.</summary>
+    /// <summary>Whether the exact scope has a successful preview and may be explicitly applied.</summary>
     public bool CanApply(WorkFolderKey source, bool includeSubfolders) => !IsBusy && !IsUncertain && previewed is { } p && p.Source == source && p.IncludeSubfolders == includeSubfolders;
-    /// <summary>Повторно вычисляет один раз и записывает фактическую историю до любого внешнего обновления рабочей области.</summary>
+    /// <summary>Re-evaluates once and records actual history before any external workspace refresh.</summary>
     public Task ApplyAsync(WorkFolderKey source, bool includeSubfolders)
     {
         if (!CanApply(source, includeSubfolders)) return Task.CompletedTask;
@@ -157,9 +157,9 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             Status = $"Правило применено: найдено {result.Matched}, добавлено {result.Receipt!.Added}, удалено из корня {result.Receipt.Removed}.";
         });
     }
-    /// <summary>Закрывает сеанс области только после завершения принятого просмотра или записи.</summary>
+    /// <summary>Closes the scope session only after any accepted preview/write has drained.</summary>
     public void CancelApply() { if (!IsBusy) { Applying = null; Sources = []; InvalidatePreview(); } }
-    /// <summary>Наблюдаемая отмена каждой команды, включая закрытие дочернего окна во время медленного вызова зависимости.</summary>
+    /// <summary>Observed per-command cancellation, including child close during a slow dependency call.</summary>
     public void CancelCurrent() => current?.Cancel();
     private FolderRuleApplyRequest CaptureApply(WorkFolderKey source, bool includeSubfolders)
     {
@@ -192,7 +192,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
             finally { current = null; IsBusy = false; Changed(); job.Done.TrySetResult(); }
         }
     }
-    /// <summary>Безопасные преобразованные результаты сохраняют черновики для разрешения конфликтов и никогда не расширяют правило незаметно.</summary>
+    /// <summary>Safe translated outcomes retain drafts for conflict resolution and never silently broaden a rule.</summary>
     public static string Outcome(FolderRuleOutcome outcome) => outcome switch
     {
         FolderRuleOutcome.Completed => "Операция выполнена.",
@@ -208,7 +208,7 @@ public sealed class FolderRulesViewModel(WorkFolderKey destination, string capti
         _ => "Неизвестный результат операции."
     };
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Завершает производителей, отменяет активный ввод-вывод и ожидает потребителя до освобождения источника отмены.</summary>
+    /// <summary>Completes producers, cancels active I/O and awaits the consumer before releasing its cancellation source.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (consumer is not null) await consumer; lifetime.Dispose(); }

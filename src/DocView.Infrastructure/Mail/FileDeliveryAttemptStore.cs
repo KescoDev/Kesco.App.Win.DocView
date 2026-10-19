@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Закрытый локальный журнал намерения отправки с атомарными созданием и заменой без записи прежней БД.</summary>
+/// <summary>Private local send-intent journal; atomic create/replace without any legacy database write.</summary>
 /// <remarks>Composition supplies an existing private application directory. One cross-process exclusive lock
 /// covers each read/transition; no waiting/retry on a busy lock. Files contain operation hashes and receipts,
 /// never body, addresses, filenames or SQL. Durable Flush(true) precedes atomic move. Capacity is 4096 intents;
@@ -13,7 +13,7 @@ namespace DocView.Infrastructure;
 public sealed class FileDeliveryAttemptStore : IDeliveryAttemptStore
 {
     private readonly string directory;
-    /// <summary>Создаёт владельца закрытого локального заранее созданного каталога журнала; произвольный сетевой путь не принимает.</summary>
+    /// <summary>Creates an owner for one private, local, pre-created journal directory; never takes an arbitrary network path.</summary>
     public FileDeliveryAttemptStore(string directory)
     {
         var full = Path.GetFullPath(directory);

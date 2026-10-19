@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Копирует заимствованное ограниченное представление BGRA в замороженное изображение отображения WPF.</summary>
+/// <summary>Copies one borrowed, bounded BGRA rendition into a frozen WPF-owned display image.</summary>
 /// <remarks>Called only for a changed current frame or a realized thumbnail. No source decoding or
 /// full-page cache lives here. The caller releases this copy on revision/authority/viewport invalidation.</remarks>
 internal static class EditorFrameImage

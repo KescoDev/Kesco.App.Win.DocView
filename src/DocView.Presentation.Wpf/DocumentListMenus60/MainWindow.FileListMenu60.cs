@@ -31,11 +31,11 @@ internal sealed partial class MainWindow
             if (item.Command is { } command) { if (command.CanExecute(item.CommandParameter)) command.Execute(item.CommandParameter); }
             else item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         }
-        // Зафиксированное внешнее выделение не должно переходить к архивному маршруту Ctrl+W.
+        // A captured external selection must never fall through to the archive Ctrl+W route.
         return true;
     }
 
-    /// <summary>Файловый владелец вызывает подключение после сохранения выбора столбцов. Архивное меню не заимствуется.</summary>
+    /// <summary>A-owned file host calls this hook after retaining its column choices. No archive menu is borrowed.</summary>
     private void PopulateExternalFileMenu60(ContextMenu menu)
     {
         if (externalFileList is null) return;
@@ -82,7 +82,7 @@ internal sealed partial class MainWindow
         refresh.Click += async (_, _) => await RunAsync(() => Current() ? RefreshExternalDirectoryAsync() : Task.CompletedTask);
         bindings["Refresh"] = refresh;
         var kind = externalFolderKind == IncomingFolderKind.Scanner ? LegacyListMenuKind60.Scanner : LegacyListMenuKind60.DiskImages;
-        // Каталог файловой системы имеет команды навигации, но не идентификатор документа для сохранения и свойств.
+        // A filesystem directory has navigation commands, not a document Save/Properties identity.
         int count = selected.Any(row => row.IsDirectory) ? 0 : selected.Length;
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
         lastFileMenuMissing60 = LegacyListMenuBuilder60.Populate(menu, new(kind, count), key => bindings.GetValueOrDefault(key));

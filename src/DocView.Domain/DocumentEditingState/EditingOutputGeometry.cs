@@ -1,12 +1,12 @@
 namespace DocView.Domain;
 
-/// <summary>Ожидаемая физическая геометрия результата для подготовки и проверки квитанции слоем приложения.</summary>
+/// <summary>Physical output geometry expected by both preparation and Application receipt validation.</summary>
 /// <remarks>Uses the already cropped/rotated page, so density axes are swapped only by that transform.
 /// Pixel-to-point conversion requires both recorded densities; PDF rasterization needs an explicit supplied
 /// cropped pixel geometry and is never inferred here. This determines expected geometry, not writer capability.</remarks>
 public static class EditingOutputGeometry
 {
-    /// <summary>Переводит зафиксированное намерение страницы в координаты выбранного контейнера без изменения графа редактирования.</summary>
+    /// <summary>Projects captured page intent into the selected container's coordinate space without changing the editing graph.</summary>
     /// <param name="page">Captured immutable source/crop/user transform, independent of rendered output.</param>
     /// <param name="format">Explicit selected output container.</param>
     /// <param name="rasterizedPdfCrop">Optional predetermined pixel crop with known density, before user rotation;
@@ -36,7 +36,7 @@ public static class EditingOutputGeometry
         return transformed;
     }
 
-    /// <summary>Проверяет подготовленную геометрию с представимой точностью выбранного контейнера без изменения исходных измерений.</summary>
+    /// <summary>Checks prepared geometry at the selected container's representable precision without changing source measurements.</summary>
     /// <remarks>Application and the artifact provider share this receipt guard. TIFF densities may be exactly
     /// the original value or its exact binary32 projection, matching the legacy native TIFF API; no general
     /// epsilon, unknown-density default or pixel resampling is accepted. PDF uses native point precision.

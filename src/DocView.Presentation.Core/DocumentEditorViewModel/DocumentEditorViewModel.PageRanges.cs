@@ -3,10 +3,10 @@ using System.Text;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимый от среды ввод диапазона только по метаданным для исходной панели нескольких страниц.</summary>
+/// <summary>Portable metadata-only range entry for the legacy multiple-page toolbar.</summary>
 public sealed partial class DocumentEditorViewModel
 {
-    /// <summary>Форматирует текущие номера включённых страниц в компактные диапазоны с единицы; пиксели изображения не читает.</summary>
+    /// <summary>Formats included current ordinals as compact one-based ranges; never reads image pixels.</summary>
     public string GetSelectedPageRanges()
     {
         if (projection is null) return "";
@@ -26,7 +26,7 @@ public sealed partial class DocumentEditorViewModel
         return result.ToString();
     }
 
-    /// <summary>Атомарно применяет ограниченный исходный ввод с запятыми и диапазонами к выбору этого представления без истории и ввода-вывода.</summary>
+    /// <summary>Applies bounded legacy comma/range input atomically to this view's selection, without history or IO.</summary>
     /// <remarks>Like SelectMultipleHandler, clips range ends, ignores out-of-range single values, and treats
     /// three or more hyphen-separated values as singles. A difference array bounds work by input plus page count,
     /// even for many overlapping ranges. Invalid text retains the prior selection. Active page is preserved.</remarks>
@@ -61,7 +61,7 @@ public sealed partial class DocumentEditorViewModel
         bool Invalid() { status = "Введите номера страниц, например: 1,3-5."; Changed(); return false; }
     }
 
-    /// <summary>Выбирает все включённые страницы либо дополнение текущего выбора, сохраняя активную страницу и черновик.</summary>
+    /// <summary>Selects all included pages or their current complement, preserving active page and the draft.</summary>
     public void SelectIncludedPages(bool invert = false)
     {
         if (!CanNavigate || projection is null) return;

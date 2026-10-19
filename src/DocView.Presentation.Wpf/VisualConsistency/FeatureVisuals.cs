@@ -8,10 +8,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явная визуальная компоновка диалогов операций без изменения моделей, команд и времени жизни.</summary>
+/// <summary>Explicit visual layout for the feature dialogs, without model, command or lifetime changes.</summary>
 internal static class FeatureVisuals
 {
-    /// <summary>Сохраняет существующий обработчик действия, применяя исходный размер кнопки диалога.</summary>
+    /// <summary>Retains the existing feature action handler while applying the source dialog action size.</summary>
     internal static Button Button(string caption, string id, Func<Task> action)
     {
         var button = FeatureUi.Button(caption, id, action);
@@ -22,14 +22,14 @@ internal static class FeatureVisuals
         if (id is "B15.Format.b" or "B15.Format.i" or "B15.Format.u") CommandIcons.Toolbar(button, id, caption);
         return button;
     }
-    /// <summary>Явная таблица исходных подписей; созданные поставщиком заголовки используют первоначальную фабрику.</summary>
+    /// <summary>Explicit source-caption grid; provider-generated headings must use the original factory.</summary>
     internal static DataGrid SourceGrid(string id, params (string Caption, string Property)[] columns)
     {
         var grid = FeatureUi.Grid(id, columns);
         foreach (var column in grid.Columns) DesktopLanguagePresentation.Mark(column, DataGridColumn.HeaderProperty);
         return grid;
     }
-    /// <summary>Связывает существующее видимое название поля с вводом для UI Automation без изменения компоновки и привязок.</summary>
+    /// <summary>Associates the existing visible field caption with its input for UI Automation without changing layout or bindings.</summary>
     internal static FrameworkElement AccessibleRow(string label, FrameworkElement input)
     {
         var row = (DockPanel)FeatureUi.Row(label, input);
@@ -39,7 +39,7 @@ internal static class FeatureVisuals
         DesktopLanguagePresentation.Mark(input, AutomationProperties.NameProperty);
         return row;
     }
-    /// <summary>Ограничивает длинное пояснение и сохраняет доступность клавиатурой вместо опоры только на подсказку.</summary>
+    /// <summary>Keeps long explanatory text bounded and reachable by keyboard instead of relying on a tooltip.</summary>
     internal static ScrollViewer ReadableMessage(TextBlock text)
     {
         var scroll = new ScrollViewer
@@ -54,7 +54,7 @@ internal static class FeatureVisuals
         AutomationProperties.SetName(scroll, text.Text);
         return scroll;
     }
-    /// <summary>Показывает исходные русские варианты печати, сохраняя существующую типизированную привязку выбора.</summary>
+    /// <summary>Shows the original Russian print choices while retaining the existing typed selection binding.</summary>
     internal static ComboBox PrintChoice(ComboBox choice)
     {
         var caption = new FrameworkElementFactory(typeof(TextBlock));
@@ -82,7 +82,7 @@ internal static class FeatureVisuals
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
-    /// <summary>Сохраняет доступность панели настроек при уменьшении владельца; содержимое сохраняет привязки и доступность.</summary>
+    /// <summary>Keeps a settings pane reachable when the owner shrinks; content retains its bindings and enabled state.</summary>
     internal static ScrollViewer Settings(FrameworkElement content) => new()
     {
         Content = content,
@@ -91,7 +91,7 @@ internal static class FeatureVisuals
         Focusable = false
     };
 
-    /// <summary>Не допускает скрытого обрезания длинных заголовков столбцов узких списков операций.</summary>
+    /// <summary>Prevents long column headings from being silently cut off in narrow feature lists.</summary>
     /// <remarks>Only header presentation and a scrollable minimum width change; row virtualization is retained.</remarks>
     internal static void Headers(DataGrid grid)
     {

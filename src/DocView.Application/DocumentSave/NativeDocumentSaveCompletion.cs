@@ -4,23 +4,23 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Защищает исходные данные завершения в существующем журнале до любой файловой или серверной отправки.</summary>
+/// <summary>Protects original completion inputs in the existing journal before any file/server dispatch.</summary>
 public interface IDocumentSaveCompletionRetention
 {
-    /// <summary>Непрозрачные метаданные, защищённые для текущего пользователя; при восстановлении не являются исполняемым запросом сохранения файла.</summary>
+    /// <summary>Opaque current-user protected metadata; never an executable file-save request on recovery.</summary>
     Task<string> RetainCompletionAsync(DocumentSaveRequest request, CancellationToken token);
 }
 
-/// <summary>Инфраструктурная защита исходного запроса, используемая только для явного завершения недостающих групп.</summary>
+/// <summary>Infrastructure protection of the original request, used only for explicit missing-group completion.</summary>
 public interface INativeDocumentSaveCompletionCapture
 {
-    /// <summary>Защищает ограниченные метаданные без путей и байтов документа до допуска.</summary>
+    /// <summary>Protects bounded metadata without paths/document bytes, before admission.</summary>
     string Protect(DocumentSaveRequest request);
-    /// <summary>Возвращает точные исходные метаданные, связанные с журналом; без промежуточного размещения, повторного открытия источника и отправки содержимого.</summary>
+    /// <summary>Returns the exact journal-bound original metadata; no staging, source reopening or content dispatch.</summary>
     DocumentSaveRequest Recover(DocumentSaveJournalEntry entry);
 }
 
-/// <summary>Реальное завершение и явное продолжение недостающих групп через существующий журнал и исходную операцию.</summary>
+/// <summary>Native finalization and explicit missing-group continuation using the existing journal and original use case.</summary>
 /// <remarks>Each attempt has a durable fence before its first original group. Confirmed groups never repeat.
 /// A lost/uncertain group leaves the fence open and prohibits another attempt. Read-only recovery never writes.
 /// Preflight is not SQL CAS; individual original commits remain separate. The coordinator owns/drains all calls.</remarks>
@@ -58,7 +58,7 @@ public sealed class NativeDocumentSaveCompletion(IDocumentSaveFinalization origi
             var target = await properties.ReadAsync(link.Target.Origin, link.Target.DocumentId, token).ConfigureAwait(false);
             if (target is null || target.ActorId != entry.ActorId || target.AllowedFields != DocumentPropertyFields.All)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            // Существующий SQL EnsureLink независимо отличает подтверждённую существующую исходную связь от записи.
+            // Existing SQL EnsureLink independently distinguishes a confirmed existing original relation from a write.
             links.Add(new(target, link.Direction, link.FieldId, false));
         }
         var validation = await creation.ReviewAsync(entry.OperationId, entry.ActorId, request.Intent.Properties, token).ConfigureAwait(false);
@@ -107,7 +107,7 @@ public sealed class NativeDocumentSaveCompletion(IDocumentSaveFinalization origi
         }
         catch (DocumentSaveFinalizationException partial) when (partial.Issue is DocumentSaveIssue.Denied or DocumentSaveIssue.Conflict or DocumentSaveIssue.ReviewRequired or DocumentSaveIssue.CapabilityUnavailable)
         {
-            // Исходный поставщик возвращает эти фиксированные коды до записи отклонённой группы; ранее подтверждённые признаки сохраняются.
+            // Original provider returns these closed codes before the refused group's write; earlier confirmed bits survive.
             await CloseAsync(fenced, partial.Completed).ConfigureAwait(false); throw;
         }
         catch (DocumentSaveFinalizationException) { throw; }

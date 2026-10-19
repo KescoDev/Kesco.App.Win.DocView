@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Наблюдаемое действие Stamp/DSP чистого изображения, фиксирующее идентификатор только для чтения и заимствующее защищённое право удержания содержимого.</summary>
+/// <summary>Observed clean-image Stamp/DSP entry capturing readonly identity and borrowing a protected content lease.</summary>
 /// <remarks>One instance belongs to each content surface. Its finite command owns the complete portable stamp
 /// workflow and one extra registry lease, so readonly resource retirement cannot dispose a running action's
 /// renderer. Navigation/frame changes invalidate the original target; no action retargets. The platform callback
@@ -19,7 +19,7 @@ public sealed class DocumentStampEntryViewModel : INotifyPropertyChanged, IAsync
     private CancellationTokenSource? actionLifetime;
     private bool disposed;
     private Task? disposal;
-    /// <summary>Создаёт бездействующее действие; открытие диалога, чтение и распаковка штампов выполняются только при вызове.</summary>
+    /// <summary>Creates an idle entry; opening the dialog or reading/decompressing stamps happens only on invocation.</summary>
     public DocumentStampEntryViewModel(PreviewViewModel preview, DocumentSessionRegistry sessions,
         Func<DocumentStampTarget, DocumentContentCatalog, CancellationToken, DocumentStampWorkflowViewModel> create,
         Action<int> publish, ILogger<DocumentStampEntryViewModel> logger)
@@ -66,14 +66,14 @@ public sealed class DocumentStampEntryViewModel : INotifyPropertyChanged, IAsync
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Поверхностная доступность текущего отображения; Application независимо проверяет фактический источник и полномочия базы.</summary>
+    /// <summary>Shallow current-rendition availability; Application independently checks actual source and DB authority.</summary>
     public bool CanBegin => !disposed && !preview.IsBusy && !preview.IsContentBusy && !preview.IsTransitionBusy &&
         preview.ContentContext is not null && preview.SelectedImage is not null && preview.Frame?.StampView is not null && preview.QuarterTurns == 0;
-    /// <summary>Одна собственная операция; Stamp и Internal являются зафиксированными видами, а не подставными идентификаторами сотрудников.</summary>
+    /// <summary>One owned operation; Stamp/Internal are captured kinds, never substitute employee identities.</summary>
     public AsyncUiCommand BeginCommand { get; }
-    /// <summary>Безопасное состояние процесса; подписи, требования согласования и пути не попадают в диагностику.</summary>
+    /// <summary>Safe workflow status; no captions/approval requirements/paths enter diagnostics.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Фактическое серверное подтверждение для проверки, сохраняемое даже после поздней смены представления; не прогноз предпросмотра.</summary>
+    /// <summary>Actual server receipt retained for review, even after late view changes; not a preview prediction.</summary>
     public DocumentSignatureReceipt? LastReceipt { get; private set; }
     private bool IsTargetCurrent(DocumentStampTarget target) => preview.ContentContext == target.Context && preview.SelectedImage == target.Image &&
         preview.PageIndex == target.PageIndex && preview.QuarterTurns == target.ViewQuarterTurns && ReferenceEquals(preview.Frame, target.Frame);
@@ -86,7 +86,7 @@ public sealed class DocumentStampEntryViewModel : INotifyPropertyChanged, IAsync
     { if (active is { } workflow) { Status = workflow.Status; Changed(); } }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
     private void Changed() { if (!disposed) PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Отменяет процесс и право удержания содержимого, ожидает завершения до уничтожения владельцем временных визуальных элементов и ресурсов предпросмотра.</summary>
+    /// <summary>Cancels/drains the workflow and content lease before the owner destroys transient visuals or preview resources.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

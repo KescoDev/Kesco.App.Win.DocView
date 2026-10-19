@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Владение реальным источником получения факса поверх фактически удерживаемых файлов и существующего поставщика изображений.</summary>
+/// <summary>Native fax acquisition source ownership over actual held files and the existing imaging provider.</summary>
 /// <remarks>One source per exact window acquisition, at most sixteen retained entries. Fresh original SQL fax
 /// facts/association precede and follow capture/preparation. No fabricated archive IDs, input path reopening,
 /// original deletion, new store or dispatcher work. The native save root owns this registry through queue/durable
@@ -39,10 +39,10 @@ public sealed class NativeFaxSourceRegistry(ProcessEditingArtifactProvider provi
                 new EventId(2401, "NativeFaxSourceFailure"), error,
                 "Native fax source {RequestId} {Step} ended with {Outcome} in {ElapsedMs} ms", capture.CaptureId, step, outcome, elapsed);
         }
-        catch { /* Приёмники диагностики никогда не меняют владение источником и полномочия. */ }
+        catch { /* Diagnostic sinks never change source ownership or authorization. */ }
     }
 
-    /// <summary>Заимствует фактическое чтение до завершения задачи; удерживает собственный неизменный снимок и владельцев частичной фиксации.</summary>
+    /// <summary>Borrows an actual read until this task completes; retains its own immutable snapshot and partial capture owners.</summary>
     /// <remarks>Caller independently owns and observes original-read disposal after completion, including failures.
     /// No concurrent read/seek is allowed during capture. Failed snapshot owners remain in this bounded registry
     /// for observed shutdown cleanup; no source pathname is reopened or deleted.</remarks>
@@ -109,16 +109,16 @@ public sealed class NativeFaxSourceRegistry(ProcessEditingArtifactProvider provi
             if (closing || entry?.HeldStream is not FileStream held || entry.Snapshot is null || source.Capture.Facts.ActorId != actor)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             await RequireFactsAsync(source.Capture, deadline.Token).ConfigureAwait(false);
-            // Завершённое заимствование удерживает исключительный доступ чтения этого снимка до ReleaseHold. Повторный вход
-            // в то же чтение вызвал бы взаимную блокировку. Непрерывно удерживаемый дескриптор Windows только для чтения запрещает запись и удаление;
-            // проверяем именно этот действующий дескриптор и описание, не получая то же чтение или путь заново.
+            // The finished borrow owns this snapshot's exclusive reader gate until ReleaseHold. Entering that
+            // reader again would deadlock. Its continuously held read-only Windows handle denies write/delete;
+            // validate that exact live handle/descriptor instead of reacquiring the same reader or a pathname.
             if (!held.CanRead || held.CanWrite || held.Length != source.Artifact.Bytes || entry.Snapshot.Sha256 != source.Artifact.Sha256)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-            // Выбор импорта одноразовый. Каждая подготовка получает новую регистрацию того же закрытого для изменений
-            // удерживаемого снимка, а не старый выбор или исходный путь факса.
+            // Import selections are one-shot. Each preparation gets a fresh registration over the same sealed
+            // held snapshot, never an old selection or the original fax pathname.
             using var registration = provider.RegisterHeldImport(held, entry.Format);
             opened = await provider.OpenImportAsync(registration.Selection, deadline.Token).ConfigureAwait(false);
-            entry.FailedSources.Add(opened); // Сохраняем отклонённый источник даже при ошибке его очистки.
+            entry.FailedSources.Add(opened); // Retain a refused source even if its cleanup itself fails.
             if (opened.Bytes != source.Artifact.Bytes || opened.Sha256 != source.Artifact.Sha256 ||
                 opened.NativePages.Length != source.Artifact.Pages || opened.PreferredOutput != source.Artifact.Format)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
@@ -143,7 +143,7 @@ public sealed class NativeFaxSourceRegistry(ProcessEditingArtifactProvider provi
         if (current is null || current != capture.Facts) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
 
-    /// <summary>После реальной очереди и устойчивой передачи освобождает зафиксированные снимки и удержания; неуспешные записи сохраняются для повтора.</summary>
+    /// <summary>After native queue/durable transfer, releases captured snapshots/holds; failed entries stay for retry.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;

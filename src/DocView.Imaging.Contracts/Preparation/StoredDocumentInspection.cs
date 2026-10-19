@@ -1,8 +1,8 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Независимые сведения повторного открытия PDF/TIFF средствами формата; закрытый хеш подтверждает целостность, а не разрешение сохранённого документа.</summary>
+/// <summary>Independent native PDF/TIFF reopen facts; private digest is integrity evidence, never a saved-document permission.</summary>
 public sealed record StoredDocumentInspection(string Format, int Pages, long Bytes, string Sha256)
 {
-    /// <summary>Исключает закрытый хеш файла из случайного диагностического форматирования.</summary>
+    /// <summary>Excludes the private file digest from accidental diagnostic formatting.</summary>
     public override string ToString() => nameof(StoredDocumentInspection);
 }

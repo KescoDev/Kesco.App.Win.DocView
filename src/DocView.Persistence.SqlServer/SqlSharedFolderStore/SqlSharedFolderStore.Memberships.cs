@@ -5,7 +5,7 @@ namespace DocView.Persistence.SqlServer;
 
 public sealed partial class SqlSharedFolderStore
 {
-    /// <summary>Сохраняет исходные операции записываемого представления каждого документа; общий доступ не обходит собственный отказ представления.</summary>
+    /// <summary>Preserves original per-document writable-view operations; a shared grant never bypasses the view's own refusal.</summary>
     /// <remarks>Called by SharedFolderService. Advisory observations do not hold a write lease. Each admitted
     /// command has independent effects; later failure retains a verified prefix and never retries or claims rollback.
     /// The caller owns the task; independent receipts use the central SQL timeout despite late cancellation after a normal response.</remarks>
@@ -75,7 +75,7 @@ public sealed partial class SqlSharedFolderStore
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var response = await grantDatabase.ExecuteNonAtomicAsync<int>("Shared.Membership", sql, input, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0] != 1) throw new InvalidDataException("Original membership response unavailable.");
-                // Независимое подтверждение SQL использует срок исполнителя и сохраняется при поздней отмене вызывающего.
+                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
                 var after = await ReadMembershipAsync(values, CancellationToken.None).ConfigureAwait(false);
                 if (after is null || after.Present != change.Present) throw new InvalidDataException("Original view did not confirm membership.");
                 actual.Add(change); confirmed++;
@@ -85,7 +85,7 @@ public sealed partial class SqlSharedFolderStore
         catch (Exception) when (dispatched) { throw new SharedFolderException(Guid.NewGuid().ToString("N"), true, confirmed); }
     }
 
-    /// <summary>Читает текущие FullAccess, видимость документа и точное физическое размещение; не создаёт блокировку и полномочия изменения.</summary>
+    /// <summary>Reads current FullAccess, document visibility and exact physical placement; creates no lock or mutation authority.</summary>
     private async Task<MembershipObservation?> ReadMembershipAsync(Dictionary<string, object?> values, CancellationToken token)
     {
         var rows = await grantDatabase.QueryAsync<MembershipObservation>("Shared.MembershipObservation", SharedFolderSql.FolderGuard + """

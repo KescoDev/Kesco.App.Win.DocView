@@ -2,10 +2,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Восстановление точного идентификатора в той же последовательной очереди, что и принятые сохранения; скрытого повторного отправления нет.</summary>
+/// <summary>Exact-ID recovery in the same serialized queue as accepted saves; no hidden resubmission path.</summary>
 public sealed partial class DocumentSaveCoordinator
 {
-    /// <summary>Проверяет устойчивые идентификаторы и содержимое без восстановления пользовательского ввода с персональными данными и без повторения записи.</summary>
+    /// <summary>Probes durable identities and content without reconstructing PII-bearing user input or replaying writes.</summary>
     /// <remarks>Lost new identities require explicit reconciliation outside this API. Missing required metadata/persons
     /// need a fresh current review in a separately assigned finalization action; restart cannot guess those values.</remarks>
     private async Task<DocumentSaveResult> RecoverCoreAsync(Guid operationId, CancellationToken token, AcquisitionRecoveryCapture? acquisition = null)
@@ -28,8 +28,8 @@ public sealed partial class DocumentSaveCoordinator
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
             if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe))
                 return FromEntry(entry, DocumentSaveIssue.InvalidReceipt, DocumentSaveOutcome.OutcomeUnknown);
-            // Точные наблюдения проверки сохраняются при поздней отмене вызывающего. Этот конечный участок только журналирования
-            // не повторяет SQL, файловые и завершающие действия и не угадывает частные значения кандидата после перезапуска.
+            // Exact probe observations survive late caller cancellation. This finite journal-only section
+            // never replays SQL/file/finalization actions or guesses private candidate values after restart.
             using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
             {
                 if (entry.Phase == DocumentSavePhase.ServerReturned ||
@@ -59,7 +59,7 @@ public sealed partial class DocumentSaveCoordinator
         }
     }
 
-    /// <summary>Сначала освобождает исходных владельцев, затем устойчиво снимает обязанность обнаружения с тем же идентификатором журнала.</summary>
+    /// <summary>Releases original owners first, then durably removes the discovery obligation under the same journal identity.</summary>
     private async Task<(DocumentSaveJournalEntry Entry, bool CleanupRequired)> ReleaseAndRecordAsync(DocumentSaveJournalEntry entry)
     {
         if (!await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false)) return (entry, true);

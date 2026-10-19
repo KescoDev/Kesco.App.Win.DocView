@@ -3,7 +3,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Только STA узла создаёт, прикрепляет, изменяет размер и освобождает системный элемент WebBrowser.</summary>
+/// <summary>Only the host STA creates/attaches/resizes/disposes the system WebBrowser control.</summary>
 /// <remarks>Native embedding scaffolding is not runtime acceptance. External parent deadlines/job handle a native
 /// stall. No ObjectForScripting, third-party ActiveX, ShellExecute or certificate/auth bypass is introduced.</remarks>
 internal sealed class LegacyOwnerWindow : Form
@@ -28,13 +28,13 @@ internal sealed class LegacyOwnerWindow : Form
     private int droppedDiagnostics;
     protected override void WndProc(ref Message message)
     {
-        // MSHTML может направить запрос закрытия содержащему его дочернему окну операционной системы.
+        // MSHTML may direct its close request to the containing native child window.
         if (message.Msg == 0x10 && !Disposing && !IsDisposed)
         {
             if (selectionSession is not null) ReadCookieReply(this, EventArgs.Empty);
             Observe("NativeWindowCloseRequested", browser.Url?.AbsoluteUri, true, "EmbeddedChildRetainedForDesktopOwner");
-            // Сохраняем документ и транспорт до получения и проверки Application результата cookie.
-            // Фактические Close и освобождение владельца по-прежнему штатно освобождают окно операционной системы.
+            // Keep the document/transport alive until Application receives and validates the cookie result.
+            // Actual owner Close/disposal still releases the native window normally.
             message.Result = IntPtr.Zero; return;
         }
         base.WndProc(ref message);
@@ -48,8 +48,8 @@ internal sealed class LegacyOwnerWindow : Form
         this.publish = publish;
         archiveIcon = BrowserApplicationIcon58.Load(); Icon = archiveIcon.Original;
         origins = new(owner.Origins!, StringComparer.Ordinal);
-        // Иначе Form.Show повторно назначает владельца верхнего уровня после OnHandleCreated/SetParent.
-        // WinForms также должен знать, что окно дочернее; одного системного стиля недостаточно.
+        // Form.Show otherwise reapplies top-level ownership after OnHandleCreated/SetParent.
+        // WinForms must also know this is a child; setting only the native style is insufficient.
         TopLevel = false;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -61,8 +61,8 @@ internal sealed class LegacyOwnerWindow : Form
             AllowWebBrowserDrop = false,
             IsWebBrowserContextMenuEnabled = false,
             WebBrowserShortcutsEnabled = false,
-            // Сохраняем поведение системных диалогов исходной системы. Ошибки наблюдаются отдельно,
-            // включая событие DOM onerror в MSHTML, не зависящее от этого флага.
+            // Preserve legacy native-dialog behavior. Errors are observed separately,
+            // including MSHTML's DOM onerror event which is independent of this flag.
             ScriptErrorsSuppressed = true
         };
         browser.BeforeNavigation59 += DenyNavigation59;
@@ -98,7 +98,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     protected override bool ShowWithoutActivation => true;
 
-    /// <summary>Ready выдаётся только после Form.Show с сохранением точного системного родителя WS_CHILD.</summary>
+    /// <summary>Ready is published only after Form.Show preserves the exact native WS_CHILD parent.</summary>
     internal void VerifyAttachment()
     {
         ValidateOwner(owner);
@@ -106,7 +106,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidOperationException("Legacy child attachment was not preserved.");
     }
 
-    /// <summary>Создаёт документ MSHTML в текущем STA только из постоянной внутренней пустой страницы до Ready.</summary>
+    /// <summary>Creates the MSHTML document on this STA using only the fixed internal blank page before Ready.</summary>
     /// <remarks>No IPC/page input can grant this exception. The finite startup token bounds event completion;
     /// external owner/job deadline handles a non-returning COM call. Events are detached on this owning STA.</remarks>
     internal async Task InitializeAsync(CancellationToken token)
@@ -123,7 +123,7 @@ internal sealed class LegacyOwnerWindow : Form
         finally { initializing = false; browser.DocumentCompleted -= Completed; }
     }
 
-    /// <summary>Принадлежность системного окна перепроверяется при прикреплении; владелец окна не является родителем WS_CHILD.</summary>
+    /// <summary>Native ownership is verified again at attachment; a window owner is not a WS_CHILD parent.</summary>
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -146,7 +146,7 @@ internal sealed class LegacyOwnerWindow : Form
             + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }
 
-    /// <summary>Начинает системный переход HTTP(S) с необязательным закрытым контекстом выбора через cookie.</summary>
+    /// <summary>Starts native HTTP(S) navigation with optional host-private cookie selection context.</summary>
     internal BrowserNotice Apply(BrowserCommand command)
     {
         switch (command.Kind)
@@ -162,7 +162,7 @@ internal sealed class LegacyOwnerWindow : Form
                     if (!captured.CookieResponseOnly || captured.Intent is null || !origins.Contains(captured.Origin) ||
                         BrowserOrigins.Origin(new Uri(command.Address!)) != captured.Origin)
                         return new(BrowserProtocol.Version, command.Id, BrowserState.Blocked, "LegacyCookieSessionDenied");
-                    // Закрытый контекст сеанса узла размещения. Не передаём эту возможность или обратный вызов в MSHTML.
+                    // Host-private session context. Never post this capability/callback to MSHTML.
                     selectionSession = captured;
                 }
                 if (!BrowserOrigins.AllowsNavigation(command.Address!, origins))
@@ -174,7 +174,7 @@ internal sealed class LegacyOwnerWindow : Form
                 Observe("MainDocumentStart", command.Address, true);
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready, "NavigationAccepted");
             case BrowserCommandKind.SelectionReply:
-                // Подтверждение только для Application; перехода подтверждения JavaScript со стороны страницы нет.
+                // Application acknowledgement only; there is no page-facing JavaScript acknowledgement bridge.
                 return new(BrowserProtocol.Version, command.Id, BrowserState.Ready);
             case BrowserCommandKind.Resize:
                 ResizeNative(command.Width, command.Height);
@@ -256,7 +256,7 @@ internal sealed class LegacyOwnerWindow : Form
         {
             if (!string.Equals(element.TagName, "A", StringComparison.OrdinalIgnoreCase)) continue;
             string address = element.GetAttribute("href");
-            // Действия сценариев выполняются в форме. Пользовательский window.open обрабатывается ниже в NewWindow3.
+            // Script actions run in the form. A user window.open is handled by NewWindow3 below.
             if (userLinkDispatched) { args.ReturnValue = false; break; }
             if (element.GetAttribute("onclick").Length == 0 && userLinkGesture != Guid.Empty &&
                 TryExternalLink(address, browser.Url?.AbsoluteUri, "Anchor")) args.ReturnValue = false;
@@ -279,7 +279,7 @@ internal sealed class LegacyOwnerWindow : Form
     private bool TryExternalLink(string address, string? context, string input)
     {
         if (userLinkDispatched || !BrowserWebLinks59.TryResolve(address, context, out var uri)) return false;
-        // Сохраняем точный маршрут обратного вызова Application; это внутренний обмен выбором.
+        // Preserve the exact Application callback route; it is an internal selection exchange.
         if (BrowserWebLinks59.IsSelectionCallback(uri, selectionSession)) return false;
         if (userLinkGesture == Guid.Empty) userLinkGesture = Guid.NewGuid();
         userLinkDispatched = true;
@@ -337,7 +337,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void DenyNavigation59(string address, bool main, nint frame, bool post, ref bool cancel)
     {
-        // Начальный пустой документ iframe относится к текущей странице, а не к новому назначению верхнего уровня.
+        // An iframe's initial empty document belongs to the current page, not a new top-level destination.
         bool blank = address == "about:blank" && (initializing || !main);
         cancel = !blank && !BrowserOrigins.AllowsNavigation(address, origins);
         if (!initializing) Observe("FrameNavigation", address, main,
@@ -348,7 +348,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     private void OpenPopup(ref object dispatch, ref bool cancel, uint flags, string context, string address)
     {
-        // NWMF_USERINITED / NWMF_USERREQUESTED означают реальное действие пользователя, а не транспортный кадр.
+        // NWMF_USERINITED / NWMF_USERREQUESTED indicate a real user activation, not a transport frame.
         if ((flags & 0x82) != 0)
         {
             userLinkGesture = Guid.NewGuid(); userLinkDispatched = false;
@@ -356,8 +356,8 @@ internal sealed class LegacyOwnerWindow : Form
         }
         if (BrowserWebLinks59.TryResolve(address, context, out _))
         { cancel = true; Observe("PopupDenied", reason: "NoUserWebLinkIntent"); return; }
-        // Исходная система разрешает открытие нового окна MSHTML. Сохраняем системный путь (ppDisp/opener),
-        // но с владельцем и ограничениями; не вызываем ShellExecute для каждой ссылки и не разрешаем произвольное взаимодействие страницы.
+        // The legacy source permits MSHTML's new-window path. Keep it native (ppDisp/opener),
+        // but owned/bounded; never ShellExecute every link or allow an arbitrary page bridge.
         if (selectionSession is not null || popups.Count >= 2 || !Uri.TryCreate(context, UriKind.Absolute, out var origin) ||
             !BrowserOrigins.IsHttp(origin) || !origins.Contains(BrowserOrigins.Origin(origin)) ||
             !Uri.TryCreate(address, UriKind.Absolute, out var target) ||
@@ -372,7 +372,7 @@ internal sealed class LegacyOwnerWindow : Form
             dispatch = popup.NativeBrowser;
             cancel = false;
             Observe("PopupOpened", address, false, "NativePpDisp;Flags=" + flags);
-            // MSHTML выполняет навигацию после возврата NewWindow3, сохраняя opener и cookie.
+            // Navigation is performed by MSHTML after NewWindow3 returns, preserving opener/cookies.
             popup.Show();
         }
         catch (Exception error) when (error is COMException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -386,7 +386,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidDataException("Invalid legacy parent.");
     }
 
-    /// <summary>Сопоставляет контекст создания дочерних окон STA с проверенным владельцем до создания любого дочернего HWND и элемента COM.</summary>
+    /// <summary>Matches this STA's child creation context to the verified owner before creating any child HWND/COM control.</summary>
     /// <remarks>Thread-only adjustment prevents cross-process SetParent DPI reset; process/global DPI is not changed.
     /// The bootstrap dispatcher already exists and keeps its original context. Teardown restores this thread's context.</remarks>
     internal static nint EnterOwnerDpi(BrowserCommand command)
@@ -399,7 +399,7 @@ internal sealed class LegacyOwnerWindow : Form
         return previous;
     }
 
-    /// <summary>Восстанавливает только принадлежащий владельцу STA после освобождения всех дочерних окон и элементов COM.</summary>
+    /// <summary>Restores only the owned STA after all child windows/COM controls have been disposed.</summary>
     internal static void RestoreDpi(nint context) => SetThreadDpiAwarenessContext(context);
 
     private void ResizeNative(int width, int height)
@@ -408,7 +408,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidOperationException("Cannot resize legacy child.");
     }
 
-    /// <summary>Освобождает подписки системных событий и оболочку COM только в создавшем их потоке цикла сообщений.</summary>
+    /// <summary>Releases native event subscriptions and COM wrapper only on its creating message-loop thread.</summary>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

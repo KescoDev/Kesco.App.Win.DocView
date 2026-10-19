@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Владение реальным сопутствующим файлом в существующих закрытых журнале и хранилище артефактов. Сохранение не повторяет.</summary>
+/// <summary>Native companion ownership in the existing private journal and artifact store. Never replays a save.</summary>
 public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemainderPersistence
 {
     private readonly ProcessDocumentSaveJournal journal;
@@ -47,7 +47,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
                 DocumentSaveRemainderPersistenceState.Intent);
         }
         finally { CryptographicOperations.ZeroMemory(plain); CryptographicOperations.ZeroMemory(encrypted); }
-        // Намерение устойчиво сохранено до копирования первого байта. Потеря любого подтверждения требует проверки только чтением.
+        // Intent is durable before the first byte copy. Any lost acknowledgment requires readonly verification.
         await journal.WriteRemainderAsync(entry, null, ct).ConfigureAwait(false);
         await artifacts.RetainAsync(capture.RetentionOperationId, capture.Remainder, ct).ConfigureAwait(false);
         await artifacts.VerifyAsync(capture.RetentionOperationId, capture.Remainder, ct).ConfigureAwait(false);
@@ -103,7 +103,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         Match(entry, capture);
         if (entry.State == DocumentSaveRemainderPersistenceState.Released) return true;
-        // Независимо обеспечиваем первый барьер, даже если вызывающий обходит владельца Application.
+        // Independently enforce the first fence even if a caller bypasses the Application owner.
         var first = await journal.ReadAsync(capture.First.OperationId, ct).ConfigureAwait(false);
         if (first is null || first.ActorId != actorId || first.Backend != capture.First.Backend ||
             first.OperationId != capture.First.OperationId || first.Mode != capture.First.Mode ||

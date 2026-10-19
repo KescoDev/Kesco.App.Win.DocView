@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Редактор правил исходной компоновки: имя, входящие или исходящие, девять условий, объяснение и Save/Cancel.</summary>
+/// <summary>Source-shaped rule editor: name, incoming/outgoing choice, nine conditions, explanation and Save/Cancel.</summary>
 /// <remarks>Owns a detached portable draft, lazy catalog/document chooser children and observed command tasks.
 /// No SQL or matching belongs here. Cancel never saves, and write failure leaves the editor available for review.</remarks>
 internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
@@ -36,8 +36,8 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         var panel = new Grid { Margin = new Thickness(12) }; Content = panel;
         foreach (var height in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
             panel.RowDefinitions.Add(new() { Height = height });
-        // Исходный заголовок по-прежнему владеет именем и направлением, поэтому недоступность Render наследуется.
-        // Общие строки выравнивают этот охватывающий визуальный контейнер с соседними условиями и пояснением.
+        // The original heading still owns both name and direction, so Render's disabled state is inherited.
+        // Shared rows align this spanning visual container with the sibling conditions and explanation.
         Grid.SetIsSharedSizeScope(panel, true);
         for (int row = 0; row < 4; row++)
         {
@@ -49,7 +49,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         var top = new StackPanel(); heading.Children.Add(top);
         top.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Документ помещается в папку, если:", Margin = new Thickness(0, 0, 0, 4) }, TextBlock.TextProperty));
         var nameSection = new StackPanel();
-        // Сохраняем исходный логический обход клавиатурой (имя, направление, действия, условия) независимо от визуальных строк.
+        // Keep the original logical keyboard traversal (name, direction, actions, conditions), independently of visual rows.
         Grid.SetRow(nameSection, 3); heading.Children.Insert(0, nameSection);
         nameSection.Children.Add(DialogCaptions.Static(new TextBlock { Text = "Название правила:" }, TextBlock.TextProperty));
         var name = new TextBox { Text = draft.Name, MaxLength = 300, Margin = new Thickness(0, 4, 0, 8) };
@@ -70,7 +70,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
         save = Button("Сохранить", "FolderRule.Save", async () =>
         { long version = controller.SavedVersion; await controller.SaveAsync(draft); if (!closing && controller.SavedVersion > version) Close(); });
         buttons.Children.Add(save); buttons.Children.Add(Button("Отмена", "FolderRule.Cancel", () => { Close(); return Task.CompletedTask; }));
-        // Резервируем место у края полосы прокрутки, чтобы элементы выбора с шириной Auto оставались полностью видимыми при минимальной ширине.
+        // Reserve space inside the scrollbar edge so Auto-width choosers remain fully visible at minimum width.
         var conditionScroll = new ScrollViewer { Content = conditions, Padding = new Thickness(0, 0, 8, 0), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(conditionScroll, 1); panel.Children.Add(conditionScroll);
         BuildConditions(); controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(); Render();
@@ -86,7 +86,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     private async Task RunAsync(Func<Task> action)
     { try { await action(); } catch (OperationCanceledException) { } catch (Exception) { if (!closing) status.Text = "Выбор недоступен. Исходное условие сохранено."; } }
 
-    /// <summary>Создаёт только девять ограниченных строк; затратный поиск и просмотр начинаются исключительно явным выбором.</summary>
+    /// <summary>Creates only nine bounded rows; expensive lookup/preview work begins exclusively on an explicit chooser action.</summary>
     private void BuildConditions()
     {
         conditions.Children.Clear();

@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивная немодальная альтернатива перетаскиванию папки с доступными клавиатуре назначением и выбором помещения внутрь либо перед папкой.</summary>
+/// <summary>Passive modeless alternative to folder drag, with a keyboard-accessible destination and Into/Before choice.</summary>
 /// <remarks>MainWindow owns the view; FolderMoveViewModel owns captured state, validation, writes and cancellation.</remarks>
 internal sealed class FolderMoveWindow : Window
 {
@@ -20,7 +20,7 @@ internal sealed class FolderMoveWindow : Window
     private readonly TextBlock status;
     private bool closing, allowClose;
 
-    /// <summary>Создаёт зафиксированное название источника, виртуализированный список назначений, выбор размещения и наблюдаемый статус операции.</summary>
+    /// <summary>Builds the captured source caption, virtualized destination list, placement choices and observed operation status.</summary>
     internal FolderMoveWindow(FolderMoveViewModel controller)
     {
         this.controller = controller;
@@ -69,7 +69,7 @@ internal sealed class FolderMoveWindow : Window
         targets.IsEnabled = !closing && !controller.IsBusy && !controller.RequiresRefresh;
         status.Text = controller.IsBusy ? "Перемещение…" : controller.Error;
     }
-    /// <summary>Отменяет контроллер и дожидается его до снятия подписок представления; окончательное закрытие ставит в очередь против повторного входа.</summary>
+    /// <summary>Cancels and observes the controller before releasing view subscriptions; queues final close to avoid reentrancy.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return;

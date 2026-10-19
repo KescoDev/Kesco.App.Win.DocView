@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Черновик точных имён для ТипПечатнойФормыSearchForm; сохраняет импортированные маркеры и удаляет позиции, не подстроки.</summary>
+/// <summary>Exact-name draft for ТипПечатнойФормыSearchForm; preserves imported tokens and removes positions, not substrings.</summary>
 /// <remarks>Used only by an owned criterion editor. DIV-045 preserves whitespace and unrelated/duplicate names.
 /// The parent applies the returned patch after session validation; Cancel discards this entire draft.</remarks>
 public sealed class SearchPrintedFormListDraft
@@ -11,11 +11,11 @@ public sealed class SearchPrintedFormListDraft
     private readonly bool initialEvery;
     private readonly List<string> items;
     private bool changed;
-    /// <summary>Текущий снимок маркеров, включая неверные импортированные записи, требующие явной проверки или удаления.</summary>
+    /// <summary>Current token snapshot, including invalid imported entries which require explicit review/removal.</summary>
     public IReadOnlyList<string> Items => items.AsReadOnly();
-    /// <summary>True требует каждого имени; false сохраняет исходное ИЛИ по умолчанию.</summary>
+    /// <summary>True requires every name; false preserves the source default OR.</summary>
     public bool Every { get; set; }
-    /// <summary>Читает исходное значение без обрезки пробелов, удаления повторов и исправления XML.</summary>
+    /// <summary>Reads the original value without trimming, deduplication or XML repair.</summary>
     public SearchPrintedFormListDraft(SearchEditorOption option)
     {
         if (option.Name is not ("ПечатнаяФорма" or "ОтсутствуетПечатнаяФорма")) throw new ArgumentException("Expected a printed form condition.");
@@ -25,7 +25,7 @@ public sealed class SearchPrintedFormListDraft
         if (items.Count > 10000) throw new ArgumentException("Список печатных форм слишком большой.");
         initialEvery = Every = string.Equals(option.Attributes.GetValueOrDefault("mode"), "and", StringComparison.OrdinalIgnoreCase);
     }
-    /// <summary>Добавляет полностью проверенный результат выбора; неверные новые имена не могут частично изменить черновик.</summary>
+    /// <summary>Appends a fully validated chooser result; malformed new names cannot partially alter the draft.</summary>
     public void Add(IEnumerable<string> names)
     {
         var incoming = names.ToArray();
@@ -36,7 +36,7 @@ public sealed class SearchPrintedFormListDraft
         if (incoming.Length == 0) return;
         items.AddRange(incoming); changed = true;
     }
-    /// <summary>Атомарно удаляет зафиксированные позиции списка; другие вхождения того же имени сохраняются.</summary>
+    /// <summary>Removes captured list positions atomically; other occurrences of an identical name remain present.</summary>
     public void Remove(IEnumerable<int> positions)
     {
         var indexes = positions.Distinct().OrderDescending().ToArray();
@@ -44,7 +44,7 @@ public sealed class SearchPrintedFormListDraft
         foreach (int index in indexes) items.RemoveAt(index);
         changed |= indexes.Length > 0;
     }
-    /// <summary>Возвращает только изменённые пользователем атрибуты; OK без изменений сохраняет исходное необработанное значение.</summary>
+    /// <summary>Returns only user-edited attributes; the original raw value survives a no-op OK.</summary>
     public IReadOnlyDictionary<string, string> Attributes()
     {
         var result = new Dictionary<string, string> { ["value"] = changed ? string.Join(';', items) : original };

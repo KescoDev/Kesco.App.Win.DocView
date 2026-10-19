@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Отложенный выбор цели стенда только по метаданным с новой проверкой полной версии при принятии и собственной отменой.</summary>
+/// <summary>Lazy metadata-only stand target selection with fresh full-revision acceptance and owned cancellation.</summary>
 /// <remarks>The standalone selector calls these commands on its serialized presentation context. One read
 /// at a time has a30-second deadline; close cancels/joins every owned task. No decoding, persistence write,
 /// draft disposition or operation-handle change occurs. Cancel retains the root's prior selection.</remarks>
@@ -24,7 +24,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     private bool hasMore;
     private Task? shutdown;
 
-    /// <summary>Создаёт пустое окно выбора; зависимости заимствуются у существующей среды стенда без передачи владения.</summary>
+    /// <summary>Creates an empty chooser; dependencies are borrowed from the existing stand runtime.</summary>
     public DocumentSaveTargetViewModel(IDocumentSaveTargetCatalog catalog, SimulatorDocumentContext origin,
         ILogger<DocumentSaveTargetViewModel> logger)
     {
@@ -38,11 +38,11 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Текущая ограниченная порция без байтов изображений и предварительной загрузки изображений документов.</summary>
+    /// <summary>Current bounded page, without image bytes or eager document images.</summary>
     public IReadOnlyList<DocumentPropertySnapshot> Documents { get; private set; } = [];
-    /// <summary>Изображения загружаются только для выбранного документа; интерфейс виртуализирует строки.</summary>
+    /// <summary>Images loaded only for the selected document; UI virtualizes their rows.</summary>
     public IReadOnlyList<DocumentImageMetadata> Images { get; private set; } = [];
-    /// <summary>Текущая строка метаданных; её смена сбрасывает прежние изображения и состояние принятия.</summary>
+    /// <summary>Current metadata row; changing it invalidates prior image/acceptance state.</summary>
     public DocumentPropertySnapshot? SelectedDocument
     {
         get => selectedDocument;
@@ -53,7 +53,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
             selectedDocument = value; facts = null; selectedImage = null; Images = []; Accepted = null; Notify();
         }
     }
-    /// <summary>Точный элемент текущих полных сведений документа; названия и положительные идентификаторы не могут подставить другое изображение.</summary>
+    /// <summary>Exact member of the current full document facts; captions/positive IDs cannot inject another image.</summary>
     public DocumentImageMetadata? SelectedImage
     {
         get => selectedImage;
@@ -64,26 +64,26 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
             selectedImage = value; Accepted = null; Notify();
         }
     }
-    /// <summary>Точное выделение, не дающее полномочий, публикуется только после нового совпадения полной версии.</summary>
+    /// <summary>Non-authoritative exact selection published only after a fresh full revision match.</summary>
     public DocumentSaveTargetSelection? Accepted { get; private set; }
-    /// <summary>Безопасное короткое состояние; исходные исключения каталога и частные пути не публикуются.</summary>
+    /// <summary>Safe short status; raw catalog exceptions/private paths are never published.</summary>
     public string Status { get; private set; } = "Выберите документ и изображение.";
-    /// <summary>Блокирует перекрывающиеся чтения и смену выделения до наблюдаемого завершения.</summary>
+    /// <summary>Blocks overlapping reads and selection changes until observed completion.</summary>
     public bool IsBusy => active is not null;
-    /// <summary>Позволяет выбирать метаданные только при отсутствии собственного чтения или принятия.</summary>
+    /// <summary>Allows metadata selection only while no owned read/acceptance is running.</summary>
     public bool CanChoose => !IsBusy && !closing;
-    /// <summary>Начальная или явно обновлённая порция метаданных.</summary>
+    /// <summary>Initial or explicit refreshed metadata page.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Следующая ограниченная порция без накопления неограниченного списка результатов.</summary>
+    /// <summary>Next bounded page; no accumulated unbounded result list.</summary>
     public AsyncUiCommand NextCommand { get; }
-    /// <summary>Предыдущая ограниченная порция.</summary>
+    /// <summary>Previous bounded page.</summary>
     public AsyncUiCommand PreviousCommand { get; }
-    /// <summary>Читает изображения и сведения только после явного выбора документа.</summary>
+    /// <summary>Reads images/facts only after explicit document selection.</summary>
     public AsyncUiCommand ReadDocumentCommand { get; }
-    /// <summary>Повторно проверяет весь выбранный снимок перед закрытием фактического представления с принятием.</summary>
+    /// <summary>Rechecks the entire chosen snapshot before allowing the actual view to close with acceptance.</summary>
     public AsyncUiCommand AcceptCommand { get; }
 
-    /// <summary>Заменяет одну порцию метаданных и сбрасывает прежний выбор изображений без изменения корневого выделения.</summary>
+    /// <summary>Replaces one metadata page and invalidates previous image choices without touching root selection.</summary>
     private async Task LoadAsync(int next, CancellationToken token)
     {
         var page = await catalog.ReadPageAsync(origin, next, token);
@@ -96,7 +96,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
         selectedDocument = null; selectedImage = null; facts = null; Images = []; Accepted = null;
         Status = Documents.Count == 0 ? "В каталоге нет доступных документов." : "Выберите документ и изображение.";
     }
-    /// <summary>Загружает изображения только выбранного документа после совпадения полной версии свойств исходной строки списка.</summary>
+    /// <summary>Loads only the selected document's images after matching the original list row's full property revision.</summary>
     private async Task ReadDocumentAsync(CancellationToken token)
     {
         var captured = selectedDocument!;
@@ -108,7 +108,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
         selectedImage = Images.FirstOrDefault(image => image.ImageId == current.MainImageId) ?? Images.FirstOrDefault();
         Status = Images.Count == 0 ? "В документе нет доступных изображений." : "Проверьте выбранное изображение.";
     }
-    /// <summary>Публикует точный отдельный выбор только при сохранении совпадения всех выбранных свойств, изображений и основных сведений.</summary>
+    /// <summary>Publishes an exact detached choice only after all selected property/image/main facts still match.</summary>
     private async Task AcceptAsync(CancellationToken token)
     {
         var captured = new DocumentSaveTargetSelection(facts!, selectedImage!.ImageId); captured.Validate();
@@ -118,7 +118,7 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
         { Status = "Выбранное изображение изменилось. Обновите список."; return; }
         current.Validate(); Accepted = new(current, captured.ImageId); Accepted.Validate(); Status = "Изображение выбрано.";
     }
-    /// <summary>Последовательно выполняет чтения с собственным сроком и безопасным журналом времени; ошибки не дают права выбора или записи.</summary>
+    /// <summary>Serializes reads with an owned deadline and safe timing logs; errors never grant selection or write authority.</summary>
     private AsyncUiCommand Command(Func<CancellationToken, Task> action, Func<bool> allowed) => new(async (_, token) =>
     {
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew(); string outcome = "Completed";
@@ -143,18 +143,18 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     {
         if (PropertyChanged is { } changed)
             foreach (PropertyChangedEventHandler subscriber in changed.GetInvocationList())
-                try { subscriber(this, new(null)); } catch { /* Ошибка представления не может оставить чтение без владельца или стереть принятие. */ }
+                try { subscriber(this, new(null)); } catch { /* A view failure cannot orphan the read or erase acceptance. */ }
         foreach (var command in new[] { LoadCommand, NextCommand, PreviousCommand, ReadDocumentCommand, AcceptCommand })
-            try { command?.NotifyCanExecuteChanged(); } catch { /* Допуск остаётся во владении модели. */ }
+            try { command?.NotifyCanExecuteChanged(); } catch { /* Admission remains model-owned. */ }
     }
-    /// <summary>Отменяет и ожидает конечные задачи чтения и принятия; заимствованная среда и прежнее корневое выделение сохраняются.</summary>
+    /// <summary>Cancels and joins finite read/accept tasks; borrowed runtime and prior root selection remain untouched.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainObservedAsync(completion); return new(shutdown);
     }
-    /// <summary>Устанавливает одно наблюдение закрытия до возможного повторного входа из отмены; наблюдает завершение всех чтений и команд.</summary>
+    /// <summary>Installs one close observation before cancellation can reenter; observes all read and command completion.</summary>
     private async Task DrainObservedAsync(TaskCompletionSource completion)
     {
         try

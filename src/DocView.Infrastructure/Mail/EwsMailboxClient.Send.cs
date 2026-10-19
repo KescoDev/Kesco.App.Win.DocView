@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class EwsMailboxClient
 {
-    /// <summary>Создаёт один черновик со всеми готовыми вложениями, затем отправляет точный черновик и сохраняет копию в Sent Items.</summary>
+    /// <summary>Creates one draft with all finished attachments, then sends that exact draft and saves a Sent Items copy.</summary>
     /// <remarks>The DeliveryCoordinator must have persisted its irreversible dispatch barrier before calling.
     /// UID is the original intent, not a new random ID per retry. A missing reply never permits a new send.
     /// EWS/HTTP failure after creating the draft conservatively leaves Unknown; no DeleteItem cleanup is guessed.</remarks>
@@ -40,8 +40,8 @@ public sealed partial class EwsMailboxClient
             catch (Exception error) when (error is not OutOfMemoryException)
             { return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable); }
         }
-        // Устанавливаем проверку подлинности Windows запросом только для чтения до работы с черновиком. Запросы подлинности
-        // могут повторить это чтение; содержимое ни одного из изменений нельзя сериализовать второй раз.
+        // Establish Windows authentication with a read-only request before touching a draft. Auth challenges
+        // may repeat this read; neither mutation's content can be serialized a second time.
         try
         {
             var folder = await CallAsync("GetFolder", new XElement(M + "GetFolder",
@@ -69,13 +69,13 @@ public sealed partial class EwsMailboxClient
                     new XAttribute("ChangeKey", Identifier(id, "ChangeKey")))),
                 new XElement(M + "SavedItemFolderId", new XElement(T + "FolderId", new XAttribute("Id", options.SentFolderId))));
             _ = await CallAsync("SendItem", send, token).ConfigureAwait(false);
-            // SendItem не возвращает идентификатор отправленной копии. Только точное доказательство UID завершает сопоставление рабочего результата.
+            // SendItem does not return the sent copy's ID. Only exact UID evidence can finish business correlation.
             return await ReconcileAsync(draft.IntentId, draft.ActorId, token).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OutOfMemoryException) { return Unknown(draft.IntentId); }
     }
 
-    /// <summary>Запрашивает только исходный отправленный UID и связывает существующие предметные строки; создание черновика и отправку не повторяет.</summary>
+    /// <summary>Queries only the original sent UID and correlates existing business rows; no draft/create/send retry.</summary>
     public async ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token)
     {
         Actor(actorId);

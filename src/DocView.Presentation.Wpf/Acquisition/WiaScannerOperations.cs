@@ -6,7 +6,7 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Операции WIA Automation выполняются только в изолированном системном помощнике STA, а не потоке приложения.</summary>
+/// <summary>WIA Automation operations executed only in the isolated STA native helper, never on the desktop thread.</summary>
 /// <remarks>Device defaults are preserved unless explicitly requested. Parent job bounds memory/lifetime and
 /// cancels a blocking driver by terminating its owned helper. No CommonDialog, profile rewrite or server access.</remarks>
 internal static class WiaScannerOperations
@@ -68,7 +68,7 @@ internal static class WiaScannerOperations
             if (capture.DpiY is { } dpiY) Set(scanProperties, 6148, dpiY);
             if (capture.Feed != ScannerFeedMode.Default)
                 Set(properties, 3088, capture.Feed switch { ScannerFeedMode.Flatbed => 2, ScannerFeedMode.Feeder => 1, ScannerFeedMode.DuplexFrontFirst => 1 | 4 | 8, _ => throw new InvalidDataException() });
-            // Двусторонняя передача требует обеих сторон; нечётный предел не должен молча отбрасывать обратную сторону.
+            // A duplex transfer requires both sides; an odd limit must never silently discard the back side.
             int feed = ReadInt(properties, 3088) ?? 2;
             bool duplex = (feed & 4) != 0;
             if (duplex && capture.MaximumPages % 2 != 0) return new(DeliveryIssue.Invalid);
@@ -82,7 +82,7 @@ internal static class WiaScannerOperations
                 catch (COMException error) when (error.HResult == unchecked((int)0x80210003) && files.Count > 0) { break; } // WIA_ERROR_PAPER_EMPTY.
                 dynamic image = Own(transferred);
                 if (!string.Equals(Convert.ToString(image.FormatID), Tiff, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(); // WIA может вернуть предпочитаемый формат вместо запрошенного TIFF.
+                    throw new InvalidDataException(); // WIA may return preferred format instead of requested TIFF.
                 int frameCount = Convert.ToInt32(image.FrameCount);
                 if (frameCount <= 0 || pages + frameCount > capture.MaximumPages || duplex && frameCount % 2 != 0) throw new InvalidDataException();
                 string name = files.Count.ToString("D3", System.Globalization.CultureInfo.InvariantCulture) + ".tif";
@@ -92,7 +92,7 @@ internal static class WiaScannerOperations
                 total += length;
                 if (length <= 0 || total > 512L * 1024 * 1024) throw new InvalidDataException();
                 files.Add(new(name, pages + 1, frameCount, length)); pages += frameCount;
-                // Освобождаем собственные буферы изображений внешнего кода до запроса следующей страницы у драйвера.
+                // Release native image buffers before asking the driver for another page.
                 owned.Remove(transferred); Marshal.FinalReleaseComObject(transferred);
                 if (capture.Feed == ScannerFeedMode.Flatbed || (ReadInt(properties, 3088) ?? 2) == 2) break;
             }

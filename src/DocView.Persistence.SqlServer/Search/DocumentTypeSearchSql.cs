@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Определяет выбранные типы на сервере внутри атомарной транзакции найденного.</summary>
+/// <summary>Resolves type selections on the server within the atomic found-set transaction.</summary>
 /// <remarks>Preserves legacy S relationships and inclusive L/R descendant ranges. DIV-018 unions every selector;
 /// DIV-019 missing roots contribute no IDs. A single XML parameter supports SQL2008R2 without scalar-ID limits.
 /// Catalog IDs remain server-side, and the final document view still enforces authorization. No catalog writes.</remarks>
 internal static class DocumentTypeSearchSql
 {
-    /// <summary>Регистрирует ограниченный XML-параметр выбора и однократно создаёт различные совпавшие идентификаторы типов.</summary>
+    /// <summary>Registers a bounded XML selection parameter and materializes distinct matching type IDs once.</summary>
     /// <remarks>documentTypeColumn is a fixed provider-owned alias/column supplied by the document or linked-document
     /// compiler, never UI/XML input. It allows DIV-025 to reuse the same catalog union without querying it twice.</remarks>
     internal static string Compile(DocumentTypeCriterion criterion, string key, List<string> declarations, Dictionary<string, object?> parameters,

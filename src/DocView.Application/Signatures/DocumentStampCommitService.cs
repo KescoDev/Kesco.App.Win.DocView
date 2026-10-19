@@ -5,42 +5,42 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Фактический результат операции штампа, включая отказ из-за локальных правок и неопределённую внешнюю фиксацию.</summary>
+/// <summary>Actual stamp workflow outcome, including local dirty-state refusal and an uncertain external commit.</summary>
 public enum DocumentStampCommitOutcome
 {
-    /// <summary>Поставщик вернул проверенную фактическую серверную строку.</summary>
+    /// <summary>The provider returned a validated actual server row.</summary>
     Committed,
-    /// <summary>Текущая возможность не разрешает размещение.</summary>
+    /// <summary>Current capability does not permit placement.</summary>
     Denied,
-    /// <summary>Зафиксированный источник или проверка страницы изменились.</summary>
+    /// <summary>The captured source or page review changed.</summary>
     Conflict,
-    /// <summary>Существующий несохранённый черновик нужно сохранить через общий механизм до размещения.</summary>
+    /// <summary>An existing unsaved draft must be saved through B13 before placement.</summary>
     DraftDecisionRequired,
-    /// <summary>Конкурирующая ограниченная операция владельца помешала допуску.</summary>
+    /// <summary>A competing bounded owner operation prevented admission.</summary>
     Busy,
-    /// <summary>Отмена замечена до передачи поставщику записи.</summary>
+    /// <summary>Cancellation was observed before submission to the write provider.</summary>
     Cancelled,
-    /// <summary>Операция завершилась ошибкой без неопределённой записи.</summary>
+    /// <summary>The operation failed with no uncertain write.</summary>
     Failed,
-    /// <summary>Запись могла зафиксироваться; перед новой попыткой нужна явная свежая проверка.</summary>
+    /// <summary>A write might have committed; explicit fresh review is required before another attempt.</summary>
     Unknown
 }
 
-/// <summary>Завершение одной операции штампа; только Committed содержит фактическую квитанцию подписи.</summary>
+/// <summary>One stamp operation's completion; only Committed contains an actual signature receipt.</summary>
 public sealed record DocumentStampCommitResult(DocumentStampCommitOutcome Outcome, DocumentSignatureReceipt? Receipt = null);
 
-/// <summary>Типизированная зарезервированная операция, общая для начального размещения указателем и явного восстановления истории с сохранением геометрии.</summary>
+/// <summary>Typed reserved operation shared by initial pointer placement and explicit geometry-preserving history restore.</summary>
 internal sealed record DocumentStampWriteRequest(DocumentSignatureSnapshot Baseline, DocumentStampPageReview Page,
     DocumentSignatureIntent Intent, DocumentStampWriteGuard Guard);
 
-/// <summary>Граница восстановления истории; обычная вставка подписи не обходит проверки штампов БД.</summary>
+/// <summary>History restoration seam; ordinary signature insertion cannot bypass DB stamp guards.</summary>
 public interface IDocumentStampHistoryRestorer
 {
-    /// <summary>Восстанавливает удалённый штамп своего исполнителя с текущими правами определения и исходной геометрией; без автоматического повтора.</summary>
+    /// <summary>Restores one own-actor removed stamp with current definition rights and the original geometry; no automatic retry.</summary>
     Task<DocumentStampCommitResult> RestoreAsync(DocumentSignatureSnapshot expected, DocumentPropertySignature removed, CancellationToken token);
 }
 
-/// <summary>Фиксирует одно зафиксированное предложение штампа через общее владение чистым источником и защищённый адаптер БД.</summary>
+/// <summary>Commits one captured stamp proposal through shared clean-source ownership and the guarded DB adapter.</summary>
 /// <remarks>Caller owns the awaited task and immutable proposal. One 30-second deadline includes registry/queue,
 /// fresh review and the provider; no UI context or automatic retries. Cancellation completion also waits for
 /// already-running finite queue work/owned cleanup, rather than abandoning a request that could write later.
@@ -51,7 +51,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
     DocumentSignatureService signatures, IDocumentStampPlacementStore store, ILogger<DocumentStampCommitService> logger,
     DocumentStampCatalogService catalog) : IDocumentStampHistoryRestorer
 {
-    /// <summary>Выполняет одну допущенную попытку размещения на чистом источнике; не открывает физический редактор подписанного изображения.</summary>
+    /// <summary>Attempts one admitted clean-source placement; it never opens a physical editor for a signed image.</summary>
     public Task<DocumentStampCommitResult> CommitAsync(DocumentStampPlacementProposal proposal, CancellationToken token)
     {
         Validate(proposal);
@@ -63,7 +63,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
         return RunAsync(new(draft.Baseline, proposal.Page, intent, guard), token);
     }
 
-    /// <summary>Управляет ограниченным допуском и завершением записи начального размещения и истории; закрытые геометрия и байты не записываются.</summary>
+    /// <summary>Owns finite admission/write completion for both initial placement and history; records no private geometry/bytes.</summary>
     private async Task<DocumentStampCommitResult> RunAsync(DocumentStampWriteRequest request, CancellationToken token)
     {
         using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
@@ -93,7 +93,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
         }
     }
 
-    /// <summary>Принимает явно проверенный свежий снимок подписания после Unknown; не повторяет установку и не удаляет штамп.</summary>
+    /// <summary>Acknowledges an explicitly reviewed fresh signing snapshot after Unknown; no stamp is retried or removed.</summary>
     /// <remarks>Parent must first show the refreshed signatures/result to the user. This verifies that review again,
     /// then lifts only the local uncertainty gate. An old frozen editor still must be closed/reopened explicitly.</remarks>
     public async Task<bool> AcknowledgeReconciliationAsync(DocumentSignatureSnapshot reviewed, CancellationToken token)
@@ -108,7 +108,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
         return cleared;
     }
 
-    /// <summary>Выполняется только при резервировании чистого источника очередью реестра или владельца; только этот путь вызывает интерфейс записи.</summary>
+    /// <summary>Runs only while the registry/owner queue reserves this clean source; only this path calls the write port.</summary>
     internal async Task<DocumentStampCommitResult> WriteReservedAsync(DocumentStampWriteRequest request, CancellationToken token)
     {
         bool submitted = false;
@@ -136,7 +136,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
                 receipt.Snapshot!.Properties.Signatures.SingleOrDefault(x => x.Id == row.Id) != row ||
                 !receipt.Snapshot.Properties.Signatures.Where(x => x.Id != row.Id).SequenceEqual(expected.Properties.Signatures))
                 throw new InvalidDataException("Invalid stamp receipt.");
-            // Сервер владеет фактическим углом штампа. Не требуем равенства запрошенному начальному нулю.
+            // The server owns the actual stamp angle. Do not require it to equal the requested initial zero.
             return new(DocumentStampCommitOutcome.Committed, receipt);
         }
         catch (DocumentSignatureException error)
@@ -150,7 +150,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
         }
     }
 
-    /// <summary>Отклоняет несовпадающие просмотры и неподдерживаемое зафиксированное размещение до резервирования источника и обращения к поставщику.</summary>
+    /// <summary>Rejects mismatched previews and unsupported captured placement before reserving a source or touching a provider.</summary>
     private static void Validate(DocumentStampPlacementProposal proposal)
     {
         ArgumentNullException.ThrowIfNull(proposal);

@@ -3,14 +3,14 @@ using System.Net.Sockets;
 
 namespace DocView.Simulation;
 
-/// <summary>Одна явная передача в воспроизводимом сценарии стенда, включая неверные данные и намеренную потерю.</summary>
+/// <summary>One explicit wire delivery in a reproducible stand script, including malformed data and deliberate loss.</summary>
 /// <remarks>Caller owns the bytes and must not modify them until replay completes. Delay is a one-shot test scenario delay.</remarks>
 public sealed record SimulatedDatagram(ReadOnlyMemory<byte> Bytes, TimeSpan Delay = default, bool Drop = false);
 
-/// <summary>Отправитель только стенда для неизменного протокола UDP; получателя SQL не регистрирует.</summary>
+/// <summary>Stand-only sender for the unchanged UDP wire contract; never registers a SQL recipient.</summary>
 public static class UdpNotificationSimulator
 {
-    /// <summary>Воспроизводит не более 10000 пакетов в переданном порядке только на локальный адрес; повтор, перестановка и потеря явно заданы сценарием.</summary>
+    /// <summary>Replays at most 10,000 packets in supplied order to loopback only; repeat/reorder/drop are explicit script data.</summary>
     /// <remarks>The caller awaits the task; this method owns/disposes its socket, honors cancellation and performs no retries.
     /// Delivery is best effort, just as production UDP; completion is not proof the receiver applied an update.</remarks>
     public static async Task ReplayAsync(IPEndPoint target, IReadOnlyList<SimulatedDatagram> script, CancellationToken cancellationToken)

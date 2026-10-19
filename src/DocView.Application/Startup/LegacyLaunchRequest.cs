@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Замкнутый набор команд запуска; получение команды не даёт архивного доступа и не разрешает действие.</summary>
+/// <summary>Closed launch commands; receiving a command never grants archive access or authorizes an effect.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(ActivateLaunch), "activate")]
 [JsonDerivedType(typeof(TrayLaunch), "tray")]
@@ -20,10 +20,10 @@ namespace DocView.Application;
 [JsonDerivedType(typeof(LegacySendDocsLaunch), "legacy-senddocs")]
 public abstract record LegacyLaunchCommand
 {
-    /// <summary>Не раскрывает закрытые аргументы команд при случайном структурированном журналировании.</summary>
+    /// <summary>Does not expose private command arguments through accidental structured logging.</summary>
     public sealed override string ToString() => GetType().Name;
 
-    /// <summary>Проверяет десериализованные значения и результат разбора без ввода-вывода и проверки полномочий.</summary>
+    /// <summary>Validates deserialized values as well as parser output, without IO or authority checks.</summary>
     public void Validate()
     {
         switch (this)
@@ -67,40 +67,40 @@ public abstract record LegacyLaunchCommand
     }
 }
 
-/// <summary>Восстановить и активировать основное окно владельца.</summary>
+/// <summary>Restore/activate the owning main window.</summary>
 public sealed record ActivateLaunch : LegacyLaunchCommand;
-/// <summary>Исходный запрос из области уведомлений; обработчики сообщают фактически доступное поведение представления.</summary>
+/// <summary>Source tray request; consumers report the actual available presentation behavior.</summary>
 public sealed record TrayLaunch : LegacyLaunchCommand;
-/// <summary>Запрос закрытия, равнозначный пользовательскому; отмена при несохранённых правках должна оставаться доступной.</summary>
+/// <summary>User-equivalent close request; dirty Cancel must remain available.</summary>
 public sealed record ExitLaunch : LegacyLaunchCommand;
-/// <summary>Идентификатор изображения может определить реальный документ; -2 означает исходное представление по умолчанию, страница нумеруется с единицы.</summary>
+/// <summary>Image identity may determine the real document; -2 means the source default rendition, page is one-based.</summary>
 public sealed record OpenDocumentLaunch(int? DocumentId, int? ImageId, int Page = 1, bool NewWindow = true, bool Replicate = false) : LegacyLaunchCommand;
-/// <summary>Зафиксированное локальное или UNC-имя файла или каталога; существование и полномочия получения проверяет обработчик.</summary>
+/// <summary>Captured local/UNC file or directory name; existence and acquisition authority belong to a consumer.</summary>
 public sealed record OpenFileLaunch(string Path) : LegacyLaunchCommand;
-/// <summary>Исходный путь каталога, независимо определяемый и разрешаемый существующей навигацией.</summary>
+/// <summary>Original catalog path, independently resolved/authorized by existing navigation.</summary>
 public sealed record OpenCatalogLaunch(string Path) : LegacyLaunchCommand;
-/// <summary>Исходные отделённые критерии поиска; маршрут обратного вызова отделён от поиска и SQL.</summary>
+/// <summary>Original detached search criteria; callback routing is separate from search/SQL.</summary>
 public sealed record SearchLaunch(string CriteriaXml, LaunchCallback? Callback = null) : LegacyLaunchCommand;
-/// <summary>Предварительно заполняет управляемый редактор внутреннего сообщения; разбор команды напрямую не отправляет.</summary>
+/// <summary>Prefills an owned internal message composer; never sends directly from command parsing.</summary>
 public sealed record ComposeMessageLaunch(int DocumentId, string Message, ImmutableArray<int> EmployeeIds, bool OpenDocument = false, bool CheckAll = false) : LegacyLaunchCommand;
-/// <summary>Исходные критерии чтения Similar и владелец ответа без выдуманного необязательного сетевого обратного вызова.</summary>
+/// <summary>Original Similar read criteria and response owner, with no optional network callback invented.</summary>
 public sealed record CheckSimilarLaunch(int TypeId, string Number, DateOnly? Date, int DocumentId, LaunchCallback Callback,
     ImmutableArray<int> PersonIds = default, byte PersonSearchMode = 0, bool ReturnElectronicForm = false) : LegacyLaunchCommand
 {
-    /// <summary>Старые вызовы и отсутствующие переданные поля сохраняют исходный пустой список лиц.</summary>
+    /// <summary>Old callers and transported missing fields retain the original empty person list.</summary>
     public ImmutableArray<int> PersonIds { get; init; } = PersonIds.IsDefault ? [] : PersonIds;
 }
-/// <summary>Исходный переключатель диагностической консоли; не разрешает журналировать исходные аргументы.</summary>
+/// <summary>Source diagnostic console switch; this does not permit raw argument logging.</summary>
 public sealed record ConsoleLaunch(bool Enabled) : LegacyLaunchCommand;
-/// <summary>Зафиксированные идентификаторы исходной подготовки и подтверждения печати.</summary>
+/// <summary>Captured identities for the original print preparation/confirmation workflow.</summary>
 public sealed record PrintDocumentsLaunch(ImmutableArray<int> DocumentIds) : LegacyLaunchCommand;
-/// <summary>Исходный действующий метод SendDoc только разбирал значения и не выполнял отправку.</summary>
+/// <summary>The original active SendDoc method only parsed values and performed no send.</summary>
 public sealed record LegacySendDocsLaunch(ImmutableArray<int> DocumentIds, int MaximumFileBytes, string Email) : LegacyLaunchCommand;
 
-/// <summary>Зафиксированные прежние параметры ответа; не являются неявным разрешением обращаться к переданному адресу.</summary>
+/// <summary>Captured legacy response parameters; never an implicit permission to contact a supplied address.</summary>
 public sealed record LaunchCallback(long? WindowHandle, string Control, string Key, string Url)
 {
-    /// <summary>Ограничивает исходный идентификатор ответа; проверка полномочий обработчиком обязательна.</summary>
+    /// <summary>Bounds the original response identity; consumer authorization remains mandatory.</summary>
     public void Validate()
     {
         if (WindowHandle is <= 0 || WindowHandle is null && (string.IsNullOrEmpty(Key) || string.IsNullOrEmpty(Control) || string.IsNullOrEmpty(Url)) ||
@@ -111,14 +111,14 @@ public sealed record LaunchCallback(long? WindowHandle, string Control, string K
     public override string ToString() => nameof(LaunchCallback);
 }
 
-/// <summary>Один ограниченный закрытый пакет. Идентификатор запроса устраняет дубликаты доставки, но не предоставляет полномочий документа.</summary>
+/// <summary>One bounded private packet. Request identity deduplicates delivery; it is not document authority.</summary>
 public sealed record LegacyLaunchRequest(Guid RequestId, DateTimeOffset IssuedAtUtc, ImmutableArray<LegacyLaunchCommand> Commands)
 {
-    /// <summary>Ограниченная ёмкость метаданных команды и XML, независимая от размеров содержимого документов.</summary>
+    /// <summary>Bounded command/XML metadata capacity, independent of document content sizes.</summary>
     public const int MaximumCharacters = 32768;
-    /// <summary>Не более одного ограниченного набора в транспортном пакете.</summary>
+    /// <summary>At most one bounded batch per transport packet.</summary>
     public const int MaximumCommands = 32;
-    /// <summary>Проверяет переданный неизменный ввод; фактические проверки времени, дубликатов и прав выполняются при диспетчеризации.</summary>
+    /// <summary>Validates transported immutable input; actual issue-time/duplicate/rights gates belong to dispatch.</summary>
     public void Validate()
     {
         if (RequestId == Guid.Empty || Commands.IsDefaultOrEmpty || Commands.Length > MaximumCommands || IssuedAtUtc.Offset != TimeSpan.Zero)
@@ -129,34 +129,34 @@ public sealed record LegacyLaunchRequest(Guid RequestId, DateTimeOffset IssuedAt
     public override string ToString() => nameof(LegacyLaunchRequest);
 }
 
-/// <summary>Постоянная безопасная проблема запуска без пути, XML, текста сообщения и SQL.</summary>
+/// <summary>Fixed safe launch issue, containing no path/XML/message/SQL text.</summary>
 public sealed class LegacyLaunchException(string issueCode) : Exception(issueCode)
 {
-    /// <summary>Диагностический код из замкнутого набора, предоставляемый только доверенной реализацией.</summary>
+    /// <summary>Closed diagnostic code supplied only by trusted implementation.</summary>
     public string IssueCode { get; } = issueCode;
 }
 
-/// <summary>Транспортный допуск и фактическое выполнение намеренно имеют разные квитанции.</summary>
+/// <summary>Transport admission and actual execution are deliberately distinct receipts.</summary>
 public enum LegacyLaunchOutcome
 {
-    /// <summary>Принято, но ещё не выполнено.</summary>
+    /// <summary>Admitted but not yet executed.</summary>
     Queued,
-    /// <summary>Подключённый обработчик завершил запрос.</summary>
+    /// <summary>The connected consumer completed this request.</summary>
     Completed,
-    /// <summary>Исходная команда не имеет действия либо пользователь отказался от него.</summary>
+    /// <summary>The original command has no action or the user declined it.</summary>
     NoAction,
-    /// <summary>Явный отказ по возможности, полномочиям или проверке.</summary>
+    /// <summary>Explicit capability/authority/validation refusal.</summary>
     Refused,
-    /// <summary>Тот же идентификатор запроса уже зафиксирован; повторного выполнения нет.</summary>
+    /// <summary>The same request identity was already captured; no second execution.</summary>
     Duplicate,
-    /// <summary>Истёк конечный срок доставки или выполнения.</summary>
+    /// <summary>Its finite delivery/dispatch lifetime elapsed.</summary>
     Expired,
-    /// <summary>Ограниченная очередь или текущий интерфейс не могут принять запрос.</summary>
+    /// <summary>Bounded queue or current UI cannot accept it.</summary>
     Busy,
-    /// <summary>Завершение владельца отклоняет новую работу и дожидается существующих задач.</summary>
+    /// <summary>Owner shutdown refuses new work and drains existing tasks.</summary>
     ShuttingDown,
-    /// <summary>Результат транспорта или обработчика неизвестен; автоматическое повторение запрещено.</summary>
+    /// <summary>Transport or consumer outcome is unknown; automatic replay is prohibited.</summary>
     Unknown
 }
-/// <summary>Безопасный результат; идентификатор запроса служит только для связи, а не архивных полномочий.</summary>
+/// <summary>Safe result; request ID is correlation only and never archive authority.</summary>
 public sealed record LegacyLaunchReceipt(Guid RequestId, LegacyLaunchOutcome Outcome, string IssueCode);

@@ -6,7 +6,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Дублирует заимствованный дескриптор чтения только в собственный рабочий процесс задания; завершение ребёнка закрывает дубликат при любом пути.</summary>
+    /// <summary>Duplicates a borrowed read handle only into this job-owned worker; child termination closes the duplicate on every path.</summary>
     internal Task<PreparedEditingSource> PrepareHeldAsync(FileStream source, string preparedPath, string format, long bytes, CancellationToken token)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
@@ -15,7 +15,7 @@ internal sealed partial class EditingWorkerTransport
             request ?? throw new InvalidOperationException("Held source was not transferred."), SourcePreparationProtocol.MaximumRequestBytes, ct),
             ReadPreparationAsync, TimeSpan.FromMinutes(2), token, process =>
             {
-                // Маршалинг SafeHandle удерживает оба дескриптора в течение DuplicateHandle. Поиска пути интерфейса или источника нет.
+                // SafeHandle marshalling pins both handles through DuplicateHandle. No UI/source path lookup.
                 if (!DuplicateHandle(new IntPtr(-1), source.SafeFileHandle, process.SafeHandle,
                     out var duplicate, 0, false, 2)) throw new IOException("Held source transfer failed.");
                 request = new(duplicate.ToInt64(), preparedPath, format, bytes, source.IsAsync);

@@ -7,10 +7,10 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивные список входящих и исходящих факсов и панель зафиксированных свойств; поиск позднего файла явный.</summary>
+/// <summary>Passive incoming/outgoing fax list and captured properties panel; late file lookup is explicit.</summary>
 public sealed class FaxWindow : OwnedFeatureWindow
 {
-    /// <summary>Создаёт представление папки; кнопки изменений фиксируют выбранную строку до асинхронной работы.</summary>
+    /// <summary>Creates one folder view; mutation buttons capture its selected row before asynchronous work.</summary>
     public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null, IExternalListProfileStore? profiles = null)
         : this(model, release, new ExternalListProfileBinding(profiles, model.Request.Direction == FaxDirection.Incoming ? LegacyWorkspaceContext.FaxIn : LegacyWorkspaceContext.FaxOut)) { }
     private FaxWindow(FaxViewModel model, Func<ValueTask>? release, ExternalListProfileBinding profile) : base(model,
@@ -79,7 +79,7 @@ public sealed class FaxWindow : OwnedFeatureWindow
             if (!ReferenceEquals(shown, model.Page))
             {
                 shown = model.Page;
-                // Refresh очищает выделение модели представления, даже если новая порция содержит равные по значению неизменяемые строки.
+                // Refresh clears the VM selection even when the new page contains value-equal immutable rows.
                 list.UnselectAll(); list.ItemsSource = shown?.Items;
             }
         }

@@ -4,12 +4,12 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Переносимый ограниченный просмотр листа с точным уравнением компоновки и обрезки системного средства записи XPS.</summary>
+/// <summary>Portable bounded paper preview using precisely the layout/clipping equation used by the native XPS writer.</summary>
 /// <remarks>Caller supplies an actual already cropped/transformed/annotated page from the same captured request.
 /// The preview is not a print source: output preparation still renders at the driver DPI under independent Print rights.</remarks>
 public static class RasterPrintPreview
 {
-    /// <summary>Создаёт непрозрачный кадр листа BGRA; вызывающая сторона планирует CPU-работу через существующего ограниченного владельца отрисовки.</summary>
+    /// <summary>Composes one opaque BGRA paper frame; caller schedules this CPU work in its existing bounded render owner.</summary>
     public static PageFrame Create(PrintRequest request, PrintSurface surface, PrintRasterPage page,
         CancellationToken token, int maxEdge = 1600)
     {

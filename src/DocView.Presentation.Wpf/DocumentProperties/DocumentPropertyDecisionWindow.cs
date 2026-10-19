@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное асинхронное исходное предупреждение свойств; возвращает явный выбор для одной зафиксированной проверки.</summary>
+/// <summary>Owned asynchronous source property warning; it returns an explicit choice for one frozen review.</summary>
 /// <remarks>Closing or cancelling means Cancel. Number prompts offer edit/no-number, never a hidden continue-save.
 /// The View formats the named issue only; Application owns validity, approvals and the actual conditional write.</remarks>
 internal sealed class DocumentPropertyDecisionWindow : Window, IOwnedLookupWindow
@@ -43,7 +43,7 @@ internal sealed class DocumentPropertyDecisionWindow : Window, IOwnedLookupWindo
         DocumentPropertyIssue.CountryMismatch => "Страна указанных лиц не соответствует обычному применению этого типа документа. Подтвердите выбор.",
         _ => throw new ArgumentOutOfRangeException(nameof(issue))
     };
-    /// <summary>Завершается только после фактического закрытия собственного предупреждения.</summary>
+    /// <summary>Completes only after the owned prompt actually closes.</summary>
     internal Task<DocumentPropertyChoice> AskAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

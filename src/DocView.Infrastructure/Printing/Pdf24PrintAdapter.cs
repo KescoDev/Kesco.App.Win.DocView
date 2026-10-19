@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Необязательный обработчик командной строки PDF24 Reader для готового реального PDF печати, по умолчанию отключён.</summary>
+/// <summary>Optional PDF24 Reader CLI consumer of a finished native Print PDF, disabled by default.</summary>
 /// <remarks>Official Creator manual: /newWindow /printTo queue file. Reader exit does not identify a spooler
 /// job or prove physical printing, so every attempted launch stays Unknown without automatic replay. Deployment
 /// supplies the installed binary's pinned digest. No installer, PDF24 online service or synthetic PDF backend.</remarks>
@@ -22,8 +22,8 @@ public sealed class Pdf24PrintAdapter(string executable, string sha256, int acto
         var request = preparation.Request;
         if (!submissionEnabled || request.ActorId != actorId || request.Printer != printer)
             return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
-        // У Reader нет документированного интерфейса командной строки для копий и раскладки. Допускаем только одну копию после проверки при развёртывании,
-        // что установленный Reader и очередь сохраняют подготовленную геометрию PDF. Настройки нельзя молча игнорировать.
+        // Reader has no documented copies/layout CLI. Admit only one copy after deployment verifies that the
+        // installed Reader/queue preserves already prepared PDF geometry. Never silently ignore settings.
         if (!preparedLayoutValidated || request.Copies != 1)
             return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
         if (!request.IsValid() || preparation is not IPreparedPdf24Print pdf || preparation.PreparationIssue != DeliveryIssue.None
@@ -41,7 +41,7 @@ public sealed class Pdf24PrintAdapter(string executable, string sha256, int acto
                 || !Path.GetFileName(executable).Equals("pdf24-Reader.exe", StringComparison.OrdinalIgnoreCase)
                 || new DriveInfo(Path.GetPathRoot(executable)!).DriveType != DriveType.Fixed
                 || sha256.Length != 64 || !sha256.All(Uri.IsHexDigit)) return result;
-            // Закрепляем настроенный исполняемый файл от записи и замены на всё время жизни процесса.
+            // Keep the configured executable pinned against writes/replacement throughout its process lifetime.
             await using var binary = new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous);
             if (!Convert.ToHexString(await SHA256.HashDataAsync(binary, deadline.Token).ConfigureAwait(false)).Equals(sha256, StringComparison.OrdinalIgnoreCase))
                 return result;
@@ -67,7 +67,7 @@ public sealed class Pdf24PrintAdapter(string executable, string sha256, int acto
             using var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden };
             start.ArgumentList.Add("/newWindow"); start.ArgumentList.Add("/printTo"); start.ArgumentList.Add(printer); start.ArgumentList.Add(path);
-            // Внешний исполняемый файл не имеет частного барьера допуска. Даже потеря подтверждения запуска означает неопределённость.
+            // An external executable has no private admission barrier. Even lost launch acknowledgement is uncertain.
             launched = true;
             process = await Task.Run(() => Process.Start(start), deadline.Token).ConfigureAwait(false)
                 ?? throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
@@ -109,7 +109,7 @@ public sealed class Pdf24PrintAdapter(string executable, string sha256, int acto
         await gate.WaitAsync(token).ConfigureAwait(false);
         try { Cleanup(); return true; } catch { return false; } finally { gate.Release(); }
     }
-    /// <summary>Завершает принятые команды и освобождает только закрытые промежуточные файлы; неопределённую печать отозвать не может.</summary>
+    /// <summary>Drains admitted CLI work and releases private staging only; cannot retract an uncertain print.</summary>
     public async ValueTask DisposeAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);

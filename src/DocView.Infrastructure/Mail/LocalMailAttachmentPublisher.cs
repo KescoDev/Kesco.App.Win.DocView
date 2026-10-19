@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Локальная публикация вложения на постоянном томе без перезаписи; загруженный документ не выполняется.</summary>
+/// <summary>Local fixed-volume, no-overwrite attachment publication; never executes a downloaded document.</summary>
 public sealed class LocalMailAttachmentPublisher : IMailAttachmentPublisher
 {
     private static readonly SemaphoreSlim writes = new(2, 2);
@@ -52,7 +52,7 @@ public sealed class LocalMailAttachmentPublisher : IMailAttachmentPublisher
         catch { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
         finally
         {
-            // Допускается только промежуточное имя CreateNew этой попытки; опубликованное или прежнее назначение не удаляется.
+            // Only this attempt's CreateNew staging name is eligible; a published/previous destination is never removed.
             if (staging is not null && created)
             {
                 try { File.Delete(staging); }

@@ -47,7 +47,7 @@ public sealed partial class DocumentStampCommitService
         { return Finish(token.IsCancellationRequested ? DocumentStampCommitOutcome.Cancelled : DocumentStampCommitOutcome.Failed); }
         catch (Exception error)
         {
-            // Все фактические записи наблюдает и классифицирует RunAsync; сюда поступают только ошибки чтения и подготовки.
+            // All actual writes are observed and classified by RunAsync; only read/preparation failures arrive here.
             try { logger.LogWarning("Stamp history preparation failed with {ExceptionType}", error.GetType().Name); } catch { }
             return Finish(DocumentStampCommitOutcome.Failed);
         }

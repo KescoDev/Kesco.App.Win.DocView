@@ -6,31 +6,31 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Явный результат исходного диалога предупреждения о дубликатах; закрытие диалога всегда отменяет попытку сохранения.</summary>
+/// <summary>Explicit result of the source duplicate-warning dialog; closing the dialog always cancels the save attempt.</summary>
 public enum SimilarDocumentChoice
 {
-    /// <summary>Отмена без записи черновика и изменения найденных результатов.</summary>
+    /// <summary>Cancel without writing the draft or modifying found results.</summary>
     Cancel,
-    /// <summary>Сохранение существующего документа пользователя после обычных оставшихся подтверждений свойств.</summary>
+    /// <summary>Save the user's existing document after the normal remaining property confirmations.</summary>
     KeepOwn,
-    /// <summary>Запрос отдельного процесса объединения для выбранного видимого кандидата; автоматического объединения нет.</summary>
+    /// <summary>Request the separate B13 merge workflow for a selected visible candidate; never merges automatically.</summary>
     Merge
 }
 
-/// <summary>Отдельный результат диалога похожих документов; идентификатор цели допустим только для явно выбранного видимого кандидата объединения.</summary>
+/// <summary>Detached similarity dialog result; a target identity is valid only for an explicitly selected visible merge candidate.</summary>
 public sealed record SimilarDocumentDecision(SimilarDocumentChoice Choice, int? TargetDocumentId = null);
 
-/// <summary>Переносимая граница модального взаимодействия; реализация владеет окном и закрывает его при отмене.</summary>
+/// <summary>Portable modal interaction seam; implementation owns its window and dismisses it on cancellation.</summary>
 public interface IDocumentSimilarityInteraction
 {
-    /// <summary>Показывает уже загруженный исходный список предупреждения о дубликатах и возвращает конечное явное действие.</summary>
+    /// <summary>Shows the already loaded source duplicate-warning list and returns a finite, explicit action.</summary>
     Task<SimilarDocumentDecision> ChooseAsync(SimilarDocumentsViewModel viewModel, CancellationToken token);
 }
 
-/// <summary>Одна неизменяемая передача существующего документа на объединение; перед любым изменением необходимо повторно проверить полномочия и данные.</summary>
+/// <summary>One immutable existing-document merge handoff; B13 must reauthorize/review before any mutation.</summary>
 public sealed record DocumentPropertyMergeHandoff(DocumentPropertyReview Review, int TargetDocumentId);
 
-/// <summary>Переносимое состояние исходного диалога SimilarDocs: ограниченные страницы, три режима совпадения, явные сохранение своего документа, объединение и отмена.</summary>
+/// <summary>Portable source SimilarDocs dialog state: bounded pages, three matching modes, explicit leave/merge/cancel.</summary>
 /// <remarks>Created for a frozen property review. Calls run on the presentation context, with one owned cancellable read;
 /// controls disable overlapping input rather than retaining unbounded old result sets. Mode/page replacement clears
 /// selection. Owner awaits disposal before releasing the dialog/service; no timer, WPF or implicit save/merge.</remarks>
@@ -41,28 +41,28 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
     private Task? disposal;
     private bool stopping;
     private readonly LatestOperation additionalPages = new();
-    /// <summary>Загружается ограниченная фоновая порция без замены видимых кандидатов.</summary>
+    /// <summary>A bounded background portion is loading without replacing the visible candidates.</summary>
     public bool IsAppending { get; private set; }
-    /// <summary>Зафиксированный ввод существующего документа; элементы диалога не могут изменить эту проверку.</summary>
+    /// <summary>Captured existing-document input; no dialog control can mutate this review.</summary>
     public DocumentPropertyReview Review { get; }
-    /// <summary>Текущий исходный режим совпадения; начальный выбор определяется настройкой типа.</summary>
+    /// <summary>Current source matching mode; type-configured behavior is the initial choice.</summary>
     public SimilarDocumentMode Mode { get; private set; } = SimilarDocumentMode.TypeDefault;
-    /// <summary>Текущая отдельная область просмотра, никогда не весь набор совпадений.</summary>
+    /// <summary>Current detached viewport, never the complete match set.</summary>
     public SimilarDocumentPage? Page { get; private set; }
-    /// <summary>Исходное смещение страницы с нуля.</summary>
+    /// <summary>Zero-based source page offset.</summary>
     public int Offset { get; private set; }
-    /// <summary>Видимый выбор; очищается при начале загрузки новой страницы или режима.</summary>
+    /// <summary>Visible selection; cleared whenever a new page/mode starts loading.</summary>
     public int? SelectedDocumentId { get; private set; }
-    /// <summary>Состояние загрузки, ошибки или отзыва полномочий, используемое View без исследования исключений зависимостей.</summary>
+    /// <summary>Loading/error/revocation state used by the View without inspecting dependency exceptions.</summary>
     public string Status { get; private set; } = "Загрузка похожих документов…";
-    /// <summary>Только успешная текущая загрузка позволяет явное решение о сохранении своего документа или объединении.</summary>
+    /// <summary>Only a successful current load permits an explicit save-own/merge decision.</summary>
     public bool Loaded { get; private set; }
-    /// <summary>Принадлежащая модели команда читает один зафиксированный режим и смещение; повторные вызовы присоединяются к её задаче.</summary>
+    /// <summary>Owned command reads one captured mode/offset; duplicate invocations join its task.</summary>
     public AsyncUiCommand LoadCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Фиксирует одну проверку и связывает чтения со временем жизни попытки сохранения свойств владельца; ввод-вывод не выполняет.</summary>
+    /// <summary>Captures one review and links reads to the owning property's save-attempt lifetime; performs no I/O.</summary>
     public SimilarDocumentsViewModel(SimilarDocumentService service, DocumentPropertyReview review,
         ILogger logger, CancellationToken ownerToken)
     {
@@ -88,7 +88,7 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
         }, logger, _ => !stopping);
     }
 
-    /// <summary>Расширяет проверяемый список совпадений; изменённый режим делает запоздавшую порцию недействительной.</summary>
+    /// <summary>Extends the reviewed match list; a changed mode invalidates a late portion.</summary>
     public Task LoadMoreAsync()
     {
         if (stopping || IsAppending || LoadCommand.IsRunning || Page?.HasMore != true) return Task.CompletedTask;
@@ -102,13 +102,13 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
             busy => { IsAppending = busy; Changed(); }, lifetime.Token);
     }
 
-    /// <summary>Принимает выбор только из успешно загруженной видимой текущей страницы, а не произвольный идентификатор.</summary>
+    /// <summary>Accepts selection only from a successfully loaded visible current page, never an arbitrary ID.</summary>
     public void Select(int? documentId)
     {
         if (stopping || LoadCommand.IsRunning || !Loaded) return;
         SelectedDocumentId = documentId is { } id && Page!.Items.Any(x => x.DocumentId == id) ? id : null; Changed();
     }
-    /// <summary>Проверяет результат взаимодействия до сохранения свойств или передачи на объединение.</summary>
+    /// <summary>Validates the interaction result before property saving or handing off to B13.</summary>
     public bool Accepts(SimilarDocumentDecision decision) => !stopping && !LoadCommand.IsRunning && Loaded && decision.Choice switch
     {
         SimilarDocumentChoice.Cancel or SimilarDocumentChoice.KeepOwn => decision.TargetDocumentId is null,
@@ -116,10 +116,10 @@ public sealed class SimilarDocumentsViewModel : INotifyPropertyChanged, IAsyncDi
         _ => false
     };
     private void Changed() { if (!stopping) PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Отменяет своё единственное ожидающее чтение и дожидается команды до закрытия диалога владельцем.</summary>
+    /// <summary>Cancels its single pending read and joins command completion before the owner closes the dialog.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync() { stopping = true; lifetime.Cancel(); await LoadCommand.DisposeAsync(); await additionalPages.DisposeAsync(); lifetime.Dispose(); PropertyChanged = null; }
 }
 
-/// <summary>Ограниченное намерение перехода страницы в параметрах команды; смена режима обычно запрашивает нулевое смещение.</summary>
+/// <summary>Bounded page intent carried by command parameters; mode changes normally request offset zero.</summary>
 public sealed record SimilarDocumentViewport(SimilarDocumentMode Mode, int Offset);

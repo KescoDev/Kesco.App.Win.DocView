@@ -1,36 +1,36 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытая операция файла только с метаданными; предметные записи остаются непрозрачными изолированному рабочему процессу документов.</summary>
+/// <summary>Private metadata-only file operation; domain records remain opaque to the isolated document worker.</summary>
 /// <remarks>Only a trusted parent uses framed stdin. Root and JSON never appear in CLI/stdout diagnostics.
 /// ExpectedSha256 is conditional filesystem evidence, not server idempotency or content-save authority.</remarks>
 public sealed record PrivateJournalRequest(string Root, string Action, Guid OperationId, string? Record = null,
     string? ExpectedSha256 = null, bool Terminal = false, int Maximum = 0, int Version = 1);
 
-/// <summary>Ограниченные закрытые запись и подтверждение; ошибки — замкнутые коды без путей, содержимого и сообщений исключений.</summary>
+/// <summary>Bounded private record/acknowledgement; errors are closed codes without paths, payloads or exception messages.</summary>
 public sealed record PrivateJournalReply(Guid OperationId, string? Record = null, PrivateJournalRecord[]? Records = null,
     bool Written = false, string? Error = null, int Version = 1);
 
-/// <summary>Непрозрачная ожидающая запись, привязанная к имени файла GUID; родитель дополнительно проверяет предметную идентичность.</summary>
+/// <summary>Opaque pending record bound to its GUID filename; the parent additionally validates the domain identity.</summary>
 public sealed record PrivateJournalRecord(Guid OperationId, string Record);
 
-/// <summary>Технические область и пределы памяти, общие для рабочего процесса и транспорта журнала.</summary>
+/// <summary>Technical scope and memory limits shared by the worker and journal transport.</summary>
 public static class PrivateJournalProtocol
 {
-    /// <summary>Одна скалярная запись фазы JSON без байтов документа.</summary>
+    /// <summary>One scalar JSON phase record, never document bytes.</summary>
     public const int MaximumRecordBytes = 8192;
-    /// <summary>Одна пакетная команда с экранированием и доверенным корнем.</summary>
+    /// <summary>One framed command with escaping and trusted root.</summary>
     public const int MaximumRequestBytes = 32768;
-    /// <summary>Не более 256 ожидающих скалярных записей, включая накладные расходы экранирования JSON.</summary>
+    /// <summary>At most256 pending scalar records, including JSON escaping overhead.</summary>
     public const int MaximumReplyBytes = 4 * 1024 * 1024;
-    /// <summary>Ограниченный допуск восстановления и хранения; завершённые записи хранятся отдельно.</summary>
+    /// <summary>Bounded recovery/storage admission; completed records are kept separately.</summary>
     public const int MaximumPending = 256;
-    /// <summary>Буквальный контракт владения данного изолированного хранилища метаданных.</summary>
+    /// <summary>Literal ownership contract for this isolated metadata store.</summary>
     public const string Marker = "DOCVIEW-SAVE-JOURNAL-v1";
 
-    /// <summary>Закрытое место текущего пользователя по умолчанию, независимое от каталогов приложения и журналов.</summary>
+    /// <summary>Default per-user private location, independent of executable/log directories.</summary>
     public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "SaveJournal");
 
-    /// <summary>Разрешает только место пользователя по умолчанию либо уникальный тестовый каталог TEMP; сетевые, относительные и произвольные каталоги приложения запрещены.</summary>
+    /// <summary>Allows only the per-user default or one unique TEMP fixture; no network/relative/arbitrary application directory.</summary>
     public static string ValidateRoot(string root)
     {
         if (string.IsNullOrWhiteSpace(root) || root.Length > 2048 || !Path.IsPathFullyQualified(root) || root.StartsWith(@"\\", StringComparison.Ordinal))
@@ -45,7 +45,7 @@ public static class PrivateJournalProtocol
         throw new ArgumentException("Private journal root is outside its owned scope.");
     }
 
-    /// <summary>Отклоняет неизвестные версии и действия и противоречивые данные до изменения файловой системы.</summary>
+    /// <summary>Rejects unknown versions/actions and contradictory payloads before any filesystem mutation.</summary>
     public static void Validate(PrivateJournalRequest request)
     {
         ArgumentNullException.ThrowIfNull(request); _ = ValidateRoot(request.Root);

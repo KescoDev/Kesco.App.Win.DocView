@@ -21,7 +21,7 @@ internal sealed partial class DocumentWindow
             process.StartTime.ToUniversalTime().Ticks, process.SessionId, Stopwatch.GetTimestamp(), Stopwatch.Frequency,
             Stopwatch.GetElapsedTime(lifecycleStarted).TotalMilliseconds, closing, allowClose, cancelled);
         }
-        catch (Exception) { /* Ошибка диагностики не должна мешать закрытию собственного окна. */ }
+        catch (Exception) { /* Diagnostic failure must never prevent an owned window from closing. */ }
     }
     private void AttachCloseTrace()
     {

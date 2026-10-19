@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Simulation;
 
-/// <summary>Явный искусственный адаптер содержимого, каталога и копий стенда; рабочие файлы не ищет и не меняет.</summary>
+/// <summary>Explicit synthetic content/catalog/copy adapter for the B10 stand; does not discover or modify production files.</summary>
 /// <remarks>Composition supplies a captured-origin authorization callback, reused for every metadata/copy read.
 /// The fixture owns only immutable metadata and virtual copy roots. CompleteCopy is an explicit test event,
 /// never a timer or claim of production replication compatibility.</remarks>
@@ -26,15 +26,15 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
         lock (sync) return Task.FromResult<IReadOnlyDictionary<int, int>>(pages.Distinct().ToDictionary(x => x, x => rotations.GetValueOrDefault((imageId, x))));
     }
 
-    /// <summary>Заменяет метаданные искусственного документа без обхода независимого обработчика проверки доступа.</summary>
+    /// <summary>Overrides a synthetic document's metadata without bypassing the independent authorization callback.</summary>
     public void Set(DocumentContentSnapshot snapshot)
     { DocumentContentCatalog.Validate(snapshot, snapshot.DocumentId); lock (sync) documents[snapshot.DocumentId] = snapshot with { Images = snapshot.Images.ToArray() }; }
-    /// <summary>Публикует сохранённый поворот страницы для сценариев внешнего изменения; соответствующее событие представления отдельно вызывает тест.</summary>
+    /// <summary>Publishes a stored page rotation for external-change scenarios; caller raises the relevant view event separately.</summary>
     public void SetRotation(int imageId, int page, int quarterTurns)
     { if (imageId <= 0 || page < 0 || quarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(imageId)); lock (sync) rotations[(imageId, page)] = quarterTurns; }
-    /// <summary>Завершает только ранее поставленную в очередь искусственную копию; файловая система и импортированная БД не меняются.</summary>
+    /// <summary>Completes only a previously queued synthetic copy; no filesystem or imported database side effect.</summary>
     public bool CompleteCopy(int imageId) { lock (sync) { if (!pendingCopies.Remove(imageId)) return false; completedCopies.Add(imageId); return true; } }
-    /// <summary>Явное действие стенда завершает ожидающие виртуальные копии и возвращает идентификаторы документов для воспроизведения настоящих уведомлений.</summary>
+    /// <summary>Explicit stand action completes pending virtual copies and returns affected document IDs for real notification replay.</summary>
     public IReadOnlyList<int> CompletePendingCopies()
     {
         lock (sync)
@@ -44,7 +44,7 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
         }
     }
 
-    /// <summary>Возвращает явное наличие искусственных электронных данных без рабочего URL; переход разрешён только явно настроенному запасному маршруту имитатора.</summary>
+    /// <summary>Returns explicit synthetic electronic-data presence, with no production URL; only configured simulator fallback may navigate.</summary>
     public async Task<ElectronicFormMetadata?> ReadFormAsync(DocumentReadContext context, int documentId, CancellationToken token)
     {
         var snapshot = await ReadAsync(context, documentId, token).ConfigureAwait(false);
@@ -59,7 +59,7 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
         {
             if (!documents.TryGetValue(documentId, out var snapshot))
             {
-                // Постоянные явные демонстрационные версии; фактическая точность файлов и кодека проверяется отдельно на наборе примеров отрисовки.
+                // Stable explicit demo versions; actual file/codec fidelity is validated separately with the renderer corpus.
                 int first = checked(documentId * 10); var date = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
                 DocumentImageMetadata Image(int id, int days, int? printed = null) => new(id, documentId, date.AddDays(days), 1, date, 1,
                     printed is null ? 1 : 0, date, 1, "PDF", 3, 1000, printed, printed is null ? "" : "Тестовая печатная форма");
@@ -99,14 +99,14 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
     }
 }
 
-/// <summary>Ограниченная отрисовка искусственных данных только CPU, явно используемая демонстрационным интерфейсом; не заявляет точность PDF/TIFF.</summary>
+/// <summary>Bounded CPU-only synthetic renderer used explicitly in demo GUI; does not claim PDF/TIFF fidelity.</summary>
 /// <remarks>Composition owns/disposes it after view requests drain. Pixels transfer to the caller. One active computation,
 /// cancellable queued requests and owned CPU tasks prevent blocking the UI or unbounded parallel buffer allocation.</remarks>
 public sealed class SimulatedContentRenderer : IImagePageRenderer, IThumbnailImagePageRenderer
 {
     private readonly bool holdRenderingUntilCancelled;
     private readonly Action? renderingHeld;
-    /// <summary>Создаёт демонстрационное средство отрисовки, при необходимости удерживая отменяемый запрос для контролируемых сценариев завершения.</summary>
+    /// <summary>Creates a demo renderer, optionally holding a cancellable request for supervised shutdown scenarios.</summary>
     /// <remarks>The hold uses an uncompleted task, without polling or a timer. Its owning request/session must cancel it.
     /// The callback signals entry for deterministic test observation; this adapter is never the production codec.</remarks>
     public SimulatedContentRenderer(bool holdRenderingUntilCancelled = false, Action? renderingHeld = null)
@@ -153,6 +153,6 @@ public sealed class SimulatedContentRenderer : IImagePageRenderer, IThumbnailIma
         }
         finally { gate.Release(); }
     }
-    /// <summary>Отменяет активную и ожидающую работу и дожидается активного владельца CPU; заимствованные кадры остаются управляемыми ресурсами вызывающей стороны.</summary>
+    /// <summary>Cancels active/queued work and observes the active CPU owner; borrowed frames remain managed caller resources.</summary>
     public async ValueTask DisposeAsync() { if (disposed) return; disposed = true; lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false); gate.Release(); }
 }

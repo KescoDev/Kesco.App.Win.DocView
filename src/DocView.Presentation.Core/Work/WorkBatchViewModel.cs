@@ -5,25 +5,25 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Намерение размещения с тремя состояниями: null сохраняет смешанную группу; true/false явно добавляет или удаляет все выбранные документы.</summary>
+/// <summary>Tri-state placement intent: null preserves a mixed group; true/false explicitly adds/removes all selected documents.</summary>
 public sealed class WorkFolderChoice(WorkFolderKey key, string caption, bool? initial) : INotifyPropertyChanged
 {
     private bool? present = initial;
-    /// <summary>Зафиксированное разрешённое назначение сотрудника, включая корень null.</summary>
+    /// <summary>Captured authorized employee destination, including the null root.</summary>
     public WorkFolderKey Key { get; } = key;
-    /// <summary>Полный путь для виртуализированного списка папок WPF.</summary>
+    /// <summary>Full path for the virtualized WPF folder list.</summary>
     public string Caption { get; } = caption;
-    /// <summary>Исходное состояние принадлежности для выдачи только изменившихся намерений.</summary>
+    /// <summary>Original membership state used to emit only changed intent.</summary>
     public bool? Initial { get; } = initial;
-    /// <summary>Редактируемое намерение; возврат к null оставляет смешанную принадлежность без изменений.</summary>
+    /// <summary>Editable intent; returning to null leaves mixed membership untouched.</summary>
     public bool? Present { get => present; set { if (present == value) return; present = value; PropertyChanged?.Invoke(this, new(nameof(Present))); } }
-    /// <summary>Постоянный идентификатор автоматизации интерфейса.</summary>
+    /// <summary>Stable UI Automation identity.</summary>
     public string AutomationId => $"WorkChoice.{Key.EmployeeId}.{Key.FolderId ?? 0}";
-    /// <summary>Уведомляет привязки, не назначая работу с базой данных при изменении флажка.</summary>
+    /// <summary>Notifies bindings, without scheduling database work while a checkbox changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Событийный контроллер MVVM для изменений размещения зафиксированного множественного выбора или подтверждения завершения работы.</summary>
+/// <summary>Event-driven MVVM controller for captured multi-selection placement edits or end-work confirmation.</summary>
 /// <remarks>One bounded Channel (capacity 1), one owning consumer on the presentation context; no timers/polling.
 /// UI producers enqueue explicit actions. Duplicate actions share the active task; no unbounded backlog.
 /// Shutdown cancels I/O, completes the writer and drains every accepted command before releasing resources.
@@ -42,41 +42,41 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Однократно фиксирует сотрудника, документы и режим; навигация главного окна не может перенаправить операцию.</summary>
+    /// <summary>Captures employee, documents and mode once; main-window navigation cannot redirect the operation.</summary>
     public WorkBatchViewModel(int employeeId, IReadOnlyList<int> documentIds, bool endWork, WorkBatchService service, ArchiveBrowser browser, FolderCreator creator, WorkHistoryViewModel? history = null)
     { EmployeeId = employeeId; ids = documentIds.ToArray(); EndWork = endWork; this.service = service; this.browser = browser; this.creator = creator; this.history = history; consumer = ConsumeAsync(); }
-    /// <summary>Зафиксированный уполномоченный сотрудник задания; поставщик повторно проверяет этот идентификатор.</summary>
+    /// <summary>Captured authorized work employee; provider rechecks this identity.</summary>
     public int EmployeeId { get; }
-    /// <summary>Управление папками остаётся разрешённым только владельцу, даже когда работа разрешена замещением.</summary>
+    /// <summary>Folder administration remains own-only even when work is authorized by substitution.</summary>
     public bool CanManageFolders { get; private set; }
-    /// <summary>Завершение работы требует явного подтверждения и удаляет все размещения зафиксированного сотрудника.</summary>
+    /// <summary>End-work uses explicit confirmation and removes every placement of the captured employee.</summary>
     public bool EndWork { get; }
-    /// <summary>Явный выбор пользователя; остаётся false, пока пользователь не выберет прочтение сообщений.</summary>
+    /// <summary>Explicit user choice; remains false unless the user chooses message reading.</summary>
     public bool ReadMessages { get; set; }
-    /// <summary>Текущий разрешённый выбор; очищается до обновления и при ошибке чтения.</summary>
+    /// <summary>Current authorized selection; cleared before refresh and on read failure.</summary>
     public WorkBatchSnapshot? Snapshot { get; private set; }
-    /// <summary>Состояния папок из одной рабочей области или снимка без отдельного запроса на каждую папку.</summary>
+    /// <summary>Folder states from one workspace/snapshot, not a query for every folder.</summary>
     public IReadOnlyList<WorkFolderChoice> Folders { get; private set; } = [];
-    /// <summary>Понятный пользователю список зафиксированных документов; отображается в виртуализированном списке.</summary>
+    /// <summary>Human-readable captured document list; displayed in a virtualized list.</summary>
     public IReadOnlyList<string> Documents => Snapshot?.Documents.Select(x => $"{x.DocumentId}: {x.Title}").ToArray() ?? [];
-    /// <summary>Одна принятая операция владеет очередью и состоянием занятости интерфейса.</summary>
+    /// <summary>One accepted operation owns the queue and UI busy state.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Безопасный результат без исходной ошибки драйвера или содержимого сообщения.</summary>
+    /// <summary>Safe outcome without raw driver error or message content.</summary>
     public string Status { get; private set; } = "Загрузка…";
-    /// <summary>Сохраняемое требование согласования основного списка после записи принадлежности или папок.</summary>
+    /// <summary>Sticky reconciliation requirement for the main list after membership/folder writes.</summary>
     public bool RequiresOwnerRefresh { get; private set; }
-    /// <summary>Запрещает повторы после потенциально зафиксированной записи до успешного явного чтения.</summary>
+    /// <summary>Blocks retries after possibly committed writes until a successful explicit read.</summary>
     public bool RequiresRefresh { get; private set; }
-    /// <summary>Подтверждённые счётчики сохраняются при отмене последующей работы представления.</summary>
+    /// <summary>Confirmed counts survive cancellation of later presentation work.</summary>
     public WorkBatchReceipt? Receipt { get; private set; }
-    /// <summary>Принадлежащий модели дочерний редактор для создания назначения без изменения зафиксированных документов.</summary>
+    /// <summary>Owned child editor for creating a destination without changing captured documents.</summary>
     public IFolderNameEditor? FolderEditor { get; private set; }
-    /// <summary>Подтвердить можно только загруженное согласованное состояние; завершение работы требует хотя бы одного размещения.</summary>
+    /// <summary>Only loaded, reconciled state can be confirmed; end-work needs at least one placement.</summary>
     public bool CanApply => !disposed && !IsBusy && FolderEditor is null && !RequiresRefresh && Receipt is null && Snapshot is not null &&
         (!EndWork || Snapshot.Documents.Any(x => x.Placements.Count > 0));
-    /// <summary>Изменения состояния вызываются в контексте представления вызывающего кода.</summary>
+    /// <summary>State changes are raised on the caller's presentation context.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Явное обновление отбрасывает подготовленные изменения флажков и согласует неопределённую запись, не повторяя её.</summary>
+    /// <summary>Explicit refresh abandons staged checkbox changes and reconciles an uncertain write, without retrying it.</summary>
     public Task LoadAsync() => Enqueue(async () =>
     {
         Snapshot = null; Folders = []; Receipt = null; CanManageFolders = false;
@@ -89,7 +89,7 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
         Status = EndWork ? $"Завершить работу с документами: {ids.Length}? Архивные документы сохранятся. Непрочитанных: {snapshot.UnreadDocumentIds.Count}."
             : "Отметьте нужные папки. Неопределённая отметка сохраняет частичное расположение.";
     });
-    /// <summary>Фиксирует намерения флажков до постановки в очередь; открытие или отмена окна никогда не вызывают этот метод.</summary>
+    /// <summary>Captures checkbox intent before enqueueing; opening/cancelling the window never calls this method.</summary>
     public Task ApplyAsync()
     {
         if (IsBusy) return active;
@@ -105,15 +105,15 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
                 : $"Готово. Добавлено: {Receipt.Added}; удалено из работы: {Receipt.Removed}; прочитано документов: {Receipt.ReadDocuments}.";
         });
     }
-    /// <summary>Использует общий редактор папок с зафиксированным родителем; один дочерний редактор запрещает действия очереди до закрытия.</summary>
+    /// <summary>Reuses B03.01 with a captured parent; one child editor excludes queue actions until it closes.</summary>
     public IFolderNameEditor BeginCreateFolder(WorkFolderKey parent)
     {
         if (!CanCreateFolderAt(parent)) throw new InvalidOperationException("Folder creation unavailable.");
         FolderEditor = new FolderCreateViewModel(new(parent, "", [], true), creator); Changed(); return FolderEditor;
     }
-    /// <summary>Переносимые полномочия назначения, общие для Views и фактической операции начала; замещающие сотрудники не могут создавать папки.</summary>
+    /// <summary>Portable destination capability shared by Views and the actual begin operation; substitutes cannot create folders.</summary>
     public bool CanCreateFolderAt(WorkFolderKey? parent) => parent is { } key && CanManageFolders && CanApply && !EndWork && Folders.Any(x => x.Key == key);
-    /// <summary>Повторно загружает назначения после закрытия дочернего окна с сохранением подготовленных явных изменений существующих папок.</summary>
+    /// <summary>Reloads destinations after child close while preserving staged explicit changes in existing folders.</summary>
     public async Task CompleteCreateFolderAsync(IFolderNameEditor editor)
     {
         if (!ReferenceEquals(editor, FolderEditor)) return;
@@ -129,7 +129,7 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
             RequiresRefresh = false;
         });
     }
-    /// <summary>Однократно вычисляет счётчики принадлежности, затем последовательно строит пути, избегая обращений к базе на каждую папку и квадратичных обходов.</summary>
+    /// <summary>Computes membership counts once, then iteratively constructs paths; avoids per-folder database calls and quadratic scans.</summary>
     private void BuildFolders(ArchiveWorkspace workspace, WorkBatchSnapshot snapshot)
     {
         var counts = snapshot.Documents.SelectMany(x => x.Placements).GroupBy(x => x.Folder).ToDictionary(x => x.Key, x => x.Count());
@@ -142,7 +142,7 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
         }
         Folders = result.AsReadOnly();
     }
-    /// <summary>Принимает не более одной команды; второе событие наблюдает ту же задачу, не дублируя запись.</summary>
+    /// <summary>Accepts at most one command; a second event observes the same task instead of duplicating a write.</summary>
     private Task Enqueue(Func<Task> action)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -153,7 +153,7 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
         if (!queue.Writer.TryWrite(new(action, completion))) throw new InvalidOperationException("Work queue invariant violated.");
         Changed(); return active;
     }
-    /// <summary>Единственный потребитель ожидает реальные события, наблюдает ошибки и завершает каждую принятую команду, в том числе при остановке.</summary>
+    /// <summary>Single consumer awaits actual events, observes errors and completes every accepted command, including during shutdown.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var job in queue.Reader.ReadAllAsync())
@@ -167,7 +167,7 @@ public sealed class WorkBatchViewModel : INotifyPropertyChanged, IAsyncDisposabl
         }
     }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Останавливает производителей, отменяет ввод-вывод и ожидает завершения потребителя и дочернего окна без блокировки потока интерфейса.</summary>
+    /// <summary>Stops producers, cancels I/O and awaits consumer/child completion; no UI-thread blocking.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     { disposed = true; lifetime.Cancel(); queue.Writer.TryComplete(); if (FolderEditor is { } child) await child.DisposeAsync(); await consumer; lifetime.Dispose(); }

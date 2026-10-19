@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Постепенно загружаемые базовые миниатюры редактора, выполняемые последовательно в заимствованном контексте представления.</summary>
+/// <summary>Incremental base-only editor thumbnails, serialized on the borrowed presentation context.</summary>
 public sealed partial class DocumentEditorViewModel
 {
     private EditorThumbnailWork? thumbnailWork;
@@ -19,19 +19,19 @@ public sealed partial class DocumentEditorViewModel
     private readonly Dictionary<Guid, (EditingPage Page, ThumbnailRefusal Failure)> thumbnailFailures = [];
     private readonly Dictionary<Guid, ThumbnailRefusal> thumbnailArtifactFailures = [];
     private TimeProvider thumbnailClock = TimeProvider.System;
-    /// <summary>Страницы-кандидаты, отклонённые сохранёнными правилами допуска после ошибки, а не вызовами собственного механизма.</summary>
+    /// <summary>Page candidates rejected by retained failure admission, not native calls.</summary>
     public long ThumbnailRetrySuppressedCount { get; private set; }
-    /// <summary>Фактические допуски ExecuteAsync миниатюр, отдельные от запросов основной страницы.</summary>
+    /// <summary>Actual thumbnail ExecuteAsync admissions, separate from main-page requests.</summary>
     public long ThumbnailExecuteCount { get; private set; }
-    /// <summary>Только созданные строки области просмотра в текущем порядке вызывающего кода.</summary>
+    /// <summary>Only realized viewport rows, in current caller order.</summary>
     public IReadOnlyList<EditingPageThumbnail> VisibleThumbnails => visibleThumbnails;
-    /// <summary>Указывает наличие незавершённых запросов у единственного ограниченного потребителя.</summary>
+    /// <summary>Whether the single bounded consumer has unsettled demand.</summary>
     public bool IsLoadingThumbnails => loadingThumbnails;
-    /// <summary>Безопасная ошибка всего запроса; ошибки страниц остаются в их постоянных строках.</summary>
+    /// <summary>Safe request-wide failure; page errors remain on their stable rows.</summary>
     public string ThumbnailError => thumbnailError;
     internal bool IsThumbnailProjectionReady => !resolving && !projecting && projection is not null;
 
-    /// <summary>Сохраняет готовые строки и ещё нужные ожидающие страницы; один последовательный исполнитель загружает недостающие базовые представления.</summary>
+    /// <summary>Retains ready rows and still-needed pending pages; one sequential worker loads missing base renditions.</summary>
     /// <remarks>At most128 realized pages, no editor prefetch. Each read has a30-second deadline and owner lifetime.
     /// Authority and physical identity precede publication. Superseded callers no longer own retained work.</remarks>
     public Task SetThumbnailViewportAsync(IReadOnlyList<Guid> pages, CancellationToken token = default, bool forceRefresh = false)
@@ -48,7 +48,7 @@ public sealed partial class DocumentEditorViewModel
             throw new ArgumentException("Invalid editor thumbnail viewport.", nameof(pages));
         if (IsClosed || State?.Availability != DocumentEditingAvailability.Available)
         { InvalidateThumbnails(); Changed(); return Task.CompletedTask; }
-        // Временная индексация и команды не отменяют физически актуальные базовые пиксели.
+        // Transient indexing/commands do not revoke physically current base pixels.
         if (resolving || projecting || projection is not { } captured) return Task.CompletedTask;
         if (pages.Any(id => !captured.Indices.ContainsKey(id))) throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
         if (forceRefresh)
@@ -106,7 +106,7 @@ public sealed partial class DocumentEditorViewModel
             thumbnailFailures[page.Id] = (page, failure); thumbnailPixels.Remove(page.Id);
             visibleThumbnails.FirstOrDefault(row => row.Page == page.Id)?.Apply(null, "Не удалось загрузить базовую миниатюру. Обновите явно или смените источник.");
         }
-        // Ресурсы источника не удерживаются. При достижении конечных пределов вытесняются старейшие отсоединённые идентификаторы.
+        // No source resources are retained. Oldest detached identities are evicted at finite bounds.
         while (thumbnailFailures.Count > 256) thumbnailFailures.Remove(thumbnailFailures.First().Key);
         while (thumbnailArtifactFailures.Count > 128) thumbnailArtifactFailures.Remove(thumbnailArtifactFailures.First().Key);
         try { logger.LogWarning(new EventId(2158, "EditorThumbnailFailureAdmission"),
@@ -130,7 +130,7 @@ public sealed partial class DocumentEditorViewModel
         visibleThumbnails = []; thumbnailPixels.Clear(); thumbnailFailures.Clear(); thumbnailArtifactFailures.Clear(); thumbnailError = "";
     }
 
-    /// <summary>Один конечный потребитель с владельцем; уведомления графа отменяют только физически устаревшую страницу.</summary>
+    /// <summary>One finite owned consumer; graph notifications cancel only a physically obsolete page.</summary>
     private sealed class EditorThumbnailWork(DocumentEditorViewModel owner) : IAsyncDisposable
     {
         private CancellationTokenSource? reading;
@@ -157,7 +157,7 @@ public sealed partial class DocumentEditorViewModel
             }
             foreach (var id in attempted.Keys.Where(id => !rows.Any(row => row.Page == id) ||
                 !BasePageEquals(attempted[id], owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == id))).ToArray()) attempted.Remove(id);
-            // Допустимость проверяется при принятии потребности: истечение паузы при чтении соседней страницы не открывает этот проход заново.
+            // Eligibility is sampled at demand admission: cooldown expiring during a neighbor read cannot reopen this pass.
             foreach (var row in rows)
             {
                 var page = owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);

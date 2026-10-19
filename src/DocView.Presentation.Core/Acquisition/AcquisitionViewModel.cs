@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владелец отложенного списка входящей папки, неизменяемого множественного выбора и импорта с зафиксированным назначением.</summary>
+/// <summary>Lazy incoming-folder list and immutable multi-selection/import owner with a captured target.</summary>
 public sealed class AcquisitionViewModel(IIncomingFileSource source, AcquisitionWorkflow workflow, int actorId,
     AcquisitionMode mode, AcquisitionTarget? target, IIncomingPreviewRenderer? renderer = null) : OwnedFeatureViewModel
 {
@@ -17,43 +17,43 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     private long selectionVersion;
     private bool dirty, closing, watchingDisposed;
     private string? initialFile;
-    /// <summary>Настраивает один начальный выбор, проверенный по источнику, без импорта, вымышленных идентификаторов и неограниченного поиска по каталогу.</summary>
+    /// <summary>Configures one source-verified startup selection, without import, invented IDs or an unbounded directory search.</summary>
     public void ConfigureInitialFile(string name)
     {
         if (Page is not null || initialFile is not null || closing || string.IsNullOrWhiteSpace(name) || name.Length > 1024 ||
             name is "." or ".." || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
         initialFile = name;
     }
-    /// <summary>События каталога сделали текущую страницу недействительной; они не разрешают импорт или удаление источника.</summary>
+    /// <summary>Directory events invalidated the current page; they never authorize import or source deletion.</summary>
     public bool IsStale { get; private set; }
-    /// <summary>Запускает единственное собственное чтение событий источника при фактической загрузке окна; без опросного таймера и автоматического импорта.</summary>
+    /// <summary>Begins the single owned source-event reader when the actual window loads; no polling timer or auto-import.</summary>
     public void StartWatching()
     {
         if (watchTask is not null || closing) return;
         PropertyChanged += AfterAction;
         watchTask = ObserveAsync();
     }
-    /// <summary>Исходные упорядоченные источники и назначение сохраняются, пока известный исход явно не допустит новый импорт.</summary>
+    /// <summary>Original ordered sources and target retained until a known outcome explicitly admits a new import.</summary>
     public AcquisitionRequest? CapturedImport { get; private set; }
-    /// <summary>Исход импорта, независимый от обновления, предпросмотра и текущего выбора.</summary>
+    /// <summary>Import outcome independent of refresh, preview and current selection.</summary>
     public DeliveryReceipt? ImportReceipt { get; private set; }
-    /// <summary>Допускается один новый импорт; повторный выбор не заменяет снимок с невыясненным исходом.</summary>
+    /// <summary>One fresh import may start; reselection cannot replace an unresolved capture.</summary>
     public bool CanImport => !IsBusy && CapturedImport is null && !Selected.IsDefaultOrEmpty;
-    /// <summary>Неизвестный исход или незавершённая очистка допускают только явное восстановление исходным владельцем, не повторный импорт.</summary>
+    /// <summary>Unknown or retained cleanup permits only explicit original-owner recovery, never a repeated import.</summary>
     public bool CanReconcileImport => !IsBusy && ImportReceipt is { } receipt &&
         (receipt.State == DeliveryState.Unknown || receipt.Issue == DeliveryIssue.CleanupFailed);
-    /// <summary>Новое явное действие допускается только после известного исхода и завершённой очистки источника.</summary>
+    /// <summary>Explicit new action is admitted only after a known outcome and completed source cleanup.</summary>
     public bool CanBeginNewImport => !IsBusy && ImportReceipt is { State: DeliveryState.Accepted or DeliveryState.NotStarted } receipt &&
         receipt.Issue != DeliveryIssue.CleanupFailed;
-    /// <summary>Текущая ограниченная страница; предпросмотр и импорт не перечисляют весь каталог в потоке интерфейса.</summary>
+    /// <summary>Current bounded page; preview/import never enumerate the whole directory on the UI thread.</summary>
     public IncomingFilePage? Page { get; private set; }
-    /// <summary>Загружаются дополнительные метаданные файлов с сохранением существующего выбора.</summary>
+    /// <summary>Additional file metadata is loading, with the existing selection retained.</summary>
     public bool IsAppending { get; private set; }
-    /// <summary>Порядок всего источника применяется перед ограниченной постраничной выборкой файлов.</summary>
+    /// <summary>Source-wide ordering is applied before bounded file paging.</summary>
     public IncomingFileSort Sort { get; private set; } = IncomingFileSort.Default;
-    /// <summary>Сортировку колонок разрешают только поставщики с договором упорядоченного чтения.</summary>
+    /// <summary>Only providers with an ordered read contract enable column sorting.</summary>
     public bool CanSort => source is IIncomingFileSortedSource;
-    /// <summary>Меняет порядок всего источника и обновляет первую страницу.</summary>
+    /// <summary>Changes whole-source ordering and refreshes the first page.</summary>
     public Task SortAsync(IncomingFileSort sort)
     {
         if (IsBusy || !CanSort || Sort == sort) return Task.CompletedTask;
@@ -61,7 +61,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     }
     private ValueTask<IncomingFilePage> ReadPageAsync(string? continuation, CancellationToken token) =>
         source is IIncomingFileSortedSource ordered ? ordered.ListSortedAsync(Sort, continuation, token) : source.ListAsync(continuation, token);
-    /// <summary>Добавляет ограниченную порцию файлов без изменения зафиксированного импорта и владения предпросмотром.</summary>
+    /// <summary>Appends a bounded file portion without touching captured import or preview ownership.</summary>
     public Task LoadMoreAsync()
     {
         if (closing || IsBusy || Page?.Continuation is not { } continuation) return Task.CompletedTask;
@@ -77,15 +77,15 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             finally { IsAppending = false; Changed(); }
         });
     }
-    /// <summary>Явный множественный выбор текущей страницы; выбранные версии файлов остаются зафиксированными через await.</summary>
+    /// <summary>Explicit current-page multi-selection; selected file versions remain captured across await.</summary>
     public ImmutableArray<IncomingFile> Selected
     {
         get => selected;
         set { ImmutableArray<IncomingFile> next = value.IsDefault ? [] : value; if (selected.SequenceEqual(next)) return; selected = next; selectionVersion++; Preview = null; Changed(); }
     }
-    /// <summary>Текущий ограниченный кадр предпросмотра, загружаемый только после точной готовности источника и освобождаемый при обновлении выбора.</summary>
+    /// <summary>Current bounded preview frame, loaded only after exact source readiness and released on selection refresh.</summary>
     public PageFrame? Preview { get; private set; }
-    /// <summary>Обновляет страницу, очищая устаревший выбор; обработчики уведомлений объединяют обновления без автоматического импорта.</summary>
+    /// <summary>Refreshes a page, clearing stale selection; notification handlers coalesce a refresh without auto-import.</summary>
     public Task RefreshAsync(string? continuation = null) => RunAsync(async token =>
     {
         if (initialFile is { } requested)
@@ -99,7 +99,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
         var page = await ReadPageAsync(continuation, token); token.ThrowIfCancellationRequested();
         Page = page; Selected = []; Preview = null; IsStale = false; Status = "Файлы: " + page.Items.Length + ".";
     });
-    /// <summary>Показывает один зафиксированный файл через существующий порт изолированной отрисовки, не открывая путь средствами интерфейса.</summary>
+    /// <summary>Previews one captured file through the existing isolated renderer port, never opens a UI path.</summary>
     public Task PreviewAsync()
     {
         if (Selected.Length != 1 || renderer is null) return Task.CompletedTask;
@@ -122,20 +122,20 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             }
         });
     }
-    /// <summary>Импортирует точные выбранные версии и назначение через фактически предоставленный обработчик сохранения.</summary>
+    /// <summary>Imports the exact selected versions and target through the actual supplied save consumer.</summary>
     public Task ImportAsync()
     {
         if (!CanImport) return Task.CompletedTask;
         var request = CapturedImport = new AcquisitionRequest(Guid.NewGuid(), actorId, mode, target, Selected);
         return RunAsync(async token => ShowImport(await workflow.ImportAsync(request, token)));
     }
-    /// <summary>Восстанавливает только зафиксированное намерение через фактический обработчик сохранения; без новых источников и отправки сохранения.</summary>
+    /// <summary>Recovers only the captured intent through the actual B13 consumer; no new sources or save dispatch.</summary>
     public Task ReconcileImportAsync()
     {
         if (!CanReconcileImport || CapturedImport is not { } request) return Task.CompletedTask;
         return RunAsync(async token => ShowImport(await workflow.ReconcileAsync(request, token)));
     }
-    /// <summary>Явно отделяет новый импорт от завершённого или отклонённого; Unknown и незавершённая очистка сохраняют блокировку.</summary>
+    /// <summary>Explicitly separates a new import from a completed/refused one; Unknown and retained cleanup stay blocked.</summary>
     public void BeginNewImport()
     {
         if (!CanBeginNewImport) return;
@@ -143,7 +143,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
     }
     private void ShowImport(DeliveryReceipt value)
     { ImportReceipt = value; Display(value, "Приём файлов подтверждён владельцем сохранения."); }
-    /// <summary>Ожидает текущий импорт и останавливает наблюдатель и источник метаданных владельца; исходные файлы остаются целыми.</summary>
+    /// <summary>Drains current import and stops this owner's watcher/metadata source; original files remain intact.</summary>
     public override async ValueTask DisposeAsync()
     {
         closing = true; PropertyChanged -= AfterAction;
@@ -178,7 +178,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             if (!IsBusy && CapturedImport is null)
             {
                 dirty = false;
-                // RunAsync владеет этой задачей и наблюдает её, а закрытие ожидает. События при загрузке объединяются в одну следующую загрузку.
+                // RunAsync owns/observes this task and close awaits it. Events during the load coalesce into one next load.
                 _ = RefreshAsync();
             }
             else Changed();

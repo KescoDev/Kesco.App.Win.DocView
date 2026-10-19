@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Программный редактор страниц WPF прежней компоновки, связанный с одним переносимым представлением общего черновика.</summary>
+/// <summary>Legacy-shaped programmatic WPF page editor, bound to one portable shared-draft view.</summary>
 /// <remarks>Owns viewport coordination, visual copies, local interaction models and finite child requests.
 /// The window separately owns the editor VM/lease. This View calls observed Core commands only; no
 /// persistence/native decoding occurs in event handlers. Prepare means temporary output, never B13 save.</remarks>
@@ -89,8 +89,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
         InitializeWaitPanels();
 
-        // Исходный InitializeComponent: настройки вывода, компактные инструменты просмотра, затем полоса 150 DIP и страница.
-        // Действия правки находятся в контекстных меню страницы и миниатюр, как в исходном элементе управления.
+        // Legacy InitializeComponent: output settings, compact view tools, then 150-DIP lane and page.
+        // Editing actions belong to the page/thumbnail context menus, as in the source control.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
@@ -140,7 +140,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(new AdornerDecorator { Child = area });
         AutomationProperties.SetAutomationId(thumbnailSplitter, "Editor.ThumbnailSplitter");
         ImageResizeGesture.Track(thumbnailSplitter, this, logger, "EditorThumbnailSplitter");
-        // Запускаем собственный обработчик только после успешного создания визуального дерева и доверенных ресурсов.
+        // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
         ConfigureMenus(nativeDownload, nativeSaveAs, nativeMail, nativePrint);
@@ -154,11 +154,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0 || args.HorizontalChange != 0 || args.VerticalChange != 0) MeasureViewport();
         };
         InputBindings.Add(new KeyBinding(editor.UndoCommand, Key.Z, ModifierKeys.Control)); InputBindings.Add(new KeyBinding(editor.RedoCommand, Key.Y, ModifierKeys.Control));
-        // Обрабатываем Escape для всего редактора, даже после перехода фокуса со страницы на панель инструментов.
+        // Handle Escape for the whole editor, even after focus moved from the page to its toolbar.
         PreviewKeyDown += (_, args) =>
         {
             if (args.Handled || args.Key != Key.Escape) return;
-            // Передаём Escape в GridSplitter до завершения любого Thumb. Track обрабатывает фокус в другом месте.
+            // Let GridSplitter receive Escape before any Thumb completion. Track handles focus elsewhere.
             if (thumbnailSplitter.IsDragging) return;
             if (!CloseEditorPopup(this)) page.CancelGesture();
             args.Handled = true;
@@ -171,7 +171,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         var button = new Button { Content = CommandIcons.Content(id, caption), ToolTip = caption, Padding = new Thickness(4, 2, 4, 2), Margin = new Thickness(0, 0, 2, 0), Command = command, CommandParameter = parameter };
         AutomationProperties.SetAutomationId(button, id); AutomationProperties.SetName(button, caption); parent.Children.Add(button); return button;
     }
-    /// <summary>Сохраняет плотность исходной панели только со значками и явными доступными именами и подсказками.</summary>
+    /// <summary>Preserves source icon-only toolbar density with explicit accessible names and tooltips.</summary>
     private Button Compact(Panel parent, string caption, string id, AsyncUiCommand command, object? parameter = null)
     {
         var button = Add(parent, caption, id, command, parameter);
@@ -205,7 +205,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             catch (DeliveryRefusalException refusal)
             {
                 try { logger.LogWarning("Editor output refused with {IssueCode}", refusal.Issue); }
-                catch { /* Сохраняем типизированный отказ даже при недоступном журналировании. */ }
+                catch { /* Retain the typed refusal even if logging is unavailable. */ }
                 error = refusal.Issue switch
                 {
                     DeliveryIssue.Denied => "Действие недоступно по текущим правам.",
@@ -228,7 +228,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             UpdateWaitPanels();
             UpdateThumbnailVisibility();
             foreach (var refresh in refreshers) refresh();
-            // Показываем одну текущую проблему или действие; ошибки имеют приоритет над обычным ходом работы.
+            // Show one current issue/action, with failures taking precedence over ordinary progress.
             status.Text = new[] { error, editor.RenderError, editor.DetailError, editor.DisplayError, viewport.Status, editor.Status }
                 .FirstOrDefault(value => !string.IsNullOrEmpty(value)) ?? "";
             string warning = RasterReadWarning.For(editor.Frame);
@@ -242,7 +242,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         }
         finally { updating = false; }
     }
-    /// <summary>Видимость определяется контекстом метаданных, а не готовыми пикселями миниатюр; пустой контекст сохраняет локальный выбор пользователя и ширину.</summary>
+    /// <summary>Metadata context, rather than loaded thumbnail pixels, controls visibility; empty context preserves local user choice/width.</summary>
     private void UpdateThumbnailVisibility()
     {
         bool visible = showThumbnails.IsChecked == true && editor.Pages.Count > 0;
@@ -305,7 +305,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
     }
     private Task RetryViewportAsync(CancellationToken token) { viewport.Refresh(); return Task.CompletedTask; }
 
-    /// <summary>Восстанавливает смещения метаданных после компоновки, подавляя обратную связь до обработки отложенной прокрутки WPF.</summary>
+    /// <summary>Restores metadata offsets after layout, suppressing feedback until WPF processes its queued scroll.</summary>
     private void RestoreScroll()
     {
         var layout = editor.DisplayLayout; var id = editor.ActivePage?.Id;
@@ -325,7 +325,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         }, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Останавливает дочерние запросы и дожидается единственного обработчика видимой области до освобождения заимствованного состояния редактора.</summary>
+    /// <summary>Stops child requests and drains the sole viewport consumer before releasing borrowed editor state.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

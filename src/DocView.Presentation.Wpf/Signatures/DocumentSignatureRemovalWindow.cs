@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явное подтверждение удаления чужой и финансовой подписи с предупреждением о необратимом удалении транзакций.</summary>
+/// <summary>Explicit foreign/financial signature-removal confirmation, with irreversible transaction deletion disclosed.</summary>
 internal sealed class DocumentSignatureRemovalWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource<DocumentSignatureRemovalChoice> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

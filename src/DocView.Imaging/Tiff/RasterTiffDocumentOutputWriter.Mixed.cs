@@ -4,10 +4,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Общее создание страниц BMP/JPEG для чистого вывода LibTiff и смешанного контейнера исходного TIFF.</summary>
+/// <summary>Shared BMP/JPEG page generation for pure LibTiff output and the mixed raw TIFF container.</summary>
 public static partial class RasterTiffDocumentOutputWriter
 {
-    /// <summary>Допускает выбранное растровое намерение; владелец записи отдельно проверяет все пути, количества и пределы источников.</summary>
+    /// <summary>Admits one selected raster intent; the owning writer separately validates all source paths/counts/budgets.</summary>
     internal static TiffSampleLayout ValidateRasterPage(NativeOutputPage page)
     {
         if (page.Page?.Raster is not { } raster || page.Crop is null || page.QuarterTurns is < 0 or > 3 ||
@@ -17,10 +17,10 @@ public static partial class RasterTiffDocumentOutputWriter
         return Layout(page);
     }
 
-    /// <summary>Проверяет все намерения растровых заметок смешанного плана, оставляя заметки TIFF под контрактом их средства записи формата.</summary>
+    /// <summary>Validates all raster-note intent within a mixed plan while TIFF notes remain under their native writer's contract.</summary>
     internal static void ValidateRasterAnnotations(NativeOutputPlan plan) => ValidateAnnotations(plan);
 
-    /// <summary>Подтверждает защищённую геометрию источника и поддержку всех выбранных аннотаций до создания результата любым средством записи.</summary>
+    /// <summary>Confirms sealed source geometry and every selected annotation capability before either writer creates output.</summary>
     internal static void Preflight(IRasterTiffOutputSource source, NativeOutputPage page, NativeOutputPlan plan,
         IAnnotationRasterizer? rasterizer, CancellationToken token)
     {
@@ -32,10 +32,10 @@ public static partial class RasterTiffDocumentOutputWriter
         else TiffBurnAnnotations.ForRaster(page, plan, rasterizer, token).Preflight(token);
     }
 
-    /// <summary>Фактическая геометрия TIFF binary32 для записи директорий смешанного контейнера и проверки закрытого результата.</summary>
+    /// <summary>Actual binary32 TIFF geometry used by mixed-container directory writing and closed-output verification.</summary>
     internal static NativeTiffPage OutputGeometry(NativeOutputPage page) => Geometry(page, 0).Tiff!;
 
-    /// <summary>Переносит новые растровые слои на уже нормализованную по EXIF пиксельную сетку без изменения зафиксированных сведений и повторного EXIF-преобразования заметок.</summary>
+    /// <summary>Projects fresh raster layers onto the already EXIF-normalized pixel grid without changing captured source facts or applying EXIF to notes twice.</summary>
     /// <remarks>Only used after sealed source Confirm, for ordinal-free Wang/Burn helper input. Actual source
     /// admission retains raw orientation/density. New layer bounds and XY DPI already use normalized coordinates.</remarks>
     internal static NativeOutputPage LayerIntent(NativeOutputPage page) => page.Page.Raster?.Orientation == 1 ? page : page with
@@ -43,7 +43,7 @@ public static partial class RasterTiffDocumentOutputWriter
         Page = page.Page with { Raster = new((int)page.Page.Width, (int)page.Page.Height, 1, page.Page.DpiX, page.Page.DpiY) }
     };
 
-    /// <summary>Передаёт сжатые Deflate плитки выбранной растровой страницы прямо в ограниченный необработанный TIFF вызывающей стороны, возвращая только смещения, длины и хеш.</summary>
+    /// <summary>Streams one selected raster page's deflated tiles directly into the caller's bounded raw TIFF, returning only offsets/lengths/digest.</summary>
     /// <remarks>The caller owns the output directory, source guard and final flush/disposal. No temporary container
     /// or whole page is created. Tile buffers are reused synchronously, and cancellation bounds every codec write.</remarks>
     internal static TiffPhysicalPageEncoder.Chunks WriteRaw(IRasterTiffOutputSource source, NativeOutputPage page,
@@ -63,7 +63,7 @@ public static partial class RasterTiffDocumentOutputWriter
         return new(offsets, bytes, geometry.RawWidth, geometry.RawHeight);
     }
 
-    /// <summary>Создаёт одинаковые отсчёты для обоих контейнеров; синхронный потребитель завершает заимствование каждой плитки до следующего вызова.</summary>
+    /// <summary>Produces identical samples for both containers; the synchronous consumer must finish borrowing each tile before the next call.</summary>
     private static byte[] EncodeTiles(IRasterTiffOutputSource source, NativeOutputPage intent, NativeOutputPlan plan,
         byte[] window, byte[] pixels, IAnnotationRasterizer? rasterizer, CancellationToken token, Action<int, byte[]> write)
     {

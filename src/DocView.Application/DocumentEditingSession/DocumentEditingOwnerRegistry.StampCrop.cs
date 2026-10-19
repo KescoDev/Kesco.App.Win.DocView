@@ -4,7 +4,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentEditingOwnerRegistry
 {
-    /// <summary>Читает только уже опубликованный точный черновик; резервирование и очередь исключают гонки закрытия и версии.</summary>
+    /// <summary>Reads only the already published exact draft; reservation and its queue exclude close/revision races.</summary>
     public async Task<byte[]> ReadStampCropAsync(DocumentStampCropCapture capture, bool pixels, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(capture); var source = capture.Source;

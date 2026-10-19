@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Отложенное владение панелью подписей одного независимого окна просмотра с ограниченной заменой точных контекстов содержимого.</summary>
+/// <summary>Lazy signature-panel ownership for one independent B10 viewer, with bounded replacement of exact content scopes.</summary>
 /// <remarks>Preview events produce one latest pending target; a single consumer drains the old command owner before
 /// constructing/loading another. Expanded/visible state activates reads; zoom/page/scroll do not reload signatures.
 /// Content refresh/revocation clears the old target. Closing cancels/drains the accepted owners and queue, without
@@ -24,15 +24,15 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private Target? desired, installed;
     private Task? consumer, disposal, activeDrain;
     private bool visible, closing, reloadPending;
-    /// <summary>Один владелец команд точного содержимого; null при скрытой панели, загрузке замены и недоступности.</summary>
+    /// <summary>One exact-content command owner; null while hidden, loading a replacement or unavailable.</summary>
     public DocumentSignaturesViewModel? Active { get; private set; }
-    /// <summary>Безопасное состояние панели; состояния отдельных операций остаются в Active.</summary>
+    /// <summary>Safe panel state; individual operation state remains in Active.</summary>
     public string Status { get; private set; } = "Раскройте панель подписей.";
     public string DisplayStatus => Status.Length > 0 ? Status : Active?.Status ?? "";
     public AsyncUiCommand OpenEmployeeCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Фиксирует независимые состояния фабрики и предпросмотра, но не читает подписи до явного показа.</summary>
+    /// <summary>Captures portable factory/preview state but does not read signatures until explicitly made visible.</summary>
     public DocumentSignaturePanelViewModel(PreviewViewModel preview, Func<int?> workspaceEmployee,
         Func<DocumentSignatureScope, int, DocumentSignaturesViewModel> factory, ILogger<DocumentSignaturePanelViewModel> logger,
         Action<int>? refresh = null, Func<int, CancellationToken, Task>? openEmployee = null,
@@ -45,7 +45,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
             () => { Status = "Не удалось открыть карточку сотрудника."; Changed(); });
         preview.PropertyChanged += PreviewChanged;
     }
-    /// <summary>Ввод видимости интерфейса; скрытие отклоняет старые контексты и ожидает их собственные операции.</summary>
+    /// <summary>UI visibility input; hiding rejects old scopes and drains their owned operations.</summary>
     public void SetVisible(bool value) { if (!closing) { visible = value; Capture(); } }
     private void PreviewChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -68,7 +68,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
         if (target == desired && (consumer is not null || target is null))
         { if (target is null && Active is null) { Status = visible ? "Выберите сохранённый вариант документа." : "Раскройте панель подписей."; Changed(); } return; }
         desired = target;
-        // Немедленно отзываем прежние видимые строки и отменяем их чтение и запись с владельцем; потребитель наблюдает одно это завершение.
+        // Revoke old visible rows immediately and cancel its owned read/write; the consumer observes this one drain.
         if (installed != target && Active is { } obsolete)
         { Active = null; activeDrain = DrainAsync(obsolete); Changed(); }
         queue.Writer.TryWrite(true); consumer ??= ConsumeAsync();
@@ -115,7 +115,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private void MutationCompleted(object? sender, EventArgs args)
     {
         if (closing || sender is not DocumentSignaturesViewModel current) return;
-        // Сигнал входит в уже принадлежащую корню очередь уведомлений; этот обратный вызов не выполняет ввод-вывод обновления.
+        // A signal enters the already owned root notification queue; this callback performs no refresh I/O.
         try
         {
             if (args is SignatureRefreshEventArgs57 { Committed: true, Scope.ImageId: not null } change && refreshOverlay is not null)
@@ -133,7 +133,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
         try { PropertyChanged?.Invoke(this, new(null)); }
         catch (Exception error) { try { logger.LogWarning("Signature panel notification failed: {ExceptionType}", error.GetType().Name); } catch { } }
     }
-    /// <summary>Отсоединяет ввод предпросмотра, отменяет активного владельца команд и ожидает обработчик до освобождения ресурсов.</summary>
+    /// <summary>Detaches preview input, cancels the active command owner and joins the consumer before resources disappear.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

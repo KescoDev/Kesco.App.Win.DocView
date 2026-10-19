@@ -9,13 +9,13 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственный выбор контакта только для чтения; подтверждение возвращает зафиксированные данные после завершения всех чтений.</summary>
+/// <summary>Owned read-only contact chooser; confirmation returns one capture after all reads drain.</summary>
 public sealed class FaxRecipientWindow : Window
 {
     private readonly FaxRecipientViewModel model;
     private readonly TaskCompletionSource<FaxRecipientSelection?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool closing, allowClose, accepted;
-    /// <summary>Создаёт выбор без активации внешнего редактора контактов и отправителя.</summary>
+    /// <summary>Creates a chooser without activating any external contact editor or sender.</summary>
     public FaxRecipientWindow(FaxRecipientViewModel model, string? language = null)
     {
         this.model = model; DataContext = model; Title = Text("Получатель факса");
@@ -56,11 +56,11 @@ public sealed class FaxRecipientWindow : Window
         Update(null, new(null));
         string Text(string caption) => FaxRecipientText.Get(caption, language);
     }
-    /// <summary>Завершается только после фактического закрытия окна и окончания чтений.</summary>
+    /// <summary>Completes only after the real window closes and its readers drain.</summary>
     public Task<FaxRecipientSelection?> Completion => completion.Task;
     private async Task ConfirmAsync()
     { await model.ConfirmAsync(); if (model.Result is not null && !closing) { accepted = true; Close(); } }
-    /// <summary>Закрытие и Escape отменяют выбор и завершают обе операции поставщика.</summary>
+    /// <summary>Close and Escape cancel selection and drain both provider operations.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
@@ -68,7 +68,7 @@ public sealed class FaxRecipientWindow : Window
         try { await model.DisposeAsync(); await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
         catch { closing = false; IsEnabled = true; }
     }
-    /// <summary>Зафиксированная фабрика собственного выбора для дополнительного обработчика выбора FaxFeatureFactory.</summary>
+    /// <summary>Captured owned chooser factory, suitable for FaxFeatureFactory's additive selection callback.</summary>
     public static async Task<FaxRecipientSelection?> ChooseAsync(Window parent, FaxRecipientService service,
         int actorId, CancellationToken token, string? language = null)
     {

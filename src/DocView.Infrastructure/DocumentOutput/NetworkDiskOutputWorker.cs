@@ -11,10 +11,10 @@ internal sealed record NetworkOutputCommand(string Operation, string Directory =
 internal sealed record NetworkOutputResponse(string Stage, DiskOutputIssue Issue = DiskOutputIssue.None,
     DiskOutputStatus Status = DiskOutputStatus.Failed, string Name = "", string Digest = "", int NativeErrorCode = 0);
 
-/// <summary>Собственный помощник удалённого ввода-вывода; сетевые файловые вызовы, исходные байты и дескрипторы драйвера не обрабатываются в интерфейсе.</summary>
+/// <summary>Owned remote I/O helper; no network filesystem calls, original bytes or driver handles run in the UI.</summary>
 public static class NetworkDiskOutputWorker
 {
-    /// <summary>Закрытая точка входа каналов до обычной сборки приложения и SQL; задание и срок принадлежат родителю.</summary>
+    /// <summary>Private pipe entry point before ordinary application/SQL composition; parent owns job/deadline.</summary>
     public static async Task<int> RunAsync(string pipeName)
     {
         if (!OperatingSystem.IsWindows() || !pipeName.StartsWith("docview-network-output-", StringComparison.Ordinal)) return 2;
@@ -66,8 +66,8 @@ public static class NetworkDiskOutputWorker
                     if (request.Collision == DiskOutputCollisionIntent.Cancel) { await Reply(new("result", DiskOutputIssue.Cancelled, DiskOutputStatus.Cancelled)); break; }
                     if ((File.GetAttributes(candidate) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
                     { await Reply(new("result", DiskOutputIssue.UnsupportedCapability)); break; }
-                    // MoveFileEx может вернуть отказ доступа для уже заблокированного назначения. Открытие с правом удаления
-                    // даёт фактический код допуска совместного доступа или ACL без изменения и удаления назначения.
+                    // MoveFileEx may return access-denied for an already locked target. A delete-access open
+                    // gives its actual share/ACL admission code without changing or deleting that target.
                     using var targetAdmission = WindowsNetworkOutputTargetGuard.Open(candidate);
                 }
                 await Reply(new("review", Name: name, Digest: digest));
@@ -94,7 +94,7 @@ public static class NetworkDiskOutputWorker
                 }
             }
             if (!resultSent) await Reply(new("result", DiskOutputIssue.CollisionExhausted));
-            // Один удерживаемый удалённый идентификатор переживает неизвестный ответ; сверка никогда не повторяет File.Move.
+            // One held remote identity survives an uncertain response; reconciliation never repeats File.Move.
             while (true)
             {
                 var command = await NativePrintProtocol.ReadAsync<NetworkOutputCommand>(pipe, lifetime.Token);
@@ -118,7 +118,7 @@ public static class NetworkDiskOutputWorker
         }
         catch (Exception error)
         {
-            // Обрыв родительского канала не оправдывает оставление известного собственного промежуточного файла до записи.
+            // A broken parent pipe is not a reason to leave a known pre-commit owned staging file behind.
             if (pipe.IsConnected) try { await Reply(new("terminal", uncertain ? DiskOutputIssue.PublicationUnconfirmed : Classify(error), uncertain ? DiskOutputStatus.Unknown : DiskOutputStatus.Failed, NativeErrorCode: Code(error))); } catch { }
             return uncertain ? 3 : 0;
         }

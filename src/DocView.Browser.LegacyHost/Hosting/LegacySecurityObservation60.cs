@@ -2,7 +2,10 @@ using System.Runtime.ExceptionServices;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Фиксирует первую ошибку безопасности до её преобразования обратным вызовом COM в HRESULT. Наблюдаемое исключение может быть впоследствии обработано; это не классификация неустранимой ошибки.</summary>
+/// <summary>
+/// Captures the first security failure before a reverse COM callback can translate it to an HRESULT.
+/// An observed exception may subsequently be handled; this is not a fatal-error classification.
+/// </summary>
 internal static class LegacySecurityObservation60
 {
     private static int recorded;
@@ -12,7 +15,7 @@ internal static class LegacySecurityObservation60
         if (args.Exception.HResult != unchecked((int)0x8013150A)
             || Interlocked.CompareExchange(ref recorded, 1, 0) != 0) return;
 
-        // Устанавливаем защёлку до журналирования: ошибка безопасности журнала не должна вызывать рекурсию.
+        // Set the latch before logging: a security error in the logger must not recurse.
         LegacyHostFatal59.Record("FirstChanceSecurityObserved_NotNecessarilyFatal", args.Exception,
             Environment.StackTrace);
     }

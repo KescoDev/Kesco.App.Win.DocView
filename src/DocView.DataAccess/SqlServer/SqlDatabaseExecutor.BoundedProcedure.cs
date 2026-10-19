@@ -27,7 +27,7 @@ public sealed partial class SqlDatabaseExecutor
     public Task<IReadOnlyList<T>> DiscoverLocalArchivesAsync<T>(int maximumRows, CancellationToken token)
         => ReadOriginalRowsAsync<T>("Save.Native.ArchiveDiscovery", "sp_АрхивыИзображенийЛокальные", [], maximumRows, false, token, true);
 
-    /// <summary>Владеет ограниченными ресурсами метаданных; неопределённость инициализации каталога отличается от RPC только для чтения.</summary>
+    /// <summary>Owns bounded metadata resources; catalog initialization uncertainty differs from a strictly read-only RPC.</summary>
     private async Task<IReadOnlyList<T>> ReadOriginalRowsAsync<T>(string operationName, string procedureName,
         ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, bool catalogSettingsEffects, CancellationToken token,
         bool archiveReplicationEffects = false)
@@ -75,7 +75,7 @@ public sealed partial class SqlDatabaseExecutor
                 {
                     if (rows.Count == maximumRows)
                     {
-                        // Останавливаем чрезмерные метаданные без показа частичных строк; исходные изменения настроек каталога могут сохраниться.
+                        // Stop oversized metadata without exposing partial rows; original catalog settings effects may remain.
                         try { command.Cancel(); } catch { }
                         if (archiveReplicationEffects) throw new DatabaseArchiveDiscoveryCapacityException(id);
                         throw new DatabaseResultCapacityException(id, catalogSettingsEffects);
@@ -114,7 +114,7 @@ public sealed partial class SqlDatabaseExecutor
         finally
         {
             observation?.End(outcome == "Cancelled" ? DocView.Application.OperationOutcome.Cancelled : outcome == "Timeout" ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error);
-            // Очистка не может заменить завершённый ответ, отказ по вместимости или исходную окончательную ошибку.
+            // Cleanup may not replace a completed response, capacity refusal or the original closed failure.
             foreach (IAsyncDisposable? resource in new IAsyncDisposable?[] { reader, command, connection })
             {
                 if (resource is null) continue;

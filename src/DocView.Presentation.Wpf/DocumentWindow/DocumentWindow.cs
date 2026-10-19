@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное отдельное представление документа, заменяющее область содержимого SubFormDialog той же повторно используемой поверхностью C#.</summary>
+/// <summary>Owned standalone document View replacing SubFormDialog's content region with the same reusable C# surface.</summary>
 /// <remarks>Owner deduplicates by exact context/ID and closes all children before the shared registry.
 /// Each child owns a fresh portable controller/viewport and an optional local file observer; database services and
 /// renderer registry are borrowed. Main's notification queue serializes external refresh, no additional timer.
@@ -34,7 +34,7 @@ internal sealed partial class DocumentWindow : Window
     private bool closing, allowClose;
     internal DocumentSessionKey SessionKey => new(controller.Context, controller.DocumentId);
     internal DocumentContentSurface OverlaySurface => surface;
-    /// <summary>Основной владелец предоставляет сведения пользователя только для отображения без нового чтения справочника и выдачи прав.</summary>
+    /// <summary>Main owner supplies display-only principal facts without another directory read or permission grant.</summary>
     internal void SetMessageDisplayActor(int? actorId) => controller.SetMessageDisplayActor(actorId);
     internal DocumentWindow(DocumentWindowViewModel controller, ElectronicFormNavigationService? forms, WebFormConfiguration? configuration,
         ILogger logger, SelectedImageFileObserver? files = null,
@@ -94,15 +94,15 @@ internal sealed partial class DocumentWindow : Window
         files?.Select(controller.Preview.ContentContext, controller.Preview.SelectedImage);
         UpdateMessages();
     }
-    /// <summary>Создаёт визуальные элементы InfoGrid при первом явном показе; меняет координаты сетки без отключения системного браузера.</summary>
+    /// <summary>Creates passive InfoGrid visuals on first explicit show; changes grid coordinates without detaching the native browser.</summary>
     private void UpdateMessages()
     {
         if (messagePane is null && controller.Messages is { } messages) messagePane = new(messages, async action =>
         { try { if (!closing) await action(); } catch (Exception error) { logger.LogWarning("Document message action failed: {ExceptionType}", error.GetType().Name); } });
         int position = controller.MessagePosition;
         if ((int?)body.Tag == position) return; body.Tag = position;
-        // HwndHost владеет одним собственным подключением всё время жизни. Удаление поверхности содержимого
-        // уничтожило бы HWND и прервало браузер даже при безвредной перестановке InfoGrid.
+        // HwndHost owns a single native attachment for its lifetime. Removing the content surface
+        // would destroy that HWND and abort the browser, even during a harmless InfoGrid rearrangement.
         if (messagePane is not null) body.Children.Remove(messagePane);
         if (messageSplitter is not null) body.Children.Remove(messageSplitter);
         messageSplitter = null;
@@ -131,7 +131,7 @@ internal sealed partial class DocumentWindow : Window
         }
         AutomationProperties.SetAutomationId(splitter, "Document.MessageSplitter"); messageSplitter = splitter; body.Children.Add(messagePane); body.Children.Add(splitter);
     }
-    /// <summary>Ожидает единственное завершение, включая фактическое Closed, до выдачи ошибки собственной очистки.</summary>
+    /// <summary>Joins the single shutdown, including actual Closed before exposing an owned cleanup failure.</summary>
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
     private async void OnClosing(object? sender, CancelEventArgs args)
     {
@@ -167,8 +167,8 @@ internal sealed partial class DocumentWindow : Window
             { logger.LogWarning("Document window cleanup failed in {Count} owned operations", failures.Count); shutdownFailure = new AggregateException(failures); }
             allowClose = true;
             TraceClose("FinalCloseQueued");
-            // Каждое ожидание очистки может завершиться синхронно. Ставим окончательный Close библиотеки
-            // в очередь, чтобы начальный отменяемый Closing вернулся до проверки повторного входа WPF.
+            // Every cleanup await may complete synchronously. Queue the final framework Close
+            // so the initial cancellable Closing has returned before WPF verifies reentrancy.
             try { await Dispatcher.InvokeAsync(Close); }
             catch (Exception error)
             {

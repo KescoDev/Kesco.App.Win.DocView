@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Декодирование непрозрачных JPEG/PNG8 в исходном размере для TIFF и монохромной обработки без масштабирования просмотра и преобразования цветового пространства.</summary>
+/// <summary>Opaque native-size JPEG/PNG8 decode for the TIFF/mono pipeline, with no preview scaling or color-space conversion.</summary>
 public sealed partial class SkiaRasterPageDecoder
 {
     /// <inheritdoc/>
@@ -26,7 +26,7 @@ public sealed partial class SkiaRasterPageDecoder
         using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException("Raster codec unavailable.");
         if (Inspect(codec, expectedFormat) != expected || codec.Info.AlphaType != SKAlphaType.Opaque)
             throw new InvalidDataException("Native raster geometry or opacity changed.");
-        // Пустое цветовое пространство назначения сохраняет допущенные значения отсчётов устройства без преобразования профиля.
+        // Null destination color space retains the admitted device sample values; no profile conversion.
         var info = new SKImageInfo(expected.Width, expected.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
         using var pin = target.Pin();
         if (codec.GetPixels(info, (IntPtr)pin.Pointer) != SKCodecResult.Success)

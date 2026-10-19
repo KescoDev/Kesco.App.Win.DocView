@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходная запись FaxDALC.MarkResend после установленного принятия EWS; включение требует опубликованного согласованного контракта.</summary>
+/// <summary>Original FaxDALC.MarkResend write after established EWS acceptance; activation requires the published B-owned DIV.</summary>
 /// <remarks>Only Spam is assigned, only where original Status=-1. No status/date/operator/association fields or new
 /// audit workflow. Reconciliation rereads before any write; a failed completion never sends another letter.</remarks>
 public sealed class SqlFaxMailResendMarker(INonTransactionalDatabaseExecutor database, IFaxWorkspaceStore workspace,

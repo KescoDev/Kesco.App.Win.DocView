@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владеет порядком исходных окон поиска, редактора и выбора; все условия и чтения данных остаются за интерфейсами Application.</summary>
+/// <summary>Owns source-shaped search/editor/picker window sequencing; all predicates and data reads remain behind Application ports.</summary>
 /// <remarks>Composition supplies fresh controllers and exclusively owned preview state. Nested selection never
 /// executes a Found mutation. Cancel/owner close drains each displayed child; zero results and Edit reopen the same
 /// detached XML, without dropping confirmation requirements. Caller owns and awaits each modeless workflow Task.</remarks>
@@ -18,7 +18,7 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controller
     Func<Window, string, CancellationToken, Task<IReadOnlyList<LookupEntry>?>>? choosePersons = null,
     Func<SearchDocumentPickerWindow, SearchDocumentPickerSurface, IAsyncDisposable>? registerPicker = null)
 {
-    /// <summary>Создаёт основной или вложенный исходный редактор со всеми проверенными семействами условий и собственными обработчиками.</summary>
+    /// <summary>Creates the main or nested source editor with every audited condition family and its owned callbacks.</summary>
     internal SourceSearchWindow CreateEditor(Window owner, int employeeId, string xml, bool reviewOnly = false, FoundSearchViewModel? controller = null, bool savedEdit = false)
     {
         controller ??= controllers(); controller.SetEditorOperator(employeeId);
@@ -26,15 +26,15 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controller
             (window, text, token) => ChooseAsync(window, employeeId, text, token), chooseEmployees, choosePersons);
         return new(controller, xml, editors.EditAsync, SourceSearchEditorFactory.SaveAsync, reviewOnly, savedEdit) { Owner = owner };
     }
-    /// <summary>Создаёт отдельный вход FindID через чистый интерфейс XML, сохраняя прежний черновик общего поиска.</summary>
+    /// <summary>Generates the separate FindID entry through the pure XML port, leaving any previous general-search draft intact.</summary>
     internal Task<string> CreateIdDraftAsync() => drafts.ByIdAsync();
-    /// <summary>Повторно использует проверенный выбор документа только для чтения для опор связей правил папки; Found не меняет.</summary>
+    /// <summary>Reuses the reviewed read-only document chooser for folder-rule relation anchors; never mutates Found.</summary>
     internal Task<DocumentDetails?> ChooseFolderRuleDocumentAsync(Window owner, int employeeId, string text, CancellationToken token) =>
         ChooseAsync(owner, employeeId, text, token);
-    /// <summary>Выполняет поиск DocBlock только чтением, явные решения нулевого результата и повтора и один перепроверенный выбор.</summary>
+    /// <summary>Runs DocBlock's read-only search, explicit zero/retry decisions and one revalidated choice.</summary>
     private async Task<DocumentDetails?> ChooseAsync(Window owner, int employeeId, string text, CancellationToken token) =>
         (await ChooseScopedAsync(owner, employeeId, text, token))?.Document;
-    /// <summary>Фиксирует принятый исходный запрос вместе с карточкой, чтобы изменения свойств независимо перепроверяли тот же источник.</summary>
+    /// <summary>Captures the accepted source query with its card so B11 mutations independently recheck the same origin.</summary>
     internal Task<ScopedDocumentChoice?> ChooseScopedAsync(Window owner, int employeeId, string text, CancellationToken token)
         => ChooseScopedCoreAsync(owner, employeeId, text, token);
     private async Task<ScopedDocumentChoice?> ChooseScopedCoreAsync(Window owner, int employeeId, string text, CancellationToken token)
@@ -66,5 +66,5 @@ internal sealed class SourceSearchWorkflow(Func<FoundSearchViewModel> controller
     }
 }
 
-/// <summary>Одна заново принятая карточка запроса и точный источник; отображаемые названия не дают полномочий изменения.</summary>
+/// <summary>One freshly accepted query card and its exact origin; display labels never confer mutation authority.</summary>
 internal sealed record ScopedDocumentChoice(DocumentReadContext Context, DocumentDetails Document);

@@ -57,7 +57,7 @@ internal sealed partial class MainWindow
         using var operation = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = Guid.NewGuid(), ["Operation"] = "ExternalFile.Open" });
         try
         {
-            // Ошибки подготовки сохраняют текущий видимый контекст архива или файла.
+            // Failures in preparation leave the currently visible archive/file context intact.
             prepared = await runtime.OpenLocalFileAsync(path, this, limit.Token);
             visual = runtime.CreateEmbeddedSurface(prepared);
             if (!await workspace.PrepareNavigationAsync(limit.Token)) return;

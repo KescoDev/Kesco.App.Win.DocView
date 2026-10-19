@@ -4,11 +4,11 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Результат открытия: только Available передаёт вызывающей стороне владение сеансом редактирования.</summary>
+/// <summary>Opening result: only Available transfers an owned editing session to its caller.</summary>
 /// <remarks>The caller must register/await disposal of a returned owner before exposing commands to any View.</remarks>
 public sealed record DocumentEditingOpenResult(DocumentEditingAvailability Availability, DocumentEditingSession? Session = null);
 
-/// <summary>Подготавливает точный архивный источник и создаёт закрытого владельца редактирования после второй проверки полномочий.</summary>
+/// <summary>Prepares the exact archive source and creates a private editing owner after a second authorization check.</summary>
 /// <remarks>Presentation/session registry calls this on any context and owns the returned task/owner. Source copying
 /// and inspection belong to a technical adapter; pure large graph construction is explicitly offloaded as CPU work.
 /// A two-minute non-SQL preparation budget includes copy/inspection; SQL rechecks use the executor's timeout. No overlap for one source is permitted by
@@ -25,7 +25,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 
-    /// <summary>Открывает чистый черновик точного источника либо отказывает, не оставляя бесхозных подготовленных ресурсов.</summary>
+    /// <summary>Opens a clean exact-origin draft or denies it without leaving an orphaned prepared resource.</summary>
     public async Task<DocumentEditingOpenResult> OpenAsync(DocumentReadContext origin, DocumentImageMetadata expected, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(expected);
@@ -61,7 +61,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
                 linked.Token).ConfigureAwait(false);
             try { owner.InstallDisplayRotations(rotations); }
             catch { prepared = null; await owner.DisposeAsync().ConfigureAwait(false); throw; }
-            // Владение передаётся при завершении создания. Поздняя отмена не может бросить работающего владельца.
+            // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
             prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }

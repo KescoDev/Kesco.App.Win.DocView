@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Общее текстовое отображение Work, Found и SavedQuery без замены профилей и выдачи возможностей строк.</summary>
+/// <summary>Shared Work/Found/SavedQuery text presentation, without replacing profiles or granting row capabilities.</summary>
 internal static class DocumentGridPresentation
 {
     private static readonly Style text = Create();

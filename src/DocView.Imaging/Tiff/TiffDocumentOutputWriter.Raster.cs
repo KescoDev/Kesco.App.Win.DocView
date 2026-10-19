@@ -4,10 +4,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Вставленные страницы BMP/JPEG в исходном классическом TIFF-контейнере с сохранением окружающих страниц TIFF по существующим контрактам.</summary>
+/// <summary>Inserted BMP/JPEG pages in the raw classic-TIFF container, retaining surrounding TIFF pages under their existing contracts.</summary>
 public static partial class TiffDocumentOutputWriter
 {
-    /// <summary>Независимо декодирует выданное плиточное представление каждой вставленной страницы; одновременно владеет одной плиткой и одним хешем.</summary>
+    /// <summary>Independently decodes each inserted page's emitted tile representation; only one tile and one digest are owned at a time.</summary>
     private static void VerifyRasterTiles(Tiff file, NativeEditingPage page, TiffSampleLayout layout, byte[] expected, CancellationToken token)
     {
         const int tileSize = 256;
@@ -28,7 +28,7 @@ public static partial class TiffDocumentOutputWriter
 
     private sealed partial class RawOutput
     {
-        /// <summary>Записывает созданные из растра плитки и самостоятельную IFD в выбранном порядке байтов TIFF; возвращает только подтверждения тегов и пикселей.</summary>
+        /// <summary>Writes native raster-generated tiles and a self-contained IFD in the chosen TIFF byte order; returns only tag/pixel evidence.</summary>
         internal long RasterPage(IRasterTiffOutputSource source, NativeOutputPage intent, int page, int count,
             long previousPointer, out TagEvidence? tagEvidence, out byte[]? digest)
         {
@@ -66,7 +66,7 @@ public static partial class TiffDocumentOutputWriter
             return FinishDirectory(entries, page, count, previousPointer);
         }
 
-        /// <summary>Сохраняет точную допущенную физическую плотность binary32 как RATIONAL без десятичного масштаба и произвольного приближения.</summary>
+        /// <summary>Stores exactly the admitted binary32 physical density as RATIONAL, without a decimal scale or arbitrary approximation.</summary>
         private byte[] DensityValue(double value)
         {
             uint bits = (uint)BitConverter.SingleToInt32Bits((float)value);

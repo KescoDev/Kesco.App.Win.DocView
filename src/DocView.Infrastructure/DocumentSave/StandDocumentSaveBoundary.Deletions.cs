@@ -63,7 +63,7 @@ public sealed partial class StandDocumentSaveBoundary
             if (!Volatile.Read(ref directory).ActorEnabled) return Reject(DocumentSaveIssue.Denied);
             _ = await repository.WriteObservedAsync(current, next, ct).ConfigureAwait(false);
             await FaultAsync(StandSaveFaultPoint.ImageDeleteAfterPublish, request.OperationId, ct).ConfigureAwait(false);
-            // Физический архивный файл, резервная копия, свидетельство прежнего сохранения и источник получения не удаляются.
+            // No physical archive file, backup, prior save proof or acquisition source is deleted.
             return Complete(StandSaveCatalogRepository.DeletionReceipt(next, proof));
 
             DocumentImageDeletionResult Reject(DocumentSaveIssue issue) => new(request.OperationId, Backend, DocumentImageDeletionOutcome.Rejected, issue);

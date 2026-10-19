@@ -9,7 +9,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Последовательный вывод TIFF/PDF без потерь с ограниченными серыми и RGB-полосами, без системного графа изображений всего документа.</summary>
+/// <summary>Sequential lossless TIFF/PDF output with bounded gray/RGB bands and no whole-document native image graph.</summary>
 /// <remarks>Only layer-free TIFF intents enter this path. Retained Wang layers return to the existing authoring
 /// path before output creation. Descriptive ASCII tags are retained verbatim in per-page named streams.
 /// Colour/profile/sample admission and source seals remain mandatory. The provider owns partial cleanup.</remarks>
@@ -31,7 +31,7 @@ internal static class PdfTiffStreamingWriter
         try
         {
             ClassicTiffOutputSource Source(int index) => sources[index] ??= ClassicTiffOutputSource.Open(plan.Sources[index], buffer, token);
-            // Допуск предшествует созданию файла; после начала записи запасного пути нет.
+            // Admission precedes file creation; no fallback after writing begins.
             foreach (var intent in plan.Pages)
             {
                 var source = Source(intent.Source); var directory = source.ReadDirectory(intent.Page.SourcePageIndex, token);
@@ -69,7 +69,7 @@ internal static class PdfTiffStreamingWriter
                             int image = writer.Reserve(); images.Add(image);
                             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                             int startY = y;
-                            // Один сжатый поток записывается напрямую; в памяти остаются только строка и кэш блоков TIFF.
+                            // One compressed stream is written directly; only a row and the TIFF block cache remain resident.
                             writer.Compressed(image, $"/Type /XObject /Subtype /Image /Width {width} /Height {rows} /ColorSpace /{(channels == 1 ? "DeviceGray" : "DeviceRGB")} /BitsPerComponent 8 /Interpolate false /DecodeParms << /Predictor 2 /Colors {channels} /BitsPerComponent 8 /Columns {width} >>", compressed =>
                             {
                                 Span<byte> rgba = stackalloc byte[4];
@@ -86,7 +86,7 @@ internal static class PdfTiffStreamingWriter
                                         if (channels == 3) { row[x * 3 + 1] = rgba[1]; row[x * 3 + 2] = rgba[0]; }
                                     }
                                     hash.AppendData(row);
-                                    // Горизонтальный предиктор TIFF работает без потерь; предотвращает разрастание градиентов источника в простом потоке RGB Flate.
+                                    // TIFF horizontal predictor is lossless; it avoids source-gradient expansion in a plain RGB Flate stream.
                                     for (int b = row.Length - 1; b >= channels; b--) row[b] = unchecked((byte)(row[b] - row[b - channels]));
                                     compressed.Write(row);
                                 }
@@ -149,7 +149,7 @@ internal static class PdfTiffStreamingWriter
         var metadata = ImmutableArray.CreateBuilder<NativeEditingPage>(proofs.Count);
         try
         {
-            // Закрытие и повторное открытие для каждой страницы ограничивает удержание разобранных изображений и декодированных потоков PDFium в длинном документе.
+            // Closing/reopening per page bounds PDFium's parsed image/decoded stream retention across a long document.
             for (int index = 0; index < proofs.Count; index++)
             {
                 token.ThrowIfCancellationRequested(); var proof = proofs[index];
@@ -205,7 +205,7 @@ internal static class PdfTiffStreamingWriter
 
     private static string N(double value) => value.ToString("0.#########", CultureInfo.InvariantCulture);
 
-    /// <summary>Небольшое средство записи косвенных объектов и xref. Все байты потоков идут в ограниченный закрытый файл; содержимое PDF и источника не журналируется.</summary>
+    /// <summary>Small indirect-object/xref writer. All stream bytes go to the bounded private file; no PDF/source content is logged.</summary>
     private sealed class Writer(Stream destination, long maximum, CancellationToken token) : Stream
     {
         private readonly List<long> offsets = [0];

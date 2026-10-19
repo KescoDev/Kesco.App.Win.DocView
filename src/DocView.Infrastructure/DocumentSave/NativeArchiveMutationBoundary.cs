@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Ограниченная граница реальных документов, форм и объединения поверх исходного SQL и существующего закрытого журнала.</summary>
+/// <summary>Finite native document/form/merge boundary over original SQL and the existing private journal.</summary>
 /// <remarks>Normal original replies are scoped server-boundary confirmation, not a client transfer-inventory proof.
 /// Earlier property/COM/cross-database effects may survive later failure. Unknown never repeats effects, including
 /// across restart. Local registry reservations preserve existing drafts without implying cross-client SQL CAS.</remarks>
@@ -30,7 +30,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
     public async Task<NativeArchiveMutationResult> ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token)
     {
         request.Validate();
-        bool effectsPossible = true; // Историческая запись ещё не прочитана; не понижаем её неопределённость.
+        bool effectsPossible = true; // A historical entry has not yet been read; never demote its uncertainty.
         try { return await OwnedAsync(ct => ExecuteCoreAsync(request, ct, possible => effectsPossible = possible), token).ConfigureAwait(false); }
         catch (Exception error)
         {
@@ -70,10 +70,10 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             return Result(NativeArchiveMutationOutcome.Rejected, issue);
         }
         entry = entry with { Revision = 1, Phase = "DispatchIntent" };
-        markEffects(true); // Неопределённый долговременный барьер отправки должен оставаться неповторяемым.
+        markEffects(true); // An uncertain durable dispatch fence must remain non-replayable.
         await journal.WriteMutationAsync(entry, 0, token).ConfigureAwait(false); Trace(request, "DispatchIntent");
         await repository.ExecuteAsync(request, token).ConfigureAwait(false);
-        // Подтверждение SQL переживает позднюю отмену вызывающего или владельца и использует общий срок ожидания команды.
+        // SQL confirmation survives late caller/owner cancellation and uses the central command timeout.
         DocumentMergeFacts? remaining;
         if (request.Kind == NativeArchiveMutationKind.Merge)
         {
@@ -85,7 +85,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         }
         else remaining = await repository.ReadAsync(request.First.Origin, request.First.Properties.DocumentId, CancellationToken.None).ConfigureAwait(false);
         var receipt = new NativeArchiveMutationReceipt(request, remaining); receipt.Validate();
-        // Сохранение журнала — локальный ввод-вывод рабочего процесса: оставляем отдельный конечный срок, начинающийся после SQL.
+        // Journal persistence is local worker IO: retain a separate finite budget, starting after SQL.
         using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         await journal.WriteMutationAsync(entry with { Revision = 2, Phase = "Confirmed", ProtectedState = ProtectedNativeMutationCapture.Protect(capture with { Receipt = receipt }) },
             entry.Revision, receiptDeadline.Token).ConfigureAwait(false);
@@ -144,7 +144,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             request.OperationId, phase, request.Kind, request.First.Properties.DocumentId, request.Second?.Properties.DocumentId,
             actorId, request.Merge?.SurvivingDocumentId, request.Merge?.RemovedDocumentId, issue, error?.GetType().Name, error?.HResult); } catch { }
     }
-    /// <summary>Отменяет все принятые запросы и дожидается их до освобождения синхронизации; восстановительные операции не воспроизводятся повторно.</summary>
+    /// <summary>Cancels and joins every accepted request before synchronization is released; no recovery operation is replayed.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource done; Task[] tasks;

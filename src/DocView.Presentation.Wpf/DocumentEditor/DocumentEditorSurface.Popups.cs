@@ -28,8 +28,8 @@ internal sealed partial class DocumentEditorSurface
             date.IsDropDownOpen = false;
             return true;
         }
-        // Переполнение панели инструментов и Popup имеют отдельные визуальные корни, а принадлежащие им
-        // элементы управления остаются в логическом дереве этой поверхности.
+        // Toolbar overflow and Popup have separate visual roots, while their owned
+        // controls remain in this surface's logical tree.
         foreach (object child in LogicalTreeHelper.GetChildren(root))
             if (child is DependencyObject dependency && CloseEditorPopup(dependency, visited)) return true;
         if (root is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D)

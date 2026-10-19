@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace DocView.DataAccess;
 
-/// <summary>Исходная команда каталога с закрытым ограниченным параметром Image во владении команды; не содержимое диагностики.</summary>
+/// <summary>Original catalog command with a privately owned bounded Image parameter, never diagnostic content.</summary>
 public sealed record OriginalStampSqlCommand(string Sql, ImmutableArray<DatabaseProcedureParameter> Parameters,
     ImmutableArray<byte> Stamp = default)
 {

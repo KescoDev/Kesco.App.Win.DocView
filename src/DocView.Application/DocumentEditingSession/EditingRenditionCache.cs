@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Ограниченные пиксели черновиков во владении фабрики, общие для владельцев, с отдельными лимитами полных страниц и миниатюр.</summary>
+/// <summary>Factory-owned bounded draft pixels shared across owners, with independent full-page and thumbnail budgets.</summary>
 /// <remarks>Session consumers serialize their own actions; the bucket locks coordinate different owners.
 /// Keys retain only opaque identities, never annotation strings/history. View snapshots are immutable and
 /// weakly identified for full pages only. Base thumbnails use physical source/page identity, independent of layers and global revision. Put transfers an immutable
@@ -30,7 +30,7 @@ internal sealed class EditingRenditionCache
         Enabled = options.Enabled; pages = new(options.MaximumBytes, options.MaximumEntries);
     }
 
-    /// <summary>Фиксирует только точную неизменную идентичность представления; при отключённом кэше полных страниц даже слабая таблица идентичности не заполняется.</summary>
+    /// <summary>Captures only exact immutable view identity; disabled full-page mode does not populate even the weak identity map.</summary>
     internal Key? Capture(Guid owner, RenderEditingPage request, EditingAnnotationView view, EditingPage page) =>
         request.Purpose == DocumentRenderPurpose.Page && !Enabled ? null :
             request.Purpose == DocumentRenderPurpose.Thumbnail
@@ -45,7 +45,7 @@ internal sealed class EditingRenditionCache
     }
     internal void Remove(Key key) => Select(key.Purpose).Remove(key);
     internal (long Bytes, int Count) Stats(DocumentRenderPurpose purpose) => Select(purpose).Stats;
-    /// <summary>Освобождает устаревшие и закрытые кадры только одного владельца; независимые открытые документы остаются в кэше.</summary>
+    /// <summary>Releases only one owner's stale/private frames; independent open documents remain cached.</summary>
     internal void RemoveOwner(Guid owner) { pages.RemoveOwner(owner); thumbnails.RemoveOwner(owner); }
     internal void RemoveFullPages(Guid owner) => pages.RemoveOwner(owner);
     internal void RemoveThumbnails(Guid owner) => thumbnails.RemoveOwner(owner);
@@ -56,7 +56,7 @@ internal sealed class EditingRenditionCache
         _ => throw new ArgumentOutOfRangeException(nameof(purpose))
     };
 
-    /// <summary>Один точный лимит LRU по байтам и записям; блокировки защищают только словарь, список и учёт, но не работу неуправляемого кода и внешние вызовы.</summary>
+    /// <summary>One exact byte/entry LRU bound; locks protect dictionary/list/accounting only, never native work or external calls.</summary>
     private sealed class Bucket(long maximumBytes, int maximumEntries)
     {
         private sealed record Entry(Key Key, PageFrame Frame);
@@ -79,8 +79,8 @@ internal sealed class EditingRenditionCache
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid draft cache frame.");
             lock (sync)
             {
-                // Сохраняем одно текущее базовое отображение на страницу, как прежний PageModel.
-                // Повторные правки не должны расходовать запас хранения документа на устаревшие преобразования.
+                // Keep one current base rendition per page, as legacy PageModel does.
+                // Repeated edits must not consume the document's retention budget with obsolete transforms.
                 if (key.Purpose == DocumentRenderPurpose.Thumbnail)
                     foreach (var obsolete in entries.Keys.Where(candidate => candidate.Owner == key.Owner && candidate.Page == key.Page && candidate != key).ToArray())
                         RemoveLocked(obsolete);

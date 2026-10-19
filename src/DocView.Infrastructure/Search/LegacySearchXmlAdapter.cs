@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Обновляет десять семейств распространения изображений и рабочий псевдоним через узлы XML, а не замену строк.</summary>
+/// <summary>Upgrades ten image-distribution families and the DIV-009 work alias using XML nodes, not string replacement.</summary>
 /// <remarks>
 /// Reference: RepairOldSearchOptions.RepairAllSpreadOutSearchOptions in the legacy Data library.
 /// Used by SearchXmlAnalyzer before the found-search controller's explicit review. Only unambiguous
@@ -15,10 +15,10 @@ namespace DocView.Infrastructure;
 /// </remarks>
 public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
 {
-    /// <summary>Предел ресурсов отдельного сохранённого запроса, а не число результатов поиска.</summary>
+    /// <summary>Resource bound for an individual saved query, not the number of search results.</summary>
     public const int MaximumCharacters = 256 * 1024;
 
-    /// <summary>Старые имена семейств и равнозначные битовые маски распространения; порядок соответствует прежнему исправлению.</summary>
+    /// <summary>Old family names and their equivalent distribution bit mask; order matches legacy repair.</summary>
     private sealed record Family(string Main, string Who, string When, string Mask, bool Negative = false,
         string? Where = null, string? How = null)
     {
@@ -54,8 +54,8 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
                 MaxCharactersInDocument = MaximumCharacters
             };
-            // Предварительно ограничиваем вложенность до создания дерева; для проверки формы и сериализации
-            // не нужен рекурсивный обход глубины, управляемой злоумышленником.
+            // Preflight bounds nesting before materializing a tree; no recursive traversal
+            // of attacker-controlled depth is needed for shape validation or serialization.
             using (var source = new StringReader(xml))
             using (var reader = XmlReader.Create(source, settings))
                 while (reader.Read())
@@ -77,16 +77,16 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
 
         var changes = new List<SearchXmlDiagnostic>();
         var warnings = new List<SearchXmlDiagnostic>();
-        // Сохраняем явно указанного сотрудника, в отличие от прежнего редактора сохранённых запросов,
-        // который заменял его на CurEmp.ID. Пустое значение остаётся динамическим до выполнения поставщиком.
+        // DIV-009: preserve an explicit employee, unlike the old saved-query editor
+        // that replaced it with CurEmp.ID. Empty remains dynamic until provider execution.
         for (int i = 0; i < options.Length; i++)
             if ((string?)options[i].Attribute("name") == "находится в Работе")
             {
                 options[i].SetAttributeValue("name", "ВРаботе");
                 changes.Add(new("WorkCriterionRenamed", i));
             }
-        // Поиск привязан к исходным узлам и позициям, чтобы положительные и отрицательные обновления
-        // случайно не переосмысливали узлы, созданные предыдущим семейством.
+        // Lookup stays tied to original nodes/positions, so positive and negative upgrades
+        // do not accidentally reinterpret nodes synthesized by an earlier family.
         var lookup = options.ToLookup(x => (string?)x.Attribute("name"), StringComparer.Ordinal);
         foreach (var polarity in Families.GroupBy(x => x.Negative))
         {
@@ -103,8 +103,8 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
                     warnings.Add(new("AmbiguousDistributionFamily", index));
                     continue;
                 }
-                // В исходной системе нет опоры вставки для одиночного Where/How. Сохраняем это неполное
-                // семейство, пока редактор не сможет определить его предполагаемый смысл.
+                // Legacy has no insertion anchor for a lone Where/How. Keep that partial
+                // family intact until the editor can establish its intended meaning.
                 var anchor = lookup[family.Main].FirstOrDefault() ?? lookup[family.Who].FirstOrDefault()
                     ?? lookup[family.When].FirstOrDefault();
                 if (anchor is null) { warnings.Add(new("IncompleteDistributionFamily", index)); continue; }
@@ -138,7 +138,7 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
             changes.AsReadOnly(), warnings.AsReadOnly());
     }
 
-    /// <summary>Только известные старые режимы отправки; неизвестные требуют проверки вместо прежней скрытой нулевой маски.</summary>
+    /// <summary>Known old send modes only; unknown values require review instead of legacy's silent zero mask.</summary>
     private static string? ConvertSendType(string? value) => value?.Trim() switch
     {
         null or "" or "0" or "3" => "9", "1" => "8", "2" => "1", _ => null

@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходный RPC sp_ПохожиеДокументы для создания с исходными передаваемыми параметрами и выводом только видимых строк.</summary>
+/// <summary>Original sp_ПохожиеДокументы RPC for creation, with source wire inputs and visible-only output projection.</summary>
 /// <remarks>No substituted SQL matcher, XML wire extension, new writes, outer transaction or retry. Actor read
 /// selects the original language; the existing procedure owns matching/rights observations. CSV100/result4096
 /// bounds fail explicitly, never trim persons or return partial success. DataAccess owns sequential bounded
@@ -37,6 +37,6 @@ public sealed class SqlDocumentCreationSimilarReader(IBoundedProcedureQueryExecu
         catch (DatabaseFailureException) { throw new DocumentSaveOperationException(DocumentSaveIssue.DependencyFailed); }
     }
 
-    /// <summary>Наблюдение текущего единственного исполнителя и языка без загрузки названий и настроек.</summary>
+    /// <summary>Current unique actor/language observation; captions and settings are not loaded.</summary>
     private sealed record ActorRow(int Id, string? Language);
 }

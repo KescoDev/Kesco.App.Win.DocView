@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимый от среды процесс SelectDocUniversal только для чтения единственной опоры поиска связанных документов.</summary>
+/// <summary>Portable read-only SelectDocUniversal workflow for the single linked-search anchor (DIV-049).</summary>
 /// <remarks>An owned View supplies reviewed criteria and awaits commands on its presentation context. Three latest
 /// slots serialize page, card and acceptance reads; a selection/page change invalidates every older completion.
 /// Providers own deadlines and independently recheck authorization and predicate membership. No Found mutations,
@@ -16,38 +16,38 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     private long revision;
     private bool closed;
     private string pageStatus = "";
-    /// <summary>Зафиксированная проверенная область чтения; изменение условий создаёт новое окно выбора, не меняя этот контекст.</summary>
+    /// <summary>Captured reviewed read scope; changing criteria creates a new picker, never mutates this context.</summary>
     public AdHocQueryDocumentContext Context { get; }
-    /// <summary>Строки, прочитанные ограниченными порциями; сохранённые строки не дают постоянного доступа.</summary>
+    /// <summary>Rows read in bounded portions; retained rows never confer continuing access.</summary>
     public IReadOnlyList<FoundDocument> Documents { get; private set; } = [];
-    /// <summary>Текущее смещение страницы поставщика.</summary>
+    /// <summary>Current provider page offset.</summary>
     public int Offset { get; private set; }
-    /// <summary>Признак следующей порции поставщика без подсчёта всех результатов.</summary>
+    /// <summary>Provider look-ahead, without a full-result count.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Истина только после успешного чтения первой страницы, включая подтверждённый пустой результат.</summary>
+    /// <summary>True only after a successful first-page read, including a confirmed empty result.</summary>
     public bool Loaded { get; private set; }
-    /// <summary>Запрос страницы владеет местом навигации.</summary>
+    /// <summary>Page request owns the navigation slot.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Загружается только следующая порция; существующие строки и карточка остаются доступными для взаимодействия.</summary>
+    /// <summary>Only the next portion is loading; existing rows and card remain interactive.</summary>
     public bool IsAppending { get; private set; }
-    /// <summary>Текущий запрос метаданных владеет местом выбора.</summary>
+    /// <summary>Current metadata request owns the selection slot.</summary>
     public bool IsSelecting { get; private set; }
-    /// <summary>Выполняется окончательная повторная проверка; представление должно блокировать повторный ввод OK.</summary>
+    /// <summary>Final revalidation is in progress; the View should disable duplicate OK input.</summary>
     public bool IsAccepting { get; private set; }
-    /// <summary>Явный идентификатор текущей страницы, а не автоматический выбор первой строки.</summary>
+    /// <summary>Explicit current-page identity, not an automatic first-row selection.</summary>
     public int? SelectedId { get; private set; }
-    /// <summary>Разрешённая карточка текущего выбора, также используемая ограниченными её контекстом предпросмотром, лицами и связями.</summary>
+    /// <summary>Authorized card for the current selection, also used by scoped preview/people/links.</summary>
     public DocumentDetails? Details { get; private set; }
-    /// <summary>Выбор подтверждается только после текущего чтения метаданных; OK выполняет ещё одно чтение.</summary>
+    /// <summary>Selection may be confirmed only after a current metadata read; OK performs another read.</summary>
     public bool CanAccept => !closed && !IsBusy && !IsSelecting && !IsAccepting && Details is not null;
-    /// <summary>Безопасные сообщения о чтении, пустом результате и целостности; при нарушении целостности исходные строки остаются видимыми.</summary>
+    /// <summary>Safe read, empty and integrity feedback; source rows remain visible on an integrity diagnosis.</summary>
     public string Status { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Фиксирует уже проверенный запрос и фактического оператора без запуска операций базы данных.</summary>
+    /// <summary>Captures an already reviewed query and actual operator without starting any database operation.</summary>
     public SearchDocumentPickerViewModel(SearchResultsBrowser browser, int employeeId, FoundCriteriaSearch query)
     { this.browser = browser; Context = new(employeeId, query); }
-    /// <summary>Заменяет одну ограниченную область просмотра, сразу очищает прежнюю карточку и не выбирает первую строку.</summary>
+    /// <summary>Replaces one bounded viewport, clears the old card immediately and never chooses its first row.</summary>
     public Task LoadPageAsync(int offset = 0, CancellationToken token = default)
     {
         if (closed) return Task.CompletedTask;
@@ -64,7 +64,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         }, _ => { Status = "Не удалось прочитать документы. Повторите загрузку."; Changed(); },
             busy => { IsBusy = busy; Changed(); }, token);
     }
-    /// <summary>Добавляет одну страницу поставщика без сброса выбранной карточки; обновление вытесняет это чтение.</summary>
+    /// <summary>Appends a single provider page without invalidating the selected card. A refresh supersedes this read.</summary>
     public Task LoadMoreAsync(CancellationToken token = default)
     {
         if (closed || IsBusy || !HasMore || !Loaded) return Task.CompletedTask;
@@ -84,7 +84,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
         }, _ => { Status = "Не удалось дочитать документы. Повторите загрузку."; Changed(); },
             busy => { IsBusy = busy; if (!busy) IsAppending = false; Changed(); }, token);
     }
-    /// <summary>Повторно проверяет один явный выбор текущей страницы; поздние метаданные не заменяют новую карточку.</summary>
+    /// <summary>Rechecks one explicit current-page selection; late metadata cannot replace a newer card.</summary>
     public Task SelectAsync(int? id, CancellationToken token = default)
     {
         if (closed) return Task.CompletedTask;
@@ -96,7 +96,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
             _ => { Status = "Не удалось прочитать выбранный документ."; Changed(); },
             busy => { IsSelecting = busy; Changed(); }, token);
     }
-    /// <summary>Возвращает одну карточку с заново проверенным доступом либо null; отмена, смена страницы и отзыв доступа не возвращают устаревший выбор.</summary>
+    /// <summary>Returns one freshly authorized card or null; cancellation, page changes and revoked access never yield a stale choice.</summary>
     public async Task<DocumentDetails?> AcceptAsync(CancellationToken token = default)
     {
         if (!CanAccept || Details is not { } snapshot) return null;
@@ -114,7 +114,7 @@ public sealed class SearchDocumentPickerViewModel : INotifyPropertyChanged, IAsy
     private void ClearSelection()
     { card.Cancel(); acceptance.Cancel(); SelectedId = null; Details = null; }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Делает подтверждения недействительными и ожидает чтения до освобождения представлением зависимостей предпросмотра и поставщика.</summary>
+    /// <summary>Invalidates receipts and drains reads before the owning View disposes preview/provider dependencies.</summary>
     public async ValueTask DisposeAsync()
     {
         if (closed) return; closed = true; revision++; page.Cancel(); ClearSelection();

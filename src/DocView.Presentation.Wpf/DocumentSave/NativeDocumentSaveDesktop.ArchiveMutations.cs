@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeDocumentSaveDesktop
 {
-    /// <summary>Восстанавливает изменение по точному записанному идентификатору операции без чтения текущего выбора и повторения последствий.</summary>
+    /// <summary>Restores a mutation by its logged exact operation ID, without reading current selection or replaying effects.</summary>
     internal async Task<Window> CreateArchiveMutationRecoveryWindowAsync(Window owner, Guid operationId, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); ObjectDisposedException.ThrowIf(disposed || queueStopped, this); await ReadActorAsync(token);
@@ -26,7 +26,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         }
         catch { await model.DisposeAsync(); throw; }
     }
-    /// <summary>Создаёт собственную реальную проверку объединения и удаления по идентификаторам вызывающей стороны и свежим полным сведениям.</summary>
+    /// <summary>Builds the owned native merge/delete review from caller-captured identities and fresh full facts.</summary>
     internal async Task<Window> CreateArchiveMutationWindowAsync(Window owner, DocumentArchiveReviewKind kind,
         DocumentReadContext origin, int firstDocumentId, int? secondDocumentId, CancellationToken token)
     {

@@ -2,40 +2,40 @@ using System.Text;
 
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытая команда наблюдения и условной замены всего каталога; непрозрачные метаданные не становятся рабочей диагностикой.</summary>
+/// <summary>Private whole-catalog observation/CAS command; opaque metadata never becomes an operational diagnostic.</summary>
 /// <remarks>The trusted parent owns business mapping. NULL expected digest requires an absent catalog.
 /// RequestId correlates one process exchange, not a replay/idempotency key or native save permission.</remarks>
 public sealed record PrivateStandCatalogRequest(string Root, string Action, Guid RequestId,
     string? PayloadBase64 = null, string? ExpectedSha256 = null, int Version = 1)
 {
-    /// <summary>Исключает закрытые корень, значения каталога и хеш из случайного форматирования.</summary>
+    /// <summary>Excludes private root, catalog values and digest from accidental formatting.</summary>
     public override string ToString() => nameof(PrivateStandCatalogRequest);
 }
 
-/// <summary>Точное непрозрачное наблюдение либо подтверждение из замкнутого набора; ошибка ввода-вывода не означает откат записи.</summary>
+/// <summary>Exact opaque observation or closed acknowledgement; an IO failure cannot imply that the write was rolled back.</summary>
 public sealed record PrivateStandCatalogReply(Guid RequestId, string? PayloadBase64 = null, string? Sha256 = null,
     bool Written = false, string? Error = null, int Version = 1)
 {
-    /// <summary>Исключает значения каталога и хеш из случайного журнала.</summary>
+    /// <summary>Excludes catalog values/digest from accidental logging.</summary>
     public override string ToString() => nameof(PrivateStandCatalogReply);
 }
 
-/// <summary>Технические ограничения и узкая область владения отдельных метаданных сохранения, независимые от SQL и кодеков изображений.</summary>
+/// <summary>Technical bounds and narrow owned scope for B13 standalone metadata, independent of SQL and image codecs.</summary>
 public static class PrivateStandCatalogProtocol
 {
-    /// <summary>Предел всего закрытого каталога; крупные байты документов не попадают в хранилище.</summary>
+    /// <summary>Entire private catalog bound; large document bytes never enter this store.</summary>
     public const int MaximumPayloadBytes = 2 * 1024 * 1024;
-    /// <summary>Ограниченные команда и ответ base64 плюс закрытый корень и скалярные накладные расходы.</summary>
+    /// <summary>Bounded base64 command/reply plus private root and scalar overhead.</summary>
     public const int MaximumMessageBytes = 4 * 1024 * 1024;
-    /// <summary>Прерванные временные файлы остаются подтверждениями; автоматически ради свободного места не удаляются.</summary>
+    /// <summary>Interrupted temporary files remain evidence, never automatically deleted to make room.</summary>
     public const int MaximumTemporaryFiles = 32;
-    /// <summary>Точная буквальная отметка владения корнем, отдельная от журналов и артефактов сохранения без персональных данных.</summary>
+    /// <summary>Exact root ownership literal, separate from non-PII save journals/artifacts.</summary>
     public const string Marker = "DOCVIEW-SAVE-SIMULATOR-CATALOG-v1";
 
-    /// <summary>Закрытое хранилище метаданных пользователя, независимое от приложения, журналов и общего файлового архива.</summary>
+    /// <summary>Per-user private metadata storage, independent of executable, logs and the shared file archive.</summary>
     public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "SaveSimulator");
 
-    /// <summary>Разрешает только закрытое место по умолчанию либо точный тестовый каталог TEMP; относительные, сетевые и произвольные каталоги приложения запрещены.</summary>
+    /// <summary>Allows only the private default or one exact TEMP fixture; no relative/network/arbitrary application directory.</summary>
     public static string ValidateRoot(string root)
     {
         if (string.IsNullOrWhiteSpace(root) || root.Length > 2048 || !Path.IsPathFullyQualified(root) || root.StartsWith(@"\\", StringComparison.Ordinal))
@@ -49,7 +49,7 @@ public static class PrivateStandCatalogProtocol
         throw new ArgumentException("Private simulator catalog root is outside its owned scope.");
     }
 
-    /// <summary>Отклоняет неподдерживаемые действие и версию, неверную структуру данных и противоречивые поля наблюдения и записи.</summary>
+    /// <summary>Rejects unsupported action/version, malformed payload shape or contradictory observation/write fields.</summary>
     public static void Validate(PrivateStandCatalogRequest request)
     {
         ArgumentNullException.ThrowIfNull(request); _ = ValidateRoot(request.Root);
@@ -60,7 +60,7 @@ public static class PrivateStandCatalogProtocol
         if (request.Action == "Write") ValidatePayloadShape(request.PayloadBase64!);
     }
 
-    /// <summary>Декодирует одни ограниченные непрозрачные данные; возвращённый массив принадлежит вызывающей стороне и не журналируется.</summary>
+    /// <summary>Decodes one bounded opaque payload; caller owns the returned array, which must not be logged.</summary>
     public static byte[] DecodePayload(string payload)
     {
         ValidatePayloadShape(payload);
@@ -69,10 +69,10 @@ public static class PrivateStandCatalogProtocol
         return bytes;
     }
 
-    /// <summary>Проверяет постоянное представление хеша; это подтверждение одновременных изменений, а не идентификатор документа.</summary>
+    /// <summary>Checks the fixed digest representation; it is concurrency evidence, never a document identifier.</summary>
     public static bool IsDigest(string? value, bool allowNull = false) => value is null ? allowNull : value.Length == 64 && value.All(char.IsAsciiHexDigit);
 
-    /// <summary>Ограничивает base64 до выделения памяти и отклоняет пробелы и расширение JSON за пределы ASCII.</summary>
+    /// <summary>Bounds base64 before allocation and refuses whitespace/non-ASCII JSON expansion.</summary>
     private static void ValidatePayloadShape(string payload)
     {
         ArgumentNullException.ThrowIfNull(payload);

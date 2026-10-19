@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Simulation;
 
-/// <summary>Явные независимые демонстрационные настройки операций с сохранением исходного служебного значения «не присваивать».</summary>
+/// <summary>Explicit independent demo workflow settings, preserving the source no-assignment sentinel.</summary>
 public sealed class SimulatedWorkflowPreferenceStore : IWorkflowPreferenceStore
 {
     private WorkflowPreferences current = new();

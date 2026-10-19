@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Явная ограниченная публикация UNC в собственном вспомогательном процессе задания с сохранением отдельного локального публикатора NTFS.</summary>
+/// <summary>Explicit finite UNC publication in an owned job helper; preserves the separate local NTFS publisher.</summary>
 public sealed class NetworkDiskOutputPublisher : IDiskOutputPublisher, IAsyncDisposable
 {
     private readonly string executable;
@@ -20,7 +20,7 @@ public sealed class NetworkDiskOutputPublisher : IDiskOutputPublisher, IAsyncDis
     private readonly Dictionary<Guid, Registration> registrations = [];
     private readonly HashSet<Lease> leases = [];
     private long bytes; private bool closing;
-    /// <summary>Чистое создание; явные тестовые средства только сокращают конечный срок и моделируют потерю подтверждения фиксации.</summary>
+    /// <summary>Pure construction; explicit test seams only shorten the finite deadline or inject lost commit acknowledgement.</summary>
     public NetworkDiskOutputPublisher(string executable, LocalDiskOutputLimits? limits = null, LocalDiskOutputTestOptions? testOptions = null,
         ILogger? logger = null, bool loseCommitReplyForTest = false)
     {
@@ -28,7 +28,7 @@ public sealed class NetworkDiskOutputPublisher : IDiskOutputPublisher, IAsyncDis
         this.executable = executable; this.limits = limits ?? new(); this.limits.Validate(); testOptions?.Validate();
         this.logger = logger ?? NullLogger.Instance; loseCommitReply = loseCommitReplyForTest; executor = new(testOptions);
     }
-    /// <summary>Проверяет только явно одобренное назначение UNC в ограниченном помощнике; каталоги не создаёт.</summary>
+    /// <summary>Validates only the explicitly approved UNC destination in a finite helper; does not create directories.</summary>
     public Task<NetworkDiskOutputRegistration> RegisterDestinationAsync(string directory, bool confirmedNetwork, CancellationToken token = default) => executor.RunAsync<NetworkDiskOutputRegistration>(async ct =>
     {
         if (!confirmedNetwork || !NetworkDiskOutputWorker.ValidDirectory(directory)) throw new DiskOutputFilesystemException(DiskOutputIssue.DestinationUnavailable);
@@ -60,13 +60,13 @@ public sealed class NetworkDiskOutputPublisher : IDiskOutputPublisher, IAsyncDis
             var owned = new Lease(this, registration, request); leases.Add(owned); registration.Holds++; return ValueTask.FromResult(DiskOutputPreparation<IDiskOutputDestinationLease>.Completed(owned));
         }
     }
-    /// <summary>Сверяет удерживаемый исходный удалённый идентификатор и потоковый хеш; цель не публикует повторно и не удаляет.</summary>
+    /// <summary>Reconciles the held original remote identity plus streamed hash; never republishes or deletes a target.</summary>
     public Task<DiskPublicationOutcome> ReconcileAsync(Guid operation, Guid item, CancellationToken token = default) => executor.RunAsync(async ct =>
     {
         Lease? lease; lock (sync) lease = leases.SingleOrDefault(value => value.Preparation.Request.OperationId == operation && value.Preparation.Item.ReviewedFacts.ItemId == item);
         return lease is null ? Unknown() : await lease.ReconcileAsync(ct);
     }, token);
-    /// <summary>Безопасные измерения собственных ресурсов без серверных путей и имён файлов.</summary>
+    /// <summary>Safe owned resource measurements without server paths or filenames.</summary>
     public LocalDiskOutputCounters Counters
     { get { lock (sync) return new(registrations.Count, leases.Count, bytes, executor.Admitted, leases.Count(lease => lease.PotentialStaging), leases.Count(lease => lease.Unknown)); } }
     internal Task CloseAsync(DiskOutputDestination destination)
@@ -244,12 +244,12 @@ public sealed class NetworkDiskOutputPublisher : IDiskOutputPublisher, IAsyncDis
     private static DiskPublicationOutcome Unknown() => DiskPublicationOutcome.WithoutPublication(DiskOutputStatus.Unknown, DiskOutputIssue.PublicationUnconfirmed);
 }
 
-/// <summary>Владеет одобренным удалённым назначением; закрытие ожидает удерживаемые ограниченные публикации без удаления целей.</summary>
+/// <summary>Owns an approved remote destination; closing waits for its held finite publications without deleting targets.</summary>
 public sealed class NetworkDiskOutputRegistration : IAsyncDisposable
 {
     private readonly NetworkDiskOutputPublisher owner;
     internal NetworkDiskOutputRegistration(NetworkDiskOutputPublisher owner, DiskOutputDestination destination) { this.owner = owner; Destination = destination; }
-    /// <summary>Непрозрачный идентификатор слоя приложения, а не путь UNC.</summary>
+    /// <summary>Opaque Application identity, never the UNC path.</summary>
     public DiskOutputDestination Destination { get; }
     /// <inheritdoc />
     public ValueTask DisposeAsync() => new(owner.CloseAsync(Destination));

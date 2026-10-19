@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Адаптеры собственных окон WPF для зафиксированных предупреждений свойств, выбора справочников, Similar и подтверждения истории.</summary>
+/// <summary>WPF owned-window adapters for frozen property warnings, directory choices, Similar and history confirmation.</summary>
 /// <remarks>All input remains immutable portable values. Application services own authorization/validation and
 /// persistence. This adapter dispatches asynchronously even when history runs off the UI context, dismisses owned
 /// prompts on caller cancellation, and waits actual closure. Production external person pages remain deferred;

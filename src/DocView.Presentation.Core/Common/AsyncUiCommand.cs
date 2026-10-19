@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимая однократно исполняемая команда MVVM с наблюдаемой ошибкой и собственным асинхронным временем жизни.</summary>
+/// <summary>A portable, single-execution MVVM command with observable failure and an owned asynchronous lifetime.</summary>
 /// <remarks>Created by a ViewModel and invoked on its presentation context. ICommand is the BCL contract
 /// shared by WPF and Avalonia; no CommandManager/Dispatcher is used. A repeated invocation joins the current
 /// task instead of issuing a second write. The owner invalidates CanExecute when its state changes, cancels
@@ -22,7 +22,7 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private Task runner = Task.CompletedTask;
     private Task? disposal;
     private bool stopping;
-    /// <summary>Создаёт команду; обработчик ошибки может обновить состояние владельца, но не должен повторять действие.</summary>
+    /// <summary>Creates a command; the failure callback may update owning state but must not retry the action.</summary>
     public AsyncUiCommand(Func<object?, CancellationToken, Task> execute, ILogger logger,
         Predicate<object?>? canExecute = null, Action? failed = null)
     {
@@ -30,11 +30,11 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.canExecute = canExecute ?? (_ => true); this.failed = failed;
     }
-    /// <summary>Истина от принятия намерения до наблюдаемого завершения; повторный ввод не перекрывает это действие.</summary>
+    /// <summary>True from accepted intent through observed completion; duplicate input cannot overlap this action.</summary>
     public bool IsRunning { get; private set; }
-    /// <summary>Безопасный общий текст ошибки; исходные исключения и содержимое документа не становятся текстом привязки интерфейса.</summary>
+    /// <summary>Safe generic error text; raw exceptions and document contents never become bound UI text.</summary>
     public string Error { get; private set; } = "";
-    /// <summary>Собственная наблюдаемая задача, включая выполнение через ICommand.Execute.</summary>
+    /// <summary>The owned, observed task, including execution started through ICommand.Execute.</summary>
     public Task ExecutionTask => active;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -42,14 +42,14 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     public event EventHandler? CanExecuteChanged;
     /// <inheritdoc />
     public bool CanExecute(object? parameter) => !stopping && !IsRunning && canExecute(parameter);
-    /// <summary>Входная точка среды; ошибки отражаются в Error и журнале без ненаблюдаемого исключения async-void.</summary>
+    /// <summary>Framework entry point; failures are represented by Error and logging, never an unobserved async-void exception.</summary>
     public void Execute(object? parameter) => ExecuteAsync(parameter);
-    /// <summary>Вход для работы без интерфейса и тестов; недоступное намерение ничего не делает, повторное ожидает текущее выполнение.</summary>
+    /// <summary>Headless/test entry point; disabled intent is a no-op and duplicate intent joins the current execution.</summary>
     public Task ExecuteAsync(object? parameter = null)
     {
         if (IsRunning) return active;
         if (!CanExecute(parameter)) return Task.CompletedTask;
-        // Устанавливаем владение до того, как синхронное уведомление состояния сможет запросить завершение или повторно войти в Execute.
+        // Install ownership before any synchronous state notification can request shutdown or reenter Execute.
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         active = completion.Task; IsRunning = true; Error = "";
         runner = RunCoreAsync(parameter, completion);
@@ -58,7 +58,7 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private async Task RunCoreAsync(object? parameter, TaskCompletionSource completion)
     {
         var elapsed = Stopwatch.StartNew(); IDisposable? scope = null; string outcome = "Completed";
-        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "UiCommand" } }); logger.LogDebug("UI command started"); } catch {/* Ошибка приёмника не должна препятствовать действию пользователя. */}
+        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "UiCommand" } }); logger.LogDebug("UI command started"); } catch {/* A failing sink must not prevent the user's action. */}
         try
         {
             Changed(); await execute(parameter, lifetime.Token);
@@ -69,24 +69,24 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
             Error = "Не удалось выполнить действие. Подробности сохранены в журнале.";
             outcome = "Failed";
             try { logger.LogError(error, "MVVM command failed: {ExceptionType}", error.GetType().Name); }
-            catch { /* Диагностика не должна подменять исходную ошибку и оставлять завершение команды без владельца. */ }
-            try { failed?.Invoke(); } catch {/* Наблюдение ошибки не должно оставлять владение задачей без ответственного. */}
+            catch { /* Diagnostics must not replace the original failure or orphan command completion. */ }
+            try { failed?.Invoke(); } catch {/* Failure observation must not orphan task ownership. */}
         }
         finally
         {
             IsRunning = false;
-            try { Changed(); } catch { /* Ошибка подписчика представления не должна оставлять задачу владельца незавершённой. */ }
-            try { logger.LogDebug("UI command ended with {Outcome} in {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); scope?.Dispose(); } catch {/* Завершение должно сохраняться при ошибке сборщика. */}
+            try { Changed(); } catch { /* A faulty view subscriber cannot orphan the owner task. */ }
+            try { logger.LogDebug("UI command ended with {Outcome} in {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); scope?.Dispose(); } catch {/* Completion must survive collector failure. */}
             completion.TrySetResult();
         }
     }
-    /// <summary>Немедленно уведомляет привязанные элементы после смены состояния модели владельца без глобального таймера повторного опроса.</summary>
+    /// <summary>Notifies bound controls immediately after an owning ViewModel state change; no global requery timer.</summary>
     public void NotifyCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     private void Changed()
     {
         PropertyChanged?.Invoke(this, new(null)); NotifyCanExecuteChanged();
     }
-    /// <summary>Публикует одно наблюдение закрытия с поддержкой повторного входа, отменяет ввод и ожидает собственную операцию до освобождения источника маркера.</summary>
+    /// <summary>Publishes one reentrant close observation, cancels input and joins the owned operation before releasing its token source.</summary>
     /// <remarks>Cancellation and bound-view callbacks may reenter DisposeAsync; they must see the installed
     /// task. Callback failure is observed without bypassing the command drain or masking its actual result.</remarks>
     public ValueTask DisposeAsync()
@@ -113,6 +113,6 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private void LogCloseCallbackFailure(Exception error)
     {
         try { logger.LogWarning("MVVM command close callback failed with {ExceptionType}", error.GetType().Name); }
-        catch { /* Ошибка приёмника не может обойти владение отменой и ожиданием завершения. */ }
+        catch { /* A sink failure cannot bypass cancellation/drain ownership. */ }
     }
 }

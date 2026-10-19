@@ -7,10 +7,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Пассивный редактор почты прежней компоновки: отправитель, получатели, тема, тело, список вложений и явная проверка квитанции.</summary>
+/// <summary>Legacy-shaped passive from/to/subject/body composer with attachment list and explicit receipt check.</summary>
 public sealed class MailComposeWindow : OwnedFeatureWindow
 {
-    /// <summary>Создаёт немодальное представление исключительной модели составления; необязательное освобождение завершает владельца операции.</summary>
+    /// <summary>Creates a modeless view for its exclusive compose model; optional release drains the workflow owner.</summary>
     public MailComposeWindow(MailComposeViewModel model, Func<ValueTask>? release = null)
         : base(model, "Отправить документы по электронной почте", "B15.Compose", release)
     {

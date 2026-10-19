@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Проверенные контракты совместимости обычных полей и областей ILogger; неизвестные значения отклоняются.</summary>
+/// <summary>Reviewed compatibility contracts for ordinary ILogger fields/scopes; unknown values are denied.</summary>
 /// <remarks>This is the final boundary after standard .NET classification/redaction, not a secret detector.
 /// Each admitted field has an audited diagnostic purpose and a bounded primitive type. New fields require
 /// review; arbitrary text, objects, financial values, personal/contact data and provider payloads stay out.
@@ -34,7 +34,7 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint","Phase","ConnectionStatus"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-    /// <summary>Допускает только проверенные пары полей и типов; похожие на числа и перечисления строки не получают доверия.</summary>
+    /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
     internal static bool Allows(string name, object? value)
     {
         if (name.Equals("LibraryVersion", StringComparison.OrdinalIgnoreCase)) return value is string library && library.Length <= 2048;
@@ -42,7 +42,7 @@ internal static class SafeDiagnosticFields
         if (name is "AvailableCodecs" or "MissingStages") return value is string codes && codes.Length <= 1024 && codes.All(c => char.IsAsciiLetterOrDigit(c) || c is ',' or '.' or '_');
         if (name is "TiffBackend" or "Backend" or "ByteOrder" or "Reason" or "Feature" or "Rule" or "CodePageSource" or "EncodingField" or "Previous" or "ActualCursor" or "SourceObjectKind")
             return value is string identifier && Code.IsMatch(identifier);
-        // Возможность обработчика — фиксированная причина без полезных данных; произвольные строки под этим ключом запрещены.
+        // Worker capability is a closed, payload-free reason; arbitrary strings under this key are denied.
         if (name.Equals("OutputRefusal", StringComparison.OrdinalIgnoreCase))
             return value is DocView.Imaging.Contracts.NativeOutputRefusal reason && Enum.IsDefined(reason);
         if (Numbers.Contains(name)) return value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double;

@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>После фиксации очереди вызывает dbo.sp_ОтправкаСообщения в базе документов, как прежний MessageDALC.</summary>
+/// <summary>After queue commit, invokes dbo.sp_ОтправкаСообщения in the Documents database, as legacy MessageDALC does.</summary>
 /// <remarks>No direct master call is made by the client. The server procedure owns outgoing rules and the delivery launcher.
 /// Nontransactional legacy boundary: UDP/launcher and preceding writes cannot be rolled back together.
 /// The dedicated stand uses a separately selected emulator; absence of master launcher never silently selects it.</remarks>

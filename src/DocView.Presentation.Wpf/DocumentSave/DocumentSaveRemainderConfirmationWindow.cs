@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явное свежее одобрение замены только стенда; отдельная проверка исходного редактора следует до отправки.</summary>
+/// <summary>Explicit fresh stand-only replacement approval; source editor review follows separately before submit.</summary>
 internal sealed class DocumentSaveRemainderConfirmationWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -13,7 +13,7 @@ public sealed partial class DocumentContentCatalog
     public const long MaximumDisplayArtworkBytes = 128L * 1024 * 1024;
     public const int MaximumDisplayRotationRows = DocumentEditingState.MaximumPages * 4;
 
-    /// <summary>Явный допуск к загрузке изображения. Одновременные потребители ожидают единый полный снимок метаданных и оформления.</summary>
+    /// <summary>Explicit image-load admission. Concurrent consumers await one complete metadata/artwork snapshot.</summary>
     public Task<ThumbnailImageLoad> PrepareThumbnailsAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -26,9 +26,9 @@ public sealed partial class DocumentContentCatalog
                 entry = new(); displayLoads.Add(key, entry); create = true;
             }
         }
-        // Запускаем вне блокировки: поставщики могут завершиться синхронно.
+        // Start outside the lock: providers may complete synchronously.
         if(create) { entry.Preparation = PrepareDisplayCoreAsync(context, expected, entry); entry.Started.TrySetResult(); }
-        // WaitAsync возвращает уже завершённую задачу без проверки отмены.
+        // WaitAsync returns an already completed task without checking cancellation.
         token.ThrowIfCancellationRequested();
         return entry.Completion.Task.WaitAsync(token);
     }
@@ -36,7 +36,7 @@ public sealed partial class DocumentContentCatalog
     private async Task PrepareDisplayCoreAsync(DocumentReadContext context, DocumentImageMetadata image, DisplayLoad entry)
     {
         ThumbnailImageLoad? loaded = null;
-        // Намерение страницы отменяет только собственное ожидание. Общая подготовка принадлежит сеансу изображения.
+        // A page intent cancels only its own wait. The shared preparation belongs to the image session.
         var token = entry.Cancellation.Token;
         try {
             loaded = await LoadDisplaySourceAsync(context, image, token).ConfigureAwait(false);
@@ -51,7 +51,7 @@ public sealed partial class DocumentContentCatalog
             }
         } catch(OperationCanceledException) { loaded?.Invalidate(); entry.Completion.TrySetCanceled(token.IsCancellationRequested ? token : new CancellationToken(true)); }
         catch(Exception error) { loaded?.Invalidate(); entry.Completion.TrySetException(error); _ = entry.Completion.Task.Exception; }
-        // Ошибки сохраняются до явной перезагрузки. Выбор страницы не повторяет ввод-вывод.
+        // Faults are retained until an explicit reload. Page selection never retries IO.
     }
 
     public int DisplayPageCount(DocumentReadContext context, DocumentImageMetadata image)
@@ -71,7 +71,7 @@ public sealed partial class DocumentContentCatalog
         throw new DocumentContentException("Изображение ещё не подготовлено. Дождитесь загрузки или явно обновите документ.");
     }
 
-    /// <summary>Вызывается только при фактическом обновлении, уведомлении, изменении или отзыве доступа; обычный фокус и выбор страницы не вызывают его.</summary>
+    /// <summary>Only actual refresh/notification/mutation/revocation calls this; never ordinary focus or page selection.</summary>
     public void InvalidateDisplay(DocumentReadContext context, int documentId, string reason, int? imageId = null)
     {
         if(string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Explicit invalidation reason required.",nameof(reason));

@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Аппаратный контекст OpenGL только Windows для изолированного рисования, без зависимостей от WPF, WinForms и GDI+.</summary>
+/// <summary>Windows-only hardware OpenGL context for the isolated renderer; no WPF/WinForms/GDI+ dependency.</summary>
 /// <remarks>Owns an invisible private CS_OWNDC window, device context, HGLRC, Skia interface/context and one
 /// system-library reference. All resources are created/disposed on the worker's single thread. GDI functions
 /// only select the native pixel format; no document is drawn through GDI. Context creation failure is an
@@ -23,7 +23,7 @@ public sealed class WindowsWglContext : ISkiaGpuContext
 
     private WindowsWglContext() { }
 
-    /// <summary>Создаёт контекст драйвера. Возвращает null при отсутствующем, неподдерживаемом и только программном драйвере.</summary>
+    /// <summary>Creates a driver-backed context. Returns null for missing/unsupported/software-only drivers.</summary>
     /// <remarks>No adapter name is logged or used as proof of compatibility. The renderer performs the actual
     /// Skia target/readback probe after this factory. The returned value transfers disposal to that renderer.</remarks>
     public static ISkiaGpuContext? TryCreate()
@@ -31,7 +31,7 @@ public sealed class WindowsWglContext : ISkiaGpuContext
         var result = new WindowsWglContext();
         try
         {
-            // Фиксированный путь ОС исключает поиск DLL в рабочем каталоге. Сторонние собственные пакеты не загружаются.
+            // Fixed OS path prevents working-directory DLL lookup. No third-party native package is loaded.
             result.module = NativeLibrary.Load(Path.Combine(Environment.SystemDirectory, "opengl32.dll"));
             var descriptor = new WindowClass { Style = 0x20, Procedure = Marshal.GetFunctionPointerForDelegate(result.procedure), ClassName = result.className, Instance = result.instance };
             result.windowClass = RegisterClass(ref descriptor);
@@ -63,7 +63,7 @@ public sealed class WindowsWglContext : ISkiaGpuContext
     /// <inheritdoc/>
     public bool MakeCurrent() => thread == Environment.CurrentManagedThreadId && gl != IntPtr.Zero && wglMakeCurrent(dc, gl);
 
-    /// <summary>Определяет точки входа расширений и ядра из текущего драйвера, затем явно загруженного модуля ОС.</summary>
+    /// <summary>Resolves extension/core entry points from the current driver and then the explicitly loaded OS module.</summary>
     private IntPtr Resolve(string name)
     {
         IntPtr address = wglGetProcAddress(name);
@@ -71,7 +71,7 @@ public sealed class WindowsWglContext : ISkiaGpuContext
         return NativeLibrary.TryGetExport(module, name, out address) ? address : IntPtr.Zero;
     }
 
-    /// <summary>Закрывает ресурсы в обратном порядке зависимостей. Графический контекст другого потока не уничтожает.</summary>
+    /// <summary>Closes resources in reverse dependency order. Never destroys another thread's graphics context.</summary>
     public void Dispose()
     {
         if (thread != Environment.CurrentManagedThreadId) throw new InvalidOperationException("GPU context thread mismatch.");

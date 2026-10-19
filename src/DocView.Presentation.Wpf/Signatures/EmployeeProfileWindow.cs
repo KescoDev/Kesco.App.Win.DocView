@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственная страница профиля; изменения учётной записи и навигация автоматически не выполняются.</summary>
+/// <summary>Owned profile page; account changes and navigation are never performed automatically.</summary>
 internal sealed class EmployeeProfileWindow : Window, IOwnedLookupWindow
 {
     private readonly ElectronicFormDisplay display;

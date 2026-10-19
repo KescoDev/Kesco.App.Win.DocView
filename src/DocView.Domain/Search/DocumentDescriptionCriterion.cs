@@ -1,19 +1,19 @@
 namespace DocView.Domain;
 
-/// <summary>Буквальные подстроки описания с прежним контрактом списка через запятую и AND/OR.</summary>
+/// <summary>Literal description substrings with the legacy comma-list AND/OR contract.</summary>
 /// <remarks>Used by XML searches. Preserves source text and whitespace; commas delimit entries, not wildcards.
 /// DIV-011 permits literal punctuation and apostrophes; title/number alphabet equivalence does not apply.
 /// Owns a bounded immutable list. Empty entries are invalid and must be explicitly reviewed before omission.</remarks>
 public sealed class DocumentDescriptionCriterion : DocumentCriterion
 {
-    /// <summary>Точное исходное значение через запятые для проверки и хранения.</summary>
+    /// <summary>Exact original comma-separated value for review and persistence.</summary>
     public string Value { get; }
-    /// <summary>Собственные буквальные элементы в исходном порядке без удаления пробелов и преобразования алфавита.</summary>
+    /// <summary>Owned literal entries in original order, without trimming or alphabet conversion.</summary>
     public IReadOnlyList<string> Terms { get; }
-    /// <summary>True требует каждую подстроку; false — хотя бы одну, как прежнее значение по умолчанию.</summary>
+    /// <summary>True requires every substring; false requires at least one, as the legacy default.</summary>
     public bool RequireAll { get; }
 
-    /// <summary>Фиксирует непустой список описания до выполнения поставщиком.</summary>
+    /// <summary>Captures a nonempty description list before provider execution.</summary>
     public DocumentDescriptionCriterion(string value, bool requireAll = false)
     {
         ArgumentNullException.ThrowIfNull(value);

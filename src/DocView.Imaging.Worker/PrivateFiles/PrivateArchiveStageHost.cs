@@ -7,7 +7,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Явное промежуточное размещение реального или стендового Temp только в файловой системе с исходным закрытым устойчивым владением.</summary>
+/// <summary>Filesystem-only explicit native/stand Temp staging with original private durable ownership.</summary>
 /// <remarks>The parent owns finite process deadlines. One shared private-artifact lock reserves source and
 /// ledger until copy/verification closes. Interrupted operations are observed or explicitly cleaned, never replayed.
 /// Stand mode requires a marked test archive; native mode requires existing configured roots and never writes
@@ -23,7 +23,7 @@ internal static class PrivateArchiveStageHost
         RespectNullableAnnotations = true
     };
 
-    /// <summary>Принимает одну ограниченную закрытую команду и конец потока; не выдаёт исходное исключение и диагностику файловой системы.</summary>
+    /// <summary>Consumes one bounded private command plus EOF and emits no raw exception or filesystem diagnostic.</summary>
     internal static int Run(bool native = false)
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -56,7 +56,7 @@ internal static class PrivateArchiveStageHost
         catch { return 4; }
     }
 
-    /// <summary>Связывает владение с точным настроенным корнем до обращения к Temp-файлу, включая очистку после перезапуска.</summary>
+    /// <summary>Binds ownership to the exact configured root before touching its Temp file, including cleanup after restart.</summary>
     private static PrivateArchiveStageReply Execute(PrivateArchiveStageRequest request, bool native)
     {
         string root = PrivateSaveArtifactProtocol.ValidateRoot(request.PrivateRoot);
@@ -69,7 +69,7 @@ internal static class PrivateArchiveStageHost
         string rootHash = RootFingerprint(stand); var current = ReadRecord(recordPath);
         if (current is not null && (current.Native != native || current.RootSha256 != rootHash || current.ArchiveId != request.ArchiveId ||
             request.Artifact is not null && current.Artifact != request.Artifact)) throw new StageConflictException();
-        // Отсутствие записи владения не разрешает удаление назначения и не требует обращения к недоступному общему ресурсу.
+        // An absent ownership record permits no target deletion and need not contact an unavailable share.
         if (request.Action == "Delete" && current is null) return new(request.OperationId, Guid.Empty, Removed: true);
         if (request.Action == "Read" && current is null) throw new StageIncompleteException();
         using var markerLease = native ? null : OpenStandMarker(stand);
@@ -122,7 +122,7 @@ internal static class PrivateArchiveStageHost
         return new(request.OperationId, current.StageToken, Sealed: true);
     }
 
-    /// <summary>Проверяет подготовленную отметку SMB без принятия каталога во владение и изменения прав общего ресурса и NTFS.</summary>
+    /// <summary>Checks the provisioned SMB marker without adopting its directory or changing share/NTFS permissions.</summary>
     /// <remarks>The returned stream is owned by Execute until all stand IO closes. TEMP fixtures may be adopted
     /// only when empty; their independent marker/ACL does not grant authority over the legacy fixture archive.</remarks>
     internal static FileStream OpenStandMarker(string stand)
@@ -145,11 +145,11 @@ internal static class PrivateArchiveStageHost
         catch { input.Dispose(); throw; }
     }
 
-    /// <summary>Различает изменения настроенных корней, включая локальные и UNC-псевдонимы, без сохранения закрытых строк путей.</summary>
+    /// <summary>Separates changes of configured roots, including local/UNC aliases, without persisting private path strings.</summary>
     internal static string RootFingerprint(string root) => Convert.ToHexString(SHA256.HashData(
         Encoding.UTF8.GetBytes(OperatingSystem.IsWindows() ? root.ToUpperInvariant() : root)));
 
-    /// <summary>Ограничивает новые допуски без очистки незавершённого владения и блокирования точного наблюдения и очистки.</summary>
+    /// <summary>Bounds new admissions without sweeping incomplete ownership or preventing exact observation/cleanup.</summary>
     private static void CheckCapacity(string records, PrivateSaveArtifactDescriptor candidate)
     {
         if (Directory.EnumerateFileSystemEntries(records).Take(2 * PrivateSaveArtifactProtocol.MaximumOperations + 1).Count() >
@@ -161,7 +161,7 @@ internal static class PrivateArchiveStageHost
         if (reserved > PrivateSaveArtifactProtocol.MaximumRetainedBytes - candidate.Bytes) throw new StageCapacityException();
     }
 
-    /// <summary>Читает ограниченное подтверждение точной идентичности; неверная запись не разрешает копирование, наблюдение и удаление.</summary>
+    /// <summary>Reads bounded exact identity evidence; malformed records cannot grant copy, observation or deletion.</summary>
     private static StageRecord? ReadRecord(string path)
     {
         PrivateOwnedFileScope.RejectReparse(path); if (!File.Exists(path)) return null;
@@ -178,7 +178,7 @@ internal static class PrivateArchiveStageHost
         PrivateSaveArtifactProtocol.ValidateDescriptor(record.Artifact); return record;
     }
 
-    /// <summary>Сбрасывает метаданные на носитель до публикации в том же каталоге под общей блокировкой владения.</summary>
+    /// <summary>Flushes metadata before same-directory publication under the shared ownership lock.</summary>
     private static void WriteRecord(string target, StageRecord record, bool overwrite)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(record, Json);
@@ -193,11 +193,11 @@ internal static class PrivateArchiveStageHost
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    /// <summary>Закрытое владение промежуточным файлом без персональных данных; не кодирует и не восстанавливает серверную команду сохранения.</summary>
+    /// <summary>Private non-PII stage ownership; it does not encode or reconstruct a server save command.</summary>
     private sealed record StageRecord(Guid OperationId, int ArchiveId, string RootSha256, Guid StageToken,
         PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1, bool Native = false);
 
-    /// <summary>Проверяет точное защищённое промежуточное содержимое для неизменной публикации стенда; вызывающая сторона удерживает общую блокировку артефакта и отметку стенда.</summary>
+    /// <summary>Verifies exact sealed staging for immutable stand publication; caller owns the shared artifact lock and stand marker lease.</summary>
     /// <remarks>No re-copy/retry or new lease is acquired. The returned path is borrowed under that caller's
     /// lock until all source reads close; malformed/missing/changed ownership cannot become a canonical file.</remarks>
     internal static string RequireSealedStage(string privateRoot, string standRoot, int archiveId, Guid operationId,

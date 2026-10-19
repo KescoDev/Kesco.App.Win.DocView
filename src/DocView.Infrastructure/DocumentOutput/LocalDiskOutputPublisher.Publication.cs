@@ -85,7 +85,7 @@ public sealed partial class LocalDiskOutputPublisher
                 finally { finished.EndRead(); }
                 step = "CloseStaging";
                 await writer.DisposeAsync().ConfigureAwait(false); writer = null;
-                // Закрепление идентификатора для чтения допускает переименование и предотвращает повторное использование идентификатора файла до сверки или очистки.
+                // Read-only identity pin allows rename and prevents file-ID reuse until reconciliation/cleanup.
                 step = "PinStaging";
                 identityPin = new FileStream(StagingPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
                     owner.limits.BufferBytes, FileOptions.Asynchronous | FileOptions.SequentialScan);
@@ -132,7 +132,7 @@ public sealed partial class LocalDiskOutputPublisher
                     confirmed = new(Preparation.Request.OperationId, item.ReviewedFacts.ItemId,
                         Preparation.Request.Destination, publicationId, name, artifact.Length);
                     try { await owner.HookAsync(LocalDiskOutputStep.Committed, this, CancellationToken.None, artifact.Length, probe).ConfigureAwait(false); }
-                    catch (Exception) { /* Поздний обработчик не может превратить подтверждённое переименование в отмену или ошибку. */ }
+                    catch (Exception) { /* A confirmed rename cannot become a cancellation/failure due to a late hook. */ }
                     return DiskPublicationOutcome.Published(confirmed);
                 }
                 return Failure(DiskOutputIssue.CollisionExhausted);
@@ -140,8 +140,8 @@ public sealed partial class LocalDiskOutputPublisher
             catch (OperationCanceledException)
             {
                 if (confirmed is not null) return DiskPublicationOutcome.Published(confirmed);
-                // Связанный маркер задания также истекает независимо от ещё действующего маркера процесса или вызывающего.
-                // Сохраняем это происхождение: штатное превышение срока адаптера не должно давать ложное подтверждение Cancelled.
+                // The linked job token also expires independently of the still-live workflow/caller token.
+                // Keep that provenance: a healthy adapter timeout must not become a false Cancelled receipt.
                 return Failure(token.IsCancellationRequested && !outerToken.IsCancellationRequested ?
                     DiskOutputIssue.TimedOut : DiskOutputIssue.Cancelled);
             }
@@ -220,7 +220,7 @@ public sealed partial class LocalDiskOutputPublisher
         }
     }
 
-    /// <summary>Явно сверяет удержанную локальную попытку по закреплённой идентичности тома и файла и потоковому SHA256, а не только Exists и длине.</summary>
+    /// <summary>Explicitly reconciles a retained local attempt using pinned volume/file identity and streamed SHA256, not Exists/length alone.</summary>
     /// <remarks>No publication replay or target deletion. A missing proof remains Unknown; successful reconciliation
     /// then permits workflow cleanup recovery. This is process-local evidence, not crash-durable or remote SQL parity.</remarks>
     public Task<DiskPublicationOutcome> ReconcileAsync(Guid operationId, Guid itemId, CancellationToken cancellationToken = default) =>

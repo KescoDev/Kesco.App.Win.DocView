@@ -6,7 +6,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Скалярные контрольные точки проверки реального закрытого открытия; наблюдатели не получают путь и дескриптор.</summary>
+/// <summary>Scalar regression checkpoints around the real private open; observers never receive a path or handle.</summary>
 internal enum FinishedArtifactBorrowStage { BeforeReaderWait, ReaderEntered, HandleOpened }
 
 public sealed partial class ProcessEditingArtifactProvider
@@ -14,7 +14,7 @@ public sealed partial class ProcessEditingArtifactProvider
     // resourcesSync protects one acquire/consumer hold per exact registered token, not another artifact store.
     private readonly HashSet<Guid> finishedBorrows = [];
 
-    /// <summary>Проверяет существующее условие допуска устойчивой копии под resourcesSync без ввода-вывода.</summary>
+    /// <summary>Checks the existing durable-copy admission predicate while resourcesSync is held; performs no I/O.</summary>
     /// <remarks>Shared by retain and finished borrow so neither route accepts weaker token/receipt evidence.
     /// Caller has already validated the descriptor and must acquire the returned lease's reader before using its target.</remarks>
     private (ArtifactLease Lease, PrivateArtifactCleanupRequest Source, string Format) ValidateSaveArtifactUnderLock(DocumentSaveArtifact artifact)
@@ -28,7 +28,7 @@ public sealed partial class ProcessEditingArtifactProvider
         return (lease, source, format);
     }
 
-    /// <summary>Получает уже открытое неизменное заимствование готового файла из точного защищённого результата поставщика.</summary>
+    /// <summary>Acquires an already-open immutable finished-file borrow from this provider's exact sealed output.</summary>
     /// <remarks>Trusted infrastructure composition only; not an Application path API or DB/output permission.
     /// One active borrow per token, immediate concurrent refusal, existing reader gate and two-minute linked acquisition
     /// deadline. Caller owns/awaits the returned task, then either disposes the borrow or transfers it exactly once.
@@ -122,7 +122,7 @@ public sealed partial class ProcessEditingArtifactProvider
                 return ValueTask.CompletedTask;
             }
 
-            // Ошибка или задержка закрытия потока не должна разрешать второе завершённое заимствование лишь из-за снятого удержания.
+            // A failed/delayed stream close must not allow a second finished borrow merely because its hold released.
             void HandleClosed() { lock (resourcesSync) ReleaseReservationUnderLock(); }
             void ReleaseReservationUnderLock()
             {
@@ -134,7 +134,7 @@ public sealed partial class ProcessEditingArtifactProvider
         }
     }
 
-    /// <summary>Сохраняет FileStream.Name скалярным и закрытым даже в средах, удерживающих путь OpenHandle внутри.</summary>
+    /// <summary>Keeps FileStream.Name scalar/private even on runtimes that retain an OpenHandle path internally.</summary>
     /// <remarks>The transferred stream owns the supplied safe handle. Normal read/seek/async and file sharing remain
     /// FileStream behavior; only the incidental diagnostic name is hidden, not an authorization/security sandbox.</remarks>
     private sealed class FinishedReadFileStream : FileStream
@@ -143,21 +143,21 @@ public sealed partial class ProcessEditingArtifactProvider
         private readonly SafeFileHandle observedHandle;
         private readonly Action closed;
 
-        /// <summary>Принимает открытый дескриптор во владение FileStream и обработчик завершения резервирования только метаданных.</summary>
+        /// <summary>Accepts the opened handle for FileStream ownership and a metadata-only reservation completion callback.</summary>
         internal FinishedReadFileStream(SafeFileHandle handle, Action closed) : base(handle, FileAccess.Read, 64 * 1024, isAsync: true)
         { observedHandle = handle; this.closed = closed; }
 
-        /// <summary>Постоянная несекретная диагностическая метка без файлового ввода-вывода, токена источника и пути.</summary>
+        /// <summary>Fixed non-sensitive diagnostic label; performs no filesystem I/O and carries no source token/path.</summary>
         public override string Name => "[private finished artifact]";
 
-        /// <summary>Сообщает фактическое закрытие безопасного дескриптора, включая обычное синхронное освобождение потребителем, без снятия отдельного удержания чтения.</summary>
+        /// <summary>Reports actual safe-handle closure, including ordinary synchronous consumer disposal, without releasing its separate reader hold.</summary>
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
             if (observedHandle.IsClosed) closed();
         }
 
-        /// <summary>Наблюдает системное закрытие до разрешения поставщику снять резерв активного заимствования данного токена.</summary>
+        /// <summary>Observes native close before allowing the provider to retire the per-token active-borrow reservation.</summary>
         public override async ValueTask DisposeAsync()
         {
             await base.DisposeAsync().ConfigureAwait(false);

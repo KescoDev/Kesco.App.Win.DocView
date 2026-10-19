@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private DocumentPeopleViewModel? documentPeople;
-    /// <summary>Воспроизводит команды прочтения и папок лиц DocGrid по зафиксированным идентификаторам текущей страницы.</summary>
+    /// <summary>Reproduces DocGrid's read-mark and person-folder context commands using captured current-page identities.</summary>
     /// <remarks>Person names load only when that submenu opens. Dismissal cancels/drains its owned read slot;
     /// commands recheck the source context after every await. No global directory is substituted for document persons.</remarks>
     private void WireDocumentContextMenu()
@@ -48,8 +48,8 @@ internal sealed partial class MainWindow
                 }
                 if (propertiesWindowFactory is not null)
                 {
-                    // Построение меню уже владеет командой. Перестроенные контекстные меню заимствуют её вместо
-                    // регистрации нового владельца времени жизни с тем же ключом при каждом правом щелчке.
+                    // Menu construction already owns this command. Rebuilt context menus borrow it rather than
+                    // registering another lifetime owner with the same key on every right-click.
                     var properties = LegacyListMenuBuilder60.Command("Свойства…", shell.Commands["Menu.Properties"], current, "Menu.Properties");
                     AutomationProperties.SetAutomationId(properties, "Document.Properties"); bindings["Properties"] = properties;
                 }
@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
                 new(LegacyListMenuKind60.Archive, documents.SelectedItems.Count, inWork, workspace.IsWork),
                 key => bindings.GetValueOrDefault(key));
             if (foundRemove is not null) { if (menu.Items.Count > 0) menu.Items.Add(new Separator()); menu.Items.Add(foundRemove); }
-            // Сохраняем существующие архивные действия только для миграции в отдельной группе, зависящей от выбора.
+            // Keep existing migration-only archive actions in a separate, selection-specific group.
             bool nativeSeparator = menu.Items.Count > 0;
             foreach (string id in new[] { "Menu.NativeCopy", "Menu.NativeImageDelete", "Menu.NativeElectronicDelete", "Menu.NativeMerge" })
             {

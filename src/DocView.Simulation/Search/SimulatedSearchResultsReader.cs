@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Навигация поиска стенда только для чтения поверх существующего механизма критериев и явных хранилищ запросов владельцев.</summary>
+/// <summary>Read-only stand search navigation over the existing criterion engine and explicit owner query stores.</summary>
 /// <remarks>Composition owns all borrowed stores; this adapter copies only metadata fixtures and owner mapping.
 /// A represented query owner must be explicitly supplied. Found remains restricted to the engine's operator.
 /// Calls propagate cancellation without retries or background tasks. Query XML is rechecked before each read;
@@ -14,7 +14,7 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
     private readonly IReadOnlyDictionary<int, ISavedQueryStore> queries;
     private readonly IReadOnlyDictionary<int, DocumentDetails> metadata;
 
-    /// <summary>Копирует явные сведения карточек стенда; отсутствие метаданных является ошибкой тестовых данных, а не выдуманным документом.</summary>
+    /// <summary>Copies explicit stand card facts; missing metadata is a fixture error, never an invented document.</summary>
     public SimulatedSearchResultsReader(SimulatedFoundSearchStore found,
         IReadOnlyDictionary<int, ISavedQueryStore> queryOwners, IEnumerable<DocumentDetails> metadata)
     {
@@ -62,7 +62,7 @@ public sealed class SimulatedSearchResultsReader : ISearchResultsReader
             ? simulated.LocateAsync(queryId, token) : Task.FromResult<int?>(null);
     }
 
-    /// <summary>Идентичности владельца недостаточно: сохранённый XML должен совпадать с точным проверенным источником.</summary>
+    /// <summary>Owner identity is insufficient: saved XML must still equal the exact reviewed source.</summary>
     private async Task<bool> IsCurrentAsync(SearchResultsContext context, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

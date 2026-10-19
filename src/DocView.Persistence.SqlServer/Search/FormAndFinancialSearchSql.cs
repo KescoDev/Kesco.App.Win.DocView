@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Формирует поиск форм, бухгалтерии и финансов через существующие разрешённые представления и прежние сопоставления полей.</summary>
+/// <summary>Compiles form/accounting/financial search through existing authorized views and legacy field mappings.</summary>
 /// <remarks>Only the found-search transaction calls this compiler. No connections are created here;
 /// SQL2008R2-compatible EXISTS and fixed identifiers preserve provider isolation and parameterized values.</remarks>
 internal static class FormAndFinancialSearchSql
 {
-    /// <summary>Возвращает одно условие с собственными значениями параметров; посторонний типизированный критерий вызывает исключение.</summary>
+    /// <summary>Returns one predicate with its owned parameter values; throws for an unrelated typed criterion.</summary>
     internal static string Compile(DocumentCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string People(IReadOnlyList<int> ids, string column)

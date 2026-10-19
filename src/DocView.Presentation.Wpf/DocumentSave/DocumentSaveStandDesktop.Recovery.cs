@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Восстановление точного результата и повторное открытие среды той же области для явного стенда приложения.</summary>
+/// <summary>Exact-result recovery and same-scope runtime reopening for the explicit desktop stand.</summary>
 internal sealed partial class DocumentSaveStandDesktop
 {
     private readonly string? recoveryScope = recoveryDemo ? Guid.NewGuid().ToString("N") : null;
@@ -15,7 +15,7 @@ internal sealed partial class DocumentSaveStandDesktop
     private DocumentSaveRecoveryWindow? recoveryWindow;
     private int responseLost;
 
-    /// <summary>Существующее средство имитатора теряет один явно выбранный ответ после окончательной публикации; реальный запуск его не устанавливает.</summary>
+    /// <summary>Existing simulator seam loses one explicitly selected response after canonical publication; native startup never installs it.</summary>
     private Task LoseOneResponseAsync(StandSaveFaultPoint point, Guid operationId, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -57,8 +57,8 @@ internal sealed partial class DocumentSaveStandDesktop
         }
         finally
         {
-            // Фиксируем фактическое восстановление первого, локального сохранения и факса до того, как ошибка закрытия помешает возврату.
-            // Закреплённая вторая операция принадлежит владельцу остатка и не должна подменять первый дескриптор корня.
+            // Capture actual first/local/fax recovery before failed close can prevent its return.
+            // A pinned second belongs to the remainder owner and must never replace the root's first handle.
             try
             {
                 var observed = model.HasCurrentResult ? model.Result : null;
@@ -84,7 +84,7 @@ internal sealed partial class DocumentSaveStandDesktop
         try { await DrainRuntimeAsync(); }
         catch
         {
-            // Ранний отказ проверки или владения должен сохранять восстановление точного результата, не оставляя действующий координатор недоступным за флагом интерфейса.
+            // An early proof/ownership refusal must preserve exact-result recovery, not strand the live coordinator behind a UI flag.
             stopping = runtime?.IsOperational != true;
             if (!stopping && host is null) host = CreateEditingHost(runtime!);
             Changed?.Invoke(this, EventArgs.Empty); throw;
@@ -94,7 +94,7 @@ internal sealed partial class DocumentSaveStandDesktop
         return true;
     }
 
-    /// <summary>Закрывает фактические представления и завершает потребителей заимствованных служб до их владельцев; неудачное освобождение можно явно повторить.</summary>
+    /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
     private async Task DrainRuntimeAsync()
     {
         await DrainImageWorkflowViewsAsync();

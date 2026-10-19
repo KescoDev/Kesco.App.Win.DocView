@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Ограничивает структурированное состояние и применяет выбранные исходные или защищённые правила до асинхронного сбора на диск.</summary>
+/// <summary>Bounds structured state and applies the selected raw/protected policy before async disk collection.</summary>
 /// <remarks>Raw mode admits bounded scalar text and exception reasons. Protected mode uses closed field/type
 /// contracts. Neither mode serializes arbitrary documents or SQL objects through reflection/ToString.</remarks>
 internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>>
@@ -17,7 +17,7 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
     private static readonly Regex OperationName = new(@"\A[A-Za-z0-9_.-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     private readonly KeyValuePair<string, object?>[] fields;
     private SafeLogState(Dictionary<string, object?> fields) => this.fields = fields.ToArray();
-    /// <summary>Фиксирует области и состояние вызывающей стороны в потоке отправителя до их удержания асинхронными приёмниками.</summary>
+    /// <summary>Snapshots caller-owned scopes/state on the producing thread before async sinks can retain them.</summary>
     internal static SafeLogState Create<T>(T state, IExternalScopeProvider scopes, Exception? error, bool readable = false)
     {
         var fields = new Dictionary<string, object?>(StringComparer.Ordinal); int characters = 0;
@@ -36,7 +36,7 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
                 var current = pending.Dequeue(); types.Add(current.GetType().FullName ?? "Exception");
                 if (readable) reasons.Add(Limit(current.Message, 512));
                 codes.Add("0x" + current.HResult.ToString("X8", CultureInfo.InvariantCulture));
-                // Извлекаем только фактические числовые доказательства Win32. Произвольные значения Message/Data и пути не журналируются.
+                // Extract only actual numeric Win32 evidence. Arbitrary Message/Data/path values never enter logs.
                 int? native = current is Win32Exception win32 ? win32.NativeErrorCode :
                     ((uint)current.HResult & 0xFFFF0000u) == 0x80070000u ? current.HResult & 0xFFFF : null;
                 if (native is { } code && !windows.Contains(code)) windows.Add(code);
@@ -74,16 +74,16 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
     }
     private static object? Value(string key, object? value, bool readable)
     {
-        // Выбранные правила локальных файлов действуют и для типизированных проекций SQL.
+        // The selected local-file policy also governs typed SQL projections.
         if (value is ConsoleDiagnosticValue projection) value = readable ? projection.Raw : projection.Protected;
         string name = key.TrimStart('@', '$').Replace("_", "").Replace("-", "");
         string[] secrets = ["password", "passwd", "pwd", "passphrase", "secret", "token", "cookie", "authorization", "connectionstring", "credential", "apikey", "saskey", "privatekey", "capability"];
         string[] payload = ["body", "content", "pixels", "xml", "parameter", "messagetext", "querytext"];
         if (!readable && (secrets.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)) || payload.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)))) return "[REDACTED]";
         if (!readable && (SensitiveNames.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase)) || !SafeDiagnosticFields.Allows(name, value))) return "[REDACTED]";
-        // Microsoft.Telemetry откладывает форматирование классифицированных строк во внутренней оболочке из пула.
-        // Материализуем только этот точный тип библиотеки до его возврата в пул производителя.
-        // Произвольные объекты приложения по-прежнему не получают разрешения ToString или сериализации.
+        // Microsoft.Telemetry defers classified-string formatting in a pooled internal wrapper.
+        // Materialize only that exact framework type, before it is returned to its producer pool.
+        // Arbitrary application objects still never acquire a ToString/serialization permission.
         if (readable && value is ISpanFormattable deferred && value.GetType().FullName == "Microsoft.Extensions.Logging.JustInTimeRedactor" &&
             value.GetType().Assembly == typeof(LoggerEnrichmentOptions).Assembly)
         {

@@ -1,6 +1,6 @@
 namespace DocView.Imaging;
 
-/// <summary>Заимствует исключительный необработанный вывод TIFF для временных кодеков Deflate, соблюдая предел байтов и отмену без владения файлом.</summary>
+/// <summary>Borrows an exclusive raw TIFF output for transient Deflate codecs, enforcing bytes/cancellation without owning the file.</summary>
 /// <remarks>Both physical TIFF and inserted BMP page encoders create this adapter under the writer's private
 /// target/job lifetime. Disposing it never closes the caller's stream; the writer owns final flush/reopen/cleanup.</remarks>
 internal sealed class BoundedTiffOutputStream(Stream output, long maximum, CancellationToken token) : Stream

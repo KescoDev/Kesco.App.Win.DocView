@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Владеет ограниченными наблюдаемыми независимыми чтениями прав и причины и допуском, где причина предшествует единственному аудиту.</summary>
+/// <summary>Finite, observed owner of independent rights/reason reads and reason-before-single-audit admission.</summary>
 /// <remarks>Reusable by future A composition, not wired to UI or output. Ports/logger are borrowed; calls may overlap
 /// with local state only. Caller owns each returned task. Linked deadlines propagate without abandoning started work,
 /// requiring ports to respect cancellation and their native finite timeouts. No cache, retry, registry or DB lock.
@@ -16,7 +16,7 @@ public sealed class DocumentReleaseAdmission
     private readonly ILogger<DocumentReleaseAdmission> logger;
     private readonly TimeSpan timeout;
 
-    /// <summary>Настраивает заимствованные интерфейсы и единый конечный срок каждого чтения либо всей попытки причины и аудита.</summary>
+    /// <summary>Configures borrowed ports and one finite deadline per read or whole reason/audit attempt.</summary>
     public DocumentReleaseAdmission(IDocumentReleaseRightsReader rights, IDocumentReleaseReasonProjector reasons,
         IArchiveDownloadAuditWriter audits, ILogger<DocumentReleaseAdmission> logger, TimeSpan? operationTimeout = null)
     {
@@ -29,13 +29,13 @@ public sealed class DocumentReleaseAdmission
             throw new ArgumentOutOfRangeException(nameof(operationTimeout), "Invalid release deadline.");
     }
 
-    /// <summary>Наблюдает положительный архивный идентификатор или явный null для несохранённого источника; права не кэширует.</summary>
+    /// <summary>Observes one positive archive ID or explicit unsaved null route; no cached right is retained.</summary>
     public Task<DocumentReleaseReadResult<DocumentReleaseRightsObservation>> ReadRightsAsync(int? documentId,
         CancellationToken token = default) => ReadAsync("Rights", ct => documentId is <= 0
             ? Task.FromResult(DocumentReleaseReadResult<DocumentReleaseRightsObservation>.Failed(DocumentReleaseIssue.InvalidInput))
             : rights.ReadAsync(documentId, ct), token);
 
-    /// <summary>Преобразует точную зафиксированную причину без журналирования текста и без резервного использования исходного текста.</summary>
+    /// <summary>Projects an exact captured reason without logging text or permitting a raw-text fallback.</summary>
     public Task<DocumentReleaseReadResult<DocumentReleaseProjectedReason>> ProjectReasonAsync(string rawReason,
         CancellationToken token = default) => ReadAsync("Reason", async ct =>
         {
@@ -45,7 +45,7 @@ public sealed class DocumentReleaseAdmission
                 ? DocumentReleaseReadResult<DocumentReleaseProjectedReason>.Failed(DocumentReleaseIssue.ProtocolFailure) : result!;
         }, token);
 
-    /// <summary>Преобразует причину, затем однократно пытается выполнить исходный архивный аудит; не выводит файл и не подготавливает отметку.</summary>
+    /// <summary>Projects reason, then attempts exactly one original archive audit; never outputs or prepares a mark.</summary>
     /// <remarks>Invalid headers and failed reason reads prevent dispatch. Cancellation before audit preserves caller
     /// cancellation; after possible dispatch it is a typed uncertainty, never rollback. Actual Admitted is retained.
     /// Audit directory is the trusted captured directory, not inferred/normalized from a logical filename here.</remarks>
@@ -74,7 +74,7 @@ public sealed class DocumentReleaseAdmission
             linked.Token.ThrowIfCancellationRequested(); enteredWriter = true;
             var result = await audits.WriteAsync(request, linked.Token).ConfigureAwait(false)
                 ?? DocumentReleaseAuditResult.Unknown(DocumentReleaseIssue.ProtocolFailure);
-            // Подтверждённая запись сохраняется, даже если вызывающий или срок отменены после её подтверждения.
+            // A confirmed write is retained even if the caller/deadline was cancelled after its acknowledgment.
             if (result.Status != DocumentReleaseAuditStatus.Admitted && result.Issue == DocumentReleaseIssue.Cancelled &&
                 !token.IsCancellationRequested && deadline.IsCancellationRequested)
                 result = result.Status == DocumentReleaseAuditStatus.Unknown
@@ -96,7 +96,7 @@ public sealed class DocumentReleaseAdmission
         DocumentReleaseAuditResult Finish(DocumentReleaseAuditResult result) { status = result.Status; issue = result.Issue; return result; }
     }
 
-    /// <summary>Наблюдает фактическую задачу чтения при отмене и истечении срока, записывая только безопасное завершение.</summary>
+    /// <summary>Observes the actual read task through cancellation/deadline and logs safe completion only.</summary>
     private async Task<DocumentReleaseReadResult<T>> ReadAsync<T>(string operation,
         Func<CancellationToken, Task<DocumentReleaseReadResult<T>>> read, CancellationToken token) where T : class
     {
@@ -122,7 +122,7 @@ public sealed class DocumentReleaseAdmission
 
     private static bool ValidRawReason(string value) => !string.IsNullOrWhiteSpace(value) && value.Trim().Length >= 2;
 
-    /// <summary>Изолирует ошибки журнала; произвольные значения поставщика и ввода и цепочки исключений не передаются.</summary>
+    /// <summary>Isolates logging failures; arbitrary provider/input values and exception chains are never passed.</summary>
     private void Log(string operation, Guid operationId, string outcome, DocumentReleaseIssue issue, long elapsed)
     {
         try
@@ -131,6 +131,6 @@ public sealed class DocumentReleaseAdmission
                 "Release primitive {Primitive}: {OperationId}; {Outcome}; {Issue}; elapsed {ElapsedMs} ms; thread {ThreadId}",
                 operation, operationId, outcome, issue, elapsed, Environment.CurrentManagedThreadId);
         }
-        catch (Exception) { /* Журналирование не может подменить исход собственной зависимости или отмену. */ }
+        catch (Exception) { /* Logging cannot replace the owned dependency outcome or cancellation. */ }
     }
 }

@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Отдельные исходные поля TextSearchForm/Text0SearchForm; буквальный текст сохраняется посимвольно без изменений.</summary>
+/// <summary>Detached source TextSearchForm/Text0SearchForm fields; literal text stays byte-for-character unchanged.</summary>
 /// <remarks>Mode mapping belongs here, not in WPF handlers. DIV-042 gives title a new explicit position while
 /// preserving the actual contains semantics of old XML. Other text criteria keep their original mode contract.
 /// No wildcard escaping, normalization, SQL or search execution occurs in this draft.</remarks>
@@ -11,13 +11,13 @@ public sealed class SearchTextEditorState
 {
     private readonly SearchEditorOption original;
     private readonly DocumentTextPosition? initialPosition;
-    /// <summary>Точный редактируемый текст пользователя без обрезки пробелов и замены пунктуации.</summary>
+    /// <summary>Exact editable user text; no trimming or punctuation replacement.</summary>
     public string Value { get; set; }
-    /// <summary>Null обозначает неподдерживаемую явную позицию, требующую исправления или позднейшей проверки поиска.</summary>
+    /// <summary>Null signals an unsupported explicit position requiring correction or later search review.</summary>
     public DocumentTextPosition? Position { get; set; }
-    /// <summary>Свободный поиск Text0 не имеет переключателей режима.</summary>
+    /// <summary>Free-search Text0 has no mode radios.</summary>
     public bool IsFreeText { get; }
-    /// <summary>Фиксирует исходные договорённости полей без записи XML и изменения переданного снимка.</summary>
+    /// <summary>Captures original field contracts without writing XML or mutating the supplied snapshot.</summary>
     public SearchTextEditorState(SearchEditorOption option)
     {
         original = option;
@@ -29,7 +29,7 @@ public sealed class SearchTextEditorState
             string.Equals(option.Attributes.GetValueOrDefault("mode"), "intext", StringComparison.OrdinalIgnoreCase) ? DocumentTextPosition.Contains : DocumentTextPosition.Prefix;
         initialPosition = Position;
     }
-    /// <summary>Возвращает только изменённые поля режима; неизменённые метаданные прежнего приложения сохраняются при правке поля.</summary>
+    /// <summary>Returns only edited mode fields; unchanged legacy metadata survives the field patch.</summary>
     public IReadOnlyDictionary<string, string> Attributes()
     {
         var patch = new Dictionary<string, string> { ["value"] = Value };

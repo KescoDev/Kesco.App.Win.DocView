@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Панель индексов страниц с повторным использованием контейнеров; только видимые страницы получают модели миниатюр, декодированные кадры и изображения WPF.</summary>
+/// <summary>Recycled page-index lane; only viewport pages obtain thumbnail models, decoded frames and WPF image sources.</summary>
 /// <remarks>Document surface owns this adapter. Indexed IList stores only a page count; it never allocates an array
 /// of all document pages. Fixed-height recycled containers permit pixel viewport calculation. One capacity-one
 /// queue coalesces scrolling; visible count is capped at 128, prefetch at two, requests canceled on replacement/close.
@@ -77,14 +77,14 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         SizeChanged += (_, _) => ScheduleViewport("Resize"); IsVisibleChanged += (_, _) => ScheduleViewport("Visibility");
         consumer = ConsumeAsync();
     }
-    /// <summary>Принимает текущий заимствованный контроллер и число страниц из метаданных без получения и декодирования невидимых страниц.</summary>
+    /// <summary>Adopts the currently borrowed controller and metadata count without fetching or decoding offscreen pages.</summary>
     internal void Update()
     {
         if (closed) return;
         if (!ReferenceEquals(controller, preview.Thumbnails))
         {
-            // Замена документа независима от жеста изменения геометрии; не приписываем
-            // её новый запрос изменению размера прежнего документа.
+            // A document replacement is independent of the geometry gesture; never
+            // attribute its fresh demand to the previous document's resize.
             resizeOperation = Guid.Empty;
             request?.Cancel(); generation++;
             if (controller is not null) controller.PropertyChanged -= Changed;
@@ -97,7 +97,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         status.Text = controller?.Error ?? ""; viewportCause = "SelectionOrContentUpdate"; QueueViewport();
     }
 
-    /// <summary>Следует успешной навигации панели и номера страницы и замене документа в отложенной панели миниатюр.</summary>
+    /// <summary>Follows successful toolbar/page-number navigation and document replacement in the lazy thumbnail lane.</summary>
     /// <remarks>Selection follows the latest page intent independently of a retained previous frame. The indexed item source and virtualized ScrollIntoView
     /// realize the target viewport, not all intervening pages. Ordinary thumbnail scrolling remains independent
     /// while the selected page is unchanged; the guarded event cannot feed back into a second preview request.</remarks>
@@ -125,7 +125,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     }
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {
-        // Текущий контроллер вызывается в этом Dispatcher; отсоединяемся до освобождения его ресурсов вне контекста.
+        // The current controller is invoked on this Dispatcher; detach before its off-context resource teardown.
         Dispatcher.VerifyAccess(); if (closed) return;
         if (args.PropertyName == nameof(ViewportThumbnailViewModel.Visible)) BindRows();
         status.Text = controller?.Error ?? "";
@@ -135,18 +135,18 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         if (closed) return;
         foreach (var row in pages.Realized) row.Bind(controller?.Visible.FirstOrDefault(x => x.PageIndex == row.Index));
     }
-    /// <summary>Фиксирует видимую геометрию постоянных строк; повторная компоновка не перезапускает то же поколение Core.</summary>
+    /// <summary>Captures fixed-row visible geometry; duplicate layouts do not restart the same Core generation.</summary>
     private void QueueViewport()
     {
         if (closed) return;
-        // Замена контекста по-прежнему отменяет устаревшую работу через Update; сама геометрия ожидает отпускания.
+        // Context replacement still cancels obsolete work through Update; geometry itself waits for release.
         if (preview.IsDetailPending) { if (request is not null) { request.Cancel(); wanted = null; } return; }
         if (ImageResizeGesture.IsDeferred(this)) { resizeSuppressed++; return; }
         var origin = resizeOperation; resizeOperation = Guid.Empty;
         var visible = IsVisible && IsLoaded ? pages.Realized.Where(row => row.ActualHeight > 0 && row.IsVisible)
             .Where(row => { double top = row.TranslatePoint(new Point(), pages).Y; return top < pages.ActualHeight && top + row.ActualHeight > 0; })
             .OrderBy(row => row.Index).Take(128).Select(row => row.Index).ToArray() : [];
-        // Core обновляет затронутую строку на месте. Угол страницы не является новым источником всей полосы миниатюр.
+        // Core updates the affected row in place. A page angle is not a new source for the entire lane.
         var image = preview.IsContentBusy ? null : preview.SelectedImage; var scope = preview.ContentContext; int rotation = 0;
         if (wanted is { } previous && previous.Image == image && previous.Context == scope && previous.Rotation == rotation && previous.Pages.SequenceEqual(visible)) return;
         if (wanted is { } old && (old.Image != image || old.Context != scope || old.Rotation != rotation)) request?.Cancel();
@@ -161,7 +161,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         {
             await foreach (var viewport in changes.Reader.ReadAllAsync(lifetime.Token).ConfigureAwait(false))
             {
-                // Обновляем желаемый набор при загрузке сохранённой страницы; Core завершает вытесненный запрос.
+                // Update the desired set while a retained page is loading; Core completes the superseded demand.
                 Task next = await Dispatcher.InvokeAsync(() => ApplyViewportAsync(viewport));
                 await previous.ConfigureAwait(false); previous = next;
             }
@@ -198,7 +198,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private async Task CloseAsync() { await lifetime.CancelAsync(); try { await consumer; } finally { lifetime.Dispose(); } }
     private sealed record ViewportRequest(DocumentReadContext? Context, DocumentImageMetadata? Image, int Rotation, int[] Pages, long Generation, Guid ResizeOperation);
 
-    /// <summary>Адаптер количества с произвольным доступом только для чтения коллекции WPF; перечислитель — запасной вариант совместимости.</summary>
+    /// <summary>Read-only random-access count adapter used by WPF's collection view; enumerator is only a compatibility fallback.</summary>
     private sealed class PageIndices(int count) : IList
     {
         public int Count => count; public bool IsReadOnly => true; public bool IsFixedSize => true; public bool IsSynchronized => false; public object SyncRoot => this;
@@ -210,7 +210,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         public int Add(object? value) => throw new NotSupportedException(); public void Clear() => throw new NotSupportedException();
         public void Insert(int index, object? value) => throw new NotSupportedException(); public void Remove(object? value) => throw new NotSupportedException(); public void RemoveAt(int index) => throw new NotSupportedException();
     }
-    /// <summary>Владеет только созданными и повторно используемыми контейнерами; обработчик связывает небольшое состояние текущей видимой области.</summary>
+    /// <summary>Owns only realized/recycled containers; the callback binds small current-viewport state.</summary>
     private sealed class PageList(Action prepared, ThumbnailBitmapCache57 bitmaps) : ListBox
     {
         internal HashSet<PageItem> Realized { get; } = [];

@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный cabinet2.ico, общий для окон приложения, исполняемого файла и области уведомлений.</summary>
+/// <summary>The original cabinet2.ico, shared by application windows, executable and tray.</summary>
 internal static class LegacyApplicationIcon
 {
     private static bool installed;

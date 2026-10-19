@@ -1,6 +1,6 @@
 namespace DocView.Application;
 
-/// <summary>Постоянный расширяемый протокол резидентного диагностического узла и независимого наблюдателя консоли.</summary>
+/// <summary>Stable additive protocol for the resident diagnostic host and an independent console observer.</summary>
 public static class ManagementProtocol
 {
     public const int Version = 1;
@@ -11,12 +11,12 @@ public static class ManagementProtocol
 public enum ManagementPreset { Brief, Normal, Detailed, All, SqlOnly }
 public enum OperationOutcome { Active, Success, Error, Cancelled, Timeout }
 
-/// <summary>Отделённые значения текущей консоли и защищённое представление для файла или экспорта. Объекты поставщика не передаются.</summary>
+/// <summary>Detached live-console values plus a protected projection for file/export. Never pass provider objects.</summary>
 public sealed record ManagementEvent(long Sequence, DateTimeOffset Timestamp, string Level, int EventId,
     string Component, string Operation, Guid? OperationId, string Message,
     IReadOnlyDictionary<string, string> Properties, ManagementEvent? ProtectedProjection = null, bool Readback = false);
 
-/// <summary>Команда с клиентским замером. Исходные поля предназначены только для текущей консоли; безопасный шаблон и метаданные типов — для файла и экспорта.</summary>
+/// <summary>Client-side measured command. Raw fields are live-console only; safe template and type metadata serve file/export.</summary>
 public sealed record SqlCommandObservation(Guid CommandId, Guid? OperationId, string DatabaseKey,
     string Operation, string CommandType, string? SafeCommandText, bool SourceControlledText,
     IReadOnlyDictionary<string, string> ParameterTypes, OperationOutcome Outcome,
@@ -25,7 +25,7 @@ public sealed record SqlCommandObservation(Guid CommandId, Guid? OperationId, st
     string? RawError = null, IReadOnlyDictionary<string, string>? ParameterDirections = null,
     SqlConnectionObservation? Connection = null, long? StartTick = null, long? Frequency = null);
 
-/// <summary>Фактическая конфигурация во время команды. Исходные значения, сервер и БД доступны только в текущем наблюдении; Id непрозрачен в файлах и настройках.</summary>
+/// <summary>Actual command-time configuration. Raw/server/database are live-only; Id is opaque in files/settings.</summary>
 public sealed record SqlConnectionObservation(Guid? Id, string Status, string Server = "", string Database = "", string? Raw = null);
 
 public sealed record OperationObservation(Guid OperationId, Guid? ParentId, string Operation, string Stage,
@@ -40,7 +40,7 @@ public sealed record ResidentSnapshot(int ProtocolVersion, int ProcessId, DateTi
     CollectorSnapshot Collector, IReadOnlyList<OperationObservation> ActiveOperations,
     int? ActiveOperationCount = null, bool ActiveOperationsTruncated = false);
 
-/// <summary>Заимствованный отправитель; публикация диагностики не блокирует и не повторяет предметную работу.</summary>
+/// <summary>Borrowed producer. Diagnostic publication never blocks or reruns business work.</summary>
 public interface IManagementDiagnostics
 {
     void PublishSql(SqlCommandObservation command);
@@ -49,14 +49,15 @@ public interface IManagementDiagnostics
     void SetWorkload(int workers, int queuedWork);
 }
 
-/// <summary>Управляемый срок жизни сервера. Подписчики консоли не закрывают узел и его предметные службы.</summary>
+/// <summary>Owned server lifetime. Console subscribers cannot close this host or its business services.</summary>
 public interface IManagementHost : IManagementDiagnostics, IAsyncDisposable
 {
     Task StartAsync(CancellationToken token = default);
     ResidentSnapshot Snapshot();
 }
 
-/// <summary>Закрытая точка входа наблюдателя. Общедоступный --console запускает обычный WPF и отдельного наблюдателя; только внутренний процесс наблюдателя обходит WPF и передачу единственному экземпляру.</summary>
+/// <summary>Private observer entrypoint. Public --console starts ordinary WPF plus this separate observer;
+/// only the internal observer process bypasses WPF and single-instance forwarding.</summary>
 public interface IManagementConsoleEntryPoint
 {
     Task<int> RunAsync(CancellationToken token = default);

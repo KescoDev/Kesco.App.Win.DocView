@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Разбор проверенных критериев документов, лиц, изображений, подписей, форм, сообщений, финансов и связей.</summary>
+/// <summary>B08 parser for audited document, person, image, signature, form, message, financial and relation criteria.</summary>
 /// <remarks>Uses audited ListOption/DateOption semantics. Unknown/invalid conditions are retained in the review;
 /// the Application-facing result cannot authorize dropping them. XML repair occurs first. No I/O or SQL execution.
 /// All allocations are bounded by the adapter input limit and 128 executable criteria; callers may run this pure
@@ -18,7 +18,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         var normalized = adapter.Normalize(xml);
         if (!normalized.ParsedOptions)
             return new(normalized, false, [], [], "XML невалиден или превышает допустимый размер/структуру. Исправьте исходный текст; условия не удалены.");
-        // Адаптер уже отклонил DTD и ограничил точный разбираемый кандидат.
+        // The adapter has already rejected DTD and bounded the exact candidate being parsed.
         var options = XDocument.Parse(normalized.Xml).Root!.Elements().ToArray();
         if (options.Length > 128)
             return new(normalized, false, [], [], "Поддерживается не более 128 условий в одном запросе. Исходный XML сохранён.");
@@ -75,7 +75,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "КодДокумента" => ParseIds(option),
                     "Дата" => ParseDate(option, today.Date),
                     "ВРаботе" => ParseWork(option),
-                    // Проверенное переопределение заголовка формирует contains для обоих прежних режимов, в отличие от общего TextOption.
+                    // The audited title override produces contains for both legacy modes, unlike generic TextOption.
                     "Название" => ParseTitle(option),
                     "Номер" => ParseNumber(option),
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
@@ -160,7 +160,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return new(normalized, true, criteria.AsReadOnly(), review.AsReadOnly(), null);
     }
 
-    /// <summary>Сохраняет признаки непустых атрибутов PersonListOption и приоритет проекта; отображаемые имена остаются только в исходном XML.</summary>
+    /// <summary>Preserves PersonListOption's nonempty-attribute flags and project priority; display names remain in source XML only.</summary>
     private static PersonSearchCriterion ParsePeople(XElement option)
     {
         string Value(string attribute) => (string?)option.Attribute(attribute) ?? "";
@@ -180,7 +180,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             var parts = value.Split(';');
             if (parts.Length % 2 != 0 || parts.Length > 20000) throw new FormatException();
             var ids = parts.Where((_, index) => index % 2 == 0).ToArray();
-            // Имена могут содержать запятые; разбираются только позиции идентификаторов. Исходные атрибуты не переписываются.
+            // Names may contain commas; only ID positions are parsed. Source attributes are never rewritten.
             return ParseIds(new XElement("Option", new XAttribute("value", string.Join(',', ids)))).Ids;
         }
         var users = Pairs("PersonUsers");
@@ -194,10 +194,10 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             project == PersonProjectFilter.Selected && Has("PersonSubBusinessProject")));
     }
 
-    /// <summary>Сохраняет точное написание "True" для SearchOption.IsSeparate; отсутствие означает true.</summary>
+    /// <summary>Preserves SearchOption.IsSeparate's exact "True" spelling; missing defaults to true.</summary>
     private static bool IsSeparate(XElement option) => option.Attribute("Separate") is null || (string?)option.Attribute("Separate") == "True";
 
-    /// <summary>Только пары исполнителя и даты завершения или аннулирования разделяют одну запись подписи в прежних создаваемых контейнерах.</summary>
+    /// <summary>Only completion/annulment actor-date pairs share one signature record in the legacy generated containers.</summary>
     private static string? SignatureFamily(string name) => name switch
     {
         "Image.Sign" or "Image.Sing.Аннулировано" or "Image.Sing.ДатаАннулирования" => "Image.Sign",
@@ -205,7 +205,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         _ => null
     };
 
-    /// <summary>Атомарно разбирает группу одной подписи; неверные авторы и даты не исчезают за созданным контейнером.</summary>
+    /// <summary>Parses one same-signature group atomically; invalid authors/dates never vanish behind its generated container.</summary>
     private static SignatureSearchCriterion ParseSignatureGroup(string family, XElement[] options, DateTime today)
     {
         if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();
@@ -223,7 +223,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             oneSignature: true);
     }
 
-    /// <summary>Сопоставляет проверенные независимые параметры подписи, включая несимметричные прежние отрицательные области формы.</summary>
+    /// <summary>Maps audited independent signature options, including asymmetric legacy negative form scopes.</summary>
     private static SignatureSearchCriterion ParseSignature(XElement option, string name, DateTime today)
     {
         bool image = name.StartsWith("Image.", StringComparison.Ordinal);
@@ -241,7 +241,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             : string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option);
         var scope = stamp || restriction ? SignatureSearchScope.Any : image
             ? separate ? SignatureSearchScope.Image : SignatureSearchScope.Any
-            // Отрицательные списки форм игнорируют Separate: непустой выбирает подписи документа, пустой — все.
+            // Negative form lists ignore Separate: nonempty selects document signatures, empty selects all.
             : negative ? ids is null ? SignatureSearchScope.Any : SignatureSearchScope.Document
             : separate ? SignatureSearchScope.Document : SignatureSearchScope.Any;
         return new(stamp ? SignatureSearchKind.Stamp : restriction ? SignatureSearchKind.Restriction
@@ -250,11 +250,11 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             date: dateOnly ? ParseRequiredDate(option, today) : null, requireMainImage: image && negative);
     }
 
-    /// <summary>Сохраняет исходные значения KBoolean для отсутствующих и нераспознанных прежних признаков связи.</summary>
+    /// <summary>Preserves KBoolean defaults for missing or unrecognized legacy relation flags.</summary>
     private static bool ParseLegacyBoolean(XElement option, string attribute, bool defaultValue) =>
         ((string?)option.Attribute(attribute) ?? "").ToLowerInvariant() switch { "true" => true, "false" => false, _ => defaultValue };
 
-    /// <summary>MyOption хранит один явный идентификатор; несколько значений и отсутствие требуют проверки XML.</summary>
+    /// <summary>MyOption stores one explicit identity; multiple values or missing values require XML review.</summary>
     private static int ParseSingleEmployee(XElement option)
     {
         var ids = ParseIds(option).Ids;
@@ -262,14 +262,14 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return ids[0];
     }
 
-    /// <summary>Читает явные десятичные суммы в неизменном формате без угадывания разделителей и перезаписи исходного XML.</summary>
+    /// <summary>Reads explicit invariant decimal amounts, without guessing separators or rewriting the source XML.</summary>
     private static decimal? ParseAmountBound(XElement option, string attribute)
     {
         string value = (string?)option.Attribute(attribute) ?? "";
         return value.Length == 0 ? null : decimal.Parse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Пустое значение означает отсутствие необязательного фильтра каталога; явный ноль отличается от отсутствия.</summary>
+    /// <summary>Empty value means no optional catalog filter; explicit zero stays distinct from missing.</summary>
     private static int? ParseOptionalNumericValue(XElement option)
     {
         string value = (string?)option.Attribute("value") ?? "";
@@ -278,7 +278,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Распознаёт только проверенные поля сообщения, оставляя неизвестные похожие условия для проверки.</summary>
+    /// <summary>Recognizes only audited message members, leaving unknown similarly named conditions reviewable.</summary>
     private static string? MessageFamily(string name) => name switch
     {
         "Message.Incoming" or "Message.Incoming.By" or "Message.Incoming.Date" or "Message.Incoming.Text" or
@@ -288,7 +288,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         _ => null
     };
 
-    /// <summary>Проверяет каждый подфильтр до создания критерия одного сообщения; неверный фильтр не исчезает.</summary>
+    /// <summary>Validates every subfilter before producing one same-message criterion; a bad filter cannot disappear.</summary>
     private static MessageSearchCriterion ParseMessage(string family, XElement[] options, DateTime today)
     {
         if (options.All(x => (string?)x.Attribute("name") == family)) throw new FormatException();
@@ -301,7 +301,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         }
         var when = Part(".Date");
         var bounds = when is null ? null : family == "Message.FromTo" ? ParseDate(when, today) : ParseRequiredDate(when, today);
-        // В отличие от входящих и исходящих, прежний FromTo намеренно игнорирует незаданный диапазон дат.
+        // Unlike incoming/outgoing, legacy FromTo deliberately ignores an unspecified date range.
         if (family == "Message.FromTo" && bounds?.Missing == true) bounds = null;
         var textOption = Part(".Text");
         string text = (string?)textOption?.Attribute("value") ?? "";
@@ -319,21 +319,21 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             Part(".Read") is not null, Part(".Unread") is not null, Exclusion(".Chief"), Exclusion(".Employee"));
     }
 
-    /// <summary>Обязательные параметры даты изображения не становятся неограниченными скрыто при отсутствии обеих границ.</summary>
+    /// <summary>Required image date options cannot silently become unrestricted when both bounds are absent.</summary>
     private static DocumentDateCriterion ParseRequiredDate(XElement option,DateTime today)
     {
         if (string.IsNullOrEmpty((string?)option.Attribute("min")) && string.IsNullOrEmpty((string?)option.Attribute("max"))) throw new FormatException();
         return ParseDate(option,today);
     }
 
-    /// <summary>Читает явную целочисленную границу без удаления пунктуации, округления дробей и угадывания единиц байтов.</summary>
+    /// <summary>Reads an explicit integer bound; never strips punctuation, rounds decimals or guesses byte units.</summary>
     private static int? ParseImageBound(XElement option, string attribute)
     {
         string value = (string?)option.Attribute(attribute) ?? "";
         return value.Length == 0 ? null : int.Parse(value,NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Пустое и нулевое хранилище означают любое назначенное место; неверные идентификаторы требуют проверки, а не расширения поиска.</summary>
+    /// <summary>Empty/zero storage means any assigned location; malformed IDs require DIV-008 review instead of broadening.</summary>
     /// <remarks>Duplicate storage options are reviewed as invalid instead of silently taking the first as legacy does.
     /// Negative storage never expands subnodes. Original XML and unused attributes remain unchanged.</remarks>
     private static ImageStorageCriterion ParseStorage(XElement option, bool excluded)
@@ -345,7 +345,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return new(id, descendants, excluded);
     }
 
-    /// <summary>Читает прежние числовые идентификаторы с необязательными признаками S, затем C без перезаписи и потери неверных элементов.</summary>
+    /// <summary>Reads legacy numeric IDs with optional S then C flags without rewriting or dropping malformed entries.</summary>
     /// <remarks>Legacy type criteria always union entries regardless of mode. DIV-018 preserves differing flags;
     /// catalog expansion occurs at execution. Parsing never makes database calls or discards invalid selectors.</remarks>
     private static DocumentTypeCriterion ParseTypes(XElement option)
@@ -366,14 +366,14 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         }).ToArray());
     }
 
-    /// <summary>Пустой автор завершения не ограничивает поиск; AND применяется к полным условиям каждого автора.</summary>
+    /// <summary>Empty completion author means unrestricted; DIV-015 applies AND to whole per-author conditions.</summary>
     private static DocumentCompletionCriterion ParseCompletion(XElement option)
     {
         var people = string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option);
         return new(true, people?.Ids, people?.RequireAll ?? false);
     }
 
-    /// <summary>Сохраняет строгий прежний синтаксис XML ID и режим списка AND/OR; обычный текст идентификаторов имеет отдельный редактор.</summary>
+    /// <summary>Preserves strict legacy XML ID syntax and its AND/OR list mode; plain-text ID input has its own editor.</summary>
     private static DocumentIdsCriterion ParseIds(XElement option)
     {
         string value = (string?)option.Attribute("value") ?? "";
@@ -384,7 +384,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             string.Equals((string?)option.Attribute("mode"), "and", StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Определяет режим даты по min/max, как MinMaxOption; верхний день включается границей следующего дня.</summary>
+    /// <summary>Infers date mode from min/max as MinMaxOption does; upper day is included using a next-day boundary.</summary>
     private static DocumentDateCriterion ParseDate(XElement option, DateTime today)
     {
         string min = (string?)option.Attribute("min") ?? "", max = (string?)option.Attribute("max") ?? "";
@@ -394,14 +394,14 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return new(min.Length == 0 ? null : Parse(min), max.Length == 0 ? null : Parse(max).AddDays(1));
     }
 
-    /// <summary>Пустое значение означает выполняющего оператора; неверные явные значения требуют проверки, а не подстановки.</summary>
+    /// <summary>DIV-009: empty means the executing operator; invalid explicit values must be reviewed, never substituted.</summary>
     private static DocumentWorkCriterion ParseWork(XElement option)
     {
         string value = (string?)option.Attribute("value") ?? "";
         return new(value.Length == 0 ? null : int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture));
     }
 
-    /// <summary>Сохраняет прежний поиск вхождения названия; только новая явная позиция включает буквальное начало строки.</summary>
+    /// <summary>DIV-042 preserves old title contains behavior; only a new explicit position enables a true literal prefix.</summary>
     private static DocumentTextCriterion ParseTitle(XElement option)
     {
         var position = ((string?)option.Attribute("position")) switch
@@ -413,7 +413,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return new(DocumentTextField.Title, (string?)option.Attribute("value") ?? "", position);
     }
 
-    /// <summary>Сохраняет прежние края и mode=no, пока новая явная позиция не выберет буквальное вхождение, начало строки или отсутствие.</summary>
+    /// <summary>Preserves legacy edges/mode=no unless a new explicit position selects literal contains/prefix/missing (DIV-030).</summary>
     private static DocumentTextCriterion ParseNumber(XElement option)
     {
         string value = (string?)option.Attribute("value") ?? "";
@@ -427,7 +427,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         }, missing);
     }
 
-    /// <summary>Только пять точных имён образуют группу распространения; неизвестные похожие параметры остаются для проверки.</summary>
+    /// <summary>Only the five exact names form a distribution group; unknown similarly named options remain reviewable.</summary>
     private static string? DistributionFamily(string name)
     {
         foreach (string prefix in new[] { "Image.SpreadOut", "Image.NotSpreadOut" })
@@ -436,7 +436,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         return null;
     }
 
-    /// <summary>Атомарно проверяет группу: неверный подфильтр не исчезает при выполнении родительского условия.</summary>
+    /// <summary>Validates a group atomically: a broken subfilter must never disappear while its parent executes.</summary>
     private static ImageDistributionCriterion ParseDistribution(string family, XElement[] options, DateTime today)
     {
         if (options.GroupBy(x => (string?)x.Attribute("name")).Any(group => group.Count() > 1)) throw new FormatException();

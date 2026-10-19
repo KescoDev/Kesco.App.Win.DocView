@@ -20,7 +20,7 @@ internal sealed partial class MainWindow
     private static readonly DependencyPropertyDescriptor ColumnCaptionProperty =
         DependencyPropertyDescriptor.FromProperty(DataGridColumn.HeaderProperty, typeof(DataGridColumn));
 
-    /// <summary>Владеет только подписками метаданных; действующие обработчики сортировки и контекста не меняются.</summary>
+    /// <summary>Owns metadata subscriptions only; functional sort/context handlers remain unchanged.</summary>
     internal void AttachColumnCaptionPreferences()
     {
         if (columnCaptionObservers.Count != 0) return;

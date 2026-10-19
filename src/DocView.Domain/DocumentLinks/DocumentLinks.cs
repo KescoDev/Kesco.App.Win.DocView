@@ -2,111 +2,111 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Неизменные полномочия карточки для операции связи; смена активной карточки не меняет уже выполняемое действие.</summary>
+/// <summary>Immutable card authority for a link operation; changing the active card never changes an in-flight action.</summary>
 public sealed record DocumentLinkScope(DocumentReadContext Origin, int DocumentId);
 
-/// <summary>Один явный выбор и направление; связи полей всегда относятся к результирующему дочернему документу.</summary>
+/// <summary>One explicit picker choice and direction; field links always refer to the resulting child document.</summary>
 public sealed record DocumentLinkProposal(DocumentLinkScope Root, DocumentLinkScope Target, CatalogLinkDirection Direction, int? FieldId = null)
 {
-    /// <summary>Конечная точка основания из зафиксированного направления, а не отображаемого названия.</summary>
+    /// <summary>The basis endpoint derived from the captured direction, never from a displayed caption.</summary>
     public int ParentId => Direction == CatalogLinkDirection.Bases ? Target.DocumentId : Root.DocumentId;
-    /// <summary>Производная конечная точка, чья форма владеет выбранным полем.</summary>
+    /// <summary>The derived endpoint, whose form owns any selected field.</summary>
     public int ChildId => Direction == CatalogLinkDirection.Bases ? Root.DocumentId : Target.DocumentId;
 }
 
-/// <summary>Безопасный результат проверки циклов и дубликатов без скрытых идентификаторов путей и метаданных документов.</summary>
+/// <summary>Safe cycle/duplicate outcome; no hidden path identities or document metadata are exposed.</summary>
 public enum DocumentLinkCheck
 {
-    /// <summary>Препятствие графа не обнаружено; допустимое число связей всё ещё определяет исходная серверная процедура при записи.</summary>
+    /// <summary>No graph obstruction was observed; cardinality is still decided by the original server procedure at write.</summary>
     Available,
-    /// <summary>Прямая связь уже существует по исходному правилу дубликатов с учётом поля.</summary>
+    /// <summary>A direct relation already exists under the original field-aware duplicate rule.</summary>
     Duplicate,
-    /// <summary>Прямая связь противоположного направления уже существует.</summary>
+    /// <summary>A direct relation in the opposite direction already exists.</summary>
     Reverse,
-    /// <summary>Обратный путь создал бы цикл.</summary>
+    /// <summary>A reverse path would create a cycle.</summary>
     Cycle,
-    /// <summary>Зафиксированные полномочия конечной точки недоступны либо разрешают только чтение.</summary>
+    /// <summary>The captured endpoint authority is unavailable or read-only.</summary>
     Denied,
-    /// <summary>Ограниченный граф не удалось проверить полностью; это не разрешение вставки.</summary>
+    /// <summary>The bounded graph could not be fully checked; this is never permission to insert.</summary>
     TooComplex,
-    /// <summary>Документ не может быть связан с самим собой.</summary>
+    /// <summary>A document cannot be related to itself.</summary>
     Self,
-    /// <summary>Исходный выбор роли общей связи запрещает более позднее основание для более раннего производного документа.</summary>
+    /// <summary>Source general-link role chooser forbids a later basis for an earlier derived document.</summary>
     DateOrder
 }
 
-/// <summary>Полная сохранённая версия связи, включая оба исходных поля порядка и серверный аудит.</summary>
+/// <summary>Complete persisted relation revision, including both source order fields and server audit.</summary>
 public sealed record DocumentLinkRelation(int Id, int ParentId, int ChildId, int? FieldId,
     int ParentOrder, int ChildOrder, int ModifiedBy, DateTime ModifiedAt);
 
-/// <summary>Отделённая проверка создания; полные версии конечных точек аннулируют ранее подтверждённый выбор.</summary>
+/// <summary>Detached creation review; full endpoint revisions invalidate a previously confirmed picker action.</summary>
 public sealed record DocumentLinkReview(DocumentLinkProposal Proposal, DocumentPropertySnapshot Root,
     DocumentPropertySnapshot Target, DocumentLinkCheck Check);
 
-/// <summary>Одна разрешённая точная связь и исходные состояния конечных точек для удаления и упорядочения.</summary>
+/// <summary>One authorized exact relation and its endpoint baselines, used by delete and order commands.</summary>
 public sealed record DocumentLinkSnapshot(DocumentLinkScope Scope, DocumentLinkRelation Relation,
     DocumentPropertySnapshot Root, DocumentPropertySnapshot Target)
 {
-    /// <summary>Зафиксированная группа поля или типа всплывающего списка; null означает несгруппированный раздел общих связей.</summary>
+    /// <summary>Captured popup field/type group; null denotes the ungrouped general-link section.</summary>
     public DocumentLinkNodeKey? Group { get; init; }
-    /// <summary>Направление относительно зафиксированной карточки, а не дерева, выбранного позднее.</summary>
+    /// <summary>Direction relative to the captured card, not whichever tree happens to be selected later.</summary>
     public CatalogLinkDirection Direction => Relation.ChildId == Scope.DocumentId ? CatalogLinkDirection.Bases : CatalogLinkDirection.Results;
-    /// <summary>Полномочия прямого связанного документа для повторных проверок; не дают разрешение через скрытый корень.</summary>
+    /// <summary>Direct related-document authority used for repeat checks; it never grants permission through a hidden root.</summary>
     public DocumentLinkScope TargetScope => new(new DocumentNodeContext(Scope.DocumentId, Direction), Target.DocumentId);
 }
 
-/// <summary>Фактический результат изменения связи; квитанции после триггеров отличают отсутствие изменений, конфликт и отказ от фиксации.</summary>
+/// <summary>Actual relation mutation result; post-trigger receipts distinguish no-op/conflict/denial from commit.</summary>
 public enum DocumentLinkOutcome
 {
-    /// <summary>Действие зафиксировано с фактическими изменениями связей.</summary>
+    /// <summary>The action committed with its actual relation changes.</summary>
     Committed,
-    /// <summary>Ожидаемые конечные точки или версии связей изменились.</summary>
+    /// <summary>Expected endpoints or relation revisions changed.</summary>
     Conflict,
-    /// <summary>Текущие полномочия или серверная возможность записи недоступны.</summary>
+    /// <summary>Current authority or server write capability is unavailable.</summary>
     Denied,
-    /// <summary>Повторно проверенное препятствие графа не позволяет создать связь.</summary>
+    /// <summary>A rechecked graph obstruction prevents creating the relation.</summary>
     Obstructed,
-    /// <summary>Запрошенный обмен порядком ничего не меняет.</summary>
+    /// <summary>The requested order exchange changes nothing.</summary>
     Unchanged
 }
 
-/// <summary>Одна фактически изменённая связь; null обозначает отсутствие до создания или после удаления.</summary>
+/// <summary>One actually changed relation; null represents absence before creation or after deletion.</summary>
 public sealed record DocumentLinkChange(DocumentLinkRelation? Before, DocumentLinkRelation? After);
 
-/// <summary>Ограниченные подтверждённые изменения; сопутствующие обновления прав и автоматической даты остаются под управлением исходных серверных правил.</summary>
+/// <summary>Bounded confirmed changes; incidental rights/autodate updates remain owned by original server rules.</summary>
 public sealed record DocumentLinkReceipt(DocumentLinkOutcome Outcome, ImmutableArray<DocumentLinkChange> Changes,
     DocumentLinkCheck Check = DocumentLinkCheck.Available);
 
-/// <summary>Независимые от поставщика правила ввода, общие для слоя приложения и SQL-адаптера.</summary>
+/// <summary>Provider-neutral input rules shared by Application and the SQL adapter.</summary>
 public static class DocumentLinkRules
 {
-    /// <summary>Сохраняет отключённую хронологическую роль LinkTypeDialog; неизвестные и равные даты разрешают оба направления.</summary>
+    /// <summary>Preserves LinkTypeDialog's disabled chronological role; unknown/equal dates permit either direction.</summary>
     public static bool CanChooseDirection(DocumentPropertySnapshot root, DocumentPropertySnapshot target, CatalogLinkDirection direction)
     {
         if (direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results)) return false;
         var rootDate = root.PersistedDate; var targetDate = target.PersistedDate;
         return rootDate is null || targetDate is null || (direction == CatalogLinkDirection.Results ? rootDate <= targetDate : targetDate <= rootDate);
     }
-    /// <summary>Проверяет две зафиксированные конечные точки и явное направление основания и результата.</summary>
+    /// <summary>Validates the two captured endpoints and explicit basis/result direction.</summary>
     public static void Validate(DocumentLinkProposal proposal)
     {
         Validate(proposal.Root); Validate(proposal.Target);
         if (proposal.Direction is not (CatalogLinkDirection.Bases or CatalogLinkDirection.Results) || proposal.FieldId is <= 0)
             throw new ArgumentException("Invalid relation direction/field.", nameof(proposal));
     }
-    /// <summary>Проверяет реальный документ и непустой зафиксированный контекст доступа.</summary>
+    /// <summary>Validates a real document and non-null captured authorization context.</summary>
     public static void Validate(DocumentLinkScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope); ArgumentNullException.ThrowIfNull(scope.Origin);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scope.DocumentId);
     }
-    /// <summary>Удаление из общего всплывающего списка сохраняет исходный запрет удаления связи поля, принадлежащей форме.</summary>
+    /// <summary>General popup deletion preserves the source ban on deleting a form-owned field relation.</summary>
     public static bool CanDelete(DocumentLinkSnapshot snapshot) => snapshot.Relation.FieldId is null && CanWrite(snapshot);
-    /// <summary>Обмен остаётся в одном направлении и группе и не использует устаревший посторонний элемент дерева.</summary>
+    /// <summary>One exchange stays in the same direction/group and cannot use a stale unrelated tree item.</summary>
     public static bool CanSwap(DocumentLinkSnapshot first, DocumentLinkSnapshot second) => first.Scope == second.Scope &&
         first.Relation.Id != second.Relation.Id && first.Direction == second.Direction && first.Group == second.Group &&
         CanWrite(first) && CanWrite(second) && MatchesGroup(first) && MatchesGroup(second);
-    /// <summary>Идентичность группы должна совпадать с сохранёнными полем и типом; устаревшая группа не меняет порядок посторонних строк.</summary>
+    /// <summary>Group identity must match persisted field/type facts; a stale group cannot reorder unrelated rows.</summary>
     public static bool MatchesGroup(DocumentLinkSnapshot snapshot) => snapshot.Group switch
     {
         null => snapshot.Relation.FieldId is null,
@@ -114,7 +114,7 @@ public static class DocumentLinkRules
         { Kind: DocumentLinkNodeKind.Type, Id: > 0 } type => snapshot.Relation.FieldId is null && snapshot.Target.Values.TypeId == type.Id,
         _ => false
     };
-    /// <summary>Оба явных источника должны разрешать изменения; одна видимость не повышает права общей папки только для чтения.</summary>
+    /// <summary>Both explicit origins must permit mutations; visibility alone does not upgrade a read-only shared folder.</summary>
     public static bool CanWrite(DocumentLinkSnapshot snapshot) => snapshot.Root.AllowedFields == DocumentPropertyFields.All &&
         snapshot.Target.AllowedFields == DocumentPropertyFields.All;
 }

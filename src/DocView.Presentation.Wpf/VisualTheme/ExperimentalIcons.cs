@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходные компактные линейные значки, общие для современных окон приложения, с сохранением идентификаторов команд и размеров.</summary>
+/// <summary>Original compact line artwork shared by modern desktop windows. Keeps command identity and icon dimensions.</summary>
 /// <remarks>Frozen drawings are shared; each existing Image keeps its own visual ownership. Inherited window flags
 /// choose the palette and restore the original bitmap outside the experiment. No fonts or downloaded assets required.</remarks>
 internal static class ExperimentalIcons
@@ -98,7 +98,7 @@ internal static class ExperimentalIcons
         image = new DrawingImage(group); image.Freeze(); cache.Add((glyph, dark), image); return image;
     }
 
-    /// <summary>Сохраняет различия печатного, PDF, основного и оригинального вариантов небольшими векторными отметками.</summary>
+    /// <summary>Preserves printed/PDF/main/original variant distinctions with small vector badges.</summary>
     internal static DrawingImage Variant(int index, bool dark)
     {
         string key = "variant" + index;

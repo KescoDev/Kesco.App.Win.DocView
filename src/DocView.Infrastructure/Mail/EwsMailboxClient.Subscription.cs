@@ -14,7 +14,7 @@ public sealed partial class EwsMailboxClient
     private bool subscriptionOutcomeUnknown;
     private TaskCompletionSource? subscribingCompletion;
 
-    /// <summary>Создаёт одну фактическую потоковую подписку EWS; замена требует ожидания освобождения предыдущего владельца.</summary>
+    /// <summary>Creates one actual EWS streaming subscription; replacement requires awaiting disposal of its previous owner.</summary>
     public async ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token)
     {
         Actor(actorId); ArgumentNullException.ThrowIfNull(invalidate);
@@ -30,7 +30,7 @@ public sealed partial class EwsMailboxClient
         bool creationDispatched = false;
         try
         {
-            // Подготавливаем проверку подлинности Windows чтением; сам запрос создания подписки одноразовый.
+            // Prime Windows authentication using a read; the subscription-creation request itself is single-use.
             _ = await CallAsync("GetFolder", new XElement(M + "GetFolder",
                 new XElement(M + "FolderShape", new XElement(T + "BaseShape", "IdOnly")),
                 new XElement(M + "FolderIds", new XElement(T + "FolderId", new XAttribute("Id", options.SentFolderId)))), token).ConfigureAwait(false);
@@ -55,7 +55,7 @@ public sealed partial class EwsMailboxClient
         {
             lock (subscriptionSync)
             {
-                // Потерянный ответ создания не даёт идентификатора отписки. Сохраняем допуск закрытым вместо создания другого владельца на сервере.
+                // Lost creation reply has no ID to unsubscribe. Keep admission closed instead of creating another server owner.
                 subscriptionOutcomeUnknown |= creationDispatched;
                 if (created is not null) subscription ??= created;
             }
@@ -119,13 +119,13 @@ public sealed partial class EwsMailboxClient
                             if ((string?)notification.Element(T + "SubscriptionId") != id) throw new DeliveryRefusalException(DeliveryIssue.Denied);
                             foreach (var item in notification.Elements().Where(x => x.Name.LocalName.EndsWith("Event", StringComparison.Ordinal) && x.Name != T + "StatusEvent"))
                             {
-                                // Уведомления только делают чтения недействительными. Метаданные и права элемента повторно проверяются при каждом последующем чтении.
+                                // Notifications only invalidate reads. Item metadata/rights are rechecked on each subsequent read.
                                 string eventId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(item.ToString(SaveOptions.DisableFormatting))));
                                 invalidate(new(eventId, "*"));
                             }
                         }
                     }
-                    // Не даём некорректному серверу, немедленно закрывающему пустые потоки, создать неограниченный напряжённый цикл переподключений.
+                    // Prevent a malformed server immediately closing empty streams from creating an unbounded hot reconnect loop.
                     if (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(1))
                         await Task.Delay(TimeSpan.FromSeconds(1), stop.Token).ConfigureAwait(false);
                 }

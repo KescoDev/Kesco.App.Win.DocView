@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Импорт прежней компоновки при первом запуске только чтением в существующее ограниченное JSON-хранилище отображения.</summary>
+/// <summary>First-launch read-only legacy layout import into the existing bounded JSON display store.</summary>
 /// <remarks>Uses only current-user local registry. A present JSON always wins, including malformed JSON
 /// (the presentation retains defaults and warns). Registry values are never written/deleted and no document
 /// identity, path, page/scroll, authorization context, credential or DB setting is imported.
@@ -30,7 +30,7 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
         token.ThrowIfCancellationRequested();
         double? Number(RegistryKey? key, string name)
         {
-            // Исходные Options хранят int собственным типом или текстом независимого формата; не преобразуем произвольные объекты принудительно.
+            // Legacy Options store ints as their own type or invariant text; never coerce arbitrary objects.
             object? raw = key?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
             return raw is int value ? value : raw is string text && double.TryParse(text,
                 System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out double parsed) ? parsed : null;
@@ -64,7 +64,7 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
             foreach (var field in Enum.GetValues<DocView.Domain.DocumentSortField>())
                 if (LegacyDocumentListProfile.NameFor(style, field) is { } name)
                 {
-                    // ColParams.getOption сначала переносит new{name}. Читаем без выполнения этого изменения реестра.
+                    // ColParams.getOption migrates new{name} first. Read it without performing that registry mutation.
                     foreach (string option in new[] { name, "new" + name })
                     {
                         object? raw = key.GetValue(option, null, RegistryValueOptions.DoNotExpandEnvironmentNames);

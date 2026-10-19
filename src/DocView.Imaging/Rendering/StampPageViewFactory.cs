@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Фиксирует необязательные прежние координаты штампа из того же открытого декодера и источника, которые создали базовый кадр.</summary>
+/// <summary>Captures optional legacy stamp coordinates from the same open decoder/source that produced the base frame.</summary>
 /// <remarks>No second file read, native allocation or authority. Unknown source-space capability returns null;
 /// ordinary preview remains available but the stamp workflow must report unsupported geometry explicitly.</remarks>
 internal static class StampPageViewFactory
@@ -21,7 +21,7 @@ internal static class StampPageViewFactory
         var result = new StampPageView(page, map, request.PageIndex, request.QuarterTurns); result.Validate(); return result;
     }
 
-    /// <summary>Допускает только orientation=1 до проверки исходного пути координат ориентации WIC и TIFF.</summary>
+    /// <summary>Admits only orientation=1 until the original WIC-versus-TIFF orientation coordinate path has been verified.</summary>
     internal static StampPageView? Tiff(Tiff file, int orientation, int width, int height, PageRequest request, PageFrame frame)
     {
         if (orientation != 1) return null;

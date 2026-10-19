@@ -1,13 +1,13 @@
 namespace DocView.Domain;
 
-/// <summary>Источник основной таблицы результатов поиска только для чтения с явными владельцем и областью отображения бухгалтерии.</summary>
+/// <summary>Read-only source of the main search result grid, with an explicit owner and accounting-display scope.</summary>
 /// <remarks>The owner is not an authorization grant. Providers recheck their original authorized views.
 /// Organization affects accounting marks only; it must not become an implicit filter on search results.</remarks>
 public abstract record SearchResultsContext : DocumentReadContext
 {
-    /// <summary>Владелец корня найденного или узла сохранённого запроса; отметки прочтения относятся к этому сотруднику.</summary>
+    /// <summary>Owner of the found root or saved-query node; read marks refer to this employee.</summary>
     public int EmployeeId { get; }
-    /// <summary>Необязательная организация отображаемых бухгалтерских отметок, независимая от принадлежности результату.</summary>
+    /// <summary>Optional organization for displayed accounting marks, independent of result membership.</summary>
     public int? OrganizationId { get; }
     private protected SearchResultsContext(int employeeId, int? organizationId)
     {
@@ -17,21 +17,21 @@ public abstract record SearchResultsContext : DocumentReadContext
     }
 }
 
-/// <summary>Требует принадлежности сохранённому найденному, разрешённому по SID; рабочее размещение не выдумывает.</summary>
+/// <summary>Requires membership in the SID-authorized persisted found set; never fabricates a work placement.</summary>
 public sealed record FoundDocumentContext : SearchResultsContext
 {
-    /// <summary>Фиксирует выбранный корень; замещаемый сотрудник не обходит ограничение SID исходного представления найденного.</summary>
+    /// <summary>Captures the selected root; a substituted employee does not bypass the original found view's SID restriction.</summary>
     public FoundDocumentContext(int employeeId, int? organizationId = null) : base(employeeId, organizationId) { }
 }
 
-/// <summary>Проверенный запрос чтения управляемого выбора документа, независимый от сохранённых запросов и сохранённого Found.</summary>
+/// <summary>Reviewed read-only query for an owned document chooser, independent of both saved queries and persisted Found.</summary>
 /// <remarks>Used by DocBlock's nested search. EmployeeId must be the actual operator; it is rechecked by providers,
 /// not trusted as an access grant. Replace describes the predicate compiler mode and never authorizes a write.</remarks>
 public sealed record AdHocQueryDocumentContext : SearchResultsContext
 {
-    /// <summary>Неизменные условия после проверки XML и явного подтверждения пропусков или неограниченного поиска.</summary>
+    /// <summary>Immutable predicates after XML review and any explicit omission/unrestricted-search confirmation.</summary>
     public FoundCriteriaSearch Query { get; }
-    /// <summary>Фиксирует только запрос чтения; изменения Add и Intersect для этого выбора недопустимы.</summary>
+    /// <summary>Captures only a read query; Add/Intersect mutations are invalid for this chooser.</summary>
     public AdHocQueryDocumentContext(int employeeId, FoundCriteriaSearch query, int? organizationId = null) : base(employeeId, organizationId)
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -40,21 +40,21 @@ public sealed record AdHocQueryDocumentContext : SearchResultsContext
     }
 }
 
-/// <summary>Просмотр чтением прямой связи из всё ещё разрешённого результата вложенного поиска.</summary>
+/// <summary>Read-only preview of one direct relation from a still-authorized nested-search result.</summary>
 /// <remarks>DIV-051 separates the preview target from the selected anchor. Providers must check the origin query,
 /// source document, current directed relation and target visibility on each read; target need not match the origin
 /// predicates. A nested origin is deliberately impossible, bounding the scope to one direct relation.</remarks>
 public sealed record SearchLinkedPreviewContext : SearchResultsContext
 {
-    /// <summary>Проверенный исходный запрос с фактическим идентификатором оператора.</summary>
+    /// <summary>Reviewed source query, including its actual operator identity.</summary>
     public AdHocQueryDocumentContext Origin { get; }
-    /// <summary>Выбранный результат, чья текущая принадлежность запросу обязательна.</summary>
+    /// <summary>Selected result whose current query membership is required.</summary>
     public int SourceDocumentId { get; }
-    /// <summary>Через эту область можно читать только данную связанную цель.</summary>
+    /// <summary>Only this linked target may be read through this scope.</summary>
     public int TargetDocumentId { get; }
-    /// <summary>Направление выбранной исходной связи; Both и неограниченная связь не принимаются.</summary>
+    /// <summary>Direction of the clicked source link; a Both/unrestricted relation is not accepted.</summary>
     public CatalogLinkDirection Direction { get; }
-    /// <summary>Фиксирует один прямой переход без выдачи доступа и изменения выбранного результата.</summary>
+    /// <summary>Captures one direct navigation without granting access or changing the selected result.</summary>
     public SearchLinkedPreviewContext(AdHocQueryDocumentContext origin, int sourceDocumentId, int targetDocumentId, CatalogLinkDirection direction)
         : base((origin ?? throw new ArgumentNullException(nameof(origin))).EmployeeId, origin.OrganizationId)
     {
@@ -64,17 +64,17 @@ public sealed record SearchLinkedPreviewContext : SearchResultsContext
     }
 }
 
-/// <summary>Выполнение проверенного снимка сохранённого запроса только для чтения, независимо от изменений сохранённого найденного.</summary>
+/// <summary>Read-only execution of a reviewed saved-query snapshot, independent of persisted found-set mutations.</summary>
 /// <remarks>Legacy FoundNode.LoadDocs/GetQueryDocs reads this query directly. Providers require the query to
 /// remain authorized and its original XML unchanged, then evaluate the captured predicates against visible documents.
 /// The application, not this model, parses XML and obtains any omission/unrestricted-search confirmation.</remarks>
 public sealed record SavedQueryDocumentContext : SearchResultsContext
 {
-    /// <summary>Исходные идентификатор, имя и XML; XML и пользовательское имя не журналируются.</summary>
+    /// <summary>Original identity/name/XML; never log the XML or user-supplied name.</summary>
     public SavedQuerySnapshot Snapshot { get; }
-    /// <summary>Неизменные проверенные условия; Replace является контрактом компилятора и здесь ничего не записывает.</summary>
+    /// <summary>Immutable reviewed predicates; the Replace mode is a compiler contract and performs no write here.</summary>
     public FoundCriteriaSearch Query { get; }
-    /// <summary>Отклоняет неверные исходные идентификаторы и чрезмерные снимки до отправки чтения.</summary>
+    /// <summary>Rejects invalid source identities and oversized snapshots before any read is dispatched.</summary>
     public SavedQueryDocumentContext(int employeeId, SavedQuerySnapshot snapshot, FoundCriteriaSearch query, int? organizationId = null)
         : base(employeeId, organizationId)
     {

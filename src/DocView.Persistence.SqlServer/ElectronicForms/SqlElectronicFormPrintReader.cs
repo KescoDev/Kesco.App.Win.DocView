@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходная fn_ПечатныеФормы и фактическая версия электронных данных в области зафиксированного видимого документа.</summary>
+/// <summary>Source fn_ПечатныеФормы and actual electronic-data revision under the captured visible document.</summary>
 /// <remarks>Reads only existing source/audit fields; no schema checks, artificial language/version or Email rights gate.</remarks>
 public sealed class SqlElectronicFormPrintReader(INonTransactionalDatabaseExecutor database) : IElectronicFormPrintFactsReader
 {
@@ -27,7 +27,7 @@ public sealed class SqlElectronicFormPrintReader(INonTransactionalDatabaseExecut
             """, values, token).ConfigureAwait(false);
         if (revisions.Count == 0) return null;
         if (revisions.Count != 1) throw new InvalidDataException("Ambiguous electronic-data revision.");
-        // Действующая оболочка прежней системы не использовала docTypeID. Сохраняем точно пять полей функции и DocID.
+        // docTypeID was unused by the active legacy wrapper. Preserve exactly the five function fields and DocID.
         var templates = await database.QueryAsync<ElectronicFormPrintTemplate>("ElectronicForm.Print.Templates", """
             SELECT TOP (65) КодПечатнойФормы AS FormId,
             ПечатнаяФорма AS Name,

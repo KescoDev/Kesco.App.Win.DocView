@@ -5,7 +5,8 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Слабое сопоставление неизменных кадров панели. LRU Core и владение видимой областью ограничивают действующие ключи; таблица не удерживает вытесненный кадр, полномочия источника, идентификатор страницы и рабочий процесс.</summary>
+/// <summary>Lane-owned weak projection of immutable frames. Core LRU/visible ownership bounds live keys;
+/// this table never retains an evicted frame, source authority, page identity or worker.</summary>
 internal sealed class ThumbnailBitmapCache57
 {
     private readonly ConditionalWeakTable<PageFrame, BitmapSource> images = new();

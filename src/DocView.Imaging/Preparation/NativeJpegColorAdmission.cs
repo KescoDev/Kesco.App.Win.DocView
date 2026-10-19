@@ -3,12 +3,12 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Общий допуск цвета и точности закодированного JPEG до декодирования TIFF и точного встраивания PDF.</summary>
+/// <summary>Shared encoded JPEG color/fidelity admission before TIFF decoding or exact PDF embedding.</summary>
 /// <remarks>Borrows the owner's sealed file guard, scans bounded marker/entropy metadata, retains no compressed-file array.
 /// ICC, Adobe/MPO and calibrated color remain explicit unsupported; no PDFium initialization is required.</remarks>
 internal static class NativeJpegColorAdmission
 {
-    /// <summary>Принимает только восьмибитный обычный и прогрессивный серый или RGB JPEG без профилей и неоднозначных цветовых правил Adobe/MPO.</summary>
+    /// <summary>Accepts only 8-bit baseline/progressive Gray/RGB without profiles or ambiguous Adobe/MPO color contracts.</summary>
     internal static void Validate(FileStream source, NativeRasterPage expected, CancellationToken token)
     {
         if (source.Length is <= 0 or > PdfJpegSource.MaximumEncodedBytes) throw new UnsupportedDocumentFeaturesException();
@@ -53,7 +53,7 @@ internal static class NativeJpegColorAdmission
         throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Отклоняет калиброванный, Adobe и некалиброванный EXIF-цвет, недоступный контракту простого PDF и TIFF без профиля.</summary>
+    /// <summary>Rejects calibrated/Adobe/uncalibrated EXIF color unavailable to the plain PDF or unprofiled TIFF output contract.</summary>
     /// <remarks>Only bounded IFD0/ExifIFD color facts are read. An absent color declaration remains ordinary
     /// unprofiled device color; this never treats a non-sRGB declaration as equivalent to sRGB.</remarks>
     private static void AdmitExifColor(ReadOnlySpan<byte> data)
@@ -90,7 +90,7 @@ internal static class NativeJpegColorAdmission
     private static ushort Read16(ReadOnlySpan<byte> data, bool little) => little ? BinaryPrimitives.ReadUInt16LittleEndian(data) : BinaryPrimitives.ReadUInt16BigEndian(data);
     private static uint Read32(ReadOnlySpan<byte> data, bool little) => little ? BinaryPrimitives.ReadUInt32LittleEndian(data) : BinaryPrimitives.ReadUInt32BigEndian(data);
 
-    /// <summary>Пропускает байты кодирования и маркеры перезапуска, проверяя метаданные между прогрессивными проходами и перед первым проходом.</summary>
+    /// <summary>Skips entropy bytes/restart markers to inspect metadata between progressive scans as well as before the first scan.</summary>
     /// <remarks>FileStream buffers reads; no compressed-file array is retained. Cancellation is sampled every
     /// 64 KiB of entropy, and the parent's deadline remains authoritative. Only the 16 MiB admission uses this scan.</remarks>
     private static int NextMarker(FileStream source, bool entropy, CancellationToken token)

@@ -4,12 +4,12 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Однократная очистка изолирована от интерфейса и владельца, чтобы зависший вызов файловой системы ограничивался внешним сроком процесса.</summary>
+/// <summary>One-shot cleanup isolated from the UI/owner so a stuck filesystem call has an external process deadline.</summary>
 /// <remarks>Deletes one GUID-addressed private artifact, never its source or a directory tree. Parent owns this
 /// process, exact workspace/target identity and a five-second deadline; repeated absent-file cleanup is harmless.</remarks>
 internal static class PrivateArtifactCleanupHost
 {
-    /// <summary>Обрабатывает одну ограниченную закрытую цель и подтверждает удаление без выдачи имён файлов и системного текста ошибок.</summary>
+    /// <summary>Processes one bounded private target and confirms removal without emitting filenames or native error text.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();

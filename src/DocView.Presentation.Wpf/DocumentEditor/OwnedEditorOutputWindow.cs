@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Взаимодействие пользователя не имеет искусственного срока; запрошенные отмена и закрытие имеют конечное управляемое завершение.</summary>
+/// <summary>User interaction has no artificial deadline; requested cancellation/close has a finite owned drain.</summary>
 internal static class OwnedEditorOutputWindow
 {
     internal static async Task ObserveAsync(Window window, Task closed, CancellationToken token)

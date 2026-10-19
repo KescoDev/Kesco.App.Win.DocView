@@ -15,7 +15,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Подтверждённая маршрутизация запуска Windows в области SID владельца, сеанса и постоянного продукта.</summary>
+/// <summary>Authenticated Windows launch routing, scoped to the owner SID/session/stable product.</summary>
 /// <remarks>No shared mutex and no foreign-process cleanup. First pipe instance owns the route. Admission
 /// receipts distinguish queued work from execution. A failed/lost acknowledgment never triggers resubmission.</remarks>
 [SupportedOSPlatform("windows")]
@@ -40,7 +40,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         listener = ListenAsync();
     }
 
-    /// <summary>Создаёт собственный маршрут либо сообщает существующий или недоступный; к другому владельцу не переходит.</summary>
+    /// <summary>Creates the owned route or reports an existing/inaccessible route; it never falls back to another owner.</summary>
     public static WindowsLaunchIpc? TryStart(string deploymentRoot, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger, Guid? syntheticInvocation = null)
     {
         ArgumentNullException.ThrowIfNull(accept); ArgumentNullException.ThrowIfNull(logger);
@@ -57,16 +57,16 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         catch { pipe?.Dispose(); throw; }
     }
 
-    /// <summary>Постоянный маршрут продукта, независимый от поставки; явные искусственные вызовы изолированы.</summary>
+    /// <summary>Stable product route independent of deployment; explicit synthetic invocations are isolated.</summary>
     public static string RouteName(string deploymentRoot, Guid? syntheticInvocation = null)
     {
         using var process = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
         string owner = identity.User?.Value ?? throw new LegacyLaunchException("LaunchOwnerIdentityUnavailable");
-        // deploymentRoot сохраняется для совместимости исходного кода, но не для выбора основного рабочего процесса.
+        // deploymentRoot is retained for source compatibility, never for production election.
         return LaunchRouteIdentity.Create(owner, process.SessionId, syntheticInvocation);
     }
 
-    /// <summary>Передаёт ровно один раз подтверждённому существующему владельцу. Unknown не разрешает повтор.</summary>
+    /// <summary>Transfers exactly once to an authenticated existing owner. Unknown never means permission to retry.</summary>
     public static async Task<LegacyLaunchReceipt> ForwardAsync(string deploymentRoot, LegacyLaunchRequest request,
         CancellationToken token, TimeSpan? timeout = null, Guid? syntheticInvocation = null)
     {
@@ -79,13 +79,13 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
             await client.ConnectAsync(deadline.Token).ConfigureAwait(false);
             using var current = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
             VerifyPeer(client.SafePipeHandle, isServer: false, current.SessionId, identity.User?.Value ?? "");
-            // Вторичный процесс обычно владеет пользовательским разрешением переднего плана. Передаём его только
-            // проверенному участнику, никогда ASFW_ANY или идентификатору процесса из пакета.
+            // The secondary normally owns the user foreground grant. Transfer it only
+            // to the authenticated peer, never ASFW_ANY or a packet-supplied PID.
             if (GetNamedPipeServerProcessId(client.SafePipeHandle, out uint ownerProcess))
                 _ = AllowSetForegroundWindow(ownerProcess);
             byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(request, json);
             if (bytes.Length > MaximumPacketBytes) throw new LegacyLaunchException("LaunchPacketLimit");
-            // С этого момента прерванная запись могла достичь получателя; неопределённость никогда не допускает повтора.
+            // From this point an interrupted write can have reached the receiver; never replay on uncertainty.
             sent = true; await WritePacketAsync(client, bytes, deadline.Token).ConfigureAwait(false);
             var result = JsonSerializer.Deserialize<LegacyLaunchReceipt>(await ReadPacketAsync(client, deadline.Token).ConfigureAwait(false), json);
             if (result is null || result.RequestId != request.RequestId || !Enum.IsDefined(result.Outcome) || !SafeCode(result.IssueCode))
@@ -113,9 +113,9 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
                 request.Validate();
                 var receipt = accept(request);
                 await WritePacketAsync(server, JsonSerializer.SerializeToUtf8Bytes(receipt, json), requestDeadline.Token).ConfigureAwait(false);
-                // Disconnect отбрасывает непрочитанные байты канала. Сохраняем соединение, пока получатель
-                // не прочитает подтверждение и не закроется; конечный срок запроса также ограничивает зависшего участника.
-                // Соединение несёт ровно один пакет, без второго изменения или неявного повтора.
+                // Disconnect discards unread pipe bytes. Keep this connection until the recipient has
+                // consumed its receipt and closed; the finite request deadline also bounds a stalled peer.
+                // A connection carries exactly one packet, never a second effect or implicit replay.
                 byte[] end = new byte[1];
                 if (await server.ReadAsync(end, requestDeadline.Token).ConfigureAwait(false) != 0)
                     throw new LegacyLaunchException("LaunchExtraPacketRefused");
@@ -127,9 +127,9 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
             { logger.LogWarning(new EventId(1063, "LaunchPacketRefused"), "Launch packet refused with {ExceptionType}; no transport replay", failure.GetType().Name); }
             finally
             {
-                // Участник может закрыться по истечении срока, пока этот процесс приостановлен. Ошибка чтения или записи
-                // переводит управляемый поток в Broken: IsConnected равен false, но Disconnect
-                // всё ещё необходим и поддерживается. Сохраняем исходный дескриптор ядра первого экземпляра и выбор основного процесса.
+                // A peer can close after timing out while this process is suspended. A failed read/write
+                // changes the managed stream to Broken, where IsConnected is false but Disconnect is
+                // still required and supported. Keep the original first-instance kernel handle/election.
                 if (!lifetime.IsCancellationRequested)
                 {
                     try { server.Disconnect(); }
@@ -141,7 +141,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
                     }
                 }
             }
-            // Не зацикливаемся и не журналируем неисправимый дескриптор и не открываем его заново, допуская второй основной процесс.
+            // Do not spin/log on an unrecoverable handle, or reopen it and permit a second primary.
             if (resetFailed) return;
         }
     }
@@ -166,7 +166,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         bool found = isServer ? GetNamedPipeClientProcessId(pipe, out uint id) : GetNamedPipeServerProcessId(pipe, out id);
         if (!found || id == 0 || !ProcessIdToSessionId(id, out uint actualSession) || actualSession != expectedSession)
             throw new LegacyLaunchException("LaunchPeerSessionRefused");
-        // Запрашиваем маркер процесса по данным ядра, а не SID/PID из пакета или имени канала.
+        // Query the kernel-reported process token, not any SID/PID supplied in the packet or pipe name.
         using var process = OpenProcess(0x1000, false, id);
         if (process.IsInvalid || !OpenProcessToken(process, 0x0008, out var accessToken)) throw new LegacyLaunchException("LaunchPeerIdentityUnavailable");
         using (accessToken)
@@ -174,7 +174,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
             if (identity.User?.Value != expectedSid) throw new LegacyLaunchException("LaunchPeerIdentityRefused");
     }
 
-    /// <summary>Прерывает ввод-вывод канала и дожидается собственного действующего слушателя; процесс и внешний маршрут не удаляются.</summary>
+    /// <summary>Aborts pipe IO and joins the real owned listener; no process or external route is removed.</summary>
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref stopping, 1) == 0) { lifetime.Cancel(); server.Dispose(); }

@@ -5,10 +5,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Закрытый однократный процесс групп всего документа; stdout содержит ограниченные подписи, а не диагностическое содержимое.</summary>
+/// <summary>Private one-shot full-document group host; stdout contains bounded labels, never diagnostic content.</summary>
 internal static class AnnotationGroupHost
 {
-    /// <summary>Владеет каналами и выдаёт Ready только после полной проверки; родитель подтверждает фактический нулевой код выхода.</summary>
+    /// <summary>Owns its pipes and publishes Ready only after complete inspection; parent confirms actual zero exit.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -32,7 +32,7 @@ internal static class AnnotationGroupHost
                 UnsupportedDocumentFeaturesException or NotSupportedException => "UnsupportedContent",
                 _ => "InspectionFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Закрытие родительского канала управляет отменой. */ }
+            try { Write(output, prefix, new("Error", 0, 0, Error: code)); } catch { /* Parent pipe closure owns cancellation. */ }
             return 4;
         }
     }

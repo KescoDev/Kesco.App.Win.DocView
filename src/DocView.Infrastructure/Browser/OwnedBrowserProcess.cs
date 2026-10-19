@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Безопасная пользовательская ошибка браузера, намеренно исключающая URI страницы, возможность доступа и системную диагностику.</summary>
+/// <summary>Safe user-facing browser failure, deliberately excluding page URI, capability and native diagnostics.</summary>
 public sealed class BrowserProcessException(string message) : Exception(message);
 
-/// <summary>Владеет одним системным процессом Chromium и его ограниченным обработчиком протокола и состояния; переносимый предметный код на него не ссылается.</summary>
+/// <summary>Owns a single native Chromium host and its bounded IPC/state consumer; portable business code never references it.</summary>
 /// <remarks>Created by the desktop browser adapter, disposed by its owning view. At most four hosts globally.
 /// One acknowledged command, one pipe writer and one bounded 32-event consumer. The reader remains independent of
 /// Application selection validation, preventing reply/ack deadlock. Native-cold startup has a forty-second deadline,
@@ -47,14 +47,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         (exitObservation ?? throw new InvalidOperationException("Browser has not started.")).WaitAsync(token);
     private bool slotHeld, closing;
 
-    /// <summary>Задаёт локальный исполняемый файл браузера и управляемые асинхронные обработчики; ввод страницы нельзя передавать как путь запуска.</summary>
+    /// <summary>Supplies the local host executable and owned asynchronous callbacks; never pass page input as an executable path.</summary>
     public OwnedBrowserProcess(string executable, ILogger logger,
         Func<BrowserNotice, CancellationToken, ValueTask> stateChanged,
         Func<EmbeddedSelectionProposal, CancellationToken, Task<EmbeddedSelectionReply>> selection, Action<Uri>? externalLinkLauncher = null)
     { this.executable = Path.GetFullPath(executable); this.logger = logger; this.stateChanged = stateChanged; this.selection = selection;
         this.externalLinkLauncher = externalLinkLauncher ?? WindowsWebLinkLauncher59.Open; }
 
-    /// <summary>Однократно запускает и прикрепляет процесс. Задача и токен принадлежат вызывающей стороне; повторные вызовы разделяют инициализацию.</summary>
+    /// <summary>Starts and attaches the host once. Caller owns this task and its token; repeated calls share initialization.</summary>
     public Task StartAsync(IntPtr parentHandle, int width, int height, IReadOnlySet<string> origins, CancellationToken token)
     {
         lock (sync)
@@ -68,7 +68,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object> { { "OperationId", operation }, { "Operation", "BrowserStart" } });
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        // Холодная инициализация неуправляемого CEF на стенде заняла 18.4 секунды; сохраняем конечный срок запуска с запасом.
+        // Native-cold CEF initialization measured 18.4 seconds on the stand; preserve finite startup with headroom.
         deadline.CancelAfter(TimeSpan.FromSeconds(40));
         logger.LogInformation("Browser initialization started");
         try
@@ -77,7 +77,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
                 parentHandle.ToInt64(), Environment.ProcessId, width, height, origins.ToArray()); open.Validate();
             profileId = open.Id;
             await HostSlots.WaitAsync(deadline.Token).ConfigureAwait(false); slotHeld = true;
-            // Создание процесса и доступ к зависимостям выполняются вне Dispatcher рабочего стола; узел размещения ожидает первую команду.
+            // Process creation/dependency access stays off the desktop Dispatcher; the host waits for its first command.
             await Task.Run(StartProcess, CancellationToken.None).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
             readerTask = ReadAsync(); consumerTask = ConsumeAsync(); stderrTask = DrainStderrAsync();
@@ -92,7 +92,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Загружает доверенную форму; данные страницы и начальной настройки передаются только по унаследованным закрытым каналам, не аргументами и журналом.</summary>
+    /// <summary>Loads a trusted form; page/bootstrap data travel only through inherited private pipes, not arguments/logs.</summary>
     public async Task NavigateAsync(Uri address, BrowserBootstrap? bootstrap, CancellationToken token)
     {
         var command = new BrowserCommand(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Navigate, Address: address.AbsoluteUri, Bootstrap: bootstrap);
@@ -104,7 +104,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         LogLifecycle("NavigationStart", command.Id, address.AbsoluteUri);
         try
         {
-            // Срок команды измеряет приём узлом размещения, а не задержку удалённого документа или сети.
+            // The command deadline measures host admission, not remote document/network latency.
             await SendAsync(command, token).ConfigureAwait(false);
             var result = await completion.Task.WaitAsync(loadDeadline.Token).ConfigureAwait(false);
             if (result.State != BrowserState.Loaded) throw new BrowserProcessException("Не удалось загрузить основную страницу электронной формы.");
@@ -121,14 +121,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
         finally { lock (sync) { if (ReferenceEquals(documentLoaded, completion)) documentLoaded = null; } }
     }
-    /// <summary>Применяет объединённое обновление физической видимой области; до этой границы вызывающая сторона упорядочивает или объединяет изменения размеров.</summary>
+    /// <summary>Applies a coalesced physical viewport update; callers serialize or coalesce size events before this boundary.</summary>
     public Task ResizeAsync(int width, int height, CancellationToken token) =>
         SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Resize, Width: width, Height: height), token);
-    /// <summary>Передаёт клавиатурный фокус подтверждаемой командой процесса без синхронного ожидания межпроцессного интерфейса.</summary>
+    /// <summary>Transfers keyboard focus using an acknowledged host command, without a synchronous cross-process UI wait.</summary>
     public Task FocusAsync(CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Focus), token);
     public Task SetDesktopWaitAsync(bool waiting, CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.DesktopCursor, DesktopWaiting: waiting), token);
 
-    /// <summary>Только один запрос ожидает подтверждения; отмена изолирует неполный пакет вместо повторного использования.</summary>
+    /// <summary>Only one request may await an acknowledgement; cancellation quarantines rather than reusing a partial frame.</summary>
     private async Task SendAsync(BrowserCommand command, CancellationToken token)
     {
         command.Validate(); var watch = Stopwatch.StartNew(); bool acquired = false;
@@ -171,7 +171,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { writerGate.Release(); }
     }
 
-    /// <summary>Читает подтверждения независимо от обработчиков состояния и выбора, отклоняя неверные и несвязанные ответы.</summary>
+    /// <summary>Reads acknowledgements independently of state/selection callbacks, rejecting malformed or uncorrelated replies.</summary>
     private async Task ReadAsync()
     {
         try
@@ -199,7 +199,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
                     if (notice.NavigationId == navigationId && notice.State is BrowserState.Loaded or BrowserState.Failed or BrowserState.Blocked)
                         documentLoaded?.TrySetResult(notice);
                 }
-                // В диагностике только проверенные состояние и код; начальные данные, URI, предложения и полномочия не журналируются.
+                // Only validated state/code are diagnostic; bootstrap, URI, proposals and capabilities never enter the log.
                 if (notice.Selection is null)
                     logger.Log(notice.State is BrowserState.Starting or BrowserState.Loaded or BrowserState.Blocked or BrowserState.Failed ? LogLevel.Information : LogLevel.Debug,
                         "Browser host state {State}; code {Code}", notice.State, notice.Code);
@@ -229,7 +229,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { notices.Writer.TryComplete(); }
     }
 
-    /// <summary>Последовательный ограниченный обработчик выбора и состояния; проверка и ответы используют те же конечную точку и сеанс, что HTTP.</summary>
+    /// <summary>Serial bounded selection/state consumer; validation and replies use the same endpoint/session as HTTP.</summary>
     private async Task ConsumeAsync()
     {
         try
@@ -268,7 +268,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Создаёт только настроенный локальный процесс с минимальным окружением ОС, исключающим все учётные данные БД.</summary>
+    /// <summary>Creates only the configured local host with a minimal OS environment, excluding every database credential.</summary>
     private void StartProcess()
     {
         var elapsed = Stopwatch.StartNew(); logger.LogInformation("Browser process launch started");
@@ -314,7 +314,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     }
     private async Task DrainStderrAsync()
     {
-        // Непрерывно вычитываем даже после исчерпания лимита захвата. Не используем ReadLine для неограниченного неуправляемого текста.
+        // Drain continuously even after the capture allowance is exhausted. Never ReadLine on unbounded native text.
         char[] buffer = new char[1024]; long total = 0, captured = 0;
         try
         {
@@ -334,7 +334,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { LogLifecycle("StderrDrain", navigationId, $"Captured={captured};Discarded={total - captured}"); }
     }
 
-    /// <summary>Немедленно подаёт отмену и закрывает только собственное задание; безопасно вызывать до уничтожения родительского HWND.</summary>
+    /// <summary>Signals cancellation and closes only the owned job immediately; safe to call before destroying the parent's HWND.</summary>
     public void Abort() => Abort("OwnerAbort");
     private void Abort(string reason)
     {
@@ -345,7 +345,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         logger.LogInformation("Browser lifecycle {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}, reason {BrowserReason}, elapsed {ElapsedMs}",
             action, browserSessionId, navigation, Environment.ProcessId, process?.Id, BrowserDiagnostic.Bound(reason, 4096), elapsed);
 
-    /// <summary>Разделяет единственную наблюдаемую задачу завершения; вызывающие стороны ожидают её до уничтожения системного родительского представления.</summary>
+    /// <summary>Shares one observed teardown task; callers must await it before destroying their native parent view.</summary>
     public ValueTask DisposeAsync()
     {
         lock (sync) { closing = true; return new(disposeTask ??= Task.Run(DisposeCoreAsync)); }
@@ -365,7 +365,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
         Abort();
         if (startTask is not null) try { await startTask.ConfigureAwait(false); } catch { }
-        // Инициализация может совпасть с отменой до публикации задания; закрываем и это поздно созданное задание.
+        // Initialization can race cancellation before publishing the job; close that late-created job as well.
         Interlocked.Exchange(ref job, null)?.Dispose();
         if (process is { } owned)
         {
@@ -386,7 +386,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         logger.LogDebug("Owned browser resources released");
     }
 
-    /// <summary>Удаляет только временный профиль этого процесса после его выхода; заблокированный остаток явно сообщается.</summary>
+    /// <summary>Removes only this host's generated ephemeral profile after its process exit; a locked leftover is reported.</summary>
     private void CleanupProfile()
     {
         if (profileId == Guid.Empty) return;

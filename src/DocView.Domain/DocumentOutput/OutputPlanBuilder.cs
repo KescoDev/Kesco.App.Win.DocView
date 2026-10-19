@@ -3,28 +3,29 @@ using System.Globalization;
 
 namespace DocView.Domain;
 
-/// <summary>Чистая ограниченная проверка точных исходных данных вывода по переданным текущим наблюдениям.</summary>
+/// <summary>Pure bounded validation of an exact output capture against supplied current observations.</summary>
 /// <remarks>Future Application review calls this after facts I/O. It preserves the captured attachment order
 /// and projects page membership in edit order. It never drops a denied selected item, reads a file,
 /// repairs a raw name, renders, audits, or authorizes actual release. Work is linear in retained metadata.</remarks>
 public static class OutputPlanBuilder
 {
-    /// <summary>Техническое резервирование мест изображений и документов черновика, а не прежний предметный максимум.</summary>
+    /// <summary>Technical draft image/document slot reservation, not a legacy business maximum.</summary>
     public const int MaximumItems = 10000;
-    /// <summary>Общий резерв страниц, проверок и выбранных идентификаторов, разделяемый с существующим графом редактирования.</summary>
+    /// <summary>Aggregate page/inspection/selected-ID reservation, shared with the existing editing graph.</summary>
     public const int MaximumPages = DocumentEditingState.MaximumPages;
-    /// <summary>Общий резерв ссылок аннотаций всего черновика.</summary>
+    /// <summary>Aggregate annotation reference reservation across the whole draft.</summary>
     public const int MaximumMarks = 100000;
-    /// <summary>Технический резерв каждой строки; имена отклоняются, а не обрезаются.</summary>
+    /// <summary>Technical per-string reservation; names are refused rather than truncated.</summary>
     public const int MaximumStringCharacters = DocumentEditingState.MaximumAnnotationTextCharacters;
-    /// <summary>Общий резерв удерживаемых строк, включая существующие метаданные аннотаций.</summary>
+    /// <summary>Aggregate retained string reservation, including existing annotation metadata.</summary>
     public const int MaximumCharacters = DocumentEditingState.MaximumAnnotationCharacters;
 
-    /// <summary>Проверяет необязательное логическое имя без исправления и обрезки. Пустое значение выбирает автоматическое имя; ограничения конкретной файловой системы остаются у публикатора назначения.</summary>
+    /// <summary>Checks an optional logical base name without repairing or truncating it. Empty selects automatic naming;
+    /// filesystem-specific restrictions still belong to the destination publisher.</summary>
     public static bool IsRequestedBaseNameValid(string? value) => value is not null &&
         value.Length <= MaximumStringCharacters && LogicalComponent(value, allowEmpty: true);
 
-    /// <summary>Возвращает неизменный план либо один безопасный типизированный отказ без действий кодеков и транспорта.</summary>
+    /// <summary>Returns an immutable plan or one safe typed refusal, with no native/transport side effects.</summary>
     /// <param name="selection">Exact immutable draft, in current attachment order.</param>
     /// <param name="currentFacts">Exactly one completed current observation for each selected slot.</param>
     /// <returns>Valid metadata only when the entire selected set passes; partial admission needs a new reviewed selection.</returns>
@@ -107,13 +108,13 @@ public static class OutputPlanBuilder
             if (!current.Rights.Allows(selection.Transport)) { denied++; firstDenied ??= captured.ItemId; }
             if (!current.SupportedTransports.Allows(selection.Transport)) firstUnsupported ??= captured.ItemId;
         }
-        // Отказ прав имеет приоритет над поддержкой адаптера, но не меняет состав композиции молча.
+        // Rights refusal takes precedence over adapter support, but never silently edits composition.
         if (denied > 0)
             return OutputPlanResult.Refuse(denied == selected.Count ? OutputPlanStatus.RightsDenied : OutputPlanStatus.ReviewRequired,
                 denied == selected.Count ? OutputPlanIssue.TransportDenied : OutputPlanIssue.MixedRights, firstDenied);
         if (firstUnsupported is { } unsupported)
             return OutputPlanResult.Refuse(OutputPlanStatus.UnsupportedCapability, OutputPlanIssue.TransportUnsupported, unsupported);
-        // Печати также нужны зафиксированные фильтр группы представлений, копии и раскладка; у этого участка нет такого контракта.
+        // Print also needs the captured view-group filter, copies and layout; this slice has no such contract.
         if (selection.Transport == OutputTransport.Print)
             return OutputPlanResult.Refuse(OutputPlanStatus.UnsupportedCapability, OutputPlanIssue.PrintContractRequired);
 
@@ -127,7 +128,7 @@ public static class OutputPlanBuilder
     private sealed record PreparedItem(OutputSelectionItem Selection, string Basename, string Extension,
         ImmutableArray<EditingPage> Pages, ImmutableDictionary<Guid, EditingPageAnnotations> Annotations);
 
-    /// <summary>Проверяет реальную идентичность источника и структуру клиентской версии без утверждения о внешней актуальности.</summary>
+    /// <summary>Checks real source identity and client version shape without claiming external freshness.</summary>
     private static bool ValidFacts(OutputItemFacts? facts) => facts is not null && facts.ItemId != Guid.Empty &&
         facts.ContentVersion != Guid.Empty && facts.EditingRevision >= 0 && facts.Source switch
         {
@@ -139,7 +140,7 @@ public static class OutputPlanBuilder
     private static OutputPlanResult Invalid(OutputPlanIssue issue, Guid? id = null) =>
         OutputPlanResult.Refuse(OutputPlanStatus.InvalidSelection, issue, id);
 
-    /// <summary>Сохраняет исходные данные имени неизменными, резервируя их ограниченный объём метаданных.</summary>
+    /// <summary>Retains raw naming input unchanged while reserving its bounded metadata charge.</summary>
     private static OutputPlanIssue ValidateName(OutputNameSelection name, Budget budget)
     {
         if (name.RawDisplayName is null || name.AutomaticBaseName is null || name.OriginalExtension is null || name.ImageIndex < 0)
@@ -152,11 +153,11 @@ public static class OutputPlanBuilder
         return OutputPlanIssue.None;
     }
 
-    /// <summary>Проверяет единственный логический компонент имени; правила допустимости конкретной ОС и совпадений остаются вне Domain.</summary>
+    /// <summary>Guards a logical single name component; concrete OS validity/collision rules remain outside Domain.</summary>
     private static bool LogicalComponent(string value, bool allowEmpty) => (allowEmpty || value.Length > 0) &&
         value is not ("." or "..") && value.IndexOfAny(['/', '\\', ':', '\0']) < 0;
 
-    /// <summary>Однократно проверяет существующий граф и формирует принадлежность подмножеству в текущем порядке графа.</summary>
+    /// <summary>Validates the existing graph once and projects subset membership in current graph order.</summary>
     private static OutputPlanIssue ProjectPages(OutputSelectionItem item, Budget budget,
         out ImmutableArray<EditingPage> projected, out ImmutableDictionary<Guid, EditingPageAnnotations> annotations)
     {
@@ -243,7 +244,7 @@ public static class OutputPlanBuilder
         return OutputPlanIssue.None;
     }
 
-    /// <summary>Общий резерв черновика; повторные снимки также занимают заявленную ёмкость запроса.</summary>
+    /// <summary>Shared aggregate draft reservation; repeated snapshots still consume declared request capacity.</summary>
     private sealed class Budget
     {
         private long characters, pages, artifacts, selectedIds, marks;

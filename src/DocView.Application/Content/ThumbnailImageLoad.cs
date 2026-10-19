@@ -4,23 +4,23 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Читает только сохранённые повороты уже загруженного источника. Индексы страниц начинаются с нуля.</summary>
+/// <summary>Reads only stored rotations for an already loaded source. Page indices are zero-based.</summary>
 public interface IDocumentPageRotationReader
 {
-    /// <summary>Возвращает полный успешный результат; отсутствующие строки означают ноль. Ошибки и отмена передаются вызывающей стороне.</summary>
+    /// <summary>Returns complete successful results; absent rows mean zero. Errors/cancellation must propagate.</summary>
     Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token);
 }
 
-/// <summary>Чтение поворотов при загрузке изображения, независимое от числа видимых страниц.</summary>
+/// <summary>Image-load rotation read, independent of the number of visible pages.</summary>
 public interface IDocumentImageRotationReader
 {
     Task<IReadOnlyDictionary<int, int>> ReadImageRotationsAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token);
 }
 
-/// <summary>Подготовленный источник и разреженный набор поворотов одной загрузки изображения с явным аннулированием.</summary>
+/// <summary>Prepared source and sparse rotations belonging to one explicitly invalidated image load.</summary>
 public sealed class ThumbnailImageLoad
 {
-    /// <summary>Максимальное число страниц одного параметризованного чтения, существенно ниже предела параметров SQL Server.</summary>
+    /// <summary>Maximum pages in one parameterized read, comfortably below SQL Server's parameter limit.</summary>
     public const int MaximumBatch = 128;
     internal DocumentImage Source { get; }
     internal DocumentImageMetadata Metadata { get; }
@@ -42,15 +42,15 @@ public sealed class ThumbnailImageLoad
     internal bool ConsumeInitialPage(object owner, DocumentReadContext context, DocumentImageMetadata metadata, int page, CancellationToken token) =>
         page == 0 && token.CanBeCanceled && token == initialToken && ReferenceEquals(creator, owner) && Source.ReadOrigin == context &&
         Metadata == metadata && Interlocked.CompareExchange(ref initialConsumed, 1, 0) == 0;
-    /// <summary>Возвращает подготовленный поворот; отсутствие сведений не трактуется как ноль.</summary>
+    /// <summary>Returns prepared rotation; missing knowledge is never inferred as zero.</summary>
     public int Rotation(int page) => Rotations.TryGetValue(page, out var value) ? value : AllRotationsPrepared ? 0 : throw new InvalidOperationException("Rotation was not prepared.");
-    /// <summary>Читает только уже подготовленный поворот без догадок об отсутствующих значениях и без ввода-вывода.</summary>
+    /// <summary>Reads only an already prepared rotation, without inferring missing values or performing IO.</summary>
     public bool TryRotation(int page, out int rotation) { if(Rotations.TryGetValue(page, out rotation)) return true; return AllRotationsPrepared; }
 }
 
 public sealed partial class DocumentContentCatalog
 {
-    /// <summary>Однократно проверяет выбранный источник, затем фиксирует корни архивных копий на время этой загрузки изображения.</summary>
+    /// <summary>Checks the selected source once, then freezes archive roots for this image-load lifetime.</summary>
     private Task<ThumbnailImageLoad> LoadDisplaySourceAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
         => Run("Content.ThumbnailImageLoad", async ct =>
         {
@@ -76,7 +76,7 @@ public sealed partial class DocumentContentCatalog
                 foreach(var value in values) loaded.Rotations[value.Key] = value.Value;
                 loaded.AllRotationsPrepared = true;
             } else if(reader is IDocumentPageRotationReader) {
-                // Порты совместимости могут работать в памяти. Рабочая реализация SQL предоставляет показанное выше чтение на уровне изображения.
+                // Compatibility ports may be in-memory. SQL production implements the image-level reader above.
                 if(expected.Pages <= 0) throw new NotSupportedException("Complete rotations are required for unknown page count.");
                 foreach(var chunk in Enumerable.Range(0, expected.Pages).Chunk(ThumbnailImageLoad.MaximumBatch))
                     await PrepareThumbnailRotationsAsync(loaded, chunk, ct).ConfigureAwait(false);
@@ -90,7 +90,7 @@ public sealed partial class DocumentContentCatalog
             return loaded;
         }, token);
 
-    /// <summary>Последовательно выполняет пересекающиеся чтения разреженных данных; поставщику передаются только недостающие физические страницы.</summary>
+    /// <summary>Serializes overlapping sparse reads; only missing physical pages reach the provider.</summary>
     public Task PrepareThumbnailRotationsAsync(ThumbnailImageLoad loaded, IReadOnlyList<int> pages, CancellationToken token)
         => Run("Content.ThumbnailRotations", async ct =>
         {
@@ -103,7 +103,7 @@ public sealed partial class DocumentContentCatalog
                 var missing = pages.Distinct().Where(x => !loaded.Rotations.ContainsKey(x)).ToArray();
                 if (missing.Length == 0) return true;
                 if (reader is not IDocumentPageRotationReader rotations) throw new NotSupportedException("Batch rotation provider is required.");
-                // Проверяем каждый фрагмент до публикации любой части запрошенной группы.
+                // Validate every chunk before publishing any part of the requested group.
                 var pending = new Dictionary<int, int>();
                 foreach (var chunk in missing.Chunk(ThumbnailImageLoad.MaximumBatch))
                 {
@@ -120,7 +120,7 @@ public sealed partial class DocumentContentCatalog
             finally { loaded.Gate.Release(); }
         }, token);
 
-    /// <summary>Декодирует только основу по описанию выбранной загрузки изображения; не читает БД.</summary>
+    /// <summary>Base-only decode from the selected image-load descriptor; performs no database reads.</summary>
     public Task<PageFrame> RenderThumbnailAsync(ThumbnailImageLoad loaded, int page, int rotation, CancellationToken token)
         => Run("Content.ThumbnailDecode", async ct =>
         {

@@ -2,9 +2,9 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Контракт исходного URL печати HTML и явной ориентации. Auto требует исходной проверки ориентации в разрешённом средстве отрисовки.</summary>
+/// <summary>Source-backed HTML print URL/explicit orientation contract. Auto requires original orientation probe in an approved renderer.</summary>
 public sealed record ElectronicFormHtmlPrintCommand(int DocumentId, int FormId, Uri BaseUrl, Uri FullUrl, PrintOrientation Orientation)
 {
-    /// <summary>URL могут содержать закрытые параметры запроса и не должны попадать в случайную диагностику.</summary>
+    /// <summary>URLs may contain private query data and must never enter incidental diagnostics.</summary>
     public override string ToString() => nameof(ElectronicFormHtmlPrintCommand);
 }

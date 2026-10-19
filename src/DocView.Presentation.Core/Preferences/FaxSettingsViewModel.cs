@@ -4,25 +4,25 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Собственное чтение и сохранение настроек факса; неизвестный исход требует явного перечитывания, а не автоматического повтора.</summary>
+/// <summary>DEP-A19 owned fax settings read/save; uncertain results require explicit reread, never automatic retry.</summary>
 public sealed class FaxSettingsViewModel(IFaxPreferenceStore store, ILogger logger) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
     private Task? operation, disposal;
     private bool closed;
-    /// <summary>Последняя подтверждённая исходная строка; null до чтения сопоставления.</summary>
+    /// <summary>Last confirmed original row; null until mapping is read.</summary>
     public FaxPreferences? Current { get; private set; }
-    /// <summary>Один фактический собственный запрос ещё выполняется.</summary>
+    /// <summary>One actual owned request remains in flight.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Неудачное или неподтверждённое сохранение требует нового достоверного чтения перед применением.</summary>
+    /// <summary>Failed/unconfirmed save requires a new authoritative read before Apply.</summary>
     public bool RequiresReload { get; private set; }
-    /// <summary>Только безопасный код ошибки.</summary>
+    /// <summary>Safe failure code only.</summary>
     public string Issue { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Только подтверждённые настройки; вызывающий использует их для исходного запроса страницы факса.</summary>
+    /// <summary>Confirmed settings only; caller uses them for the original fax page request.</summary>
     public event EventHandler? Changed;
-    /// <summary>Повторные одновременные запросы разделяют фактическое собственное чтение.</summary>
+    /// <summary>Repeated concurrent requests share the actual owned read.</summary>
     public Task ReloadAsync()
     { if (closed) return Task.CompletedTask; if (IsBusy) return operation!; IsBusy = true; operation = ReadCoreAsync(); Notify(); return operation; }
     private async Task ReadCoreAsync()
@@ -33,7 +33,7 @@ public sealed class FaxSettingsViewModel(IFaxPreferenceStore store, ILogger logg
         catch (Exception error) { RequiresReload = true; Fail(error, "Preferences.ReadFailed"); }
         finally { IsBusy = false; Notify(); }
     }
-    /// <summary>Применяет только явный независимый черновик, сохраняя отсутствие изменений и правила отмены.</summary>
+    /// <summary>Applies only an explicit detached draft, preserving no-op and cancellation semantics.</summary>
     public Task<bool> SaveAsync(FaxPreferences value)
     {
         if (closed || IsBusy || RequiresReload || Current is null) return Task.FromResult(false);
@@ -58,7 +58,7 @@ public sealed class FaxSettingsViewModel(IFaxPreferenceStore store, ILogger logg
             try { observer(this, EventArgs.Empty); } catch (Exception error) { logger.LogWarning("Fax preference observer failed ({ExceptionType})", error.GetType().Name); }
     }
     private void Notify() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Отменяет только запросы этого владельца и ожидает их завершения; отдельного фонового обработчика SQL не остаётся.</summary>
+    /// <summary>Cancels/joins only this owner's requests; no background SQL worker is detached.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     { closed = true; lifetime.Cancel(); if (operation is not null) await operation.ConfigureAwait(false); Changed = null; PropertyChanged = null; lifetime.Dispose(); }

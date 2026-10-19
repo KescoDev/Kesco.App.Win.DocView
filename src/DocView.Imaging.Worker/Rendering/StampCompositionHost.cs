@@ -7,12 +7,12 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Однократная последовательная композиция штампов; закрыто владеет базовым кадром и ограниченными буферами текущего и следующего слоя.</summary>
+/// <summary>One-shot sequential stamp compositor; privately owns the base frame and bounded current/advancing layer buffers.</summary>
 /// <remarks>Input can be supplied lazily while drawing. EOF is mandatory before any success reply; malformed or
 /// incomplete input discards the private partial frame. Parent owns job/deadline/kill; no file/SQL/UI access.</remarks>
 internal static class StampCompositionHost
 {
-    /// <summary>Владеет закрытыми потоками и буферами до подтверждённого завершения либо ответа с постоянным содержимым ошибки.</summary>
+    /// <summary>Owns private streams/buffers until confirmed completion or a fixed-content error reply.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -37,7 +37,7 @@ internal static class StampCompositionHost
         }
     }
 
-    /// <summary>Последовательная выдача декодера: исходные буферы не накапливаются с числом слоёв страницы.</summary>
+    /// <summary>Sequential decoder producer: source buffers never accumulate with page layer count.</summary>
     private static IEnumerable<StampRasterLayer> Layers(Stream input, StampCompositionRequest request)
     {
         long total = 0; var png = new SkiaPngRasterDecoder();

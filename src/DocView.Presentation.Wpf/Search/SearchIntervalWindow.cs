@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходный диалог интервала: варианты сравнения слева, значения справа, необязательные флажки Today и унаследованная нижняя область.</summary>
+/// <summary>Source interval dialog: left comparison radios, right values, optional Today boxes and the inherited footer.</summary>
 /// <remarks>Uses NumericIntervalSearchForm 330×207 and DateIntervalSearchForm 330×256 resource client sizes.
 /// WPF DatePicker replaces the legacy date control while Core owns draft/radio/Today semantics. This View owns
 /// no I/O, timers or search task. OK returns a detached patch; Cancel/owner close returns null. Its caller must
@@ -33,7 +33,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(this, "Found.Interval.Window");
         int height = draft.IsDate ? 256 : 207;
         var root = new Grid { Width = 330, Height = height, Background = InterfaceBrushes.Control }; Content = root;
-        // Фиксированные исходные клиентские координаты существуют только в этом View; черновик владеет каждым значением и выбором режима.
+        // Fixed source client coordinates live only in this View; the draft owns every value and mode decision.
         var body = new Canvas { Height = height - 40, VerticalAlignment = VerticalAlignment.Top }; root.Children.Add(body);
         int[] y = draft.IsDate ? [16, 61, 105, 146] : [16, 48, 80, 110];
         var modes = new[] { SearchIntervalMode.Equal, SearchIntervalMode.AtMost, SearchIntervalMode.AtLeast, SearchIntervalMode.Range };
@@ -125,7 +125,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
     private static void Put(Canvas canvas, FrameworkElement control, int left, int top, int width, int height, string id)
     { control.Width = width; control.Height = height; Canvas.SetLeft(control, left); Canvas.SetTop(control, top); AutomationProperties.SetAutomationId(control, id); canvas.Children.Add(control); }
     private void UpdateFields() { foreach (var update in updateFields) update(); }
-    /// <summary>Показывает собственный отделённый редактор и завершается только при фактическом закрытии.</summary>
+    /// <summary>Shows one owned detached editor and completes only on actual closure.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

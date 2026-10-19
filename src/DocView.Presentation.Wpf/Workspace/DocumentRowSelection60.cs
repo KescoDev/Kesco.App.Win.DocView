@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Списки только для чтения переходят и выбирают элементы, не фокусируя нажатый столбец и не прокручивая его в видимую область.</summary>
+/// <summary>Read-only lists navigate and select items, never focus a clicked column or scroll it into view.</summary>
 internal sealed class DocumentRowSelection60
 {
     private static readonly DependencyProperty OwnerProperty = DependencyProperty.RegisterAttached("Owner", typeof(DocumentRowSelection60), typeof(DocumentRowSelection60));
@@ -58,12 +58,12 @@ internal sealed class DocumentRowSelection60
         {
             if (!grid.SelectedItems.Contains(row.Item)) Select(row.Item, ModifierKeys.None);
             current = row.Item;
-            return; // Сохраняем маршрутизируемый ввод контекстного меню и двойного щелчка WPF.
+            return; // Keep WPF context-menu and double-click routed input intact.
         }
         current = row.Item;
         if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) anchor = row.Item;
-        // Штатный код выбора FullRow управляет модификаторами мыши и выбором перетаскиванием. Фокус ячейки
-        // выше отклоняется до CurrentCell/BringIntoView; не применяем один жест дважды.
+        // The native FullRow selection code owns mouse modifiers and drag selection. Cell focus is
+        // refused above before CurrentCell/BringIntoView; do not apply the same gesture twice.
         if (Parent<DataGridCell>(e.OriginalSource as DependencyObject) is null) Select(row.Item, Keyboard.Modifiers);
     }
     private void Select(object item, ModifierKeys modifiers, bool moveOnly = false)
@@ -89,7 +89,7 @@ internal sealed class DocumentRowSelection60
             if (grid.SelectedItems.Count != 1 || !grid.SelectedItems.Contains(item)) grid.SetCurrentValue(Selector.SelectedItemProperty, item);
             anchor = item;
         }
-        // Логическая позиция элемента независима от идентификатора колонки; фокус клавиатуры остаётся в списке.
+        // Logical item cursor remains independent of column identity; keyboard focus stays on the list.
         grid.SetCurrentValue(DataGrid.CurrentItemProperty, item);
     }
     private void KeyDown(object sender, KeyEventArgs e)
@@ -100,8 +100,8 @@ internal sealed class DocumentRowSelection60
         if (e.Key == Key.A && modifiers.HasFlag(ModifierKeys.Control) && grid.SelectionMode == DataGridSelectionMode.Extended)
         { grid.SelectAll(); e.Handled = true; return; }
         object? selected = current is not null && grid.Items.Contains(current) ? current : grid.SelectedItem;
-        // У начального или программного выбора ещё нет опоры мыши. Навигация с Shift
-        // должна расширять выбор от выбранной строки, а не заменять её следующей.
+        // Initial/programmatic selection has no mouse anchor yet. Shift navigation
+        // must extend from that selected row rather than replacing it with the next row.
         if (modifiers.HasFlag(ModifierKeys.Shift) && (anchor is null || !grid.Items.Contains(anchor))) anchor = selected;
         int index = selected is null ? -1 : grid.Items.IndexOf(selected);
         var scroll = Descendant<ScrollViewer>(grid);
@@ -118,7 +118,7 @@ internal sealed class DocumentRowSelection60
         double horizontal = scroll?.HorizontalOffset ?? 0;
         Select(grid.Items[next], modifiers, modifiers.HasFlag(ModifierKeys.Control) && !modifiers.HasFlag(ModifierKeys.Shift));
         grid.ScrollIntoView(grid.Items[next]);
-        // Создание строки может поставить MakeVisible в очередь. Сохраняем горизонтальное положение, разрешая вертикальную навигацию.
+        // Row realization may queue MakeVisible. Preserve the horizontal track while allowing vertical navigation.
         scrollRestore?.Abort();
         scrollRestore = grid.Dispatcher.InvokeAsync(() => { scrollRestore = null; scroll?.ScrollToHorizontalOffset(horizontal); }, DispatcherPriority.Loaded);
         e.Handled = true;

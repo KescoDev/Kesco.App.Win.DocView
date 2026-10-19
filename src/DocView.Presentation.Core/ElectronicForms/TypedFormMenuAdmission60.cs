@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один ограниченный читатель выбора; страницы, фокус и повторный одинаковый выбор не вызывают SQL.</summary>
+/// <summary>One bounded selection reader; page, focus and repeated identical selection cause no SQL.</summary>
 public sealed class TypedFormMenuAdmission60 : IAsyncDisposable
 {
     private readonly TypedElectronicFormService60 service;

@@ -4,46 +4,46 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владеет загрузкой исходных настроек и шаблона и явным переходом от реквизитов к архиву.</summary>
+/// <summary>Owns source settings/template loading and the explicit requisites-to-archive transition.</summary>
 public sealed partial class DocumentSaveViewModel
 {
     private readonly DocumentSaveDialogServices defaults;
     private DocumentCreationTypeOptions? reviewedType;
     private ImmutableArray<DocumentPropertyIssue> acceptedWarnings = [];
 
-    /// <summary>Инициализация завершена; отсутствующие настройки собственного механизма не подменяются предположениями.</summary>
+    /// <summary>Initialization completed; missing native preferences remain absent instead of guessed.</summary>
     public bool DefaultsLoaded { get; private set; }
-    /// <summary>Текущие настройки типа зафиксированного выбора; смена типа делает этот снимок недействительным.</summary>
+    /// <summary>Current type options for the captured selection; a changed type invalidates this snapshot.</summary>
     public DocumentCreationTypeOptions? TypeOptions { get; private set; }
-    /// <summary>Реквизиты явно проверены; настройки архива можно менять без повторного применения исходных настроек защиты.</summary>
+    /// <summary>Requisites were explicitly reviewed; archive options may change without reapplying protection defaults.</summary>
     public bool RequisitesAccepted { get; private set; }
-    /// <summary>Указывает возможность пользовательского изменения типа, имени, номера, даты и лиц.</summary>
+    /// <summary>Whether type/name/number/date/person controls may accept user changes.</summary>
     public bool CanEditRequisites => CanEdit && !RequisitesAccepted;
-    /// <summary>Закрытые ограниченные метаданные Similar проверенного кандидата; никогда не выбранная или разрешённая цель.</summary>
+    /// <summary>Private bounded Similar metadata for this reviewed candidate; never a chosen or authorized target.</summary>
     public DocumentCreationSimilarSnapshot? SimilarResults { get; private set; }
-    /// <summary>Зафиксированный исходный вариант поиска похожих документов для следующего явного запроса.</summary>
+    /// <summary>Captured original similarity choice for the next explicit lookup.</summary>
     public SimilarDocumentMode SimilarMode { get; private set; } = SimilarDocumentMode.TypeDefault;
-    /// <summary>Однократно загружает исходные настройки и применяет зафиксированный шаблон сеанса к отдельному вводу.</summary>
+    /// <summary>Loads original preferences once and applies the captured session template to detached input.</summary>
     public AsyncUiCommand LoadDefaultsCommand { get; }
-    /// <summary>Обновляет только настройки текущего выбранного типа без изменения защиты и исходного текста.</summary>
+    /// <summary>Refreshes only the currently selected type's options, without changing protection or raw text.</summary>
     public AsyncUiCommand RefreshTypeCommand { get; }
-    /// <summary>Владеет текущими исходными настройками, проверкой и подтверждением до перехода на страницу настроек архива.</summary>
+    /// <summary>Owns current defaults/review/confirmation before entering the archive-options page.</summary>
     public AsyncUiCommand ReviewRequisitesCommand { get; }
-    /// <summary>Читает исходные метаданные Similar; композиция стенда не содержит собственного поиска совпадений или вымышленных запасных результатов.</summary>
+    /// <summary>Reads original Similar metadata; stand composition has no native matcher or fabricated fallback.</summary>
     public AsyncUiCommand FindSimilarCommand { get; }
 
-    /// <summary>Явно возвращается к реквизитам; прежнее принятие предупреждений и метаданные Similar отбрасываются.</summary>
+    /// <summary>Returns to requisites explicitly; previous warning acceptance and Similar metadata are discarded.</summary>
     public void ReturnToRequisites()
     { if (!CanEdit) return; ClearRequisites(); Changed(); }
 
-    /// <summary>Сохраняет исходный выбор защиты второй страницы без повторного применения исходных настроек типа.</summary>
+    /// <summary>Preserves the source second-page protection choice without repeating type default application.</summary>
     public void UpdateProtection(bool value)
     {
         if (!CanEdit || !RequisitesAccepted) return;
         Input = Input with { Values = Input.Values with { Protected = value } }; SimilarResults = null; Changed();
     }
 
-    /// <summary>Сохраняет исходное описание второй страницы без повторного открытия или неявного одобрения изменённых реквизитов.</summary>
+    /// <summary>Preserves raw second-page description without reopening or implicitly approving changed requisites.</summary>
     /// <remarks>Source AddDBDocDialog enables description after its requisites transition. Save still reviews
     /// this updated detached candidate against current facts and the exact warning list before dispatch.
     /// No text normalization, file/provider operation or template persistence occurs here.</remarks>
@@ -54,14 +54,14 @@ public sealed partial class DocumentSaveViewModel
         Input = Input with { Values = Input.Values with { Description = value } }; SimilarResults = null; Changed();
     }
 
-    /// <summary>Фиксирует новый режим Similar и делает прежние строки недействительными до следующего поиска.</summary>
+    /// <summary>Captures a new Similar mode and invalidates prior rows before any next lookup.</summary>
     public void ChooseSimilarMode(SimilarDocumentMode value)
     {
         if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
         if (!CanEdit) return; SimilarMode = value; SimilarResults = null; Changed();
     }
 
-    /// <summary>Загружает исходные настройки при входе в диалог; ошибка позволяет повторить инициализацию и оставляет ввод нетронутым.</summary>
+    /// <summary>Loads source settings on dialog entry; failure leaves initialization retryable and input untouched.</summary>
     private async Task LoadDefaultsAsync(CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1));
@@ -103,7 +103,7 @@ public sealed partial class DocumentSaveViewModel
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Применяет текущие исходные значения точно при переходе реквизитов, сохраняя исходные строки и точно принятые предупреждения.</summary>
+    /// <summary>Applies current source defaults exactly at the requisites transition, retaining raw strings and exact accepted warnings.</summary>
     private async Task ReviewRequisitesAsync(CancellationToken token)
     {
         var input = Input; Guid operation = Guid.NewGuid();
@@ -141,7 +141,7 @@ public sealed partial class DocumentSaveViewModel
         finally { active = null; Changed(); }
     }
 
-    /// <summary>Читает Similar для свежего структурно допустимого кандидата; ввод блокируется до завершения принадлежащего модели поиска.</summary>
+    /// <summary>Reads Similar for a fresh structurally valid candidate; input is frozen until the owned lookup completes.</summary>
     private async Task FindSimilarAsync(CancellationToken token)
     {
         if (defaults.Similar is not { } service) return;

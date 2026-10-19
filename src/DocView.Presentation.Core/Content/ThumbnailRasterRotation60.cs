@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ограниченное преобразование неизменяемой базовой миниатюры только для отображения без обращения к файлам и БД.</summary>
+/// <summary>Bounded display-only transformation of an immutable base thumbnail; no file or database access.</summary>
 internal static class ThumbnailRasterRotation60
 {
     internal static PageFrame Rotate(PageFrame source, int turns)

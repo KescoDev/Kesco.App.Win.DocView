@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Реальное удаление точного изображения, исходный SQL и существующий закрытый журнал без очистки файлов и повтора записи.</summary>
+/// <summary>Native exact-image deletion, original SQL and existing private journal, without file cleanup or write replay.</summary>
 /// <remarks>Source semantics/DIV202: current reads and the local editor reservation are not cross-client CAS.
 /// Original SQL remains final authority. A normal response is followed by independent whole-facts verification;
 /// only that exact receipt is retained. Unknown response/postconditions/storage remain fenced across restart.</remarks>
@@ -20,7 +20,7 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
     public DocumentSaveBackend Backend => DocumentSaveBackend.NativeArchive;
     /// <inheritdoc />
     public bool CanDeleteImages => true;
-    /// <summary>Возвращает зашифрованную исходную цель, привязанную к исполнителю, интерфейсу только восстановления после перезапуска без чтения текущего источника и полномочий записи.</summary>
+    /// <summary>Returns the encrypted actor-bound original target for recovery-only UI after restart, without current-source reads or write authority.</summary>
     public async Task<DocumentImageDeletionRequest?> ReadRetainedRequestAsync(Guid operationId, CancellationToken token)
     {
         if (operationId == Guid.Empty) throw new ArgumentException("An exact retained operation is required.");
@@ -73,13 +73,13 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
             try
             {
                 await repository.DeleteAsync(request.ImageId, token).ConfigureAwait(false);
-                // Независимое подтверждение SQL использует общий срок ожидания команды, а не отменённого вызывающего.
+                // The independent SQL receipt uses the central command timeout, not the cancelled caller.
                 var after = await repository.ReadAsync(request.Original.Origin, entry.DocumentId, CancellationToken.None).ConfigureAwait(false);
                 if (after is null || after.Properties.ActorId != actorId) return Result(DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.Denied);
                 var proof = new DocumentImageDeletionReceipt(request.OperationId, request.Original, request.ImageId, after,
                     DateTime.SpecifyKind(after.Properties.ModifiedAt, DateTimeKind.Utc));
                 proof.Validate();
-                // Подтверждённый журнал — локальный ввод-вывод рабочего процесса; конечный таймер начинается только после проверки SQL.
+                // The confirmed journal is local worker IO; its finite timer starts only after SQL verification.
                 using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(15));
                 await journal.WriteImageDeletionAsync(entry with { Revision = 2, Phase = "Confirmed", ProtectedState = Protect(original with { Receipt = proof }) },
                     entry.Revision, observation.Token).ConfigureAwait(false);

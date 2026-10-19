@@ -4,26 +4,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Зафиксированное разрешённое исходное состояние редактирования изображения; само обладание снимком не даёт будущего права записи.</summary>
+/// <summary>Captured authorized image-edit baseline; possession of this snapshot never grants future write permission.</summary>
 public sealed record DocumentEditingAccess(DocumentReadContext Origin, DocumentImageMetadata Image, DocumentPropertySnapshot Properties);
 
-/// <summary>Текущая доступность редактирования, выделенная отдельно, чтобы отзыв доступа не путался с конфликтом источника.</summary>
+/// <summary>Current edit availability, kept distinct so revocation cannot be mistaken for a source conflict.</summary>
 public enum DocumentEditingAvailability
 {
-    /// <summary>Версия источника и текущие условия записи разрешают закрытое физическое редактирование.</summary>
+    /// <summary>Both the source revision and current write facts permit private physical editing.</summary>
     Available,
-    /// <summary>Источник или необходимая возможность записи недоступны; потребители должны скрыть пиксели источника.</summary>
+    /// <summary>Origin or the required write capability is unavailable; consumers must hide source pixels.</summary>
     Denied,
-    /// <summary>Зафиксированные сведения изображения или документа изменились; сохранить черновик и потребовать явной сверки.</summary>
+    /// <summary>Captured image/document facts changed; keep the draft and require explicit reconciliation.</summary>
     Conflict,
-    /// <summary>Текущая подпись изображения или последующая подпись формы запрещает физическое редактирование.</summary>
+    /// <summary>A current image or later form signature forbids physical editing.</summary>
     SignedReadOnly
 }
 
-/// <summary>Результат доступности; только Available содержит свежее исходное состояние точного источника, но не серверное разрешение сохранения.</summary>
+/// <summary>Availability result; only Available includes a fresh exact-origin baseline, never a server save capability.</summary>
 public sealed record DocumentEditingAccessCheck(DocumentEditingAvailability Availability, DocumentEditingAccess? Access = null);
 
-/// <summary>Проверки текущих прав, подписей и версии источника, отдельные от состояния страниц и технических рабочих файлов.</summary>
+/// <summary>B12 current permission/signature/source-revision checks, separate from page state and technical working files.</summary>
 /// <remarks>Called by the future owned editing session before source preparation and each accepted destructive
 /// operation. B11 property service supplies exact-origin capability/signatures; content reader supplies the whole
 /// actual image revision. Source client forbids physical editing with any image signature, including 101; later
@@ -33,7 +33,7 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
     ILogger<DocumentEditingAccessService> logger, TimeSpan? timeout = null)
 {
     private readonly TimeSpan deadline = Valid(timeout ?? TimeSpan.FromSeconds(10));
-    /// <summary>Читает разреженные повороты без повторения уже зафиксированной проверки полномочий редактирования.</summary>
+    /// <summary>Reads sparse rotations without repeating the already captured edit authorization.</summary>
     internal Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(DocumentEditingAccess access, IReadOnlyList<int> pages, CancellationToken token)
         => content is IDocumentPageRotationReader rotations ? rotations.ReadRotationsAsync(access.Image.ImageId, pages, token)
             : throw new NotSupportedException("Batch rotation provider is required.");
@@ -48,13 +48,13 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 
-    /// <summary>Фиксирует точное текущее исходное состояние либо отклоняет устаревший, недоступный или подписанный источник без подготовки файлов.</summary>
+    /// <summary>Captures an exact current baseline, or denies stale/inaccessible/signed input without preparing any file.</summary>
     /// <remarks>May run on any context; does not capture a Dispatcher. Caller owns the task and token.
     /// A finite dependency deadline returns a safe content error; user cancellation propagates.</remarks>
     public Task<DocumentEditingAccessCheck> ReadAsync(DocumentReadContext origin, DocumentImageMetadata expected, CancellationToken token)
         => ReadCoreAsync(origin, expected, null, token);
 
-    /// <summary>Повторно проверяет версии всего документа и изображения перед принятием следующей операции редактирования.</summary>
+    /// <summary>Revalidates both whole document and image revisions before accepting another editing operation.</summary>
     /// <remarks>Unavailable results preserve the existing draft but prohibit new mutations; the presentation owner must
     /// display conflict/revocation and never replace the draft with newly read content automatically.</remarks>
     public Task<DocumentEditingAccessCheck> RecheckAsync(DocumentEditingAccess expected, CancellationToken token)
@@ -73,7 +73,7 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
     internal Task<DocumentEditingAccessCheck> RecheckPreviewPublicationAsync(DocumentEditingAccess expected, CancellationToken token)
         => ReadCoreAsync(expected.Origin, expected.Image, expected.Properties, token, confirmProperties: false, contentFirst: true);
 
-    /// <summary>Читает независимые сведения о полномочиях и содержимом, проверяя согласованность идентификаторов перед предоставлением редактирования.</summary>
+    /// <summary>Reads independent authorization/content facts and checks their consistent identities before revealing an edit capability.</summary>
     private async Task<DocumentEditingAccessCheck> ReadCoreAsync(DocumentReadContext origin, DocumentImageMetadata expected,
         DocumentPropertySnapshot? expectedProperties, CancellationToken token, bool confirmProperties = true, bool contentFirst = false)
     {
@@ -114,8 +114,8 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
             { outcome = "Conflict"; return new(DocumentEditingAvailability.Conflict); }
             if (!confirmProperties)
             { outcome = "Available"; return new(DocumentEditingAvailability.Available, new(origin, expected, current)); }
-            // Второе независимое чтение сведений закрывает окно проверки уже завершённого изменения.
-            // Сохранению всё равно нужна собственная возможность атомарной замены для гонок после возврата этой проверки.
+            // A second independent facts read closes the inspection window for an already completed mutation.
+            // B13 still needs its own atomic replacement capability for races after this check returns.
             var confirmed = await properties.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);
             if (confirmed is null || confirmed.AllowedFields != DocumentPropertyFields.All)
             { outcome = "Denied"; return new(DocumentEditingAvailability.Denied); }

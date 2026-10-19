@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Беззнаковые исходные отсчёты TIFF во владении рабочего процесса для физического редактирования без потерь и без преобразования в RGBA.</summary>
+/// <summary>Worker-owned native unsigned TIFF samples for lossless physical editing, without an RGBA conversion.</summary>
 /// <remarks>One page, direct validated IFD seek, contig gray/palette/RGB(A); no linked resources are opened.
 /// Decoder blocks at most 32 MiB, LRU at most 64 MiB/128 entries, recycled buffers where size agrees. Tiff owns
 /// its native/codec state, this object owns all decoded arrays and releases them at page completion. No full
@@ -27,7 +27,7 @@ internal sealed class TiffNativeSamples : IDisposable
     internal int Bits { get; }
     internal int Channels { get; }
 
-    /// <summary>Проверяет сведения источника, представление и границы блоков до создания результата и выделения памяти отсчётов.</summary>
+    /// <summary>Checks source facts/representation/block bounds before any output creation or sample allocation.</summary>
     internal TiffNativeSamples(ClassicTiffOutputSource source, NativeEditingPage expected, ClassicTiffOutputSource.Directory directory)
         : this(OpenSource(source, expected), ownsFile: true)
     {
@@ -35,7 +35,7 @@ internal sealed class TiffNativeSamples : IDisposable
         catch { Dispose(); throw; }
     }
 
-    /// <summary>Заимствует выбранную директорию просмотра только для чтения; вызывающая сторона сохраняет и освобождает TIFF после освобождения этого кэша.</summary>
+    /// <summary>Borrows the selected read-only preview directory; caller retains and disposes its TIFF after this cache is released.</summary>
     internal static TiffNativeSamples BorrowForMonochrome(Tiff file)
     {
         var samples = new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true);
@@ -43,7 +43,7 @@ internal sealed class TiffNativeSamples : IDisposable
         catch { samples.Dispose(); throw; }
     }
 
-    /// <summary>Предоставляет исходные серые или RGB-отсчёты для усреднения по площади без потери цветовых преобразований.</summary>
+    /// <summary>Actual unsigned packed/Gray8 samples eligible for coverage display, without colour-management loss.</summary>
     internal static TiffNativeSamples? BorrowForCoverage(Tiff file, bool allowRgb = false)
     {
         var layout = TiffSampleLayout.Read(file);
@@ -53,10 +53,10 @@ internal sealed class TiffNativeSamples : IDisposable
             layout.SampleFormat != 1 || layout.Planes != 1 || file.GetField(TiffTag.EXTRASAMPLES) is not null ||
             new[] { 290, 291, 301, 318, 319, 342, 34675 }.Any(tag => file.GetField((TiffTag)tag) is not null)) return null;
         try { return new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true); }
-        catch (NotSupportedException) when (rgb) { return null; } // Сохраняем существующие возможности и лимит блоков RGBA.
+        catch (NotSupportedException) when (rgb) { return null; } // Retain the existing RGBA block capability/budget.
     }
 
-    /// <summary>Обходит каждый нужный блок один раз в порядке источника; байты доступны только во время вызова обработчика.</summary>
+    /// <summary>Visits each touched raw block once in source order; borrowed bytes live only during the callback.</summary>
     internal void VisitBlocks(int x, int y, int w, int h, Action<byte[], int, int, int, int, int, int, bool, bool> visit,
         CancellationToken token)
     {
@@ -69,12 +69,12 @@ internal sealed class TiffNativeSamples : IDisposable
                 var block = Decode(by * across + bx, token);
                 visit(block.Bytes, bx * blockWidth, by * blockHeight, Math.Min(blockWidth, width - bx * blockWidth),
                     Math.Min(blockHeight, height - by * blockHeight), stride, Bits, msb, Layout.Photometric == 0);
-                // Покрытие последовательное, не произвольный доступ: не удерживаем уже потреблённую полосу блоков.
+                // Coverage is sequential, not random access: do not retain an already consumed block band.
                 cache.Clear(); bytes = 0; last = -1; lastBlock = null;
             }
     }
 
-    /// <summary>Владеет выбором и проверкой источника; ошибка закрывает читатель библиотеки, не затрагивая защищённое удержание вызывающей стороны.</summary>
+    /// <summary>Owns source selection/fact checking; failure closes the native reader without touching the sealed caller guard.</summary>
     private static Tiff OpenSource(ClassicTiffOutputSource source, NativeEditingPage expected)
     {
         var file = Tiff.Open(source.Guard.Name, "r") ?? throw new InvalidDataException("Native TIFF samples cannot be opened.");
@@ -118,7 +118,7 @@ internal sealed class TiffNativeSamples : IDisposable
     private int Value(TiffTag tag, bool defaulted = false) => (defaulted ? file.GetFieldDefaulted(tag) : file.GetField(tag))?[0].ToInt()
         ?? throw new UnsupportedDocumentFeaturesException();
 
-    /// <summary>Отклоняет различающиеся точность и формат отсчётов каналов, непредставимые контрактом последовательных каналов без потерь.</summary>
+    /// <summary>Rejects differing per-channel precision/sample-format that cannot be represented by this lossless contig contract.</summary>
     private void VerifyUniform(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, ushort number, int expected)
     {
         var tag = directory.Tags.FirstOrDefault(value => value.Number == number); if (tag is null) return;
@@ -131,7 +131,7 @@ internal sealed class TiffNativeSamples : IDisposable
         }
     }
 
-    /// <summary>Отклоняет доступ к исходным строкам PDF, если затронутая полоса блоков не помещается постоянно в ограниченном кэше страницы.</summary>
+    /// <summary>Rejects PDF source-row access whose touched block band cannot remain resident in the bounded page cache.</summary>
     /// <remarks>Called after source geometry/profile confirmation and before decoding. Transposed rows touch
     /// source block rows; ordinary tiled rows touch source tile columns. Resident bands avoid repeated large
     /// decompression on subsequent PDF rows without expanding the cache or allocating a full source bitmap.</remarks>
@@ -160,7 +160,7 @@ internal sealed class TiffNativeSamples : IDisposable
         if (requiredBytes > MaximumCacheBytes) throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Копирует точную группу исходных отсчётов в плитку, восстанавливая порядок байтов файла и упаковку старшим битом вперёд без цветового преобразования.</summary>
+    /// <summary>Copies one exact source sample group into a tile, restoring file endian or packed MSB order without colour conversion.</summary>
     internal void CopyPixel(int x, int y, Span<byte> destinationRow, int destinationX, bool outputLittle, CancellationToken token)
     {
         var block = PixelBlock(x, y, token);
@@ -180,7 +180,7 @@ internal sealed class TiffNativeSamples : IDisposable
         }
     }
 
-    /// <summary>Допускает яркость исходных отсчётов, только если это не отбрасывает прозрачность и не искажает явное управление цветом.</summary>
+    /// <summary>Admits raw-sample luminance only when it cannot discard transparency or misrepresent explicit colour management.</summary>
     internal void ValidateMonochrome()
     {
         if (colorValidated) return;
@@ -194,7 +194,7 @@ internal sealed class TiffNativeSamples : IDisposable
             var red = map[0].ToUShortArray(); var green = map[1].ToUShortArray(); var blue = map[2].ToUShortArray();
             if (red is null || green is null || blue is null || red.Length != count || green.Length != count || blue.Length != count)
                 throw new UnsupportedDocumentFeaturesException();
-            // То же прежнее распознавание полностью восьмибитной палитры, что и в пути RGBA LibTiff; не масштабируем один канал независимо.
+            // Same historical all-eight-bit palette recognition as LibTiff's RGBA path; do not scale one channel independently.
             bool eightBit = !red.Any(value => value > 255) && !green.Any(value => value > 255) && !blue.Any(value => value > 255);
             int shift = eightBit ? 0 : 8; palette = new uint[count];
             for (int index = 0; index < count; index++) palette[index] =
@@ -203,14 +203,14 @@ internal sealed class TiffNativeSamples : IDisposable
         colorValidated = true;
     }
 
-    /// <summary>Преобразует исходный отсчёт до пространственного изменения размера отображения без промежуточного RGB всей страницы.</summary>
+    /// <summary>Converts one original raw sample before any spatial display resampling; no full-page RGB intermediate.</summary>
     internal byte MonochromePixel(int x, int y, NativePixelColor color, CancellationToken token)
     {
         uint rgb = ColorPixel(x, y, token);
         return NativePixelColorConversion.Convert((byte)rgb, (byte)(rgb >> 8), (byte)(rgb >> 16), color);
     }
 
-    /// <summary>Допускает RGB8 Burn только при точном представлении исходных отсчётов; явные серый и чёрно-белый режимы отдельно понижают точность.</summary>
+    /// <summary>Admits RGB8 Burn only when source samples can be represented exactly; explicit Gray/BW owns its separate precision reduction.</summary>
     internal void ValidateBurn(NativePixelColor color)
     {
         ValidateMonochrome();
@@ -224,7 +224,7 @@ internal sealed class TiffNativeSamples : IDisposable
             throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Записывает допустимый непрозрачный пиксель основы; монохромное преобразование предшествует наложениям, как в исходной операции.</summary>
+    /// <summary>Writes one admitted opaque base pixel; monochrome conversion precedes overlay drawing as in the source workflow.</summary>
     internal void BurnPixel(int x, int y, Span<byte> bgra, NativePixelColor color, CancellationToken token)
     {
         uint rgb = ColorPixel(x, y, token);
@@ -233,7 +233,7 @@ internal sealed class TiffNativeSamples : IDisposable
         bgra[0] = blue; bgra[1] = green; bgra[2] = red; bgra[3] = 255;
     }
 
-    /// <summary>Читает допустимый отсчёт RGB8 из общего кэша блоков; разрешение понизить точность определяет вызывающая сторона.</summary>
+    /// <summary>Reads an admitted RGB8 sample from the shared block cache; callers decide whether precision reduction is authorized.</summary>
     private uint ColorPixel(int x, int y, CancellationToken token)
     {
         if (!colorValidated) throw new InvalidOperationException("Monochrome samples were not admitted.");
@@ -279,7 +279,7 @@ internal sealed class TiffNativeSamples : IDisposable
         return block.Bytes[offset] >> (msb ? 8 - Bits - bit % 8 : bit % 8) & ((1 << Bits) - 1);
     }
 
-    /// <summary>Разделяет один допустимый кэш блоков между точным копированием и явным монохромным преобразованием.</summary>
+    /// <summary>Shares one admitted block cache between exact-copy and explicit monochrome conversion paths.</summary>
     private Block PixelBlock(int x, int y, CancellationToken token)
     {
         if ((uint)x >= width || (uint)y >= height) throw new FileMetadataMismatchException();
@@ -294,7 +294,7 @@ internal sealed class TiffNativeSamples : IDisposable
         return block;
     }
 
-    /// <summary>Владеет ограниченным декодированным блоком до вытеснения LRU; ошибки не выдают частично декодированные устаревшие буферы.</summary>
+    /// <summary>Owns one bounded decoded block through LRU eviction; failures never publish partially decoded stale buffers.</summary>
     private Block Decode(int key, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); int by = key / across;
@@ -311,7 +311,7 @@ internal sealed class TiffNativeSamples : IDisposable
         int read;
         if (missing)
         {
-            // Этот путь включён только для заимствований предпросмотра. Неуправляемый вывод и физическая правка по-прежнему строго декодируют данные.
+            // Only preview borrows opt into this path. Native output/physical edits still decode strictly.
             Array.Fill(data, Layout.Photometric == 0 ? (byte)0 : (byte)255);
             HasMissingRasterBlocks = true; read = required;
         }
@@ -321,6 +321,6 @@ internal sealed class TiffNativeSamples : IDisposable
         var block = new Block(data, read, 0, missing); cache.Add(key, block); bytes += data.Length; return block;
     }
 
-    /// <summary>Освобождает системные ресурсы кодека и все постраничные ссылки кэшированных отсчётов; вызывающая сторона сохраняет защищённый источник.</summary>
+    /// <summary>Releases native codec resources and all per-page cached sample references; caller retains the sealed source guard.</summary>
     public void Dispose() { cache.Clear(); lastBlock = null; palette = null; if (ownsFile) file.Dispose(); }
 }

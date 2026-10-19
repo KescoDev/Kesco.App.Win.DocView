@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Расширение владения сеансом: общие ресурсы отрисовки отделены от независимого состояния представления этого окна.</summary>
+/// <summary>Session ownership extension: shared renderer resources are separate from this window's independent presentation state.</summary>
 public sealed partial class PreviewViewModel
 {
     private readonly Channel<ViewResources> retired = Channel.CreateBounded<ViewResources>(new BoundedChannelOptions(8)
@@ -12,21 +12,21 @@ public sealed partial class PreviewViewModel
     private readonly Task releaseTask;
     private ViewResources? resources;
     private ViewportThumbnailViewModel? thumbnails;
-    /// <summary>Заимствованный контроллер области просмотра только этого представления; вызывающие используют LoadThumbnailsAsync для учёта текущего времени удержания ресурса.</summary>
+    /// <summary>Borrowed viewport controller for this View only; callers use LoadThumbnailsAsync to include the current lease lifetime.</summary>
     public ViewportThumbnailViewModel? Thumbnails => thumbnails;
 
-    /// <summary>Загружает только индексы отображаемых страниц с необязательной ограниченной предварительной выборкой при точной выбранной версии и контексте.</summary>
+    /// <summary>Loads just realized page indices, with optional bounded prefetch, under the exact selected revision/context.</summary>
     public async Task LoadThumbnailsAsync(IReadOnlyList<int> pages, IReadOnlyList<int>? prefetch = null, CancellationToken token = default)
     {
         var current = thumbnails; var image = selectedMetadata; var scope = folder; var lease = resources?.Lease;
         if (current is null || image is null || scope is null) return;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lease?.Lifetime ?? CancellationToken.None);
-        // У каждой страницы собственное смещение просмотра; сохранённая ориентация добавляется подготовленным источником ровно один раз.
+        // Each page has its own view offset; stored orientation is added by the prepared source exactly once.
         var offsets = pages.Concat(prefetch ?? []).Distinct().ToDictionary(page => page, RotationForPage);
         await current.SetViewportAsync(scope, image, pages, 0, prefetch, linked.Token, pageViewRotations: offsets);
     }
 
-    /// <summary>Читает полный каталог, получая новое собственное право удержания ресурса только при смене зафиксированного происхождения документа этого окна.</summary>
+    /// <summary>Reads a complete catalog, acquiring a new owned lease only when this window changes its captured document origin.</summary>
     private async Task<ContentLoad> ReadContentAsync(DocumentReadContext scope, int document, CancellationToken token)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
@@ -58,7 +58,7 @@ public sealed partial class PreviewViewModel
         catch { if (created is not null) await created.DisposeAsync(); throw; }
     }
 
-    /// <summary>Принимает только текущее поколение метаданных; отменённые и невыбранные поколения не удерживают декодер.</summary>
+    /// <summary>Adopts only the current metadata generation; canceled/unselected generations keep no decoder lease.</summary>
     private void AdoptContent(ContentLoad loaded)
     {
         content = loaded.Catalog;
@@ -69,7 +69,7 @@ public sealed partial class PreviewViewModel
     private void SetThumbnails(ViewportThumbnailViewModel? value)
     { if (ReferenceEquals(thumbnails, value)) return; thumbnails = value; PropertyChanged?.Invoke(this, new(nameof(Thumbnails))); }
 
-    /// <summary>Немедленно отменяет невыбранную работу и ставит освобождение в очередь без блокировки потока представления.</summary>
+    /// <summary>Cancels unselected work immediately and queues teardown without blocking the presentation thread.</summary>
     /// <remarks>One consumer and eight queued resources. If capacity is full, retain the single canceled current
     /// resource for the next awaited bind/disposal; never drop ownership, create a task per clear or grow a list.</remarks>
     private void RetireCurrent()

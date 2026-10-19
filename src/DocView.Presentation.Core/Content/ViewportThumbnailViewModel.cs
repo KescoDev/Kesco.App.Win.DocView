@@ -6,19 +6,19 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Состояние миниатюры одной видимой страницы; создаётся только по запросу области просмотра.</summary>
+/// <summary>One visible page's thumbnail state; created only when the viewport requests it.</summary>
 public sealed class PageThumbnail : INotifyPropertyChanged
 {
-    /// <summary>Страница документа с нуля; никогда не идентификатор изображения или документа.</summary>
+    /// <summary>Zero-based document page; never an image/document identity.</summary>
     public int PageIndex { get; }
-    /// <summary>Подпись страницы с единицы для виртуализированного View.</summary>
+    /// <summary>One-based page label for a virtualized View.</summary>
     public int PageNumber => PageIndex + 1;
-    /// <summary>Заимствованный неизменяемый кадр кэша или null при ожидании, за пределами экрана либо недоступности.</summary>
+    /// <summary>Borrowed immutable cache frame, or null while pending/offscreen/unavailable.</summary>
     public PageFrame? Frame { get; private set; }
     internal int ViewQuarterTurns { get; set; }
-    /// <summary>Безопасная ошибка страницы без имён файлов и текста исключений поставщика.</summary>
+    /// <summary>Safe page-level error; no filenames or provider exception text.</summary>
     public string Error { get; private set; } = "";
-    /// <summary>Доступное вспомогательным средствам состояние созданной миниатюры; загрузка отличается от декодированной страницы и ошибки.</summary>
+    /// <summary>Accessible state for the realized thumbnail; loading is distinct from a decoded page or failure.</summary>
     public string AccessibleDescription => Frame is not null ? $"Миниатюра страницы {PageNumber} загружена" :
         Error.Length > 0 ? Error : $"Миниатюра страницы {PageNumber} загружается";
     /// <inheritdoc />
@@ -28,7 +28,7 @@ public sealed class PageThumbnail : INotifyPropertyChanged
     { if (ReferenceEquals(Frame, frame) && Error == error) return; Frame = frame; Error = error; PropertyChanged?.Invoke(this, new(nameof(Frame))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(AccessibleDescription))); }
 }
 
-/// <summary>Последовательная работа области просмотра, принадлежащая окну: сначала видимые страницы, затем ограниченная необязательная предзагрузка и кэш управляемых пикселей.</summary>
+/// <summary>Window-owned serialized viewport work: visible pages first, bounded optional prefetch and managed-pixel cache.</summary>
 /// <remarks>The View calls/awaits SetViewportAsync on its presentation context. One incremental consumer retains
 /// overlapping work and cancels obsolete sources/pages; at most128 visible and two prefetch pages are requested.
 /// It does not queue every document page or create a polling timer. A selected-image load prepares authority,
@@ -51,13 +51,13 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private ThumbnailImageLoad? loadedImage;
     private Task<ThumbnailImageLoad>? imagePreparation;
     private long imageGeneration;
-    /// <summary>Подготавливает источник при выборе независимо от числа видимых миниатюр.</summary>
+    /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
     public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
         => _ = await PrepareImageLoadAsync(context, image, token);
-    /// <summary>Указывает, подготовлен ли уже именно этот источник изображения; долговременное знание относится только к базовым миниатюрам.</summary>
+    /// <summary>Whether this exact image source was already prepared; long-lived knowledge is only for base thumbnails.</summary>
     public bool HasPreparedImage(DocumentReadContext context, DocumentImageMetadata image) =>
         source?.Context == context && source.Image == image && loadedImage is not null;
-    /// <summary>Возвращает загрузку выбранного изображения; повторное использование начальной полной страницы требует исходного признака запроса.</summary>
+    /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
     public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(closed, this);
@@ -80,15 +80,15 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         }
         catch { if (ReferenceEquals(imagePreparation, pending)) imagePreparation = null; throw; }
     }
-    /// <summary>Фактические загрузки подготовленного источника независимо от числа видимых страниц.</summary>
+    /// <summary>Actual prepared source loads, independent of visible page count.</summary>
     public long ImageLoadCount { get; private set; }
-    /// <summary>Фактические базовые декодирования; попадания в кэш и неизменившаяся компоновка не увеличивают счётчик.</summary>
+    /// <summary>Actual base decodes; cache hits and unchanged layouts do not increment this.</summary>
     public long DecodeCount { get; private set; }
-    /// <summary>Готовые кадры кэша, синхронно восстановленные до уведомлений области просмотра без ввода-вывода.</summary>
+    /// <summary>Ready cached frames restored synchronously before viewport notifications, without IO.</summary>
     public long WarmRestoreCount { get; private set; }
     private Guid sourceIdentity;
     private long suppressed;
-    /// <summary>Счётчик допуска; подавленные геометрические запросы не читают метаданные и не декодируют.</summary>
+    /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
     public long RetrySuppressedCount => suppressed;
     private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? currentRead;
@@ -105,18 +105,18 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private long generation;
     private bool closed, busy;
     private string error = "";
-    /// <summary>Только текущая область просмотра в порядке вызывающего кода; кадры вне экрана теряют ссылки отображения.</summary>
+    /// <summary>Current viewport only, in caller order; offscreen frames lose their display references.</summary>
     public IReadOnlyList<PageThumbnail> Visible => visible;
-    /// <summary>Текущее ограниченное поколение запросов ещё загружается.</summary>
+    /// <summary>Current bounded request generation is still loading.</summary>
     public bool IsBusy => busy;
-    /// <summary>Безопасная ошибка полномочий или версии для текущего поколения.</summary>
+    /// <summary>Safe authority/revision error for the current generation.</summary>
     public string Error => error;
-    /// <summary>Размер кэша с учётом байтов для проверки производительности.</summary>
+    /// <summary>Byte-accounted cache size for performance validation.</summary>
     public long CachedBytes => cache.Bytes;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Последовательно загружает запрошенные видимые страницы, затем необязательную предзагрузку; новая область просмотра отменяет устаревшую работу.</summary>
+    /// <summary>Loads requested visible pages sequentially and optional prefetch afterwards; a new viewport cancels obsolete work.</summary>
     public Task SetViewportAsync(DocumentReadContext context, DocumentImageMetadata image, IReadOnlyList<int> pages,
         int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false,
         IReadOnlyDictionary<int,int>? pageViewRotations = null)
@@ -158,8 +158,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 if (row.Frame is { } ready && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored))
                 {
                     var key = new DocumentRenditionKey(context,image,row.PageIndex,ThumbnailProfile.Width,ThumbnailProfile.Height,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
-                    // Строка с сохранённой ориентацией остаётся каноническим источником даже после вытеснения из LRU.
-                    // Производная строка уже могла быть уменьшена: не поворачиваем её повторно.
+                    // A stored-orientation row is a canonical source even after LRU eviction.
+                    // A derived row may already have been downsampled: never rotate it again.
                     if (row.ViewQuarterTurns == 0) cache.Put(key with { QuarterTurns = stored }, ready);
                     row.Apply(TryCachedFrame(key,stored,out var rotated) ? rotated : null);
                 }
@@ -181,7 +181,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             "Thumbnail admission image {ImageId}, context {ContextKind}, source {SourceIdentity}, bytes {ExpectedBytes}, pages {ExpectedPages}, modified {SourceRevision}, purpose {Purpose}, generation {Generation}, visible {VisiblePages}, decision {RetryDecision}, failure {FailureClassification}, suppressed {SuppressedCount}",
             image.ImageId, context.GetType().Name, sourceIdentity, image.Bytes, image.Pages, image.ModifiedAt, "Thumbnail", generation,
             string.Join(',', pages), imageFailure is null && next.Any(row => row.Error.Length == 0 && row.Frame is null) ? "LoadMissing" : "RetainOrSuppress", imageFailure?.Classification ?? failures.Values.FirstOrDefault()?.Classification ?? "None", suppressed); } catch { }
-        // Cancel может возобновить обработку прямо в вызове: сначала публикуем весь новый запрос.
+        // Cancel may resume the pump inline: publish the entire new demand first.
         if (cancelRead) supersededRead?.Cancel();
         Changed();
         if (!busy) { busy = true; pump = PumpAsync(); }
@@ -192,7 +192,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     {
         using var registration = token.Register(() =>
         {
-            // Вытесненные вызывающие больше не владеют сохранённой загружаемой страницей.
+            // Superseded callers no longer own a retained in-flight page.
             if (ReferenceEquals(completion, requested)) { try { currentRead?.Cancel(); } catch (ObjectDisposedException) { } }
             requested.TrySetCanceled(token);
         });
@@ -273,18 +273,18 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         if (!TryCachedFrame(key, prepared.Rotation(page), out var frame))
         {
             DecodeCount++;
-            // В существующем ограниченном LRU храним только источник с сохранённой ориентацией. Производные
-            // пиксели просмотра принадлежат строке, поэтому повторные повороты не накапливают изменения размера.
+            // Keep only the stored-orientation source in the existing bounded LRU. Derived
+            // view pixels belong to the row, so repeated turns cannot accumulate resampling.
             var canonical = await content.RenderThumbnailAsync(prepared, page, 0, token);
             token.ThrowIfCancellationRequested();
             cache.Put(key with { QuarterTurns = prepared.Rotation(page) }, canonical);
             frame = rotation == 0 ? canonical : ThumbnailRasterRotation60.Rotate(canonical, rotation);
             if (rotation != 0) RasterRotationCount++;
         }
-        // Кэш хранит только пиксели файла: подписи и оформление могут меняться без новой версии изображения.
+        // The cache holds only file pixels: signatures/artwork can change without a new image revision.
         return frame!;
     }
-    /// <summary>Обновляет намерение страницы одного текущего изображения, не выводя из обращения другие строки или их записи кэша.</summary>
+    /// <summary>Updates one current image's page intent without retiring other rows or their cache entries.</summary>
     public Task SetPageRotationAsync(DocumentReadContext context, DocumentImageMetadata image, int page, int rotation)
     {
         if (closed || source?.Context != context || source.Image != image || demand is not { } current) return Task.CompletedTask;
@@ -306,11 +306,11 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         frame = null;
         return false;
     }
-    /// <summary>Прерывает ожидающее декодирование и предзагрузку, сохраняя уже разрешённые видимые кадры и кадры кэша.</summary>
+    /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
     public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }
-    /// <summary>Немедленно очищает отображение и кэш прежних полномочий до возможного завершения нового выбора.</summary>
+    /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
     public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = ""; Changed(); }
-    /// <summary>Отменяет и наблюдает завершение всех принадлежащих модели операций до освобождения кэшированных пикселей.</summary>
+    /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>
     public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await lifetime.CancelAsync(); try { await pump; } finally { lifetime.Dispose(); } }
     private void Changed() { PropertyChanged?.Invoke(this, new(nameof(Visible))); PropertyChanged?.Invoke(this, new(nameof(IsBusy))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(CachedBytes))); }
 }

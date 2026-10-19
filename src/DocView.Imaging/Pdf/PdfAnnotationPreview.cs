@@ -3,21 +3,21 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Фильтрует исходные оформления аннотаций PDF только во временном документе памяти рабочего процесса.</summary>
+/// <summary>Filters original PDF annotation appearances only in the worker's ephemeral in-memory document.</summary>
 /// <remarks>PageDecoder lends a native page opened from a sealed read-only source for one rendition. This
 /// adapter never saves it, executes actions, reconstructs AP, substitutes fonts or interprets author groups
 /// as permissions. It closes borrowed annotation handles before descending removal and leaves native
 /// appearance resources for PDFium. PdfAnnotationAuthoring applies supported edits before this filter.</remarks>
 internal static class PdfAnnotationPreview
 {
-    /// <summary>Применяет зафиксированные исходные удаления и временную видимость групп, сохраняя исходные индексы до принятия всех решений.</summary>
+    /// <summary>Applies captured original removals and transient group visibility, retaining original index identities until all decisions are made.</summary>
     internal static void Apply(FpdfPageT page, AnnotationRenderPlan plan)
     {
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);
         if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
         var removed = plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();
         if (removed.Any(ordinal => ordinal < 0 || ordinal >= count)) throw new FileMetadataMismatchException();
-        // Hidden означает отсутствие флага отрисовки аннотаций; декодирование авторского слоя и изменение страницы собственными средствами не требуются.
+        // Hidden means no annotation rendering flag; no author decode or native page mutation is needed.
         if (plan.Mode == "Hidden") return;
         if (plan.Mode is "CurrentGroup" or "SelectedGroups")
         {

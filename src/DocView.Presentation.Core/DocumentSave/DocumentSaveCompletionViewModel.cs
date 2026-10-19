@@ -5,15 +5,15 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Явное подтверждение фактических ожидающих групп и текущих целей связей со всеми перечисленными предупреждениями по странам.</summary>
+/// <summary>Explicit confirmation of actual pending groups/current link targets, including all listed country warnings.</summary>
 /// <remarks>UI adapter owns/closes its prompt when cancellation fires; it must return within the view's deadline.</remarks>
 public interface IDocumentSaveCompletionInteraction
 {
-    /// <summary>Возвращает true только после одобрения пользователем фактических данных проверки; скрытого завершающего действия нет.</summary>
+    /// <summary>Returns true only after the user approves this actual review; no hidden completion action.</summary>
     Task<bool> ConfirmAsync(DocumentSaveCompletionReview review, CancellationToken token);
 }
 
-/// <summary>Независимая проверка восстановления и явное продолжение недостающих групп уже сохранённого документа.</summary>
+/// <summary>Portable recovery review/explicit missing-group continuation for an already saved document.</summary>
 /// <remarks>Opened by B13 recovery composition under original operation identity. Each action owns a finite
 /// awaited task, including prompt closure. A new continuation requires fresh review and confirmation;
 /// recovery never writes missing groups. Close cancels/joins commands without deleting durable evidence.</remarks>
@@ -27,7 +27,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
     private bool closing;
     private readonly DocumentSaveResult? original;
 
-    /// <summary>Фиксирует точную операцию и службы без передачи владения и без начала файлового ввода-вывода или обращения к БД.</summary>
+    /// <summary>Captures exact operation and borrowed services without initiating file/database IO.</summary>
     public DocumentSaveCompletionViewModel(Guid operationId, DocumentSaveCoordinator saves,
         IDocumentSaveCompletionInteraction interaction, ILogger<DocumentSaveCompletionViewModel> logger,
         DocumentSaveResult? original = null)
@@ -51,40 +51,40 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Идентификатор исходного сохранения; продолжение не создаёт новый документ или изображение.</summary>
+    /// <summary>Original save identity; continuation never allocates another document/image.</summary>
     public Guid OperationId { get; }
-    /// <summary>Последние фактические данные проверки только для чтения; очищаются после отправленного продолжения или восстановления.</summary>
+    /// <summary>Actual latest readonly review, cleared after any submitted continuation or recovery.</summary>
     public DocumentSaveCompletionReview? Review { get; private set; }
-    /// <summary>Фактическое наблюдение координатора; положительные идентификаторы сами по себе не доказывают полное сохранение.</summary>
+    /// <summary>Actual coordinator observation; positive IDs alone do not establish complete save.</summary>
     public DocumentSaveResult? Result { get; private set; }
-    /// <summary>Истина только когда это действие получило соответствующее наблюдение координатора; сохранённые исторические сведения не являются новой проверкой.</summary>
+    /// <summary>True only when this action produced a matching coordinator observation; retained historical facts alone are not a new check.</summary>
     public bool HasCurrentResult { get; private set; }
-    /// <summary>Замкнутое состояние жизненного цикла интерфейса, независимое от внутреннего устройства поставщика.</summary>
+    /// <summary>Closed UI lifecycle state independent of provider internals.</summary>
     public DocumentSaveDialogState State { get; private set; } = DocumentSaveDialogState.Editing;
-    /// <summary>Краткий результат для пользователя без исходных ошибок, путей и содержимого документа.</summary>
+    /// <summary>Concise user-facing outcome without raw errors/paths or document contents.</summary>
     public string Status { get; private set; }
-    /// <summary>Истина до фактического завершения текущей команды или запроса пользователю, включая согласованную отмену.</summary>
+    /// <summary>True until the current command/prompt actually finishes, including cooperative cancellation.</summary>
     public bool IsBusy => ReviewCommand.IsRunning || ContinueCommand.IsRunning || RecoverCommand.IsRunning;
-    /// <summary>Читает только текущее сохранённое содержимое и идентификаторы исходных всё ещё необходимых групп.</summary>
+    /// <summary>Reads only current saved content and original still-required group identities.</summary>
     public AsyncUiCommand ReviewCommand { get; }
-    /// <summary>Каждой попытке недостающей группы предшествуют новая проверка и явное согласие; отправка файлов отсутствует.</summary>
+    /// <summary>Fresh review and explicit approval precede each missing-group attempt; file dispatch is absent.</summary>
     public AsyncUiCommand ContinueCommand { get; }
-    /// <summary>Читает и журналирует только исход точной операции без повторного выполнения групп и дополнительных действий.</summary>
+    /// <summary>Reads/journals only the exact operation's outcome, without replaying groups or optional actions.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Безопасные названия идентификаторов из фактических наблюдений; отсутствующие идентификаторы явно остаются неизвестными.</summary>
+    /// <summary>Safe identity captions from actual observations; absent identities remain explicitly unknown.</summary>
     public string IdentityStatus => Result?.Identities is { } ids ? $"Документ: {ids.DocumentId}; изображение: {ids.ImageId}" : "Идентификаторы пока не подтверждены.";
-    /// <summary>Физическое подтверждение основано на состоянии и результате координатора, а не просто положительных идентификаторах.</summary>
+    /// <summary>Physical confirmation uses coordinator phase/outcome evidence, never merely positive IDs.</summary>
     public string ContentStatus => Review is { Content.ContentConfirmed: true } ? "Содержимое сохранённого файла подтверждено." :
         Result is { Outcome: DocumentSaveOutcome.Committed, Phase: DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed }
         ? HasCurrentResult ? "Содержимое сохранённого файла подтверждено." : "Содержимое подтверждено предыдущим результатом."
         : "Содержимое файла ещё не подтверждено.";
-    /// <summary>Режим определяется текущей проверкой поставщика, а не положительными идентификаторами.</summary>
+    /// <summary>Mode comes from current provider review, never inferred from positive IDs.</summary>
     public string CapabilityStatus => !saves.CanContinueCompletion ? "Завершение для этого провайдера недоступно." :
         Review is { } review ? ModeCaption(review.Mode) : "Для завершения сначала проверьте сохранение.";
-    /// <summary>Замкнутый ограниченный список исходных групп с их фактическим состоянием подтверждения.</summary>
+    /// <summary>Closed, bounded list of original groups and their actual confirmation state.</summary>
     public IReadOnlyList<string> Groups => GroupCaptions(Review?.Required ?? Result?.Required ?? DocumentSaveRequiredSteps.None,
         Review?.Content.Completed ?? Result?.Completed ?? DocumentSaveRequiredSteps.None);
-    /// <summary>Общие безопасные обозначения для представлений восстановления и явного подтверждения.</summary>
+    /// <summary>Shared safe vocabulary used by recovery and explicit confirmation views.</summary>
     public static string ModeCaption(DocumentSaveMode mode) => mode switch
     {
         DocumentSaveMode.NewDocument => "Новый документ",
@@ -94,7 +94,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         DocumentSaveMode.CopyImage => "Копия изображения",
         _ => "Режим не подтверждён"
     };
-    /// <summary>Форматирует не более трёх известных обязательных групп без раскрытия содержимого документа и имён лиц.</summary>
+    /// <summary>Formats at most three known required groups; no document contents or personal labels are exposed.</summary>
     public static IReadOnlyList<string> GroupCaptions(DocumentSaveRequiredSteps required, DocumentSaveRequiredSteps completed)
     {
         var groups = new List<string>(3);
@@ -104,7 +104,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         void Add(DocumentSaveRequiredSteps group, string caption)
         { if ((required & group) != 0) groups.Add(caption + ((completed & group) != 0 ? " — подтверждено" : " — осталось завершить")); }
     }
-    /// <summary>Показывает точные текущие скалярные цели недостающих групп для согласия пользователя без выгрузки частных реквизитов.</summary>
+    /// <summary>Shows exact current scalar targets of missing groups for user approval without dumping private requisites.</summary>
     /// <remarks>At most 2050 rows are derived from a validated immutable review. The owned prompt virtualizes
     /// these rows; captions/target IDs are presentation data and are never operational log payloads.</remarks>
     public static IReadOnlyList<string> CompletionDetails(DocumentSaveCompletionReview review)
@@ -123,7 +123,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
             details.Add($"{(fax.Incoming ? "Входящий" : "Исходящий")} факс: {fax.FaxId}");
         return details;
     }
-    /// <summary>Запрашивает отмену, сохраняя владение за ожидаемой командой.</summary>
+    /// <summary>Requests cancellation while ownership remains with the awaited command.</summary>
     public void CancelCurrent() => active?.Cancel();
 
     private Task ReviewAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Reviewing, "Проверка сохранённого документа…",
@@ -134,7 +134,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
                 "Обязательные действия завершены. Проверьте результат операции." : "Проверьте оставшиеся действия перед подтверждением.");
         }, token);
 
-    /// <summary>Всегда обновляет данные перед запросом; изменение состояния после согласия отклоняется проверкой CAS поставщика.</summary>
+    /// <summary>Always refreshes before prompting; a changed state after approval is rejected by provider CAS.</summary>
     private Task ContinueAsync(CancellationToken token) => RunAsync(DocumentSaveDialogState.Reviewing, "Обновление данных перед завершением…",
         async ct =>
         {
@@ -159,7 +159,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
             { Review = ValidateReview(await saves.ReadCompletionAsync(OperationId, ct)); Changed(); }
         }, token);
 
-    /// <summary>Владеет сроком выполнения, запросом пользователю, задачей поставщика и безопасной обработкой ошибок; данные проверки не передаются в журнал.</summary>
+    /// <summary>Owns deadline/prompt/provider task and safe errors; no review data is sent to the logging engine.</summary>
     private async Task RunAsync(DocumentSaveDialogState state, string status, Func<CancellationToken, Task> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(5));
@@ -195,7 +195,7 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
                 "Сохранение завершено частично или не подтверждено. Проверьте результат и оставшиеся действия.");
         return true;
     }
-    /// <summary>Связывает новые наблюдения поставщика с зафиксированной операцией; текущие версии остаются под управлением поставщика.</summary>
+    /// <summary>Binds fresh provider observations to the captured operation; current revisions remain provider-owned.</summary>
     private DocumentSaveCompletionReview ValidateReview(DocumentSaveCompletionReview review)
     {
         review.Validate();
@@ -212,12 +212,12 @@ public sealed class DocumentSaveCompletionViewModel : INotifyPropertyChanged, IA
         ObserveNotification(ReviewCommand.NotifyCanExecuteChanged); ObserveNotification(ContinueCommand.NotifyCanExecuteChanged);
         ObserveNotification(RecoverCommand.NotifyCanExecuteChanged); ObserveNotification(() => PropertyChanged?.Invoke(this, new(null)));
     }
-    /// <summary>Сбой обратного вызова привязанного представления безопасно журналируется и не нарушает отмену, ожидание завершения и допуск команд.</summary>
+    /// <summary>A faulty bound-view callback is logged safely and cannot orphan cancellation/drain or command admission.</summary>
     private void ObserveNotification(Action notify)
     { try { notify(); } catch (Exception error) { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Completion view notification failed with {ExceptionType}", error.GetType().Name); } catch { } } }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Публикует единственную задачу закрытия до обратных вызовов, отменяет и ожидает запросы пользователю и команды; общие службы остаются без передачи владения.</summary>
+    /// <summary>Publishes one close task before callbacks, cancels and joins prompts/commands; shared services remain borrowed.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);

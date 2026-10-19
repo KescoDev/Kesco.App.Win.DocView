@@ -7,7 +7,7 @@ public sealed partial class DocumentEditingOwnerRegistry
     // The registry gate protects preparation identity against close/stamp/shutdown; no dependency await holds it.
     private readonly Dictionary<int, TaskCompletionSource> savePreparations = [];
 
-    /// <summary>Находит точный существующий опубликованный черновик и резервирует его, пока очередь не подтвердит передачу результата.</summary>
+    /// <summary>Finds the exact existing published draft and reserves it until its queue has observed output transfer.</summary>
     /// <remarks>Used only by DocumentSavePreparation. Never reopens a missing draft or fetches a later graph.
     /// One preparation per image/eight owners maximum; cancellation observes accepted queue completion before
     /// releasing the reservation. The new lease belongs to receiver, including failure candidates. This reservation

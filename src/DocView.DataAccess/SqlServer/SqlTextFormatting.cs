@@ -5,7 +5,7 @@ using Microsoft.SqlServer.TransactSql.ScriptDom;
 
 namespace DocView.DataAccess;
 
-/// <summary>Человекочитаемый SQL для сопровождения исходников и фактической серверной команды с неизменными лексемами SQL.</summary>
+/// <summary>Readable SQL for source maintenance and the actual server command, with unchanged SQL tokens.</summary>
 public static class SqlTextFormatting
 {
     internal static void PrepareCommand(IDbCommand command)
@@ -24,7 +24,7 @@ public static class SqlTextFormatting
                 var loaded = FormattingOptionsLoader.LoadFromFile(config); loaded.Validate(); return loaded;
             }
         }
-        catch (Exception) { /* Ошибочная настройка форматирования не должна нарушать операцию базы данных. */ }
+        catch (Exception) { /* Invalid formatting configuration must not fail a database operation. */ }
         return new FormattingOptions
         {
             IndentSize = 4, UseSpaces = true, MaxLineLength = 120,
@@ -33,7 +33,7 @@ public static class SqlTextFormatting
         };
     });
 
-    /// <summary>Форматирует текстовые команды; имена хранимых процедур и другие виды команд не меняет.</summary>
+    /// <summary>Formats text batches; stored procedure names and other command types remain unchanged.</summary>
     public static string Format(string sql, CommandType type = CommandType.Text)
     {
         if (type != CommandType.Text || string.IsNullOrWhiteSpace(sql)) return sql;
@@ -46,7 +46,7 @@ public static class SqlTextFormatting
         {
             lock (gate)
             {
-                // Ограниченное запоминание: повторная навигация страниц никогда не разбирает допущенную команду заново.
+                // Bounded memoization: repeated page navigation never reparses an admitted command.
                 if (cache.Count >= 256 || cachedCharacters + sql.Length + result.Length > 524288)
                 { cache.Clear(); cachedCharacters = 0; }
                 if (cache.TryAdd(sql, result)) cachedCharacters += sql.Length + result.Length;
@@ -61,21 +61,21 @@ public static class SqlTextFormatting
         if (original is null) return sql;
         try
         {
-            // Однократно загружаем поставленную конфигурацию проекта без поиска в текущем или домашнем каталоге пользователя.
+            // Load the shipped project config once, without CWD or user-home discovery.
             var engine = new FormattingEngine(options.Value);
             var formatted = engine.Execute(sql).Trim();
             var proposed = Tokens(formatted);
             if (proposed is not null && SameTokens(original, proposed, allowKeywordCasing: true))
             {
-                // Сохраняем точное исходное написание элементов даже на сервере с учётом регистра.
+                // Retain exact original token spelling, even on a case-sensitive server.
                 var output = new StringBuilder(formatted);
                 for (int i = proposed.Count - 1; i >= 0; i--)
                     output.Remove(proposed[i].Offset, proposed[i].Text.Length).Insert(proposed[i].Offset, original[i].Text);
                 return CleanWhitespace(output.ToString());
             }
         }
-        catch (Exception) { /* Неподдерживаемая грамматика форматирования не должна нарушать или переписывать операцию базы данных. */ }
-        // Laan поддерживает не все прежние пакеты T-SQL. В этом случае размещаем только исходные лексические элементы.
+        catch (Exception) { /* An unsupported formatter grammar must not fail or rewrite a database operation. */ }
+        // Laan does not support every legacy T-SQL batch. Only lay out original lexical tokens in this case.
         var fallback = Layout(original);
         var fallbackTokens = Tokens(fallback);
         return fallbackTokens is not null && SameTokens(original, fallbackTokens, false) ? CleanWhitespace(fallback) : sql;

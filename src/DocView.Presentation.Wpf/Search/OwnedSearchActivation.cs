@@ -8,7 +8,7 @@ using System.Runtime.CompilerServices;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Однократно возвращает закрывающийся поиск действующему владельцу, если пользователь не ввёл новые данные во время завершения.</summary>
+/// <summary>Returns a closing search to its live owner once, unless the user supplied newer input during the drain.</summary>
 internal sealed class OwnedSearchActivation(Window child)
 {
     private static readonly ConditionalWeakTable<Window, OwnedSearchActivation> owners = new();
@@ -40,7 +40,7 @@ internal sealed class OwnedSearchActivation(Window child)
         focus = FocusManager.GetFocusedElement(owner);
         inputTick = LastInput(); foregroundWasOwned = OwnsForeground(child, GetForegroundWindow());
         owner.Closing += OwnerClosing;
-        // Отменённое закрытие не передаёт время жизни. Повторно включаем после решения всех обработчиков Closing.
+        // A canceled close is not a lifetime handoff. Re-arm after all Closing handlers have decided.
         _ = child.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
             if (!child.IsLoaded || !child.IsVisible) return;
@@ -54,8 +54,8 @@ internal sealed class OwnedSearchActivation(Window child)
         if (owner is null) return;
         var returningOwner = owner;
         if (returningOwner.Dispatcher.HasShutdownStarted) { returningOwner.Closing -= OwnerClosing; return; }
-        // Сначала даём ожидающему процессу снять занятость. Одно действие
-        // очереди, без повторов, таймера и Topmost/AttachThreadInput/SendKeys.
+        // Allow the awaiting workflow to release its busy state first. One queued
+        // action, no retry/timer, no Topmost/AttachThreadInput/SendKeys.
         _ = returningOwner.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
             returningOwner.Closing -= OwnerClosing;
@@ -63,8 +63,8 @@ internal sealed class OwnedSearchActivation(Window child)
                 returningOwner.Dispatcher.HasShutdownStarted || returningOwner.WindowState == WindowState.Minimized) return;
             if (!returningOwner.IsEnabled)
             {
-                // Асинхронный обработчик Closed ещё может владеть занятостью владельца.
-                // Одно уведомление, связанное со временем жизни, заменяет повторы активации и таймеры.
+                // An async Closed handler may still own the owner's busy state.
+                // One lifetime-bound notification replaces activation retries/timers.
                 returningOwner.IsEnabledChanged += Enabled;
                 returningOwner.Closed += Finished;
                 returningOwner.Closing += OwnerClosing;

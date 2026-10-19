@@ -1,13 +1,13 @@
 namespace DocView.Application;
 
-/// <summary>Переход области без содержимого, связывающий подтверждение входа с точным освобождением.</summary>
+/// <summary>Content-free scope transition, correlating entry acknowledgement with its exact release.</summary>
 public sealed record DatabaseActivityChange(Guid ScopeId, long Version, bool Entering, int ActiveCount)
 {
-    /// <summary>Необязательный идентификатор панели интерфейса, зафиксированный при входе; отсутствует у самостоятельной фоновой работы.</summary>
+    /// <summary>Optional UI panel identity captured at entry; absent for autonomous/background work.</summary>
     public Guid? PanelOwner { get; init; }
 }
 
-/// <summary>Владение активностью БД внутри процесса, независимое от поставщиков SQL и средств представления.</summary>
+/// <summary>Process-local database activity ownership, independent of SQL providers and presentation frameworks.</summary>
 public static class DatabaseActivity
 {
     private static readonly object sync = new();
@@ -17,30 +17,30 @@ public static class DatabaseActivity
     private static long version;
     private static readonly AsyncLocal<Guid?> panelOwner = new();
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<string, Guid>> panelBindings = new();
-    /// <summary>Текущий маршрут интерфейса; счётчики активности не зависят от наличия маршрута.</summary>
+    /// <summary>Current UI route; activity counters do not depend on a route being present.</summary>
     public static Guid? CurrentPanelOwner => panelOwner.Value;
-    /// <summary>Направляет вложенную асинхронную SQL-работу одной явной панели интерфейса. Dispose восстанавливает маршрут вызывающей стороны.</summary>
+    /// <summary>Routes nested asynchronous SQL through one explicit UI panel. Dispose restores the caller's route.</summary>
     public static IDisposable RoutePanel(Guid owner)
     {
         var previous = panelOwner.Value; panelOwner.Value = owner; return new RouteLease(previous);
     }
-    /// <summary>Связывает объект-исполнитель и роль операции без зависимости от представления.</summary>
+    /// <summary>Binds a producer object and operation role without introducing any presentation dependency.</summary>
     public static IDisposable BindPanel(object producer, string role, Guid owner)
     {
         ArgumentNullException.ThrowIfNull(producer); ArgumentException.ThrowIfNullOrEmpty(role);
         lock (sync) panelBindings.GetOrCreateValue(producer)[role] = owner;
         return new BindingLease(producer, role, owner);
     }
-    /// <summary>Подключает операции содержимого, миниатюр или подписей; для несопоставленной работы маршрут интерфейса отсутствует.</summary>
+    /// <summary>Producer hook for content, thumbnail or signature operations; unmatched work has no UI route.</summary>
     public static IDisposable RoutePanel(object producer, string role)
     {
         Guid? owner = null;
         lock (sync) if (panelBindings.TryGetValue(producer, out var values) && values.TryGetValue(role, out var found)) owner = found;
         var previous = panelOwner.Value; panelOwner.Value = owner; return new RouteLease(previous);
     }
-    /// <summary>Включает открытие соединения, получение результатов и освобождение ресурсов, а не только выполнение команды.</summary>
+    /// <summary>Includes connection opening, result consumption and resource disposal, not only command execution.</summary>
     public static int ActiveCount => Volatile.Read(ref count);
-    /// <summary>Представление ожидает подтверждения входа до начала работы БД. Ошибки наблюдателей не меняют результаты SQL.</summary>
+    /// <summary>Presentation awaits entry acknowledgement before database work starts. Observer failures never alter SQL effects.</summary>
     public static async Task<IDisposable> EnterAsync()
     {
         Guid id = Guid.NewGuid(); DatabaseActivityChange change;
@@ -49,14 +49,14 @@ public static class DatabaseActivity
         await PublishAsync(change).ConfigureAwait(false);
         return new Lease(id, owner);
     }
-    /// <summary>Регистрирует наблюдателя представления внутри процесса; удаление наблюдателя не отменяет работу БД.</summary>
+    /// <summary>Registers a process-local presentation observer; removal does not cancel database work.</summary>
     public static IDisposable Observe(Func<bool, Task> observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
         lock (sync) observers.Add(observer);
         return new Subscription(observer);
     }
-    /// <summary>Дополнительный наблюдатель идентификатора и счётчика; вход по-прежнему подтверждается до отправки SQL.</summary>
+    /// <summary>Additive identity/count observer; entry remains acknowledged before SQL dispatch.</summary>
     public static IDisposable ObserveChanges(Func<DatabaseActivityChange, Task> observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
@@ -68,9 +68,9 @@ public static class DatabaseActivity
         Func<bool, Task>[] snapshot; Func<DatabaseActivityChange, Task>[] detailed;
         lock (sync) { snapshot = observers.ToArray(); detailed = detailedObservers.ToArray(); }
         foreach (var observer in snapshot)
-            try { await observer(change.Entering).ConfigureAwait(false); } catch { /* Наблюдение интерфейса не должно менять отправку или последствия. */ }
+            try { await observer(change.Entering).ConfigureAwait(false); } catch { /* UI observation must not change dispatch or effects. */ }
         foreach (var observer in detailed)
-            try { await observer(change).ConfigureAwait(false); } catch { /* Диагностика никогда не меняет последствия SQL. */ }
+            try { await observer(change).ConfigureAwait(false); } catch { /* Diagnostics never change SQL effects. */ }
     }
     private sealed class Lease(Guid id, Guid? owner) : IDisposable
     {

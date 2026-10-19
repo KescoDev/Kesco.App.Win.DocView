@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственный редактор типизированной дочерней формы и ответа; переход не означает успешное сохранение.</summary>
+/// <summary>Owned typed-child/answer editor; navigation never implies a successful save.</summary>
 internal sealed class TypedElectronicFormWindow60 : Window, IOwnedLookupWindow
 {
     private readonly IElectronicFormDisplay browser;

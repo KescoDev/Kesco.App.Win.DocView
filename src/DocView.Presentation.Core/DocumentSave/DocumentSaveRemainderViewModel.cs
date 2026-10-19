@@ -5,38 +5,38 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Исходный выбор SaveChanges для остатка; Save остаётся значением по умолчанию даже при недоступной возможности.</summary>
+/// <summary>Source SaveChanges choice for the remainder; Save retains its default even when capability is unavailable.</summary>
 public enum DocumentSaveRemainderChoice
 {
-    /// <summary>Явно заменить оригинал зафиксированными оставшимися страницами по отдельному проверенному протоколу.</summary>
+    /// <summary>Explicitly replace the original with its captured remaining pages through a separate proven protocol.</summary>
     Save,
-    /// <summary>Оставить оригинал неизменным и отбросить частный остаток, при необходимости предварительно открыв независимую копию.</summary>
+    /// <summary>Keep the original unchanged and discard the private remainder, optionally after opening an independent copy.</summary>
     DontSave
 }
 
-/// <summary>Передача платформе для независимого окна копии; не подразумевает прав на файл, базу данных или редактирование.</summary>
+/// <summary>Platform handoff to an independently owned copy window; no file, database or editing permission is inferred.</summary>
 /// <remarks>Until true is returned, the caller owns the copy. False/error/cancellation must close and join any
 /// created window first; true transfers ownership to the host after an actual ready window acknowledgment.
 /// A late cancellation cannot turn an already completed transfer into false. The host closes the copy on its
 /// own window close, and the root joins all copy windows before shutting down the shared renderer/provider.</remarks>
 public interface IDocumentSaveRemainderCopyHost
 {
-    /// <summary>Открывает ограниченное по времени отменяемое взаимодействие платформы и сообщает о фактической передаче владения.</summary>
+    /// <summary>Opens a finite cancellable platform interaction and reports actual ownership transfer.</summary>
     Task<bool> OpenAsync(DocumentDetachedCopy copy, CancellationToken token);
 }
 
-/// <summary>Собственное явное подтверждение новой проверки исходного изображения и реквизитов перед вторым сохранением на стенде.</summary>
+/// <summary>Owned explicit confirmation of the fresh original-image/requisites review before the second stand save.</summary>
 public interface IDocumentSaveRemainderReplacementInteraction
 {
-    /// <summary>Подтверждает именно этот снимок назначения и текущего источника; отмена или закрытие возвращают false после фактического закрытия запроса.</summary>
+    /// <summary>Confirms this exact target/current-source capture; cancellation/close returns false after the actual prompt closes.</summary>
     Task<bool> ConfirmAsync(DocumentSaveRemainderReplacementReview review, CancellationToken token);
-    /// <summary>Может ли этот узел размещения показать существующее завершение точного результата с новым явным одобрением.</summary>
+    /// <summary>Whether this host can present the existing exact-result completion workflow with fresh explicit approval.</summary>
     bool CanCompleteSecond => false;
-    /// <summary>Владеет закреплёнными окнами второго восстановления и одобрения до фактического закрытия; повторно изображение не отправляет.</summary>
+    /// <summary>Owns the pinned second recovery/approval windows through actual closure; never dispatches the image again.</summary>
     Task CompleteSecondAsync(DocumentSaveResult original, CancellationToken token) => throw new NotSupportedException("Second completion view is unavailable.");
 }
 
-/// <summary>Независимое от среды решение владельца об остатке SavePart после завершения точного первого сохранения, без его повторения.</summary>
+/// <summary>Portable owned SavePart remainder decision after the exact first-save completion, without resubmitting that save.</summary>
 /// <remarks>Source default Save/Don't save/Open copy choices are preserved. Unproven native/local source
 /// replacement is unavailable; a separately composed stand workflow never selects the reduced native RPC.
 /// Discard/copy leave the source unchanged; second-save failure leaves the successful first save independent.
@@ -57,7 +57,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     private Task? shutdown;
     private bool closing;
 
-    /// <summary>Фиксирует идентификатор первой операции без ввода-вывода, передачи права удержания ресурса и автоматического действия по умолчанию.</summary>
+    /// <summary>Captures one first-operation identity without IO, lease transfer or automatic default action.</summary>
     /// <remarks>An optional exact Aborted observation exposes only private discard, revalidated against the
     /// journal at execution. Completed first operations use the retained-owner proof instead. The platform
     /// host supplies finite original confirmation and optional second completion views; neither grants cleanup.</remarks>
@@ -85,55 +85,55 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Точная операция выбранных страниц; заголовок окна не определяет новый документ или изображение.</summary>
+    /// <summary>Exact selected-page operation; no new document/image is identified by a window caption.</summary>
     public Guid FirstOperationId { get; }
-    /// <summary>Только подтверждённый дескриптор частного остатка; замена требует отдельной проверки текущего источника.</summary>
+    /// <summary>Confirmed private remainder descriptor only; replacement needs a separate current-source review.</summary>
     public DocumentSaveRemainder? Remainder { get; private set; }
-    /// <summary>Исходный выбор по умолчанию; открытие модели не выполняет его.</summary>
+    /// <summary>Source default choice; opening this model does not execute it.</summary>
     public DocumentSaveRemainderChoice Choice { get; private set; } = DocumentSaveRemainderChoice.Save;
-    /// <summary>Явный флажок «Не сохранять / Открыть копию»; не заменяет замену источника.</summary>
+    /// <summary>Explicit Don't save/Open copy checkbox; it is never a substitute for source replacement.</summary>
     public bool OpenCopy { get; private set; }
-    /// <summary>Фактическая передача владения платформе; одного подготовленного дескриптора недостаточно для открытого окна.</summary>
+    /// <summary>Actual platform ownership transfer; a prepared handle alone is not an opened window.</summary>
     public bool CopyOpened { get; private set; }
-    /// <summary>Истина только после завершённой очистки частного остатка без изменения первого сохранённого документа.</summary>
+    /// <summary>True only after private remainder cleanup completes, without altering the first saved document.</summary>
     public bool Resolved { get; private set; }
-    /// <summary>Только возможность второго сохранения на стенде; флаг не разрешает непроверенную замену собственными средствами или локально.</summary>
+    /// <summary>Stand second-save capability only; unproven native/local replacement never becomes available through this flag.</summary>
     public bool CanSave => !firstAborted && replacement is not null;
-    /// <summary>Фактический барьер второй отправки; закрепляет восстановление только для чтения вместо новой перезаписи источника.</summary>
+    /// <summary>Actual second-submit barrier; it pins readonly recovery rather than another source overwrite.</summary>
     public bool SecondSubmitted { get; private set; }
-    /// <summary>Наблюдаемый отдельный второй результат; его ошибка не переписывает успешный первый результат.</summary>
+    /// <summary>Observed distinct second result; its failure never rewrites the successful first result.</summary>
     public DocumentSaveResult? SecondResult { get; private set; }
-    /// <summary>Явная независимая копия требует собственного средства подготовки и отрисовки, а также конкретного владельца окна.</summary>
+    /// <summary>Explicit independent copy requires the native preparer/renderer and a concrete owned window host.</summary>
     public bool CanOpenCopy => !firstAborted && remainders.CanOpenCopy && host is not null;
-    /// <summary>Ввод изменяется только до фактической передачи копии и пока собственное действие бездействует.</summary>
+    /// <summary>Input may change only before actual copy handoff and while the owned action is idle.</summary>
     public bool CanChoose => !closing && !Resolved && !IsBusy && !CopyOpened &&
         (!SecondSubmitted || SecondKnownNoEffects);
     private bool SecondKnownNoEffects => SecondResult?.Phase == DocumentSavePhase.Aborted ||
         replacement?.HasConfirmedNoEffects(FirstOperationId) == true;
-    /// <summary>Выполняются только доступные подтверждённые решения; очистка восстановления не повторяет передачу окна копии.</summary>
+    /// <summary>Only available, confirmed decisions are executable; recovery cleanup never repeats a copied-window handoff.</summary>
     public bool CanApply => !closing && !Resolved && !IsBusy && (Remainder is not null || firstAborted) &&
         (Choice == DocumentSaveRemainderChoice.Save ? CanSave && (!SecondSubmitted || SecondResult?.IsComplete == true) :
             (!SecondSubmitted || CanChoose) && (!OpenCopy || CanOpenCopy || CopyOpened));
-    /// <summary>Владеет ли сейчас взаимодействием одна из двух наблюдаемых команд.</summary>
+    /// <summary>Whether either observed command currently owns the interaction.</summary>
     public bool IsBusy => LoadCommand.IsRunning || ApplyCommand.IsRunning || RecoverCommand.IsRunning || CompleteSecondCommand.IsRunning;
-    /// <summary>Краткое состояние без частных данных источника и необработанных ошибок зависимостей.</summary>
+    /// <summary>Concise status; private source data and raw dependency errors are excluded.</summary>
     public string Status { get; private set; } = "Проверка сохранения выбранных страниц.";
-    /// <summary>Читает точные устойчивые свидетельства первого сохранения без повторения сохранения или изменения источника.</summary>
+    /// <summary>Reads exact durable first-save evidence without repeating any save or source mutation.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Управляет явным отказом от остатка, передачей независимой копии и наблюдаемой очисткой.</summary>
+    /// <summary>Owns explicit discard/independent-copy handoff and observed cleanup.</summary>
     public AsyncUiCommand ApplyCommand { get; }
-    /// <summary>Сверяет только точную вторую операцию; не отправляет и не восстанавливает её заново.</summary>
+    /// <summary>Reconciles only the exact second operation; never dispatches or reconstructs it.</summary>
     public AsyncUiCommand RecoverCommand { get; }
-    /// <summary>Явно завершает недостающую группу закреплённой второй операции существующим способом, затем независимо проверяет канонический результат.</summary>
+    /// <summary>Explicit existing missing-group completion of the pinned second operation, followed by independent canonical recheck.</summary>
     public AsyncUiCommand CompleteSecondCommand { get; }
 
-    /// <summary>Выбирает действие переключателя источника; непосредственная замена источника через этот метод установки не выполняется.</summary>
+    /// <summary>Chooses the source radio action; raw source replacement never runs through this setter.</summary>
     public void Choose(DocumentSaveRemainderChoice value)
     { if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value)); if (!CanChoose) return; Choice = value; Changed(); }
-    /// <summary>Меняет только выбор «Не сохранять / Открыть копию», пока доступна соответствующая конкретная возможность.</summary>
+    /// <summary>Changes only the Don't save/Open copy choice while that concrete capability is available.</summary>
     public void ChooseOpenCopy(bool value)
     { if (!CanChoose || Choice != DocumentSaveRemainderChoice.DontSave || value && !CanOpenCopy) return; OpenCopy = value; Changed(); }
-    /// <summary>Запрашивает согласованную отмену; владелец всё равно ожидает все незавершённые взаимодействия.</summary>
+    /// <summary>Requests cooperative cancellation; the owner still joins every pending interaction.</summary>
     public void CancelCurrent()
     { try { active?.Cancel(); } catch (Exception error) { Failure(error, "Отмена запрошена. Ожидание завершения действия."); } }
 
@@ -224,7 +224,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         try
         {
             await replacementInteraction!.CompleteSecondAsync(SecondResult!, request.Token);
-            // Одного подтверждения представления недостаточно: очистку может разрешить только исходная закреплённая фиксация Application.
+            // A view receipt alone is insufficient: only the original pinned Application capture can authorize cleanup.
             SecondResult = await replacement!.RecoverAsync(FirstOperationId, request.Token);
             await FinishSecondAsync(request.Token);
         }
@@ -244,7 +244,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
     { LoadCommand.NotifyCanExecuteChanged(); ApplyCommand.NotifyCanExecuteChanged(); RecoverCommand.NotifyCanExecuteChanged(); CompleteSecondCommand.NotifyCanExecuteChanged(); PropertyChanged?.Invoke(this, new(null)); }
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
 
-    /// <summary>Отменяет команды и передачу окна, ожидает их завершения, затем закрывает лишь копию, ещё принадлежащую этому владельцу; свидетельства остатка сохраняются.</summary>
+    /// <summary>Cancels and joins commands/window handoff, then closes only a copy still owned here; remainder evidence is retained.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null && !shutdown.IsFaulted) return new(shutdown);

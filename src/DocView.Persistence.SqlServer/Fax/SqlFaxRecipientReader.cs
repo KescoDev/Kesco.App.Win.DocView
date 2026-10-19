@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Прежний контракт представления и типа FaxRecipientDALC на независимо переданном исполнителе DS_person.</summary>
+/// <summary>Legacy FaxRecipientDALC view/type contract on an independently supplied DS_person executor.</summary>
 /// <remarks>No resolver, document fallback, metadata probes, directory writes or contact normalization.
 /// Paging is a bounded read extension of the original view join, compatible with SQL 2008 R2.</remarks>
 public sealed class SqlFaxRecipientReader(IDatabaseExecutor persons) : IFaxRecipientReader
@@ -74,7 +74,7 @@ public sealed class SqlFaxRecipientReader(IDatabaseExecutor persons) : IFaxRecip
         if (!result.IsValid()) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         return result;
     }
-    /// <summary>Точные выбранные прежние столбцы; необязательные подписи null остаются необязательными.</summary>
+    /// <summary>Exact selected legacy columns; null optional labels remain optional.</summary>
     public sealed record Row(int ContactId, int PersonId, int? PersonLinkId, string? Name, string? Number,
         string? Description, int ContactTypeId, int Category);
 }

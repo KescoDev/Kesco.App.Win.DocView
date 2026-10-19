@@ -3,13 +3,13 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Читает группы документа только в рабочем процессе; получает подписи авторов без отрисовки страниц, текста и DIB.</summary>
+/// <summary>Worker-only document group scanner; reads author labels without drawing pages, text or DIBs.</summary>
 /// <remarks>One synchronous isolated request owns its source/PDF handles. The parent owns cancellation via
 /// process termination. TIFF traverses its chain once, PDF opens one document and one page at a time. Only a
 /// complete bounded distinct catalog is published. Malformed/unknown author fields cannot become empty success.</remarks>
 public static class AnnotationGroupDecoder
 {
-    /// <summary>Выдаёт однозначную последовательность групп с порядковым сравнением только после полной проверки метаданных.</summary>
+    /// <summary>Publishes a deterministic ordinal group sequence only after complete metadata inspection.</summary>
     public static void Inspect(AnnotationGroupRequest request, Action<AnnotationGroupReply> publish)
     {
         AnnotationGroupProtocol.Validate(request); ArgumentNullException.ThrowIfNull(publish);
@@ -33,20 +33,20 @@ public static class AnnotationGroupDecoder
         {
             Span<byte> header = stackalloc byte[16]; int count = source.Read(header);
             if (!NativeSourceFormat.Matches(request.Format, header[..count])) throw new FileMetadataMismatchException();
-            // Локальные растровые артефакты не имеют слоя автора Wang/PDF; исходные EXIF/XMP остаются нетронутыми.
+            // Local raster artifacts have no Wang/PDF author layer; original EXIF/XMP remain untouched.
         }
         var ordered = groups.Order(StringComparer.Ordinal).ToArray(); publish(new("Start", ordered.Length, 0));
         for (int index = 0; index < ordered.Length; index++) publish(new("Group", ordered.Length, index, ordered[index]));
         publish(new("Ready", ordered.Length, ordered.Length));
     }
-    /// <summary>Декодирует только блоки OiGroup уровня отметки; прочие исходные данные остаются неисполняемыми в ограниченной оболочке.</summary>
+    /// <summary>Decodes only mark-level OiGroup blocks; other source payloads remain inert in the bounded envelope.</summary>
     private static void Tiff(byte[]? tag, int? codePage, Action<string?> add)
     {
         if (tag is null) return;
         var envelope = WangAnnotationEnvelope.TakeOwnership(tag);
         if (envelope.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
-        // Используем то же решение о кодировке каждого тега, что и предпросмотр, анализ и вывод Keep, включая подписи,
-        // байты которых сами по себе допустимы в UTF-8, хотя другое поле определяет запасную Windows-1251.
+        // Use the same per-tag encoding decision as preview/inspection/Keep output, including labels whose
+        // bytes alone might be valid UTF-8 while another field establishes the Windows-1251 fallback.
         int effectiveCodePage = WangAnnotationValueReader.Read(envelope, codePage ?? 0).SourceCodePage;
         var encoding = WangAnnotationValueReader.EncodingFor(effectiveCodePage); bool mark = false, hasGroup = false;
         foreach (var block in envelope.Blocks)
@@ -61,7 +61,7 @@ public static class AnnotationGroupDecoder
             add(encoding.GetString(bytes).TrimEnd('\0'));
         }
     }
-    /// <summary>Заимствует каждую аннотацию PDF только на время строгого чтения подписи автора /T; без отрисовки AP и содержимого.</summary>
+    /// <summary>Borrows each PDF annotation only long enough to read its strict /T author label; no AP/content rendering.</summary>
     private static void Pdf(FileStream source, AnnotationGroupRequest request, Action<int, string?> add)
     {
         Span<byte> header = stackalloc byte[1024]; int count = source.Read(header);

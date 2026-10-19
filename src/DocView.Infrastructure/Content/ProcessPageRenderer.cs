@@ -7,11 +7,11 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Результат декодирования защищённого закрытого источника без текста кодека и имён файлов.</summary>
+/// <summary>Sealed private-source decode outcome; no native codec text or filenames.</summary>
 internal sealed class PrivatePageDecodeFailureException(string code) : Exception("Private page decoding refused.")
 { internal string Code { get; } = code; }
 
-/// <summary>Владеет одним постоянным процессом декодера и асинхронно упорядочивает его протокол стандартных потоков с префиксом длины.</summary>
+/// <summary>Owns one persistent decoder process and serializes its length-prefixed stdio protocol asynchronously.</summary>
 /// <remarks>
 /// Used by DocumentPreview. One in-flight request, a 20-second deadline, at most 16 MiB pixel response and
 /// a 512 MiB Windows job. Cancellation/invalid transport kills only the owned process; the next call restarts it.
@@ -41,7 +41,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private sealed class ArchivePageCountMismatch(PageRequest request, long actual, bool size = false) : Exception
     { internal PageRequest Request { get; } = request; internal long Actual { get; } = actual; internal bool Size { get; } = size; }
 
-    /// <summary>Сообщает завершение освобождения транспорта, допускающее одну восстановительную попытку чтения на CPU.</summary>
+    /// <summary>Signals a completed transport teardown eligible for one read-only CPU recovery attempt.</summary>
     private sealed class PreviewTransportFailureException : Exception { }
 
     /// <inheritdoc />
@@ -114,8 +114,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            // Недоступное место хранения общее для всех страниц и изображений этого средства отрисовки.
-            // Повторяем только по последующему запросу, не для каждой миниатюры и не в фоновом цикле.
+            // A failed storage location is shared by all pages/images in this renderer.
+            // Retry only on later demand, never once per thumbnail or in a background loop.
             if (notificationClock.GetUtcNow() < notificationRetryAfter) return;
             try
             {
@@ -124,7 +124,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                // Отмена имеет приоритет, даже если прерванная операция файловой системы сообщает ошибку ввода-вывода.
+                // Cancellation wins even if the interrupted filesystem operation reports IO failure.
                 linked.Token.ThrowIfCancellationRequested();
                 notificationRetryAfter = notificationClock.GetUtcNow().AddMinutes(1);
                 logger.LogError(new EventId(2119, "ArchiveMetadataNotificationWriteFailed"),
@@ -140,7 +140,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         finally { notificationGate.Release(); }
     }
 
-    /// <summary>Неизменный путь закрытого источника только инфраструктуры; вызывающая сторона владеет чтением артефакта и свежими полномочиями.</summary>
+    /// <summary>Infrastructure-only immutable private-source path; caller owns the artifact read and fresh authority.</summary>
     internal Task<PageFrame> RenderPrivateAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
@@ -165,7 +165,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         }
     }
 
-    /// <summary>Владеет одной ограниченной попыткой и последовательным рабочим процессом; транспортная ошибка полностью завершает его до повтора.</summary>
+    /// <summary>Owns one finite attempt and its serialized worker; a transport failure fully tears it down before retry.</summary>
     private async Task<PageFrame> RenderCoreAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -290,7 +290,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         finally { if (acquired) gate.Release(); }
     }
 
-    /// <summary>Проверяет ту же физическую копию до попадания в кэш полных страниц без создания растра и хеша всего файла.</summary>
+    /// <summary>Probes the same physical copy before a full-page cache hit; no page raster or whole-file hash is produced.</summary>
     /// <remarks>One bounded request uses the existing private worker under the same serialized gate/20-second
     /// deadline. Missing/changed/unknown evidence causes a miss. Invalid framing/access/timeout remains an
     /// observed failure; the method never silently lends stale pixels. Copy identity is an opaque path digest,
@@ -343,13 +343,13 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         }
         finally { if (acquired) gate.Release(); }
     }
-    /// <summary>Постоянный непрозрачный идентификатор копии; имена файлов не раскрываются в подтверждениях представления и журналах.</summary>
+    /// <summary>Stable opaque copy identity; no filenames are exposed in rendition evidence or logs.</summary>
     private static Guid CopyIdentity(string path)
     {
         string normalized = Path.GetFullPath(path); if (OperatingSystem.IsWindows()) normalized = normalized.ToUpperInvariant();
         byte[] hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(normalized)); return new(hash.AsSpan(0, 16));
     }
-    /// <summary>Создаёт собственный процесс и назначает пределы ресурсов и срока жизни до отправки имени файла.</summary>
+    /// <summary>Creates the owned process and assigns resource/lifetime limits before any filename is sent.</summary>
     private void EnsureStarted()
     {
         if (terminationUnconfirmed) throw new IOException("Owned decoder exit remains unconfirmed.");
@@ -365,8 +365,8 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         logger.LogDebug("Decoder worker started: {ProcessId}", process.Id);
     }
 
-    /// <summary>Закрывает задание и наблюдает выход дочернего процесса без скрытия исходной ошибки запроса; вызывающая сторона удерживает блокировку запросов.</summary>
-    /// <summary>Сохраняет исходный результат запроса; неопределённая очистка сохраняет владение и блокирует перезапуск.</summary>
+    /// <summary>Closes the job and observes child exit without masking the original request error; caller holds the request gate.</summary>
+    /// <summary>Preserves the original request outcome; uncertain cleanup retains ownership and blocks restart.</summary>
     private async Task StopAfterFailureAsync(Exception original)
     {
         try { await StopAsync().ConfigureAwait(false); }
@@ -392,7 +392,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         process.Dispose(); process = null; terminationUnconfirmed = false;
     }
 
-    /// <summary>Отменяет запрос, наблюдает выход и закрывает собственный процесс; рабочий процесс не переживает закрытие окна.</summary>
+    /// <summary>Cancels any request, observes its exit and closes the owned process; no worker survives window shutdown.</summary>
     public async ValueTask DisposeAsync()
     {
         lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);

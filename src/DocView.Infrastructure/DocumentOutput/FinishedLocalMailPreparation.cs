@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Точная связь локального готового артефакта почтового потребителя с независимыми текущими сведениями Email.</summary>
+/// <summary>Exact local finished-artifact binding for A's mail consumer, using independent current Email facts.</summary>
 /// <remarks>Trusted composition has prepared the draft's exact pages/options and retains its output leases.
 /// This adapter performs no audit, rendering, native EWS or archive fallback. Each borrow transfers the existing
 /// read handle and provider hold into the consumer; the transport never reopens a user path.</remarks>
@@ -14,7 +14,7 @@ public sealed class FinishedLocalMailPreparation : IMailPreparation
     private readonly MailDraft draft;
     private readonly ImmutableArray<(Guid Item, DocumentSaveArtifact Artifact)> bindings;
     private readonly Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts;
-    /// <summary>Связывает неизменные исходные данные и готовые метаданные без получения системных ресурсов.</summary>
+    /// <summary>Binds immutable capture and finished metadata without acquiring native resources.</summary>
     public FinishedLocalMailPreparation(ProcessEditingArtifactProvider provider, MailDraft draft,
         IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
         Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts)

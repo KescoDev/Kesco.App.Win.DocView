@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Неизменное копирование источника и проверка метаданных формата только рабочего процесса; содержимое документа не переписывается.</summary>
+/// <summary>Worker-only immutable source copy and native metadata inspector; it never rewrites document content.</summary>
 /// <remarks>Single-threaded, synchronous technical engine isolated by the parent's finite process deadline/job.
 /// Owns every file/PDF/TIFF/hash handle. Copy uses one 128 KiB buffer; inspection opens one native page at a time
 /// and publishes metadata batches, never thumbnails/whole page rasters. Partial replies do not transfer ownership.
@@ -16,10 +16,10 @@ public sealed class SourcePreparationDecoder : IDisposable
     private bool pdfInitialized, disposed;
     private readonly IRasterPageDecoder? rasterDecoder;
 
-    /// <summary>Создаёт ограниченный механизм; PDFium инициализируется отложенно только для источника PDF.</summary>
+    /// <summary>Creates the bounded engine; PDFium initializes lazily for a PDF source only.</summary>
     public SourcePreparationDecoder(IRasterPageDecoder? rasterDecoder = null) { this.rasterDecoder = rasterDecoder; }
 
-    /// <summary>Исключительно создаёт закрытую копию, проверяет заголовки формата и выдаёт ровно одну окончательную квитанцию Ready.</summary>
+    /// <summary>Exclusively creates the private copy, inspects native headers and publishes exactly one final Ready receipt.</summary>
     /// <param name="request">Trusted private adapter paths and optional authorized file metadata.</param>
     /// <param name="publish">Worker-owned synchronous framing writer; throws when the owning parent pipe closes.</param>
     /// <remarks>Parent cancellation kills this process. On a regular error this method deletes only its own newly
@@ -32,14 +32,14 @@ public sealed class SourcePreparationDecoder : IDisposable
         PrepareCore(request, original, publish, checkSourceExtension: true);
     }
 
-    /// <summary>Копирует дубликат рабочего процесса без повторного открытия оригинала по имени файла.</summary>
+    /// <summary>Copies the worker-owned duplicate without reopening the original by filename.</summary>
     /// <remarks>The host owns the stream. Only the registered private output is created/deleted here;
     /// native inspection, bounded copying and receipts are identical to path-based preparation.</remarks>
     public void PrepareHeld(HeldSourcePreparationRequest request, FileStream original, Action<SourcePreparationReply> publish)
     {
         ObjectDisposedException.ThrowIf(disposed, this); request.Validate();
         if (!original.CanRead || !original.CanSeek || original.CanWrite) throw new ArgumentException("Read-only held source required.");
-        // Общая основа не использует SourcePath; исходного пути в этом протоколе нет.
+        // SourcePath is unused by the shared core; no original pathname exists in this protocol.
         var metadata = new SourcePreparationRequest(string.Empty, request.PreparedPath, request.Bytes, request.Format);
         original.Position = 0;
         PrepareCore(metadata, original, publish, checkSourceExtension: false);
@@ -71,7 +71,7 @@ public sealed class SourcePreparationDecoder : IDisposable
                 if (copied != bytes) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true); hash = Convert.ToHexString(fingerprint.GetHashAndReset());
             }
-            // Собственные библиотеки заимствуют неизменяемый файл, пока одна аренда чтения исключает параллельные запись и удаление Windows.
+            // Native libraries borrow this immutable file while one read lease excludes concurrent Windows writers/deleters.
             using var prepared = File.Open(request.PreparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             int count = format switch
             {
@@ -83,12 +83,12 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         catch
         {
-            if (created) try { File.Delete(request.PreparedPath); } catch { /* Родитель сохраняет обязанность очистки после ошибки рабочего процесса. */ }
+            if (created) try { File.Delete(request.PreparedPath); } catch { /* Parent retains cleanup ownership after a worker failure. */ }
             throw;
         }
     }
 
-    /// <summary>Независимо повторно открывает сохранённый PDF/TIFF и проверяет метаданные всех страниц без копирования и растеризации его байтов.</summary>
+    /// <summary>Independently reopens a stored PDF/TIFF and checks all page metadata without copying or rasterizing its bytes.</summary>
     /// <remarks>Used only by the isolated canonical-file probe after private ownership validation. Caller pins the
     /// trusted path; this engine borrows it read-only, owns/disposes its read/hash/native handles and returns scalar
     /// facts. Parent process deadline supplies cancellation; calls never overlap on one decoder. No write/delete.
@@ -114,14 +114,14 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         string hash = Convert.ToHexString(fingerprint.GetHashAndReset());
         if (observed != expectedBytes || !string.Equals(hash, expectedSha256, StringComparison.OrdinalIgnoreCase)) throw new FileMetadataMismatchException();
-        // Закрытые методы исследования заимствуют только PreparedPath; этот псевдоним никогда не входит в API копирования или CreateNew.
+        // Private inspection methods borrow PreparedPath only; this alias never enters the copy/CreateNew API.
         var request = new SourcePreparationRequest(path, path, expectedBytes, expectedFormat, expectedPages);
         int pages = format == "PDF" ? InspectPdf(request, expectedBytes, static _ => { }) : InspectTiff(request, expectedBytes, static _ => { });
         if (pages != expectedPages) throw new FileMetadataMismatchException();
         return new(format, pages, observed, hash);
     }
 
-    /// <summary>Читает сигнатуру источника небольшим буфером постоянного размера вместо доверия расширению имени.</summary>
+    /// <summary>Reads source magic with a fixed small buffer instead of trusting a filename extension.</summary>
     private static string InspectFormat(FileStream source)
     {
         Span<byte> header = stackalloc byte[1024]; int read = source.Read(header); header = header[..read];
@@ -131,10 +131,10 @@ public sealed class SourcePreparationDecoder : IDisposable
         foreach (string format in new[] { "JPG", "PNG", "BMP" }) if (NativeSourceFormat.Matches(format, header)) return format;
         throw new NotSupportedException("Unsupported native source format.");
     }
-    /// <summary>Ограничивает вход декодера и рабочие копии реализованными форматами.</summary>
+    /// <summary>Restricts decoder inputs/working copies to the currently implemented native formats.</summary>
     private static bool HasExtension(string path, string format) => NativeSourceFormat.FromPath(path) == format;
 
-    /// <summary>Проверяет локальный растр без декодирования пикселей; исходные плотность и ориентация отделены от нормализованных координат.</summary>
+    /// <summary>Inspects a local raster without decoding pixels; raw density/orientation remain separate from normalized coordinates.</summary>
     private int InspectRaster(SourcePreparationRequest request, long bytes, string format, Stream prepared, Action<SourcePreparationReply> publish)
     {
         ValidateCount(1, request);
@@ -145,7 +145,7 @@ public sealed class SourcePreparationDecoder : IDisposable
         publish(new("Pages", 1, bytes, format, [page])); return 1;
     }
 
-    /// <summary>Однократно обходит цепочку директорий, сохраняя исходные разрешение и ориентацию без декодирования полос.</summary>
+    /// <summary>Walks the directory chain once, preserving original resolution/orientation without decoding strips.</summary>
     private static int InspectTiff(SourcePreparationRequest request, long bytes, Action<SourcePreparationReply> publish)
     {
         using var file = Tiff.Open(request.PreparedPath, "r") ?? throw new InvalidDataException("TIFF cannot be opened.");
@@ -172,7 +172,7 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         return count;
     }
-    /// <summary>Отсутствующая или нулевая плотность неизвестна, но не является причиной отклонить допустимые пиксели; DPI не выдумывается.</summary>
+    /// <summary>Missing/zero source density is unknown, not a reason to reject valid pixels; no DPI is invented.</summary>
     private static double? Resolution(Tiff file, TiffTag tag)
     {
         var values = file.GetField(tag); if (values is null) return null;
@@ -182,7 +182,7 @@ public sealed class SourcePreparationDecoder : IDisposable
         return value;
     }
 
-    /// <summary>Проверяет строгие исходные области и поворот с одним сроком жизни документа на страницу.</summary>
+    /// <summary>Inspects strict native boxes/rotation with one document lifetime per page.</summary>
     /// <remarks>PDFium retains parsed image resources on the document after ClosePage. Closing the document
     /// bounds cumulative native retention under the unchanged worker quota, including image-heavy sources.
     /// The caller holds the immutable prepared-file seal throughout; every reopened document must retain
@@ -217,13 +217,13 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         return count;
     }
-    /// <summary>Отклоняет пустые, чрезмерные и несовпадающие источники до удержания графа страниц.</summary>
+    /// <summary>Rejects empty/unbounded/mismatched sources before retaining any page graph.</summary>
     private static void ValidateCount(int count, SourcePreparationRequest request)
     {
         if (count is < 1 or > SourcePreparationProtocol.MaximumPages || request.ExpectedPages > 0 && count != request.ExpectedPages)
             throw new FileMetadataMismatchException();
     }
-    /// <summary>Уничтожает отложенно инициализированный PDFium только после освобождения всех дескрипторов документов и страниц запросов.</summary>
+    /// <summary>Destroys lazily initialized PDFium only after all per-request document/page handles were released.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true;

@@ -2,9 +2,9 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Интеграционный владелец фактических прав реального оператора и несохранённого источника; имя файла и статус не создают права.</summary>
+/// <summary>Integration owner of actual native operator/unsaved-source rights; no filename/status can manufacture rights.</summary>
 public interface IFaxOperatorRights
 {
-    /// <summary>Читает текущие отдельные возможности точных исполнителя, факса и направления; при недоступности сведений отказывает.</summary>
+    /// <summary>Reads current distinct capabilities for the exact actor/fax/direction; unavailable facts must refuse.</summary>
     ValueTask<FaxRights> ReadAsync(int actorId, int faxId, FaxDirection direction, CancellationToken token);
 }

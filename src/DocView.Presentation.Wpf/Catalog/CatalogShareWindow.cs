@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственное подтверждение зафиксированной выдачи доступа к папке каталога, соответствующее прежнему запросу CatalogNode.</summary>
+/// <summary>Owned confirmation of a captured catalog-folder grant, corresponding to legacy CatalogNode's confirmation prompt.</summary>
 /// <remarks>Modeless lifetime; the controller invalidates confirmation on navigation/edit. One explicit write is awaited,
 /// closing during it cancels/drains through the main owner rather than retrying an uncertain grant.</remarks>
 internal sealed class CatalogShareWindow : Window
@@ -35,11 +35,11 @@ internal sealed class CatalogShareWindow : Window
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private void Update() { apply.IsEnabled = !writing && controller.CanConfirmShare; cancel.IsEnabled = !writing; }
-    /// <summary>Завершается только после фактического закрытия и наблюдаемого результата принятого изменения.</summary>
+    /// <summary>Completes only after actual closure and the accepted mutation has been observed.</summary>
     internal Task CompleteAsync() { Show(); return completion.Task; }
-    /// <summary>Закрытие основного окна ожидает закрытия диалога после получения наблюдаемого результата принятой записи.</summary>
+    /// <summary>Main-window shutdown awaits closure after an accepted write has produced its observed outcome.</summary>
     internal async Task CloseOwnedAsync() { Close(); await completion.Task; }
-    /// <summary>Закрытие не оставляет принятое изменение бесхозным; контроллер сообщает итоговую квитанцию либо неопределённость.</summary>
+    /// <summary>Closing cannot abandon an accepted mutation; the controller reports its eventual receipt or uncertainty.</summary>
     protected override void OnClosing(CancelEventArgs args)
     { base.OnClosing(args); if (writing) { args.Cancel = true; if (!closing) { closing = true; controller.Cancel(); } } }
 }

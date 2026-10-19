@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Закрытые сведения подтверждённого просмотра, которые поставщик обязан атомарно перепроверить до вставки штампа БД.</summary>
+/// <summary>Private confirmed-preview facts that the provider must recheck atomically before inserting a DB stamp.</summary>
 /// <remarks>Regular definition bytes/caption are exact immutable captured values, never logged. Internal marks
 /// have neither. StoredPageRotation is independent of temporary viewport rotation. This record does not prove
 /// that an editing session was saved; Application must supply a clean source or actual B13 save receipt.</remarks>
@@ -14,13 +14,13 @@ namespace DocView.Application;
 public sealed record DocumentStampWriteGuard(int StoredPageRotation, ReadOnlyMemory<byte> DefinitionBytes, string? DefinitionCaption,
     bool RestoreHistoricalGeometry = false);
 
-/// <summary>Вставка штампа существующего изображения одной транзакцией с точными проверками выбранного оформления и координат страницы.</summary>
+/// <summary>Single-transaction existing-image stamp insertion with exact selected-artwork and page-coordinate guards.</summary>
 /// <remarks>Caller owns the task and immutable input through completion. Provider independently rechecks all
 /// B11 source/authority/signature facts and guards under locks, preserves server triggers, and returns actual
 /// actor/identity/time/angle. No automatic retry: an uncertain receipt must be reconciled. No file save is performed.</remarks>
 public interface IDocumentStampPlacementStore
 {
-    /// <summary>Вставляет или восстанавливает один обычный штамп или ДСП для фактического исполнителя; отказ проверок не меняет данные.</summary>
+    /// <summary>Inserts/restores one ordinary/DSP stamp for the actual actor; rejected guards cause no mutation.</summary>
     Task<DocumentSignatureReceipt> AddStampAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent,
         DocumentStampWriteGuard guard, CancellationToken token);
 }

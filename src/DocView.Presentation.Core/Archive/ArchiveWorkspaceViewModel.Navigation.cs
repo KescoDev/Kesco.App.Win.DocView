@@ -4,19 +4,19 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Общая проверка черновика перед переходом для действий рабочего пространства рядом с деревом, таблицей и вариантами.</summary>
+/// <summary>Pre-transition draft review shared by tree/grid/variant-adjacent workspace actions.</summary>
 public sealed partial class ArchiveWorkspaceViewModel
 {
     private Func<CancellationToken, Task<bool>>? navigationGuard;
     private ILogger navigationLogger = NullLogger.Instance;
     private readonly CancellationTokenSource navigationLifetime = new();
     private Task<bool>? navigationReview;
-    /// <summary>Истина только во время проверки зафиксированного перехода; поздние щелчки не ставят устаревшую навигацию в очередь.</summary>
+    /// <summary>True only while a captured transition is being reviewed; later clicks do not enqueue stale navigation.</summary>
     public bool IsPreparingNavigation { get; private set; }
-    /// <summary>Монотонный сигнал отказа для восстановления контейнера дерева без второго запроса навигации.</summary>
+    /// <summary>Monotonic refusal signal for restoring a tree container without issuing a second navigation request.</summary>
     public long NavigationRefusalVersion { get; private set; }
 
-    /// <summary>Однократно устанавливает независимую защиту основного встроенного редактора до начала интерактивной навигации.</summary>
+    /// <summary>Installs the main embedded editor's portable guard once, before interactive navigation begins.</summary>
     /// <remarks>The callback must resolve/drain its own draft before returning true. No guard preserves the existing
     /// readonly workspace contract. Errors are observed, sanitized and refused before selection or media are cleared.</remarks>
     public void ConfigureNavigationGuard(Func<CancellationToken, Task<bool>> guard, ILogger logger)
@@ -26,7 +26,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         navigationGuard = guard; navigationLogger = logger;
     }
 
-    /// <summary>Проверяет перед действием смены контекста, сохраняя текущее выделение при отмене, ошибке и устаревшем завершении.</summary>
+    /// <summary>Reviews before a context-changing action, preserving current selection on Cancel, failure or stale completion.</summary>
     /// <remarks>Called/awaited on the presentation context by workspace navigation and main-window work/folder actions.
     /// One review is admitted; its two-minute deadline and disposal cancellation are owned here. Provider permission
     /// checks remain mandatory after approval. External revocation does not wait for this user interaction.</remarks>
@@ -58,7 +58,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         finally { if (!accepted) NavigationRefusalVersion++; IsPreparingNavigation = false; if (!closed) Publish(); }
     }
 
-    /// <summary>Разрешает текущий черновик до того, как подтверждённая запись настроек заменит контекст каталога или работы.</summary>
+    /// <summary>Resolves the current draft before a confirmed settings write can replace catalog/work context.</summary>
     public async Task SaveCatalogPreferencesAsync(CatalogPreferences next, CatalogPreferences? expected)
     {
         if (closed || Catalog.IsWriting || Search?.IsWriting == true || !await PrepareNavigationAsync()) return;
@@ -67,7 +67,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         await Catalog.SavePreferencesAsync(next, expected); ShowCatalogState();
     }
 
-    /// <summary>Ожидает уже принадлежащую ему проверку до освобождения заимствованных контроллеров рабочего пространства.</summary>
+    /// <summary>Joins the already-owned review before disposing borrowed workspace controllers.</summary>
     private async Task CloseNavigationAsync()
     {
         navigationLifetime.Cancel();

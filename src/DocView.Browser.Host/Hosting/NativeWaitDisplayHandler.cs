@@ -6,7 +6,7 @@ using CefSharp.Structs;
 
 namespace DocView.Browser.Host;
 
-/// <summary>Только курсор принадлежащего владельцу браузера отражает общее состояние ожидания приложения.</summary>
+/// <summary>Only this owned browser's cursor mirrors the desktop's shared wait projection.</summary>
 internal sealed class NativeWaitDisplayHandler : DisplayHandler
 {
     private int waiting;

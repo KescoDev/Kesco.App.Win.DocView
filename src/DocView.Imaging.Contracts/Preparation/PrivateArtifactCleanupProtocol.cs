@@ -1,21 +1,21 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытая цель очистки из принадлежащей владельцу рабочей области и непрозрачного идентификатора артефакта, а не произвольный список файлов.</summary>
+/// <summary>Private cleanup target derived from an owned workspace and opaque artifact ID, never an arbitrary file list.</summary>
 /// <remarks>The parent generates a unique per-instance workspace and registers ownership before requesting cleanup.
 /// Files are addressed by GUID plus the supported extension; the worker never recursively deletes anything.</remarks>
 public sealed record PrivateArtifactCleanupRequest(string Workspace, Guid ArtifactId, string Format, int Version = 1);
 
-/// <summary>Подтверждение очистки; отсутствие — идемпотентный успех, ошибка сохраняет владение родителя.</summary>
+/// <summary>Cleanup confirmation; absence is an idempotent success, failure retains the parent's ownership.</summary>
 public sealed record PrivateArtifactCleanupReply(Guid ArtifactId, bool Removed, string? Error = null, int Version = 1)
 {
-    /// <summary>Необязательный ошибочный HRESULT Windows без имени файла и системного сообщения ошибки.</summary>
+    /// <summary>Optional failing Windows HRESULT, with no filename or native error message.</summary>
     public int? FileFailureHResult { get; init; }
 }
 
-/// <summary>Строгое определение цели, общее для рабочего процесса и адаптера рабочей копии.</summary>
+/// <summary>Strict target derivation shared by worker and working-copy adapter.</summary>
 public static class PrivateArtifactCleanupProtocol
 {
-    /// <summary>Возвращает единственный принадлежащий владельцу путь после проверки протокола, идентичности и формата.</summary>
+    /// <summary>Returns the single owned file path after validating the protocol/identity/format.</summary>
     public static string Resolve(PrivateArtifactCleanupRequest request)
     {
         if (request.Version != 1 || string.IsNullOrWhiteSpace(request.Workspace) || request.Workspace.Length > 2048 ||

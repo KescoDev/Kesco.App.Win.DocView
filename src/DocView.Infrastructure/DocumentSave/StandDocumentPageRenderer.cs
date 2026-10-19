@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Отложенный просмотр отдельного содержимого по имени операции только для чтения с единственным собственным неизменным рабочим источником.</summary>
+/// <summary>Lazy read-only viewer for operation-named standalone content with one owned immutable working source.</summary>
 /// <remarks>Composition pins the explicit catalog context and owns this renderer before its borrowed B12 provider.
 /// One active/eight waiting calls, two-minute overall deadline with caller cancellation; workers retain existing
 /// job/time bounds. No full-page pixel cache, SQL, replication or canonical deletion. Full-page requests independently
@@ -53,8 +53,8 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
             if (thumbnail && source is not null && sourceImage is { } loaded && loaded.ImageId == image.ImageId &&
                 loaded.DocumentId == image.DocumentId && loaded.Pages == image.DeclaredPages && loaded.Bytes == image.DeclaredBytes && loaded.Format == image.Format)
             {
-                // Это неизменяемое рабочее право удержания подготовлено при загрузке изображения. Декодирование миниатюры не
-                // входит повторно в общий защищённый путь полной страницы и не опрашивает метаданные стенда для каждой видимой страницы.
+                // This immutable working lease was prepared during this image load. Thumbnail decode does not
+                // reenter the generic guarded full-page path or poll stand metadata for every visible page.
                 var native = source.NativePages[pageIndex];
                 var preparedPage = new EditingPage(Guid.NewGuid(), source.Id, pageIndex, native, new(quarterTurns), native.Bounds);
                 return await artifacts.RenderThumbnailAsync(source, preparedPage, maxWidth, maxHeight, linked.Token).ConfigureAwait(false);
@@ -77,8 +77,8 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
                 bool transferred = false;
                 try
                 {
-                    // OpenSource уже проверил каноническое владение и независимо вычислил хеш защищённой копии.
-                    // Вторая полная проверка файла здесь без необходимости перечитала бы сжатый документ.
+                    // OpenSource already observed canonical ownership and independently hashed its guarded copy.
+                    // A second full file verification here would needlessly reread the compressed document.
                     var captured = await owner.ReadEditingSourceBindingAsync(access, linked.Token).ConfigureAwait(false);
                     if (!string.Equals(prepared.Sha256, captured.Artifact.Sha256, StringComparison.OrdinalIgnoreCase) ||
                         !await owner.RecheckEditingSourceAsync(access, captured, linked.Token).ConfigureAwait(false))
@@ -106,14 +106,14 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         { throw new DocumentContentException("Изображение изменилось. Обновите список вариантов."); }
         catch (Exception error)
         {
-            // Общее журналирование с запретом по умолчанию допускает только фиксированные операцию, исход и проверенный тип CLR.
+            // Common default-deny logging admits the fixed operation/outcome and reviewed CLR type only.
             logger.LogWarning("Standalone preview failed with {ExceptionType}", error.GetType().Name);
             throw new PreviewException("Не удалось открыть текущую страницу документа стенда. Обновите список вариантов.");
         }
         finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
     }
 
-    /// <summary>Освобождает только рабочую копию данного просмотрщика; окончательное содержимое архива не удаляется.</summary>
+    /// <summary>Releases only this viewer's working copy; canonical archive content is never removed.</summary>
     private async Task ReleaseSourceAsync()
     {
         if (source is null) return;
@@ -122,7 +122,7 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         source = null; sourceImage = null; binding = null;
     }
 
-    /// <summary>Отменяет собственную ограниченную отрисовку и дожидается её до освобождения источника; заимствованный поставщик остаётся у сборки зависимостей.</summary>
+    /// <summary>Cancels/drains finite owned render work before releasing its source; borrowed provider remains composition-owned.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync) return new(shutdown ??= DrainAsync());

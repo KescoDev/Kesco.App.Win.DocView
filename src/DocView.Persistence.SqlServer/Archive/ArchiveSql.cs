@@ -1,6 +1,6 @@
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Контракты чтения, совместимые с SQL Server 2008 R2 и прослеженные до FolderDALC и DocumentDALC прежней реализации.</summary>
+/// <summary>SQL Server 2008 R2-compatible read contracts traced to FolderDALC and DocumentDALC in the legacy reference.</summary>
 /// <remarks>Normal Work visibility stays in legacy views/functions. Incoming shared memberships use the separate
 /// SharedFolderSql provider with independent shared-grant and document guards; they never broaden this Work contract.</remarks>
 internal static class ArchiveSql
@@ -47,7 +47,7 @@ internal static class ArchiveSql
     // ROW_NUMBER works on SQL Server 2008 R2. Work-item ID makes ties stable across pages.
     internal static string Documents => DocumentsFor(DocView.Domain.DocumentSort.Default);
 
-    /// <summary>Сортирует всё разрешённое представление до ограниченного разбиения на страницы SQL 2008 R2.</summary>
+    /// <summary>Orders the full authorized projection before bounded SQL2008R2 paging.</summary>
     internal static string DocumentsFor(DocView.Domain.DocumentSort sort) => $$"""
         ;
         WITH Visible AS (

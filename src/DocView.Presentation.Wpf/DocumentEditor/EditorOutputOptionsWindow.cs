@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежние флажки применения для зафиксированного набора страниц и конфигурации вывода.</summary>
+/// <summary>Legacy Apply checkboxes for one captured page set and output configuration.</summary>
 /// <remarks>Owns the detached mask model and actual closure signal; OK returns a captured intent without
 /// executing it. The surface observes this modeless child under a finite deadline and owns command dispatch.</remarks>
 internal sealed class EditorOutputOptionsWindow : Window
@@ -42,6 +42,6 @@ internal sealed class EditorOutputOptionsWindow : Window
             AutomationProperties.SetAutomationId(check, "Editor.Apply." + property); panel.Children.Add(check);
         }
     }
-    /// <summary>Завершается после фактического закрытия, включая истечение срока и отмену через родительский адаптер.</summary>
+    /// <summary>Completes after real closure, including timeout/cancellation closed by the parent adapter.</summary>
     internal Task PickAsync() { Show(); return completion.Task; }
 }

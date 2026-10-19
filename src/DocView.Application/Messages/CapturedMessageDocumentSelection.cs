@@ -3,20 +3,20 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Неизменные источник, исполнитель и документы; источник вне Work не получает выдуманную принадлежность Work.</summary>
+/// <summary>Immutable source/actor/documents; a non-Work origin never acquires fabricated Work membership.</summary>
 public sealed record CapturedMessageDocumentSelection
 {
-    /// <summary>Исходный контекст полномочий источника, независимый от последующей навигации.</summary>
+    /// <summary>Original source authorization context, independent of subsequent navigation.</summary>
     public DocumentReadContext Context { get; }
-    /// <summary>Подтверждённый реальный отправитель; действие от чужого имени не заменяет эту личность.</summary>
+    /// <summary>Authenticated real sender; acting-for never replaces this identity.</summary>
     public int ActorId { get; }
-    /// <summary>Исходный замещаемый владелец Work либо реальный оператор.</summary>
+    /// <summary>Original substituted Work owner, otherwise the real operator.</summary>
     public int ActingForEmployeeId => Context is WorkDocumentContext work ? work.Folder.EmployeeId : ActorId;
-    /// <summary>Зафиксированные упорядоченные идентификаторы в пределах исходного контракта на 100 документов.</summary>
+    /// <summary>Captured ordered identities, limited by the original100-document contract.</summary>
     public ImmutableArray<int> DocumentIds { get; }
-    /// <summary>Только выбор Work с явными полномочиями управления разрешает исходную операцию SendAndDel.</summary>
+    /// <summary>Only an explicitly manageable Work selection permits the original SendAndDel workflow.</summary>
     public WorkFolderKey? RemovalSource { get; }
-    /// <summary>Проверяет и фиксирует только метаданные; DTO не даёт оснований предполагать полномочия и последствия.</summary>
+    /// <summary>Validates/captures metadata only; no authority or effects are inferred from a DTO.</summary>
     public CapturedMessageDocumentSelection(DocumentReadContext context, int actorId, IEnumerable<int> documentIds, bool canRemoveWork = false)
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId);
@@ -28,7 +28,7 @@ public sealed record CapturedMessageDocumentSelection
         Context = context; ActorId = actorId; DocumentIds = ids;
         RemovalSource = canRemoveWork ? ((WorkDocumentContext)context).Folder : null;
     }
-    /// <summary>Только допустимые для источника контексты БД; строки файлов, почты и факсов не представляются архивными документами.</summary>
+    /// <summary>Source-valid database contexts only; files/mail/fax rows never masquerade as archive documents.</summary>
     public static bool Supports(DocumentReadContext? context) => context is WorkDocumentContext or CatalogDocumentContext or DocumentNodeContext or SearchResultsContext or SharedDocumentContext;
     /// <inheritdoc />
     public override string ToString() => nameof(CapturedMessageDocumentSelection);

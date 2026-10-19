@@ -3,10 +3,10 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Явное включение оформлений PDF в содержимое средствами формата до передачи итоговых отсчётов исходной сетки кодированию TIFF.</summary>
+/// <summary>Explicit native PDF-appearance Burn before the resulting source-grid samples enter TIFF encoding.</summary>
 internal sealed partial class PdfTiffOutputSource
 {
-    /// <summary>Возвращает наличие AP библиотеки; пустой допустимый Burn обходится без копии, иначе владеет одной временной страницей допуска.</summary>
+    /// <summary>Returns whether native AP remain; empty valid Burn avoids a copy, otherwise owns one transient admission page.</summary>
     /// <remarks>Appearance generation is bounded and repeated at write, with separate cumulative budgets.
     /// This avoids retaining every page/AP between passes. Late flatten/decode failures still belong to
     /// the output owner's registered cleanup and do not alter the source or switch layer policy.</remarks>
@@ -16,7 +16,7 @@ internal sealed partial class PdfTiffOutputSource
         if (originalCount is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
         var removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.ToHashSet();
         if (removed.Any(ordinal => ordinal < 0 || ordinal >= originalCount)) throw new FileMetadataMismatchException();
-        // Ни одна правка не игнорируется: любая целевая или новая отметка должна пройти обычный путь редактирования внешним кодом.
+        // No edit is ignored here: any target/new mark must pass the ordinary native authoring path.
         if (originalCount == removed.Count && intent.Edits.IsDefaultOrEmpty) return false;
         var copy = CreateBurnCopy(intent, budget, monochromeBase: false, token, out int count);
         try
@@ -29,7 +29,7 @@ internal sealed partial class PdfTiffOutputSource
         finally { fpdfview.FPDF_CloseDocument(copy); }
     }
 
-    /// <summary>Передаёт только окончательную непрозрачную область после общих проверок объединения и точности; закрывает временный PDF до плиток TIFF.</summary>
+    /// <summary>Transfers only the final opaque ROI after shared native flatten/fidelity checks; closes the temporary PDF before TIFF tiles.</summary>
     private PdfBaseRaster CreateBurnRaster(NativeOutputPage intent, CancellationToken token)
     {
         var copy = CreateBurnCopy(intent, writeBudget, monochromeBase: true, token, out int count);
@@ -43,7 +43,7 @@ internal sealed partial class PdfTiffOutputSource
         finally { fpdfview.FPDF_CloseDocument(copy); }
     }
 
-    /// <summary>Передаёт закрытый одностраничный документ вызывающей стороне после создания и удаления исходных целей; получатель обязан закрыть его.</summary>
+    /// <summary>Transfers a private one-page document to the caller after original-target authoring/removals; caller must close it.</summary>
     /// <remarks>Monochrome rendering occurs only in the write pass and precedes coloured AP. Original
     /// source boxes/rotation remain unchanged; user crop/flips/turns are deferred to TIFF tile encoding.
     /// Failed construction destroys the copy locally; initialized library/source document are borrowed.</remarks>

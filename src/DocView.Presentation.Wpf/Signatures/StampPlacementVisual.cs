@@ -11,13 +11,13 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Временный слой штампа зафиксированного кадра внутри существующей области страницы без отрисовки и работы БД при движении указателя.</summary>
+/// <summary>Transient captured-frame stamp layer inside the existing page viewport; no rendering/DB work on pointer motion.</summary>
 /// <remarks>The surface owns this visual only until proposal/cancel. Copies each bounded base/stamp image once;
 /// pointer changes update an affine matrix. It borrows the portable model, which the interaction adapter disposes.
 /// Source/page/viewport invalidation resolves cancellation and releases every pixel reference and listener.</remarks>
 internal sealed class StampPlacementVisual : Grid, IDisposable
 {
-    /// <summary>Предоставляет интерактивную область указателя средствам доступности и ограниченным сценариям интерфейса; один Grid не имеет объекта автоматизации.</summary>
+    /// <summary>Exposes the interactive pointer surface to accessibility and bounded GUI scenarios; Grid alone has no peer.</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new PlacementPeer(this);
 
     private sealed class PlacementPeer(StampPlacementVisual owner) : FrameworkElementAutomationPeer(owner)

@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class ProcessEditingArtifactProvider
 {
-    /// <summary>Явно сопоставляет зафиксированное намерение преобразования Domain для закрытого вывода и просмотра; неопределённые значения не становятся Preserve.</summary>
+    /// <summary>Maps captured Domain conversion intent explicitly for both private output and preview; undefined values cannot become Preserve.</summary>
     private static NativePixelColor NativeColor(EditingColorMode color) => color switch
     {
         EditingColorMode.Preserve => NativePixelColor.Preserve,

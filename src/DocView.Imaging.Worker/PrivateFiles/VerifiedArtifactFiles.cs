@@ -4,12 +4,12 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Общая реализация потоковой передачи и хеширования для изолированного закрытого хранения и промежуточного размещения архива стенда.</summary>
+/// <summary>Shared streaming/hash implementation for isolated private retention and stand archive staging.</summary>
 /// <remarks>Callers validate and lock their ownership scopes before entering. All handles and pooled bytes
 /// are owned here and closed before return. This neither decodes native content nor grants cleanup authority.</remarks>
 internal static class VerifiedArtifactFiles
 {
-    /// <summary>Исключительно создаёт цель и фиксирует создание до потоковой передачи; неопределённость сохраняет частичные подтверждения.</summary>
+    /// <summary>Exclusively creates a target and records creation before streaming; uncertainty retains partial evidence.</summary>
     internal static void Copy(string source, string target, PrivateSaveArtifactDescriptor expected, Action recordCreation)
     {
         using var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 128 * 1024, FileOptions.SequentialScan);
@@ -34,7 +34,7 @@ internal static class VerifiedArtifactFiles
         finally { ArrayPool<byte>.Shared.Return(buffer, clearArray: true); }
     }
 
-    /// <summary>Независимо перечитывает физическое содержимое; суффикс, время и успешное копирование сами по себе не доказывают готовность.</summary>
+    /// <summary>Independently rereads physical content; no suffix, timestamp or successful copy alone proves readiness.</summary>
     internal static void Verify(string path, PrivateSaveArtifactDescriptor expected)
     {
         PrivateOwnedFileScope.RejectReparse(path);

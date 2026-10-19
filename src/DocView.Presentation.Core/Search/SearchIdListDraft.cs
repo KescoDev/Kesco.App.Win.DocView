@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Отдельный исходный список редактора идентификаторов документов, сохраняющий импортированные элементы вместо незаметной фильтрации.</summary>
+/// <summary>Detached source document-ID editor list, preserving imported tokens instead of silently filtering them.</summary>
 /// <remarks>Source КодДокументаSearchForm supplies Add/Delete/single-row selection and prepends pending text on OK.
 /// DIV-041 retains ten-digit Int32 identities and malformed imported tokens for explicit correction/review.
 /// This model never executes a search, parses XML, grants access or drops a condition.</remarks>
@@ -11,18 +11,18 @@ public sealed class SearchIdListDraft
     private readonly string original;
     private readonly List<string> items;
     private bool changed;
-    /// <summary>Текущий снимок отображения; элементы могут быть неверными, и View не должен их скрывать.</summary>
+    /// <summary>Current display snapshot; tokens may be invalid and must not be hidden by the View.</summary>
     public IReadOnlyList<string> Items => items.AsReadOnly();
-    /// <summary>Незафиксированное поле ввода; отмена отбрасывает его вместе со всем черновиком.</summary>
+    /// <summary>Uncommitted input box; Cancel discards it along with this whole draft.</summary>
     public string Pending { get; set; } = "";
-    /// <summary>Копирует ограниченный CSV без изменения пробелов, дубликатов, пустых или неверных импортированных элементов.</summary>
+    /// <summary>Copies bounded CSV without rewriting whitespace, duplicates, empty or malformed imported tokens.</summary>
     public SearchIdListDraft(string value)
     {
         if (value.Length > 110000) throw new ArgumentException("Слишком большой список кодов.");
         original = value; items = value.Length == 0 ? [] : [.. value.Split(',')];
         if (items.Count > 10000) throw new ArgumentException("Не более 10000 кодов документов.");
     }
-    /// <summary>Однократно добавляет новый допустимый точный идентификатор; повторное добавление сохраняет ожидающий текст, как в исходной системе.</summary>
+    /// <summary>Adds a new valid exact identity once; duplicate Add keeps pending text as the source did.</summary>
     public void Add()
     {
         string id = ValidPending();
@@ -30,13 +30,13 @@ public sealed class SearchIdListDraft
         if (items.Count >= 10000) throw new ArgumentException("Не более 10000 кодов документов.");
         items.Add(id); Pending = ""; changed = true;
     }
-    /// <summary>Удаляет только выбранный элемент; неверные импортированные элементы также требуют этого явного действия.</summary>
+    /// <summary>Deletes the selected token only; invalid imported tokens also require this explicit action.</summary>
     public void Remove(int index)
     {
         if (index < 0 || index >= items.Count) throw new ArgumentOutOfRangeException(nameof(index));
         items.RemoveAt(index); changed = true;
     }
-    /// <summary>При отсутствии изменений возвращает точный исходный CSV, иначе исходный список с ожидающим вводом в начале без незаметной очистки неверных элементов.</summary>
+    /// <summary>Returns the exact original CSV on a no-op, otherwise the source pending-first list without silent invalid-token cleanup.</summary>
     public string Value()
     {
         if (string.IsNullOrWhiteSpace(Pending))

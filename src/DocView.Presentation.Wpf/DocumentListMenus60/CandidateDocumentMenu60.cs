@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Команды кандидатов похожести и циклов: права остаются доступны при запрете показа.</summary>
+/// <summary>Similar/loop candidate commands: Rights remains available when Show is unauthorized.</summary>
 internal static class CandidateDocumentMenu60
 {
     internal static void Install(DataGrid grid, Func<object?, int?> identity, Func<int, bool> canShow,

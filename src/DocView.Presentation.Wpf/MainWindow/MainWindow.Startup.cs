@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
     private readonly CancellationTokenSource scannerStartupLifetime = new();
     private readonly CancellationTokenSource startupLifetime = new();
 
-    /// <summary>Владеет начальными чтениями настроек и навигации до фиксации командами согласованной рабочей области.</summary>
+    /// <summary>Owns the initial preferences/navigation reads before commands can capture a coherent workspace.</summary>
     /// <remarks>Loaded awaits the same task and shutdown joins it after cancelling/draining its child owners.
     /// Readiness is released even after a failed dependency so existing refresh/error recovery remains available.
     /// Catalog/read controllers retain their own cancellation/deadline contracts; no worker timeout is widened.</remarks>
@@ -48,7 +48,7 @@ internal sealed partial class MainWindow
                 if (closing) return;
                 await OpenUdcCallbackAsync();
                 if (closing) return;
-                // Заблаговременное обнаружение каталогов имеет собственное ожидаемое время жизни и не удерживает готовность рабочей области.
+                // Eager directory discovery has its own joined lifetime and does not hold workspace readiness.
                 scannerStartupTask = InitializeScannerFolders60Async();
             });
         }

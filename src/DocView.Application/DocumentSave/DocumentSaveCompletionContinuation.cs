@@ -3,26 +3,26 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Текущая цель исходной ожидающей связи, доступная для явной проверки; новая идентичность связи не разрешается.</summary>
+/// <summary>Current explicitly reviewable target for an original pending link; no new link identity is authorized.</summary>
 public sealed record DocumentSaveCompletionLink(DocumentPropertySnapshot Target, CatalogLinkDirection Direction,
     int? FieldId, bool AlreadyPresent)
 {
-    /// <summary>Исключает реквизиты лиц и документов из случайной диагностики.</summary>
+    /// <summary>Keeps personal/document requisites out of incidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveCompletionLink);
 }
 
-/// <summary>Неисполняемая проверка одного сохранённого файла и его исходных ещё обязательных действий завершения.</summary>
+/// <summary>Non-executable review of one saved file and its original still-required completion actions.</summary>
 /// <remarks>Used by recovery presentation. Revision is adapter-owned whole-state evidence, not a native SQL
 /// version or idempotency key. No source lease, filename, page graph or dispatch request is included.</remarks>
 public sealed record DocumentSaveCompletionReview(Guid OperationId, DocumentReadContext Origin, long Revision,
     DocumentSaveProbe Content, DocumentSaveRequiredSteps Required, DocumentSaveMode Mode, Guid StageToken, DocumentPropertyDraft OriginalProperties,
     ImmutableArray<DocumentSaveCompletionLink> Links, DocumentSaveFax? Fax)
 {
-    /// <summary>Текущие явные подтверждения перед недостающими изменениями лиц; не наследуются от потерянного запроса.</summary>
+    /// <summary>Current explicit confirmations needed before missing person changes; never inherited from a lost request.</summary>
     public ImmutableArray<DocumentPropertyIssue> RequiredConfirmations { get; init; } = [];
-    /// <summary>Только отсутствующие подтверждённые группы могут отправляться по явному одобрению.</summary>
+    /// <summary>Only absent confirmed groups may be submitted by explicit approval.</summary>
     public DocumentSaveRequiredSteps Missing => Required & ~Content.Completed;
-    /// <summary>Проверяет замкнутую структуру проверки; адаптер независимо проверяет фактические полномочия и все версии.</summary>
+    /// <summary>Checks closed review shape; adapter must independently verify actual authority and all revisions.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Origin); ArgumentNullException.ThrowIfNull(Content);
@@ -47,15 +47,15 @@ public sealed record DocumentSaveCompletionReview(Guid OperationId, DocumentRead
             RequiredConfirmations.Distinct().Count() != RequiredConfirmations.Length)
             throw new ArgumentException("Invalid completion confirmations.");
     }
-    /// <summary>Не раскрывает свойства документа и контрольные отпечатки в журнале.</summary>
+    /// <summary>Does not expose document properties or integrity fingerprints to logging.</summary>
     public override string ToString() => nameof(DocumentSaveCompletionReview);
 }
 
-/// <summary>Явное одобрение пользователем точной текущей проверки; новый идентификатор ограничивает единственную попытку недостающей группы.</summary>
+/// <summary>Explicit user approval of exact current review; fresh identity fences this one missing-group attempt.</summary>
 public sealed record DocumentSaveCompletionApproval(Guid AttemptId, DocumentSaveCompletionReview Review,
     ImmutableArray<DocumentPropertyIssue> Confirmations)
 {
-    /// <summary>Проверяет только структуру; поставщик обязан сопоставить всё фактическое проверенное состояние непосредственно перед действиями.</summary>
+    /// <summary>Validates shape only; provider must match the entire actual reviewed state immediately before effects.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Review); Review.Validate();
@@ -64,17 +64,17 @@ public sealed record DocumentSaveCompletionApproval(Guid AttemptId, DocumentSave
             Confirmations.Distinct().Count() != Confirmations.Length || Review.RequiredConfirmations.Any(value => !Confirmations.Contains(value)))
             throw new ArgumentException("Invalid completion approval.");
     }
-    /// <summary>Не допускает одобренные значения в случайную диагностику.</summary>
+    /// <summary>Keeps approved values out of incidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveCompletionApproval);
 }
 
-/// <summary>Необязательная возможность завершения с явной проверкой; реальные серверные адаптеры не реализуют этот интерфейс.</summary>
+/// <summary>Optional explicitly reviewed completion capability; native server adapters do not implement this port.</summary>
 /// <remarks>Caller owns awaited tasks/cancellation. Stand adapter serializes under its existing finite queue/gate.
 /// Recovery never calls ContinueAsync. No content save, source cleanup or optional action belongs to this port.</remarks>
 public interface IDocumentSaveCompletionContinuation
 {
-    /// <summary>Независимо проверяет точное содержимое журнала и текущие сведения завершения и цели, без записи.</summary>
+    /// <summary>Independently verifies exact journal-owned content and current completion/target facts, without writes.</summary>
     Task<DocumentSaveCompletionReview> ReadCompletionAsync(DocumentSaveJournalEntry entry, CancellationToken token);
-    /// <summary>Ограничивает одну явную попытку до выполнения только недостающих групп; исключение после частичного выполнения сохраняет наблюдаемую маску.</summary>
+    /// <summary>Fences one explicit attempt before performing only missing groups; partial exception preserves observed mask.</summary>
     Task<DocumentSaveRequiredSteps> ContinueCompletionAsync(DocumentSaveCompletionApproval approval, CancellationToken token);
 }

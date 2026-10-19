@@ -8,7 +8,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentSaveWindow
 {
-    /// <summary>Наблюдаемое закрытие владельцем и отменой; устойчивые результаты сохранения остаются у координатора.</summary>
+    /// <summary>Observed owner/cancellation close; durable save outcomes remain owned by the coordinator.</summary>
     public async Task CloseOwnedAsync()
     {
         Dispatcher.VerifyAccess();
@@ -27,7 +27,7 @@ internal sealed partial class DocumentSaveWindow
         shutdown = CloseCoreAsync(); await shutdown;
     }
 
-    /// <summary>Завершает инициализацию и все собственные команды и предупреждения до фактического закрытия HWND; ошибка допускает повтор.</summary>
+    /// <summary>Drains initialization and all owned commands/prompts before the actual HWND closes; failure allows retry.</summary>
     private async Task CloseCoreAsync()
     {
         try

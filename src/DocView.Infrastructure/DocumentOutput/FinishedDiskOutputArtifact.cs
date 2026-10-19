@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Узкая граница готового файла; удерживает уже открытый закрытый дескриптор чтения и удержание существующего владельца.</summary>
+/// <summary>Narrow finished-file bridge; pins an already opened private read handle and the existing owner's hold.</summary>
 /// <remarks>Trusted preparation owner transfers an async, read-only FileStream without external write sharing.
 /// Delete sharing may permit descriptor movement while this handle retains the original file identity/bytes.
 /// No UI path is accepted or reopened, no renderer/store/audit is invented. The owner
@@ -30,7 +30,7 @@ public sealed class FinishedDiskOutputArtifact : IDiskOutputArtifactLease
         this.source = source; this.releaseHold = releaseHold;
     }
 
-    /// <summary>Передаёт заимствование локального завершённого файла без допуска архивного аудита.</summary>
+    /// <summary>Transfers a local completed-file borrow; supplies no archive audit admission.</summary>
     public static FinishedDiskOutputArtifact BorrowLocal(DiskOutputPreparationRequest preparation, FileStream source,
         long length, Func<CancellationToken, ValueTask> releaseHold)
     {
@@ -39,7 +39,7 @@ public sealed class FinishedDiskOutputArtifact : IDiskOutputArtifactLease
         return new(preparation, source, length, null, releaseHold);
     }
 
-    /// <summary>Передаёт архивное заимствование от доверенного владельца аудита и отметки; не выполняет и не подтверждает SQL.</summary>
+    /// <summary>Transfers an archive borrow from a trusted audit/mark owner; this does not execute or prove SQL.</summary>
     public static FinishedDiskOutputArtifact BorrowArchive(DiskOutputPreparationRequest preparation, FileStream source,
         long length, DiskArchivePreparation admission, Func<CancellationToken, ValueTask> releaseHold)
     {

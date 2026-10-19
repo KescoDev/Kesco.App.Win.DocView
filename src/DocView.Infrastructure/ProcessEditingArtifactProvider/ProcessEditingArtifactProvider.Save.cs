@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class ProcessEditingArtifactProvider
 {
-    /// <summary>Копирует только доверенный, проверенный хранилищем путь сопутствующего файла в новый независимо защищённый артефакт поставщика.</summary>
+    /// <summary>Copies only a trusted store-verified companion path into a new independently guarded provider artifact.</summary>
     /// <remarks>Called internally by ProcessDocumentSaveArtifactStore while its bounded copy gate is held;
     /// no UI path/picker ticket is manufactured. Existing worker preparation rechecks exact format, pages,
     /// bytes and hash, and owns partial cleanup on error. Caller owns the returned newly registered lease.</remarks>
@@ -16,7 +16,7 @@ public sealed partial class ProcessEditingArtifactProvider
         return RunPreparationAsync(ct => PrepareOneAsync(path, artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF",
             artifact.Bytes, artifact.Pages, ct, artifact.Sha256), token);
     }
-    /// <summary>Предоставляет точный защищённый результат формата изолированному процессу устойчивого копирования без передачи владения источником.</summary>
+    /// <summary>Lends one exact sealed native output to an isolated durable-copy process without transferring source ownership.</summary>
     /// <remarks>Called only by ProcessDocumentSaveArtifactStore after B13 preparation. The existing reader gate
     /// protects the source through actual worker exit; closing the provider/lease cancels and drains that reader.
     /// Metadata/token/format must match this provider's registered lease; no UI path or arbitrary source is accepted.

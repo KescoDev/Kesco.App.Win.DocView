@@ -3,14 +3,14 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Неизменные данные восстановления остатка; не позволяют воссоздать и повторить исходное пользовательское сохранение.</summary>
+/// <summary>Immutable remainder recovery capture; it cannot reconstruct or replay the original user save.</summary>
 /// <remarks>First contains only the scalar expected coordinator shape and selected artifact; Source holds
 /// the private original baseline needed for review. Technical adapters bind the actual native actor or
 /// simulator catalog. No UI draft, link/fax mutation request, path, pixels or SQL contract.</remarks>
 public sealed record DocumentSaveRemainderPersistenceCapture(Guid RetentionOperationId,
     DocumentSaveJournalEntry First, EditingDocumentSaveSource Source, DocumentSaveArtifact Remainder)
 {
-    /// <summary>Проверяет ограниченные структуры источника, первого сохранения и сопутствующего файла и совпадение механизма до создания устойчивого файла или сопоставления.</summary>
+    /// <summary>Validates finite source/first/companion shape and matching backend before any durable file or mapping is created.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(First); ArgumentNullException.ThrowIfNull(Source); ArgumentNullException.ThrowIfNull(Remainder);
@@ -30,29 +30,29 @@ public sealed record DocumentSaveRemainderPersistenceCapture(Guid RetentionOpera
             First.Artifact.Format != Remainder.Format || (long)First.Artifact.Pages + Remainder.Pages > DocumentEditingState.MaximumPages)
             throw new ArgumentException("Invalid durable remainder capture.");
     }
-    /// <summary>Исключает метаданные источника и закрытые отпечатки файлов из случайной диагностики.</summary>
+    /// <summary>Excludes source metadata and private file fingerprints from accidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderPersistenceCapture);
 }
 
-/// <summary>Срок жизни устойчивого сопутствующего файла, отдельный от завершения сохранённого документа и временного владения поставщика.</summary>
+/// <summary>Durable companion-file lifecycle, separate from saved-document completion and temporary provider ownership.</summary>
 public enum DocumentSaveRemainderPersistenceState
 {
-    /// <summary>Точное сопоставление существует до копирования; неполный или потерянный ответ требует проверки только чтением.</summary>
+    /// <summary>Exact mapping exists before copy; an incomplete/lost response requires readonly verification.</summary>
     Intent,
-    /// <summary>Независимо проверенный защищённый сопутствующий файл сохраняется после освобождения временного поставщика.</summary>
+    /// <summary>Independently verified sealed companion survives temporary-provider disposal.</summary>
     Sealed,
-    /// <summary>Приложение подтвердило явное решение об очистке до удаления точного принадлежащего ему файла.</summary>
+    /// <summary>Application confirmed an explicit cleanup disposition before exact owned file deletion.</summary>
     ReleaseRequested,
-    /// <summary>Очистка сопутствующего файла завершена; историческое сопоставление остаётся без разрешения удалять исходные или окончательные файлы.</summary>
+    /// <summary>Companion cleanup completed; historical mapping remains, without permission to delete any source/canonical file.</summary>
     Released
 }
 
-/// <summary>Устойчиво закреплённые вторые идентичность, источник и артефакт; перезапуск может сверить их, но не отправить повторно.</summary>
+/// <summary>Durably pinned second identity/source/artifact; restart may reconcile it but can never resubmit it.</summary>
 public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, DocumentSaveArtifact Artifact, DocumentEditingAccess Baseline)
 {
-    /// <summary>Фактический отказ координатора, наблюдённый до принятия; отсутствие журнала и догадка об отсутствии не подходят.</summary>
+    /// <summary>Actual coordinator rejection observed before acceptance; missing journal or guessed absence cannot populate it.</summary>
     public DocumentSaveResult? PreAdmissionRejection { get; init; }
-    /// <summary>Проверяет отдельный барьер замены на стенде по неизменным сведениям первого источника и содержимого; обновлённые токены заимствования допустимы.</summary>
+    /// <summary>Checks a distinct stand replacement barrier against immutable first-source/content facts; renewed lease tokens are allowed.</summary>
     /// <remarks>Document requisites may have changed after first completion and need fresh review. The original
     /// image revision, namespace and remainder content cannot change. This validation grants no submit authority.</remarks>
     public void Validate(DocumentSaveRemainderPersistenceCapture capture)
@@ -69,7 +69,7 @@ public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, Docume
             throw new ArgumentException("Invalid durable stand second-save capture.");
         if (PreAdmissionRejection is { } rejection) ValidateRejection(rejection);
     }
-    /// <summary>Требует точного ответа координатора из замкнутого набора об отсутствии отправки; одна структура не даёт новых полномочий отправки и очистки.</summary>
+    /// <summary>Requires the exact closed no-dispatch coordinator response, without granting new submit or cleanup authority by shape alone.</summary>
     public void ValidateRejection(DocumentSaveResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -80,19 +80,19 @@ public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, Docume
             result.FollowUpIssues.IsDefault || !result.FollowUpIssues.IsEmpty)
             throw new ArgumentException("Invalid second pre-admission rejection observation.");
     }
-    /// <summary>Исключает закрытые метаданные источника и артефакта из случайной диагностики.</summary>
+    /// <summary>Excludes private source/artifact metadata from incidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderSecondCapture);
 }
 
-/// <summary>Наблюдаемое закрытое состояние остатка, включая второй барьер даже при потере ответа журнала координатора.</summary>
+/// <summary>Observed private remainder state, including a second barrier even if its coordinator journal response was lost.</summary>
 public sealed record DocumentSaveRemainderPersistenceRecord(DocumentSaveRemainderPersistenceCapture Capture,
     DocumentSaveRemainderPersistenceState State, DocumentSaveRemainderSecondCapture? Second = null)
 {
-    /// <summary>Исключает закрытые метаданные восстановления и источника из случайной диагностики.</summary>
+    /// <summary>Excludes private recovery/source metadata from incidental diagnostics.</summary>
     public override string ToString() => nameof(DocumentSaveRemainderPersistenceRecord);
 }
 
-/// <summary>Закрытый адаптер сопоставления и файла остатка; без реальной или локальной перезаписи, очистки источника и изменения схемы SQL.</summary>
+/// <summary>Private companion mapping/file adapter; no native/local overwrite, source cleanup or SQL schema change.</summary>
 /// <remarks>The Application decision owner calls these asynchronous APIs under its bounded queue/deadline.
 /// Implementation owns isolated worker tasks, namespace/actor/ACL checks and conditional durable mapping.
 /// Retain records intent before copy, then independently verifies before Sealed. Failures retain evidence;
@@ -101,19 +101,19 @@ public sealed record DocumentSaveRemainderPersistenceRecord(DocumentSaveRemainde
 /// the exact companion after Application confirms first/second disposition; canonical/source files stay intact.</remarks>
 public interface IDocumentSaveRemainderPersistence
 {
-    /// <summary>Устойчиво удерживает точный новый сопутствующий файл; уже защищённую идентичность можно наблюдать, но не копировать повторно.</summary>
+    /// <summary>Durably retains the exact new companion; already sealed identity can be observed but not recopied.</summary>
     Task RetainAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
-    /// <summary>Читает ограниченный набор закрытых ожидающих сопоставлений без подготовки файлов и повторения сохранения.</summary>
+    /// <summary>Reads the bounded private pending mappings, without preparing files or replaying a save.</summary>
     Task<ImmutableArray<DocumentSaveRemainderPersistenceRecord>> ReadPendingAsync(CancellationToken token);
-    /// <summary>Проверяет одно точное принадлежащее ему сопоставление и файл, включая потерю подтверждения при закреплении.</summary>
+    /// <summary>Verifies one exact owned mapping/file, including an acknowledgment lost during sealing.</summary>
     Task<DocumentSaveRemainderPersistenceRecord> VerifyAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
-    /// <summary>Копирует проверенный сопутствующий файл в новый независимо принадлежащий рабочий источник; вызывающая сторона обязана удерживать и затем освободить его.</summary>
+    /// <summary>Copies a verified companion to a new independently owned working lease; caller must retain then dispose it.</summary>
     Task<IEditingArtifactLease> OpenAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
-    /// <summary>Закрепляет точный второй барьер до отправки; существующая или изменённая идентичность не даёт новых полномочий записи.</summary>
+    /// <summary>Pins the exact second barrier before submit; existing/changed identity never becomes a new write authority.</summary>
     Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token);
-    /// <summary>Сохраняет фактический отказ координатора до допуска только после подтверждения отсутствия закрытой операции; не выводит отказ из отсутствия журнала.</summary>
+    /// <summary>Persists an actual pre-admission coordinator rejection only after private operation absence; never infers it from a missing journal.</summary>
     Task ObserveSecondRejectionAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second,
         DocumentSaveResult rejection, CancellationToken token);
-    /// <summary>Записывает явное решение очистки, затем удаляет только доказанно принадлежащий сопутствующий файл, сохраняя исторические подтверждения.</summary>
+    /// <summary>Records explicit cleanup disposition then deletes only the proven owned companion, preserving historical evidence.</summary>
     Task ReleaseAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token);
 }

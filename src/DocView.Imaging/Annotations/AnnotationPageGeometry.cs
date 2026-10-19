@@ -2,10 +2,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Общее преобразование краёв источника для просмотра аннотаций и включения в плиточный растр, исключающее разные правила обрезки, отражения и поворота.</summary>
+/// <summary>Shared source-edge map for annotation preview and tiled Burn, avoiding independent crop/flip/rotation conventions.</summary>
 internal static class AnnotationPageGeometry
 {
-    /// <summary>Объединяет обрезку, отражения исходных осей и поворот по часовой стрелке; выходные размеры могут описывать уменьшенный просмотр и исходную страницу.</summary>
+    /// <summary>Composes crop, original-axis flips and clockwise rotation; output dimensions can represent a scaled preview or native page.</summary>
     internal static AnnotationRasterTransform Map(PageRenderRegion region, int turns, int width, int height)
     {
         (double X, double Y) Transform(double x, double y)

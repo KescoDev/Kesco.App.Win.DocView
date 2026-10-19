@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Исходный поиск локального сервера выполняется один раз для собственного каталога, включая ошибки и отмену.</summary>
+/// <summary>Original local server discovery is attempted once per owned catalog, including failures and cancellation.</summary>
 /// <remarks>Preserves the source's five positional columns. Never substitutes archive table reads for original replication effects.</remarks>
 public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, IOriginalArchiveDiscoveryExecutor discovery) : IExternalArchiveServerReader
 {
@@ -20,7 +20,7 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
         {
             if (read is not null && owner != actor) throw new DeliveryRefusalException(DeliveryIssue.Denied);
             if (read is null) { owner = actor; return read = ReadCoreAsync(actor, token); }
-            // Инициирующий владелец ожидает согласованной отмены SQL и освобождения ресурсов, а не отсоединённого WaitAsync.
+            // The initiating owner awaits cooperative SQL cancellation and resource drain, not a detached WaitAsync.
             return read.IsCompleted ? read : read.WaitAsync(token);
         }
     }
@@ -37,7 +37,7 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
         foreach (var row in rows)
         {
             if (row is not IDictionary<string, object> fields || fields.Count != 5) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
-            // DapperRow сохраняет порядок полей чтения, соответствующий пяти позициям IDataRecord прежнего приложения.
+            // DapperRow preserves reader field order, matching the five IDataRecord ordinals used in legacy.
             var values = fields.Values.ToArray();
             if (values[0] is not int id || id <= 0 || values.Skip(1).Any(value => value is not string))
                 throw new DeliveryRefusalException(DeliveryIssue.Unavailable);

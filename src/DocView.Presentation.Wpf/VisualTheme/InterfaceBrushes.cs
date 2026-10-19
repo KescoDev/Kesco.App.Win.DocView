@@ -4,7 +4,7 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Изменяемые кисти оформления во владении Dispatcher. Используются только явными вызовами интерфейса; пиксели документа не меняются.</summary>
+/// <summary>Dispatcher-owned mutable chrome brushes. Only explicit UI call sites use these; document pixels stay untouched.</summary>
 /// <remarks>Each entry remembers its original color for exact Legacy restoration. Color changes repaint existing
 /// controls/templates without replacing controls, bindings, selections, data or virtualization.</remarks>
 internal static class InterfaceBrushes
@@ -18,7 +18,7 @@ internal static class InterfaceBrushes
         internal Entry(Color color)
         {
             Color = color;
-            // Привязка предотвращает замораживание этой общей изменяемой кисти палитры при фиксации Style/Template.
+            // A binding prevents Style/Template sealing from freezing this shared live palette brush.
             System.Windows.Data.BindingOperations.SetBinding(Brush, SolidColorBrush.ColorProperty,
                 new System.Windows.Data.Binding(nameof(Color)) { Source = this, Mode = System.Windows.Data.BindingMode.OneWay });
         }

@@ -3,27 +3,27 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Независимое от среды смысловое цветовое состояние пассивного сообщения; не даёт прав и не меняет отметку прочтения.</summary>
+/// <summary>Portable semantic color state of one passive message; it grants no permission and changes no read mark.</summary>
 public enum MessageDisplayTone
 {
-    /// <summary>Сведения о выбранном изображении, сотруднике или времени отсутствуют либо не относятся к текущему контексту сообщения.</summary>
+    /// <summary>The selected image/actor/clock facts are absent or do not belong to the current message context.</summary>
     Unavailable,
-    /// <summary>Сообщение не новее фактически выбранного изображения.</summary>
+    /// <summary>The message is not newer than the actual selected image.</summary>
     Older,
-    /// <summary>Новое непрочитанное сообщение от текущего сотрудника.</summary>
+    /// <summary>A newer unread message from the current employee.</summary>
     OwnUnread,
-    /// <summary>Новое непрочитанное сообщение от другого установленного сотрудника.</summary>
+    /// <summary>A newer unread message from another identified employee.</summary>
     OtherUnread,
-    /// <summary>Новое прочитанное сообщение от текущего сотрудника.</summary>
+    /// <summary>A newer read message from the current employee.</summary>
     OwnRead,
-    /// <summary>Новое прочитанное сообщение от другого установленного сотрудника.</summary>
+    /// <summary>A newer read message from another identified employee.</summary>
     OtherRead
 }
 
-/// <summary>Точный выбор цвета InfoStyle исходной системы по уже загруженным данным, независимый от кистей WPF и выполнения базы данных.</summary>
+/// <summary>Exact source InfoStyle color decision from already-loaded facts, independent of WPF brushes and database execution.</summary>
 public static class MessageDisplay
 {
-    /// <summary>Сравнивает местное время сообщения с сохранённым UTC на существующей целочасовой основе отображения поставщика.</summary>
+    /// <summary>Compares message wall time with saved UTC in the existing provider's current whole-hour display basis.</summary>
     /// <remarks>SqlMessageReader already applies this offset; no new SQL or timestamp rewrite occurs here.
     /// Missing/sentinel actor/image/sender/clock facts are neutral per DIV-139, never inferred from a folder or document date.</remarks>
     public static MessageDisplayTone Tone(DocumentMessage message, int? actorId, DateTime? savedUtc, int? offsetHours)
@@ -44,39 +44,39 @@ public static class MessageDisplay
     }
 }
 
-/// <summary>Постоянная строка представления с заимствованным неизменяемым сообщением; смена одного цветового состояния сохраняет выбор и прокрутку.</summary>
+/// <summary>Stable view row borrowing an immutable message; changing only its portable tone preserves selection and scroll.</summary>
 /// <remarks>Owned by the message ViewModel on its presentation context; no body strings are copied and no personal value is logged.</remarks>
 public sealed class DocumentMessageDisplayRow : INotifyPropertyChanged
 {
-    /// <summary>Создаёт строку представления по существующему ограниченному чтению без внешних ресурсов.</summary>
+    /// <summary>Creates one presentation row from an existing bounded read, without external resources.</summary>
     public DocumentMessageDisplayRow(DocumentMessage message, MessageDisplayTone tone)
     {
         ArgumentNullException.ThrowIfNull(message); Message = message; Tone = tone;
     }
-    /// <summary>Заимствованное неизменяемое фактическое сообщение; данные отображения, не разрешение доступа.</summary>
+    /// <summary>Borrowed immutable actual message; this is display data, never an authorization grant.</summary>
     public DocumentMessage Message { get; }
-    /// <summary>Независимое от среды текущее цветовое решение, пересчитываемое только по соответствующим сведениям о сотруднике, изображении и времени.</summary>
+    /// <summary>Portable current color decision, recomputed only from matching actor/image/clock facts.</summary>
     public MessageDisplayTone Tone { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Владелец меняет цвет без замены строки и потери выбранного сообщения.</summary>
+    /// <summary>Owner changes a color without replacing this row and losing the selected message.</summary>
     internal void SetTone(MessageDisplayTone tone)
     {
         if (Tone == tone) return;
         Tone = tone; PropertyChanged?.Invoke(this, new(nameof(Tone)));
     }
-    /// <summary>Точный существующий идентификатор сообщения только для выбора и специальных возможностей.</summary>
+    /// <summary>Exact existing message identity, used only for selection/accessibility.</summary>
     public int Id => Message.Id;
-    /// <summary>Заимствованный исходный текст только для вывода в интерфейсе.</summary>
+    /// <summary>Borrowed original body; UI output only.</summary>
     public string Body => Message.Body;
-    /// <summary>Существующее время отображения поставщика без повторного преобразования часового пояса.</summary>
+    /// <summary>Existing provider display time, without another timezone conversion.</summary>
     public DateTime SentAt => Message.SentAt;
-    /// <summary>Заимствованная подпись отправителя только для вывода в интерфейсе.</summary>
+    /// <summary>Borrowed sender caption; UI output only.</summary>
     public string Sender => Message.Sender;
-    /// <summary>Заимствованная подпись получателя только для вывода в интерфейсе.</summary>
+    /// <summary>Borrowed recipient caption; UI output only.</summary>
     public string Recipients => Message.Recipients;
-    /// <summary>Фактическая наблюдаемая отметка прочтения; оформление её не меняет.</summary>
+    /// <summary>Actual observed read mark; formatting never changes it.</summary>
     public bool IsRead => Message.IsRead;
-    /// <summary>Предотвращает раскрытие заимствованного сообщения при случайной подстановке в диагностику.</summary>
+    /// <summary>Prevents incidental diagnostic interpolation from exposing the borrowed message.</summary>
     public override string ToString() => nameof(DocumentMessageDisplayRow);
 }

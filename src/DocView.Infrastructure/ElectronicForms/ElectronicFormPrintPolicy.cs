@@ -6,10 +6,10 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Точное исходное ветвление; HTML требует исходного средства отрисовки печатного шаблона без запасного экспериментального IE.</summary>
+/// <summary>Exact source branching; HTML requires its original print-template renderer, never an IE POC fallback.</summary>
 public static class ElectronicFormPrintPolicy
 {
-    /// <summary>Строит исходные метаданные PrintUrl без сети, отрисовки и печати; противоречивые существующие идентификаторы отклоняются.</summary>
+    /// <summary>Builds original PrintUrl metadata without network/renderer/print side effects; contradictory existing IDs are refused.</summary>
     public static ElectronicFormHtmlPrintCommand Html(ElectronicFormPrintFacts facts, ElectronicFormPrintTemplate template, IEnumerable<string> allowedOrigins)
     {
         facts.Validate(); template.Validate();
@@ -39,20 +39,20 @@ public static class ElectronicFormPrintPolicy
             return url + (url.EndsWith('?') || url.EndsWith('&') ? "" : new Uri(url).Query.Length == 0 ? "?" : "&") + key + "=" + value;
         }
     }
-    /// <summary>Строит исходную команду отчёта только для типа один с логическим путём отчёта.</summary>
+    /// <summary>Constructs the original report command only for type one with a logical report path.</summary>
     public static ElectronicFormReportCommand Report(ElectronicFormPrintFacts facts, ElectronicFormPrintTemplate template,
         string? endpoint, IEnumerable<string> allowedOrigins, Guid scopeId, DateTime capturedNow)
     {
         facts.Validate(); template.Validate();
         if (!facts.Templates.Contains(template)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
         if (template.PrintType != 1 || template.Url.StartsWith("http", StringComparison.Ordinal))
-            throw new DeliveryRefusalException(DeliveryIssue.Unavailable); // Исходный контракт шаблона печати HTML/IE отложен.
+            throw new DeliveryRefusalException(DeliveryIssue.Unavailable); // Original HTML/IE print-template contract is deferred.
         var command = new ElectronicFormReportCommand(scopeId, facts.Document.DocumentId, template.FormId,
             Fingerprint(facts, template), template.Url, endpoint ?? "", [.. allowedOrigins], capturedNow.ToString(CultureInfo.CurrentCulture), template.PaperSize);
         try { command.Validate(); } catch (ArgumentException) { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
         return command;
     }
-    /// <summary>Клиентский хеш фактических зафиксированных метаданных источника; в поле версии БД не записывается.</summary>
+    /// <summary>Client digest over actual captured source metadata; never written to a database version field.</summary>
     public static string Fingerprint(ElectronicFormPrintFacts facts, ElectronicFormPrintTemplate template) =>
         Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { OriginKind = facts.Origin.GetType().FullName,
             Origin = JsonSerializer.SerializeToElement(facts.Origin, facts.Origin.GetType()), facts.Document,

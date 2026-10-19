@@ -3,16 +3,16 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Искусственные сведения типов каталога с явным родителем иерархии, независимым от WPF.</summary>
+/// <summary>Synthetic catalog type facts; hierarchy parent is explicit and independent of WPF.</summary>
 public sealed record SimulatedCatalogType(int Id, int? Parent, string Caption, bool SynonymGroup = false);
-/// <summary>Разрешённая искусственная строка с независимыми лицом, датой и защитой для операций каталога.</summary>
+/// <summary>Authorized synthetic row with independent person/date/protection facts for catalog workflows.</summary>
 public sealed record SimulatedCatalogDocument(CatalogDocument Row, IReadOnlyList<int> People, IReadOnlyList<DateTime> ArchivedAt, byte Protection = 0)
 {
-    /// <summary>Отдельная исходная дата сохранения документа; неизвестность при активном фильтре вызывает отказ вместо угадывания по изображениям.</summary>
+    /// <summary>Separate source document-save timestamp; unknown with an active resolve filter is refused rather than guessed from images.</summary>
     public DateTime? SavedAt { get; init; }
 }
 
-/// <summary>Адаптер каталога только стенда с точными зафиксированными настройками, постраничными данными и атомарной выдачей разрешений через копирование и публикацию.</summary>
+/// <summary>Stand-only B09 adapter with exact captured settings, paged data and atomic copy/publish grant semantics.</summary>
 /// <remarks>Does not emulate SQL collation, SQL triggers or production stamp permission. One gate owns
 /// mutable preferences/rights. Fault hooks run before publication; cancellation then leaves state unchanged.
 /// Presentation owns tasks and lifetime; the store owns/disposes its semaphore.</remarks>
@@ -30,9 +30,9 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader, ILookupReade
     private IReadOnlyList<(int Basis, int Result)> links = [];
     private IReadOnlyList<SimulatedDocumentLink> pairLinkFacts = [];
     private CatalogPreferences? preferences;
-    /// <summary>Необязательный однозначный барьер отмены или ошибки до видимости любого имитируемого изменения.</summary>
+    /// <summary>Optional deterministic cancellation/failure barrier before any simulated mutation becomes visible.</summary>
     public Func<CancellationToken, Task>? BeforeCommit { get; set; }
-    /// <summary>Создаёт явно разрешённый искусственный каталог; отсутствующие наборы справочников намеренно пусты.</summary>
+    /// <summary>Creates an explicitly authorized synthetic catalog; omitted lookup collections are deliberately empty fixtures.</summary>
     public SimulatedCatalogStore(IReadOnlyList<SimulatedCatalogDocument> documents, IReadOnlyList<SimulatedCatalogType> types,
         IReadOnlyDictionary<LookupKind, IReadOnlyList<LookupEntry>> lookups, CatalogPreferences? preferences = null,
         IReadOnlySet<int>? physicalPeople = null, TimeProvider? time = null, string pinnedDocuments = "")
@@ -126,10 +126,10 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader, ILookupReade
         }
         finally { gate.Release(); }
     }
-    /// <summary>Явный искусственный граф; читается только запрошенный прямой уровень без предварительной рекурсии.</summary>
+    /// <summary>Explicit synthetic graph; only a requested direct level is read, never eager recursion.</summary>
     public IReadOnlyList<(int Basis, int Result)> Links
     { get => links; init { links = Array.AsReadOnly(value.ToArray()); pairLinkFacts = Array.AsReadOnly(links.Select((x, i) => new SimulatedDocumentLink(i + 1, x.Basis, x.Result, null, i)).ToArray()); } }
-    /// <summary>Явные существующие права стенда любого типа; архивный общий доступ не добавляет тип 8 при наличии другого права.</summary>
+    /// <summary>Explicit preexisting stand rights of any type; archive sharing must not add type 8 when another right exists.</summary>
     public IReadOnlyList<(int DocumentId, int RecipientId, byte Type)> ExistingRights { get => existingRights; init => existingRights = Array.AsReadOnly(value.ToArray()); }
     /// <inheritdoc />
     public Task<CatalogDocumentPage> ReadLinkedAsync(int id, CatalogLinkDirection direction, PageRequest page, CancellationToken token)
@@ -170,11 +170,11 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader, ILookupReade
         }
         finally { gate.Release(); }
     }
-    /// <summary>Наблюдаемые разрешения имитатора типа 8, отдельные от личности оператора и рабочей принадлежности.</summary>
+    /// <summary>Observed type-8 simulation grants, separate from operator identity/work membership.</summary>
     public IReadOnlyCollection<(int DocumentId, int RecipientId)> Grants => rights.ToArray();
     private IReadOnlyList<LookupEntry> Entries(LookupKind kind) => lookups.GetValueOrDefault(kind) ?? [];
     private void Check(CatalogPreferences context) { if (preferences != context) throw new InvalidOperationException("Catalog context changed; refresh required."); }
-    /// <summary>Использует посещённые идентификаторы, завершая повреждённые искусственные циклы типов без рекурсивной загрузки документов.</summary>
+    /// <summary>Uses visited IDs so malformed synthetic type cycles terminate without recursively loading documents.</summary>
     private HashSet<int> Descendants(int id)
     { var result = new HashSet<int>(); var pending = new Queue<int>(); if (types.Any(x => x.Id == id)) pending.Enqueue(id); while (pending.TryDequeue(out int next)) if (result.Add(next)) foreach (var child in types.Where(x => x.Parent == next)) pending.Enqueue(child.Id); return result; }
     private IEnumerable<SimulatedCatalogDocument> Eligible(CatalogPath path, CatalogPreferences context, bool filterPerson = true)
@@ -186,7 +186,7 @@ public sealed partial class SimulatedCatalogStore : ICatalogReader, ILookupReade
             && (!filterPerson || path.PersonId is null || path.PersonId > 0 && x.People.Contains(path.PersonId.Value) || path.PersonId == 0 && !x.People.Any(p => p != context.CurrentOrganizationId))
             && (accepted is null || accepted.Contains(x.Row.TypeId)));
     }
-    /// <summary>Календарный аналог Filter2Date; серверный UTC имитируется внедрённым TimeProvider.</summary>
+    /// <summary>Calendar equivalent of Filter2Date; server UTC is simulated by the injected TimeProvider.</summary>
     private static DateTime From(int filter, DateTime now)
     {
         var month = new DateTime(now.Year, now.Month, 1); return filter switch { 1 => month.AddMonths(-((now.Month - 1) % 3)), 2 => month.AddMonths(-3 - ((now.Month - 1) % 3)), 3 => month, 4 => month.AddMonths(-1), 5 => new(now.Year, 1, 1), 6 => new(now.Year - 1, 1, 1), _ => DateTime.MinValue };

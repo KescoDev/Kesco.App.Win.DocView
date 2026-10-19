@@ -1,9 +1,9 @@
 namespace DocView.Application;
 
-/// <summary>Не зависящая от СУБД ошибка, безопасная для отображения; диагностическая ссылка связывает её с журналом инфраструктуры.</summary>
+/// <summary>A database-neutral failure safe for presentation; the diagnostic reference correlates with infrastructure logs.</summary>
 public sealed class ArchiveAccessException(string diagnosticReference, bool timedOut = false)
     : Exception(timedOut ? "Время ожидания архива истекло. Повторите обновление." : "Не удалось получить данные архива. Повторите обновление.")
 {
-    /// <summary>Непрозрачная ссылка для поиска ошибки инфраструктуры без раскрытия подробностей SQL.</summary>
+    /// <summary>Opaque reference for locating the infrastructure error without exposing SQL details.</summary>
     public string DiagnosticReference { get; } = diagnosticReference;
 }

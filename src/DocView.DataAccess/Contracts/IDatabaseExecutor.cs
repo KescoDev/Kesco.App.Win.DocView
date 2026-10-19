@@ -2,10 +2,10 @@ using System.Data;
 
 namespace DocView.DataAccess;
 
-/// <summary>Единственная граница выполнения БД, доступная поставщикам хранения; соединение и объект чтения не раскрывает.</summary>
+/// <summary>The only database execution boundary available to persistence providers; exposes no connection or reader.</summary>
 public interface IDatabaseExecutor
 {
-    /// <summary>Выполняет параметризованный ограниченный запрос и возвращает принадлежащие вызывающей стороне строки после освобождения ресурсов БД.</summary>
+    /// <summary>Executes a parameterized, bounded query and returns owned materialized rows after disposing database resources.</summary>
     /// <remarks>
     /// The provider owns SQL and mapping types, and must bound collection queries in SQL.
     /// operationName is a stable diagnostic name, never SQL or user content. Calls may overlap;

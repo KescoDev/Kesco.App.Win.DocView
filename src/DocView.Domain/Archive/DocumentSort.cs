@@ -1,41 +1,41 @@
 namespace DocView.Domain;
 
-/// <summary>Разрешённые общие поля DocGrid; поставщики преобразуют идентификаторы в собственные выражения.</summary>
+/// <summary>Allowed shared DocGrid fields; providers translate these identities into their own expressions.</summary>
 public enum DocumentSortField
 {
-    /// <summary>Архивный идентификатор документа, независимый от принадлежности Work.</summary>
+    /// <summary>Archive document identity, independent of Work membership.</summary>
     DocumentId,
-    /// <summary>Отображаемый заголовок, включая исходную подстановку типа.</summary>
+    /// <summary>Displayed title including the source type fallback.</summary>
     Title,
-    /// <summary>Локализованное название типа документа.</summary>
+    /// <summary>Localized document type caption.</summary>
     TypeName,
-    /// <summary>Исходный номер документа без поисковой нормализации.</summary>
+    /// <summary>Original document number without search normalization.</summary>
     Number,
-    /// <summary>Предметная дата документа с допустимым null.</summary>
+    /// <summary>Nullable business document date.</summary>
     DocumentDate,
-    /// <summary>Время последнего сообщения Work с допустимым null; вне Work отсутствует.</summary>
+    /// <summary>Nullable latest Work message timestamp; absent outside Work.</summary>
     MessageAt,
-    /// <summary>Наблюдаемое прочтение, а не полномочие доступа.</summary>
+    /// <summary>Observed read state, not an authorization capability.</summary>
     IsRead,
-    /// <summary>Отображаемые бухгалтерские отметки в области зафиксированной организации.</summary>
+    /// <summary>Displayed accounting marks in the captured organization scope.</summary>
     AccountingMarks,
-    /// <summary>Отображаемые описательные метаданные.</summary>
+    /// <summary>Displayed descriptive metadata.</summary>
     Description
 }
 
-/// <summary>Один приоритетный ключ сортировки. Ascending=false означает убывание, как при первом прежнем щелчке заголовка.</summary>
+/// <summary>One prioritized sort key. A false Ascending flag means descending, as in the first legacy header click.</summary>
 public sealed record DocumentSortTerm(DocumentSortField Field, bool Ascending);
 
-/// <summary>Неизменная ограниченная сортировка всего разрешённого списка до разбиения на страницы.</summary>
+/// <summary>Immutable, bounded ordering for the full authorized list, applied before pagination.</summary>
 /// <remarks>Used by workspace controllers and document providers. No SQL/text fragments cross this contract.
 /// Empty means the source's default. Providers append their stable row identity; see DIV-053.</remarks>
 public sealed class DocumentSort : IEquatable<DocumentSort>
 {
-    /// <summary>Исходная сортировка по умолчанию без выбранных пользователем полей.</summary>
+    /// <summary>Source default ordering, with no user-selected fields.</summary>
     public static DocumentSort Default { get; } = new([]);
-    /// <summary>Порядок приоритетов только для чтения, начиная с первого ключа.</summary>
+    /// <summary>Read-only priority order, first key first.</summary>
     public IReadOnlyList<DocumentSortTerm> Terms { get; }
-    /// <summary>Копирует не более пяти уникальных определённых полей; неверные профили не превращаются в SQL.</summary>
+    /// <summary>Copies at most five unique, defined fields; invalid profiles never become SQL.</summary>
     public DocumentSort(IEnumerable<DocumentSortTerm> terms)
     {
         ArgumentNullException.ThrowIfNull(terms);
@@ -45,7 +45,7 @@ public sealed class DocumentSort : IEquatable<DocumentSort>
             throw new ArgumentException("Invalid document ordering.", nameof(terms));
         Terms = Array.AsReadOnly(values);
     }
-    /// <summary>Сохраняет прежние правила SelectDataGrid: сначала DESC, переключение основного ключа, повышение дополнительного и предел пяти ключей.</summary>
+    /// <summary>Preserves SelectDataGrid's DESC-first, primary-toggle, secondary-promote and five-key limit.</summary>
     public DocumentSort Click(DocumentSortField field)
     {
         if (!Enum.IsDefined(field)) throw new ArgumentOutOfRangeException(nameof(field));

@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Ограниченная проекция наблюдателя. Сбор и допуск защищённых файлов не зависят от этих условий.</summary>
+/// <summary>Bounded observer projection. Collection and protected file admission do not depend on these conditions.</summary>
 public sealed class ManagementView
 {
     private readonly Queue<ManagementEvent> history = new();
@@ -51,7 +51,7 @@ public sealed class ManagementView
         IEnumerable<ManagementEvent> lifecycle = snapshot;
         if (state.Source == ManagementSource.Sql || state.State != ManagementExecutionState.All)
         {
-            // Завершающее событие вытесняет начальное, даже если само не соответствует Active.
+            // A terminal event supersedes its start, even if the terminal event would not match Active.
             var commands = new Dictionary<string, ManagementEvent>(StringComparer.OrdinalIgnoreCase);
             var operations = new Dictionary<Guid, ManagementEvent>(); var other = new List<ManagementEvent>();
             foreach (var row in snapshot)
@@ -149,7 +149,7 @@ public sealed class ManagementView
     public static bool IsSqlCommand(ManagementEvent row) => row.EventId == 3101 && Field(row, "CommandId").Length > 0;
     public static bool IsSqlDiagnostic(ManagementEvent row) => row.EventId == 1095
         && Field(row, "DatabaseKey") is "DS_doc" or "DS_user" or "DS_person" or "DS_buh" && Field(row, "FailureKind").Length > 0;
-    /// <summary>Типизированные наблюдения команд и существующая диагностика ошибок SQL, включая неудачные открытия до отправки.</summary>
+    /// <summary>Typed command observations and existing SQL failure diagnostics, including failed opens before dispatch.</summary>
     public static bool IsSql(ManagementEvent row) => IsSqlCommand(row) || IsSqlDiagnostic(row);
     public static string Field(ManagementEvent row, string key) => row.Properties.TryGetValue(key, out var value) ? value : "";
     public static string ConnectionStatus(ManagementEvent row) => Field(row, "ConnectionStatus") is { Length: > 0 } value ? value : "NotProvided";

@@ -1,11 +1,11 @@
 namespace DocView.Imaging;
 
-/// <summary>Останавливает просмотр вместо скрытого пропуска прежних аннотаций и содержимого интерактивной формы.</summary>
+/// <summary>Stops preview instead of silently omitting legacy annotations or interactive form content.</summary>
 public sealed class UnsupportedDocumentFeaturesException(DocView.Imaging.Contracts.NativeOutputRefusal reason =
     DocView.Imaging.Contracts.NativeOutputRefusal.Unspecified) : NotSupportedException("Document requires an unsupported content renderer.")
 {
-    /// <summary>Необязательная типизированная причина допуска вывода без содержимого документа.</summary>
+    /// <summary>Optional typed output admission reason, without document content.</summary>
     public DocView.Imaging.Contracts.NativeOutputRefusal Reason { get; } = reason;
-    /// <summary>Техническая причина только чтения и отрисовки, независимая от допуска вывода и содержимого источника.</summary>
+    /// <summary>Read/render-only technical reason, independent of output admission and source contents.</summary>
     public DocView.Imaging.Contracts.PageFailureDiagnostic? Diagnostic { get; init; }
 }

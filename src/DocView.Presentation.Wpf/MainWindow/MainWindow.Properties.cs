@@ -3,11 +3,11 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Собственная маршрутизация окон свойств; переносимое состояние оболочки и редактора владеет возможностями, проверкой и историей.</summary>
+/// <summary>Owned property-window routing; portable shell/editor state owns capability, validation and history.</summary>
 internal sealed partial class MainWindow
 {
     private readonly Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesWindowFactory;
-    /// <summary>Фиксирует единственную карточку точного источника, ожидает закрытие редактора, затем обновляет результаты предпринятой записи.</summary>
+    /// <summary>Captures a single exact-origin card, waits actual editor closure, then refreshes attempted write outcomes.</summary>
     private async Task OpenPropertiesAsync()
     {
         if (closing || !shell.CanOpenDocumentProperties || propertiesWindowFactory is null ||
@@ -17,7 +17,7 @@ internal sealed partial class MainWindow
         {
             var result = await window.ShowOwnedAsync();
             if (closing) return;
-            // Обновление выполняется только после освобождения состояния собственного окна через обычную очередь рабочего пространства.
+            // Refresh is performed only after releasing the owned-dialog state, through the ordinary workspace queue.
             workWindow = null; UpdateState();
             if (result.NeedsRefresh) await workspace.RefreshAsync();
             if (result.Merge is not null && activeStatus is { } status) status.Text = "Объединение пока недоступно. Реквизиты не сохранены.";

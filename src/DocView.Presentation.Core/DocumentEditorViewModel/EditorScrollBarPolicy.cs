@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Полосы режима вписывания определяются по свободным границам панели, а не прежней области просмотра, зависимой от полос прокрутки.</summary>
+/// <summary>Fit-mode bars decided from unobstructed panel bounds, never the previous scrollbar-dependent viewport.</summary>
 public readonly record struct EditorScrollBarPolicy(bool? HorizontalVisible, bool? VerticalVisible)
 {
-    /// <summary>Null означает автоматический режим; фиксированные оси вписывания используют детерминированные видимые отключённые полосы.</summary>
+    /// <summary>Null means automatic; fixed fit axes use deterministic visible/disabled bars.</summary>
     public static EditorScrollBarPolicy For(EditingPage page, EditorDisplayMode mode, EditorViewportMetrics panel)
     {
         if (mode is not (EditorDisplayMode.FitWidth or EditorDisplayMode.FitHeight or EditorDisplayMode.FitPage)) return new(null, null);
         var layout = EditorDisplayGeometry.For(page, mode, 1, panel);
         return For(mode, layout, panel);
     }
-    /// <summary>Применяет те же правила к уже рассчитанной компоновке просмотра только для чтения.</summary>
+    /// <summary>Applies the same policy to an already calculated read-only preview layout.</summary>
     public static EditorScrollBarPolicy For(EditorDisplayMode mode, EditorDisplayLayout layout, EditorViewportMetrics panel)
     {
         return mode switch

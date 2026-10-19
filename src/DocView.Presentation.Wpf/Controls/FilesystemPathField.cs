@@ -5,7 +5,7 @@ using System.Windows.Controls;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Добавляет выбор папки без замены привязки редактируемого пути и полномочий вывода.</summary>
+/// <summary>Adds a folder chooser without replacing the editable path's binding or output authority.</summary>
 internal static class FilesystemPathField
 {
     internal static FrameworkElement WithFolderPicker(Window owner, TextBox input, string automationId)

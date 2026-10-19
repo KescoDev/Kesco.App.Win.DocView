@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Simulation;
 
-/// <summary>Одна уже разрешённая искусственная связь основания и результата; видимость документа остаётся ответственностью тестовых данных.</summary>
+/// <summary>One already-authorized synthetic basis/result relationship; document visibility remains fixture-owned.</summary>
 public sealed record SimulatedSearchDocumentLink(int BasisId, int ResultId);
 
-/// <summary>Собственные списки смежности для прямого и многоуровневого поиска связей; обход ограничен уникальными узлами графа.</summary>
+/// <summary>Owned adjacency lists for B08 direct/transitive relation searches; work traversal is bounded by unique graph nodes.</summary>
 /// <remarks>Cycles terminate through visited sets. A cycle can include the selected document itself, preserving
 /// legacy function reachability. Type filtering also requires the store's explicit authorized document-type facts.</remarks>
 internal sealed class SimulatedDocumentLinkSearch
 {
     private readonly IReadOnlyDictionary<int, int[]> bases;
     private readonly IReadOnlyDictionary<int, int[]> results;
-    /// <summary>Однократно за срок хранилища копирует разрешённые связи в различные неизменные массивы смежности.</summary>
+    /// <summary>Copies authorized links into distinct immutable adjacency arrays once per store lifetime.</summary>
     internal SimulatedDocumentLinkSearch(IEnumerable<SimulatedSearchDocumentLink> links)
     {
         var rows = links.ToArray();
@@ -20,7 +20,7 @@ internal sealed class SimulatedDocumentLinkSearch
         bases = rows.GroupBy(x => x.ResultId).ToDictionary(x => x.Key, x => x.Select(row => row.BasisId).Distinct().ToArray());
         results = rows.GroupBy(x => x.BasisId).ToDictionary(x => x.Key, x => x.Select(row => row.ResultId).Distinct().ToArray());
     }
-    /// <summary>Определяет включённые направления один раз вне цикла проверки документов.</summary>
+    /// <summary>Resolves enabled directions once, outside the per-document evaluation loop.</summary>
     internal HashSet<int> Resolve(DocumentRelationCriterion criterion)
     {
         var selected = new HashSet<int>();
@@ -28,9 +28,9 @@ internal sealed class SimulatedDocumentLinkSearch
         if (criterion.Results) selected.UnionWith(Reach(results, criterion.DocumentId, criterion.AllResults));
         return selected;
     }
-    /// <summary>Возвращает непосредственных разрешённых соседей для условия наличия или отсутствия связанного типа.</summary>
+    /// <summary>Returns direct authorized neighbors for a linked-type existence/absence condition.</summary>
     internal IReadOnlyList<int> Neighbors(int documentId, bool basis) => (basis ? bases : results).GetValueOrDefault(documentId) ?? [];
-    /// <summary>Итеративное достижение избегает рекурсии и раскрывает каждый достигнутый узел не более одного раза.</summary>
+    /// <summary>Iterative reachability avoids recursion and expands each reached node at most once.</summary>
     private static HashSet<int> Reach(IReadOnlyDictionary<int, int[]> graph, int start, bool recursive)
     {
         var reached = (graph.GetValueOrDefault(start) ?? []).ToHashSet();

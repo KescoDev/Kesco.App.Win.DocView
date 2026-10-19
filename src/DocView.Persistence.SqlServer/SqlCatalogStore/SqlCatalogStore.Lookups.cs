@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Ограниченное чтение диалогов выбора; списки не дают права применять штамп и менять документ.</summary>
+/// <summary>Bounded picker reads; lists never imply authorization to apply a stamp or mutate a document.</summary>
 public sealed partial class SqlCatalogStore
 {
     /// <inheritdoc />
@@ -104,7 +104,7 @@ public sealed partial class SqlCatalogStore
         return new LookupPage(rows.Take(page.Size).ToArray(),rows.Count>page.Size);
     });
 
-    /// <summary>Выдаёт страницы отдельного справочника BuhDALC.Get1CName; история проводок не заменяет его идентификаторы и названия.</summary>
+    /// <summary>Pages the separate BuhDALC.Get1CName directory; posting history cannot substitute its identities or captions.</summary>
     /// <remarks>The configured accounting executor owns Windows authentication, connections, cancellation and errors.
     /// SQL uses only 2008 R2 syntax. Missing configuration is an explicit read failure, never an empty directory.
     /// The local stand supplies an isolated simulated view with this contract; production rights still need validation.</remarks>

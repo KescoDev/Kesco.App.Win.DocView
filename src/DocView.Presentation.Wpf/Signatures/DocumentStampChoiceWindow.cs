@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Прежний выбор штампа с виртуализированными метаданными, командами справа и просмотром только одного выбранного.</summary>
+/// <summary>Legacy stamp chooser composition with virtualized metadata, right commands and one selected-only preview.</summary>
 /// <remarks>Owns the model and joins lazy list/preview work before actual closure. Disabled definitions remain
 /// selectable for approval explanations, without decoding blobs. No catalog maintenance or DB writes here.</remarks>
 internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
@@ -37,8 +37,8 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(model.Definitions))); AutomationProperties.SetAutomationId(list, "Stamp.Choice.List");
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling); VirtualizingPanel.SetCacheLength(list, new VirtualizationCacheLength(0));
         var style = new Style(typeof(ListBoxItem)); var denied = new DataTrigger { Binding = new Binding(nameof(DocumentStampDefinition.CanPlace)), Value = false };
-        // Определение — объектная модель. Даём выбираемому контейнеру видимую подпись для UIA,
-        // не ограничиваясь внутренним текстовым элементом при автоматически созданном имени типа строки.
+        // A definition is an object model. Give its selectable container the visible caption for UIA,
+        // rather than exposing only the inner text element while the row has a generated type name.
         style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(DocumentStampDefinition.Caption))));
         denied.Setters.Add(new Setter(ForegroundProperty, InterfaceBrushes.GrayText)); style.Triggers.Add(denied);
         style.Setters.Add(new Setter(ToolTipProperty, new Binding(nameof(DocumentStampDefinition.RequiredSignatures)))); list.ItemContainerStyle = style;
@@ -81,7 +81,7 @@ internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow
         finally
         {
             model.PropertyChanged -= Changed; preview.Source = null; displayed = null;
-            // Завершённое чтение не требует асинхронного ожидания; всё равно выходим из первого обработчика закрытия WPF до окончательного закрытия.
+            // Completed reads need no asynchronous drain; still leave WPF's first closing callback before final closure.
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
         }
     }

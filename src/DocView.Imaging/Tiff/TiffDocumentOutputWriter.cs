@@ -7,7 +7,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Подготовка выбранной страницы TIFF только рабочего процесса копированием исходных блоков либо ограниченной физической правкой с сохранением отсчётов.</summary>
+/// <summary>Worker-only selected TIFF page preparation by raw chunk copying or bounded sample-preserving physical editing.</summary>
 /// <remarks>Source guards remain sealed through closed-output reopen/hash; no full page raster, whole-file byte
 /// array or excluded-page chunk enters the new container. Caller owns job/deadline/registered partial cleanup.
 /// This native-only preparation does not grant permission, apply DB stamps or confirm B13 persistence. Explicit
@@ -24,7 +24,7 @@ namespace DocView.Imaging;
 /// Pixel/tag/codec fidelity and large-file acceptance require the subsequent complete B12 testing phase.</remarks>
 public static partial class TiffDocumentOutputWriter
 {
-    /// <summary>Копирует включённые неизменные растровые страницы либо точный исходник; передаёт потоком, закрывает и независимо открывает результат заново.</summary>
+    /// <summary>Copies included unchanged raster pages or an exact original source; streams, closes and independently reopens output.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
         INativeRasterPixelDecoder? rasterPixels = null, IPdfAnnotationAppearance? pdfAppearance = null)
     {
@@ -53,7 +53,7 @@ public static partial class TiffDocumentOutputWriter
             {
                 var firstTiff = plan.Pages.FirstOrDefault(page => page.Page.Tiff is not null);
                 bool little = firstTiff is null || Borrow(firstTiff.Source).LittleEndian;
-                // Допуск проверяет граф каждого выбранного тега и блока до создания частного результата. Защита сохраняет план второго прохода неизменным.
+                // Admission validates every selected tag/chunk graph before private output creation. Guards keep this second-pass plan stable.
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
@@ -115,7 +115,7 @@ public static partial class TiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Отклоняет неподдерживаемые геометрию, формат, правила слоёв и неверное владение до ввода-вывода источника и результата.</summary>
+    /// <summary>Rejects unsupported geometry/format/layer policy and invalid ownership before source/output IO.</summary>
     private static void Validate(NativeOutputPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -147,7 +147,7 @@ public static partial class TiffDocumentOutputWriter
             if (page.Page.Pdf is not null)
             {
                 if (format != "PDF") throw new ArgumentException("PDF source format mismatch.");
-                // TIFF последовательно обрабатывает и освобождает одну область PDF на страницу; суммарная работа ограничена внешним сроком выполнения.
+                // TIFF streams/disposes one PDF ROI per page; cumulative work is bounded by the enclosing deadline.
                 _ = PdfTiffOutputSource.Validate(page);
             }
             else if (page.Page.Raster is not null)
@@ -195,7 +195,7 @@ public static partial class TiffDocumentOutputWriter
         plan.Pages.Select((page, index) => page.Source == 0 && page.Page.SourcePageIndex == index && page.Annotations == NativeAnnotationOutput.Keep &&
             !WangNativeOutput.HasChanges(page) && !TiffPhysicalPageEncoder.NeedsEncoding(page)).All(value => value);
 
-    /// <summary>Проверяет нормализованную исходную геометрию до доверия обратным координатам; DPI, размеры и ориентация не угадываются.</summary>
+    /// <summary>Checks native normalized geometry before trusting inverse coordinates; no DPI/extent or orientation is guessed.</summary>
     /// <remarks>Shared by the native TIFF writer and admitted TIFF-to-PDF row bridge after confirming a TIFF fact record.</remarks>
     internal static void ValidateNativeGeometry(NativeEditingPage page)
     {
@@ -210,7 +210,7 @@ public static partial class TiffDocumentOutputWriter
             page.DpiX != (transpose ? dy : dx) || page.DpiY != (transpose ? dx : dy)) throw new ArgumentException("Inconsistent normalized TIFF geometry.");
     }
 
-    /// <summary>Копирует только выбранный диапазон с отменой и проверкой предела назначения перед каждой записью не более 128 КиБ.</summary>
+    /// <summary>Copies only one selected payload range, with cancellation and the destination byte limit before every at-most-128 KiB write.</summary>
     private static void Copy(Stream input, long offset, long length, Stream output, byte[] buffer, long maximumBytes, CancellationToken token)
     {
         if (offset < 0 || length < 0 || offset > input.Length - length || output.Position > maximumBytes - length)
@@ -223,7 +223,7 @@ public static partial class TiffDocumentOutputWriter
         }
     }
 
-    /// <summary>Владеет новым удержанием чтения результата и TIFF библиотеки до совпадения количества, точных геометрии, DPI, ориентации и отпечатка.</summary>
+    /// <summary>Owns a fresh output read guard/native TIFF until count, exact geometry/DPI/orientation and fingerprint agree.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, bool passthrough, TiffSampleLayout?[] layouts,
         TagEvidence?[] tags, byte[]?[] rasterDigests, byte[] buffer, CancellationToken token)
     {
@@ -251,7 +251,7 @@ public static partial class TiffDocumentOutputWriter
             if (rasterDigests[index] is { } digest) VerifyRasterTiles(file, actual, layouts[index]!, digest, token);
             if (tags[index] is { } tag)
             {
-                // Прямое смещение текущего каталога исключает квадратичное сканирование тегов для множества изменённых страниц.
+                // Direct current-directory offset avoids quadratic tag scans for many edited pages.
                 var actualTag = WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token);
                 if (actualTag is null || actualTag.Length != tag.Bytes || Convert.ToHexString(SHA256.HashData(actualTag)) != tag.Sha256)
                     throw new FileMetadataMismatchException();
@@ -272,7 +272,7 @@ public static partial class TiffDocumentOutputWriter
         if (!double.IsFinite(result) || result <= 0) throw new InvalidDataException("Invalid TIFF output resolution."); return result;
     }
 
-    /// <summary>Заимствует исключительный результат и один буфер копирования; записывает только выбранные данные и собственные упорядоченные связи директорий.</summary>
+    /// <summary>Borrows the exclusive output and one copy buffer; writes only selected payloads and its own sorted directory links.</summary>
     private sealed record TagEvidence(int Bytes, string Sha256);
 
     private sealed partial class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token, NativeOutputPlan plan,
@@ -303,7 +303,7 @@ public static partial class TiffDocumentOutputWriter
             Align(); var pointer = Value(checked((uint)output.Position)); foreach (uint value in values) UInt32(value); return pointer;
         }
 
-        /// <summary>Копирует блоки и известные теги страницы и переписывает смещения и PageNumber без включения невыбранных исходных диапазонов.</summary>
+        /// <summary>Copies one page's chunks/known tag data and rewrites offsets/PageNumber, without including any unselected source range.</summary>
         internal long Page(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage intent,
             int page, int count, long previousPointer, out TagEvidence? tagEvidence)
         {
@@ -377,10 +377,10 @@ public static partial class TiffDocumentOutputWriter
             return FinishDirectory(entries, page, count, previousPointer);
         }
 
-        /// <summary>Связывает полную упорядоченную IFD исходного TIFF или вставленного BMP; подтверждения данных и блоков принадлежат вызывающей стороне.</summary>
+        /// <summary>Links one complete sorted IFD for either original TIFF or inserted BMP; caller owns payload/chunk evidence.</summary>
         private long FinishDirectory(List<Entry> entries, int page, int count, long previousPointer)
         {
-            entries.Add(new(254, 4, 1, Value(2))); // Исходный SetPageTiffTags устанавливает NewSubfileType.PAGE для переписанных контейнеров страниц.
+            entries.Add(new(254, 4, 1, Value(2))); // Source SetPageTiffTags sets NewSubfileType.PAGE for rewritten page containers.
             byte[] pageNumber = new byte[4]; Put16(pageNumber, checked((ushort)page)); Put16(pageNumber.AsSpan(2), checked((ushort)count));
             entries.Add(new(297, 3, 2, pageNumber));
             if (entries.Count > ClassicTiffOutputSource.MaximumEntries) throw new UnsupportedDocumentFeaturesException();

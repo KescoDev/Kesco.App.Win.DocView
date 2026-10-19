@@ -5,23 +5,23 @@ using SkiaSharp.HarfBuzz;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Ограниченные переносы и формирование глифов исходного текста аннотаций, независимые от WPF и системной подстановки шрифтов.</summary>
+/// <summary>Bounded source-text wrapping/shaping for annotation previews, independent of WPF and native font fallbacks.</summary>
 /// <remarks>Used by the sequential Skia compositor. Source text is immutable; layout uses grapheme boundaries,
 /// explicit newlines and whitespace wrap opportunities. Every shaped prefix consumes a shared work budget,
 /// preventing narrow boxes/long strings from producing quadratic unbounded native work. Paragraph UAX9 levels,
 /// explicit script/direction shaping and eight-space tab stops are shared by TIF and PDF (DIV-103).</remarks>
 internal static class AnnotationTextLayout
 {
-    /// <summary>Общий допуск формирования глифов одного кадра, не позволяющий неограниченно умножать предел каждой отметки.</summary>
+    /// <summary>One frame's cumulative shaping admission, preventing per-mark limits from multiplying without bound.</summary>
     internal sealed class WorkBudget
     {
         private int remaining = 16 * 1024 * 1024;
-        /// <summary>Учитывает определение источника и каждое измеренное представление глифов до системной работы; предел принадлежит кадру.</summary>
+        /// <summary>Charges source resolution and every measured glyph view before native work; the frame owns this budget.</summary>
         internal void Charge(int characters)
         { if (characters < 0 || characters > remaining) throw new NotSupportedException("Annotation text work budget exceeded."); remaining -= characters; }
     }
 
-    /// <summary>Рисует обрезанный текст шрифтом в пунктах с ориентацией исходной отметки и непрозрачным дополнительным цветом.</summary>
+    /// <summary>Draws clipped point-font text with the source mark's orientation and opaque secondary color.</summary>
     internal static void Draw(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
         float width, float height, WorkBudget budget, CancellationToken token, bool requireEditableEmbedding = false)
     {
@@ -54,7 +54,7 @@ internal static class AnnotationTextLayout
             int angle = layer.TextOrientation / 10;
             canvas.Translate(angle is 0 or 90 ? 0 : width, angle is 0 or 270 ? 0 : height); canvas.RotateDegrees(-angle);
             float baseline = -metrics.Ascent;
-            // Разделяем только отдельное представление компоновки. CRLF — один перенос; разделители Unicode также завершают строки компоновки.
+            // Split only the detached layout view. CRLF is one break; Unicode separators also end layout lines.
             foreach (string sourceParagraph in layer.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n')
                 .Replace('\u2028', '\n').Replace('\u2029', '\n').Split('\n'))
             {
@@ -66,7 +66,7 @@ internal static class AnnotationTextLayout
                 {
                     token.ThrowIfCancellationRequested();
                     int end = Fit(paragraph, position, width, tabInterval, font, shaper, budget, token);
-                    // Предпочитаем последний пробельный символ внутри поместившегося диапазона графем без потери исходных символов.
+                    // Prefer the last whitespace within the fitted grapheme span, without dropping source characters.
                     if (end < paragraph.Count)
                         for (int index = end - 1; index > position; index--)
                             if (paragraph.IsWhitespace(index)) { end = index + 1; break; }
@@ -92,7 +92,7 @@ internal static class AnnotationTextLayout
         finally { canvas.RestoreToCount(saved); }
     }
 
-    /// <summary>Экспоненциальный, затем двоичный поиск начала строки ограничивает формирование глифов шириной строки вместо повторной обработки всего оставшегося абзаца.</summary>
+    /// <summary>Exponential then binary prefix search bounds shaping work by the line width instead of repeatedly shaping the full remaining paragraph.</summary>
     private static int Fit(AnnotationBidiParagraph paragraph, int position, float width, float tabInterval,
         SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token)
     {
@@ -109,10 +109,10 @@ internal static class AnnotationTextLayout
             int mid = lower + (upper - lower) / 2;
             if (Shape(paragraph, position, position + mid, tabInterval, font, shaper, budget, token).Width <= width) lower = mid; else upper = mid;
         }
-        // Одна слишком широкая графема обрезается прямоугольником отметки, а не разделяется или отбрасывается.
+        // A single overwide grapheme is clipped by the mark rectangle, never split or dropped.
         return position + Math.Max(1, lower);
     }
-    /// <summary>Визуальные смещения одной строки; измерение сразу освобождает каждый системный результат вместо копирования объединённого буфера глифов.</summary>
+    /// <summary>One line's visual advances; measurement discards each native result immediately instead of cloning a combined glyph buffer.</summary>
     private static ShapedLine Shape(AnnotationBidiParagraph paragraph, int begin, int end, float tabInterval,
         SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token, bool captureGlyphs = false)
     {
@@ -139,7 +139,7 @@ internal static class AnnotationTextLayout
         return new(x, glyphs);
     }
 
-    /// <summary>Формирует глифы заимствованной строки с явным направлением абзаца; владеет и освобождает системный буфер до возврата управляемых глифов.</summary>
+    /// <summary>Shapes a borrowed glyph string with explicit paragraph-derived direction; owns/disposes its native buffer before returning managed glyphs.</summary>
     private static SKShaper.Result ShapeRun(string text, Script script, Direction direction, float x,
         SKFont font, SKShaper shaper, CancellationToken token)
     {

@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Замена исходного SettingsColumnsDialog: отделённый редактор видимости, ширины и порядка с применением, отменой и сбросом.</summary>
+/// <summary>Source SettingsColumnsDialog replacement: detached visibility/width/order editor with apply/cancel/reset.</summary>
 /// <remarks>Main owns this modeless child. No storage, SQL or business logic in its visual tree; acceptance is
 /// validated by the portable controller and awaited by Main. Closing/cancel performs no writes.</remarks>
 internal sealed class DocumentColumnsWindow : Window
@@ -17,7 +17,7 @@ internal sealed class DocumentColumnsWindow : Window
     internal void ApplyUiLanguage(string code) => model.SetLanguage(code);
     private bool saving;
     private Task? acceptance;
-    /// <summary>Создаёт постоянные ограниченные строки настроек; обработчик владеет сохранением профиля и необязательным обновлением списка.</summary>
+    /// <summary>Builds the fixed bounded settings rows; callback owns profile persistence and optional list reload.</summary>
     internal DocumentColumnsWindow(DocumentColumnsViewModel model, Func<DocumentListProfile, Task> accepted)
     {
         this.model = model;
@@ -79,6 +79,6 @@ internal sealed class DocumentColumnsWindow : Window
         Closed += (_, _) => Owner?.Activate();
         Closing += (_, e) => { if (saving) e.Cancel = true; };
     }
-    /// <summary>Завершение владельца наблюдает обработчик профиля до закрытия собственного окна.</summary>
+    /// <summary>Owner shutdown observes the profile callback before closing this owned window.</summary>
     internal async Task CloseOwnedAsync() { IsEnabled = false; if (acceptance is not null) await acceptance; saving = false; Close(); }
 }

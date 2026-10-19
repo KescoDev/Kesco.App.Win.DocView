@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Отдельная таблица документов исходной компоновки над отложенно загружаемой таблицей изображений с явными OK/Cancel.</summary>
+/// <summary>Standalone source-shaped document grid above its lazily loaded image grid, with explicit OK/Cancel.</summary>
 /// <remarks>The save desktop owns the modeless window and finite request; the portable model owns reads
 /// and fresh acceptance. This view performs no catalog queries, editing disposition, save or deletion.
 /// Cancel/X/Escape returns no selection and observes actual read/command drain before HWND closure.</remarks>
@@ -33,7 +33,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(buttons, Dock.Right); actions.Children.Add(buttons);
         var accept = Button("OK", "Accept"); var cancel = Button("Отмена", "Cancel");
-        // Команда закрепляет допуск; явное закрытие следует только за её только что принятым выбором.
+        // A command binds admission; explicit close follows only its freshly accepted selection.
         accept.Command = model.AcceptCommand;
         model.AcceptCommand.PropertyChanged += Accepted;
         cancel.Click += (_, _) => Close(); buttons.Children.Add(accept); buttons.Children.Add(cancel);
@@ -86,7 +86,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
     private static Button Button(string caption, string id)
     { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4) }); Id(button, id); return button; }
     private static void Id(DependencyObject value, string suffix) => AutomationProperties.SetAutomationId(value, "Save.Target." + suffix);
-    /// <summary>Наблюдает фактический немодальный срок жизни; отмену предоставляет собственный оконный запрос приложения.</summary>
+    /// <summary>Observes the actual modeless lifetime; cancellation is supplied by the desktop's owned-window request.</summary>
     internal Task ShowAsync() { Show(); return closed.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync()
@@ -95,7 +95,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainAsync(completion); return completion.Task;
     }
-    /// <summary>Завершает собственные чтения, затем откладывает закрытие HWND до выхода из незанятого синхронного Closing.</summary>
+    /// <summary>Drains owned reads, then posts HWND closure after an idle synchronous Closing event has unwound.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
         try

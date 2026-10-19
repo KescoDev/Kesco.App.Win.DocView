@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владеет ограниченным немодальным подтверждением модели восстановления с фактическим закрытием дочернего окна при отмене.</summary>
+/// <summary>Owns a finite modeless approval prompt for the recovery ViewModel, with actual child closure on cancellation.</summary>
 internal sealed class DocumentSaveCompletionInteraction(Dispatcher dispatcher, Func<Window> owner) : IDocumentSaveCompletionInteraction
 {
     private bool active;

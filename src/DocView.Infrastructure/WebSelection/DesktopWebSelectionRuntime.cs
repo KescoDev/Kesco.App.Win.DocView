@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Сеансы выбора приложения только через cookie и повторная проверка справочников.</summary>
+/// <summary>Application-owned cookie-only selector sessions and directory reauthorization.</summary>
 /// <remarks>No HTTP listener, port or URL ACL is needed. Desktop draft owners close their views/endpoints
 /// before runtime shutdown. Each cookie reply belongs to one captured session and exact page origin.</remarks>
 public sealed class DesktopWebSelectionRuntime : IAsyncDisposable
@@ -18,19 +18,19 @@ public sealed class DesktopWebSelectionRuntime : IAsyncDisposable
     private bool closed;
     private int available;
     private readonly Dictionary<Guid, WebSelectionEndpoint> cookieEndpoints = [];
-    /// <summary>Заимствованный ограниченный посредник Application, общий для HTTP и встроенных стандартных потоков; вызывающая сторона напрямую не освобождает.</summary>
+    /// <summary>Borrowed bounded Application broker shared by HTTP and embedded stdio; callers never dispose it directly.</summary>
     public WebSelectionBroker Broker { get; }
-    /// <summary>True после доступности регистрации cookie-сеансов; готовность рабочей страницы не подразумевается.</summary>
+    /// <summary>True once cookie-session registration is available; no production page readiness is implied.</summary>
     public bool IsAvailable => Volatile.Read(ref available) == 1;
 
-    /// <summary>Создаёт бездействующий транспорт и владеет посредником переданной проверки; проверка и фабрика журнала остаются заимствованными.</summary>
+    /// <summary>Creates a dormant transport and owns the supplied validator's broker; validator/logger factory remain borrowed.</summary>
     public DesktopWebSelectionRuntime(WebFormConfiguration configuration, IWebSelectionValidator validator, ILoggerFactory logging)
     {
         origins = new HashSet<string>(configuration.AllowedOrigins, StringComparer.Ordinal); logger = logging.CreateLogger<DesktopWebSelectionRuntime>();
         Broker = new(validator, logger: logging.CreateLogger<WebSelectionBroker>());
-        // Прежние средства выбора отвечают только через cookie и stdin. HTTP.sys и настроенный порт не нужны.
+        // Legacy selectors answer through cookies/stdin only. HTTP.sys and a configured port are unnecessary.
     }
-    /// <summary>Однократно пытается запуститься без блокировки интерфейса; недоступная конфигурация и привязка явно дают false.</summary>
+    /// <summary>Attempts startup once without blocking the UI; unavailable configuration/binding has an explicit false outcome.</summary>
     public async Task<bool> StartAsync(CancellationToken token = default)
     {
         Task<bool> owned;
@@ -41,7 +41,7 @@ public sealed class DesktopWebSelectionRuntime : IAsyncDisposable
     {
         Volatile.Write(ref available, 1); logger.LogInformation("Legacy cookie selection transport ready; no HTTP listener"); return true;
     }
-    /// <summary>Создаёт возможность доступа только для ожидающего сеанса приложения и явно разрешённого адреса страницы.</summary>
+    /// <summary>Creates a capability only for a desktop-created pending session and explicitly allowed page address.</summary>
     /// <remarks>Caller owns/disposes endpoint on draft edits/close; registration canonicalizes the page to its HTTP(S) authority, never opens a browser or grants database authority.</remarks>
     public WebSelectionEndpoint Register(WebSelectionSession session, Uri origin)
     {
@@ -56,7 +56,7 @@ public sealed class DesktopWebSelectionRuntime : IAsyncDisposable
         }
     }
     private void ReleaseCookieEndpoint(WebSelectionEndpoint endpoint) { lock (sync) cookieEndpoints.Remove(endpoint.Session.Id); }
-    /// <summary>Отклоняет конечные точки, дожидается запуска, завершает слушатель и сеансы и однократно закрывает общего посредника.</summary>
+    /// <summary>Refuses endpoints, observes startup, drains listener/session work and closes the common broker once.</summary>
     public ValueTask DisposeAsync()
     {
         lock (sync) { closed = true; Volatile.Write(ref available, 0); return new(shutdown ??= Task.Run(ShutdownAsync)); }

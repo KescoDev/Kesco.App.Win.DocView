@@ -4,40 +4,40 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Владеет явным выбором сканера, получением и ожидаемой проверкой входящего материала без API устройств или интерфейса.</summary>
+/// <summary>Owns explicit scanner selection/capture and the awaited incoming review, without device or UI APIs.</summary>
 public sealed class ScannerViewModel(IScannerDeviceAdapter scanner,
     Func<IScannerCaptureBatch, CancellationToken, Task> review) : OwnedFeatureViewModel
 {
     private ScannerDevice? device;
     private ScannerItem? item;
     private IScannerCaptureBatch? batch;
-    /// <summary>Сейчас подключённые варианты сканера.</summary>
+    /// <summary>Currently connected scanner choices.</summary>
     public IReadOnlyList<ScannerDevice> Devices { get; private set; } = [];
-    /// <summary>Свежие элементы только выбранного устройства.</summary>
+    /// <summary>Fresh items of the selected device only.</summary>
     public IReadOnlyList<ScannerItem> Items { get; private set; } = [];
-    /// <summary>Изменения выбора делают прежние полномочия элементов и настроек недействительными.</summary>
+    /// <summary>Selection changes invalidate prior item/configuration authority.</summary>
     public ScannerDevice? Device
     {
         get => device;
         set { if (IsBusy || value == device) return; device = value; item = null; Items = []; Changed(); }
     }
-    /// <summary>Точно выбранный элемент передачи, никогда не предполагаемый по нулевому индексу.</summary>
+    /// <summary>Exact selected transfer item, never inferred from index zero.</summary>
     public ScannerItem? Item { get => item; set { if (IsBusy) return; item = value; Changed(); } }
-    /// <summary>Ограниченное максимальное число сканируемых страниц.</summary>
+    /// <summary>Bounded maximum scanned page count.</summary>
     public string MaximumPages { get; set; } = "1";
-    /// <summary>Пустое значение сохраняет фактическое разрешение драйвера.</summary>
+    /// <summary>Blank retains actual driver resolution.</summary>
     public string DpiX { get; set; } = "";
-    /// <summary>Пустое значение сохраняет фактическое разрешение драйвера.</summary>
+    /// <summary>Blank retains actual driver resolution.</summary>
     public string DpiY { get; set; } = "";
-    /// <summary>Явный выбор источника и двустороннего режима; исходное значение сохраняет настройки драйвера.</summary>
+    /// <summary>Explicit source/duplex selection; default preserves driver settings.</summary>
     public ScannerFeedMode Feed { get; set; }
-    /// <summary>Обновляет только обнаружение без подключения к устройству и сканирования.</summary>
+    /// <summary>Refreshes discovery only, without connecting to or scanning a device.</summary>
     public Task RefreshAsync() => RunAsync(async token =>
     {
         Devices = await scanner.ListAsync(token); device = null; item = null; Items = [];
         Status = Devices.Count == 0 ? "Сканеры не найдены." : "Выберите сканер и получите его параметры.";
     });
-    /// <summary>Подключается только к явно выбранному устройству для чтения возможностей передачи.</summary>
+    /// <summary>Connects only to the explicitly chosen device to read transfer capabilities.</summary>
     public Task ReadItemsAsync() => RunAsync(async token =>
     {
         var selected = device;
@@ -45,7 +45,7 @@ public sealed class ScannerViewModel(IScannerDeviceAdapter scanner,
         Items = await scanner.ReadItemsAsync(selected.Id, token); item = null;
         Status = Items.Count == 0 ? "Нет доступного источника сканирования." : "Выберите источник. Пустой DPI сохраняет настройки сканера.";
     });
-    /// <summary>Фиксирует неизменяемые настройки и удерживает все страницы до завершения явной проверки или импорта.</summary>
+    /// <summary>Captures immutable settings and holds all pages through explicit review/import completion.</summary>
     public Task ScanAsync() => RunAsync(async token =>
     {
         if (batch is not null) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
@@ -59,7 +59,7 @@ public sealed class ScannerViewModel(IScannerDeviceAdapter scanner,
         try { await review(batch, token); Status = "Обработка полученных страниц завершена."; }
         finally { await batch.DisposeAsync(); batch = null; }
     });
-    /// <summary>Отменяет и дожидается получения и проверки, затем повторяет оставшуюся очистку пакета.</summary>
+    /// <summary>Cancels/drains capture/review, then retries any retained batch cleanup.</summary>
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();

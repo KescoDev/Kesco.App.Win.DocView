@@ -16,13 +16,13 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Вход помощника STA без интерфейса только для --native-print-worker до создания App и любого окна.</summary>
+/// <summary>UI-less STA helper entry; invoke only for --native-print-worker before constructing App or any window.</summary>
 /// <remarks>All blocking printer/XPS calls live here under the parent's finite job/process owner. No output goes to
 /// stdout/logs, no default printer/driver settings are changed, and no failed submission is repeated.</remarks>
 public static class NativePrintWorker
 {
     private static NativePrintFailureStage failureStage;
-    /// <summary>Обрабатывает ровно одну подтверждённую команду локального канала в основном STA процесса, затем выходит.</summary>
+    /// <summary>Handles exactly one authenticated local pipe command on the process's STA main thread, then exits.</summary>
     public static int Run(string pipeName)
     {
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA ||
@@ -108,7 +108,7 @@ public static class NativePrintWorker
         if (command.Operation != "submit" || command.Copies is < 1 or > 999) throw new InvalidDataException();
         var orientation = command.Orientation == PrintOrientation.Auto ? PrintOrientation.Portrait : command.Orientation;
         var surface = Surface(queue, orientation);
-        // Конфигурация драйвера могла измениться при подготовке страниц. Не меняем их компоновку неявно.
+        // The driver configuration may have changed while pages were being prepared. Never silently re-layout them.
         if (surface != command.Surface) return new(DeliveryIssue.SourceChanged);
         if (command.Orientation == PrintOrientation.Auto && Surface(queue, PrintOrientation.Landscape) != command.LandscapeSurface)
             return new(DeliveryIssue.SourceChanged);
@@ -134,7 +134,7 @@ public static class NativePrintWorker
         var ticket = Ticket(queue, orientation, 1);
         var capabilities = queue.GetPrintCapabilities(ticket);
         var area = capabilities.PageImageableArea ?? throw new InvalidDataException();
-        // Разрешение наследуется из фактических параметров драйвера, как в исходной системе, без подмены произвольным новым DPI.
+        // Resolution is inherited from the actual driver ticket, as in legacy, never replaced by an arbitrary new DPI.
         var resolution = ticket.PageResolution ?? throw new InvalidDataException();
         var surface = new PrintSurface(capabilities.OrientedPageMediaWidth ?? 0, capabilities.OrientedPageMediaHeight ?? 0,
             area.OriginWidth, area.OriginHeight, area.ExtentWidth, area.ExtentHeight, resolution.X ?? 0, resolution.Y ?? 0);
@@ -156,7 +156,7 @@ public static class NativePrintWorker
         failureStage = NativePrintFailureStage.RenderOpen;
         using var document = new XpsDocument(output, FileAccess.ReadWrite);
         var writer = XpsDocument.CreateXpsDocumentWriter(document);
-        // Копии относятся к окончательным параметрам диспетчера печати, а не к повторённому растровому содержимому подготовленного XPS.
+        // Copies belong to the final spooler ticket, not to repeated raster content in the prepared XPS.
         var renderTicket = ticket?.Clone();
         if (renderTicket is not null) renderTicket.CopyCount = null;
         int nextPageTicket = 0;

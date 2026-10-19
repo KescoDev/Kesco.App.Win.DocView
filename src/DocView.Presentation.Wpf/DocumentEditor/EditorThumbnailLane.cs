@@ -12,7 +12,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Панель страниц редактора с повторным использованием контейнеров, включая строки исключённых страниц только с метаданными для восстановления.</summary>
+/// <summary>Recycled editor page lane, including metadata-only excluded rows for restore.</summary>
 /// <remarks>The owning surface supplies demand to its single Core viewport coordinator. This View
 /// starts no requests or queue: it reports only actually visible stable IDs, at most 128, without prefetch.
 /// Each realized item borrows one guarded thumbnail and owns its bounded WPF image copy. Disposal
@@ -52,7 +52,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         editor.PropertyChanged += Changed; Update();
     }
 
-    /// <summary>Только фактические строки видимой области; проверка доступа и правила пикселей исключённых страниц остаются в Core.</summary>
+    /// <summary>Actual viewport rows only; authorization and excluded-page pixel policy remain in Core.</summary>
     internal IReadOnlyList<Guid> VisiblePages()
     {
         if (disposed || !IsVisible || !IsLoaded || ActualHeight <= 0) return [];
@@ -69,8 +69,8 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         try
         {
             var pages = editor.State?.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
-            // Неизменяемая идентичность графа определяется за O(1): отрисовка полных страниц и уведомления состояния команд
-            // не должны обходить все страницы или перепривязывать каждую созданную миниатюру.
+            // Immutable graph identity is O(1): full-page renders and command status notifications
+            // must not scan every page or rebind every realized thumbnail.
             bool graphChanged = indexed != pages;
             bool selectionChanged = !selectedIds.SetEquals(editor.SelectedPages);
             bool thumbnailsChanged = !ReferenceEquals(boundThumbnails, editor.VisibleThumbnails);
@@ -89,13 +89,13 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
             boundThumbnails = editor.VisibleThumbnails;
             availability = editor.State?.Availability; editorClosed = editor.IsClosed;
             if (activePage != current || reordered) { activePage = current; ScheduleReveal(); }
-            // SelectedItems сохраняет метаданные строк вне экрана; повторно используемые контейнеры не должны обрезать выбор.
+            // SelectedItems retains metadata for offscreen rows; recycled containers must not truncate selection.
             if (selectionChanged || reordered)
             {
                 foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
                     if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) is null) SelectedItems.Remove(page);
                 var selected = SelectedItems.Cast<EditingPage>().Select(page => page.Id).ToHashSet();
-                // ItemsSource сохраняет объекты при неизменном порядке; используем их идентичность для выбора WPF.
+                // ItemsSource retains its objects while order is unchanged; use those identities for WPF selection.
                 foreach (var id in editor.SelectedPages)
                     if (!selected.Contains(id) && itemsById.TryGetValue(id, out var page)) SelectedItems.Add(page);
                 selectedIds.Clear(); selectedIds.UnionWith(editor.SelectedPages);
@@ -126,7 +126,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleMeasure(); }
     private void DetachScroll() { if (scroll is not null) scroll.ScrollChanged -= Scrolled; scroll = null; }
 
-    /// <summary>Следует явной навигации страницы после компоновки, сохраняя ручную прокрутку при пассивных уведомлениях отрисовки.</summary>
+    /// <summary>Follows explicit page navigation after layout, preserving manual scroll during passive render notifications.</summary>
     /// <remarks>Legacy EnsureVisible semantics with one coalesced callback. WPF realizes the destination viewport;
     /// the common viewport queue subsequently loads only those rows, never every intermediate page.</remarks>
     private void ScheduleReveal()
@@ -139,7 +139,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         }, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Объединяет события контейнеров, прокрутки и компоновки в одно конечное уведомление после компоновки без ввода-вывода.</summary>
+    /// <summary>Coalesces container/scroll/layout events into one finite post-layout notification, without IO.</summary>
     private void ScheduleMeasure()
     {
         if (disposed || !IsLoaded || measure is { Status: DispatcherOperationStatus.Pending }) return;
@@ -165,7 +165,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         return null;
     }
 
-    /// <summary>Освобождает только визуальные копии и обработчики панели; заимствованный редактор не освобождает.</summary>
+    /// <summary>Releases only this lane's visual copies/listeners; it never disposes the borrowed editor.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;

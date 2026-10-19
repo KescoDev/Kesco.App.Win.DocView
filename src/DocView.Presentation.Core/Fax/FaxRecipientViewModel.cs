@@ -4,34 +4,34 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Один выбор получателя только для чтения; общие места последних операций отклоняют вытесненные результаты и завершаются при закрытии.</summary>
+/// <summary>One read-only recipient choice; shared latest-operation slots reject superseded results and drain on close.</summary>
 public sealed class FaxRecipientViewModel(FaxRecipientService service, int actorId, string? language = null) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation search = new(), confirmation = new();
     private bool closed;
     private FaxRecipientQuery? capture;
-    /// <summary>Черновик буквального префикса, никогда не фрагмент SQL.</summary>
+    /// <summary>Literal prefix draft, never a SQL fragment.</summary>
     public string Prefix { get; set; } = "";
-    /// <summary>Необязательная область лица, фиксируемая Search; без подмены идентификатора оператора.</summary>
+    /// <summary>Optional person scope, captured by Search; no substituted operator identity.</summary>
     public int? PersonId { get; set; }
-    /// <summary>Текущая ограниченная страница.</summary>
+    /// <summary>Current bounded page.</summary>
     public FaxRecipientPage? Page { get; private set; }
-    /// <summary>Только выбор текущей страницы.</summary>
+    /// <summary>Current page selection only.</summary>
     public FaxRecipient? Selected { get; private set; }
-    /// <summary>Явный результат подтверждения; простое выделение строки никогда его не устанавливает.</summary>
+    /// <summary>Explicit confirmation result; never set merely by highlighting a row.</summary>
     public FaxRecipientSelection? Result { get; private set; }
-    /// <summary>Состояния операций поставщика; выбор и подтверждение недоступны при активном чтении.</summary>
+    /// <summary>Provider operation states; selection/confirmation are unavailable while a read is active.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Подтверждение повторно читает текущий контакт.</summary>
+    /// <summary>Confirmation rereads the current contact.</summary>
     public bool IsConfirming { get; private set; }
-    /// <summary>Безопасное локализованное состояние без SQL или учётных данных.</summary>
+    /// <summary>Safe localized status, without SQL or credentials.</summary>
     public string Status { get; private set; } = FaxRecipientText.Get("Введите имя или номер (от двух символов).", language);
-    /// <summary>Подтвердить можно только строку завершённой текущей страницы.</summary>
+    /// <summary>Only a row in the completed current page may be confirmed.</summary>
     public bool CanConfirm => !closed && !IsBusy && !IsConfirming && Result is null && Selected is not null;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Поиск заменяет и отменяет предыдущий, включая запоздавший ответ поставщика.</summary>
+    /// <summary>Search replaces and cancels the previous search, including a provider that replies late.</summary>
     public Task SearchAsync(int offset = 0)
     {
         if (closed || IsConfirming || Result is not null) return Task.CompletedTask;
@@ -49,7 +49,7 @@ public sealed class FaxRecipientViewModel(FaxRecipientService service, int actor
         }, error => { Status = Error(error); Changed(); }, busy => { IsBusy = busy; Changed(); });
     }
 
-    /// <summary>Перемещается внутри зафиксированного поиска; последующие изменения не меняют его фильтр незаметно.</summary>
+    /// <summary>Moves within the captured search; later edits do not silently change its filter.</summary>
     public Task PageAsync(int direction)
     {
         if (closed || IsBusy || IsConfirming || capture is null || direction is not (-1 or 1) ||
@@ -58,14 +58,14 @@ public sealed class FaxRecipientViewModel(FaxRecipientService service, int actor
         return SearchAsync(Math.Max(0, capture.Offset + direction * 50));
     }
 
-    /// <summary>Выбирает только контакт текущей страницы без поиска и передачи.</summary>
+    /// <summary>Selects only a current page contact, without lookup or transmission.</summary>
     public void Select(FaxRecipient? contact)
     {
         if (closed || IsBusy || IsConfirming || Result is not null || contact is not null && Page?.Items.Contains(contact) != true) return;
         Selected = contact; Changed();
     }
 
-    /// <summary>Явное подтверждение сохраняет точные сведения; устаревший, удалённый контакт или контакт с отозванным доступом не может стать назначением.</summary>
+    /// <summary>Explicit confirmation retains exact facts; a stale/deleted/revoked contact cannot become a destination.</summary>
     public Task ConfirmAsync()
     {
         if (!CanConfirm || Selected is not { } contact) return Task.CompletedTask;
@@ -78,7 +78,7 @@ public sealed class FaxRecipientViewModel(FaxRecipientService service, int actor
     private string Error(Exception error) => Text(error is DeliveryRefusalException { Issue: DeliveryIssue.SourceChanged }
         ? "Контакт изменился или недоступен. Повторите поиск." : "Контакты недоступны. Проверьте DS_person и права оператора.");
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Делает оба места результатов недействительными до ожидания любого из них; после закрытия ничто не может публиковаться.</summary>
+    /// <summary>Invalidates both result slots before awaiting either; nothing can publish after close.</summary>
     public async ValueTask DisposeAsync()
     {
         if (closed) return; closed = true;

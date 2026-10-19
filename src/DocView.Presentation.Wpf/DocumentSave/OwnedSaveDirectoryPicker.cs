@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владеет существующими отложенными окнами каталогов и ожидает фактическое закрытие до закрытия владельца сохранения.</summary>
+/// <summary>Owns existing lazy directory windows and joins their actual closure before the Save owner closes.</summary>
 internal sealed class OwnedSaveDirectoryPicker(Window owner, PagedSaveDirectoryViewModel directory, ILogger logger) : IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();
@@ -76,7 +76,7 @@ internal sealed class OwnedSaveDirectoryPicker(Window owner, PagedSaveDirectoryV
     {
         if (!stopping) { stopping = true; lifetime.Cancel(); }
         if (active is { } operation) await operation;
-        // Ошибка очистки дочернего элемента сохраняет владение и повторяется здесь; не объявляем закрытие родителя при живом ребёнке.
+        // A failed child cleanup retains ownership and is retried here; never claim parent closure over a live child.
         if (child is { } retained) { await retained.CloseOwnedAsync(); child = null; }
         lifetime.Dispose();
     }

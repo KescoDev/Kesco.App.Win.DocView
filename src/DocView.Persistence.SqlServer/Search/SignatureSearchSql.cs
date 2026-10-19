@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Построение поиска подписей и штампов SQL 2008 R2 с сохранением прежних исходных подписей разрешённого документа-кандидата.</summary>
+/// <summary>SQL2008R2 signature/stamp search compiler, retaining legacy raw signatures under an authorized candidate document.</summary>
 /// <remarks>Used only inside SqlFoundSearchStore's transaction. No signature bodies/resources are materialized.
 /// Authorized forms/images are used where required by the original contract. No schema or signature changes.</remarks>
 internal static class SignatureSearchSql
 {
-    /// <summary>Формирует полное условие с ограниченными XML-параметрами идентификаторов и правильно сгруппированными отрицаниями.</summary>
+    /// <summary>Compiles a whole predicate with bounded XML identity parameters and correctly grouped negative rules.</summary>
     internal static string Compile(SignatureSearchCriterion criterion, string key, Dictionary<string, object?> parameters)
     {
         string body;
@@ -60,7 +60,7 @@ internal static class SignatureSearchSql
                     ? $"signature.КодСотрудника={identity}" : $"(signature.КодСотрудника={identity} OR signature.КодСотрудникаЗА={identity})";
                 if (criterion.RequireAll && criterion.OneSignature)
                 {
-                    // Явные сравнения допускающих null значений приводят реляционное деление к тем же правилам истинности, что и AND.
+                    // Explicit nullable comparisons make relational division obey the same truth contract as AND.
                     string nonMatch = criterion.Kind == SignatureSearchKind.Stamp ? $"(signature.КодШтампа IS NULL OR signature.КодШтампа<>{identity})"
                         : criterion.Kind == SignatureSearchKind.Restriction ? $"(signature.КодСотрудника IS NULL OR signature.КодСотрудника<>{identity})"
                         : $"((signature.КодСотрудника IS NULL OR signature.КодСотрудника<>{identity}) AND (signature.КодСотрудникаЗА IS NULL OR signature.КодСотрудникаЗА<>{identity}))";

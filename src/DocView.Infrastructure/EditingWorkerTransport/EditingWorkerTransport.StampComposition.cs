@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Последовательно использует собственного отменяемого отправителя; точное количество, пределы байтов, конец потока и нулевой выход разрешают выдачу.</summary>
+    /// <summary>Consumes an owned cancellable producer sequentially; exact count, byte budgets, EOF and zero exit gate publication.</summary>
     internal Task<PageFrame> ComposeStampsAsync(PageFrame frame, StampCompositionRequest request,
         IAsyncEnumerable<EncodedStampLayer> layers, CancellationToken token) => RunAsync("--stamp-compose-v1-stdio", async (input, ct) =>
     {
@@ -47,7 +47,7 @@ internal sealed partial class EditingWorkerTransport
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
         logger.LogInformation("Stamp composition result {Width}x{Height}, pages {PageCount}, source evidence {SourceEvidencePresent}, source geometry {SourceGeometryPresent}, stamp view {StampViewPresent}",
             reply.Width, reply.Height, reply.PageCount, false, frame.SourceGeometry is not null, frame.StampView is not null);
-        // Отметка базового файла не описывает наложения базы данных. Не передаём свидетельства только базового слоя для повторного использования отображения.
+        // A base file stamp does not describe DB overlays. Never forward base-only evidence into rendition reuse.
         return new PageFrame(frame.PageCount, frame.Width, frame.Height, pixels, checked(frame.DecodeMilliseconds + reply.ElapsedMilliseconds),
             SourceEvidence: null, StampView: frame.StampView) { SourceGeometry = frame.SourceGeometry, PdfDiagnostics = frame.PdfDiagnostics, HasMissingRasterBlocks = frame.HasMissingRasterBlocks };
     }, TimeSpan.FromSeconds(30), token);

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Владелец ожидания панели внутри Dispatcher. Фоновый SQL не меняет посторонние курсоры.</summary>
+/// <summary>Dispatcher-local panel wait owner. Background SQL never changes unrelated cursors.</summary>
 internal sealed class DatabaseWaitCursor : IDisposable
 {
     private static readonly ConditionalWeakTable<Dispatcher, Coordinator> coordinators = new();

@@ -5,36 +5,36 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Интерфейс связей; DataAccess сохраняет владение всеми соединениями и транзакциями, побочными эффектами управляют исходные серверные правила.</summary>
+/// <summary>B11 relation port; DataAccess retains every connection/transaction and original server rules own side effects.</summary>
 public interface IDocumentLinkStore
 {
-    /// <summary>Использует исходный контракт графа поставщика с зафиксированными источниками, не возвращая метаданные скрытых путей.</summary>
+    /// <summary>Uses the provider's original graph contract under captured origins, returning no hidden path metadata.</summary>
     Task<DocumentLinkCheck> CheckAsync(DocumentLinkProposal proposal, CancellationToken token);
-    /// <summary>Читает одну точную видимую связь разрешённой исходной карточки; неизвестные идентификаторы дают null.</summary>
+    /// <summary>Reads one exact visible relation attached to the authorized source card; unknown IDs yield null.</summary>
     Task<DocumentLinkRelation?> ReadAsync(DocumentLinkScope scope, int linkId, CancellationToken token);
-    /// <summary>Повторно проверяет зафиксированные версии и вызывает исходную процедуру с её границами действий и транзакций.</summary>
+    /// <summary>Rechecks captured revisions and invokes the original procedure with its own effect/transaction boundaries.</summary>
     Task<DocumentLinkReceipt> AddAsync(DocumentLinkReview expected, CancellationToken token);
-    /// <summary>Условно удаляет только точную общую связь через исходное доступное для записи представление.</summary>
+    /// <summary>Conditionally deletes only the exact general relation through the original writable view.</summary>
     Task<DocumentLinkReceipt> DeleteAsync(DocumentLinkSnapshot expected, CancellationToken token);
-    /// <summary>Атомарно меняет исходное поле порядка двух точных связей в одном зафиксированном направлении и группе.</summary>
+    /// <summary>Atomically exchanges the original order field of two exact relations in one captured direction/group.</summary>
     Task<DocumentLinkReceipt> SwapAsync(DocumentLinkSnapshot first, DocumentLinkSnapshot second, CancellationToken token);
 }
 
-/// <summary>Безопасный контракт ошибки; неопределённая запись требует явного обновления, а не автоматического повторного изменения.</summary>
+/// <summary>Safe failure contract; uncertain writes require explicit reload rather than an automatic second mutation.</summary>
 public sealed class DocumentLinkException(string operationId, bool mayHaveCommitted)
     : Exception($"Document link operation failed ({operationId}).")
 {
-    /// <summary>Признак необходимости сверки перед следующей записью после потери квитанции или транспортной ошибки.</summary>
+    /// <summary>Whether a lost receipt/transport failure requires reconciliation before another write.</summary>
     public bool MayHaveCommitted { get; } = mayHaveCommitted;
 }
 
-/// <summary>Согласует выбор исходных связей и команды добавления, удаления и упорядочения всплывающего списка.</summary>
+/// <summary>Application orchestration for source link picker and popup add/delete/order commands.</summary>
 /// <remarks>Caller owns returned tasks and serializes a card's commands. Reads/reviews are detached; the provider closes
 /// rechecks current facts without promising that separate native observations are atomic. Finite deadline, cancellation, structured safe-ID
 /// logging, no UI context, implicit retry, message send or history mutation. Views never implement graph rules.</remarks>
 public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentPropertyService properties, ILogger<DocumentLinkService> logger)
 {
-    /// <summary>Фиксирует версии обеих видимых конечных точек и безопасную категорию графа для явного подтверждения.</summary>
+    /// <summary>Captures both visible endpoint revisions and a safe graph category for explicit confirmation.</summary>
     public Task<DocumentLinkReview?> ReviewAsync(DocumentLinkProposal proposal, CancellationToken token) =>
         Run("Links.Review", proposal.Root, false, async ct =>
         {
@@ -50,7 +50,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             return new DocumentLinkReview(proposal, root, target, check);
         }, token);
 
-    /// <summary>Читает выбранную связь и фиксирует исходные состояния конечных точек; отозванные корни и адресаты не дают редактируемый элемент.</summary>
+    /// <summary>Reads one selected relation and captures endpoint baselines; revoked roots/targets never produce an editable item.</summary>
     public Task<DocumentLinkSnapshot?> ReadAsync(DocumentLinkScope scope, int linkId, CancellationToken token, DocumentLinkNodeKey? group = null) =>
         Run("Links.Read", scope, false, async ct =>
         {
@@ -70,7 +70,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             return snapshot;
         }, token);
 
-    /// <summary>Записывает точно подтверждённый результат проверки; смена состояния конечной точки означает конфликт, а не неявную перезапись.</summary>
+    /// <summary>Writes exactly the confirmed review; changed endpoint state is a conflict, never an implicit overwrite.</summary>
     public Task<DocumentLinkReceipt> AddAsync(DocumentLinkReview expected, CancellationToken token) =>
         Run("Links.Add", expected.Proposal.Root, true, async ct =>
         {
@@ -90,7 +90,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             return receipt;
         }, token);
 
-    /// <summary>Удаляет общую связь после явного подтверждения интерфейса; не обходит серверные ограничения подписанных полей.</summary>
+    /// <summary>Deletes a general link after explicit UI confirmation; server signed-field rules are never bypassed.</summary>
     public Task<DocumentLinkReceipt> DeleteAsync(DocumentLinkSnapshot expected, CancellationToken token) =>
         Run("Links.Delete", expected.Scope, true, async ct =>
         {
@@ -102,7 +102,7 @@ public sealed class DocumentLinkService(IDocumentLinkStore store, DocumentProper
             return receipt;
         }, token);
 
-    /// <summary>Меняет порядок зафиксированной пары, сохраняя условия версий конечных точек и связей до фиксации.</summary>
+    /// <summary>Exchanges the captured pair's order, keeping both endpoint and relation revisions conditional through commit.</summary>
     public Task<DocumentLinkReceipt> SwapAsync(DocumentLinkSnapshot first, DocumentLinkSnapshot second, CancellationToken token) =>
         Run("Links.Swap", first.Scope, true, async ct =>
         {

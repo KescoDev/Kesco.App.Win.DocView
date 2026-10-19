@@ -4,16 +4,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Отделённая диагностика поддержки: безопасный структурированный контекст и полные кадры стека без владения исключением, Data и объектами документа.</summary>
+/// <summary>Detached support diagnostic: safe structured context plus complete stack frames, with no exception/Data/document object ownership.</summary>
 /// <remarks>The common provider captures a report only after production rate/duplicate admission. Exception messages
 /// are omitted because provider errors may contain SQL/credentials. Complete method stacks of every inner exception
 /// are preserved; reports above 256 KiB are rejected explicitly rather than silently mailing a truncated stack.</remarks>
 public sealed record ErrorEmailReport(Guid ReportId, DateTimeOffset TimestampUtc, string Category, LogLevel Level, int EventId,
     string Template, IReadOnlyDictionary<string, string> Context, string FullStack)
 {
-    /// <summary>Отделённые безопасные блоки исключений исходного письма Kesco.Log без исходных сообщений и путей.</summary>
+    /// <summary>Detached safe exception blocks for the original Kesco.Log letter layout; no raw messages or source paths.</summary>
     public IReadOnlyList<ErrorEmailException> Exceptions { get; init; } = [];
-    /// <summary>Вызывается после допуска очереди; заимствует исключение только для извлечения полных ограниченных безопасных стеков методов.</summary>
+    /// <summary>Called after queue admission; borrows the exception only while extracting complete bounded safe method stacks.</summary>
     internal static ErrorEmailReport Capture(string category, LogLevel level, EventId eventId, SafeLogState state, Exception? error)
     {
         var stack = new StringBuilder(); var pending = new Queue<Exception>(); if (error is not null) pending.Enqueue(error);
@@ -36,15 +36,15 @@ public sealed record ErrorEmailReport(Guid ReportId, DateTimeOffset TimestampUtc
         var context = state.Where(x => x.Key != "{OriginalFormat}").ToDictionary(x => x.Key, x => x.Value?.ToString() ?? "", StringComparer.Ordinal);
         return new(Guid.NewGuid(), DateTimeOffset.UtcNow, category, level, eventId.Id, state.ToString(), context, complete) { Exceptions = details.ToArray() };
     }
-    /// <summary>Кодирует каждое значение для HTML; без сценариев, удалённых изображений, вложений и содержимого документа и файлов журнала.</summary>
+    /// <summary>HTML-encodes every value; contains no scripts, remote images, attachments or document/log-file contents.</summary>
     public string ToHtml() => LegacyErrorEmailFormatter.Format(this);
-    /// <summary>Прежняя тема Error [application]component:message с ограничением и без исходного исключения и закрытых данных.</summary>
+    /// <summary>Legacy Error [application]component:message subject, bounded and without raw exception/private data.</summary>
     public string Subject => LegacyErrorEmailFormatter.Subject(this);
-    /// <summary>Исключает диагностические данные из автоматического строкового форматирования записи.</summary>
+    /// <summary>Omits diagnostic data from automatic record string formatting.</summary>
     public override string ToString() => $"ErrorEmailReport({ReportId}, {Level})";
 }
 
-/// <summary>Один безопасный тип, код и полный стек методов исключения, отделённые от исходного графа исключений.</summary>
+/// <summary>One sanitized exception type/code/complete method stack, detached from the original exception graph.</summary>
 public sealed record ErrorEmailException(string Type, int HResult, string Stack)
 {
     /// <inheritdoc />

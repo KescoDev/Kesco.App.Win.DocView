@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Исходная компоновка поиска SelectTypeDialog: фильтр, именованные типы, прямые уточнения, похожие типы, признаки и OK/Cancel.</summary>
+/// <summary>Source SelectTypeDialog composition for search: filter, named types, immediate refinements, similar types, flags, OK/Cancel.</summary>
 /// <remarks>Opened only by TypeSelectionWindow. Source search mode hides previous-form and incoming/outgoing panels.
 /// Reads and state live in the portable controller; this C# View owns/drains it and exposes finite asynchronous close.</remarks>
 internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
@@ -107,11 +107,11 @@ internal sealed class DocumentTypePickerWindow : Window, IOwnedLookupWindow
         }
         finally { changing = false; }
     }
-    /// <summary>Показывает собственный выбор; отделённый результат следует после фактического закрытия и завершения работы.</summary>
+    /// <summary>Shows this owned chooser; its detached result follows actual close/drain.</summary>
     internal Task<DocumentTypeLookupChoice?> PickAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
-    /// <summary>Отменяет и завершает чтения выбора; скрытое родительское окно выбранного списка может снова появиться только после Closed.</summary>
+    /// <summary>Cancels and drains chooser reads; the hidden selected-list parent may show again only after Closed.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

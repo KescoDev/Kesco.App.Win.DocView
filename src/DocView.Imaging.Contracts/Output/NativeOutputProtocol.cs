@@ -1,14 +1,14 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Закрытый ограниченный заголовок вывода; внешний поставщик резервирует исключительный результат до отправки рабочему процессу.</summary>
+/// <summary>Private bounded output header; enclosing provider reserves the exclusive output before worker dispatch.</summary>
 public sealed record NativeOutputBegin(string OutputPath, int SourceCount, int PageCount, long MaximumBytes, string Format = "PDF",
     int AnnotationCount = 0, int? SourceCodePage = null, int? FirstSaveUnixSeconds = null)
 {
-    /// <summary>Ограниченная исходная архивная отметка, независимая от слоёв страницы и полномочий.</summary>
+    /// <summary>Bounded original archive mark, independent of page layers and authorization.</summary>
     public NativeArchiveReleaseMark? ReleaseMark { get; init; }
 }
 
-/// <summary>Версионированный пакет ввода Begin/Source/Pages/Finish, а не данные всего документа и растра.</summary>
+/// <summary>Versioned Begin/Source/Pages/Finish input frame, never a whole-document/raster payload.</summary>
 /// <remarks>Only Begin carries header, Source carries one descriptor, Pages carries a bounded ordered batch;
 /// Annotation carries one captured retained/new mark after ordered page batches. Other payload fields must
 /// be null. Position is the exact source/page offset, annotation's page position or final page count. EOF after
@@ -17,23 +17,23 @@ public sealed record NativeOutputBegin(string OutputPath, int SourceCount, int P
 public sealed record NativeOutputInput(string Kind, int Position = 0, NativeOutputBegin? Begin = null,
     NativeOutputSource? Source = null, NativeOutputPage[]? Pages = null, NativeAnnotationEdit? Annotation = null, int Version = 3);
 
-/// <summary>Закрытые ограничения пакетов и допуска вывода PDF/TIFF средствами формата, отдельные от полномочий сохранения слоя приложения.</summary>
+/// <summary>Private framing/admission bounds for native PDF/TIFF output, separate from Application save authority.</summary>
 public static class NativeOutputProtocol
 {
-    /// <summary>Один пакет JSON источника или набора страниц, включая экранированные пути и явные ограниченные удаления.</summary>
+    /// <summary>One source/page-batch JSON frame, including escaped paths and explicit bounded removals.</summary>
     public const int MaximumFrameBytes = 128 * 1024;
-    /// <summary>Одна аннотация может включать экранированный текст до 64000 символов; не массив отметок всей страницы.</summary>
+    /// <summary>One annotation can include escaped 64000-character text; never a whole-page mark array.</summary>
     public const int MaximumAnnotationFrameBytes = AnnotationInspectionProtocol.MaximumReplyBytes;
-    /// <summary>Полное число удерживаемых правок, отдельно ограниченное 4096 на страницу и восемью миллионами декодированных символов.</summary>
+    /// <summary>Whole retained edit count; separately bounded by 4096/page and eight million decoded characters.</summary>
     public const int MaximumAnnotationEdits = 65536;
-    /// <summary>Максимум описаний источников заголовка; владение документами формата и защитными объектами ограничено.</summary>
+    /// <summary>Maximum header source descriptors; no unbounded native document/guard ownership.</summary>
     public const int MaximumSources = 16;
-    /// <summary>Максимум упорядоченных намерений включённых страниц в пакете; предел байтов может потребовать меньший набор.</summary>
+    /// <summary>Maximum ordered included-page intents in one frame; byte limit can require a smaller batch.</summary>
     public const int MaximumBatchPages = 128;
-    /// <summary>Общий объём явных метаданных удаления слоёв; Remove не требует заранее загруженного списка исходных порядковых номеров.</summary>
+    /// <summary>Aggregate explicit layer-removal metadata; output Remove needs no eager original-ordinal list.</summary>
     public const int MaximumRemovedOrdinals = 65536;
 
-    /// <summary>Проверяет допуск заголовка до выделения ресурсов входного графа, неуправляемого кода и вывода.</summary>
+    /// <summary>Validates header admission before allocating input graph/native/output resources.</summary>
     public static void Validate(NativeOutputBegin begin)
     {
         ArgumentNullException.ThrowIfNull(begin);
@@ -46,7 +46,7 @@ public static class NativeOutputProtocol
             throw new ArgumentException("Invalid native output header.");
     }
 
-    /// <summary>Отклоняет неоднозначные данные вариантов и чрезмерные массивы страниц до удержания входного пакета.</summary>
+    /// <summary>Rejects ambiguous union payloads and unbounded page arrays before retaining an input frame.</summary>
     public static void Validate(NativeOutputInput frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
