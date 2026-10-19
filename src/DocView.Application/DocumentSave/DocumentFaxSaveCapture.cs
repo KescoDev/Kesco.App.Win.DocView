@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Read-only acquisition row/defaults used before opening the common fax save review.</summary>
+/// <summary>Строка получения и исходные значения только для чтения перед открытием общей проверки сохранения факса.</summary>
 /// <remarks>Adapters bind actual origin/actor/fax rows; this model grants no file lease, source deletion,
 /// archive image identity or dispatch permission. Sender address/names are private draft/display data,
 /// never generic journal or logging fields. Transfer date differs from user document date.</remarks>
@@ -12,9 +12,9 @@ public sealed record DocumentFaxSaveFacts(DocumentReadContext Origin, int ActorI
     DateTime? TransferEndedAt, int? AssociatedImageId, string SenderAddress,
     int SenderPersonId, string SenderName, int RecipientPersonId, string RecipientName)
 {
-    /// <summary>Optional original fax-view basename for native held-file capture/change detection; never diagnostics.</summary>
+    /// <summary>Необязательное исходное имя файла просмотра факса для удержания реального файла и обнаружения изменений; не для диагностики.</summary>
     public string SourceFileName { get; init; } = "";
-    /// <summary>Rejects malformed actual observations without inventing sender/default/date values.</summary>
+    /// <summary>Отклоняет неверные фактические наблюдения без выдумывания отправителя, значений по умолчанию и даты.</summary>
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Origin); ArgumentNullException.ThrowIfNull(Fax);
@@ -27,36 +27,36 @@ public sealed record DocumentFaxSaveFacts(DocumentReadContext Origin, int ActorI
             throw new ArgumentException("Invalid fax acquisition facts.");
     }
 
-    /// <summary>Checks acquisition namespace bindings without treating them as provider authorization.</summary>
+    /// <summary>Проверяет привязки пространства получения, не считая их разрешением поставщика.</summary>
     internal static bool HasMatchingOrigin(DocumentReadContext origin, int actorId, DocumentSaveFax fax) => origin switch
     {
         SimulatorDocumentContext context => context.ActorId == actorId && context.CatalogId != Guid.Empty,
         FaxAcquisitionContext context => context.ActorId == actorId && context.FaxId == fax.FaxId && context.Incoming == fax.Incoming,
         _ => false
     };
-    /// <summary>Prevents address/name data from entering incidental diagnostic formatting.</summary>
+    /// <summary>Не допускает адреса и имена в случайное форматирование диагностики.</summary>
     public override string ToString() => nameof(DocumentFaxSaveFacts);
 }
 
-/// <summary>Database-neutral fax-row/default reader; production uses the original read-only view/contact query matrix.</summary>
+/// <summary>Независимое от БД чтение строки факса и исходных значений; рабочая реализация использует исходную матрицу запросов представления и контактов только для чтения.</summary>
 /// <remarks>Used by DocumentFaxSaveCaptureService before source preparation/requisites review. A stand adapter
 /// must read explicitly registered private acquisition facts, not grant permission by integer coincidence.
 /// Caller owns the awaited task; adapters must propagate cancellation and bound actual dependency calls.
 /// An absent row returns null. Returned facts carry no source file path or prepared-content authority.</remarks>
 public interface IDocumentFaxSaveFactsReader
 {
-    /// <summary>Reads the exact captured fax/context and existing sender/recipient defaults without any registration/status write.</summary>
+    /// <summary>Читает точный зафиксированный факс, контекст и существующие значения отправителя и получателя без записи регистрации и статуса.</summary>
     Task<DocumentFaxSaveFacts?> ReadAsync(DocumentReadContext origin, int actorId, DocumentSaveFax fax, CancellationToken token);
 }
 
-/// <summary>Captured unsaved acquisition defaults; common review remains editable and must separately authorize its source/output.</summary>
+/// <summary>Зафиксированные значения несохранённого получения; общая проверка остаётся редактируемой и отдельно проверяет полномочия источника и вывода.</summary>
 public sealed record DocumentFaxSaveCapture(Guid CaptureId, DocumentFaxSaveFacts Facts)
 {
-    /// <summary>Excludes private draft fields from incidental formatting.</summary>
+    /// <summary>Исключает закрытые поля черновика из случайного форматирования.</summary>
     public override string ToString() => nameof(DocumentFaxSaveCapture);
 }
 
-/// <summary>Asynchronous original fax-save entry validation before any file preparation or archive command.</summary>
+/// <summary>Асинхронная исходная проверка входа сохранения факса до подготовки файлов и архивных команд.</summary>
 /// <remarks>Presentation/acquisition composition calls with captured origin/actor/identity. One read has a
 /// two-minute deadline and observed timing/errors; no Dispatcher, source open, new image, association or
 /// default current-date substitution. Downstream save must recheck association before dispatch/finalization.
@@ -66,7 +66,7 @@ public sealed class DocumentFaxSaveCaptureService(IDocumentFaxSaveFactsReader re
     private readonly IDocumentFaxSaveFactsReader source = reader ?? throw new ArgumentNullException(nameof(reader));
     private readonly ILogger diagnostics = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    /// <summary>Captures original sender/recipient defaults and actual transfer date only for an existing unassociated fax.</summary>
+    /// <summary>Фиксирует исходные значения отправителя и получателя и фактическую дату передачи только существующего несвязанного факса.</summary>
     public async Task<DocumentFaxSaveCapture> CaptureAsync(DocumentReadContext origin, int actorId, DocumentSaveFax fax, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(fax);

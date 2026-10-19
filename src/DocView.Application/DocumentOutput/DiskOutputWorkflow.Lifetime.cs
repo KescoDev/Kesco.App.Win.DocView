@@ -15,7 +15,7 @@ public sealed partial class DiskOutputWorkflow
     private IDiskOutputArtifactLease? retainedArtifact;
     private IDiskOutputDestinationLease? retainedDestination;
 
-    /// <summary>Current admission/ownership state; no I/O or hidden retry is performed by observation.</summary>
+    /// <summary>Текущее состояние допуска и владения; наблюдение не выполняет ввод-вывод и скрытые повторные попытки.</summary>
     public DiskOutputOwnerState State { get { lock (ownerSync) return StateCore(); } }
 
     private DiskOutputOwnerState StateCore() => closing ? busy ? DiskOutputOwnerState.Closing :
@@ -52,7 +52,7 @@ public sealed partial class DiskOutputWorkflow
     private DiskOutputIssue CancellationIssue(CancellationToken caller) =>
         caller.IsCancellationRequested || lifetime.IsCancellationRequested ? DiskOutputIssue.Cancelled : DiskOutputIssue.TimedOut;
 
-    /// <summary>Retries only unresolved idempotent release, never acquisition, publication or rollback.</summary>
+    /// <summary>Повторяет только незавершённое идемпотентное освобождение, но не получение, публикацию и откат.</summary>
     /// <remarks>Admits at most one recovery. Tokens are independent finite cleanup deadlines, not old caller
     /// cancellation. Success permits a new batch only when the owner has not closed. Failures retain the same
     /// bounded leases and may be explicitly retried; creating another owner must not discard this quarantine.</remarks>
@@ -98,7 +98,7 @@ public sealed partial class DiskOutputWorkflow
         return result;
     }
 
-    /// <summary>Closes admission, cancels and drains the current owned job, then attempts retained cleanup once.</summary>
+    /// <summary>Закрывает допуск, отменяет и дожидается текущей принадлежащей работы, затем однократно пытается выполнить сохранённую очистку.</summary>
     /// <remarks>Concurrent close calls share one task. ClosedQuarantined remains recoverable; this method never
     /// deletes a confirmed output or forgets an unreleased source. Native-port cooperation is required to drain.</remarks>
     public Task<DiskOutputRecoveryResult> CloseAsync()
@@ -133,7 +133,7 @@ public sealed partial class DiskOutputWorkflow
         catch (Exception error) { completion.TrySetException(error); }
     }
 
-    /// <summary>Drains close; unresolved cleanup throws a safe exception and remains explicitly recoverable.</summary>
+    /// <summary>Дожидается закрытия; незавершённая очистка вызывает безопасное исключение и остаётся доступной для явного восстановления.</summary>
     public async ValueTask DisposeAsync()
     {
         var result = await CloseAsync().ConfigureAwait(false);

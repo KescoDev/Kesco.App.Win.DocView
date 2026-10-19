@@ -1,31 +1,31 @@
 namespace DocView.Application;
 
-/// <summary>Current private-edit authority for a registered unarchived fax, distinct from archive metadata/write rights.</summary>
+/// <summary>Текущие полномочия закрытого редактирования зарегистрированного неархивированного факса, отдельные от архивных метаданных и прав записи.</summary>
 /// <remarks>Called before editor actions/render publication. Actual source descriptor/seal and acquisition
 /// association are rechecked without copying; the session owns its immutable working lease independently.
 /// Implementations own finite read deadlines. No SQL, archive stamp or saved-content authority is granted.</remarks>
 public interface IFaxAcquisitionEditingAuthorityReader
 {
-    /// <summary>Checks original source/actor/namespace and current unassociated acquisition status.</summary>
+    /// <summary>Проверяет исходный источник, исполнителя, пространство имён и текущее несвязанное состояние получения.</summary>
     Task<DocumentEditingAvailability> RecheckEditingSourceAsync(AcquiredFaxDocumentSaveSource source, CancellationToken token);
 }
 
-/// <summary>Session-bound authority; exactly one actual archive or acquisition capture accompanies the common page engine.</summary>
+/// <summary>Полномочия сеанса; общий механизм страниц сопровождается ровно одним фактическим архивным источником или источником получения.</summary>
 internal interface IDocumentEditingSourceAuthority
 {
     Guid? LocalSourceId => null;
-    /// <summary>Actual archived baseline, absent for acquisitions; never synthesized from private draft IDs.</summary>
+    /// <summary>Фактическое архивное исходное состояние, отсутствующее у получения; не создаётся из закрытых идентификаторов черновика.</summary>
     DocumentEditingAccess? ArchiveAccess { get; }
-    /// <summary>Actual registered unarchived source, absent for archived sessions.</summary>
+    /// <summary>Фактически зарегистрированный неархивированный источник, отсутствующий у архивных сеансов.</summary>
     AcquiredFaxDocumentSaveSource? Acquisition { get; }
-    /// <summary>Returns current availability for this capture without changing graph/resource ownership.</summary>
+    /// <summary>Возвращает текущую доступность зафиксированных данных без изменения графа и владения ресурсами.</summary>
     Task<DocumentEditingAvailability> RecheckAsync(CancellationToken token);
-    /// <summary>Nonmutating admission followed by a full fresh post-render/inspection recheck.</summary>
+    /// <summary>Допуск без изменений с последующей полной свежей проверкой после отрисовки или осмотра.</summary>
     Task<DocumentEditingAvailability> RecheckForPreviewAsync(CancellationToken token) => RecheckAsync(token);
-    /// <summary>Fresh publication facts, with permissions read last after the native operation.</summary>
+    /// <summary>Свежие сведения для публикации; разрешения читаются последними после операции с исходным файлом.</summary>
     Task<DocumentEditingAvailability> RecheckPreviewPublicationAsync(CancellationToken token) => RecheckAsync(token);
     Task<IReadOnlyDictionary<int,int>> ReadDisplayRotationsAsync(CancellationToken token) => Task.FromResult<IReadOnlyDictionary<int,int>>(new Dictionary<int,int>());
-    /// <summary>Rotations of the captured physical source, without a new authority/catalog read.</summary>
+    /// <summary>Повороты зафиксированного физического источника без нового чтения полномочий и каталога.</summary>
     Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -34,7 +34,7 @@ internal interface IDocumentEditingSourceAuthority
     }
 }
 
-/// <summary>Preserves original archive access/signature/full-revision checks for established B12/B13 sessions.</summary>
+/// <summary>Сохраняет исходные проверки архивного доступа, подписей и полной версии для существующих сеансов редактирования и сохранения.</summary>
 internal sealed class ArchivedEditingSourceAuthority(DocumentEditingAccess access, DocumentEditingAccessService authorization)
     : IDocumentEditingSourceAuthority
 {
@@ -51,7 +51,7 @@ internal sealed class ArchivedEditingSourceAuthority(DocumentEditingAccess acces
         (await authorization.RecheckPreviewPublicationAsync(ArchiveAccess, token).ConfigureAwait(false)).Availability;
 }
 
-/// <summary>Binds the common private page engine to a real fax source without archive ID/property substitutes.</summary>
+/// <summary>Связывает общий механизм закрытых страниц с реальным источником факса без подстановок архивных идентификаторов и свойств.</summary>
 internal sealed class FaxEditingSourceAuthority(AcquiredFaxDocumentSaveSource source, IFaxAcquisitionEditingAuthorityReader reader)
     : IDocumentEditingSourceAuthority
 {

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Application;
 
-/// <summary>Sequential two-phase disk workflow for B14; owns leases and exact per-item receipts, not paths or pixels.</summary>
+/// <summary>Последовательная двухфазная операция дискового вывода; владеет источниками и точными квитанциями элементов, а не путями и пикселями.</summary>
 /// <remarks>Use one instance per output owner to reject concurrent submissions without a queue. Failures with
 /// known outcomes allow later items; an unknown commit or publisher protocol violation stops release. There is
 /// no rollback, automatic retry, SQL/audit write, logging of content, renderer or dependency on B13 internals.
@@ -23,7 +23,7 @@ public sealed partial class DiskOutputWorkflow : IAsyncDisposable
     private readonly ILogger<DiskOutputWorkflow> logger;
     private Guid lastOperationId;
 
-    /// <summary>Configures genuine async ports and finite whole-batch/individual-lease cleanup deadlines.</summary>
+    /// <summary>Настраивает действительно асинхронные интерфейсы и конечные сроки очистки всего набора и отдельных источников.</summary>
     public DiskOutputWorkflow(IDiskOutputArtifactSource artifacts, IDiskOutputPublisher publisher,
         IDiskOutputReleaseFacts facts, TimeSpan? operationTimeout = null, TimeSpan? cleanupTimeout = null,
         ILogger<DiskOutputWorkflow>? logger = null)
@@ -39,7 +39,7 @@ public sealed partial class DiskOutputWorkflow : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(operationTimeout), "Invalid disk workflow deadline.");
     }
 
-    /// <summary>Returns one result per planned item; confirmed publication survives late cancellation and cleanup failure.</summary>
+    /// <summary>Возвращает результат каждого запланированного элемента; подтверждённая публикация сохраняется при поздней отмене и ошибке очистки.</summary>
     /// <param name="request">Validated Download plan and destination registration, with a unique attempt identity.</param>
     /// <param name="cancellationToken">Caller lifetime; cancellation is reported per item after owned leases are released.</param>
     /// <returns>Exact ordered receipts/refusals including unattempted items; never a batch-wide success shortcut.</returns>

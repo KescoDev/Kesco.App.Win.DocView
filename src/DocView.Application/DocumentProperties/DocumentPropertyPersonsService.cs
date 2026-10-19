@@ -5,28 +5,28 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Detached identity/role for one selected person; Locked protects derived or signed raw rows from the ordinary editor.</summary>
+/// <summary>Отделённые идентичность и роль выбранного лица; Locked защищает производные и подписанные исходные строки от обычного редактора.</summary>
 public sealed record DocumentPropertyPersonIdentity(int PersonId, byte Position, bool Locked);
-/// <summary>One authorized directory display row; null caption/validity means unavailable directory data, never a guessed name.</summary>
+/// <summary>Одна разрешённая строка справочника; null в названии или признаке действительности означает недоступность данных, а не угаданное имя.</summary>
 public sealed record DocumentPropertyPersonDisplay(int PersonId, byte Position, bool Locked, string? Caption, bool? ValidAtDate);
-/// <summary>Bounded people viewport; null at the read port means revoked document authority rather than an empty list.</summary>
+/// <summary>Ограниченная видимая область лиц; null на границе чтения означает отзыв доступа к документу, а не пустой список.</summary>
 public sealed record DocumentPropertyPersonPage(ImmutableArray<DocumentPropertyPersonDisplay> Items, bool HasMore);
 
-/// <summary>Provider-neutral historical person-card display behind document and directory authorization.</summary>
+/// <summary>Независимое от поставщика отображение исторической карточки лица с проверкой доступа к документу и справочнику.</summary>
 public interface IDocumentPropertyPersonsReader
 {
-    /// <summary>Reads names/validity only for captured identities, ordering by position/name/ID without loading the full directory.</summary>
+    /// <summary>Читает имена и действительность только зафиксированных идентификаторов в порядке позиции, имени и идентификатора, не загружая весь справочник.</summary>
     Task<DocumentPropertyPersonPage?> ReadAsync(DocumentReadContext context, int documentId, DateOnly? date,
         ImmutableArray<DocumentPropertyPersonIdentity> identities, PageRequest page, CancellationToken token);
 }
 
-/// <summary>Source GetDocPersons display workflow for the property editor's lazy selected-person list.</summary>
+/// <summary>Исходное отображение GetDocPersons для отложенно загружаемого списка выбранных лиц редактора свойств.</summary>
 /// <remarks>The property owner captures original roles and current editable IDs before each read. No recent-use write or
 /// role editing. Historical validity preserves From inclusive/To exclusive, nullable date means valid for visible people.
 /// Names are directory-authorized and never logged. One 15-second deadline, caller cancellation, no UI/provider dependency.</remarks>
 public sealed class DocumentPropertyPersonsService(IDocumentPropertyPersonsReader reader, ILogger<DocumentPropertyPersonsService> logger)
 {
-    /// <summary>Combines retained rows with the user's actual editable selection, then reads a bounded display viewport.</summary>
+    /// <summary>Объединяет сохранённые строки с фактическим редактируемым выбором пользователя, затем читает ограниченную область отображения.</summary>
     public async Task<DocumentPropertyPersonPage?> ReadAsync(DocumentReadContext context, DocumentPropertySnapshot original,
         DocumentPropertyDraft draft, PageRequest page, CancellationToken token)
     {

@@ -5,70 +5,70 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Provider boundary for exact-origin reads, current validation facts and original separate property/person writes.</summary>
+/// <summary>Граница поставщика для чтения точного источника, текущих проверочных сведений и исходной раздельной записи свойств и лиц.</summary>
 /// <remarks>No connection/transaction escapes the provider. Full-revision/rights preflights do not promise atomic
 /// authorization across original server operations. Partial effects and transport uncertainty require reconciliation;
 /// neither cancellation nor a later failed step authorizes automatic retry or rollback claims.</remarks>
 public interface IDocumentPropertyStore
 {
-    /// <summary>Returns the current immutable property baseline or null when this exact origin is no longer authorized.</summary>
+    /// <summary>Возвращает текущее неизменное исходное состояние свойств либо null при потере разрешения точного источника.</summary>
     Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token);
-    /// <summary>Resolves current type/country facts for the captured draft without writing or changing the found set.</summary>
+    /// <summary>Определяет текущие сведения типа и страны для зафиксированного черновика без записи и изменения набора найденного.</summary>
     Task<DocumentPropertyFacts?> ReadFactsAsync(DocumentReadContext context, int documentId, DocumentPropertyDraft draft, CancellationToken token);
-    /// <summary>Rechecks the full baseline and performs original independent metadata/person commands with actual receipts.</summary>
+    /// <summary>Повторно проверяет полное исходное состояние и выполняет исходные независимые команды метаданных и лиц с фактическими квитанциями.</summary>
     /// <returns>Committed canonical snapshot, a conflict/denied outcome, or unchanged snapshot for a no-op.</returns>
     Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context, DocumentPropertyReview review, CancellationToken token);
 }
 
-/// <summary>Whole property action outcome; conflict/denial are distinct from partial or unconfirmed effects.</summary>
+/// <summary>Результат целого действия свойств; конфликт и отказ отделены от частичных и неподтверждённых последствий.</summary>
 public enum DocumentPropertyWriteOutcome
 {
-    /// <summary>The mutation committed and includes its actual normalized snapshot.</summary>
+    /// <summary>Изменение зафиксировано; результат включает фактический нормализованный снимок.</summary>
     Saved,
-    /// <summary>No metadata/person values changed.</summary>
+    /// <summary>Значения метаданных и лиц не изменились.</summary>
     Unchanged,
-    /// <summary>The original property/person/capability baseline changed; retain the draft.</summary>
+    /// <summary>Исходные свойства, лица или возможности изменились; черновик сохраняется.</summary>
     Conflict,
-    /// <summary>The captured origin or edit permission is no longer available.</summary>
+    /// <summary>Зафиксированный источник или разрешение редактирования больше недоступны.</summary>
     Denied,
-    /// <summary>Facts/confirmation decisions changed; the user must review the returned captured draft again.</summary>
+    /// <summary>Сведения или решения подтверждения изменились; пользователь должен заново проверить возвращённый зафиксированный черновик.</summary>
     ReviewRequired
 }
 
-/// <summary>Captured draft and facts approved together; UI edits must create another review instead of modifying this one.</summary>
+/// <summary>Черновик и сведения подтверждены вместе; правки интерфейса должны создавать новую проверку, а не менять эту.</summary>
 public sealed record DocumentPropertyReview(DocumentReadContext Context, DocumentPropertySnapshot Original,
     DocumentPropertyDraft Draft, DocumentPropertyFacts Facts, DocumentPropertyValidation Validation);
 
-/// <summary>Confirmed write result; optional renewed review lets the View retain input while resolving changed facts.</summary>
+/// <summary>Подтверждённый результат записи; необязательная новая проверка позволяет представлению сохранить ввод при уточнении изменившихся сведений.</summary>
 public sealed record DocumentPropertyWrite(DocumentPropertyWriteOutcome Outcome, DocumentPropertySnapshot? Snapshot = null,
     DocumentPropertyReview? Review = null);
 
-/// <summary>Independently verified original write groups; later failure cannot roll them back.</summary>
+/// <summary>Независимо проверенные исходные группы записи; последующая ошибка не откатывает их.</summary>
 [Flags]
 public enum DocumentPropertyConfirmedSteps
 {
-    /// <summary>No original write group has a confirmed canonical receipt.</summary>
+    /// <summary>Ни одна исходная группа записи не имеет подтверждённой достоверной квитанции.</summary>
     None = 0,
-    /// <summary>Original six-field metadata update and independent receipt completed.</summary>
+    /// <summary>Исходное обновление шести полей метаданных и независимое получение квитанции завершены.</summary>
     Metadata = 1,
-    /// <summary>Original ordered editable-person command and independent receipt completed.</summary>
+    /// <summary>Исходная упорядоченная команда редактируемых лиц и независимое получение квитанции завершены.</summary>
     Persons = 2
 }
 
-/// <summary>Safe failure for property operations; the owner must reconcile an uncertain write before retrying.</summary>
+/// <summary>Безопасная ошибка операций свойств; перед повтором владелец обязан сверить неопределённый результат записи.</summary>
 public sealed class DocumentPropertyException(string reference, bool mayHaveCommitted,
     DocumentPropertyConfirmedSteps confirmedSteps = DocumentPropertyConfirmedSteps.None) : Exception(
     mayHaveCommitted ? "Результат сохранения не подтверждён. Обновите реквизиты перед повторной записью." : "Не удалось выполнить операцию с реквизитами документа.")
 {
-    /// <summary>Correlation reference to structured diagnostics, without document text or provider details.</summary>
+    /// <summary>Ссылка связи со структурированной диагностикой без текста документа и подробностей поставщика.</summary>
     public string DiagnosticReference { get; } = reference;
-    /// <summary>True when a write may already have committed; cancellation also requires write reconciliation.</summary>
+    /// <summary>Признак возможной уже состоявшейся фиксации записи; отмена также требует сверки записи.</summary>
     public bool MayHaveCommitted { get; } = mayHaveCommitted;
-    /// <summary>Earlier verified effects, without properties/person values, SQL or provider exception details.</summary>
+    /// <summary>Ранее проверенные последствия без значений свойств и лиц, SQL и подробностей исключения поставщика.</summary>
     public DocumentPropertyConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
 }
 
-/// <summary>B11 property read/review/save orchestration, independent of UI and the database implementation.</summary>
+/// <summary>Согласует чтение, проверку и сохранение свойств независимо от интерфейса и реализации БД.</summary>
 /// <remarks>The property ViewModel owns/awaits calls and serializes its commands. Service never captures a UI context.
 /// Reads have finite deadlines, writes never retry and approval binds to one immutable review. Provider preflights
 /// preserve original separate server boundaries; final trigger authority does not imply client atomic CAS.
@@ -77,11 +77,11 @@ public sealed class DocumentPropertyException(string reference, bool mayHaveComm
 public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogger<DocumentPropertyService> logger,
     TimeProvider? clock = null, TimeSpan? timeout = null)
 {
-    /// <summary>Loads the exact-origin editor baseline; it does not create a draft or grant permissions.</summary>
+    /// <summary>Загружает исходное состояние редактора точного источника; не создаёт черновик и не предоставляет прав.</summary>
     public Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token) =>
         RunAsync("Properties.Read", documentId, false, async ct => Validate(await store.ReadAsync(context, documentId, ct).ConfigureAwait(false), documentId), token);
 
-    /// <summary>Evaluates current facts for an immutable draft and produces explicit blocking/confirmation decisions.</summary>
+    /// <summary>Оценивает текущие сведения неизменного черновика и формирует явные решения блокировки или подтверждения.</summary>
     public Task<DocumentPropertyReview?> ReviewAsync(DocumentReadContext context, DocumentPropertySnapshot original,
         DocumentPropertyDraft draft, CancellationToken token) => RunAsync("Properties.Review", original.DocumentId, false, async ct =>
         {
@@ -91,7 +91,7 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
             return facts is null ? null : Review(context, original, draft, facts);
         }, token);
 
-    /// <summary>Rechecks the captured review, then submits original independent writes after explicit confirmations.</summary>
+    /// <summary>Повторно проверяет зафиксированный результат проверки, затем после явных подтверждений отправляет исходные независимые записи.</summary>
     /// <remarks>Returns Conflict/Denied/ReviewRequired without writing. A changed input is a new review, never an
     /// added confirmation on this one. MissingNumber requires explicit NoNumber input and a renewed review.</remarks>
     public Task<DocumentPropertyWrite> SaveAsync(DocumentPropertyReview approved,
@@ -127,12 +127,12 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
             return receipt;
         }, token);
 
-    /// <summary>Captures one local business day for a pure review without requiring the presentation Dispatcher.</summary>
+    /// <summary>Фиксирует один местный рабочий день для чистой проверки без диспетчера представления.</summary>
     private DocumentPropertyReview Review(DocumentReadContext context, DocumentPropertySnapshot original,
         DocumentPropertyDraft draft, DocumentPropertyFacts facts) => new(context, original, draft, facts,
         DocumentPropertyRules.Review(original, draft, facts, DateOnly.FromDateTime((clock ?? TimeProvider.System).GetLocalNow().DateTime)));
 
-    /// <summary>Rejects malformed or cross-document snapshots before they can become an editor's concurrency baseline.</summary>
+    /// <summary>Отклоняет неверные и междокументные снимки до их использования как исходного состояния проверки одновременных правок.</summary>
     internal static DocumentPropertySnapshot? Validate(DocumentPropertySnapshot? snapshot, int documentId)
     {
         if (snapshot is not null && (snapshot.DocumentId != documentId || snapshot.ActorId <= 0 || snapshot.Values is null || snapshot.Values.TypeId <= 0 ||
@@ -145,7 +145,7 @@ public sealed class DocumentPropertyService(IDocumentPropertyStore store, ILogge
         return snapshot;
     }
 
-    /// <summary>Owns one finite deadline and logs only identities/timing/outcome; never retries a possibly committed write.</summary>
+    /// <summary>Управляет одним конечным сроком и записывает только идентификаторы, время и результат; возможную зафиксированную запись не повторяет.</summary>
     private async Task<T> RunAsync<T>(string operation, int documentId, bool write, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);

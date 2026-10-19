@@ -3,14 +3,14 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Проверка аннотаций выбранной страницы за границей нативного кода и артефакта.</summary>
+/// <summary>Проверка аннотаций выбранной страницы за границей неуправляемого кода и артефакта.</summary>
 /// <remarks>Application borrows the lease and awaits one bounded cancellable call away from the UI. The adapter
 /// owns/drains native readers/workers. Result contains only portable metadata, no tag/DIB buffers, handles or
 /// paths. Unavailable/oversized/incomplete content is explicit opaque metadata or a safe failure, never an
 /// invented empty page. Reading grants no current write permission or output/render capability.</remarks>
 public interface IEditingArtifactAnnotationReader
 {
-    /// <summary>Проверяет только исходную нативную страницу, пока принадлежащий владельцу неизменный источник остаётся заимствованным.</summary>
+    /// <summary>Проверяет только исходную страницу в её собственном формате, пока принадлежащий владельцу неизменный источник остаётся заимствованным.</summary>
     Task<EditingAnnotationInspection> ReadAnnotationsAsync(IEditingArtifactLease source, EditingPage page, CancellationToken token);
 }
 

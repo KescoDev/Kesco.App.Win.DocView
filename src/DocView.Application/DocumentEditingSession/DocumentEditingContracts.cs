@@ -60,7 +60,7 @@ public interface IEditingArtifactProvider
 /// Consumers must not mutate the returned Pixels. This is not encoded output or a persistence receipt.</remarks>
 public interface IEditingArtifactRenderer
 {
-    /// <summary>Отрисовывает одну исходную нативную страницу с физической обрезкой, отражением и поворотом, а не весь документ.</summary>
+    /// <summary>Отрисовывает одну исходную страницу с физической обрезкой, отражением и поворотом, а не весь документ.</summary>
     /// <remarks>Annotations is detached current state when hydrated. A modified layer set must be rendered faithfully
     /// or explicitly rejected; returning unedited source pixels as a successful draft rendition is forbidden.
     /// AnnotationView is window-local captured visibility only; it never changes output/removal or authority.</remarks>

@@ -128,7 +128,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         }
     }
 
-    /// <summary>Shares bounded owner-free write exclusion across deletion and remainder replacement, without source discard.</summary>
+    /// <summary>Разделяет ограниченное исключение записи без владельца между удалением и заменой остатка, не отбрасывая источник.</summary>
     private async Task<IAsyncDisposable> ReserveArchiveImageWriteAsync(int imageId, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(imageId);
@@ -147,7 +147,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         return new ImageDeletionReservation(this, imageId, completion);
     }
 
-    /// <summary>Releases only the exact reservation and completes its shutdown observation after leaving the registry gate.</summary>
+    /// <summary>Освобождает только точное резервирование и завершает наблюдение закрытия после выхода из блокировки реестра.</summary>
     private async Task ReleaseImageDeletionAsync(int imageId, TaskCompletionSource completion)
     {
         await gate.WaitAsync().ConfigureAwait(false);
@@ -160,7 +160,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         finally { gate.Release(); completion.TrySetResult(); }
     }
 
-    /// <summary>One idempotent release observation; registry owns the marker, deletion workflow owns this lease.</summary>
+    /// <summary>Одно идемпотентное наблюдение освобождения; отметка принадлежит реестру, заимствование — операции удаления.</summary>
     private sealed class ImageDeletionReservation(DocumentEditingOwnerRegistry owner, int imageId, TaskCompletionSource marker) : IAsyncDisposable
     {
         // Guards publication of the release task before any async callback may reenter disposal.

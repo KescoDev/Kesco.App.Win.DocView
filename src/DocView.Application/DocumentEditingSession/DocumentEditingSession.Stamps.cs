@@ -1,11 +1,11 @@
 namespace DocView.Application;
 
-/// <summary>Internal typed queue operation from the registry; public UI cannot submit callbacks or bypass source reservation.</summary>
+/// <summary>Внутренняя типизированная операция очереди от реестра; общедоступный интерфейс не передаёт произвольные обработчики и не обходит резервирование источника.</summary>
 internal sealed record CommitEditingStamp(DocumentStampWriteRequest Request, DocumentStampCommitService Executor) : EditingRequest;
 
 public sealed partial class DocumentEditingSession
 {
-    /// <summary>Checks clean state and performs the external write at one queue position, before any later edit can run.</summary>
+    /// <summary>Проверяет чистое состояние и выполняет внешнюю запись в одной позиции очереди до возможного следующего редактирования.</summary>
     /// <remarks>Physical editing may be forbidden by a new stamp; successful/uncertain writes freeze the old baseline.
     /// No graph reset, automatic discard or provisional ID. A confirmed receipt survives cancellation and output cleanup.</remarks>
     private async Task<EditingRequestResult> CommitStampAsync(CommitEditingStamp request, CancellationToken token)

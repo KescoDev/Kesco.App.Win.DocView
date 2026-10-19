@@ -9,7 +9,7 @@ public sealed partial class DocumentEditingOwnerRegistry
     private readonly Dictionary<int, TaskCompletionSource> stampReservations = [];
     private readonly Dictionary<int, DocumentSignatureScope> uncertainStamps = [];
 
-    /// <summary>Reserves one image before inspecting owner existence; an existing owner's queue holds the actual write.</summary>
+    /// <summary>Резервирует изображение до проверки существования владельца; очередь существующего владельца удерживает фактическую запись.</summary>
     /// <remarks>At most eight active/unresolved operations. Unpublished opening gets a waiter until this task drains.
     /// No provider await holds the registry gate. Shutdown observes all reservation completions before owner retirement.</remarks>
     internal async Task<DocumentStampCommitResult> CommitStampAsync(DocumentStampWriteRequest request,
@@ -75,7 +75,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         }
     }
 
-    /// <summary>Lifts only an exact-origin uncertainty gate after the public service verified an explicit fresh review.</summary>
+    /// <summary>Снимает только барьер неопределённости точного источника после проверки новой явной сверки общедоступной службой.</summary>
     internal async Task<bool> AcknowledgeStampReviewAsync(DocumentSignatureScope scope, CancellationToken token)
     {
         if (scope.ImageId is not > 0) return false;

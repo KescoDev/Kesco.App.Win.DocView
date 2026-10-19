@@ -4,14 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Read-only port for one original type's creation options, without a fictitious document identity.</summary>
+/// <summary>Интерфейс чтения параметров создания одного исходного типа без фиктивного идентификатора документа.</summary>
 public interface IDocumentCreationTypeReader
 {
-    /// <summary>Returns current original type defaults for the captured unique actor; null denotes unavailable scope/type.</summary>
+    /// <summary>Возвращает текущие исходные значения типа по умолчанию для зафиксированного единственного исполнителя; null означает недоступность области или типа.</summary>
     Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token);
 }
 
-/// <summary>Lazy current type lookup used by the B13 save-dialog ViewModel before creation requisites review.</summary>
+/// <summary>Отложенный поиск текущего типа для модели диалога сохранения перед проверкой реквизитов создания.</summary>
 /// <remarks>One active read plus sixteen waiting, finite30s including queue, no Dispatcher/retry/background task.
 /// Caller owns the task and discards late results for a changed type. No settings/document mutation or native
 /// capability is implied. Default application is an explicit Domain operation, never an in-place edit.</remarks>
@@ -21,7 +21,7 @@ public sealed class DocumentCreationTypeService(IDocumentCreationTypeReader read
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Reads one captured type and validates its identity; missing facts are not substituted with defaults.</summary>
+    /// <summary>Читает один зафиксированный тип и проверяет идентификатор; отсутствующие сведения не заменяет значениями по умолчанию.</summary>
     public async Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(actorId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(typeId);

@@ -4,39 +4,39 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>One original completion boundary and its next canonical document revision, detached from provider resources.</summary>
+/// <summary>Одна исходная граница завершения и следующая достоверная версия документа, отделённые от ресурсов поставщика.</summary>
 /// <remarks>None means the exact requested step was verified. Missing or uncertain receipts do not authorize replay.
 /// Private requisites/persons remain in this owned workflow result and never enter the journal or logging.</remarks>
 public sealed record DocumentSaveFinalizationStep(DocumentSaveIssue Issue, DocumentPropertySnapshot? Current = null);
 
-/// <summary>Original persons, general-link and fax operations, without a combined client transaction.</summary>
+/// <summary>Исходные операции лиц, общих связей и факса без общей клиентской транзакции.</summary>
 /// <remarks>Used only after exact content confirmation by DocumentSaveFinalization. Each provider operation rechecks
 /// its current captured authority and full revision, owns finite IO, and returns a canonical next revision. A failed
 /// operation may already have effects; no implicit retry, compensation, field-link mutation or file RPC is permitted.</remarks>
 public interface IDocumentSaveFinalizationStore
 {
-    /// <summary>Runs the original ordered person batch and verifies its selected/derived/signature-protected rows.</summary>
+    /// <summary>Выполняет исходный упорядоченный набор лиц и проверяет выбранные, производные и защищённые подписью строки.</summary>
     Task<DocumentSaveFinalizationStep> SetPersonsAsync(DocumentSaveRequest request, DocumentSaveIdentities identities,
         DocumentPropertySnapshot expected, CancellationToken token);
-    /// <summary>Preserves an existing direct relation or invokes the original general-link procedure exactly once.</summary>
+    /// <summary>Сохраняет существующую прямую связь либо ровно один раз вызывает исходную процедуру общей связи.</summary>
     Task<DocumentSaveFinalizationStep> EnsureLinkAsync(DocumentSaveRequest request, DocumentSaveIdentities identities,
         DocumentPropertySnapshot expected, DocumentSaveLink link, CancellationToken token);
-    /// <summary>Verifies or creates only the captured original fax/image pair; no fabricated single-image-per-fax guarantee.</summary>
+    /// <summary>Проверяет или создаёт только зафиксированную исходную пару факса и изображения; не обещает выдуманную единственность изображения факса.</summary>
     Task<DocumentSaveFinalizationStep> AssociateFaxAsync(DocumentSaveRequest request, DocumentSaveIdentities identities,
         DocumentPropertySnapshot expected, CancellationToken token);
 }
 
-/// <summary>Safe partial completion evidence from separate original server operations.</summary>
+/// <summary>Безопасное подтверждение частичного завершения отдельных исходных серверных операций.</summary>
 /// <remarks>The coordinator persists these confirmed bits with an independent finite deadline. This exception never
 /// claims rollback, includes raw provider data, or authorizes repeating content/finalization automatically.</remarks>
 public sealed class DocumentSaveFinalizationException : Exception
 {
-    /// <summary>Only completely verified step groups; a partially processed link list does not set Links.</summary>
+    /// <summary>Только полностью проверенные группы шагов; частично обработанный список связей не устанавливает Links.</summary>
     public DocumentSaveRequiredSteps Completed { get; }
-    /// <summary>Closed reason for the remaining unconfirmed work, without driver messages or private requisites.</summary>
+    /// <summary>Причина оставшейся неподтверждённой работы из замкнутого набора, без сообщений драйвера и закрытых реквизитов.</summary>
     public DocumentSaveIssue Issue { get; }
 
-    /// <summary>Preserves observed completion independently of the later error or cancellation.</summary>
+    /// <summary>Сохраняет наблюдаемое завершение независимо от последующей ошибки и отмены.</summary>
     public DocumentSaveFinalizationException(DocumentSaveRequiredSteps completed, DocumentSaveIssue issue) :
         base("Required document finalization did not complete.")
     {
@@ -48,7 +48,7 @@ public sealed class DocumentSaveFinalizationException : Exception
     }
 }
 
-/// <summary>Application orchestration of original native persons → parent links → child links → fax completion.</summary>
+/// <summary>Согласует исходное реальное завершение в порядке: лица, родительские связи, дочерние связи, факс.</summary>
 /// <remarks>Called once by the save coordinator after authorized independent content confirmation. One active action
 /// and sixteen waiting tasks bound demand; a two-minute deadline includes waiting. Every caller owns its task,
 /// no Dispatcher/background task is required, and recovery never invokes this service automatically. The provider

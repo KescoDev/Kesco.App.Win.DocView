@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Independently owned sealed copy opened by the SavePart Don't save/Open copy continuation.</summary>
+/// <summary>Независимо принадлежащая защищённая копия, открываемая продолжением SavePart «Не сохранять / Открыть копию».</summary>
 /// <remarks>Created only after native preparation transfers a new lease, never borrowing the original
 /// editor or remainder file. Presentation owns this handle and closes it before the shared renderer/provider.
 /// It supplies lazy metadata/page previews; archive permissions and an editable local-draft contract are not
@@ -30,7 +30,7 @@ public sealed class DocumentDetachedCopy : IAsyncDisposable
     private int admitted;
     private bool disposed;
 
-    /// <summary>Accepts a newly validated copy lease; caller transfers ownership only on successful return.</summary>
+    /// <summary>Принимает новую проверенную копию; вызывающая сторона передаёт владение только при успешном возврате.</summary>
     internal DocumentDetachedCopy(Guid firstOperationId, IEditingArtifactLease lease, IEditingArtifactRenderer renderer,
         ILogger logger, Action closed)
     {
@@ -40,20 +40,20 @@ public sealed class DocumentDetachedCopy : IAsyncDisposable
             geometry, new(0), geometry.Bounds)).ToImmutableArray();
     }
 
-    /// <summary>Private lifetime identity for window ownership, not a saved document or image ID.</summary>
+    /// <summary>Закрытый идентификатор срока жизни для владения окном, не идентификатор сохранённого документа или изображения.</summary>
     public Guid Id { get; }
-    /// <summary>Original selected-page save whose success remains independent of this copy's close or failures.</summary>
+    /// <summary>Исходное сохранение выбранных страниц, чей успех независим от закрытия и ошибок этой копии.</summary>
     public Guid FirstOperationId { get; }
-    /// <summary>Inspected copy page count; no thumbnail/pixel work is performed when it is read.</summary>
+    /// <summary>Проверенное число страниц копии; чтение не выполняет работу с пикселями и миниатюрами.</summary>
     public int PageCount => pages.Length;
-    /// <summary>Actual supported native copy format, independent of display rendering.</summary>
+    /// <summary>Фактический поддерживаемый формат копии, независимый от отрисовки отображения.</summary>
     public EditingOutputFormat Format => lease.PreferredOutput;
-    /// <summary>Checks an adapter candidate's ownership alias without exposing this copy's private lease.</summary>
+    /// <summary>Проверяет совпадение владения кандидата адаптера, не раскрывая закрытое заимствование копии.</summary>
     internal bool Owns(IEditingArtifactLease candidate) => ReferenceEquals(lease, candidate);
-    /// <summary>Returns source geometry for one zero-based copy page without decoding its pixels.</summary>
+    /// <summary>Возвращает исходную геометрию страницы копии по индексу с нуля, не декодируя пиксели.</summary>
     public EditingPageGeometry GetPageGeometry(int pageIndex) => pages[pageIndex].Geometry;
 
-    /// <summary>Renders one copy page at bounded dimensions; caller awaits the task and owns its immutable display pixels.</summary>
+    /// <summary>Отрисовывает страницу копии в ограниченном размере; вызывающая сторона ожидает задачу и владеет неизменными пикселями отображения.</summary>
     public Task<PageFrame> RenderAsync(int pageIndex, int maximumWidth, int maximumHeight, CancellationToken token)
     {
         if (pageIndex < 0 || pageIndex >= pages.Length || maximumWidth is <= 0 or > 4096 || maximumHeight is <= 0 or > 4096)
@@ -96,7 +96,7 @@ public sealed class DocumentDetachedCopy : IAsyncDisposable
         }
     }
 
-    /// <summary>Publishes one close task before cancellation; joins render jobs before disposing its independent lease.</summary>
+    /// <summary>Публикует единую задачу закрытия до отмены; дожидается отрисовки перед освобождением независимого источника.</summary>
     /// <remarks>Failed lease disposal keeps ownership and permits an explicit retry; it never deletes the original/remainder.</remarks>
     public ValueTask DisposeAsync()
     {
@@ -123,6 +123,6 @@ public sealed class DocumentDetachedCopy : IAsyncDisposable
         }
         catch (Exception error) { completion.TrySetException(error); }
     }
-    /// <summary>Excludes source metadata and document content from incidental diagnostics.</summary>
+    /// <summary>Исключает метаданные источника и содержимое документа из случайной диагностики.</summary>
     public override string ToString() => nameof(DocumentDetachedCopy);
 }

@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Original AddDB fax-person defaults applied after template initialization, without changing user requisites.</summary>
+/// <summary>Исходные лица факса из AddDB, добавляемые после инициализации шаблона без изменения пользовательских реквизитов.</summary>
 /// <remarks>Acquisition composition uses this once when initializing a common save review. Sender then
 /// recipient are added by identity, preserving existing template/user order and ignoring unknown zero IDs.
 /// PersonBlock.AddPerson is the legacy reference; direct defaults do not execute UsedPersons writes.
@@ -10,7 +10,7 @@ namespace DocView.Application;
 /// user edits/type refresh must not reapply acquisition defaults or substitute transfer time for document date.</remarks>
 public static class DocumentFaxSaveDefaults
 {
-    /// <summary>Returns a detached draft with known fax people appended once; every other value remains unchanged.</summary>
+    /// <summary>Возвращает отделённый черновик с однократно добавленными известными лицами факса; остальные значения неизменны.</summary>
     public static DocumentPropertyDraft Apply(DocumentFaxSaveCapture capture, DocumentPropertyDraft input)
     {
         ArgumentNullException.ThrowIfNull(capture); ArgumentNullException.ThrowIfNull(capture.Facts);

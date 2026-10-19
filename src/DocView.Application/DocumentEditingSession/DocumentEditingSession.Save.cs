@@ -3,24 +3,24 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Internal transferred-lease receiver; only the B13 preparation owner may implement this ownership boundary.</summary>
+/// <summary>Внутренний получатель передаваемого заимствования; эту границу владения реализует только владелец подготовки сохранения.</summary>
 /// <remarks>Called on the editing consumer immediately after new native output creation. Retention precedes
 /// validation/recheck so cancellation or failure cannot lose the candidate. Borrowed session sources are rejected
 /// before this call. The receiver performs only a short ownership registration, no IO or UI callbacks.</remarks>
 internal interface IDocumentSaveArtifactReceiver
 {
-    /// <summary>Retains the newly created lease until a proven abort or confirmed required save completion.</summary>
+    /// <summary>Удерживает новое заимствование до доказанного прерывания или подтверждённого завершения необходимого сохранения.</summary>
     void Retain(IEditingArtifactLease lease);
-    /// <summary>Transfers a separate remainder candidate before validation; first-save cleanup cannot dispose it.</summary>
+    /// <summary>Передаёт отдельного кандидата остатка до проверки; очистка первого сохранения не может его освободить.</summary>
     void RetainRemainder(IEditingArtifactLease lease);
-    /// <summary>Publishes both inspected outputs after source authority has been rechecked.</summary>
+    /// <summary>Публикует оба проверенных результата после повторной проверки полномочий источника.</summary>
     void SealRemainder(IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder);
 }
 
-/// <summary>Registry-only revision-bound output transfer in the same queue as all editing mutations and closes.</summary>
+/// <summary>Передаёт результат, связанный с версией, только через реестр в одной очереди со всеми правками и закрытиями.</summary>
 internal sealed record PrepareEditingSave(DocumentSaveRequest Request, IDocumentSaveArtifactReceiver Receiver) : EditingRequest, IEditingRevisionRequest
 {
-    /// <summary>Captured graph revision checked by the existing queue before preparation begins.</summary>
+    /// <summary>Зафиксированная версия графа, проверяемая существующей очередью до начала подготовки.</summary>
     public long ExpectedRevision => Request.Source switch
     {
         EditingDocumentSaveSource archive => archive.GraphRevision,
@@ -31,10 +31,10 @@ internal sealed record PrepareEditingSave(DocumentSaveRequest Request, IDocument
 
 public sealed partial class DocumentEditingSession
 {
-    /// <summary>Stable identity of this private draft; neither an archive ID, SQL revision nor filesystem token.</summary>
+    /// <summary>Постоянный идентификатор закрытого черновика; не архивный идентификатор, версия SQL и не токен файловой системы.</summary>
     public Guid DraftId => renditionOwner;
 
-    /// <summary>Prepares an independently owned save artifact while this sole consumer borrows the source graph/leases.</summary>
+    /// <summary>Подготавливает независимо принадлежащий артефакт сохранения, пока единственный обработчик заимствует исходный граф и источники.</summary>
     /// <remarks>Called only after registry reservation and the ordinary current-authorization recheck.
     /// The recipient immediately owns new output, including failed/cancelled candidates. No session source or
     /// borrowed PreparedOutput is transferred; dirty/history/revision remain untouched. Further edits after

@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Closed B14 stages; names never originate in documents, paths, recipients or provider payloads.</summary>
+/// <summary>Закрытый набор стадий вывода; имена не поступают из документов, путей, получателей и данных поставщика.</summary>
 internal enum DiskOutputDiagnosticStep { SourceAcquire, DestinationPrepare, FinalRights, Publication, DestinationCleanup, SourceCleanup }
 
-/// <summary>Typed output telemetry in the common logging engine; original/finished content and paths are never fields.</summary>
+/// <summary>Типизированная телеметрия вывода в общем журнале; исходное и готовое содержимое и пути не включаются в поля.</summary>
 internal static partial class DiskOutputDiagnosticEvents
 {
     [LoggerMessage(2340, LogLevel.Information, "Disk output {OperationId} started; mode {Mode}; count {Count}")]

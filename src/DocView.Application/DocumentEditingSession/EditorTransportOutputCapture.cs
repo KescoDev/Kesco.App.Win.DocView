@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Owns one exact finished editor output for Email or Print, independently of Download authority.</summary>
+/// <summary>Владеет одним точным готовым результатом редактора для Email или Print независимо от полномочий Download.</summary>
 /// <remarks>Reuses the existing neutral captured-graph preparer and its reservations; its historical Download name
 /// does not confer Download permission or create a Download audit. The output is independently owned, with no dirty
 /// checkpoint, archive save or reread of original bytes. Mutation/freeze/close of the draft invalidates later release.
@@ -13,22 +13,22 @@ public sealed class EditorTransportOutputCapture : IAsyncDisposable
     private readonly SemaphoreSlim gate = new(1, 1);
     private DocumentEditingSubscription? observer;
     private bool attempted, disposed;
-    /// <summary>Captures immutable origin, archive baseline, exact draft revision and page/crop options only.</summary>
+    /// <summary>Фиксирует только неизменные происхождение, архивное исходное состояние, точную версию черновика и параметры страниц или обрезки.</summary>
     public EditorTransportOutputCapture(EditingDocumentSaveSource source, DocumentSaveSelection selection, OutputTransport transport)
     {
         if (transport is not (OutputTransport.Email or OutputTransport.Print)) throw new ArgumentException("Email or Print transport required.");
         if (selection is null || selection.RetainPageRemainder) throw new ArgumentException("Independent output selection required.");
         selection.Validate(); output = new(source, selection); Transport = transport;
     }
-    /// <summary>Closed intended release channel; never interchangeable with Download.</summary>
+    /// <summary>Заданный канал выдачи из закрытого набора; не взаимозаменяем с Download.</summary>
     public OutputTransport Transport { get; }
-    /// <summary>Original authority/revision capture, not a server commit or current release permission.</summary>
+    /// <summary>Исходные зафиксированные полномочия и версия, а не серверная фиксация и не текущее разрешение выдачи.</summary>
     public EditingDocumentSaveSource Source => output.Source;
-    /// <summary>Exact stable included/selected pages and optional fragment.</summary>
+    /// <summary>Точный постоянный набор включённых или выбранных страниц и необязательный фрагмент.</summary>
     public DocumentSaveSelection Selection => output.Selection;
-    /// <summary>Exact selected/cropped graph retained before physical preparation; no checkpoint or mutation.</summary>
+    /// <summary>Точный выбранный или обрезанный граф, удерживаемый до физической подготовки; без контрольной точки и изменений.</summary>
     public DocumentEditingSnapshot? CapturedGraph { get; private set; }
-    /// <summary>Thread-safe observed graph validity; each producer combines this with fresh transport authority.</summary>
+    /// <summary>Потокобезопасная наблюдаемая действительность графа; каждый исполнитель сочетает её со свежими полномочиями передачи.</summary>
     public bool IsCurrent
     {
         get
@@ -38,7 +38,7 @@ public sealed class EditorTransportOutputCapture : IAsyncDisposable
                 current.State.Graph.Revision == Source.GraphRevision;
         }
     }
-    /// <summary>Prepares once through the sole editor consumer; the returned physical lease is borrowed until disposal.</summary>
+    /// <summary>Однократно подготавливает результат через единственного обработчика редактора; физический источник заимствуется до освобождения.</summary>
     public async Task<IEditingArtifactLease> PrepareAsync(DocumentEditingOwnerRegistry owners, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(owners);
@@ -57,7 +57,7 @@ public sealed class EditorTransportOutputCapture : IAsyncDisposable
         }
         finally { gate.Release(); }
     }
-    /// <summary>Joins preparation and retains cleanup ownership until both revision registration and output drain.</summary>
+    /// <summary>Дожидается подготовки и сохраняет ответственность за очистку до снятия регистрации версии и освобождения результата.</summary>
     public async ValueTask DisposeAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);
@@ -70,6 +70,6 @@ public sealed class EditorTransportOutputCapture : IAsyncDisposable
         }
         finally { gate.Release(); }
     }
-    /// <summary>Suppresses document metadata from incidental logging.</summary>
+    /// <summary>Исключает метаданные документа из случайного журналирования.</summary>
     public override string ToString() => nameof(EditorTransportOutputCapture);
 }

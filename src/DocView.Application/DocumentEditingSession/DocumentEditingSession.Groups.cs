@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Source-compatible complete group catalog at one serialized owner queue position.</summary>
+/// <summary>Полный каталог групп по исходным правилам в одной последовательной позиции очереди владельца.</summary>
 public sealed partial class DocumentEditingSession
 {
-    /// <summary>Merges live hydrated marks and metadata-only unhydrated artifact scans, including recoverable deleted pages.</summary>
+    /// <summary>Объединяет действующие загруженные отметки и чтение метаданных незагруженных артефактов, включая восстанавливаемые удалённые страницы.</summary>
     /// <remarks>Legacy ImageModel.GetTiffAnnotationOiGroups visits pagesAll, including excluded pages. Current
     /// local additions/removals replace source marks only on hydrated pages. One finite accepted request owns all
     /// scans; no history, dirty/revision changes or pixels. Access is rechecked after reads before returning labels.</remarks>

@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Подготовка нативного рабочего результата за границей артефакта, отдельная от серверной публикации.</summary>
+/// <summary>Подготовка рабочего результата средствами формата за границей артефакта, отдельная от серверной публикации.</summary>
 /// <remarks>The editing consumer borrows its exact immutable sources and captured graph, after current access
 /// and DB-stamp checks. Implementations own bounded jobs, deterministic reader registration, exclusive private
 /// targets and failed partial cleanup. A successful call transfers a new sealed lease; failure transfers none.

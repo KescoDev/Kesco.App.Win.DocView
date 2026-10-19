@@ -5,28 +5,28 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Confirmed message-interaction outcome; displaying a chooser is not successful dispatch.</summary>
+/// <summary>Подтверждённый результат взаимодействия с сообщением; показ диалога выбора не означает успешную отправку.</summary>
 public enum DocumentSaveMessageOutcome
 {
-    /// <summary>The owning message use case confirmed actual dispatch, not merely an opened chooser.</summary>
+    /// <summary>Владеющая операция сообщений подтвердила фактическую отправку, а не только открытие диалога выбора.</summary>
     Accepted,
-    /// <summary>The user explicitly cancelled; only this state permits the source forced-message Work fallback.</summary>
+    /// <summary>Пользователь явно отменил действие; только это состояние разрешает исходный переход к Work при принудительном сообщении.</summary>
     Cancelled,
-    /// <summary>Dispatch/handoff is unconfirmed or unavailable; no Cancel inference or automatic resend.</summary>
+    /// <summary>Отправка или передача не подтверждены либо недоступны; отмена не предполагается, автоматическая повторная отправка запрещена.</summary>
     Failed
 }
-/// <summary>Closed optional message result; only explicit user Cancel permits the original forced-message Work fallback.</summary>
+/// <summary>Необязательный результат сообщения из замкнутого набора; только явная пользовательская Cancel разрешает исходный переход к Work при принудительном сообщении.</summary>
 public sealed record DocumentSaveMessageResult(DocumentSaveMessageOutcome Outcome, DocumentSaveIssue Issue = DocumentSaveIssue.None);
-/// <summary>Stable optional action names for safe operational logs, never private user choices or message bodies.</summary>
+/// <summary>Постоянные имена необязательных действий для безопасных рабочих журналов, без закрытого пользовательского выбора и тел сообщений.</summary>
 public enum DocumentSaveFollowUpKind
 {
-    /// <summary>Original optional save-choice settings update, separate from document completion.</summary>
+    /// <summary>Исходное необязательное обновление настроек выбора сохранения, отдельное от завершения документа.</summary>
     Preferences,
-    /// <summary>Original selected AddToWork action.</summary>
+    /// <summary>Исходное выбранное действие AddToWork.</summary>
     Work,
-    /// <summary>Owned new saved-document window handoff.</summary>
+    /// <summary>Управляемая передача новому окну сохранённого документа.</summary>
     NewWindow,
-    /// <summary>One captured message interaction and confirmed send/cancel.</summary>
+    /// <summary>Одно зафиксированное взаимодействие с сообщением и подтверждённые отправка или отмена.</summary>
     Message,
     /// <summary>Original AddToWork fallback after explicit forced-message cancellation.</summary>
     ForcedCancelWork,

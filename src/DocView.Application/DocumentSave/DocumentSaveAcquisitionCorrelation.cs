@@ -3,12 +3,12 @@ using System.Text.Json;
 
 namespace DocView.Application;
 
-/// <summary>Private deterministic correlation between an immutable acquisition and the original B13 journal.</summary>
+/// <summary>Закрытая детерминированная связь неизменного получения с исходным журналом сохранения.</summary>
 /// <remarks>Includes the random intent ID; stores no plaintext source names. A matching digest is not permission:
 /// the save admission and recovery probe still enforce their original actor/target/source authority.</remarks>
 public static class DocumentSaveAcquisitionCorrelation
 {
-    /// <summary>Validates bounded capture shape and hashes exact ordered metadata, never file bytes or UI state.</summary>
+    /// <summary>Проверяет ограниченную структуру исходных данных и вычисляет хеш точных упорядоченных метаданных, а не байтов файла и состояния интерфейса.</summary>
     public static string Fingerprint(AcquisitionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

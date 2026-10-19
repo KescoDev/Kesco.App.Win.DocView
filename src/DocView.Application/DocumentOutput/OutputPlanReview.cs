@@ -3,18 +3,18 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Closed classification of an already completed facts read; no provider exception or raw message is carried.</summary>
+/// <summary>Закрытая классификация уже завершённого чтения сведений; не содержит исключения поставщика и исходного сообщения.</summary>
 public enum OutputFactsReadStatus
 {
-    /// <summary>The owner completed the current observation; Domain still checks exact composition and freshness.</summary>
+    /// <summary>Владелец завершил текущее наблюдение; предметная модель всё ещё проверяет точный состав и актуальность.</summary>
     Completed,
-    /// <summary>The owner could not establish current facts; old snapshots must not authorize planning.</summary>
+    /// <summary>Владелец не смог установить текущие сведения; старые снимки не дают разрешения планировать операцию.</summary>
     Unavailable,
-    /// <summary>The owner's finite I/O deadline expired; no retry or successful empty observation is implied.</summary>
+    /// <summary>Истёк срок ввода-вывода владельца; повторная попытка и успешное пустое наблюдение не подразумеваются.</summary>
     TimedOut
 }
 
-/// <summary>Immutable completed I/O outcome supplied by a future source owner, without a new reader/provider abstraction.</summary>
+/// <summary>Неизменный результат завершённого ввода-вывода от будущего владельца источника, без нового интерфейса чтения или поставщика.</summary>
 /// <remarks>Actual reads, their finite deadline, concurrency and artifact lifetime belong to the integrator.
 /// User cancellation must propagate as cancellation, not be translated into Unavailable or TimedOut.
 /// A failed read cannot carry partial current rows. This value has no output/audit/settings side effect.</remarks>
@@ -23,27 +23,27 @@ public sealed class OutputFactsReadResult
     private OutputFactsReadResult(OutputFactsReadStatus status, ImmutableArray<OutputItemFacts> facts)
     { Status = status; Facts = facts; }
 
-    /// <summary>Distinguishes completed observations from dependency failure and finite deadline expiry.</summary>
+    /// <summary>Отличает завершённые наблюдения от ошибок зависимости и истечения срока.</summary>
     public OutputFactsReadStatus Status { get; }
-    /// <summary>Exact current rows on completion; empty failed rows never constitute authorization.</summary>
+    /// <summary>Точные текущие строки при завершении; пустые строки ошибочного чтения не подтверждают полномочия.</summary>
     public ImmutableArray<OutputItemFacts> Facts { get; }
 
-    /// <summary>Captures completed observations; malformed/default/empty composition is still reviewed by Domain.</summary>
+    /// <summary>Фиксирует завершённые наблюдения; неверный, неинициализированный и пустой состав дополнительно проверяет предметная модель.</summary>
     public static OutputFactsReadResult Completed(ImmutableArray<OutputItemFacts> facts) => new(OutputFactsReadStatus.Completed, facts);
-    /// <summary>Represents a failed facts read without provider messages or fallback rights.</summary>
+    /// <summary>Представляет ошибку чтения сведений без сообщений поставщика и подстановки запасных прав.</summary>
     public static OutputFactsReadResult Unavailable() => new(OutputFactsReadStatus.Unavailable, []);
-    /// <summary>Represents a finite facts-read deadline without inventing automatic retries.</summary>
+    /// <summary>Представляет истечение срока чтения сведений, не добавляя автоматических повторов.</summary>
     public static OutputFactsReadResult TimedOut() => new(OutputFactsReadStatus.TimedOut, []);
 }
 
-/// <summary>Minimal synchronous Application review of an immutable capture and completed fresh observations.</summary>
+/// <summary>Минимальная синхронная проверка неизменных исходных данных и завершённых свежих наблюдений в слое приложения.</summary>
 /// <remarks>The future B14 owner invokes this after genuine facts I/O, and rechecks again before release.
 /// Calls can overlap: all state is local/immutable and no resource, queue or external effect is owned here.
 /// No Task.Run or asynchronous reader is fabricated for this bounded CPU-only projection. No input content
 /// or refusal details are logged. Duplicate transport submission must be serialized by the release owner.</remarks>
 public static class OutputPlanReview
 {
-    /// <summary>Preserves typed Domain input/rights/freshness refusals; unread current facts require review.</summary>
+    /// <summary>Сохраняет типизированные отказы предметной модели по вводу, правам и актуальности; непрочитанные текущие сведения требуют проверки.</summary>
     /// <param name="selection">Exact immutable UI capture; never replaced with a newly read editor snapshot.</param>
     /// <param name="factsRead">Completed source-owner I/O outcome; failures cannot reuse captured authorization.</param>
     /// <param name="cancellationToken">Caller cancellation, checked before computation and before returning its result.</param>

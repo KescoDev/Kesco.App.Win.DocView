@@ -4,26 +4,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>One employee with effective stored document rights and source work-membership indicator.</summary>
+/// <summary>Один сотрудник с действующими сохранёнными правами документа и исходным признаком принадлежности рабочему списку.</summary>
 public sealed record DocumentRightEmployee(int EmployeeId, string Caption, bool InWork);
 
-/// <summary>One visible viewport of the read-only source DocUserListDialog; this does not authorize granting rights.</summary>
+/// <summary>Одна видимая область исходного DocUserListDialog только для чтения; не разрешает выдачу прав.</summary>
 public sealed record DocumentRightsPage(IReadOnlyList<DocumentRightEmployee> Items, bool HasMore);
 
-/// <summary>Read-only origin-checked rights-list provider, separate from message-recipient or stamp-grant catalogs.</summary>
+/// <summary>Поставщик списка прав только для чтения с проверкой источника, отдельный от каталогов получателей сообщений и разрешений штампов.</summary>
 public interface IDocumentRightsReader
 {
-    /// <summary>Returns null after exact document-origin revocation; bounds rows before materializing employee names.</summary>
+    /// <summary>Возвращает null после отзыва доступа к точному источнику документа; ограничивает строки до создания имён сотрудников.</summary>
     Task<DocumentRightsPage?> ReadAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken token);
 }
 
-/// <summary>B11 rights-list use case preserving sp_ПраваНаДокумент membership and employee exclusions.</summary>
+/// <summary>Операция списка прав с сохранением состава sp_ПраваНаДокумент и исключений сотрудников.</summary>
 /// <remarks>Called only by an explicitly opened property rights list. No grants or recent/settings writes.
 /// Ten-second cooperative deadline, caller-owned task, no UI context or retries. Logs IDs/outcomes/timing,
 /// never personal names. The stored-rights list does not infer that every displayed employee may modify a signed form.</remarks>
 public sealed class DocumentRightsService(IDocumentRightsReader reader, ILogger<DocumentRightsService> logger)
 {
-    /// <summary>Loads one authorized viewport with unique positive employee IDs and bounded display names.</summary>
+    /// <summary>Загружает одну разрешённую видимую область с уникальными положительными идентификаторами сотрудников и ограниченными отображаемыми именами.</summary>
     public async Task<DocumentRightsPage?> ReadAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);

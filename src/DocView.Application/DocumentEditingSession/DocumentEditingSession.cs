@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Single owner of a private editing graph, its operation queue and all source artifact leases.</summary>
+/// <summary>Единственный владелец закрытого графа редактирования, очереди операций и всех заимствований исходных артефактов.</summary>
 /// <remarks>Created by archive/acquisition factories after authorized preparation/recheck. Every mutation,
 /// including undo/redo/import, rechecks the actual source authority. Acquisitions have no archive metadata
 /// baseline and cannot use archive-only stamp/save contracts. Revocation/conflict freezes further actions
@@ -21,9 +21,9 @@ namespace DocView.Application;
 /// There is intentionally no save/reset-dirty API until B13 supplies a confirmed content receipt.</remarks>
 public sealed partial class DocumentEditingSession : IAsyncDisposable
 {
-    /// <summary>Maximum retained initial/imported artifacts, including references in both history branches.</summary>
+    /// <summary>Максимальное число удерживаемых начальных и импортированных артефактов, включая ссылки обеих ветвей истории.</summary>
     public const int MaximumArtifacts = 16;
-    /// <summary>Maximum waiting operations; one additional operation can be executing.</summary>
+    /// <summary>Максимальное число ожидающих операций; ещё одна может выполняться.</summary>
     public const int QueueCapacity = 8;
     private readonly DocumentEditingAccess? access;
     private readonly IDocumentEditingSourceAuthority sourceAuthority;
@@ -51,24 +51,24 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private readonly object shutdownSync = new();
     private Task? shutdown;
 
-    /// <summary>Actual archived baseline shared by archive views; acquisition sessions expose AcquisitionSource instead.</summary>
+    /// <summary>Фактическое архивное исходное состояние, общее для архивных представлений; сеансы получения предоставляют AcquisitionSource.</summary>
     /// <exception cref="DocumentSaveOperationException">This session has an unarchived acquisition authority.</exception>
     public DocumentEditingAccess Baseline => access ?? throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
-    /// <summary>Original actual unarchived fax source; no document/image/property baseline exists for this session.</summary>
+    /// <summary>Исходный реальный источник неархивированного факса; у сеанса нет исходных сведений документа, изображения и свойств.</summary>
     public AcquiredFaxDocumentSaveSource? AcquisitionSource => sourceAuthority.Acquisition;
-    /// <summary>Owner lifetime for borrowed renderer/ViewModel requests; only the registry/session may cancel or dispose it.</summary>
+    /// <summary>Срок жизни владельца для заимствованных запросов отрисовки и моделей представления; отменять и освобождать его могут только реестр или сеанс.</summary>
     public CancellationToken Lifetime => lifetimeToken;
-    /// <summary>Detached clean opening state; later state is read through the same owned queue.</summary>
+    /// <summary>Отделённое чистое состояние открытия; последующее состояние читается через ту же управляемую очередь.</summary>
     public DocumentEditingViewSnapshot InitialState { get; }
 
-    /// <summary>Transfers a validated prepared lease into a queue-owned graph; only the factory calls this constructor.</summary>
+    /// <summary>Передаёт проверенное подготовленное заимствование в граф очереди; конструктор вызывает только фабрика.</summary>
     internal DocumentEditingSession(DocumentEditingAccess access, IEditingArtifactLease source, DocumentEditingAccessService authorization,
         IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
         IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache)
         : this(new ArchivedEditingSourceAuthority(access, authorization), source, provider, renderer, annotations, authors, logger, operationTimeout, renditionCache)
     { }
 
-    /// <summary>Transfers an actual inspected source into the shared page engine under its distinct current authority.</summary>
+    /// <summary>Передаёт фактически проверенный источник общему механизму страниц с его отдельными текущими полномочиями.</summary>
     /// <remarks>Only source factories call this off the UI. Archive-only stamp/save rejects acquisitions; no
     /// baseline is fabricated. All leases/queues/history/notifications retain the existing single ownership.</remarks>
     internal DocumentEditingSession(IDocumentEditingSourceAuthority sourceAuthority, IEditingArtifactLease source,
@@ -94,10 +94,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         consumer = Task.Run(ConsumeAsync);
     }
 
-    /// <summary>Registers a bounded borrowed view observer without exposing graph mutation or resource ownership.</summary>
+    /// <summary>Регистрирует ограниченного заимствованного наблюдателя представления без доступа к изменению графа и владению ресурсами.</summary>
     internal DocumentEditingSubscription Subscribe() => notifications.Subscribe();
 
-    /// <summary>Submits an immutable typed action; the returned task observes its real apply/cancellation outcome.</summary>
+    /// <summary>Отправляет неизменное типизированное действие; возвращённая задача отражает фактический результат применения или отмены.</summary>
     /// <remarks>Never waits for queue capacity and does not invoke providers on the caller thread.
     /// Queue waiting counts toward the operation deadline. Accepted cancellation completes when the consumer
     /// reaches that request; the finite running dependency deadline bounds the preceding request.
@@ -120,7 +120,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         return Task.FromResult(new EditingRequestResult(Volatile.Read(ref closing) == 0 ? EditingRequestOutcome.Busy : EditingRequestOutcome.Closed));
     }
 
-    /// <summary>Processes accepted actions in order and completes every request, including queued shutdown cancellations.</summary>
+    /// <summary>Обрабатывает принятые действия по порядку и завершает каждый запрос, включая отмены очереди при закрытии.</summary>
     private async Task ConsumeAsync()
     {
         using var backgroundRoute = DatabaseActivity.RoutePanel(this, "Background");
@@ -163,7 +163,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         }
     }
 
-    /// <summary>Rechecks permission, applies a complete validated domain delta, then retires unreferenced imported sources.</summary>
+    /// <summary>Повторно проверяет права, применяет полное проверенное изменение предметной модели и освобождает неиспользуемые импортированные источники.</summary>
     private async Task<EditingRequestResult> ProcessAsync(Pending pending)
     {
         using var activeDeadline = pending.ActivateDeadline();
@@ -323,7 +323,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         finally { try { logger.LogInformation("Editing action ended {Outcome} in {ElapsedMs} ms", outcome, watch.ElapsedMilliseconds); } catch { } }
     }
 
-    /// <summary>Renders the exact included page while the queue owns its lease, then rechecks permission before returning pixels.</summary>
+    /// <summary>Отрисовывает точную включённую страницу, пока очередь владеет её источником, затем повторно проверяет права перед выдачей пикселей.</summary>
     private async Task<EditingRenderedPage?> RenderAsync(RenderEditingPage request, CancellationToken token)
     {
         if (request.Page == Guid.Empty || request.ExpectedRevision < 0 || request.MaxWidth is < 1 or > PageProtocol.MaxDimension ||
@@ -369,7 +369,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         { SourceRegion = request.SourceRegion };
     }
 
-    /// <summary>Typed dispatch contains all domain mutation calls; no UI event can inject arbitrary graph callbacks.</summary>
+    /// <summary>Типизированная диспетчеризация содержит все изменения предметной модели; событие интерфейса не может внедрить произвольный обработчик графа.</summary>
     private bool Apply(EditingRequest request) => request switch
     {
         RevalidateEditing => false,
@@ -393,7 +393,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         _ => throw new ArgumentException("Unknown editing request.", nameof(request))
     };
 
-    /// <summary>Prepares only one imported source, rechecks after inspection and transfers ownership only at graph apply.</summary>
+    /// <summary>Подготавливает один импортированный источник, повторно проверяет его после осмотра и передаёт владение только при применении к графу.</summary>
     private async Task<bool> InsertAsync(InsertEditingPages request, CancellationToken token)
     {
         if (request.Source is null || request.Source.Id == Guid.Empty || request.SourceIndices.IsDefault ||
@@ -422,7 +422,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         finally { if (imported is not null) await imported.DisposeAsync().ConfigureAwait(false); }
     }
 
-    /// <summary>Releases no-longer-referenced imports after redo reset/history eviction, retaining failed leases for close cleanup.</summary>
+    /// <summary>Освобождает неиспользуемые импорты после сброса повторов или вытеснения истории; неосвобождённые источники сохраняет до очистки при закрытии.</summary>
     private async Task RetireUnusedAsync()
     {
         var referenced = graph.ReferencedArtifacts();
@@ -434,7 +434,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         }
     }
 
-    /// <summary>Builds stable metadata identities after validating a bounded native source selection.</summary>
+    /// <summary>Создаёт постоянные идентификаторы метаданных после проверки ограниченного выбора источника в его собственном формате.</summary>
     private static ImmutableArray<EditingPage> CreatePages(IEditingArtifactLease source, IEnumerable<int> indices)
     {
         var selected = indices.Take(DocumentEditingState.MaximumPages + 1).ToArray();
@@ -444,7 +444,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             new(0), source.NativePages[index].Bounds)).ToImmutableArray();
     }
 
-    /// <summary>Validates all transferred source metadata before retaining a resource or accepting a graph.</summary>
+    /// <summary>Проверяет все переданные метаданные источника до удержания ресурса и принятия графа.</summary>
     internal static void ValidateArtifact(IEditingArtifactLease source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -453,10 +453,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             source.Sha256.Any(value => !char.IsAsciiHexDigit(value))) throw new InvalidDataException("Invalid editing artifact metadata.");
         foreach (var page in source.NativePages) page.Validate();
     }
-    /// <summary>Rejects default/oversized arrays before the domain enumerates a selected-page batch.</summary>
+    /// <summary>Отклоняет неинициализированные и слишком большие массивы до перечисления выбранных страниц предметной моделью.</summary>
     private static ImmutableArray<Guid> Selection(ImmutableArray<Guid> values) => !values.IsDefault && values.Length <= DocumentEditingState.MaximumPages
         ? values : throw new ArgumentException("Invalid editing page selection.");
-    /// <summary>Materializes metadata only on the consumer, so graph/history cannot race a state reader.</summary>
+    /// <summary>Создаёт метаданные только в обработчике, исключая гонку чтения состояния с графом и историей.</summary>
     private DocumentEditingViewSnapshot Capture()
     {
         if (capturedGraph is null || capturedGraph.Revision != graph.Revision)
@@ -464,7 +464,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         if (availability != DocumentEditingAvailability.Available || Volatile.Read(ref closing) != 0) renditionCache.RemoveOwner(renditionOwner);
         return new(capturedGraph, availability);
     }
-    /// <summary>Explains a frozen baseline without exposing paths, signature contents or hidden identities.</summary>
+    /// <summary>Объясняет замороженное исходное состояние без раскрытия путей, содержимого подписей и скрытых идентификаторов.</summary>
     private string AvailabilityMessage() => availability switch
     {
         DocumentEditingAvailability.Denied => "Доступ к исходному изображению отозван. Черновик сохранён.",
@@ -472,9 +472,9 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         _ => "Исходный документ или изображение изменились. Черновик сохранён; требуется разрешить конфликт."
     };
 
-    /// <summary>Stops admission and observes one shared complete shutdown task, including every owned artifact.</summary>
+    /// <summary>Останавливает допуск и ожидает одну общую задачу полного завершения, включая все принадлежащие артефакты.</summary>
     public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= ShutdownAsync()); }
-    /// <summary>Cancels dependencies outside queue admission, drains requests, then releases only session-owned leases.</summary>
+    /// <summary>Отменяет зависимости вне допуска очереди, дожидается запросов, затем освобождает только заимствования сеанса.</summary>
     private async Task ShutdownAsync()
     {
         Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete(); var failures = new List<Exception>();
@@ -495,7 +495,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         if (failures.Count > 0) throw new AggregateException("Editing owner cleanup failed.", failures);
     }
 
-    /// <summary>Owns one finite request cancellation scope and asynchronous completion until its consumer finishes.</summary>
+    /// <summary>Владеет одной ограниченной областью отмены запроса и асинхронным завершением до окончания обработчика.</summary>
     private sealed class Pending : IDisposable
     {
         private readonly DatabaseAwareDeadline limit;
