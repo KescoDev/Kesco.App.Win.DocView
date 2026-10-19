@@ -5,7 +5,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Явный выбор обнаруженного сервером архива; отображение не даёт файловых и сохранительных полномочий.</summary>
+/// <summary>Явный выбор обнаруженного сервером архива; отображение не даёт полномочий файлового доступа и сохранения.</summary>
 internal sealed class NativeSaveArchiveWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

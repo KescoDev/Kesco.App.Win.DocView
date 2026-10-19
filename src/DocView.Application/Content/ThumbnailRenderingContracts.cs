@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Ограниченные сведения об отказе рабочего процесса для решения о повторе миниатюры, без исходных путей и сообщений нативного кода.</summary>
+/// <summary>Ограниченные сведения об отказе рабочего процесса для решения о повторе миниатюры, без исходных путей и сообщений неуправляемого кода.</summary>
 public sealed class ThumbnailRenderException(string code, PageFailureDiagnostic? diagnostic, string message) : Exception(message)
 {
     /// <summary>Проверенный результат протокола, отделённый от пользовательского текста.</summary>

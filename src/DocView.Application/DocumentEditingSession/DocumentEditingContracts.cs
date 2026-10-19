@@ -53,7 +53,7 @@ public interface IEditingArtifactProvider
     Task<IEditingArtifactLease> OpenImportAsync(EditingImportSelection selection, CancellationToken token);
 }
 
-/// <summary>Нативный просмотр ограниченного размера из неизменного источника редактирования; исходное архивное содержимое доступно только для чтения.</summary>
+/// <summary>Просмотр ограниченного размера средствами формата из неизменного источника редактирования; исходное архивное содержимое доступно только для чтения.</summary>
 /// <remarks>Application revalidates authority before/after this call. Adapter accepts only its own borrowed lease,
 /// resolves opaque identity privately and owns/cancels/drains its process/read registration. One successful result
 /// transfers only a bounded BGRA display buffer; Application may retain/borrow it as immutable cached pixels.
