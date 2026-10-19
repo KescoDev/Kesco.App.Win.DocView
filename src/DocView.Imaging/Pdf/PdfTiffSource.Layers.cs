@@ -3,10 +3,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Canonical Wang-to-PDF note projection; unknown retained source data never becomes a guessed editable note.</summary>
+/// <summary>Каноническое преобразование заметок Wang в PDF; неизвестные сохраняемые данные не становятся угаданной редактируемой заметкой.</summary>
 internal sealed partial class PdfTiffSource
 {
-    /// <summary>Owns one selected payload until canonical fields transfer into immutable native-note values; no tag-wide rewrite or raw bytes transfer.</summary>
+    /// <summary>Владеет одними выбранными данными до переноса канонических полей в неизменные значения заметок формата; без перезаписи всего тега и передачи исходных байтов.</summary>
     private ImmutableArray<NativeAnnotationEdit> ResolveLayers(ClassicTiffOutputSource.Directory directory,
         NativeOutputPage intent, NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
@@ -53,7 +53,7 @@ internal sealed partial class PdfTiffSource
         finally { Array.Clear(data); }
     }
 
-    /// <summary>Projects only the known neutral authoring profile; preserves actual author/index/style/text and creation time without ANSI re-encoding.</summary>
+    /// <summary>Преобразует только известный независимый профиль создания; сохраняет фактические автора, индекс, стиль, текст и время создания без перекодирования ANSI.</summary>
     private static NativeAnnotationEdit CanonicalLayer(WangAnnotationMark mark)
     {
         var projected = AnnotationInspectionDecoder.Project(mark, 1);

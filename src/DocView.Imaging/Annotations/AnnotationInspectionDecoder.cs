@@ -4,14 +4,14 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only lazy source-layer inspector; source resources remain immutable and never enter metadata history.</summary>
+/// <summary>Отложенная проверка исходных слоёв только рабочего процесса; ресурсы источника неизменны и не входят в историю метаданных.</summary>
 /// <remarks>One synchronous request in its deadline/job-isolated process; parent cancellation terminates it.
 /// Owns all read/PDF handles and closes them before Ready. It does not draw, write output, follow links or infer
 /// unknown encodings. Complete bounded projection precedes publication; a parsed prefix is never complete.
 /// TIFF orientation normalization/PDF AP editing remain explicit pending capabilities, not invented metadata.</remarks>
 public static class AnnotationInspectionDecoder
 {
-    /// <summary>Publishes bounded Start/Mark/Ready messages after complete source validation/projection.</summary>
+    /// <summary>Выдаёт ограниченные сообщения Start/Mark/Ready после полной проверки и преобразования источника.</summary>
     public static void Inspect(AnnotationInspectionRequest request, Action<AnnotationInspectionReply> publish, IRasterPageDecoder? rasterDecoder = null)
     {
         AnnotationInspectionProtocol.Validate(request); ArgumentNullException.ThrowIfNull(publish);
@@ -34,7 +34,7 @@ public static class AnnotationInspectionDecoder
         publish(new("Ready", marks.Length, marks.Length));
     }
 
-    /// <summary>Local JPEG/PNG/BMP have no native Wang/PDF layers; verifies the sealed page before reporting that specific empty set.</summary>
+    /// <summary>Локальные JPEG/PNG/BMP не имеют собственных слоёв Wang/PDF; проверяет защищённую страницу до сообщения об этом конкретном пустом наборе.</summary>
     /// <remarks>This is not an assertion that EXIF/XMP/ICC are disposable. Original metadata stays in the artifact;
     /// conversion must independently prove preservation or obtain an explicit policy before writing a new format.</remarks>
     private static (NativeAnnotationMark[] Marks, bool Opaque) Raster(FileStream source, AnnotationInspectionRequest request, IRasterPageDecoder? decoder)
@@ -48,7 +48,7 @@ public static class AnnotationInspectionDecoder
             throw new FileMetadataMismatchException();
         return ([], false);
     }
-    /// <summary>Reads a checked selected tag; unsupported framing is explicitly opaque, not an inferred empty successful page.</summary>
+    /// <summary>Читает проверенный выбранный тег; неподдерживаемый формат пакетов явно остаётся непрозрачным, а не считается успешной пустой страницей.</summary>
     private static (NativeAnnotationMark[] Marks, bool Opaque) Tiff(FileStream source, AnnotationInspectionRequest request)
     {
         byte[]? tag = WangTiffTagReader.Read(source, request.Page.SourcePageIndex);
@@ -61,7 +61,7 @@ public static class AnnotationInspectionDecoder
             projected.Any(mark => !mark.CanEdit);
         return (projected.OrderBy(mark => int.TryParse(mark.IndexLabel, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ? index : int.MaxValue).ToArray(), opaque);
     }
-    /// <summary>Projects only verified metadata; embedded/unknown source bytes are never replaced with a fabricated editable shape.</summary>
+    /// <summary>Преобразует только проверенные метаданные; встроенные и неизвестные байты не заменяются выдуманной редактируемой фигурой.</summary>
     internal static NativeAnnotationMark Project(WangAnnotationMark mark, int orientation)
     {
         if (mark.Attributes is not { } attributes) return new(mark.Ordinal, "Opaque", Group: mark.Group, IndexLabel: mark.Index);
@@ -79,7 +79,7 @@ public static class AnnotationInspectionDecoder
             kind is "Frame" or "Marker" or "Text" or "Note" && (kind is "Frame" or "Marker" || font is not null && mark.Text?.Value is not null);
         return new(mark.Ordinal, kind, bounds, mark.Group, mark.Index, style, mark.Text?.Value, editable);
     }
-    /// <summary>Reads native PDF identities/Unicode/rectangles while keeping appearance resources in the sealed source.</summary>
+    /// <summary>Читает идентификаторы PDF, Unicode и прямоугольники, сохраняя ресурсы оформления в защищённом источнике.</summary>
     /// <remarks>Inspection executes no JavaScript/form actions and never draws a GDI imitation. Handles and library
     /// belong to this one-shot process. Detached metadata does not grant appearance-editing capability.</remarks>
     private static (NativeAnnotationMark[] Marks, bool Opaque) Pdf(FileStream source, AnnotationInspectionRequest request)

@@ -10,6 +10,8 @@ remain in every source; full license/notice are in root `licenses/`.
 Local changes: internal DocView namespace/types, nullable disabled for imported
 code, CS1591 suppression for upstream helper contracts, normal repository
 formatting. Removed the unused thread-local Bidi instance and BidiData overload.
+XML `summary` comments were translated into Russian on 2026-10-19; original
+copyright/license headers and algorithm rule identifiers were preserved.
 No font, UI, native engine or RichTextKit package is imported. The algorithm
 itself is unchanged. Future upgrades must review source diffs and rerun official
 conformance and bounded performance acceptance, rather than just updating data.

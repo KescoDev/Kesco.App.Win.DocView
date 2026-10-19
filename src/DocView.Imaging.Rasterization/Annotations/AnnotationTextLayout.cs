@@ -5,23 +5,23 @@ using SkiaSharp.HarfBuzz;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Bounded source-text wrapping/shaping for annotation previews, independent of WPF and native font fallbacks.</summary>
+/// <summary>Ограниченные переносы и формирование глифов исходного текста аннотаций, независимые от WPF и системной подстановки шрифтов.</summary>
 /// <remarks>Used by the sequential Skia compositor. Source text is immutable; layout uses grapheme boundaries,
 /// explicit newlines and whitespace wrap opportunities. Every shaped prefix consumes a shared work budget,
 /// preventing narrow boxes/long strings from producing quadratic unbounded native work. Paragraph UAX9 levels,
 /// explicit script/direction shaping and eight-space tab stops are shared by TIF and PDF (DIV-103).</remarks>
 internal static class AnnotationTextLayout
 {
-    /// <summary>One frame's cumulative shaping admission, preventing per-mark limits from multiplying without bound.</summary>
+    /// <summary>Общий допуск формирования глифов одного кадра, не позволяющий неограниченно умножать предел каждой отметки.</summary>
     internal sealed class WorkBudget
     {
         private int remaining = 16 * 1024 * 1024;
-        /// <summary>Charges source resolution and every measured glyph view before native work; the frame owns this budget.</summary>
+        /// <summary>Учитывает определение источника и каждое измеренное представление глифов до системной работы; предел принадлежит кадру.</summary>
         internal void Charge(int characters)
         { if (characters < 0 || characters > remaining) throw new NotSupportedException("Annotation text work budget exceeded."); remaining -= characters; }
     }
 
-    /// <summary>Draws clipped point-font text with the source mark's orientation and opaque secondary color.</summary>
+    /// <summary>Рисует обрезанный текст шрифтом в пунктах с ориентацией исходной отметки и непрозрачным дополнительным цветом.</summary>
     internal static void Draw(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
         float width, float height, WorkBudget budget, CancellationToken token, bool requireEditableEmbedding = false)
     {
@@ -92,7 +92,7 @@ internal static class AnnotationTextLayout
         finally { canvas.RestoreToCount(saved); }
     }
 
-    /// <summary>Exponential then binary prefix search bounds shaping work by the line width instead of repeatedly shaping the full remaining paragraph.</summary>
+    /// <summary>Экспоненциальный, затем двоичный поиск начала строки ограничивает формирование глифов шириной строки вместо повторной обработки всего оставшегося абзаца.</summary>
     private static int Fit(AnnotationBidiParagraph paragraph, int position, float width, float tabInterval,
         SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token)
     {
@@ -112,7 +112,7 @@ internal static class AnnotationTextLayout
         // A single overwide grapheme is clipped by the mark rectangle, never split or dropped.
         return position + Math.Max(1, lower);
     }
-    /// <summary>One line's visual advances; measurement discards each native result immediately instead of cloning a combined glyph buffer.</summary>
+    /// <summary>Визуальные смещения одной строки; измерение сразу освобождает каждый системный результат вместо копирования объединённого буфера глифов.</summary>
     private static ShapedLine Shape(AnnotationBidiParagraph paragraph, int begin, int end, float tabInterval,
         SKFont font, SKShaper shaper, WorkBudget budget, CancellationToken token, bool captureGlyphs = false)
     {
@@ -139,7 +139,7 @@ internal static class AnnotationTextLayout
         return new(x, glyphs);
     }
 
-    /// <summary>Shapes a borrowed glyph string with explicit paragraph-derived direction; owns/disposes its native buffer before returning managed glyphs.</summary>
+    /// <summary>Формирует глифы заимствованной строки с явным направлением абзаца; владеет и освобождает системный буфер до возврата управляемых глифов.</summary>
     private static SKShaper.Result ShapeRun(string text, Script script, Direction direction, float x,
         SKFont font, SKShaper shaper, CancellationToken token)
     {

@@ -3,7 +3,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Owned classic TIFF source guard/index and page-local native sample borrows for admitted TIFF-to-PDF preparation.</summary>
+/// <summary>Защищённый исходный индекс классического TIFF и постраничные заимствования отсчётов для допустимой подготовки TIFF в PDF.</summary>
 /// <remarks>Constructed lazily by the isolated PDF writer. Source guards survive closed output inspection;
 /// each selected-page decoder/block cache is disposed before the next page. Unknown profiles/metadata or
 /// retained unsupported Wang layers cannot be silently dropped. Canonical original/edited and new PDF notes
@@ -16,10 +16,10 @@ internal sealed partial class PdfTiffSource : IDisposable
         [254, 255, 256, 257, 258, 259, 262, 266, 273, 274, 277, 278, 279, 282, 283, 284, 292, 293, 296, 297, 317, 320, 322, 323, 324, 325, 338, 339, 32932];
     private readonly ClassicTiffOutputSource source;
 
-    /// <summary>Acquires a sealed hashed source guard and bounded validated directory chain; failure transfers no ownership.</summary>
+    /// <summary>Получает защищённое удержание источника с хешем и ограниченную проверенную цепочку директорий; ошибка не передаёт владение.</summary>
     internal PdfTiffSource(NativeOutputSource facts, byte[] buffer, CancellationToken token) => source = ClassicTiffOutputSource.Open(facts, buffer, token);
 
-    /// <summary>Checks native source geometry, physical PDF size, annotation intent and shared ROI pixel budget without decoding.</summary>
+    /// <summary>Проверяет исходную геометрию, физический размер PDF, намерение аннотаций и общий предел пикселей области без декодирования.</summary>
     internal static long Validate(NativeOutputPage intent, NativeOutputSource source, bool boundedRows = false)
     {
         var page = intent.Page;
@@ -36,7 +36,7 @@ internal sealed partial class PdfTiffSource : IDisposable
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
     }
 
-    /// <summary>Transfers a private generated native page/proof; the selected native TIFF decoder and its caches end before transfer.</summary>
+    /// <summary>Передаёт закрытую созданную страницу библиотеки и подтверждение; выбранный декодер TIFF и его кэши завершаются до передачи.</summary>
     internal (FpdfDocumentT Document, NativeOutputPage Intent, PdfRasterSource.PixelProof Proof) Create(NativeOutputPage intent,
         NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
     {
@@ -72,6 +72,6 @@ internal sealed partial class PdfTiffSource : IDisposable
         catch { fpdfview.FPDF_CloseDocument(created.Document); throw; }
     }
 
-    /// <summary>Releases only the owned sealed source guard/index; no source file is deleted or mutated.</summary>
+    /// <summary>Освобождает только собственные защищённое удержание источника и индекс; исходный файл не удаляет и не меняет.</summary>
     public void Dispose() => source.Dispose();
 }

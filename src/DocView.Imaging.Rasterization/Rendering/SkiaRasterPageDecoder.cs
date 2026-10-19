@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Worker-local JPEG/PNG/BMP display backend using stream-backed codecs and one bounded source raster.</summary>
+/// <summary>Механизм отображения JPEG/PNG/BMP внутри рабочего процесса с потоковыми кодеками и одним ограниченным исходным растром.</summary>
 /// <remarks>No WPF/GDI dependency or source rewrite. Owns file streams/codecs/color spaces/images/pins for one
 /// synchronous call. Parent job/deadline bounds native allocations and cancellation; it must not run in a UI
 /// process. JPEG may downsample in the codec; PNG/BMP can require a full admitted source raster (≤128 MB),
@@ -13,7 +13,7 @@ namespace DocView.Imaging.Rasterization;
 public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeRasterPixelDecoder
 {
     private readonly SkiaPreviewRenderer? previewRenderer;
-    /// <summary>Borrows an optional worker-owned display accelerator; native output decoding always remains CPU.</summary>
+    /// <summary>Заимствует необязательный ускоритель отображения рабочего процесса; декодирование исходного вывода всегда остаётся на CPU.</summary>
     public SkiaRasterPageDecoder(SkiaPreviewRenderer? previewRenderer = null) { this.previewRenderer = previewRenderer; }
     /// <inheritdoc/>
     public RasterEncodedPage Inspect(string filePath, string expectedFormat)
@@ -23,7 +23,7 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
         return Inspect(codec, expectedFormat);
     }
 
-    /// <summary>Checks true codec, single-frame identity and allocation budget before any pixel allocation.</summary>
+    /// <summary>Проверяет фактический кодек, единственный кадр и предел выделения памяти до выделения пикселей.</summary>
     private static RasterEncodedPage Inspect(SKCodec codec, string format)
     {
         bool matches = format switch

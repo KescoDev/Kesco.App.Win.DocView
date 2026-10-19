@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only bounded selected-IFD Wang-tag access, without process-global TIFF tag registrations.</summary>
+/// <summary>Ограниченный доступ к тегу Wang выбранной IFD только рабочего процесса без общих регистраций тегов TIFF в процессе.</summary>
 /// <remarks>Classic TIFF only, matching the current source-preparation contract. The caller owns a protected
 /// seekable read stream; source content is never changed/disposed here. Checks the tag count/offset before its
 /// allocation instead of letting a generic decoder first materialize an unbounded custom tag. Directory headers
@@ -10,7 +10,7 @@ namespace DocView.Imaging;
 /// this selected IFD has no tag, not that malformed/unsupported data may be dropped. No linked file is opened.</remarks>
 public static class WangTiffTagReader
 {
-    /// <summary>Visits selected tags in one complete IFD-chain walk; each borrowed tag is used only during its callback.</summary>
+    /// <summary>Обходит выбранные теги за один полный проход цепочки IFD; заимствованный тег используется только во время обработчика.</summary>
     /// <remarks>Full-document group inspection calls this with unique ascending indices. No raster decoder is
     /// opened. Only one bounded tag is allocated at a time; cycle/range/count failures invalidate the whole read.</remarks>
     public static void VisitPages(Stream source, int expectedPages, IReadOnlyList<int> selected, Action<int, byte[]?> visit,
@@ -38,7 +38,7 @@ public static class WangTiffTagReader
         if (directory != 0 || selectedPosition != selected.Count) throw new InvalidDataException("TIFF page count changed.");
     }
 
-    /// <summary>Reads only the selected directory's tag; returned bytes transfer to the worker's inspection owner.</summary>
+    /// <summary>Читает только тег выбранной директории; возвращённые байты передаются владельцу проверки рабочего процесса.</summary>
     public static byte[]? Read(Stream source, int pageIndex, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -60,7 +60,7 @@ public static class WangTiffTagReader
 
     }
 
-    /// <summary>Reads one independently selected native directory without walking earlier pages; returned buffer transfers to the caller.</summary>
+    /// <summary>Читает независимо выбранную директорию формата без обхода предыдущих страниц; возвращённый буфер переходит вызывающей стороне.</summary>
     /// <remarks>TIFF output verification calls this with its reader's actual current-directory offset. The
     /// stream is borrowed/read-only; header, complete IFD and tag byte ranges are checked before allocation.</remarks>
     public static byte[]? ReadDirectory(Stream source, long directoryOffset, CancellationToken token = default)
@@ -80,7 +80,7 @@ public static class WangTiffTagReader
         return (little, U32(header[4..], little));
     }
 
-    /// <summary>Bounds selected tag scan/byte allocation, preserving inline empty/malformed tags for explicit envelope handling.</summary>
+    /// <summary>Ограничивает поиск выбранного тега и выделение байтов, сохраняя встроенные пустые и повреждённые теги для явной обработки оболочки.</summary>
     private static byte[]? ReadDirectory(Stream source, long directory, bool little, CancellationToken token)
     {
         if (directory < 8) throw new InvalidDataException("Invalid TIFF directory offset.");

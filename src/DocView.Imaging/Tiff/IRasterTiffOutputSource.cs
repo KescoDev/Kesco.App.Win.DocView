@@ -2,44 +2,44 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Owned sealed raster source borrowed sequentially by native TIFF tiles or PDF source-row embedding.</summary>
+/// <summary>Собственный защищённый растровый источник, последовательно заимствуемый плитками TIFF и встраиванием исходных строк PDF.</summary>
 /// <remarks>BMP reads bounded file windows; JPEG/PNG borrow one writer-scoped decode scratch. No authority,
 /// display frame or cache enters this contract. Writer releases page pixels in finally and disposes all
 /// source guards only after closed-output verification. The PDF writer borrows normalized rows through
 /// the source's IRasterMonochromeSource contract; it does not use preview samples. Streams/buffers cannot be used concurrently.</remarks>
 internal interface IRasterTiffOutputSource : IDisposable
 {
-    /// <summary>Whether the source has a shared preview/native monochrome contract; false forbids output-only conversion.</summary>
+    /// <summary>Признак общего контракта монохромного просмотра и вывода источника; false запрещает преобразование только вывода.</summary>
     bool SupportsMonochrome { get; }
-    /// <summary>Rechecks captured native geometry/density against the sealed source before output creation.</summary>
+    /// <summary>Перепроверяет зафиксированные исходные геометрию и плотность по защищённому источнику до создания результата.</summary>
     void Confirm(NativeEditingPage page);
-    /// <summary>Fills a borrowed top-down normalized BGR window of at most 256×256 samples.</summary>
+    /// <summary>Заполняет заимствованное нормализованное окно BGR сверху вниз не более 256×256 отсчётов.</summary>
     void ReadWindow(int left, int top, int columns, int rows, byte[] target, CancellationToken token);
-    /// <summary>Ends one page's pixel borrow on success/error/cancellation; source guard remains owned through reopen.</summary>
+    /// <summary>Завершает заимствование пикселей страницы при успехе, ошибке и отмене; источник остаётся во владении до повторного открытия результата.</summary>
     void ReleasePixels();
 }
 
-/// <summary>One lazily allocated native decode scratch per TIFF/PDF writer or preview, reused across selected JPEG/PNG pages.</summary>
+/// <summary>Одна отложенно выделяемая память декодирования библиотеки на средство записи TIFF/PDF или просмотр, повторно используемая выбранными страницами JPEG/PNG.</summary>
 internal sealed class RasterTiffDecodeBuffer : IDisposable
 {
     private readonly int capacity;
     private byte[]? pixels;
     private bool disposed;
 
-    /// <summary>One writer's maximum selected JPEG/PNG allocation, determined only after all plan facts have been validated.</summary>
+    /// <summary>Максимальное выделение памяти выбранных JPEG/PNG одного средства записи, определяемое только после проверки всех сведений плана.</summary>
     internal RasterTiffDecodeBuffer(NativeOutputPlan plan) : this(plan.Pages
         .Where(page => NativeSourceFormat.FromPath(plan.Sources[page.Source].FilePath) is "JPG" or "PNG")
         .Select(page => checked(page.Page.Raster!.RawWidth * page.Page.Raster.RawHeight * 4)).DefaultIfEmpty(0).Max())
     { }
 
-    /// <summary>One render's exact decoded allocation; zero capacity is allowed only for a writer with no decoded raster source.</summary>
+    /// <summary>Точное выделение декодированной памяти одной отрисовки; нулевая ёмкость разрешена только записи без декодируемого растрового источника.</summary>
     internal RasterTiffDecodeBuffer(int capacity)
     {
         if (capacity < 0 || capacity > RasterEncodedPage.MaximumPixels * 4) throw new UnsupportedDocumentFeaturesException();
         this.capacity = capacity;
     }
 
-    /// <summary>Lends one exact prefix for native decode; the caller must finish its page before another source borrows the same memory.</summary>
+    /// <summary>Предоставляет точную начальную область для декодирования библиотекой; вызывающая сторона завершает страницу до заимствования той же памяти другим источником.</summary>
     internal Memory<byte> Borrow(int bytes)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -48,14 +48,14 @@ internal sealed class RasterTiffDecodeBuffer : IDisposable
         pixels ??= new byte[capacity]; return pixels.AsMemory(0, bytes);
     }
 
-    /// <summary>Clears private samples at writer teardown, drops the only scratch owner and never enters the display/full-page cache.</summary>
+    /// <summary>Очищает закрытые отсчёты при завершении записи, удаляет единственного владельца временной памяти и не попадает в кэш отображения и полных страниц.</summary>
     public void Dispose() { if (disposed) return; disposed = true; if (pixels is not null) Array.Clear(pixels); pixels = null; }
 }
 
-/// <summary>Selects an exact source adapter after plan validation; no format fallback or temporary intermediary.</summary>
+/// <summary>Выбирает точный адаптер источника после проверки плана без запасного формата и временного промежуточного преобразования.</summary>
 internal static class RasterTiffOutputSource
 {
-    /// <summary>Transfers one sealed adapter after validation; caller owns the guard and the separate shared scratch.</summary>
+    /// <summary>Передаёт защищённый адаптер после проверки; вызывающая сторона владеет источником и отдельной общей временной памятью.</summary>
     internal static IRasterTiffOutputSource Open(NativeOutputSource source, byte[] buffer, INativeRasterPixelDecoder? decoder,
         RasterTiffDecodeBuffer scratch, CancellationToken token) => NativeSourceFormat.FromPath(source.FilePath) switch
         {

@@ -7,7 +7,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Lossless encoded-JPEG admission/embedding for the native PDF writer, never a preview-to-master conversion.</summary>
+/// <summary>Допуск и встраивание закодированного JPEG без потерь для средства записи PDF, а не преобразование просмотра в оригинал.</summary>
 /// <remarks>Requires the writer's initialized PDFium lifetime and sealed input guard. One admitted JPEG becomes
 /// a temporary single-page PDF with physical dimensions from actual XY DPI. Caller owns returned document;
 /// this helper owns page/image/callback handles until transfer. Unsupported ICC/Adobe/multiframe/color/crop
@@ -17,7 +17,7 @@ internal static class PdfJpegSource
     internal const long MaximumEncodedBytes = NativeRasterDecodeLimits.MaximumJpegBytes;
     internal const long MaximumIncludedBytes = 64 * 1024 * 1024;
 
-    /// <summary>Validates the immutable page intent before any output file is created; source metadata is checked again when opened.</summary>
+    /// <summary>Проверяет неизменное намерение страницы до создания выходного файла; метаданные источника перепроверяются при открытии.</summary>
     internal static void Validate(NativeOutputPage intent, NativeOutputSource source)
     {
         var page = intent.Page; var raw = page.Raster ?? throw new ArgumentException("Missing JPEG source facts."); raw.Validate(page);
@@ -32,7 +32,7 @@ internal static class PdfJpegSource
     }
 
 
-    /// <summary>Rechecks native facts/color admission, copies compressed bytes into PDFium, and transfers a document plus its actual native page geometry.</summary>
+    /// <summary>Перепроверяет сведения формата и допуск цвета, копирует сжатые байты в PDFium и передаёт документ с фактической исходной геометрией страницы.</summary>
     internal static unsafe (FpdfDocumentT Document, NativeEditingPage Page) Create(FileStream guard, string path,
         NativeEditingPage expected, IRasterPageDecoder decoder, CancellationToken token)
     {
@@ -73,7 +73,7 @@ internal static class PdfJpegSource
         catch { fpdfview.FPDF_CloseDocument(document); throw; }
     }
 
-    /// <summary>Maps PDF image unit-square coordinates to declared-orientation physical points; raw JPEG samples stay unchanged.</summary>
+    /// <summary>Переводит координаты единичного квадрата изображения PDF в физические пункты объявленной ориентации; исходные отсчёты JPEG неизменны.</summary>
     private static AnnotationRasterTransform Matrix(NativeEditingPage page, double height)
     {
         var raw = page.Raster!;
@@ -98,7 +98,7 @@ internal static class PdfJpegSource
         matrix.Validate(); return matrix;
     }
 
-    /// <summary>Verifies closed-output encoded bytes rather than accepting a visually similar recompressed raster, including native note Burn.</summary>
+    /// <summary>Проверяет закодированные байты закрытого результата вместо принятия зрительно похожего повторно сжатого растра, включая включение заметок в содержимое средствами формата.</summary>
     internal static void Verify(FpdfPageT page, NativeOutputSource source, NativeRasterPage expected, CancellationToken token,
         bool allowFlattenedAppearance = false)
     {
@@ -121,11 +121,11 @@ internal static class PdfJpegSource
         token.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Borrowed sealed-stream reader; contains managed failures at the C ABI and never keeps native buffer pointers.</summary>
+    /// <summary>Читатель заимствованного защищённого потока; сдерживает управляемые ошибки на границе C ABI и не удерживает указатели системных буферов.</summary>
     private sealed class Reader(FileStream source, CancellationToken token)
     {
         private ExceptionDispatchInfo? failure;
-        /// <summary>Reads only a checked borrowed native span and returns failure to PDFium instead of throwing across the ABI.</summary>
+        /// <summary>Читает только проверенную заимствованную область системной памяти и возвращает отказ PDFium вместо исключения через ABI.</summary>
         internal unsafe int Read(IntPtr parameter, ulong position, byte* buffer, ulong count)
         {
             if (failure is not null) return 0;
@@ -141,7 +141,7 @@ internal static class PdfJpegSource
             }
             catch (Exception error) { failure = ExceptionDispatchInfo.Capture(error); return 0; }
         }
-        /// <summary>Rethrows the original managed failure only after native code has released the callback.</summary>
+        /// <summary>Повторно выдаёт исходную управляемую ошибку только после освобождения обратного вызова неуправляемым кодом.</summary>
         internal void ThrowIfFailed() => failure?.Throw();
     }
 }

@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Portable worker-only stamp compositor with no rotated/full-page intermediate allocation.</summary>
+/// <summary>Переносимая композиция штампов только рабочего процесса без промежуточной памяти повёрнутого изображения и полной страницы.</summary>
 /// <remarks>Borrows the exclusive opaque destination and sequential straight-alpha source buffers. Pins and native
 /// images/surface live only inside this synchronous call. Producer owns ordering and geometry; caller discards
 /// partially drawn pixels on failure and owns process deadline/kill when a native call cannot observe cancellation.</remarks>
@@ -47,7 +47,7 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
         finally { pin.Free(); }
     }
 
-    /// <summary>Composes affine axes directly to avoid subtraction loss for stamps with distant/offscreen anchors.</summary>
+    /// <summary>Напрямую объединяет аффинные оси, избегая потери точности вычитания у штампов с удалёнными и невидимыми опорными точками.</summary>
     private static SKMatrix Compose(AnnotationRasterTransform source, AnnotationRasterTransform target)
     {
         var origin = target.Map(source.X, source.Y);

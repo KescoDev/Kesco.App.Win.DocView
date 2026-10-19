@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Read-only TIFF rendition using bounded caching and coverage grayscale/bilinear color display resampling.</summary>
+/// <summary>Отображение TIFF только для чтения с ограниченным кэшем, усреднением по площади допустимых серых и цветных миниатюр и билинейным запасным путём.</summary>
 /// <remarks>
 /// Called only by PageDecoder inside the worker. Never allocates a whole multi-page document.
 /// LibTiff RGBA conversion matches legacy's 8-bit display path; ICC/color-managed editing is not claimed.
@@ -11,7 +11,7 @@ namespace DocView.Imaging;
 /// </remarks>
 internal static class TiffPageDecoder
 {
-    /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
+    /// <summary>Декодирует запрошенную директорию в исходном порядке, затем преобразует ограниченный кадр без перезаписи тегов на диске.</summary>
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
         IPreviewPixelAccelerator? accelerator = null, INativeRasterPixelDecoder? rasterPixels = null)
     {
@@ -195,7 +195,7 @@ internal static class TiffPageDecoder
             SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
     }
 
-    /// <summary>Inverse original TIFF orientation for edge coordinates; ROI sampling remains in source strip order.</summary>
+    /// <summary>Обращает исходную ориентацию TIFF для краевых координат; выборка области остаётся в порядке исходных полос.</summary>
     private static (double X, double Y) ToRaw(double x, double y, int width, int height, int orientation) => orientation switch
     {
         2 => (width - x, y),
@@ -208,7 +208,7 @@ internal static class TiffPageDecoder
         _ => (x, y)
     };
 
-    /// <summary>At most 1024 decoded blocks/128 MiB, with recycled evictions; enough to retain a row of tiles.</summary>
+    /// <summary>Не более 1024 декодированных блоков и 128 МиБ с повторным использованием вытесненной памяти; достаточно для удержания ряда плиток.</summary>
     private sealed class Blocks
     {
         private readonly Tiff file;

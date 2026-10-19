@@ -6,7 +6,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Read-only native reopen of exact sealed standalone content, separate from filesystem-only commit commands.</summary>
+/// <summary>Повторное открытие точного защищённого отдельного содержимого средствами формата только для чтения, отдельно от файловых команд фиксации.</summary>
 /// <remarks>Parent owns finite cancellation/deadline; root/marker/read-share leases span hash and native page
 /// inspection. No prepared copy, raster, catalog mutation, SQL access, replay or cleanup. Closed private replies.</remarks>
 internal static class PrivateArchiveProbeHost
@@ -19,7 +19,7 @@ internal static class PrivateArchiveProbeHost
         RespectRequiredConstructorParameters = true,
         RespectNullableAnnotations = true
     };
-    /// <summary>Consumes one bounded scalar request and EOF; success requires complete native reopen before actual exit.</summary>
+    /// <summary>Принимает ограниченный скалярный запрос и конец потока; успех требует полного повторного открытия средствами формата до фактического выхода.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();

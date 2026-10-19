@@ -5,17 +5,17 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Applies captured supported PDF layer edits to one private page without changing source or unrelated annotations.</summary>
+/// <summary>Применяет зафиксированные поддерживаемые правки слоёв PDF к закрытой странице без изменения источника и посторонних аннотаций.</summary>
 /// <remarks>Preview/output lend the native document/page and share the appearance budget for their request.
 /// Existing ordinals remain stable; new layers append in intent order. Failures require discarding the entire
 /// private document. The adapter never removes unrelated layers, executes actions or decides permissions.
 /// Native imports, page handles and pinned encoded appearance buffers are owned only until each AP is attached.</remarks>
 internal static class PdfAnnotationAuthoring
 {
-    /// <summary>Captured pre-removal identity and direction for closed-output verification; strings remain borrowed from the immutable intent.</summary>
+    /// <summary>Зафиксированные идентичность до удаления и направление для проверки закрытого результата; строки заимствуются из неизменного намерения.</summary>
     internal sealed record ExpectedLayer(int Ordinal, NativeAnnotationEdit Edit, int NativeQuarterTurns, NativePdfBox NativeBounds);
 
-    /// <summary>Bounded cumulative native imported resources, shared across all pages of a single output request.</summary>
+    /// <summary>Ограниченные общие импортированные ресурсы библиотеки, разделяемые всеми страницами одного выходного запроса.</summary>
     internal sealed class Budget
     {
         private int remaining = IPdfAnnotationAppearance.MaximumRequestBytes;
@@ -26,7 +26,7 @@ internal static class PdfAnnotationAuthoring
         }
     }
 
-    /// <summary>Revalidates source edit capabilities before appearance generation; no partial page is published.</summary>
+    /// <summary>Перепроверяет возможности исходных правок до создания оформления; неполная страница не выдаётся.</summary>
     internal static ImmutableArray<ExpectedLayer> Apply(FpdfDocumentT document, FpdfPageT page, NativeEditingPage prepared,
         ImmutableArray<NativeAnnotationEdit> edits, IPdfAnnotationAppearance? backend, Budget budget, CancellationToken token)
     {
@@ -96,7 +96,7 @@ internal static class PdfAnnotationAuthoring
         return expected.MoveToImmutable();
     }
 
-    /// <summary>Imports one local PDF page as an owned Form XObject; AppendObject alone transfers the form's ownership.</summary>
+    /// <summary>Импортирует локальную страницу PDF как Form XObject во владении; только AppendObject передаёт владение формой.</summary>
     private static void Attach(FpdfDocumentT destination, FpdfAnnotationT annotation, byte[] bytes,
         (double A, double B, double C, double D, double E, double F) matrix, CancellationToken token)
     {

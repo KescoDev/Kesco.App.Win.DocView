@@ -6,7 +6,7 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Private binary-stdio document/owned-files host; requests are owned and terminated by the parent application.</summary>
+/// <summary>Закрытый процесс документов и собственных файлов через двоичные стандартные потоки; запросами владеет и завершает их родительское приложение.</summary>
 /// <remarks>
 /// Synchronous codec work is intentionally isolated here. Stdout contains length-prefixed JSON plus BGRA only.
 /// EOF exits and closes resources; cancellation/deadline kills this process. It has no database or UI access.

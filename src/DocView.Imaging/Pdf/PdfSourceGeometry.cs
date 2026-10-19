@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Reversibly maps native PDF user space to the prepared top-left, already rotated page space.</summary>
+/// <summary>Обратимо переводит пользовательские координаты PDF в подготовленные координаты уже повёрнутой страницы от левого верхнего угла.</summary>
 /// <remarks>Used by native annotation inspection and the future writer, never by Domain or a UI.
 /// Matches PDFium's MediaBox/CropBox intersection and page rotation; no device-pixel rounding,
 /// inferred scaling, raster buffers or native resource ownership. Unsupported box semantics stay opaque.</remarks>
@@ -13,7 +13,7 @@ internal sealed class PdfSourceGeometry
 
     private PdfSourceGeometry(NativePdfBox visible, int turns) { this.visible = visible; this.turns = turns; }
 
-    /// <summary>Accepts only captured geometry whose normalized extents agree with native page dimensions.</summary>
+    /// <summary>Принимает только зафиксированную геометрию, чьи нормализованные границы совпадают с размерами страницы библиотеки.</summary>
     public static PdfSourceGeometry? TryCreate(NativeEditingPage page)
     {
         if (page.Pdf is not { } pdf || pdf.QuarterTurns is < 0 or > 3 || pdf.EffectiveBox is not { } box || !Valid(box) ||
@@ -24,7 +24,7 @@ internal sealed class PdfSourceGeometry
         return new(box, pdf.QuarterTurns);
     }
 
-    /// <summary>Normalizes a native rectangle without clipping off-page metadata or changing fractional points.</summary>
+    /// <summary>Нормализует исходный прямоугольник без отсечения метаданных вне страницы и изменения дробных пунктов.</summary>
     public NativeAnnotationBounds? Normalize(double left, double bottom, double right, double top)
     {
         if (!Valid(new(left, bottom, right, top), allowEmpty: true)) return null;
@@ -36,7 +36,7 @@ internal sealed class PdfSourceGeometry
         return new(x, y, width, height);
     }
 
-    /// <summary>Undoes exactly the original page normalization; editor crop/rotation are a separate later transform.</summary>
+    /// <summary>Отменяет ровно исходную нормализацию страницы; обрезка и поворот редактора являются отдельным последующим преобразованием.</summary>
     public NativePdfBox Denormalize(NativeAnnotationBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);
@@ -51,11 +51,11 @@ internal sealed class PdfSourceGeometry
         return box;
     }
 
-    /// <summary>Matches PDFium's single-precision box subtraction without accepting a guessed page-unit scale.</summary>
+    /// <summary>Повторяет вычитание областей PDFium с одинарной точностью без принятия угаданного масштаба единиц страницы.</summary>
     internal static bool NearlyEqual(double left, double right) => double.IsFinite(right) && right > 0 &&
         Math.Abs(left - right) <= Math.Max(0.001, Math.Max(Math.Abs(left), Math.Abs(right)) * 0.000001);
 
-    /// <summary>Maps original native content once to a bottom-left cropped/mirrored box, excluding later editor quarter turns.</summary>
+    /// <summary>Однократно преобразует исходное содержимое в обрезанную и отражённую область от левого нижнего угла без последующих четвертей оборота редактора.</summary>
     internal (double A, double B, double C, double D, double E, double F) CanonicalCrop(PageRenderRegion crop)
     {
         var matrix = turns switch
@@ -78,11 +78,11 @@ internal sealed class PdfSourceGeometry
         double.IsFinite(box.Right - box.Left) && double.IsFinite(box.Top - box.Bottom) &&
         (allowEmpty ? box.Right >= box.Left && box.Top >= box.Bottom : box.Right > box.Left && box.Top > box.Bottom);
 
-    /// <summary>Direct dictionary boxes retain reversed/empty native values; only effective geometry is normalized.</summary>
+    /// <summary>Прямые области словаря сохраняют обратные и пустые исходные значения; нормализуется только фактическая геометрия.</summary>
     private static bool Finite(NativePdfBox box) => double.IsFinite(box.Left) && double.IsFinite(box.Bottom) &&
         double.IsFinite(box.Right) && double.IsFinite(box.Top);
 
-    /// <summary>Converts bottom-left coordinates to top-left, then applies the existing clockwise native rotation.</summary>
+    /// <summary>Преобразует координаты от левого нижнего угла в левый верхний, затем применяет существующий поворот формата по часовой стрелке.</summary>
     private (double X, double Y) Forward(double nativeX, double nativeY)
     {
         double x = nativeX - visible.Left, y = visible.Top - nativeY;
@@ -90,7 +90,7 @@ internal sealed class PdfSourceGeometry
         return turns switch { 0 => (x, y), 1 => (height - y, x), 2 => (width - x, height - y), _ => (y, width - x) };
     }
 
-    /// <summary>Returns original user-space points for metadata-only native output operations.</summary>
+    /// <summary>Возвращает исходные пункты пользовательских координат для операций вывода формата только с метаданными.</summary>
     private (double X, double Y) Inverse(double normalizedX, double normalizedY)
     {
         double width = visible.Right - visible.Left, height = visible.Top - visible.Bottom;
@@ -104,7 +104,7 @@ internal sealed class PdfSourceGeometry
         return (point.X + visible.Left, visible.Top - point.Y);
     }
 
-    /// <summary>Places a local bottom-left appearance, preserving its captured relative direction through native page rotation.</summary>
+    /// <summary>Размещает локальное оформление от левого нижнего угла, сохраняя зафиксированное относительное направление при повороте страницы формата.</summary>
     internal (double A, double B, double C, double D, double E, double F) PlaceAppearance(NativeAnnotationBounds bounds, int clockwiseQuarterTurns)
     {
         if (clockwiseQuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(clockwiseQuarterTurns));

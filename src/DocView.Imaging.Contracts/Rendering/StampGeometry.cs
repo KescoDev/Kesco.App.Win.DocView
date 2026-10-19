@@ -1,13 +1,13 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Pure replacement for legacy SetRawStamps/GetStampRectangleOnOriginal/DrawStamps coordinate preparation.</summary>
+/// <summary>Чистая замена прежней подготовки координат SetRawStamps, GetStampRectangleOnOriginal и DrawStamps.</summary>
 /// <remarks>Preserves source pixel/DPI units, integer physical rectangle truncation and integer rotation center.
 /// No GDI, mutable page rotation, bitmap clone, viewport guess or DB mutation. Used by the isolated overlay
 /// producer and portable pointer placement before composing the current page-to-preview/output transform.
 /// Native/image ownership and permission checks stay outside.</remarks>
 public static class StampGeometry
 {
-    /// <summary>Reconstructs the legacy PDF raster coordinate grid, including its reduced DPI for pages longer than 24 inches.</summary>
+    /// <summary>Восстанавливает прежнюю растровую сетку PDF, включая сниженное DPI страниц длиннее 24 дюймов.</summary>
     /// <remarks>ImageModel.TryReadPdf receives SizeF extents, truncates scaled 200 DPI, then PageModel truncates
     /// pixel extents. Preserve that order independently of the preview's resolution. Extreme extents yielding
     /// zero DPI/dimensions are unsupported for stamps, not a request for a guessed replacement resolution.</remarks>
@@ -22,7 +22,7 @@ public static class StampGeometry
         return new(Dimension(width * (double)dpi / 72), Dimension(height * (double)dpi / 72), dpi, dpi);
     }
 
-    /// <summary>Maps unrotated decoded bitmap edges to original-page edges, retaining the server's arbitrary stamp angle.</summary>
+    /// <summary>Сопоставляет края неповёрнутого декодированного битмапа краям исходной страницы, сохраняя произвольный серверный угол штампа.</summary>
     public static AnnotationRasterTransform BitmapToPage(StampPageSpace page, StampBitmap bitmap, StampPlacement placement)
     {
         ArgumentNullException.ThrowIfNull(page); ArgumentNullException.ThrowIfNull(bitmap); ArgumentNullException.ThrowIfNull(placement);
@@ -56,7 +56,7 @@ public static class StampGeometry
         result.Validate(); return result;
     }
 
-    /// <summary>Converts a pointer in the current frame into initial stamp placement on a clean complete source page.</summary>
+    /// <summary>Преобразует указатель текущего кадра в начальное размещение штампа на чистой полной исходной странице.</summary>
     /// <remarks>View must subtract image layout offsets/scale into frame pixels first. This uses the exact render map,
     /// not monitor DPI. It preserves legacy top-left clamping, including partial edge overhang and signed stored
     /// coordinates. QuarterTurns is the displayed orientation; the caller must resolve its relation to persisted
@@ -88,7 +88,7 @@ public static class StampGeometry
         return new(checked((int)x), checked((int)y), view.QuarterTurns * 90, 0);
     }
 
-    /// <summary>Reproduces Bitmap float DPI arithmetic before PageModel's double page-DPI multiplication.</summary>
+    /// <summary>Воспроизводит арифметику DPI типа float в Bitmap до умножения на DPI страницы типа double в PageModel.</summary>
     private static (int Width, int Height) PhysicalSize(StampPageSpace page, StampBitmap bitmap, int turns)
     {
         if (bitmap.Image is not { Width: > 0, Height: > 0 } image || !Density((float)bitmap.DpiX) ||
@@ -100,7 +100,7 @@ public static class StampGeometry
     }
 
     private static bool Density(double value) => double.IsFinite(value) && value > 0;
-    /// <summary>Legacy rectangle construction truncates positive physical extents to whole source pixels.</summary>
+    /// <summary>Прежнее построение прямоугольника отбрасывает дробную часть положительных физических размеров до целых исходных пикселей.</summary>
     private static int Dimension(double value) => double.IsFinite(value) && value >= 1 && value <= int.MaxValue
         ? (int)value : throw new NotSupportedException("Unsupported stamp rectangle dimensions.");
 }

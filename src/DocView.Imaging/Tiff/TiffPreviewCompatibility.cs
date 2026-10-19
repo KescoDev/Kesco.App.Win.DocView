@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Bounded, read-only compatibility for incorrectly labelled legacy compressed strips.</summary>
+/// <summary>Ограниченная совместимость чтения ошибочно помеченных прежних сжатых полос.</summary>
 /// <remarks>Never used by an output writer. Metadata normalization requires codec signatures or a unique
 /// TIFF6 subsampling layout matching complete checksum-verified streams. Short RGB strips retain only
 /// whole independently decompressed rows and report missing pixels. No arbitrary decoder errors are ignored.</remarks>

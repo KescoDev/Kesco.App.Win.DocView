@@ -1,34 +1,34 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>One filesystem-only stand stage operation; archive identity is a scope label, never SQL authority.</summary>
+/// <summary>Одна промежуточная файловая операция стенда; идентификатор архива — метка области, а не полномочия SQL.</summary>
 /// <remarks>Trusted Infrastructure alone supplies roots over private stdin. The worker handles opaque native
 /// files without document properties, SQL execution, source checkpoints or server completion claims.</remarks>
 public sealed record PrivateArchiveStageRequest(string PrivateRoot, string StandRoot, int ArchiveId, string Action,
     Guid OperationId, PrivateSaveArtifactDescriptor? Artifact = null, int Version = 1, int? ImageId = null);
 
-/// <summary>Closed acknowledgement after independent physical verification and a durable ownership record.</summary>
+/// <summary>Подтверждение из замкнутого набора после независимой физической проверки и устойчивой записи владения.</summary>
 public sealed record PrivateArchiveStageReply(Guid OperationId, Guid StageToken, bool Sealed = false,
     bool Removed = false, string? Error = null, int Version = 1)
 {
-    /// <summary>Optional numeric Windows cause on failure only; never changes stage ownership or commit evidence.</summary>
+    /// <summary>Необязательная числовая причина Windows только при ошибке; не меняет владение промежуточным файлом и подтверждение фиксации.</summary>
     public int? FileFailureHResult { get; init; }
 }
 
-/// <summary>Restricts simulated archive IO to named stand locations and bounded opaque ownership evidence.</summary>
+/// <summary>Ограничивает ввод-вывод имитируемого архива именованными местами стенда и ограниченными непрозрачными подтверждениями владения.</summary>
 public static class PrivateArchiveStageProtocol
 {
-    /// <summary>Existing administrator-created SMB stand; the application never creates or changes this share.</summary>
+    /// <summary>Существующий стенд SMB, созданный администратором; приложение не создаёт и не меняет общий ресурс.</summary>
     public const string StandUncRoot = @"\\localhost\DocViewMigration_SaveSim";
-    /// <summary>Exact physical alternative for that same dedicated stand, never the imported fixture archive.</summary>
+    /// <summary>Точное физическое соответствие того же выделенного стенда, а не импортированный архив тестовых данных.</summary>
     public const string StandLocalRoot = @"C:\docView_migration\TestArchive\SmbSaveSimulator";
-    /// <summary>Marker checked on both the existing share and its physical alternative.</summary>
+    /// <summary>Отметка, проверяемая на существующем общем ресурсе и его физическом соответствии.</summary>
     public const string SmbMarker = "DOCVIEW-SMB-SAVE-SIM-v1";
-    /// <summary>Separate ownership marker for uniquely scoped TEMP archive fixtures.</summary>
+    /// <summary>Отдельная отметка владения для уникально ограниченных тестовых архивов TEMP.</summary>
     public const string FixtureMarker = "DOCVIEW-SAVE-STAND-v1";
-    /// <summary>Uses the same bounded scalar frame size as private artifact ownership commands.</summary>
+    /// <summary>Использует тот же ограниченный размер скалярного пакета, что закрытые команды владения артефактами.</summary>
     public const int MaximumMessageBytes = PrivateSaveArtifactProtocol.MaximumMessageBytes;
 
-    /// <summary>Canonicalizes only allowed test archives, rejecting arbitrary UNC shares and native archive roots.</summary>
+    /// <summary>Приводит к каноническому виду только разрешённые тестовые архивы, отклоняя произвольные общие UNC-ресурсы и реальные архивные корни.</summary>
     public static string ValidateStandRoot(string root)
     {
         if (string.IsNullOrWhiteSpace(root) || root.Length > 2048 || !Path.IsPathFullyQualified(root))
@@ -45,12 +45,12 @@ public static class PrivateArchiveStageProtocol
         throw new ArgumentException("Archive is outside the dedicated stand scope.");
     }
 
-    /// <summary>Identifies only the already provisioned SMB stand; TEMP fixtures have their own adoption rules.</summary>
+    /// <summary>Определяет только уже подготовленный стенд SMB; временные тестовые каталоги имеют собственные правила принятия во владение.</summary>
     public static bool IsSmbStand(string validatedRoot) => OperatingSystem.IsWindows() &&
         (string.Equals(validatedRoot, StandUncRoot, StringComparison.OrdinalIgnoreCase) ||
          string.Equals(validatedRoot, StandLocalRoot, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Rejects malformed identities and actions before any marker, directory or ownership IO.</summary>
+    /// <summary>Отклоняет неверные идентификаторы и действия до ввода-вывода отметок, каталогов и владения.</summary>
     public static void Validate(PrivateArchiveStageRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -61,7 +61,7 @@ public static class PrivateArchiveStageProtocol
             throw new ArgumentException("Invalid stand staging command.");
     }
 
-    /// <summary>Derives the source-compatible Temp basename from a persisted stage identity, never user text.</summary>
+    /// <summary>Выводит совместимое с источником имя Temp из сохранённого промежуточного идентификатора, а не пользовательского текста.</summary>
     public static string Basename(Guid stageToken, PrivateSaveArtifactDescriptor artifact)
     {
         PrivateSaveArtifactProtocol.ValidateDescriptor(artifact);
@@ -69,11 +69,11 @@ public static class PrivateArchiveStageProtocol
         return "~" + stageToken.ToString("D") + "." + artifact.Format;
     }
 
-    /// <summary>Resolves only one GUID-addressed stand Temp target; callers still require validated ownership.</summary>
+    /// <summary>Определяет только одну цель Temp стенда по GUID; вызывающая сторона всё ещё требует проверенного владения.</summary>
     public static string Resolve(string root, Guid stageToken, PrivateSaveArtifactDescriptor artifact) =>
         Path.Combine(ValidateStandRoot(root), "Temp", Basename(stageToken, artifact));
 
-    /// <summary>Validates a server-catalog-selected native Windows root without adopting a directory or accepting a simulator alias.</summary>
+    /// <summary>Проверяет выбранный серверным каталогом реальный корень Windows без принятия каталога во владение и принятия псевдонима имитатора.</summary>
     /// <remarks>Trusted Infrastructure supplies this private location after SQL actor/archive admission. The worker
     /// separately rejects redirects and requires an existing archive. Validation grants no SQL or release authority.</remarks>
     public static string ValidateNativeRoot(string root)
@@ -89,7 +89,7 @@ public static class PrivateArchiveStageProtocol
         return full;
     }
 
-    /// <summary>Rejects malformed native copy/read/inspect/delete before touching the existing archive or original ownership ledger.</summary>
+    /// <summary>Отклоняет неверное реальное копирование, чтение, проверку и удаление до обращения к существующему архиву и исходному реестру владения.</summary>
     public static void ValidateNative(PrivateArchiveStageRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -101,11 +101,11 @@ public static class PrivateArchiveStageProtocol
             throw new ArgumentException("Invalid native staging command.");
     }
 
-    /// <summary>Derives the original native Temp name; the existing sealed ownership record must also match.</summary>
+    /// <summary>Определяет исходное имя реального Temp; существующая защищённая запись владения также должна совпадать.</summary>
     public static string ResolveNative(string root, Guid stageToken, PrivateSaveArtifactDescriptor artifact) =>
         Path.Combine(ValidateNativeRoot(root), "Temp", Basename(stageToken, artifact));
 
-    /// <summary>Derives only an actual positive observed native image ID using the original archive naming rule.</summary>
+    /// <summary>Выводит только фактический положительный наблюдаемый идентификатор реального изображения по исходному правилу архивных имён.</summary>
     /// <remarks>The worker only reads this target; server movement remains exclusively in the original SQL/master RPC.</remarks>
     public static string ResolveNativeImage(string root, int imageId, PrivateSaveArtifactDescriptor artifact)
     {

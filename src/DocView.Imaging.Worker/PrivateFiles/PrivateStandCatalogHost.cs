@@ -7,7 +7,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Filesystem-only opaque standalone catalog owner; business validation and native save authority stay outside the worker.</summary>
+/// <summary>Владелец непрозрачного отдельного каталога только файловой системы; предметная проверка и реальные полномочия сохранения остаются вне рабочего процесса.</summary>
 /// <remarks>One private framed exchange under a cross-process exclusive lock. Parent owns process deadlines.
 /// Flush precedes same-directory CAS publication; unknown responses never authorize replay or cleanup.
 /// Reads/writes are bounded to two MiB. This command initializes neither codecs nor GPU/native DB state.</remarks>
@@ -25,7 +25,7 @@ internal static class PrivateStandCatalogHost
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    /// <summary>Consumes one finite payload and EOF, emits only a matched private acknowledgement or closed error code.</summary>
+    /// <summary>Принимает одни конечные данные и конец потока, выдаёт только совпадающее закрытое подтверждение или замкнутый код ошибки.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -56,7 +56,7 @@ internal static class PrivateStandCatalogHost
         catch { return 4; }
     }
 
-    /// <summary>Reads or conditionally publishes opaque bytes under private root/marker/lock ownership.</summary>
+    /// <summary>Читает или условно публикует непрозрачные байты под владением закрытыми корнем, отметкой и блокировкой.</summary>
     private static PrivateStandCatalogReply Execute(PrivateStandCatalogRequest request)
     {
         string root = PrivateStandCatalogProtocol.ValidateRoot(request.Root);
@@ -90,7 +90,7 @@ internal static class PrivateStandCatalogHost
         }
     }
 
-    /// <summary>Reads a complete bounded private snapshot without exposing a borrowed stream or following redirects.</summary>
+    /// <summary>Читает полный ограниченный закрытый снимок без выдачи заимствованного потока и перехода по перенаправлениям.</summary>
     private static byte[]? Read(string path)
     {
         PrivateOwnedFileScope.RejectReparse(path); if (!File.Exists(path)) return null;
@@ -101,7 +101,7 @@ internal static class PrivateStandCatalogHost
         return bytes;
     }
 
-    /// <summary>Refuses unbounded interrupted storage; never sweeps evidence or adopts unknown entries.</summary>
+    /// <summary>Отклоняет неограниченное прерванное хранение; не очищает подтверждения и не принимает неизвестные записи во владение.</summary>
     private static void CheckTemporaryCapacity(string root)
     {
         int temporaryCount = 0, count = 0;

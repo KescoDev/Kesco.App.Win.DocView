@@ -25,10 +25,7 @@ using DocView.Imaging.Rasterization.BidiVendor.Utils;
 
 namespace DocView.Imaging.Rasterization.BidiVendor
 {
-    /// <summary>
-    /// Implementation of Unicode Bidirection Algorithm (UAX #9)
-    /// https://unicode.org/reports/tr9/
-    /// </summary>
+    /// <summary>Реализация двунаправленного алгоритма Unicode UAX #9: https://unicode.org/reports/tr9/.</summary>
     /// <remarks>
     /// The Bidi algorithm uses a number of memory arrays for resolved 
     /// types, level information, bracket types, x9 removal maps and 
@@ -41,26 +38,18 @@ namespace DocView.Imaging.Rasterization.BidiVendor
     /// </remarks>
     class Bidi
     {
-        /// <summary>
-        /// Constructs a new instance of Bidi algorithm processor
-        /// </summary>
+        /// <summary>Создаёт новый обработчик алгоритма Bidi.</summary>
         public Bidi()
         {
         }
 
-        /// <summary>
-        /// Get the resolved levels 
-        /// </summary>
+        /// <summary>Возвращает определённые уровни.</summary>
         public Slice<sbyte> ResolvedLevels => _resolvedLevels;
 
-        /// <summary>
-        /// Get the resolved paragraph embedding level
-        /// </summary>
+        /// <summary>Возвращает определённый уровень вложенности абзаца.</summary>
         public int ResolvedParagraphEmbeddingLevel => _paragraphEmbeddingLevel;
 
-        /// <summary>
-        /// Processes Bidi Data
-        /// </summary>
+        /// <summary>Обрабатывает данные Bidi.</summary>
         public void Process(
             Slice<Directionality> types,
             Slice<PairedBracketType> pairedBracketTypes,
@@ -130,74 +119,47 @@ namespace DocView.Imaging.Rasterization.BidiVendor
         }
 
 
-        /// <summary>
-        /// The original Directionality types as provided by the caller
-        /// </summary>
+        /// <summary>Исходные типы Directionality, предоставленные вызывающей стороной.</summary>
         Slice<Directionality> _originalTypes;
 
-        /// <summary>
-        /// Paired bracket types as provided by caller
-        /// </summary>
+        /// <summary>Типы парных скобок, предоставленные вызывающей стороной.</summary>
         Slice<PairedBracketType> _pairedBracketTypes;
 
-        /// <summary>
-        /// Paired bracket values as provided by caller
-        /// </summary>
+        /// <summary>Значения парных скобок, предоставленные вызывающей стороной.</summary>
         Slice<int> _pairedBracketValues;
 
-        /// <summary>
-        /// Try if the incoming data is known to contain brackets
-        /// </summary>
+        /// <summary>Признак известного наличия скобок во входных данных.</summary>
         bool _hasBrackets;
 
-        /// <summary>
-        /// True if the incoming data is known to contain embedding runs
-        /// </summary>
+        /// <summary>True, если известно о наличии участков вложенности во входных данных.</summary>
         bool _hasEmbeddings;
 
-        /// <summary>
-        /// True if the incomding data is known to contain isolating runs
-        /// </summary>
+        /// <summary>True, если известно о наличии изолирующих участков во входных данных.</summary>
         bool _hasIsolates;
 
-        /// <summary>
-        /// Two directional mapping of isolate start/end pairs
-        /// </summary>
+        /// <summary>Двунаправленное сопоставление пар начала и конца изолирующих участков.</summary>
         /// <remarks>
         /// The forward mapping maps the start index to the end index.
         /// The reverse mapping maps the end index to the start index.
         /// </remarks>
         BiDictionary<int, int> _isolatePairs = new BiDictionary<int, int>();
 
-        /// <summary>
-        /// The working Directionality types
-        /// </summary>
+        /// <summary>Рабочие типы Directionality.</summary>
         Slice<Directionality> _workingTypes;
 
-        /// <summary>
-        /// The buffer underlying _workingTypes
-        /// </summary>
+        /// <summary>Массив, лежащий в основе _workingTypes.</summary>
         Buffer<Directionality> _workingTypesBuffer = new Buffer<Directionality>();
 
-        /// <summary>
-        /// The resolved levels
-        /// </summary>
+        /// <summary>Определённые уровни.</summary>
         Slice<sbyte> _resolvedLevels;
 
-        /// <summary>
-        /// The buffer underlying _resolvedLevels
-        /// </summary>
+        /// <summary>Массив, лежащий в основе _resolvedLevels.</summary>
         Buffer<sbyte> _resolvedLevelsBuffer = new Buffer<sbyte>();
 
-        /// <summary>
-        /// The resolve paragraph embedding level
-        /// </summary>
+        /// <summary>Определённый уровень вложенности абзаца.</summary>
         sbyte _paragraphEmbeddingLevel;
 
-        /// <summary>
-        /// Status stack entry used while resolving explicit
-        /// embedding levels
-        /// </summary>
+        /// <summary>Элемент стека состояния при определении явных уровней вложенности.</summary>
         struct Status
         {
             public sbyte EmbeddingLevel;
@@ -205,37 +167,22 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             public bool IsolateStatus;
         }
 
-        /// <summary>
-        /// The status stack used during resolution of explicit 
-        /// embedding and isolating runs
-        /// </summary>
+        /// <summary>Стек состояния при обработке явной вложенности и изолирующих участков.</summary>
         Stack<Status> _statusStack = new Stack<Status>();
 
-        /// <summary>
-        /// Mapping used to virtually remove characters for rule X9
-        /// </summary>
+        /// <summary>Сопоставление для виртуального удаления символов по правилу X9.</summary>
         Buffer<int> _X9Map = new Buffer<int>();
 
-        /// <summary>
-        /// Re-usable list of level runs
-        /// </summary>
+        /// <summary>Повторно используемый список участков уровней.</summary>
         List<LevelRun> _levelRuns = new List<LevelRun>();
 
-        /// <summary>
-        /// Mapping for the current isolating sequence, built
-        /// by joining level runs from the x9 map.
-        /// </summary>
+        /// <summary>Сопоставление текущей изолирующей последовательности, построенное объединением участков уровней из сопоставления X9.</summary>
         Buffer<int> _isolatedRunMapping = new Buffer<int>();
 
-        /// <summary>
-        /// A stack of pending isolate openings used by FindIsolatePairs()
-        /// </summary>
+        /// <summary>Стек ожидающих начал изолирующих участков для FindIsolatePairs().</summary>
         Stack<int> _pendingIsolateOpenings = new Stack<int>();
 
-        /// <summary>
-        /// Build a list of matching isolates for a directionality slice 
-        /// Implements BD9
-        /// </summary>
+        /// <summary>Строит список пар изолирующих границ для среза направлений по правилу BD9.</summary>
         void FindIsolatePairs()
         {
             // Redundant?
@@ -269,10 +216,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
         }
 
 
-        /// <summary>
-        /// Resolve the explicit embedding levels from the original
-        /// data.  Implements rules X1 to X8.
-        /// </summary>
+        /// <summary>Определяет явные уровни вложенности по исходным данным, реализуя правила X1–X8.</summary>
         private void ResolveExplicitEmbeddingLevels()
         {
             // Redundant?
@@ -527,10 +471,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
         }
 
 
-        /// <summary>
-        /// Resolve the paragraph embedding level if not explicitly passed
-        /// by the caller. Also used by rule X5c for FSI isolating sequences.
-        /// </summary>
+        /// <summary>Определяет уровень вложенности абзаца, если он не задан явно. Также используется правилом X5c для изолирующих последовательностей FSI.</summary>
         /// <param name="data">The data to be evaluated</param>
         /// <returns>The resolved embedding level</returns>
         public sbyte ResolveEmbeddingLevel(Slice<Directionality> data)
@@ -571,10 +512,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return 0;
         }
 
-        /// <summary>
-        /// Build a map to the original data positions that excludes all
-        /// the types defined by rule X9
-        /// </summary>
+        /// <summary>Строит сопоставление исходных позиций данных без всех типов, указанных правилом X9.</summary>
         void BuildX9RemovalMap()
         {
             // Reserve room for the x9 map
@@ -605,9 +543,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
 
         }
 
-        /// <summary>
-        /// Find the original character index for an entry in the X9 map
-        /// </summary>
+        /// <summary>Находит исходный индекс символа для записи сопоставления X9.</summary>
         /// <param name="index">Index in the x9 removal map</param>
         /// <returns>Index to the original data</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -617,10 +553,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return _X9Map[index];
         }
 
-        /// <summary>
-        /// Provides information about a level run - a continuous
-        /// sequence of equal levels.
-        /// </summary>
+        /// <summary>Описывает участок уровня — непрерывную последовательность одинаковых уровней.</summary>
         struct LevelRun
         {
             public LevelRun(int start, int length, int level, Directionality sos, Directionality eos)
@@ -638,9 +571,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             public Directionality eos;
         }
 
-        /// <summary>
-        /// Add a new level run
-        /// </summary>
+        /// <summary>Добавляет новый участок уровня.</summary>
         /// <remarks>
         /// This method resolves the sos and eos values for the run
         /// and adds the run to the list
@@ -681,10 +612,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             _levelRuns.Add(new LevelRun(start, length, level, sos, eos));
         }
 
-        /// <summary>
-        /// Find all runs of the same level, populating the _levelRuns
-        /// collection
-        /// </summary>
+        /// <summary>Находит все участки одинакового уровня, заполняя _levelRuns.</summary>
         void FindLevelRuns()
         {
             int currentLevel = -1;
@@ -710,9 +638,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Given a character index, find the level run that starts at that position
-        /// </summary>
+        /// <summary>По индексу символа находит участок уровня, начинающийся с этой позиции.</summary>
         /// <param name="index">The index into the original (unmapped) data</param>
         /// <returns>The index of the run that starts at that index</returns>
         int FindRunForIndex(int index)
@@ -728,9 +654,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             throw new InvalidOperationException("Internal error");
         }
 
-        /// <summary>
-        /// Determine and the process all isolated run sequences
-        /// </summary>
+        /// <summary>Определяет и обрабатывает все изолирующие последовательности участков.</summary>
         void ProcessIsolatedRunSequences()
         {
             // Find all runs with the same level
@@ -789,55 +713,31 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// The level of the isolating run currently being processed
-        /// </summary>
+        /// <summary>Уровень текущего обрабатываемого изолирующего участка.</summary>
         int _runLevel;
 
-        /// <summary>
-        /// The direction of the isolating run currently being processed
-        /// </summary>
+        /// <summary>Направление текущего обрабатываемого изолирующего участка.</summary>
         Directionality _runDirection;
 
-        /// <summary>
-        /// The length of the isolating run currently being processed
-        /// </summary>
+        /// <summary>Длина текущего обрабатываемого изолирующего участка.</summary>
         int _runLength;
 
-        /// <summary>
-        /// A mapped slice of the resolved types for the isolating run currently
-        /// being processed
-        /// </summary>
+        /// <summary>Отображённый срез определённых типов текущего изолирующего участка.</summary>
         MappedSlice<Directionality> _runResolvedTypes;
 
-        /// <summary>
-        /// A mapped slice of the original types for the isolating run currently
-        /// being processed
-        /// </summary>
+        /// <summary>Отображённый срез исходных типов текущего изолирующего участка.</summary>
         MappedSlice<Directionality> _runOriginalTypes;
 
-        /// <summary>
-        /// A mapped slice of the run levels for the isolating run currently
-        /// being processed
-        /// </summary>
+        /// <summary>Отображённый срез уровней текущего изолирующего участка.</summary>
         MappedSlice<sbyte> _runLevels;
 
-        /// <summary>
-        /// A mapped slice of the paired bracket types of the isolating 
-        /// run currently being processed
-        /// </summary>
+        /// <summary>Отображённый срез типов парных скобок текущего изолирующего участка.</summary>
         MappedSlice<PairedBracketType> _runPairedBracketTypes;
 
-        /// <summary>
-        /// A mapped slice of the paired bracket values of the isolating 
-        /// run currently being processed
-        /// </summary>
+        /// <summary>Отображённый срез значений парных скобок текущего изолирующего участка.</summary>
         MappedSlice<int> _runPairedBracketValues;
 
-        /// <summary>
-        /// Process a single isolated run sequence, where the character sequence
-        /// mapping is currently held in _isolatedRunMapping.
-        /// </summary>
+        /// <summary>Обрабатывает одну изолирующую последовательность, чьё сопоставление символов находится в _isolatedRunMapping.</summary>
         void ProcessIsolatedRunSequence(Directionality sos, Directionality eos, int runLevel)
         {
             // Create mappings onto the underlying data
@@ -1181,9 +1081,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// IComparer for BracketPairs
-        /// </summary>
+        /// <summary>Реализация IComparer для BracketPairs.</summary>
         class PairedBracketComparer : IComparer<BracketPair>
         {
             int IComparer<BracketPair>.Compare(BracketPair x, BracketPair y)
@@ -1192,30 +1090,19 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// An shared instance of the PairedBracket comparer
-        /// </summary>
+        /// <summary>Общий экземпляр средства сравнения PairedBracket.</summary>
         static PairedBracketComparer _pairedBracketComparer = new PairedBracketComparer();
 
-        /// <summary>
-        /// Maximum pairing depth for paired brackets
-        /// </summary>
+        /// <summary>Максимальная глубина сопоставления парных скобок.</summary>
         const int MaxPairedBracketDepth = 63;
 
-        /// <summary>
-        /// Re-useable list of pending opening brackets used by the 
-        /// LocatePairedBrackets method
-        /// </summary>
+        /// <summary>Повторно используемый список ожидающих открывающих скобок для LocatePairedBrackets.</summary>
         List<int> _pendingOpeningBrackets = new List<int>();
 
-        /// <summary>
-        /// Resolved list of paired brackets
-        /// </summary>
+        /// <summary>Определённый список парных скобок.</summary>
         List<BracketPair> _pairedBrackets = new List<BracketPair>();
 
-        /// <summary>
-        /// Locate all pair brackets in the current isolating run
-        /// </summary>
+        /// <summary>Находит все парные скобки текущего изолирующего участка.</summary>
         /// <returns>A sorted list of BracketPairs</returns>
         List<BracketPair> LocatePairedBrackets()
         {
@@ -1286,9 +1173,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return _pairedBrackets;
         }
 
-        /// <summary>
-        /// Inspect a paired bracket set and determine its strong direction
-        /// </summary>
+        /// <summary>Проверяет пару скобок и определяет её сильное направление.</summary>
         /// <param name="pb">The paired bracket to be inpected</param>
         /// <returns>The direction of the bracket set content</returns>
         Directionality InspectPairedBracket(BracketPair pb)
@@ -1307,9 +1192,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return dirOpposite;
         }
 
-        /// <summary>
-        /// Look for a strong type before a paired bracket
-        /// </summary>
+        /// <summary>Ищет сильный тип перед парой скобок.</summary>
         /// <param name="pb">The paired bracket set to be inspected</param>
         /// <param name="sos">The sos in case nothing found before the bracket</param>
         /// <returns>The strong direction before the brackets</returns>
@@ -1324,10 +1207,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return sos;
         }
 
-        /// <summary>
-        /// Sets the direction of a bracket pair, including setting the direction of 
-        /// NSM's inside the brackets and following.
-        /// </summary>
+        /// <summary>Задаёт направление пары скобок, включая направление NSM внутри скобок и после них.</summary>
         /// <param name="pb">The paired brackets</param>
         /// <param name="dir">The resolved direction for the bracket pair</param>
         void SetPairedBracketDirection(BracketPair pb, Directionality dir)
@@ -1355,24 +1235,16 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Hold the start and end index of a pair of brackets
-        /// </summary>
+        /// <summary>Хранит начальный и конечный индексы пары скобок.</summary>
         struct BracketPair
         {
-            /// <summary>
-            /// Index of the opening bracket
-            /// </summary>
+            /// <summary>Индекс открывающей скобки.</summary>
             public int OpeningIndex;
 
-            /// <summary>
-            /// Index of the closing bracket
-            /// </summary>
+            /// <summary>Индекс закрывающей скобки.</summary>
             public int ClosingIndex;
 
-            /// <summary>
-            /// Constructs a new paired bracket
-            /// </summary>
+            /// <summary>Создаёт новую пару скобок.</summary>
             /// <param name="openingIndex">Index of the opening bracket</param>
             /// <param name="closingIndex">Index of the closing bracket</param>
             public BracketPair(int openingIndex, int closingIndex)
@@ -1382,9 +1254,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Resets whitespace levels. Implements rule L1
-        /// </summary>
+        /// <summary>Сбрасывает уровни пробельных символов по правилу L1.</summary>
         void ResetWhitespaceLevels()
         {
             for (int i = 0; i < _resolvedLevels.Length; i++)
@@ -1425,12 +1295,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Assign levels to any characters that would be have been
-        /// removed by rule X9.  The idea is to keep level runs together 
-        /// that would otherwise be broken by an interfering isolate/embedding
-        /// control character.
-        /// </summary>
+        /// <summary>Назначает уровни символам, которые удалило бы правило X9, сохраняя целостность участков, иначе разрываемых управляющими символами изоляции и вложенности.</summary>
         void AssignLevelsToCodePointsRemovedByX9()
         {
             // Redundant?
@@ -1458,9 +1323,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Check if a directionality type represents whitepsace
-        /// </summary>
+        /// <summary>Проверяет, представляет ли тип направления пробельный символ.</summary>
         /// <param name="biditype"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1485,10 +1348,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Convert a level to a direction where odd is RTL and
-        /// even is LTR
-        /// </summary>
+        /// <summary>Преобразует уровень в направление: нечётный — RTL, чётный — LTR.</summary>
         /// <param name="level">The level to convert</param>
         /// <returns>A directionality</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1497,9 +1357,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return ((level & 0x1) == 0) ? Directionality.L : Directionality.R;
         }
 
-        /// <summary>
-        /// Helper to check if a directionality is removed by rule X9
-        /// </summary>
+        /// <summary>Проверяет, удаляется ли направление по правилу X9.</summary>
         /// <param name="biditype">The bidi type to check</param>
         /// <returns>True if rule X9 would remove this character; otherwise false</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1520,9 +1378,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             }
         }
 
-        /// <summary>
-        /// Check if a a directionality is neutral for rules N1 and N2
-        /// </summary>
+        /// <summary>Проверяет нейтральность направления для правил N1 и N2.</summary>
         /// <param name="dir"></param>
         /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1544,9 +1400,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor
             return false;
         }
 
-        /// <summary>
-        /// Maps a direction to a strong type for rule N0
-        /// </summary>
+        /// <summary>Сопоставляет направление сильному типу для правила N0.</summary>
         /// <param name="dir">The direction to map</param>
         /// <returns>A strong direction - R, L or ON</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

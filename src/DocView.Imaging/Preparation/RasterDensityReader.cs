@@ -3,7 +3,7 @@ using System.IO.Hashing;
 
 namespace DocView.Imaging;
 
-/// <summary>Bounded physical-density inspection for immutable local rasters; never decodes pixels or invents DPI.</summary>
+/// <summary>Ограниченная проверка физической плотности неизменных локальных растров без декодирования пикселей и выдуманного DPI.</summary>
 /// <remarks>Called by source preparation before publishing normalized page geometry. Borrows a seekable stream,
 /// seeks over compressed data and limits metadata counts/allocations. EXIF IFD0 density takes precedence as a
 /// pair, not per-axis fallback; sub-IFDs/embedded thumbnails and unknown metadata remain untouched in the file.</remarks>
@@ -29,7 +29,7 @@ internal static class RasterDensityReader
         return (x == 0 ? null : x * 0.0254, y == 0 ? null : y * 0.0254);
     }
 
-    /// <summary>Walks bounded pre-scan marker segments; EXIF reads at most one APP1 payload, never JPEG pixel data.</summary>
+    /// <summary>Обходит ограниченные сегменты маркеров перед сканированием; EXIF читает не более одних данных APP1, а не пиксели JPEG.</summary>
     private static (double?, double?) Jpeg(Stream source)
     {
         if (source.ReadByte() != 255 || source.ReadByte() != 216) throw new InvalidDataException("Invalid JPEG header.");
@@ -71,7 +71,7 @@ internal static class RasterDensityReader
         throw new NotSupportedException("JPEG segment budget exceeded.");
     }
 
-    /// <summary>Reads pHYs/eXIf with CRC validation; skips compressed IDAT payloads without retaining them.</summary>
+    /// <summary>Читает pHYs и eXIf с проверкой CRC; сжатые данные IDAT пропускает без удержания.</summary>
     private static (double?, double?) Png(Stream source)
     {
         source.Position = 8; Span<byte> header = stackalloc byte[8]; Span<byte> crc = stackalloc byte[4];
@@ -109,7 +109,7 @@ internal static class RasterDensityReader
         throw new NotSupportedException("PNG chunk budget exceeded.");
     }
 
-    /// <summary>Reads only IFD0 density tags from an already bounded TIFF-form EXIF payload, validating every referenced range.</summary>
+    /// <summary>Читает только теги плотности IFD0 из уже ограниченных EXIF-данных формата TIFF, проверяя каждый ссылочный диапазон.</summary>
     private static (double?, double?)? Exif(ReadOnlySpan<byte> data)
     {
         if (data.Length < 8) throw new InvalidDataException("Truncated EXIF header.");

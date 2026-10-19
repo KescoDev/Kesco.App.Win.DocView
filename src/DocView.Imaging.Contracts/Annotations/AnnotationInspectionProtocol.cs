@@ -1,42 +1,42 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Private selected-page metadata request; paths/codepage/native geometry are adapter-owned facts, not UI input.</summary>
+/// <summary>Закрытый запрос метаданных выбранной страницы; путь, кодовая страница и исходная геометрия принадлежат адаптеру, а не вводу интерфейса.</summary>
 /// <remarks>Null SourceCodePage explicitly means unknown TIFF text encoding. No inference or process-default
 /// encoding is allowed. Native source resources remain in the immutable artifact; no DB authority crosses IPC.</remarks>
 public sealed record AnnotationInspectionRequest(string FilePath, long ExpectedBytes, string Format, int ExpectedPages,
     NativeEditingPage Page, int? SourceCodePage, int Version = 1);
 
-/// <summary>Portable native top-left rectangle, without raster/UI objects; null denotes opaque geometry.</summary>
+/// <summary>Переносимый прямоугольник от левого верхнего угла в исходных координатах без растровых объектов и интерфейса; null означает неизвестную геометрию.</summary>
 public sealed record NativeAnnotationBounds(double X, double Y, double Width, double Height);
-/// <summary>Verified source font choice in points; opaque native flags remain in the original artifact.</summary>
+/// <summary>Проверенный выбор исходного шрифта в пунктах; неизвестные признаки формата остаются в исходном артефакте.</summary>
 public sealed record NativeAnnotationFont(string Family, double PointSize, int Weight, bool Italic, bool Underline, bool Strikeout);
-/// <summary>Selected-layer appearance metadata; packed ARGB colours and original-unit line width.</summary>
+/// <summary>Метаданные оформления выбранного слоя; упакованные цвета ARGB и ширина линии в исходных единицах.</summary>
 public sealed record NativeAnnotationStyle(uint PrimaryColor, uint SecondaryColor, double LineWidth, NativeAnnotationFont? Font);
-/// <summary>One original native layer identity and bounded metadata, never its DIB/tag or live appearance handles.</summary>
+/// <summary>Один исходный идентификатор слоя и ограниченные метаданные без его DIB, тега и действующих дескрипторов оформления.</summary>
 /// <remarks>Ordinal identifies the layer in its immutable page artifact; returned order preserves source layering.
 /// Group/IndexLabel/Text are private content and must never enter operational diagnostics. CanEdit means supported
 /// metadata, not current permission. Opaque layers retain identity without invented geometry/empty text.</remarks>
 public sealed record NativeAnnotationMark(int Ordinal, string Kind, NativeAnnotationBounds? Bounds = null,
     string? Group = null, string? IndexLabel = null, NativeAnnotationStyle? Style = null, string? Text = null, bool CanEdit = false);
 
-/// <summary>Versioned Start/Mark/Ready or terminal safe Error; only complete Ready plus zero exit transfers inspection.</summary>
+/// <summary>Версионированные Start/Mark/Ready либо конечная безопасная Error; только полный Ready и нулевой код выхода передают результат проверки.</summary>
 public sealed record AnnotationInspectionReply(string Kind, int Count, int Position, NativeAnnotationMark? Mark = null,
     bool HasOpaqueContent = false, string? Error = null, int Version = 1);
 
-/// <summary>Allocation/framing limits for lazy annotation IPC; separate from pixel/output/save contracts.</summary>
+/// <summary>Ограничения выделения памяти и пакетов отложенной межпроцессной передачи аннотаций, отдельные от контрактов пикселей, вывода и сохранения.</summary>
 public static class AnnotationInspectionProtocol
 {
-    /// <summary>One-mark JSON frame includes escaped text/labels without allowing source-sized whole-document JSON.</summary>
+    /// <summary>Пакет JSON одной отметки включает экранированные текст и подписи, не допуская JSON размером со весь исходный документ.</summary>
     public const int MaximumReplyBytes = 512 * 1024;
-    /// <summary>Native layers in one selected page; larger sources remain original and explicitly unsupported.</summary>
+    /// <summary>Слои формата одной выбранной страницы; более крупные источники остаются исходными и явно неподдерживаемыми.</summary>
     public const int MaximumMarks = 4096;
-    /// <summary>Maximum decoded string charge per selected-page inspection, checked before publishing metadata.</summary>
+    /// <summary>Максимальный объём декодированных строк одной проверки выбранной страницы, проверяемый до выдачи метаданных.</summary>
     public const int MaximumCharacters = 8 * 1024 * 1024;
-    /// <summary>Per-layer text budget, additionally constrained by encoded source tag limits.</summary>
+    /// <summary>Предел текста слоя, дополнительно ограниченный размером закодированного исходного тега.</summary>
     public const int MaximumTextCharacters = 64000;
-    /// <summary>Group/index display-label budget; never a permission predicate.</summary>
+    /// <summary>Предел отображаемой подписи группы и индекса; не условие доступа.</summary>
     public const int MaximumLabelCharacters = 4096;
-    /// <summary>Rejects inconsistent captured source facts before any native file/resource access.</summary>
+    /// <summary>Отклоняет несогласованные зафиксированные сведения источника до любого доступа к файлам формата и ресурсам.</summary>
     public static void Validate(AnnotationInspectionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request); ArgumentNullException.ThrowIfNull(request.Page);
@@ -50,7 +50,7 @@ public static class AnnotationInspectionProtocol
             throw new ArgumentException("Invalid annotation inspection request.");
         request.Page.Raster?.Validate(request.Page);
     }
-    /// <summary>Rejects unknown kinds, oversized strings and impossible supported geometry before retaining IPC metadata.</summary>
+    /// <summary>Отклоняет неизвестные виды, чрезмерные строки и невозможную поддерживаемую геометрию до удержания межпроцессных метаданных.</summary>
     public static void Validate(NativeAnnotationMark mark)
     {
         ArgumentNullException.ThrowIfNull(mark);
@@ -72,7 +72,7 @@ public static class AnnotationInspectionProtocol
             mark.Style is null || mark.Kind is "Text" or "Note" && (mark.Text is null || mark.Style.Font is null)))
             throw new InvalidDataException("Incomplete supported annotation.");
     }
-    /// <summary>Conservative decoded-content charge, shared by producer/consumer without logging actual values.</summary>
+    /// <summary>Осторожный учёт декодированного содержимого, общий для отправителя и получателя без записи фактических значений в журнал.</summary>
     public static int Characters(NativeAnnotationMark mark) => (mark.Group?.Length ?? 0) + (mark.IndexLabel?.Length ?? 0) +
         (mark.Text?.Length ?? 0) + (mark.Style?.Font?.Family.Length ?? 0);
 }

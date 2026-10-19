@@ -5,26 +5,26 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only lossless admitted raster/TIFF source-row embedding, including explicitly cropped/mono JPEG.</summary>
+/// <summary>Встраивание допустимых строк растра и TIFF без потерь только рабочего процесса, включая явно обрезанный и монохромный JPEG.</summary>
 /// <remarks>Requires the writer's exclusive PDFium lifetime. Rows are normalized before physical crop;
 /// preview buffers and caches are never borrowed. One native BGR bitmap is copied into the page image and
 /// destroyed before transfer. Caller owns the returned document and its source adapter/guard/scratch.
 /// Parent job memory/deadline remains mandatory for non-cooperative native allocation/serialization.</remarks>
 internal static class PdfRasterSource
 {
-    /// <summary>Fills one borrowed opaque BGR source-crop row; the provider owns its guard/decoder and retains no caller buffer.</summary>
+    /// <summary>Заполняет одну заимствованную непрозрачную строку BGR исходной обрезки; поставщик владеет удержанием источника и декодером, не сохраняя буфер вызывающей стороны.</summary>
     internal delegate void ReadSourceRow(int left, int top, int width, Span<byte> row, CancellationToken token);
     internal const long MaximumPagePixels = 12_000_000;
     internal const long MaximumIncludedPixels = 24_000_000;
 
-    /// <summary>Private sample evidence for closed-output comparison; never persisted in operational logs.</summary>
+    /// <summary>Закрытое подтверждение отсчётов для сравнения закрытого результата; в рабочий журнал не сохраняется.</summary>
     internal sealed record PixelProof(int Width, int Height, string Sha256);
 
-    /// <summary>Explicit crop/mono requires actual pixel extraction; a full color JPEG keeps its original compressed bytes.</summary>
+    /// <summary>Явные обрезка и монохромный режим требуют получения пикселей; полный цветной JPEG сохраняет исходные сжатые байты.</summary>
     internal static bool RequiresSamples(NativeOutputPage intent) => NativePixelColorConversion.IsMonochrome(intent.Color) ||
         intent.Crop.X != 0 || intent.Crop.Y != 0 || intent.Crop.Width != intent.Page.Width || intent.Crop.Height != intent.Page.Height;
 
-    /// <summary>Validates all source-independent capabilities before any output or native decode allocation.</summary>
+    /// <summary>Проверяет все независимые от источника возможности до выделения памяти вывода и декодирования библиотекой.</summary>
     internal static long Validate(NativeOutputPage intent, NativeOutputSource source)
     {
         var page = intent.Page; var raw = page.Raster ?? throw new ArgumentException("Missing raster PDF source facts."); raw.Validate(page);
@@ -43,7 +43,7 @@ internal static class PdfRasterSource
         _ = PdfRasterPageConversion.PhysicalSize(page); return pixels;
     }
 
-    /// <summary>Transfers one private native page and RGB sample proof; releases the source's page borrow on every outcome.</summary>
+    /// <summary>Передаёт закрытую страницу библиотеки и подтверждение отсчётов RGB; освобождает заимствование исходной страницы при любом результате.</summary>
     /// <remarks>Calls are sequential within one output writer. Crop extracts pixels rather than hiding them
     /// with a PDF clipping box. Mono runs before embedding; notes remain independently authored vector layers.
     /// Cancellation is checked per row and around native calls; parent terminates a native stall.</remarks>
@@ -56,7 +56,7 @@ internal static class PdfRasterSource
         finally { source.ReleasePixels(); }
     }
 
-    /// <summary>Embeds source rows independently of their single-frame-raster or TIFF container; caller owns row-provider lifetime.</summary>
+    /// <summary>Встраивает исходные строки независимо от однокадрового растрового или TIFF-контейнера; временем жизни поставщика строк владеет вызывающая сторона.</summary>
     /// <remarks>Called only after provider-specific admission/geometry/profile/layer validation. It owns the
     /// native temporary page and bitmap until the document transfers; errors close all partial native state.</remarks>
     internal static (FpdfDocumentT Document, NativeEditingPage Page, PixelProof Proof) Create(NativeOutputPage intent,
@@ -104,7 +104,7 @@ internal static class PdfRasterSource
         catch { fpdfview.FPDF_CloseDocument(document); throw; }
     }
 
-    /// <summary>Fills only bounded normalized rows and hashes the RGB bytes that PDFium's opaque BGR embedding must preserve.</summary>
+    /// <summary>Заполняет только ограниченные нормализованные строки и хеширует байты RGB, которые обязано сохранить непрозрачное встраивание BGR в PDFium.</summary>
     private static unsafe PixelProof Fill(FpdfBitmapT bitmap, ReadSourceRow readRow, NativeOutputPage intent,
         int width, int height, CancellationToken token)
     {
@@ -137,7 +137,7 @@ internal static class PdfRasterSource
         finally { Array.Clear(row); }
     }
 
-    /// <summary>Requires exact reopened base-image dimensions and decoded RGB identity; Burn may add only its separate native Form.</summary>
+    /// <summary>Требует точные размеры повторно открытого базового изображения и совпадение декодированного RGB; Burn добавляет только отдельную Form библиотеки.</summary>
     internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token, bool allowFlattenedAppearance = false)
     {
         token.ThrowIfCancellationRequested();

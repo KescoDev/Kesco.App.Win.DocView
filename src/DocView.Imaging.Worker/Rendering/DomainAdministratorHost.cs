@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Legacy direct memberOf check in a finite owned process; never SQL, group mutation or UI COM.</summary>
+/// <summary>Прежняя прямая проверка memberOf в ограниченном управляемом процессе; без SQL, изменения групп и COM интерфейса.</summary>
 internal static class DomainAdministratorHost
 {
     [DllImport("activeds.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]

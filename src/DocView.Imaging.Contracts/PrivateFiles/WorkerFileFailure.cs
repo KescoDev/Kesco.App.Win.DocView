@@ -2,10 +2,10 @@ using System.ComponentModel;
 
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Numeric Windows filesystem evidence for private worker replies; no message, path or exception graph crosses IPC.</summary>
+/// <summary>Числовое подтверждение файловой системы Windows для закрытых ответов рабочего процесса; сообщение, путь и граф исключения не пересекают межпроцессную границу.</summary>
 public static class WorkerFileFailure
 {
-    /// <summary>Captures the first actual Win32 code in a bounded cause chain, retaining sharing/lock/ACL distinctions.</summary>
+    /// <summary>Фиксирует первый фактический код Win32 ограниченной цепочки причин, сохраняя различия совместного доступа, блокировки и ACL.</summary>
     public static int? Capture(Exception error)
     {
         ArgumentNullException.ThrowIfNull(error);
@@ -17,6 +17,6 @@ public static class WorkerFileFailure
         }
         return null;
     }
-    /// <summary>Only failing HRESULT_FROM_WIN32 values are admitted; absent legacy fields remain compatible.</summary>
+    /// <summary>Принимаются только ошибочные значения HRESULT_FROM_WIN32; отсутствие прежних полей сохраняет совместимость.</summary>
     public static bool IsValid(int? value) => value is null || ((uint)value.Value & 0xFFFF0000u) == 0x80070000u && (value.Value & 0xFFFF) != 0;
 }

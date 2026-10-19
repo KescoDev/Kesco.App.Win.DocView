@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Read-only bounded passport. Cannot change codec admission or consume arbitrary metadata.</summary>
+/// <summary>Ограниченный паспорт только для чтения. Не меняет допуск кодека и не принимает произвольные метаданные.</summary>
 internal static class TiffStructureReader
 {
     private static readonly HashSet<int> allowed = [256, 257, 258, 259, 262, 273, 274, 277, 278, 279, 284, 322, 323, 324, 325, 32932];

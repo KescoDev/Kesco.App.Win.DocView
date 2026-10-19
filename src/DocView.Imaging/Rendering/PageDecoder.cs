@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Single-threaded decoder owned exclusively by the isolated worker, never loaded by the WPF process.</summary>
+/// <summary>Однопоточный декодер в исключительном владении изолированного рабочего процесса; в процесс WPF не загружается.</summary>
 /// <remarks>
 /// Owns PDFium initialization and every native page/document/bitmap. Calls must not overlap.
 /// Files are opened read-only per request, so changes and handle ownership are explicit.
@@ -18,12 +18,12 @@ public sealed class PageDecoder : IDisposable
     private readonly IRasterPageDecoder? rasterDecoder;
     private readonly IPdfAnnotationAppearance? pdfAppearance;
     private readonly IPreviewPixelAccelerator? previewAccelerator;
-    /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
+    /// <summary>Создаёт декодер рабочего процесса; PDFium загружается только при первом запросе PDF.</summary>
     public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null,
         IPdfAnnotationAppearance? pdfAppearance = null, IPreviewPixelAccelerator? previewAccelerator = null)
     { this.annotationRasterizer = annotationRasterizer; this.rasterDecoder = rasterDecoder; this.pdfAppearance = pdfAppearance; this.previewAccelerator = previewAccelerator; }
 
-    /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
+    /// <summary>Отрисовывает ограниченную страницу и передаёт её буфер BGRA писателю межпроцессного канала.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -54,7 +54,7 @@ public sealed class PageDecoder : IDisposable
         return result with { Purpose = request.Purpose, DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
     }
 
-    /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
+    /// <summary>Проверяет текущие заголовок и размер источника и читает ограниченные метаданные дескриптора без декодирования страницы.</summary>
     /// <remarks>Used by the private worker cache protocol, not as authorization. Caller owns the temporary read
     /// lease; no handle is retained to block archive writers after this request.</remarks>
     public PageFileStamp? Probe(PageRequest request)
@@ -79,7 +79,7 @@ public sealed class PageDecoder : IDisposable
             throw;
         }
     }
-    /// <summary>Captures metadata from the same protected handle; unavailable evidence disables caching, not valid fresh decoding.</summary>
+    /// <summary>Получает метаданные того же защищённого дескриптора; недоступное подтверждение отключает кэширование, но не допустимое новое декодирование.</summary>
     private static PageFileStamp? CaptureStamp(FileStream source)
     {
         try
@@ -90,7 +90,7 @@ public sealed class PageDecoder : IDisposable
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException) { return null; }
     }
 
-    /// <summary>Checks bounded file identity evidence before decoding; the read lease prevents concurrent Windows writers/deleters.</summary>
+    /// <summary>Проверяет ограниченное подтверждение идентичности файла до декодирования; удержание чтения не допускает параллельную запись и удаление Windows.</summary>
     /// <remarks>Reads at most 1024 bytes. This validates declared size/format/page count, not a cryptographic content
     /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
     private static void ValidateMetadata(FileStream source, PageRequest request)
@@ -110,7 +110,7 @@ public sealed class PageDecoder : IDisposable
         }
     }
 
-    /// <summary>Local-raster draft layers use the common portable compositor; preview never grants native conversion/save capability.</summary>
+    /// <summary>Черновые слои локального растра используют общую переносимую композицию; просмотр не даёт возможности преобразования и сохранения средствами формата.</summary>
     private PageFrame RenderRaster(PageRequest request, AnnotationRenderPlan? annotations, FileStream source)
     {
         if (NativePixelColorConversion.IsMonochrome(request.Color))
@@ -129,7 +129,7 @@ public sealed class PageDecoder : IDisposable
         return annotations is null ? decoder.Render(request) : RasterAnnotationPreview.Render(request, annotations, source, decoder, annotationRasterizer);
     }
 
-    /// <summary>Releases PDFium after all per-request resources have been closed.</summary>
+    /// <summary>Освобождает PDFium после закрытия всех ресурсов запросов.</summary>
     public void Dispose()
     {
         if (disposed) return;
@@ -137,7 +137,7 @@ public sealed class PageDecoder : IDisposable
         if (pdfInitialized) fpdfview.FPDF_DestroyLibrary();
     }
 
-    /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
+    /// <summary>Владеет вложенными дескрипторами PDF и закрепляет только ограниченный выходной кадр; любой выход освобождает ресурсы в обратном порядке.</summary>
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.

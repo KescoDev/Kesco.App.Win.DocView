@@ -7,13 +7,13 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>One-shot private PDF/TIFF output host; full input and closed-output reopen precede metadata publication.</summary>
+/// <summary>Однократный закрытый процесс вывода PDF/TIFF; полный ввод и повторное открытие закрытого результата предшествуют выдаче метаданных.</summary>
 /// <remarks>Parent owns job/deadline/source leases and every registered partial output. This host has no UI/DB
 /// access or file-publication authority. Native error text, paths/hash/content never enter logs/stdout errors.
 /// A responsive native stall is still terminated by the external parent; no UI message loop or hidden timer.</remarks>
 internal static class NativeOutputHost
 {
-    /// <summary>Reads bounded ordered input through Finish/EOF and emits native metadata/Ready or one safe terminal error.</summary>
+    /// <summary>Читает ограниченный упорядоченный ввод до Finish и конца потока, выдаёт метаданные формата и Ready либо безопасную конечную ошибку.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -96,7 +96,7 @@ internal static class NativeOutputHost
         }
     }
 
-    /// <summary>Checks frame length before allocation; no source-sized/whole-graph JSON can enter the host.</summary>
+    /// <summary>Проверяет длину пакета до выделения памяти; JSON размером с источник или весь граф не попадает в процесс.</summary>
     private static NativeOutputInput Read(Stream input, byte[] prefix)
     {
         input.ReadExactly(prefix); int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
@@ -108,7 +108,7 @@ internal static class NativeOutputHost
         return frame;
     }
 
-    /// <summary>Uses the shared bounded native metadata reply; Ready conveys no DB/save authority.</summary>
+    /// <summary>Использует общий ограниченный ответ метаданных формата; Ready не даёт полномочий БД и сохранения.</summary>
     private static void Write(Stream output, byte[] prefix, SourcePreparationReply reply)
     {
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(reply);

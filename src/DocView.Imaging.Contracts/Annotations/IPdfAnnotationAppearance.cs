@@ -1,6 +1,6 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Builds a single local vector appearance for the worker's native PDF annotation writer.</summary>
+/// <summary>Строит одно локальное векторное оформление для записи аннотаций PDF средствами формата в рабочем процессе.</summary>
 /// <remarks>Input uses PDF points and is borrowed private document content. The returned single-page PDF
 /// byte array transfers to the caller, who may import it as a native XObject and release it immediately.
 /// No full source page, filesystem, UI or permission is involved. Calls run sequentially inside the owned
@@ -8,12 +8,12 @@ namespace DocView.Imaging.Contracts;
 /// no partial appearance. The native writer separately owns coordinate mapping, metadata and AP attachment.</remarks>
 public interface IPdfAnnotationAppearance
 {
-    /// <summary>Maximum encoded bytes in one local appearance, checked before copying native output into managed memory.</summary>
+    /// <summary>Максимум закодированных байтов одного локального оформления, проверяемый до копирования результата неуправляемого кода в управляемую память.</summary>
     const int MaximumBytes = 16 * 1024 * 1024;
 
-    /// <summary>Cumulative encoded appearance budget per preview/output request, enforced by the importing writer.</summary>
+    /// <summary>Общий предел закодированных оформлений запроса просмотра или вывода, соблюдаемый импортирующим средством записи.</summary>
     const int MaximumRequestBytes = 64 * 1024 * 1024;
 
-    /// <summary>Returns an owned local PDF of Bounds.Width by Bounds.Height; page placement is intentionally excluded.</summary>
+    /// <summary>Возвращает локальный PDF во владении вызывающей стороны размером Bounds.Width на Bounds.Height; размещение на странице намеренно исключено.</summary>
     byte[] Create(NativeAnnotationEdit edit, CancellationToken token);
 }

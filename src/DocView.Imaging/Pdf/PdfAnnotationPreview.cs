@@ -3,14 +3,14 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Filters original PDF annotation appearances only in the worker's ephemeral in-memory document.</summary>
+/// <summary>Фильтрует исходные оформления аннотаций PDF только во временном документе памяти рабочего процесса.</summary>
 /// <remarks>PageDecoder lends a native page opened from a sealed read-only source for one rendition. This
 /// adapter never saves it, executes actions, reconstructs AP, substitutes fonts or interprets author groups
 /// as permissions. It closes borrowed annotation handles before descending removal and leaves native
 /// appearance resources for PDFium. PdfAnnotationAuthoring applies supported edits before this filter.</remarks>
 internal static class PdfAnnotationPreview
 {
-    /// <summary>Applies captured original removals and transient group visibility, retaining original index identities until all decisions are made.</summary>
+    /// <summary>Применяет зафиксированные исходные удаления и временную видимость групп, сохраняя исходные индексы до принятия всех решений.</summary>
     internal static void Apply(FpdfPageT page, AnnotationRenderPlan plan)
     {
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);

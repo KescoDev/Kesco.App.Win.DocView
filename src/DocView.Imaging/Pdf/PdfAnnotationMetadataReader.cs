@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only bounded reader of PDF layer identities, Unicode labels/text and native rectangles.</summary>
+/// <summary>Ограниченное чтение идентификаторов слоёв PDF, подписей и текста Unicode и исходных прямоугольников только рабочего процесса.</summary>
 /// <remarks>AnnotationInspectionDecoder lends an open page for one synchronous request inside the owned
 /// native job/deadline. Each annotation/rectangle is disposed locally; the caller owns the page/document.
 /// Returned managed metadata is private content, not logging state or an appearance-editing contract.
@@ -15,7 +15,7 @@ internal static class PdfAnnotationMetadataReader
 {
     private static readonly UnicodeEncoding StrictUnicode = new(bigEndian: false, byteOrderMark: false, throwOnInvalidBytes: true);
 
-    /// <summary>Reads only the selected prepared page; complete bounded results precede transport publication.</summary>
+    /// <summary>Читает только выбранную подготовленную страницу; полные ограниченные результаты предшествуют транспортной выдаче.</summary>
     public static NativeAnnotationMark[] Read(FpdfPageT page, NativeEditingPage prepared)
     {
         ConfirmGeometry(page, prepared);
@@ -65,13 +65,13 @@ internal static class PdfAnnotationMetadataReader
         return marks;
     }
 
-    /// <summary>Reads an unambiguous author label for PdfAnnotationPreview; malformed fields fail instead of changing group membership.</summary>
+    /// <summary>Читает однозначную подпись автора для PdfAnnotationPreview; неверные поля вызывают ошибку, а не меняют принадлежность группе.</summary>
     /// <remarks>Caller lends the annotation handle and remaining character budget. A missing key is null;
     /// non-string/malformed Unicode is unsupported. Returned content is never logged or used for permission.</remarks>
     internal static string? ReadGroupForFiltering(FpdfAnnotationT annotation, int maximumCharacters) =>
         ReadString(annotation, "T", maximumCharacters, strict: true);
 
-    /// <summary>Metadata inspection tolerates opaque values; filtering requires an unambiguous actual author label.</summary>
+    /// <summary>Просмотр метаданных допускает непрозрачные значения; фильтрация требует однозначной фактической подписи автора.</summary>
     /// <remarks>Probes native UTF-16 size before allocation, verifies the second read and avoids shared
     /// pools containing private text. Strict filtering throws for invalid values; ordinary inspection
     /// retains opaque absence without rewriting source bytes. Caller owns the borrowed annotation.</remarks>
@@ -93,7 +93,7 @@ internal static class PdfAnnotationMetadataReader
         string? Invalid() => strict ? throw new UnsupportedDocumentFeaturesException() : null;
     }
 
-    /// <summary>Checks the native selected page against immutable preparation facts before projecting coordinates.</summary>
+    /// <summary>Проверяет выбранную страницу библиотеки по неизменным сведениям подготовки до преобразования координат.</summary>
     private static void ConfirmGeometry(FpdfPageT page, NativeEditingPage prepared)
     {
         if (fpdfview.FPDF_GetPageWidthF(page) != prepared.Width || fpdfview.FPDF_GetPageHeightF(page) != prepared.Height ||

@@ -9,7 +9,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Sequential lossless TIFF/PDF output with bounded gray/RGB bands and no whole-document native image graph.</summary>
+/// <summary>Последовательный вывод TIFF/PDF без потерь с ограниченными серыми и RGB-полосами, без системного графа изображений всего документа.</summary>
 /// <remarks>Only layer-free TIFF intents enter this path. Retained Wang layers return to the existing authoring
 /// path before output creation. Descriptive ASCII tags are retained verbatim in per-page named streams.
 /// Colour/profile/sample admission and source seals remain mandatory. The provider owns partial cleanup.</remarks>
@@ -205,7 +205,7 @@ internal static class PdfTiffStreamingWriter
 
     private static string N(double value) => value.ToString("0.#########", CultureInfo.InvariantCulture);
 
-    /// <summary>Small indirect-object/xref writer. All stream bytes go to the bounded private file; no PDF/source content is logged.</summary>
+    /// <summary>Небольшое средство записи косвенных объектов и xref. Все байты потоков идут в ограниченный закрытый файл; содержимое PDF и источника не журналируется.</summary>
     private sealed class Writer(Stream destination, long maximum, CancellationToken token) : Stream
     {
         private readonly List<long> offsets = [0];

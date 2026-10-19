@@ -3,7 +3,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only native crop/rotation and annotation-free mirror on an isolated one-page output copy.</summary>
+/// <summary>Обрезка, поворот средствами формата и отражение без аннотаций только рабочего процесса на изолированной одностраничной выходной копии.</summary>
 /// <remarks>The enclosing writer must import into a private single-page document before calling, keeping
 /// shared source/resources untouched. Owns its loaded page/matrix/rectangle; caller owns the document and
 /// serialization/reopen. No rasterization, DB access, permission grant or save receipt. Errors may leave
@@ -12,7 +12,7 @@ namespace DocView.Imaging;
 /// because PDFium's annotation transform changes Rect without a complete appearance transformation.</remarks>
 public static class PdfNativePageEditing
 {
-    /// <summary>Applies captured source-space crop/flips then clockwise quarter turns exactly once.</summary>
+    /// <summary>Применяет зафиксированные исходные обрезку и отражения, затем четверти оборота по часовой стрелке ровно один раз.</summary>
     /// <remarks>Single-page isolation is mandatory: the native content transform also updates pattern
     /// resource matrices, which must not alter other pages in a shared output/source document. CPU/native
     /// work is synchronous only inside the separately supervised worker; its caller owns cancellation.</remarks>
@@ -54,7 +54,7 @@ public static class PdfNativePageEditing
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Wraps original content once in an output-space clip/affine matrix, preserving text/resources.</summary>
+    /// <summary>Однократно оборачивает исходное содержимое обрезкой и аффинной матрицей выходных координат, сохраняя текст и ресурсы.</summary>
     private static void Mirror(FpdfPageT page, PdfSourceGeometry geometry, PageRenderRegion crop, int turns, CancellationToken token)
     {
         int annotations = fpdf_annot.FPDFPageGetAnnotCount(page);
@@ -82,7 +82,7 @@ public static class PdfNativePageEditing
         if (turns != 0) fpdf_edit.FPDFPageSetRotation(page, turns);
     }
 
-    /// <summary>Rejects nonfinite/unrepresentable native coordinates before crossing PDFium's float ABI.</summary>
+    /// <summary>Отклоняет неконечные и непредставимые исходные координаты до передачи через ABI float PDFium.</summary>
     private static float Single(double value)
     {
         float result = (float)value;

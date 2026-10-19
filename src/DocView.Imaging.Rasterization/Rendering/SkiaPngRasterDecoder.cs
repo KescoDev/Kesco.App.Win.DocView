@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Isolated-worker PNG pixel backend; container/density/key policy remains in the stamp decoder.</summary>
+/// <summary>Механизм пикселей PNG изолированного рабочего процесса; правила контейнера, плотности и ключа остаются в декодере штампов.</summary>
 /// <remarks>Pins borrowed input only through codec disposal and transfers one managed unpremultiplied BGRA buffer.
 /// No streams, source clone, UI, color conversion or implicit orientation. The caller's process job/deadline
 /// bounds a native decode that cannot be interrupted cooperatively; cancellation is observed around the call.</remarks>

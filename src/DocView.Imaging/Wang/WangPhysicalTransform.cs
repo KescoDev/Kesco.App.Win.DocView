@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Composes physical page geometry into retained Wang mark fields without deleting crossing/off-page layers.</summary>
+/// <summary>Применяет физическую геометрию страницы к сохранённым полям отметок Wang без удаления пересекающих границу и выходящих за страницу слоёв.</summary>
 /// <remarks>WangNativeOutput calls this after authoring patches and before its one final bounded tag assembly.
 /// Only original orientation=1 and verified shape/text/image semantics are admitted. Original records,
 /// codepage/text/font/time/reserved/density values remain unchanged; crop visibility is not data removal.
@@ -10,7 +10,7 @@ namespace DocView.Imaging;
 /// native handles, clocks, paths or permission decisions are owned here.</remarks>
 internal static class WangPhysicalTransform
 {
-    /// <summary>Extends the existing patch set and new mark list once; rejects unknown geometry before any output file is created.</summary>
+    /// <summary>Однократно расширяет существующие правки и список новых отметок; неизвестная геометрия отклоняется до создания выходного файла.</summary>
     internal static void Apply(WangAnnotationValues values, Dictionary<int, WangAnnotationPatch> patches,
         List<WangNewAnnotationMark> added, NativeOutputPage page, CancellationToken token)
     {
@@ -40,7 +40,7 @@ internal static class WangPhysicalTransform
         }
     }
 
-    /// <summary>Maps the whole rectangle and composes D4 mark orientation, retaining points/fonts rather than rebuilding appearances.</summary>
+    /// <summary>Преобразует весь прямоугольник и объединяет ориентацию отметки D4, сохраняя точки и шрифты вместо пересоздания оформления.</summary>
     private static (WangMarkAttributes Attributes, WangMarkRotation? Rotation) Transform(WangMarkAttributes attributes,
         WangMarkText? text, WangMarkRotation? rotation, bool hasDib, NativeOutputPage page)
     {
@@ -77,7 +77,7 @@ internal static class WangPhysicalTransform
         return (attributes with { Bounds = bounds }, rotation);
     }
 
-    /// <summary>Finds the exact combined integer symmetry by three source-edge correspondences, avoiding ambiguous RotateFlip enum arithmetic.</summary>
+    /// <summary>Находит точную совмещённую целочисленную симметрию по трём соответствиям исходных краёв без неоднозначной арифметики RotateFlip.</summary>
     private static int Compose(WangMarkBounds old, WangMarkBounds bounds, int original, NativeOutputPage page)
     {
         double oldWidth = (double)old.Right - old.Left, oldHeight = (double)old.Bottom - old.Top;
@@ -101,7 +101,7 @@ internal static class WangPhysicalTransform
         throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Legacy mark local rotation followed by X reflection; output extents follow quarter-turn parity.</summary>
+    /// <summary>Прежний локальный поворот отметки, затем отражение X; выходные размеры зависят от чётности четвертей оборота.</summary>
     private static (double X, double Y) MarkPoint(double x, double y, double width, double height, int rotation)
     {
         int turns = (rotation - 1) & 3;
@@ -110,7 +110,7 @@ internal static class WangPhysicalTransform
         return (x, y);
     }
 
-    /// <summary>Physical crop then original-axis flips then editor rotation; off-page signed edge positions remain meaningful.</summary>
+    /// <summary>Физическая обрезка, отражения исходных осей, затем поворот редактора; знаковые позиции краёв вне страницы сохраняют смысл.</summary>
     private static (double X, double Y) PagePoint(double x, double y, NativeOutputPage page)
     {
         x -= page.Crop.X; y -= page.Crop.Y;

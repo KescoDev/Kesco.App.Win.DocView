@@ -1,22 +1,22 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Bounded native-output capability reasons; contains no path, payload or codec message.</summary>
+/// <summary>Ограниченные причины поддержки вывода средствами формата; без пути, содержимого и сообщения кодека.</summary>
 public enum NativeOutputRefusal
 {
-    /// <summary>The older capability gate supplies no narrower classification.</summary>
+    /// <summary>Прежняя проверка поддержки не даёт более узкой классификации.</summary>
     Unspecified,
-    /// <summary>The legacy whole-bitmap conversion would exceed its per-page allocation bound.</summary>
+    /// <summary>Прежнее преобразование целого битмапа превысило бы предел выделения памяти страницы.</summary>
     RasterPageBudget,
-    /// <summary>The legacy retained PDF image graph would exceed its aggregate allocation bound.</summary>
+    /// <summary>Прежний удерживаемый граф изображений PDF превысил бы общий предел выделения памяти.</summary>
     RasterDocumentBudget,
-    /// <summary>A TIFF tag has no lossless admitted mapping to PDF.</summary>
+    /// <summary>Тег TIFF не имеет допустимого сопоставления PDF без потерь.</summary>
     TiffMetadata,
-    /// <summary>Physical density is missing or unsupported.</summary>
+    /// <summary>Физическая плотность отсутствует или не поддерживается.</summary>
     PhysicalGeometry,
-    /// <summary>The streaming path cannot discard or approximate retained layers.</summary>
+    /// <summary>Потоковый путь не может отбрасывать и приблизительно воспроизводить сохранённые слои.</summary>
     RetainedLayers,
-    /// <summary>The bounded TIFF sample decoder cannot represent the source losslessly.</summary>
+    /// <summary>Ограниченный декодер отсчётов TIFF не может представить источник без потерь.</summary>
     TiffSamples,
-    /// <summary>The private output byte or PDF object bound was reached.</summary>
+    /// <summary>Достигнут закрытый предел выходных байтов или объектов PDF.</summary>
     OutputCapacity
 }

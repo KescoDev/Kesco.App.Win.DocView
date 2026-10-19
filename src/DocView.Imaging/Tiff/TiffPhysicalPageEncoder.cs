@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only sample-preserving TIFF geometry encoder, one 256×256 lossless Deflate tile at a time.</summary>
+/// <summary>Кодирование геометрии TIFF с сохранением отсчётов только рабочего процесса, по одной плитке Deflate 256×256 без потерь.</summary>
 /// <remarks>Caller owns the exclusive bounded output and sealed source. The encoder owns one page decoder,
 /// one tile buffer and one transient codec; it does not create a page/document MemoryStream. Coordinates
 /// reverse editor orientation/crop and then source native TIFF orientation exactly once. New source precision,
@@ -14,7 +14,7 @@ internal static class TiffPhysicalPageEncoder
     private const long MaximumPagePixels = 128000000;
     internal sealed record Chunks(uint[] Offsets, uint[] Bytes, int Width, int Height);
 
-    /// <summary>Checks CPU/sample/source-orientation compatibility; the owning writer separately preflights all Wang geometry before output creation.</summary>
+    /// <summary>Проверяет совместимость CPU, отсчётов и исходной ориентации; владелец записи отдельно проверяет всю геометрию Wang до создания результата.</summary>
     internal static TiffSampleLayout Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
     {
         var size = Size(page);
@@ -33,7 +33,7 @@ internal static class TiffPhysicalPageEncoder
         return new(page.Color == NativePixelColor.BlackWhite ? 1 : 8, 1, 1, 1, 1);
     }
 
-    /// <summary>Writes only transformed output samples into bounded tiled compressed ranges; caller writes their TIFF directory.</summary>
+    /// <summary>Записывает только преобразованные выходные отсчёты в ограниченные сжатые плиточные диапазоны; директорию TIFF записывает вызывающая сторона.</summary>
     internal static Chunks Write(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page,
         Stream output, long maximumBytes, CancellationToken token, TiffBurnAnnotations? annotations = null)
     {
@@ -103,7 +103,7 @@ internal static class TiffPhysicalPageEncoder
         return new(offsets, lengths, size.Width, size.Height);
     }
 
-    /// <summary>Desired normalized stored page metadata; absent native resolution stays absent and transpose swaps axes only once.</summary>
+    /// <summary>Требуемые нормализованные метаданные сохранённой страницы; отсутствующее разрешение остаётся отсутствующим, перестановка осей выполняется однократно.</summary>
     internal static NativeTiffPage OutputGeometry(NativeOutputPage page)
     {
         var size = Size(page); var original = page.Page.Tiff!;
@@ -112,18 +112,18 @@ internal static class TiffPhysicalPageEncoder
             transpose ? original.XResolution : original.YResolution, original.Unit);
     }
 
-    /// <summary>Colour conversion requires decoding but does not authorize changing a separately retained Wang layer's coordinates.</summary>
+    /// <summary>Преобразование цвета требует декодирования, но не разрешает менять координаты отдельно сохранённого слоя Wang.</summary>
     internal static bool NeedsEncoding(NativeOutputPage page) => GeometryChanged(page) || NativePixelColorConversion.IsMonochrome(page.Color) ||
         page.Annotations == NativeAnnotationOutput.Burn;
 
-    /// <summary>True native spatial changes; unchanged source orientation by itself does not require rewriting compressed data.</summary>
+    /// <summary>Фактические пространственные изменения; сама неизменная исходная ориентация не требует перезаписи сжатых данных.</summary>
     internal static bool GeometryChanged(NativeOutputPage page) => page.QuarterTurns != 0 || page.Crop.FlipX || page.Crop.FlipY ||
         page.Crop.X != 0 || page.Crop.Y != 0 || page.Crop.Width != page.Page.Width || page.Crop.Height != page.Page.Height;
 
     private static (int Width, int Height) Size(NativeOutputPage page) => (page.QuarterTurns & 1) == 0
         ? (checked((int)page.Crop.Width), checked((int)page.Crop.Height)) : (checked((int)page.Crop.Height), checked((int)page.Crop.Width));
 
-    /// <summary>Integer centre mapping: inverse editor rotation/flips, crop offset, then inverse original TIFF orientation.</summary>
+    /// <summary>Целочисленное преобразование центров: обратные поворот и отражения редактора, смещение обрезки, затем обратная исходная ориентация TIFF.</summary>
     private static (int X, int Y) ToRawPixel(NativeOutputPage page, int x, int y)
     {
         var (nx, ny) = NativePixelGeometry.ToNormalizedSource(page.Crop, page.QuarterTurns, x, y);

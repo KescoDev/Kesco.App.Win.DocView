@@ -1,31 +1,31 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Private one-shot overlay request; base pixels then sequential encoded layers follow this bounded header.</summary>
+/// <summary>Закрытый однократный запрос наложения; за ограниченным заголовком следуют базовые пиксели и последовательные закодированные слои.</summary>
 public sealed record StampCompositionRequest(int Version, int Width, int Height, int PageCount, int LayerCount,
     StampPageSpace Page, AnnotationRasterTransform PageToFrame);
-/// <summary>One layer's technical placement/transparency and byte count; encoded content is a separate binary payload.</summary>
+/// <summary>Технические размещение, прозрачность и количество байтов одного слоя; закодированное содержимое передаётся отдельно двоичными данными.</summary>
 public sealed record StampCompositionLayerHeader(StampPlacement Placement, bool InternalMark, int EncodedBytes);
-/// <summary>Private composition result; only success carries a new opaque BGRA frame, with no base-file cache evidence.</summary>
+/// <summary>Закрытый результат композиции; только успех содержит новый непрозрачный кадр BGRA без подтверждения кэша базового файла.</summary>
 public sealed record StampCompositionReply(int Version, int Width, int Height, int PageCount, int ByteCount,
     long ElapsedMilliseconds, string? Error = null);
-/// <summary>One borrowed source from the caller-owned asynchronous producer; release it when enumeration advances.</summary>
+/// <summary>Один заимствованный источник асинхронного отправителя вызывающей стороны; освобождается при переходе перечисления дальше.</summary>
 /// <remarks>Memory stays immutable through the next MoveNext/disposal. Producer performs any authorized DB read;
 /// no DB references or authority enter the worker. InternalMark selects the fixed client-artwork transparency.</remarks>
 public sealed record EncodedStampLayer(StampPlacement Placement, bool InternalMark, ReadOnlyMemory<byte> Encoded);
 
-/// <summary>Shared strict framing and allocation limits for sequential stamp composition, separate from file rendering.</summary>
+/// <summary>Общие строгие ограничения пакетов и памяти последовательной композиции штампов, отдельные от отрисовки файлов.</summary>
 public static class StampCompositionProtocol
 {
-    /// <summary>Distinct mode/version prevents an older worker from accepting overlay bytes as a plain page request.</summary>
+    /// <summary>Отдельные режим и версия не дают старому рабочему процессу принять байты наложения за простой запрос страницы.</summary>
     public const int Version = 1;
-    /// <summary>Each JSON frame is small; image contents are raw binary, never JSON/base64.</summary>
+    /// <summary>Каждый пакет JSON мал; содержимое изображений передаётся двоично, а не JSON/base64.</summary>
     public const int MaximumHeaderBytes = 4096;
-    /// <summary>Matches the existing bounded signature-review capacity without allowing unbounded worker loops.</summary>
+    /// <summary>Соответствует существующему пределу проверки подписей без допуска неограниченных циклов рабочего процесса.</summary>
     public const int MaximumLayers = 4096;
-    /// <summary>Total encoded work budget per composition, not an instruction to buffer the entire input.</summary>
+    /// <summary>Общий предел закодированной работы композиции, а не указание загрузить весь ввод в буфер.</summary>
     public const long MaximumEncodedBytes = 64L * 1024 * 1024;
 
-    /// <summary>Rejects impossible native geometry and unbounded allocations before base-frame input is read.</summary>
+    /// <summary>Отклоняет невозможную исходную геометрию и неограниченное выделение памяти до чтения базового кадра.</summary>
     public static void Validate(StampCompositionRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -36,7 +36,7 @@ public static class StampCompositionProtocol
             !double.IsFinite(page.DpiY) || page.DpiY <= 0) throw new ArgumentException("Invalid stamp composition request.");
         request.PageToFrame.Validate();
     }
-    /// <summary>Checks each header before allocating or sending encoded bytes; actual DPI/sample admission is the decoder's job.</summary>
+    /// <summary>Проверяет каждый заголовок до выделения и отправки закодированных байтов; фактические DPI и отсчёты проверяет декодер.</summary>
     public static void Validate(StampCompositionLayerHeader layer)
     {
         ArgumentNullException.ThrowIfNull(layer);

@@ -8,7 +8,7 @@ public static partial class StampBitmapDecoder
 {
     private static ReadOnlySpan<byte> PngSignature => [137, 80, 78, 71, 13, 10, 26, 10];
 
-    /// <summary>Admits density and bounded complete PNG structure before native work; applies the legacy key in-place.</summary>
+    /// <summary>Проверяет плотность и ограниченную полную структуру PNG до системной работы; применяет прежний цветовой ключ на месте.</summary>
     /// <remarks>Only canonical sRGB metadata is admitted in this initial capability. Text/time metadata is inert;
     /// EXIF, animation, unknown metadata and alternate color descriptions fail rather than silently change appearance.
     /// CRC32 is only a format check. It does not grant trust or replace source revision/authorization checks.</remarks>

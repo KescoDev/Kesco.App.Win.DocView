@@ -4,7 +4,7 @@ using DocView.Imaging.Rasterization.BidiVendor;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Worker-local immutable Unicode17 direction/bracket data, independent of the installed OS locale.</summary>
+/// <summary>Неизменные данные направлений и скобок Unicode 17 внутри рабочего процесса, независимые от локали установленной ОС.</summary>
 /// <remarks>AnnotationBidiParagraph borrows this table. Only bounded embedded, pinned UCD files are read;
 /// no document, network, native handle or reload is retained. Missing-range defaults are applied before
 /// explicit assignments, including unassigned code points reserved for right-to-left scripts.</remarks>
@@ -15,10 +15,10 @@ internal sealed class UnicodeBidiProperties
     private readonly Dictionary<int, Bracket> brackets = [];
     private static readonly Lazy<UnicodeBidiProperties> instance = new(() => new());
 
-    /// <summary>One immutable property table per worker; initialization owns and closes both resource streams.</summary>
+    /// <summary>Одна неизменная таблица свойств рабочего процесса; инициализация владеет и закрывает оба потока ресурсов.</summary>
     internal static UnicodeBidiProperties Instance => instance.Value;
 
-    /// <summary>Borrowed scalar properties; caller has already validated UTF-16 and scalar bounds.</summary>
+    /// <summary>Заимствованные свойства символов Unicode; вызывающая сторона уже проверила UTF-16 и границы кодовых точек.</summary>
     internal (Directionality Type, PairedBracketType BracketType, int BracketValue) Get(int scalar)
     {
         if ((uint)scalar >= ScalarCount) throw new InvalidDataException("Invalid annotation Unicode scalar.");
@@ -55,7 +55,7 @@ internal sealed class UnicodeBidiProperties
         }
     }
 
-    /// <summary>Applies trusted resource ranges with strict parsing; malformed shipped data never becomes guessed directionality.</summary>
+    /// <summary>Применяет доверенные диапазоны ресурсов строгим разбором; неверные поставляемые данные не заменяются угаданным направлением.</summary>
     private void SetRange(string assignment)
     {
         string[] fields = assignment.Split(';', StringSplitOptions.TrimEntries);
@@ -80,7 +80,7 @@ internal sealed class UnicodeBidiProperties
     private static int Scalar(string value) => int.TryParse(value, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int scalar)
         && (uint)scalar < ScalarCount ? scalar : throw new InvalidDataException("Invalid embedded bidi scalar.");
 
-    /// <summary>Bounds even trusted deployment input; all temporary strings and stream ownership end during initialization.</summary>
+    /// <summary>Ограничивает даже доверенные входные данные поставки; временные строки и владение потоками заканчиваются при инициализации.</summary>
     private static string[] ReadLines(string name)
     {
         using var stream = typeof(UnicodeBidiProperties).Assembly.GetManifestResourceStream(name)

@@ -2,30 +2,30 @@ using System.Collections.Immutable;
 
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Private immutable preview intent, distinct from native output policy and current write authority.</summary>
+/// <summary>Закрытое неизменное намерение просмотра, отдельное от правил вывода формата и текущих полномочий записи.</summary>
 /// <remarks>Original ordinals address only the sealed selected source page. All labels/text are private
 /// content. Groups/removed/edits are bounded and stream one item per frame, never one whole-page JSON array.</remarks>
 public sealed record AnnotationRenderPlan(PageRequest Request, bool HasModifiedLayers = false,
     ImmutableArray<NativeAnnotationEdit> Edits = default, ImmutableArray<int> Removed = default,
     string Mode = "All", string? CurrentGroup = null, ImmutableArray<string> Groups = default);
 
-/// <summary>Counts and captured source/view facts admitted before streaming private annotation items.</summary>
+/// <summary>Количество и зафиксированные сведения источника и просмотра, допущенные до потоковой передачи закрытых элементов аннотаций.</summary>
 public sealed record AnnotationRenderBegin(PageRequest Request, bool HasModifiedLayers, int EditCount, int RemovedCount,
     int GroupCount, string Mode, string? CurrentGroup);
 
-/// <summary>Strict versioned discriminated input: Begin, ordered Groups, ordered Removes, ordered Edits, Finish and EOF.</summary>
+/// <summary>Строгий версионированный размеченный ввод: Begin, упорядоченные Groups, Removes, Edits, затем Finish и конец потока.</summary>
 public sealed record AnnotationRenderInput(string Kind, int Position = 0, AnnotationRenderBegin? Begin = null,
     string? Group = null, int? Removed = null, NativeAnnotationEdit? Edit = null, int Version = 1);
 
-/// <summary>Shared admission and union validation for the private annotation preview process.</summary>
+/// <summary>Общие допуск и проверка вариантов данных закрытого процесса просмотра аннотаций.</summary>
 public static class AnnotationRenderProtocol
 {
-    /// <summary>Non-edit frames contain only bounded source paths, labels/counts or ordinals.</summary>
+    /// <summary>Пакеты без правок содержат только ограниченные пути источников, подписи, количества и порядковые номера.</summary>
     public const int MaximumHeaderBytes = 32 * 1024;
-    /// <summary>A single escaped UTF-8 text mark; checked before allocation on the receiving side.</summary>
+    /// <summary>Одна экранированная текстовая отметка UTF-8, проверяемая до выделения памяти получателем.</summary>
     public const int MaximumEditBytes = AnnotationInspectionProtocol.MaximumReplyBytes;
 
-    /// <summary>Checks initial counts/mode and positive source facts before any source/native IO.</summary>
+    /// <summary>Проверяет начальные количества, режим и положительные сведения источника до ввода-вывода файлов и неуправляемого кода.</summary>
     public static void Validate(AnnotationRenderBegin begin)
     {
         ArgumentNullException.ThrowIfNull(begin); ArgumentNullException.ThrowIfNull(begin.Request); PageProtocol.Validate(begin.Request);
@@ -39,7 +39,7 @@ public static class AnnotationRenderProtocol
         ValidateLabel(begin.CurrentGroup);
     }
 
-    /// <summary>Rejects payload ambiguity and unsupported versions before interpreting a discriminated message.</summary>
+    /// <summary>Отклоняет неоднозначные данные и неподдерживаемые версии до разбора размеченного сообщения.</summary>
     public static void Validate(AnnotationRenderInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -54,7 +54,7 @@ public static class AnnotationRenderProtocol
         }) throw new InvalidDataException("Invalid annotation render frame.");
     }
 
-    /// <summary>Validates aggregate retained content and collisions before producer serialization or worker rendering.</summary>
+    /// <summary>Проверяет общий объём удерживаемого содержимого и конфликты до сериализации отправителем и отрисовки рабочим процессом.</summary>
     public static AnnotationRenderBegin Validate(AnnotationRenderPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -84,7 +84,7 @@ public static class AnnotationRenderProtocol
         return begin;
     }
 
-    /// <summary>Display labels are content, not authority; reject malformed/oversized values without logging them.</summary>
+    /// <summary>Отображаемые подписи являются содержимым, а не полномочиями; неверные и чрезмерные значения отклоняются без журналирования.</summary>
     public static void ValidateLabel(string? value)
     {
         if (value?.Length > AnnotationInspectionProtocol.MaximumLabelCharacters || value?.Contains('\0') == true)

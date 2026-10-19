@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>ISO 32000-1 7.5.6 append-only information update. Never reads content/font/image streams.</summary>
+/// <summary>Обновление информации только добавлением по ISO 32000-1 7.5.6. Потоки содержимого, шрифтов и изображений не читает.</summary>
 /// <remarks>Classic, hybrid and Flate cross-reference streams; direct and compressed information dictionaries.
 /// Bounds are on metadata structure/expansion, independently of document bytes and page count. No full PDF object model.
 /// Encryption/signatures/forms must already have been refused by the independent native inspector.</remarks>
@@ -276,7 +276,7 @@ internal static class PdfIncrementalMetadataAppender
     private static string EncodeName(string name) => string.Concat(name.Select(character => character is >= '!' and <= '~' && !"#%()/<>[]{}".Contains(character) ? character.ToString() : "#" + ((byte)character).ToString("X2", CultureInfo.InvariantCulture)));
     private static void Refuse() => throw new UnsupportedDocumentFeaturesException();
 
-    /// <summary>Seekable token reader; dictionary values stay byte-exact, with bounded depth and metadata bytes.</summary>
+    /// <summary>Чтение лексем с позиционированием; значения словаря сохраняют точные байты при ограниченных глубине и объёме метаданных.</summary>
     private sealed class Reader(Stream stream, CancellationToken cancellation)
     {
         internal Stream Stream => stream; internal CancellationToken Cancellation => cancellation;

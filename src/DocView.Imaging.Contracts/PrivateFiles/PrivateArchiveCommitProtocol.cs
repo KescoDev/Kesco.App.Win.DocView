@@ -1,19 +1,19 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Filesystem-only immutable stand content publication; no document properties or database identities.</summary>
+/// <summary>Неизменная публикация содержимого стенда только в файловой системе, без свойств документов и идентификаторов БД.</summary>
 public sealed record PrivateArchiveCommitRequest(string PrivateRoot, string StandRoot, int ArchiveId, string Action,
     Guid OperationId, Guid StageToken, PrivateSaveArtifactDescriptor Artifact, int Version = 1);
-/// <summary>Exact physical content acknowledgement; never a native document save or database receipt.</summary>
+/// <summary>Точное подтверждение физического содержимого, а не реальное сохранение документа и квитанция БД.</summary>
 public sealed record PrivateArchiveCommitReply(Guid OperationId, bool Sealed = false, bool Removed = false,
     string? Error = null, int Version = 1);
 
-/// <summary>Restricts immutable canonical files to the already marked standalone archive and bounded scalar commands.</summary>
+/// <summary>Ограничивает неизменные окончательные файлы уже помеченным отдельным архивом и ограниченными скалярными командами.</summary>
 public static class PrivateArchiveCommitProtocol
 {
-    /// <summary>Small private command bound; content is streamed on disk, never in the command frame.</summary>
+    /// <summary>Малый предел закрытой команды; содержимое передаётся потоком на диске, а не в пакете команды.</summary>
     public const int MaximumMessageBytes = PrivateArchiveStageProtocol.MaximumMessageBytes;
 
-    /// <summary>Rejects an invalid root/action/identity before any ownership or filesystem access.</summary>
+    /// <summary>Отклоняет неверные корень, действие и идентификатор до доступа к владению и файловой системе.</summary>
     public static void Validate(PrivateArchiveCommitRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -24,7 +24,7 @@ public static class PrivateArchiveCommitProtocol
             request.Action is not ("Copy" or "Read" or "Delete")) throw new ArgumentException("Invalid stand canonical command.");
     }
 
-    /// <summary>Resolves one operation-owned immutable file; physical existence alone never grants ownership or completion.</summary>
+    /// <summary>Определяет один неизменный файл операции; само физическое существование не подтверждает владение и завершение.</summary>
     public static string Resolve(string root, Guid operationId, PrivateSaveArtifactDescriptor artifact)
     {
         PrivateSaveArtifactProtocol.ValidateDescriptor(artifact);

@@ -3,13 +3,13 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only document group scanner; reads author labels without drawing pages, text or DIBs.</summary>
+/// <summary>Читает группы документа только в рабочем процессе; получает подписи авторов без отрисовки страниц, текста и DIB.</summary>
 /// <remarks>One synchronous isolated request owns its source/PDF handles. The parent owns cancellation via
 /// process termination. TIFF traverses its chain once, PDF opens one document and one page at a time. Only a
 /// complete bounded distinct catalog is published. Malformed/unknown author fields cannot become empty success.</remarks>
 public static class AnnotationGroupDecoder
 {
-    /// <summary>Publishes a deterministic ordinal group sequence only after complete metadata inspection.</summary>
+    /// <summary>Выдаёт однозначную последовательность групп с порядковым сравнением только после полной проверки метаданных.</summary>
     public static void Inspect(AnnotationGroupRequest request, Action<AnnotationGroupReply> publish)
     {
         AnnotationGroupProtocol.Validate(request); ArgumentNullException.ThrowIfNull(publish);
@@ -39,7 +39,7 @@ public static class AnnotationGroupDecoder
         for (int index = 0; index < ordered.Length; index++) publish(new("Group", ordered.Length, index, ordered[index]));
         publish(new("Ready", ordered.Length, ordered.Length));
     }
-    /// <summary>Decodes only mark-level OiGroup blocks; other source payloads remain inert in the bounded envelope.</summary>
+    /// <summary>Декодирует только блоки OiGroup уровня отметки; прочие исходные данные остаются неисполняемыми в ограниченной оболочке.</summary>
     private static void Tiff(byte[]? tag, int? codePage, Action<string?> add)
     {
         if (tag is null) return;
@@ -61,7 +61,7 @@ public static class AnnotationGroupDecoder
             add(encoding.GetString(bytes).TrimEnd('\0'));
         }
     }
-    /// <summary>Borrows each PDF annotation only long enough to read its strict /T author label; no AP/content rendering.</summary>
+    /// <summary>Заимствует каждую аннотацию PDF только на время строгого чтения подписи автора /T; без отрисовки AP и содержимого.</summary>
     private static void Pdf(FileStream source, AnnotationGroupRequest request, Action<int, string?> add)
     {
         Span<byte> header = stackalloc byte[1024]; int count = source.Read(header);

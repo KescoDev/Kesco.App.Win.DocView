@@ -1,16 +1,16 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Explicit private-worker colour intent, independent of annotation appearance and viewer visibility.</summary>
+/// <summary>Явный цветовой режим закрытого рабочего процесса, независимый от оформления аннотаций и видимости просмотрщика.</summary>
 /// <remarks>Preserve/Color retain source colours and precision. Grayscale/BlackWhite request an explicit
 /// conversion; unsupported colour management, transparency or document formats must fail before publication.</remarks>
 public enum NativePixelColor
 {
-    /// <summary>Retain inspected source representation.</summary>
+    /// <summary>Сохранить проверенное исходное представление.</summary>
     Preserve,
-    /// <summary>Restore original source colours; does not invent colour information for a monochrome original.</summary>
+    /// <summary>Восстановить исходные цвета; для монохромного оригинала цветовая информация не выдумывается.</summary>
     Color,
-    /// <summary>Convert source samples to unsigned 8-bit luminance using the shared integer formula.</summary>
+    /// <summary>Преобразовать исходные отсчёты в беззнаковую восьмибитную яркость общей целочисленной формулой.</summary>
     Grayscale,
-    /// <summary>Convert shared luminance to one bit with white at 128 and above; no hidden dithering.</summary>
+    /// <summary>Преобразовать общую яркость в один бит с белым от 128 включительно; без скрытого рассеивания ошибки.</summary>
     BlackWhite
 }

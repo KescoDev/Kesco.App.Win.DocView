@@ -3,14 +3,14 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Admits the exact selected font's declared editable outline-subset embedding capability.</summary>
+/// <summary>Допускает заявленную возможность встраивания редактируемого подмножества контуров точного выбранного шрифта.</summary>
 /// <remarks>Called by shared text layout only for new PDF appearances, before the PDF canvas sees glyphs.
 /// Preview rasterization does not embed a font and is unaffected. OS/2 version-specific fsType semantics
 /// follow OpenType; absent/unknown profiles fail explicitly rather than substituting another family or
 /// weakening the font's restrictions. This is not a license to redistribute the standalone font file.</remarks>
 internal static class PdfFontEmbedding
 {
-    /// <summary>Reads one bounded OS/2 table from a borrowed typeface; retains no native/font data.</summary>
+    /// <summary>Читает ограниченную таблицу OS/2 заимствованного шрифта; системные ресурсы и данные шрифта не удерживает.</summary>
     internal static void EnsureEditableSubset(SKTypeface typeface)
     {
         const uint os2 = 0x4f532f32;

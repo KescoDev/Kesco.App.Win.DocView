@@ -4,13 +4,13 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Shared physical geometry and new-note projection for admitted raster pages entering native PDF output.</summary>
+/// <summary>Общие физическая геометрия и преобразование новых заметок для допустимых растровых страниц при выводе PDF средствами формата.</summary>
 /// <remarks>Only the PDF writer calls this after sealed source admission. Known XY density is required;
 /// notes require isotropic density. No preview pixels, UI default DPI or EXIF transform enters
 /// this projection: normalized source geometry is already captured by the editing session.</remarks>
 internal static class PdfRasterPageConversion
 {
-    /// <summary>Maps full source geometry and both crop edges into actual native points; user flip/rotation stays in the common page editor.</summary>
+    /// <summary>Преобразует полную исходную геометрию и оба края обрезки в фактические пункты формата; пользовательские отражение и поворот остаются в общем редакторе страниц.</summary>
     /// <remarks>Generated pages embed only ROI pixels but retain full source coordinate space for Keep notes,
     /// including notes outside crop (DIV-084). Mapping both edges preserves native float endpoint agreement.
     /// Full JPEG fast-path pages use exactly the same projection without a pixel decode.</remarks>
@@ -27,7 +27,7 @@ internal static class PdfRasterPageConversion
         };
     }
 
-    /// <summary>Projects new isotropic-density raster notes into the actual PDF page without changing physical font size or source metadata.</summary>
+    /// <summary>Переносит новые заметки растра с одинаковой плотностью осей на фактическую страницу PDF без изменения физического размера шрифта и исходных метаданных.</summary>
     /// <remarks>Called only after raster admission. Actual native page extents account for PDFium float storage;
     /// both edges are mapped independently so a full-width mark stays inside that page. Stroke width remains
     /// a physical point measure. Non-square density requires an explicit anisotropic text/stroke contract.</remarks>
@@ -50,7 +50,7 @@ internal static class PdfRasterPageConversion
         return edits.MoveToImmutable();
     }
 
-    /// <summary>PDF points in the declared orientation; no arbitrary fallback resolution or source rasterization.</summary>
+    /// <summary>Пункты PDF в объявленной ориентации без произвольного запасного разрешения и растеризации источника.</summary>
     internal static (double Width, double Height) PhysicalSize(NativeEditingPage page)
     {
         if (page.DpiX is not { } x || page.DpiY is not { } y) throw new UnsupportedDocumentFeaturesException();

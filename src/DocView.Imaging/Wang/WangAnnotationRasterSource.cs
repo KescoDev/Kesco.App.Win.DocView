@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Produces ordered source primitives lazily from one owned checked Wang tag; only the visible layer's DIB is decoded.</summary>
+/// <summary>Отложенно выдаёт упорядоченные исходные примитивы из собственного проверенного тега Wang; декодируется только DIB видимого слоя.</summary>
 /// <remarks>The caller retains the immutable values/envelope through enumeration. No original records are
 /// changed or dropped from output, and no text/group/file content enters logs. Parsing capability and
 /// raster capability are distinct: unknown records/encoding remain an explicit unsupported rendition.

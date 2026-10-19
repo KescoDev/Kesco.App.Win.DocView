@@ -4,23 +4,23 @@ using System.Text;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only bounded interpretation of verified Wang attributes and named payloads.</summary>
+/// <summary>Ограниченная трактовка проверенных атрибутов Wang и именованных данных только рабочего процесса.</summary>
 /// <remarks>Caller supplies the captured source Windows codepage explicitly. No process-default encoding,
 /// Marshal, recursive suffix copying, external file/URL opening or rendering occurs here. Original bytes and
 /// unknown records stay in the envelope; issues are metadata, never permission to discard source content.
 /// Caller owns the synchronous CPU work and cancellation; invoke outside the desktop UI context.</remarks>
 public static class WangAnnotationValueReader
 {
-    /// <summary>Verified legacy OIAN_MARK_ATTRIBUTES byte count.</summary>
+    /// <summary>Проверенное прежнее число байтов OIAN_MARK_ATTRIBUTES.</summary>
     public const int AttributeBytes = 164;
-    /// <summary>Source fixed text buffer includes its terminal NUL; length is bytes, not UTF-16 characters.</summary>
+    /// <summary>Исходный текстовый буфер постоянного размера включает конечный NUL; длина измеряется в байтах, а не символах UTF-16.</summary>
     public const int MaximumTextBytes = 64000;
-    /// <summary>Technical label budget; oversized values remain opaque instead of being truncated.</summary>
+    /// <summary>Технический предел подписей; чрезмерные значения остаются неразобранными, а не обрезаются.</summary>
     public const int MaximumLabelBytes = 4096;
-    /// <summary>Bounded typed point materialization per mark; original over-budget bytes remain available.</summary>
+    /// <summary>Ограниченное создание типизированных точек отметки; исходные байты сверх предела остаются доступными.</summary>
     public const int MaximumPoints = 65536;
 
-    /// <summary>Reads ordered metadata without altering or dropping the envelope or any source mark.</summary>
+    /// <summary>Читает упорядоченные метаданные без изменения и отбрасывания оболочки и исходных отметок.</summary>
     public static WangAnnotationValues Read(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token = default)
     {
         var values = ReadCore(original, sourceCodePage, token);
@@ -88,7 +88,7 @@ public static class WangAnnotationValueReader
         return new(original, sourceCodePage, group, index, documentRecords.ToImmutable(), marks.ToImmutable(), documentIssues.Distinct().ToImmutableArray());
     }
 
-    /// <summary>Creates strict explicit source encodings locally; does not mutate global encoding-provider registration.</summary>
+    /// <summary>Локально создаёт строгие явные исходные кодировки без изменения общей регистрации поставщиков кодировок.</summary>
     internal static Encoding? EncodingFor(int codePage)
     {
         if (codePage <= 0) return null;
@@ -107,7 +107,7 @@ public static class WangAnnotationValueReader
         try { _ = encoding.GetCharCount(bytes); return false; }
         catch (DecoderFallbackException) { return true; }
     }
-    /// <summary>Checks fixed offsets once; zero/negative timestamps never shift subsequent fields.</summary>
+    /// <summary>Однократно проверяет постоянные смещения; нулевые и отрицательные даты не сдвигают последующие поля.</summary>
     private static WangMarkAttributes? Attributes(ReadOnlySpan<byte> data, Encoding? encoding, List<WangAnnotationValueIssue> issues)
     {
         if (data.Length != AttributeBytes) { issues.Add(WangAnnotationValueIssue.UnsupportedAttributes); return null; }
@@ -122,7 +122,7 @@ public static class WangAnnotationValueReader
             I32(data, 28), I32(data, 32), U32(data, 36), U32(data, 40), U32(data, 44), parsedFont,
             U32(data, 108), I32(data, 112), I32(data, 116), U32(data, 120), reserved.ToImmutable());
     }
-    /// <summary>Retains source text tail separately; declared byte lengths never index outside the checked payload.</summary>
+    /// <summary>Отдельно сохраняет окончание исходного текста; объявленные длины байтов не выходят за проверенные данные.</summary>
     private static WangMarkText? Text(ReadOnlyMemory<byte> bytes, Encoding? encoding, List<WangAnnotationValueIssue> issues)
     {
         var data = bytes.Span;
@@ -132,7 +132,7 @@ public static class WangAnnotationValueReader
         string? value = Decode(data.Slice(16, (int)length), encoding, issues)?.TrimEnd('\0');
         return new(I32(data, 0), U32(data, 4), U32(data, 8), value, bytes[(16 + (int)length)..]);
     }
-    /// <summary>Rejects contradictory declared point counts instead of inventing missing geometry or copying suffixes.</summary>
+    /// <summary>Отклоняет противоречивое объявленное число точек вместо выдумывания геометрии и копирования окончаний.</summary>
     private static WangMarkPoints? Points(ReadOnlySpan<byte> data, List<WangAnnotationValueIssue> issues, CancellationToken token)
     {
         if (data.Length < 8 || (data.Length - 8) % 8 != 0) { issues.Add(WangAnnotationValueIssue.InvalidPayload); return null; }
@@ -147,7 +147,7 @@ public static class WangAnnotationValueReader
         }
         return new(capacity, points.ToImmutable());
     }
-    /// <summary>Reads OI rotation/density including reserved tail; it never applies the transform while parsing.</summary>
+    /// <summary>Читает поворот и плотность OI, включая зарезервированное окончание; при разборе преобразование не применяет.</summary>
     private static WangMarkRotation? Rotation(ReadOnlySpan<byte> data, List<WangAnnotationValueIssue> issues, CancellationToken token)
     {
         if (data.Length < 32 || data.Length % 4 != 0 || I32(data, 0) is < 1 or > 8)
@@ -162,7 +162,7 @@ public static class WangAnnotationValueReader
         if (bytes.Length > MaximumLabelBytes) { issues.Add(WangAnnotationValueIssue.InvalidPayload); return null; }
         return Decode(bytes, encoding, issues)?.TrimEnd('\0');
     }
-    /// <summary>Strictly decodes only the explicit source profile; empty fields need no guessed encoding.</summary>
+    /// <summary>Строго декодирует только явный исходный профиль; пустым полям не нужна угаданная кодировка.</summary>
     private static string? Decode(ReadOnlySpan<byte> data, Encoding? encoding, List<WangAnnotationValueIssue> issues)
     {
         if (data.IsEmpty) return "";
@@ -173,7 +173,7 @@ public static class WangAnnotationValueReader
     internal static bool KnownKind(uint kind) => kind is >= 1 and <= 10 or 12 or 13;
     private static int I32(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadInt32LittleEndian(data[offset..]);
     private static uint U32(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(data[offset..]);
-    /// <summary>One read-call accumulator; never escapes before becoming immutable source metadata.</summary>
+    /// <summary>Накопитель одного чтения; не передаётся наружу до превращения в неизменные исходные метаданные.</summary>
     private sealed class MarkBuilder(WangAnnotationBlock attributes)
     {
         internal WangMarkAttributes? Attributes;

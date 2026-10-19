@@ -26,25 +26,19 @@ using System.Threading.Tasks;
 
 namespace DocView.Imaging.Rasterization.BidiVendor.Utils
 {
-    /// <summary>
-    /// Represents a slice of an array
-    /// </summary>
+    /// <summary>Представляет срез массива.</summary>
     /// <typeparam name="T">The array type</typeparam>
     [DebuggerDisplay("Length = {Length}")]
     internal struct Slice<T> : IEnumerable<T>, System.Collections.IEnumerable
     {
-        /// <summary>
-        /// Constructs a new slice covering the entire passed array.
-        /// </summary>
+        /// <summary>Создаёт срез всего переданного массива.</summary>
         /// <param name="array"></param>
         public Slice(T[] array)
             : this(array, 0, array.Length)
         {
         }
 
-        /// <summary>
-        /// Constructs a new slice for part of the passed array.
-        /// </summary>
+        /// <summary>Создаёт срез части переданного массива.</summary>
         /// <param name="array"></param>
         /// <param name="start"></param>
         /// <param name="length"></param>
@@ -58,9 +52,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             _length = length;
         }
 
-        /// <summary>
-        /// Gets the length of the array slice.
-        /// </summary>
+        /// <summary>Возвращает длину среза массива.</summary>
         public int Length
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -71,17 +63,13 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
 
         }
 
-        /// <summary>
-        /// Clears the entire slice content
-        /// </summary>
+        /// <summary>Очищает всё содержимое среза.</summary>
         public void Clear()
         {
             System.Array.Clear(_array, _start, _length);
         }
 
-        /// <summary>
-        /// Fill the slice with a specified value
-        /// </summary>
+        /// <summary>Заполняет срез указанным значением.</summary>
         /// <param name="value"></param>
         public void Fill(T value)
         {
@@ -91,9 +79,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             }
         }
 
-        /// <summary>
-        /// Copy data from another slice into this one
-        /// </summary>
+        /// <summary>Копирует данные другого среза в текущий.</summary>
         /// <param name="Source">The source data</param>
         public void Set(Slice<T> Source)
         {
@@ -102,9 +88,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             Array.Copy(Source.Underlying, Source.Start, Underlying, Start, Source.Length);
         }
 
-        /// <summary>
-        /// Gets a reference to an element in the slice
-        /// </summary>
+        /// <summary>Возвращает ссылку на элемент среза.</summary>
         /// <param name="index">The element index</param>
         /// <returns>A reference to the element value.</returns>
         public ref T this[int index]
@@ -127,9 +111,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         int _length;
 
-        /// <summary>
-        /// Creates a sub-slice of this slice
-        /// </summary>
+        /// <summary>Создаёт вложенный срез текущего среза.</summary>
         /// <param name="start">The slice start index</param>
         /// <param name="length">The slice length</param>
         /// <returns>A new array slice</returns>
@@ -138,9 +120,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return new Slice<T>(_array, _start + start, length);
         }
 
-        /// <summary>
-        /// Creates a subslice of an array slice, from a specified position to the end
-        /// </summary>
+        /// <summary>Создаёт вложенный срез от указанной позиции до конца.</summary>
         /// <param name="start">The slice start index</param>
         /// <returns>A new array slice</returns>
         public Slice<T> SubSlice(int start)
@@ -148,9 +128,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return SubSlice(start, Length - start);
         }
 
-        /// <summary>
-        /// Gets the slice contents as a new array  
-        /// </summary>
+        /// <summary>Возвращает содержимое среза новым массивом.</summary>
         /// <returns></returns>
         public T[] ToArray()
         {
@@ -159,23 +137,17 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return array;
         }
 
-        /// <summary>
-        /// Creates a copy of this slice on a new underlying array
-        /// </summary>
+        /// <summary>Создаёт копию среза на новом базовом массиве.</summary>
         /// <returns>A slice representing the copy</returns>
         public Slice<T> Copy()
         {
             return new Slice<T>(ToArray());
         }
 
-        /// <summary>
-        /// Gets the underlying array
-        /// </summary>
+        /// <summary>Возвращает базовый массив.</summary>
         public T[] Underlying => _array;
 
-        /// <summary>
-        /// Gets the offset of this slice within the underlying array
-        /// </summary>
+        /// <summary>Возвращает смещение среза внутри базового массива.</summary>
         public int Start => _start;
 
         IEnumerator<T> IEnumerable<T>.GetEnumerator()
@@ -188,9 +160,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return new ArraySliceEnumerator<T>(_array, _start, _length);
         }
 
-        /// <summary>
-        /// Split this slice on a delimiter
-        /// </summary>
+        /// <summary>Разбивает срез по разделителю.</summary>
         /// <param name="delimiter">The delimiter</param>
         /// <returns>An enumeration of slices</returns>
         public IEnumerable<Slice<T>> Split(T delimiter)
@@ -207,9 +177,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             yield return SubSlice(start, Length - start);
         }
 
-        /// <summary>
-        /// Find the first index of a specified value
-        /// </summary>
+        /// <summary>Находит первый индекс указанного значения.</summary>
         /// <param name="value">The value to search for</param>
         /// <returns>The index of the first occurance, or -1 if not found</returns>
         public int IndexOf(T value)
@@ -224,9 +192,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return -1;
         }
 
-        /// <summary>
-        /// Find the first index of one or more valus
-        /// </summary>
+        /// <summary>Находит первый индекс одного или нескольких значений.</summary>
         /// <param name="values">The value to search for</param>
         /// <returns>The index of the first occurance, of -1 if not found</returns>
         public int IndexOfAny(params T[] values)
@@ -240,9 +206,7 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
             return -1;
         }
 
-        /// <summary>
-        /// Replace all instances of a value with another
-        /// </summary>
+        /// <summary>Заменяет все вхождения значения другим.</summary>
         /// <param name="replace">The value to replace</param>
         /// <param name="with">The replacement value</param>
         public void Replace(T replace, T with)
@@ -255,14 +219,10 @@ namespace DocView.Imaging.Rasterization.BidiVendor.Utils
         }
 
 
-        /// <summary>
-        /// A shared empty slice of type T
-        /// </summary>
+        /// <summary>Общий пустой срез типа T.</summary>
         public static Slice<T> Empty => new Slice<T>();
 
-        /// <summary>
-        /// Get the slice as a Span
-        /// </summary>
+        /// <summary>Возвращает срез как Span.</summary>
         /// <returns></returns>
         public Span<T> AsSpan() => new Span<T>(_array, _start, _length);
     }

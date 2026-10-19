@@ -1,19 +1,19 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Metadata-only legacy PDF full grid and covering source ROI, before user flips/quarter turns.</summary>
+/// <summary>Только метаданные прежней полной сетки PDF и покрывающей исходной области до пользовательских отражений и четвертей оборота.</summary>
 /// <remarks>Used by worker admission/rendering and Application's predetermined output receipt. Original
 /// PDF crop remains in points; these integer bounds describe only explicit target rasterization. No codec,
 /// UI, pixels, file, permission or display-cache ownership is implied.</remarks>
 public readonly record struct PdfRasterWindow(int GridWidth, int GridHeight, int Left, int Top, int Width, int Height, int Dpi)
 {
-    /// <summary>Pixel charge for the selected ROI; worker allocation/request limits are separate from geometry.</summary>
+    /// <summary>Пиксельный объём выбранной области; ограничения памяти и запросов рабочего процесса отделены от геометрии.</summary>
     public long Pixels => (long)Width * Height;
 }
 
-/// <summary>Shared explicit PDF rasterization geometry without native decoding or provider dependencies.</summary>
+/// <summary>Общая явная геометрия растеризации PDF без декодирования средствами формата и зависимостей поставщика.</summary>
 public static class PdfRasterGeometry
 {
-    /// <summary>Describes the legacy SizeF/int grid and outward source crop edges, independently of viewport resolution.</summary>
+    /// <summary>Описывает прежнюю сетку SizeF/int и округлённые наружу исходные границы обрезки независимо от разрешения видимой области.</summary>
     /// <remarks>Application uses this before provider dispatch; workers use exactly the same metadata for
     /// mono or TIFF source samples. Rendering budgets are enforced by the worker, not silently rescaled here.</remarks>
     public static PdfRasterWindow Describe(double widthPoints, double heightPoints, PageRenderRegion crop)

@@ -1,32 +1,32 @@
 namespace DocView.Imaging.Contracts;
 
-/// <summary>Bounded technical refusal facts. No source path, annotation text, font name or codec message.</summary>
+/// <summary>Ограниченные технические сведения отказа без пути источника, текста аннотаций, имени шрифта и сообщения кодека.</summary>
 public sealed record PageFailureDiagnostic(string Stage, string Reason, string? Feature = null,
     long? Expected = null, long? Actual = null, int? MarkOrdinal = null, uint? MarkKind = null,
     int? CodePage = null, int? Orientation = null, int? BitsPerSample = null, uint? Compression = null,
     string? ExpectedFormat = null, string? ActualFormat = null)
 {
-    /// <summary>Private exception carrier used by read/render stages before crossing the worker boundary.</summary>
+    /// <summary>Закрытый переносчик исключения стадий чтения и отрисовки до пересечения границы рабочего процесса.</summary>
     public const string ExceptionDataKey = "DocView.Page.ReadFailure";
-    /// <summary>Compiled backend label retained even when its DLL cannot be loaded.</summary>
+    /// <summary>Метка скомпилированного механизма, сохраняемая даже при невозможности загрузить его DLL.</summary>
     public string? Backend { get; init; }
-    /// <summary>Numeric failure identity, including Windows sharing violations, without an unsafe OS message.</summary>
+    /// <summary>Числовой идентификатор ошибки, включая нарушение совместного доступа Windows, без небезопасного сообщения ОС.</summary>
     public int? HResult { get; init; }
-    /// <summary>Exact checked framing invariant, not annotation contents.</summary>
+    /// <summary>Точный проверенный инвариант пакета, а не содержимое аннотаций.</summary>
     public WangBoundsDiagnostic? WangBounds { get; init; }
-    /// <summary>Explicit profile provenance; Unknown means no encoding was inferred.</summary>
+    /// <summary>Явное происхождение профиля; Unknown означает отсутствие вывода о кодировке.</summary>
     public string? CodePageSource { get; init; }
-    /// <summary>Bounded encoded field length; does not contain its text.</summary>
+    /// <summary>Ограниченная длина закодированного поля без его текста.</summary>
     public int? EncodedFieldBytes { get; init; }
-    /// <summary>Closed structural field identifier (FontFace, OiGroup, OiIndex or OiAnText).</summary>
+    /// <summary>Замкнутый структурный идентификатор поля: FontFace, OiGroup, OiIndex или OiAnText.</summary>
     public string? EncodingField { get; init; }
-    /// <summary>Wang framing identity, distinct from a failed length invariant.</summary>
+    /// <summary>Идентичность пакетов Wang, отдельная от нарушенного инварианта длины.</summary>
     public uint? WangHeader { get; init; }
-    /// <summary>Actual integer-width marker.</summary>
+    /// <summary>Фактический признак разрядности целого числа.</summary>
     public uint? WangIntegerWidth { get; init; }
-    /// <summary>Known filesystem kind on a failed open; Unknown means metadata access also failed.</summary>
+    /// <summary>Известный вид объекта файловой системы при ошибке открытия; Unknown означает также ошибку доступа к метаданным.</summary>
     public string? SourceObjectKind { get; init; }
-    /// <summary>Validates even diagnostics before logging a private-worker response.</summary>
+    /// <summary>Проверяет даже диагностику до записи ответа закрытого рабочего процесса в журнал.</summary>
     public void Validate()
     {
         if (!Code(Stage) || !Code(Reason) || Feature is not null && !Code(Feature) ||

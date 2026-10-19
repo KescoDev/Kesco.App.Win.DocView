@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>One worker-owned Wang envelope and captured edit intent for explicit tiled TIFF Burn, including fresh raster notes, independent of window visibility.</summary>
+/// <summary>Одна оболочка Wang и зафиксированное намерение правок рабочего процесса для явного включения слоёв в плиточный TIFF, включая новые растровые заметки, независимо от видимости окна.</summary>
 /// <remarks>Created once per selected page in admission and once in writing, never retained document-wide.
 /// Rasterizer borrows each transient decoded DIB; no native resource is retained between draws. Admission
 /// validates visible source capabilities on a clipped one-pixel surface before file creation. Drawing uses
@@ -19,7 +19,7 @@ internal sealed class TiffBurnAnnotations
         NativeOutputPage page, NativeOutputPlan plan, IAnnotationRasterizer? rasterizer, CancellationToken token)
         : this(ReadTag(source, directory), source.Guard.Name, page, plan, rasterizer, token) { }
 
-    /// <summary>Composes only newly authored local raster layers; absent native annotations never create source ordinals or guessed text encoding.</summary>
+    /// <summary>Собирает только новые локальные растровые слои; отсутствие исходных аннотаций не создаёт исходные номера и угаданную кодировку текста.</summary>
     internal static TiffBurnAnnotations ForRaster(NativeOutputPage page, NativeOutputPlan plan,
         IAnnotationRasterizer? rasterizer, CancellationToken token)
     {
@@ -28,7 +28,7 @@ internal sealed class TiffBurnAnnotations
         return new([], plan.Sources[page.Source].FilePath, page, plan, rasterizer, token);
     }
 
-    /// <summary>Borrows captured page intent and owns one source envelope; the backend and file lifetime stay with the worker.</summary>
+    /// <summary>Заимствует зафиксированное намерение страницы и владеет одной исходной оболочкой; механизм и срок жизни файла остаются у рабочего процесса.</summary>
     private TiffBurnAnnotations(byte[] data, string sourcePath, NativeOutputPage page, NativeOutputPlan plan,
         IAnnotationRasterizer? rasterizer, CancellationToken token)
     {
@@ -46,7 +46,7 @@ internal sealed class TiffBurnAnnotations
         map = AnnotationPageGeometry.Map(page.Crop, page.QuarterTurns, width, height);
     }
 
-    /// <summary>Loads at most one bounded Wang payload from the already validated TIFF directory.</summary>
+    /// <summary>Загружает не более одних ограниченных данных Wang из уже проверенной директории TIFF.</summary>
     private static byte[] ReadTag(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory)
     {
         var tag = directory.Tags.SingleOrDefault(value => value.Number == 32932);
@@ -55,14 +55,14 @@ internal sealed class TiffBurnAnnotations
         return data;
     }
 
-    /// <summary>Exercises all retained crop-visible primitive/font/DIB capabilities without allocating a full-size page or publishing pixels.</summary>
+    /// <summary>Проверяет все возможности сохранённых примитивов, шрифтов и DIB, видимых в обрезке, без выделения полной страницы и выдачи пикселей.</summary>
     internal void Preflight(CancellationToken token)
     {
         var bounds = new NativeAnnotationBounds(page.Crop.X, page.Crop.Y, page.Crop.Width, page.Crop.Height);
         Draw(new(1, 1, 1, [0, 0, 0, 255], 0), new(map, bounds, page.Page.DpiX, page.Page.DpiY), token);
     }
 
-    /// <summary>Mutates one exclusive opaque tile; no filtering or output policy is inferred from window state.</summary>
+    /// <summary>Меняет одну исключительную непрозрачную плитку; фильтрация и правила вывода не выводятся из состояния окна.</summary>
     internal void DrawTile(PageFrame frame, int left, int top, int columns, int rows, CancellationToken token)
     {
         double determinant = map.XX * map.YY - map.XY * map.YX;
@@ -81,7 +81,7 @@ internal sealed class TiffBurnAnnotations
     private void Draw(PageFrame frame, AnnotationRasterViewport viewport, CancellationToken token) =>
         rasterizer.Draw(frame, viewport, CheckedLayers(viewport.VisibleBounds, token), token);
 
-    /// <summary>Unknown no-shape preview branches must never become successful destructive Burn of an opaque original.</summary>
+    /// <summary>Неизвестные ветви просмотра без фигуры не должны превращаться в успешное необратимое включение непрозрачного оригинала в растр.</summary>
     private IEnumerable<AnnotationRasterLayer> CheckedLayers(NativeAnnotationBounds visible, CancellationToken token)
     {
         foreach (var layer in WangAnnotationRasterSource.Layers(values, visible, layers, (int)page.Page.Width, (int)page.Page.Height, token))

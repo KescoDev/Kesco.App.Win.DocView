@@ -5,10 +5,10 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Canonical DocView PDF notes retained as editable Wang records or composed separately into TIFF pixels.</summary>
+/// <summary>Канонические заметки PDF DocView, сохранённые редактируемыми записями Wang либо отдельно включаемые в пиксели TIFF.</summary>
 internal sealed partial class PdfTiffOutputSource
 {
-    /// <summary>Merges only original supported profiles, explicit targets/removals and new notes; foreign retained data fails closed.</summary>
+    /// <summary>Объединяет только исходные поддерживаемые профили, явные цели, удаления и новые заметки; посторонние сохраняемые данные вызывают отказ.</summary>
     private static ImmutableArray<NativeAnnotationEdit> ResolveLayers(FpdfPageT page, NativeOutputPage intent,
         NativeConvertedLayerBudget budget, PdfRasterWindow window, CancellationToken token)
     {
@@ -67,7 +67,7 @@ internal sealed partial class PdfTiffOutputSource
         return result.ToImmutable();
     }
 
-    /// <summary>Snaps only target-format note geometry; original points/fonts/text remain immutable in the source and draft.</summary>
+    /// <summary>Приводит к сетке только геометрию заметок целевого формата; исходные пункты, шрифты и текст остаются неизменными в источнике и черновике.</summary>
     private static NativeAnnotationEdit Project(NativeAnnotationEdit edit, NativeOutputPage intent, PdfRasterWindow window)
     {
         edit.Validate(); var bounds = edit.Bounds;
@@ -80,7 +80,7 @@ internal sealed partial class PdfTiffOutputSource
         result.Validate(); return result;
     }
 
-    /// <summary>Preserves only unambiguous authored UTC timestamps; absent date is assigned at first TIFF preparation by Wang writer.</summary>
+    /// <summary>Сохраняет только однозначное авторское время UTC; при отсутствии дату назначает средство записи Wang во время первой подготовки TIFF.</summary>
     private static int? CreationTime(FpdfAnnotationT annotation)
     {
         string? value = PdfAnnotationMetadataReader.ReadString(annotation, "CreationDate", 32, strict: true);

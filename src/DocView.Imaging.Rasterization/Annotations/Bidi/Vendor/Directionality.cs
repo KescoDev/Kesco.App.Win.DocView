@@ -24,9 +24,7 @@ using System.Threading.Tasks;
 
 namespace DocView.Imaging.Rasterization.BidiVendor
 {
-    /// <summary>
-    /// Unicode directionality classes
-    /// </summary>
+    /// <summary>Классы направленности Unicode.</summary>
     /// <remarks>
     /// Note, these need to match those used by the JavaScript script that
     /// generates the .trie resources

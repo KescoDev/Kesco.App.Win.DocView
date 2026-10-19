@@ -8,12 +8,12 @@ using DocView.Imaging.Rasterization;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>One-shot private stdio host for immutable working-copy preparation and bounded metadata batches.</summary>
+/// <summary>Однократный закрытый процесс стандартных потоков для подготовки неизменной рабочей копии и ограниченных наборов метаданных.</summary>
 /// <remarks>Owned by the parent artifact provider; no DB/UI access. Stdout contains framed JSON only.
 /// Parent deadline/cancellation terminates this process and owns any resulting partial file cleanup.</remarks>
 internal static class SourcePreparationHost
 {
-    /// <summary>Reads one bounded request and exits after Ready/Error; ordinary errors omit native messages and paths.</summary>
+    /// <summary>Читает ограниченный запрос и завершается после Ready или Error; обычные ошибки исключают системные сообщения и пути.</summary>
     internal static int Run(bool heldSource = false)
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -61,7 +61,7 @@ internal static class SourcePreparationHost
     }
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern SafeFileHandle ReOpenFile(SafeFileHandle original, uint access, uint share, uint flags);
-    /// <summary>Frames only bounded metadata; no whole document/raster buffer crosses the pipe.</summary>
+    /// <summary>Формирует только ограниченные пакеты метаданных; буфер всего документа и растра не пересекает канал.</summary>
     private static void Write(Stream output, byte[] prefix, SourcePreparationReply reply)
     {
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(reply);

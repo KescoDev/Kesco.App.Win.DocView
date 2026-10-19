@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Streaming opaque PNG8 container/color admission for native TIFF and pre-resampling mono conversion.</summary>
+/// <summary>Потоковый допуск непрозрачного контейнера PNG8 и цвета для вывода TIFF средствами формата и монохромного преобразования до изменения размера.</summary>
 /// <remarks>Borrows the sealed source, validates all chunk CRCs without keeping IDAT/text contents, and never
 /// decodes pixels. PNG transparency/profile/precision/animation features outside the current native contract
 /// fail before output creation. Actual sample decoding remains the isolated Skia adapter; original bytes stay intact.</remarks>
@@ -14,7 +14,7 @@ internal static class NativePngColorAdmission
     internal const long MaximumIncludedBytes = 256 * 1024 * 1024;
     private const uint Ihdr = 0x49484452, Idat = 0x49444154, Iend = 0x49454e44, Plte = 0x504c5445;
 
-    /// <summary>Rechecks the captured single-frame geometry and every byte's chunk integrity with bounded parser work.</summary>
+    /// <summary>Перепроверяет зафиксированную однокадровую геометрию и целостность блоков каждого байта при ограниченной работе разбора.</summary>
     internal static RasterEncodedPage Inspect(FileStream source, CancellationToken token)
     {
         if (source.Length is < 33 or > MaximumEncodedBytes) throw new UnsupportedDocumentFeaturesException();

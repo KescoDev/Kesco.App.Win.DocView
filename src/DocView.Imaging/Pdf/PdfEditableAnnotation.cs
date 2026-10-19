@@ -6,7 +6,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Versioned metadata for DocView-authored vector notes, separate from standard PDF author/text fields.</summary>
+/// <summary>Версионированные метаданные векторных заметок DocView, отдельные от стандартных полей автора и текста PDF.</summary>
 /// <remarks>This profile grants format capability only, never authenticity or permission. Malformed or
 /// foreign profiles stay non-editable and retain their native appearance. The captured creation orientation
 /// survives page rotations; the authoring adapter retains it when moving/resizing or changing text/style.</remarks>
@@ -24,14 +24,14 @@ internal static class PdfEditableAnnotation
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
-    /// <summary>Only style and native placement are private; Contents/T remain standard interoperable Unicode fields.</summary>
+    /// <summary>Закрытыми являются только стиль и исходное размещение; Contents/T остаются стандартными совместимыми полями Unicode.</summary>
     private sealed record Profile(int Version, string Kind, NativeAnnotationStyle Style, string? IndexLabel,
         int NativeQuarterTurns, NativePdfBox NativeBounds);
 
-    /// <summary>Supported managed metadata plus the original native orientation, never a permission or native resource.</summary>
+    /// <summary>Поддерживаемые управляемые метаданные и исходная ориентация, а не разрешение и ресурс библиотеки.</summary>
     internal sealed record Supported(NativeAnnotationMark Mark, int NativeQuarterTurns);
 
-    /// <summary>Recognizes complete supported metadata without rewriting unknown keys or treating an opaque AP as empty.</summary>
+    /// <summary>Распознаёт полные поддерживаемые метаданные без перезаписи неизвестных ключей и признания непрозрачного AP пустым.</summary>
     internal static Supported? TryRead(FpdfAnnotationT annotation, int ordinal, NativeAnnotationBounds bounds,
         string? group, string? text)
     {
@@ -59,7 +59,7 @@ internal static class PdfEditableAnnotation
         { return null; }
     }
 
-    /// <summary>Writes only our supported profile and ordinary labels into a caller-owned private annotation.</summary>
+    /// <summary>Записывает только поддерживаемый нами профиль и обычные подписи в закрытую аннотацию вызывающей стороны.</summary>
     internal static void Write(FpdfAnnotationT annotation, NativeAnnotationEdit edit, NativePdfBox nativeBounds, int pageTurns)
     {
         // JSON escaping must never silently replace an invalid surrogate in private style/index metadata.
@@ -74,7 +74,7 @@ internal static class PdfEditableAnnotation
         if (edit.CreationUnixSeconds is { } created) SetString(annotation, "CreationDate", CreationDate(created));
     }
 
-    /// <summary>Checks persisted authoring fields and the native Form appearance after closing/reopening output.</summary>
+    /// <summary>Проверяет сохранённые поля создания и оформление Form после закрытия и повторного открытия результата.</summary>
     /// <remarks>Pure page crop/rotation leave annotation Rect in original user space. This check deliberately
     /// uses those original coordinates and captured direction, not the later viewport or the output itself.
     /// It is a receipt integrity check, not independent-reader pixel/font fidelity acceptance.</remarks>
@@ -96,11 +96,11 @@ internal static class PdfEditableAnnotation
             throw new FileMetadataMismatchException();
     }
 
-    /// <summary>Maps a preserved positive Wang creation instant to the standard unambiguous UTC PDF date, without local timezone guesses.</summary>
+    /// <summary>Сопоставляет сохранённое положительное время создания Wang стандартной однозначной дате PDF UTC без угадывания местного часового пояса.</summary>
     private static string CreationDate(int seconds) => DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime
         .ToString("'D:'yyyyMMddHHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>Strict UTF-16 marshaling owns a bounded terminated buffer until the native setter returns.</summary>
+    /// <summary>Строгая передача UTF-16 владеет ограниченным буфером с завершающим нулём до возврата системной функции присваивания.</summary>
     private static void SetString(FpdfAnnotationT annotation, string key, string value)
     {
         if (value.Contains('\0')) throw new InvalidDataException("Invalid PDF annotation string.");

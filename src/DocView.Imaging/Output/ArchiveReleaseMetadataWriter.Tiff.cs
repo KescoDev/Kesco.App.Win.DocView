@@ -6,7 +6,7 @@ namespace DocView.Imaging;
 
 public static partial class ArchiveReleaseMetadataWriter
 {
-    /// <summary>Appends bounded replacement IFDs, preserving raw non-description entries and all strip/tile offsets.</summary>
+    /// <summary>Добавляет ограниченные заменяющие IFD, сохраняя исходные записи, кроме описания, и все смещения полос и плиток.</summary>
     /// <remarks>The caller's private file alone is writable. Old IFDs remain inert; header is changed after the complete
     /// chain is written. Each page uses one at-most-512-entry buffer. Classic TIFF II/MM only; cycles and page mismatch
     /// refuse. Replaces the description exactly as legacy SetMarkToTif; Wang/custom tags are never parsed/re-encoded.</remarks>

@@ -3,14 +3,14 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only bounded stamp decoder preserving recorded physical density and legacy color-key semantics.</summary>
+/// <summary>Ограниченный декодер штампов только рабочего процесса с сохранением записанной физической плотности и прежних правил цветового ключа.</summary>
 /// <remarks>BMP uses the managed Wang sample decoder; admitted PNG delegates pixels to a worker-local backend.
 /// No GDI, file/network IO, screen-DPI guess or source copy. Unsupported formats
 /// fail before a misleading placement preview. Encoded memory is borrowed; caller owns the single returned BGRA
 /// array. Parent job/deadline bounds process lifetime; cancellation is observed per decoded scanline.</remarks>
 public static partial class StampBitmapDecoder
 {
-    /// <summary>Decodes one selected definition or the fixed DSP artwork; signature kind/authority remain outside imaging.</summary>
+    /// <summary>Декодирует выбранное определение или постоянное оформление ДСП; вид подписи и полномочия остаются вне обработки изображений.</summary>
     public static StampBitmap Decode(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token,
         IPngRasterDecoder? pngDecoder = null)
     {

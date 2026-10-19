@@ -4,7 +4,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Replaces an explicitly mono PDF base with lossless legacy-grid samples, retaining separate annotation layers.</summary>
+/// <summary>Заменяет явно монохромную основу PDF исходными отсчётами прежней сетки без потерь, сохраняя отдельные слои аннотаций.</summary>
 /// <remarks>Called by preview and output inside a supervised native worker, before note authoring/visibility/Burn.
 /// Borrows an already initialized document/page; only the caller's private copy may be mutated. The caller
 /// discards that copy on any failure. Owns a bounded native ROI bitmap, one hash row and an uninserted image;
@@ -14,10 +14,10 @@ internal static class PdfMonochromePage
 {
     private const int MaximumObjects = 16_384;
 
-    /// <summary>Checks the source-grid ROI allocation before native/file access; duplicates count independently at the request owner.</summary>
+    /// <summary>Проверяет память области исходной сетки до системного и файлового доступа; дубликаты отдельно учитывает владелец запроса.</summary>
     internal static long PixelCount(NativeEditingPage page, PageRenderRegion crop) => PdfBaseRaster.Describe(page, crop).Pixels;
 
-    /// <summary>Converts only base content using DIV-091 before resampling; the caller keeps the returned RGB evidence for closed reopen.</summary>
+    /// <summary>Преобразует только основное содержимое по согласованным правилам до изменения размера; вызывающая сторона сохраняет возвращённое подтверждение RGB для повторного открытия закрытого файла.</summary>
     internal static PdfRasterSource.PixelProof Apply(FpdfDocumentT document, FpdfPageT page,
         NativeEditingPage prepared, PageRenderRegion crop, NativePixelColor color, CancellationToken token)
     {
@@ -60,7 +60,7 @@ internal static class PdfMonochromePage
         finally { if (!inserted) fpdf_edit.FPDFPageObjDestroy(image); }
     }
 
-    /// <summary>Converts native opaque BGRx samples inplace, hashing exact resulting RGB with one cleared managed row.</summary>
+    /// <summary>Преобразует непрозрачные исходные отсчёты BGRx на месте, хешируя точный итоговый RGB одной очищенной управляемой строкой.</summary>
     private static unsafe PdfRasterSource.PixelProof Convert(FpdfBitmapT bitmap, PdfRasterWindow window,
         NativePixelColor color, CancellationToken token)
     {
@@ -91,7 +91,7 @@ internal static class PdfMonochromePage
         finally { Array.Clear(row); }
     }
 
-    /// <summary>Destroys each transferred original base object; borrowed annotation/AP handles remain untouched.</summary>
+    /// <summary>Уничтожает каждый переданный исходный объект основы; заимствованные дескрипторы аннотаций и AP не меняются.</summary>
     private static void RemoveBase(FpdfPageT page, int count, CancellationToken token)
     {
         for (int index = count - 1; index >= 0; index--)

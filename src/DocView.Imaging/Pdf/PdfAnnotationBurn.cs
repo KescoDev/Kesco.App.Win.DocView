@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only explicit Burn of admitted static original PDF appearances into an isolated page's native contents.</summary>
+/// <summary>Явное включение допустимых статических исходных оформлений PDF в собственное содержимое изолированной страницы только в рабочем процессе.</summary>
 /// <remarks>Called by PdfDocumentOutputWriter after explicit removals, before spatial edits. Caller owns
 /// the one-page document and may discard it on any failure; this adapter owns every page/annotation/bitmap
 /// handle and pin it creates. No whole-page raster replaces the PDF: bounded renditions only detect native
@@ -18,7 +18,7 @@ internal static class PdfAnnotationBurn
     private const int MaximumPageObjects = 16384;
     private const int AllowedFlags = 4 | 64 | 128 | 512; // Print/read-only/locked/locked-contents do not alter normal-display placement.
 
-    /// <summary>Checks retained static appearance capabilities on a borrowed private page without base rasterization or flattening.</summary>
+    /// <summary>Проверяет поддержку сохранённых статических оформлений на заимствованной закрытой странице без растеризации основы и объединения слоёв.</summary>
     /// <remarks>Used by PDF-to-TIFF admission after applying explicit authoring/removals. Native AP probes
     /// retain the enclosing process memory/deadline protection. The caller owns the page and discards its
     /// copy afterwards; write still performs the actual geometry/rendition flatten sentinel.</remarks>
@@ -33,7 +33,7 @@ internal static class PdfAnnotationBurn
         ValidateAnnotations(page, expectedAnnotations, token);
     }
 
-    /// <summary>Validates all retained layers, flattens once, reloads and verifies geometry plus a bounded exact rendition before serialization.</summary>
+    /// <summary>Проверяет все сохранённые слои, однократно объединяет, перезагружает и проверяет геометрию и ограниченное точное представление до сериализации.</summary>
     internal static void Apply(FpdfDocumentT onePage, int expectedAnnotations, CancellationToken token)
     {
         if (expectedAnnotations == 0) return;
@@ -74,7 +74,7 @@ internal static class PdfAnnotationBurn
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Rejects capabilities PDFium flatten can silently omit; probes only bounded metadata, never logs or retains decoded AP text.</summary>
+    /// <summary>Отклоняет возможности, которые объединение PDFium может скрыто пропустить; проверяет только ограниченные метаданные без журналирования и удержания декодированного текста AP.</summary>
     private static void ValidateAnnotations(FpdfPageT page, int expected, CancellationToken token)
     {
         int count = fpdf_annot.FPDFPageGetAnnotCount(page);
@@ -116,7 +116,7 @@ internal static class PdfAnnotationBurn
             throw new UnsupportedDocumentFeaturesException();
     }
 
-    /// <summary>Owns at most one 1024x1024 opaque BGRA buffer and borrowed native bitmap; only a private digest survives each call.</summary>
+    /// <summary>Владеет не более чем одним непрозрачным буфером BGRA 1024×1024 и заимствованным системным битмапом; после вызова остаётся только закрытый хеш.</summary>
     private static byte[] RenditionHash(FpdfPageT page, (int Width, int Height) size, bool includeAnnotations, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); var pixels = new byte[checked(size.Width * size.Height * 4)];

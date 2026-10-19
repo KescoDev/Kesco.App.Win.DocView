@@ -5,7 +5,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Worker-only PDF page selection/order/native preparation with exclusive private output and structural reopen.</summary>
+/// <summary>Выбор, порядок и подготовка страниц PDF средствами формата только рабочего процесса с исключительным закрытым результатом и структурным повторным открытием.</summary>
 /// <remarks>The enclosing worker host/provider owns the job/deadline, source leases and registered partial
 /// output cleanup. This synchronous one-shot primitive initializes/destroys PDFium and owns all native/file handles.
 /// Never call alongside another PDFium lifetime or on the UI. It modifies no source/archive file and performs no
@@ -18,7 +18,7 @@ namespace DocView.Imaging;
 /// Broader raster/profile conversion remains a separate capability.</remarks>
 public static class PdfDocumentOutputWriter
 {
-    /// <summary>Prepares included PDF pages or an exact unchanged source copy, then closes/reopens/hashes the output.</summary>
+    /// <summary>Подготавливает включённые страницы PDF либо точную неизменную копию, затем закрывает, повторно открывает и хеширует результат.</summary>
     /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
     /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null,
@@ -71,7 +71,7 @@ public static class PdfDocumentOutputWriter
         }
     }
 
-    /// <summary>Validates the whole immutable intent before private file creation/native source access.</summary>
+    /// <summary>Проверяет полное неизменное намерение до создания закрытого файла и доступа к источнику через библиотеку.</summary>
     private static void Validate(NativeOutputPlan plan, bool streamingTiff = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -151,14 +151,14 @@ public static class PdfDocumentOutputWriter
 
     private static bool PrivatePath(string? path) => !string.IsNullOrWhiteSpace(path) && path.Length <= 2048 && Path.IsPathFullyQualified(path);
 
-    /// <summary>Preserves the exact whole original only when every included output fact requests unchanged content.</summary>
+    /// <summary>Сохраняет точный оригинал целиком, только если все сведения включённого вывода требуют неизменного содержимого.</summary>
     private static bool OriginalPassthrough(NativeOutputPlan plan) => plan.Sources.Length == 1 && plan.Pages.Length == plan.Sources[0].ExpectedPages &&
         plan.Pages.Select((page, index) => page.Page.Pdf is not null && page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
             !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers &&
             !NativePixelColorConversion.IsMonochrome(page.Color)).All(value => value);
 
-    /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
+    /// <summary>Использует временное владение каждой страницей, чтобы правки образцов библиотеки не меняли общие ресурсы источника и соседних страниц.</summary>
     private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored,
         PdfRasterSource.PixelProof?[] rasterProofs,
@@ -208,7 +208,7 @@ public static class PdfDocumentOutputWriter
         finally { fpdfview.FPDF_CloseDocument(outputDocument); }
     }
 
-    /// <summary>Rechecks prepared source semantics/ordinal layer counts before importing or mutating its private copy.</summary>
+    /// <summary>Перепроверяет правила подготовленного источника и количество слоёв до импорта и изменения закрытой копии.</summary>
     private static int ConfirmSourcePage(FpdfDocumentT document, NativeEditingPage expected)
     {
         var page = fpdfview.FPDF_LoadPage(document, expected.SourcePageIndex) ?? throw new FileMetadataMismatchException();
@@ -223,7 +223,7 @@ public static class PdfDocumentOutputWriter
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Authors retained notes and removes only explicit original ordinals on an owned private PDF page.</summary>
+    /// <summary>Создаёт сохранённые заметки и удаляет только явно заданные исходные номера на собственной закрытой странице PDF.</summary>
     /// <remarks>Shared by PDF output and PDF-to-TIFF native Burn; callers own/discard the isolated document,
     /// appearance budget and external deadline. No source mutation or permission decision occurs here.
     /// Descending removals keep original ordinals stable; authored evidence belongs to closed PDF verification.</remarks>
@@ -255,7 +255,7 @@ public static class PdfDocumentOutputWriter
         finally { fpdfview.FPDF_ClosePage(page); }
     }
 
-    /// <summary>Requires independently readable closed output, ordered dimensions/layer counts and its actual fingerprint.</summary>
+    /// <summary>Требует независимо читаемый закрытый результат, упорядоченные размеры и число слоёв и фактический отпечаток.</summary>
     private static PreparedNativeOutput Reopen(NativeOutputPlan plan, int[] counts,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored, PdfRasterSource.PixelProof?[] rasterProofs,
         NativeOutputPage?[] resolved, bool passthrough, byte[] buffer, CancellationToken token)
@@ -310,7 +310,7 @@ public static class PdfDocumentOutputWriter
         token.ThrowIfCancellationRequested(); return new(guard.Length, sha256, plan.Pages.Length, passthrough, metadata.MoveToImmutable());
     }
 
-    /// <summary>Maps original edit identities through explicit removals and checks saved metadata/AP in the reopened PDF.</summary>
+    /// <summary>Сопоставляет исходные идентификаторы правок через явные удаления и проверяет сохранённые метаданные и AP в повторно открытом PDF.</summary>
     private static void VerifyEditedLayers(FpdfPageT page, NativeOutputPage intent,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer> expected, CancellationToken token)
     {
@@ -326,7 +326,7 @@ public static class PdfDocumentOutputWriter
         }
     }
 
-    /// <summary>Computes physical evidence with the one reused bounded buffer, never storing/logging document bytes.</summary>
+    /// <summary>Вычисляет физическое подтверждение одним повторно используемым ограниченным буфером без хранения и журналирования байтов документа.</summary>
     private static string Hash(FileStream source, byte[] buffer, CancellationToken token)
     {
         source.Position = 0; using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -334,14 +334,14 @@ public static class PdfDocumentOutputWriter
         token.ThrowIfCancellationRequested(); return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    /// <summary>Owns a guarded PDF/JPEG document, raster row adapter or indexed TIFF source through closed output inspection.</summary>
+    /// <summary>Владеет защищённым документом PDF/JPEG, адаптером растровых строк либо индексированным источником TIFF до проверки закрытого результата.</summary>
     private sealed class Source(FileStream? guard, FpdfDocumentT? document, NativeEditingPage? originalPage = null,
         NativeEditingPage? convertedPage = null, IRasterTiffOutputSource? raster = null,
         INativeRasterPixelDecoder? jpegPixels = null, RasterTiffDecodeBuffer? jpegScratch = null, PdfTiffSource? tiff = null) : IDisposable
     {
         internal FileStream Guard => guard ?? throw new InvalidOperationException("Row-based source has no passthrough guard.");
 
-        /// <summary>Lends a native PDF/JPEG page or transfers one temporary cropped raster/TIFF page to the sequential writer.</summary>
+        /// <summary>Предоставляет страницу PDF/JPEG библиотеки либо передаёт временную обрезанную растровую страницу или TIFF последовательному средству записи.</summary>
         internal SelectedPage Select(NativeOutputPage intent, NativeConvertedLayerBudget budget, int? sourceCodePage, CancellationToken token)
         {
             if (tiff is not null)
@@ -367,7 +367,7 @@ public static class PdfDocumentOutputWriter
             }
             return new(document, intent);
         }
-        /// <summary>Acquires one source on first use, preserving both native/read ownership until preparation ends.</summary>
+        /// <summary>Получает источник при первом использовании, сохраняя владение ресурсами библиотеки и чтением до конца подготовки.</summary>
         /// <remarks>All failures release partial ownership. Modified crypto/form containers are refused; an exact
         /// unchanged whole-source passthrough preserves their bytes but never grants write permission (DIV-088).</remarks>
         internal static Source Open(NativeOutputSource descriptor, byte[] buffer, CancellationToken token, bool passthrough,
@@ -401,18 +401,18 @@ public static class PdfDocumentOutputWriter
             }
             catch { if (document is not null) fpdfview.FPDF_CloseDocument(document); guard.Dispose(); throw; }
         }
-        /// <summary>Releases the native document before allowing its guarded file to be retired by the caller.</summary>
+        /// <summary>Освобождает документ библиотеки до разрешения вызывающей стороне вывести защищённый файл из обращения.</summary>
         public void Dispose() { if (document is not null) fpdfview.FPDF_CloseDocument(document); raster?.Dispose(); tiff?.Dispose(); guard?.Dispose(); }
     }
 
-    /// <summary>One sequential import borrow; generated cropped raster documents are destroyed after the page is copied.</summary>
+    /// <summary>Одно последовательное заимствование импорта; созданные обрезанные растровые документы уничтожаются после копирования страницы.</summary>
     private sealed class SelectedPage(FpdfDocumentT document, NativeOutputPage intent,
         PdfRasterSource.PixelProof? proof = null, bool ownsDocument = false) : IDisposable
     {
         internal FpdfDocumentT Document => document;
         internal NativeOutputPage Intent => intent;
         internal PdfRasterSource.PixelProof? Proof => proof;
-        /// <summary>Releases only a transferred generated page; cached original source documents retain their writer owner.</summary>
+        /// <summary>Освобождает только переданную созданную страницу; кэшированные исходные документы остаются у владельца записи.</summary>
         public void Dispose() { if (ownsDocument) fpdfview.FPDF_CloseDocument(document); }
     }
 }

@@ -2,7 +2,7 @@ using PDFiumCore;
 
 namespace DocView.Imaging;
 
-/// <summary>Request-owned static AcroForm appearances; no JavaScript platform, input, actions or saving.</summary>
+/// <summary>Статическое оформление AcroForm во владении запроса; без платформы JavaScript, ввода, действий и сохранения.</summary>
 /// <remarks>PDFium renders widget appearances through FFLDraw rather than the ordinary annotation flag.
 /// The borrowed page/document outlive this owner. Callbacks and form-info allocation remain rooted until
 /// the form environment closes. Only the already-loaded page may be returned to the native engine.</remarks>

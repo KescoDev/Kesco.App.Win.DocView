@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Opaque native-size JPEG/PNG8 decode for the TIFF/mono pipeline, with no preview scaling or color-space conversion.</summary>
+/// <summary>Декодирование непрозрачных JPEG/PNG8 в исходном размере для TIFF и монохромной обработки без масштабирования просмотра и преобразования цветового пространства.</summary>
 public sealed partial class SkiaRasterPageDecoder
 {
     /// <inheritdoc/>

@@ -5,10 +5,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Private one-shot full-document group host; stdout contains bounded labels, never diagnostic content.</summary>
+/// <summary>Закрытый однократный процесс групп всего документа; stdout содержит ограниченные подписи, а не диагностическое содержимое.</summary>
 internal static class AnnotationGroupHost
 {
-    /// <summary>Owns its pipes and publishes Ready only after complete inspection; parent confirms actual zero exit.</summary>
+    /// <summary>Владеет каналами и выдаёт Ready только после полной проверки; родитель подтверждает фактический нулевой код выхода.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();

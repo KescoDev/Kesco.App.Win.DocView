@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging.Worker;
 
-/// <summary>Isolated streaming/fsync durability for a prepared artifact, with no codec, UI or database dependencies.</summary>
+/// <summary>Изолированные потоковая передача и принудительный сброс подготовленного артефакта на носитель без кодеков, интерфейса и БД.</summary>
 /// <remarks>One command owns its handles and process-wide root lock. Copying precedes exclusive file creation,
 /// independent physical hash precedes Sealed, and interrupted files remain available for exact reconciliation.
 /// Parent supplies finite process deadlines and accepts only complete acknowledgement plus actual zero exit.</remarks>
@@ -20,7 +20,7 @@ internal static class PrivateSaveArtifactHost
         RespectNullableAnnotations = true
     };
 
-    /// <summary>Reads one bounded frame plus EOF; stdout contains only a closed private acknowledgement.</summary>
+    /// <summary>Читает ограниченный пакет и конец потока; stdout содержит только закрытое подтверждение из замкнутого набора.</summary>
     internal static int Run()
     {
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
@@ -52,7 +52,7 @@ internal static class PrivateSaveArtifactHost
         catch { return 4; }
     }
 
-    /// <summary>Serializes exact owned record/file operations without recursive traversal or automatic copy replay.</summary>
+    /// <summary>Последовательно выполняет точные операции собственных записей и файлов без рекурсивного обхода и автоматического повторения копирования.</summary>
     private static PrivateSaveArtifactReply Execute(PrivateSaveArtifactRequest request)
     {
         string root = PrivateSaveArtifactProtocol.ValidateRoot(request.Root);
@@ -112,7 +112,7 @@ internal static class PrivateSaveArtifactHost
         return new(request.OperationId, descriptor.ArtifactId, Sealed: true);
     }
 
-    /// <summary>Resolves an exact sealed source for stand staging while the caller holds this store's root lock.</summary>
+    /// <summary>Определяет точный защищённый источник промежуточного размещения стенда, пока вызывающая сторона удерживает блокировку корня хранилища.</summary>
     /// <remarks>Used only by PrivateArchiveStageHost. The lock must stay held through its copy so private cleanup
     /// cannot remove the source. This check binds persisted ownership to the descriptor before any stand IO.</remarks>
     internal static string RequireSealedPath(string root, Guid operationId, PrivateSaveArtifactDescriptor expected)
@@ -126,7 +126,7 @@ internal static class PrivateSaveArtifactHost
         VerifiedArtifactFiles.Verify(source, expected); return source;
     }
 
-    /// <summary>Reads bounded scalar ownership and binds it to its GUID filename before any cleanup is allowed.</summary>
+    /// <summary>Читает ограниченное скалярное владение и связывает его с именем файла GUID до разрешения очистки.</summary>
     private static StoredRecord? ReadRecord(string path)
     {
         PrivateOwnedFileScope.RejectReparse(path);
@@ -143,7 +143,7 @@ internal static class PrivateSaveArtifactHost
         PrivateSaveArtifactProtocol.ValidateDescriptor(record.Artifact); return record;
     }
 
-    /// <summary>Flushes an exclusively created temporary record before same-directory publication under the root lock.</summary>
+    /// <summary>Сбрасывает исключительно созданную временную запись на носитель до публикации в том же каталоге под блокировкой корня.</summary>
     private static void WriteRecord(string target, StoredRecord record, bool overwrite)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(record, Json);
@@ -158,7 +158,7 @@ internal static class PrivateSaveArtifactHost
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
-    /// <summary>Non-PII ownership envelope; it cannot replay the original save request or infer server completion.</summary>
+    /// <summary>Оболочка владения без персональных данных; не повторяет исходный запрос сохранения и не делает вывод о серверном завершении.</summary>
     private sealed record StoredRecord(Guid OperationId, PrivateSaveArtifactDescriptor Artifact, string State, bool FileCreated, int Version = 1);
     private sealed class ArtifactConflictException : Exception;
     private sealed class ArtifactIncompleteException : Exception;

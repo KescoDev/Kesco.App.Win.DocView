@@ -2,14 +2,14 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Imaging;
 
-/// <summary>Native raster mono preview with source-sample conversion before bilinear viewport resampling.</summary>
+/// <summary>Монохромный просмотр растра с преобразованием исходных отсчётов до билинейного изменения размера видимой области.</summary>
 /// <remarks>PageDecoder owns the guarded stream and lends its normalized row reader. At most two crop
 /// rows (≤1.2 MB), viewport taps and one BGRA frame plus its transformed frame are held here. BMP uses direct
 /// file reads; JPEG owns a separate bounded decode scratch. The owning worker enforces the deadline;
 /// no native/UI resources, private file copies, cache entries or source mutation belong to this adapter.</remarks>
 internal static class RasterMonochromePreview
 {
-    /// <summary>Transfers one bounded opaque BGRA frame to the preview/annotation compositor; new notes retain their own colours.</summary>
+    /// <summary>Передаёт ограниченный непрозрачный кадр BGRA композиции просмотра и аннотаций; новые заметки сохраняют собственные цвета.</summary>
     internal static PageFrame Render(PageRequest request, IRasterMonochromeSource source, CancellationToken token = default)
     {
         if (request.PageIndex != 0 || request.ExpectedPages > 1 || !NativePixelColorConversion.IsMonochrome(request.Color))
@@ -56,11 +56,11 @@ internal static class RasterMonochromePreview
     }
 }
 
-/// <summary>Borrowed sealed row source shared by canonical BMP and admitted JPEG mono previews; never a cached display frame.</summary>
+/// <summary>Заимствованный защищённый источник строк, общий для канонического BMP и допустимого монохромного JPEG; не кэшированный кадр отображения.</summary>
 internal interface IRasterMonochromeSource : IDisposable
 {
-    /// <summary>Original raw dimensions/orientation; row samples themselves use the normalized grid.</summary>
+    /// <summary>Исходные необработанные размеры и ориентация; сами отсчёты строк используют нормализованную сетку.</summary>
     RasterEncodedPage Encoded { get; }
-    /// <summary>Fills one normalized BGR crop row ≤600 KiB; caller owns its exact-sized destination and reader owns source/decoder lifetime.</summary>
+    /// <summary>Заполняет нормализованную строку обрезки BGR не более 600 КиБ; вызывающая сторона владеет точно размеренным назначением, читатель — источником и декодером.</summary>
     void ReadRow(int left, int top, int columns, Span<byte> target, CancellationToken token);
 }

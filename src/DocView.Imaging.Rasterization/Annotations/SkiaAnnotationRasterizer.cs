@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace DocView.Imaging.Rasterization;
 
-/// <summary>Portable worker-only annotation compositor drawing directly into an exclusively owned bounded frame.</summary>
+/// <summary>Переносимая композиция аннотаций только рабочего процесса с рисованием прямо в исключительный кадр ограниченного размера.</summary>
 /// <remarks>Source-space layers are clipped and transformed without a full-size mark bitmap. All native
 /// surfaces/paints/pins die before return. Caller discards partial pixels on failure. No UI, filesystem,
 /// author lookup or persistence is performed; cancellation/native deadlines belong to the worker owner.</remarks>
@@ -40,7 +40,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
         finally { pin.Free(); }
     }
 
-    /// <summary>Composes mark rotation with page viewport once and scopes clipping, text transforms and image borrowing to one layer.</summary>
+    /// <summary>Однократно объединяет поворот отметки с видимой областью страницы, ограничивая обрезку, преобразования текста и заимствование изображения одним слоем.</summary>
     internal static void DrawLayer(SKCanvas canvas, AnnotationRasterLayer layer, AnnotationRasterViewport viewport,
         AnnotationTextLayout.WorkBudget textBudget, CancellationToken token, bool requireEditableEmbedding = false)
     {
@@ -65,7 +65,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
         finally { canvas.RestoreToCount(saved); }
     }
 
-    /// <summary>Borrows one producer-owned decoded DIB; no image reference or pin survives this synchronous draw.</summary>
+    /// <summary>Заимствует декодированный DIB отправителя; ссылки изображения и закреплённая память не переживают синхронное рисование.</summary>
     private static void DrawImage(SKCanvas canvas, AnnotationRasterImage image, SKRect rectangle)
     {
         var pin = GCHandle.Alloc(image.Pixels, GCHandleType.Pinned);
@@ -79,7 +79,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
         finally { pin.Free(); }
     }
 
-    /// <summary>Maps unrotated local source edges through mark RotateFlipType+1 then the captured page-to-display map.</summary>
+    /// <summary>Преобразует неповёрнутые локальные исходные края через RotateFlipType+1 отметки, затем через зафиксированное преобразование страницы в отображение.</summary>
     private static SKMatrix LocalToDevice(AnnotationRasterLayer layer, AnnotationRasterTransform viewport, float width, float height)
     {
         (double X, double Y) Map(double x, double y)
@@ -104,7 +104,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
             !double.IsFinite(value.X + value.Width) || !double.IsFinite(value.Y + value.Height) || value.Width <= 0 || value.Height <= 0)
             throw new NotSupportedException("Invalid annotation draw bounds.");
     }
-    /// <summary>Rejects invalid/over-budget native input before allocation; text and paths never appear in exception messages.</summary>
+    /// <summary>Отклоняет неверный системный ввод и превышение лимита до выделения памяти; текст и пути не попадают в сообщения исключений.</summary>
     private static void Validate(AnnotationRasterLayer layer)
     {
         ArgumentNullException.ThrowIfNull(layer); ValidateBounds(layer.Bounds);

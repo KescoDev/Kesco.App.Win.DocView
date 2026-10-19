@@ -24,9 +24,7 @@ using System.Threading.Tasks;
 
 namespace DocView.Imaging.Rasterization.BidiVendor
 {
-    /// <summary>
-    /// Unicode paired bracket types
-    /// </summary>
+    /// <summary>Типы парных скобок Unicode.</summary>
     /// <remarks>
     /// Note, these need to match those used by the JavaScript script that
     /// generates the .trie resources
