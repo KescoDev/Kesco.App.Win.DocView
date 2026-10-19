@@ -43,7 +43,7 @@ internal sealed class TiffNativeSamples : IDisposable
         catch { samples.Dispose(); throw; }
     }
 
-    /// <summary>Actual unsigned packed/Gray8 samples eligible for coverage display, without colour-management loss.</summary>
+    /// <summary>Предоставляет исходные серые или RGB-отсчёты для усреднения по площади без потери цветовых преобразований.</summary>
     internal static TiffNativeSamples? BorrowForCoverage(Tiff file, bool allowRgb = false)
     {
         var layout = TiffSampleLayout.Read(file);
@@ -56,7 +56,7 @@ internal sealed class TiffNativeSamples : IDisposable
         catch (NotSupportedException) when (rgb) { return null; } // Retain the existing RGBA block capability/budget.
     }
 
-    /// <summary>Visits each touched raw block once in source order; borrowed bytes live only during the callback.</summary>
+    /// <summary>Обходит каждый нужный блок один раз в порядке источника; байты доступны только во время вызова обработчика.</summary>
     internal void VisitBlocks(int x, int y, int w, int h, Action<byte[], int, int, int, int, int, int, bool, bool> visit,
         CancellationToken token)
     {

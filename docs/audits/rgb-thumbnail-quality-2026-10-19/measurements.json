@@ -1,0 +1,45 @@
+{
+  "SourceHashUnchanged": true,
+  "SourcePages": 100,
+  "Dimensions": [
+    1653,
+    2338
+  ],
+  "ThumbnailBounds": 110,
+  "Paired": {
+    "Before": {
+      "Samples": 300,
+      "MedianWallMs": 31.181600000309118,
+      "MedianCodecMs": 30.0,
+      "RoundTotalsMs": [
+        3263.8938000027338,
+        3186.774399996466,
+        3204.127299995889
+      ]
+    },
+    "After": {
+      "Samples": 300,
+      "MedianWallMs": 29.643249999935506,
+      "MedianCodecMs": 29.0,
+      "RoundTotalsMs": [
+        3004.7799999993003,
+        3062.8412999985812,
+        2982.6915000030567
+      ]
+    }
+  },
+  "LegacyReplay": {
+    "Pages": 100,
+    "TotalMs": 6752.146200000003,
+    "MedianMs": 64.2328
+  },
+  "QualityFirstPage": {
+    "Width": 77,
+    "Height": 110,
+    "BeforeVsLegacyRmse": 26.284348603367466,
+    "AfterVsLegacyRmse": 0.14264052841433372
+  },
+  "MeanManagedAllocation110Before": 15507006.6,
+  "MeanManagedAllocation110After": 11764358.8,
+  "SweepChangePercent": -6.260958090665492
+}

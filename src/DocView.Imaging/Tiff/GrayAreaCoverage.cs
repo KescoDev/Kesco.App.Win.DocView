@@ -1,6 +1,6 @@
 namespace DocView.Imaging;
 
-/// <summary>Exact pixel-area overlaps for gray/RGB samples, bounded output accumulators, no source BGRA.</summary>
+/// <summary>Усредняет серые и RGB-пиксели по площади перекрытия, без создания исходного изображения BGRA.</summary>
 internal sealed class GrayAreaCoverage
 {
     private readonly int sourceX, sourceY, sourceWidth, sourceHeight, width, height;
