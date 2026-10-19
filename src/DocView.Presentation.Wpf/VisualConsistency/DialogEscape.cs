@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Consumes Escape for an open popup owned by this dialog before its original cancel action.</summary>
+/// <summary>Обрабатывает Escape открытого всплывающего элемента этого диалога до исходного действия отмены.</summary>
 internal static class DialogEscape
 {
     internal static bool ClosePopup(Window window)

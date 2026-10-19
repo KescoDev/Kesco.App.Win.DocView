@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Detached marker/frame/text/note style dialog shared by TIFF and PDF editing.</summary>
+/// <summary>Отделённый диалог стиля маркера, рамки, текста и заметки, общий для редактирования TIFF и PDF.</summary>
 /// <remarks>The portable model retains complete original style, revision and bounds. This window owns
 /// no native font/image/DB resource and never commits while controls are being edited. Close/Esc cancel;
 /// OK returns one captured intent. The surface owns the finite modeless request and later command task.</remarks>
@@ -112,6 +112,6 @@ internal sealed class EditorAnnotationWindow : Window
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Refresh();
     private void Refresh() { updating = true; try { foreach (var refresh in refreshers) refresh(); } finally { updating = false; } }
-    /// <summary>Shows once; the parent owns cancellation/deadline and awaits actual Closed before dispatch.</summary>
+    /// <summary>Показывает однократно; родитель владеет отменой и сроком и ожидает фактическое Closed до отправки.</summary>
     internal Task PickAsync() { Show(); return completion.Task; }
 }

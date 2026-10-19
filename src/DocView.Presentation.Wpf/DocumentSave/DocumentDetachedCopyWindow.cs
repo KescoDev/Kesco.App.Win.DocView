@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Independent source-copy preview window with virtualized page metadata and a lazy current-page rendition.</summary>
+/// <summary>Независимое окно просмотра копии источника с виртуализированными метаданными страниц и отложенной отрисовкой текущей страницы.</summary>
 /// <remarks>Owned by the standalone root, never the original editor. The copy host awaits visible
 /// first-page readiness before transferring the sealed lease. Close joins render work/lease disposal
 /// before actual Closed; a refused cleanup retains the window for explicit retry.</remarks>
@@ -48,7 +48,7 @@ internal sealed class DocumentDetachedCopyWindow : Window, IOwnedLookupWindow
         model.PropertyChanged += Changed;
         Closed += (_, _) => closed.TrySetResult();
     }
-    /// <summary>Shows the actual window and awaits one genuine native rendition before the host's ownership acknowledgment.</summary>
+    /// <summary>Показывает фактическое окно и ожидает подлинную отрисовку средствами формата до подтверждения владения.</summary>
     internal async Task ShowReadyAsync()
     {
         Show(); await model.LoadCommand.ExecuteAsync();

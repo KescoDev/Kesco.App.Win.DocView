@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive modeless placement editor/end-work confirmation for captured documents; all actions enter the MVVM queue.</summary>
+/// <summary>Пассивный немодальный редактор размещений и подтверждение завершения работы зафиксированных документов; все действия входят в очередь MVVM.</summary>
 /// <remarks>C# visual tree, virtualized lists and tri-state checkbox binding. Owns one folder-name window;
 /// closing drains controller operations before releasing both views. No SQL or image/message processing.</remarks>
 internal sealed class WorkBatchWindow : Window
@@ -21,7 +21,7 @@ internal sealed class WorkBatchWindow : Window
     private readonly Button apply, reload, create;
     private FolderNameWindow? child;
     private bool closing, allowClose;
-    /// <summary>Builds a recognizable document-list/folder-choice dialog; end-work instead displays explicit confirmation and message choice.</summary>
+    /// <summary>Строит узнаваемый диалог списка документов и выбора папок; завершение работы вместо этого показывает явное подтверждение и выбор сообщений.</summary>
     internal WorkBatchWindow(WorkBatchViewModel controller, ILogger logger, byte readOnEndWork = 2)
     {
         LegacyParityVisuals.Dialog(this);
@@ -75,14 +75,14 @@ internal sealed class WorkBatchWindow : Window
         create.Visibility = controller.EndWork ? Visibility.Collapsed : Visibility.Visible;
         create.IsEnabled = !closing && controller.CanCreateFolderAt((folders.SelectedItem as WorkFolderChoice)?.Key);
     }
-    /// <summary>Child creation preserves captured documents and staged checkbox changes in the controller.</summary>
+    /// <summary>Создание ребёнка сохраняет зафиксированные документы и отложенные изменения флажков в контроллере.</summary>
     private void OpenCreate()
     {
         if (folders.SelectedItem is not WorkFolderChoice target) return;
         var editor = controller.BeginCreateFolder(target.Key); child = new(editor, create: true, logger: logger) { Owner = this };
         child.Closed += async (_, _) => { child = null; await controller.CompleteCreateFolderAsync(editor); UpdateState(); }; child.Show(); UpdateState();
     }
-    /// <summary>Cancels/drains without hidden modal synchronization, then queues final Close to avoid closing reentrancy.</summary>
+    /// <summary>Отменяет и завершает без скрытой модальной синхронизации, затем откладывает окончательный Close против повторного входа закрытия.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

@@ -5,15 +5,15 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Exact-content signature composition and an owned normal message composer after confirmed signing.</summary>
+/// <summary>Подключение подписей точного содержимого и собственного обычного редактора сообщения после подтверждённого подписания.</summary>
 internal sealed partial class MainWindow
 {
     private readonly Func<PreviewViewModel, Window, DocumentSignaturePanelViewModel>? signaturePanelFactory;
-    /// <summary>Source curEmpID is independent of the employee-for chosen for signing.</summary>
+    /// <summary>Исходный curEmpID независим от замещаемого сотрудника, выбранного для подписания.</summary>
     internal int? SignatureWorkspaceEmployeeId => model.SelectedFolder?.Key.EmployeeId ?? OwnEmployeeId;
-    /// <summary>Publishes an invalidation into the root's existing bounded queue; no direct or parallel refresh.</summary>
+    /// <summary>Публикует уведомление об устаревании в существующую ограниченную очередь корня без прямого и параллельного обновления.</summary>
     internal void PublishDocumentMutation(int documentId) => notifications.Publish(new(DatabaseNotificationKind.Document, DocumentId: documentId));
-    /// <summary>Opens explicit recipients for the captured signed ID even when sign-and-remove already removed its work membership.</summary>
+    /// <summary>Открывает явных получателей зафиксированного подписанного документа, даже если подписать-и-удалить уже убрало рабочую принадлежность.</summary>
     /// <remarks>The signature owner has released its history reservation. Compose/send providers recheck document
     /// visibility and the captured employee's substitution. No implicit send, pre-compose read or navigation advance.
     /// Cancellation closes/drains the actual editor and all its children before this task returns.</remarks>

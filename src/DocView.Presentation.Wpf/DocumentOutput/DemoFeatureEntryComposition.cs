@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Explicit --demo shell entries for A's independently simulated transports; never constructed for native startup.</summary>
+/// <summary>Явные пункты оболочки --demo для независимо имитируемых способов передачи; при реальном запуске не создаются.</summary>
 /// <remarks>All captures belong to this private synthetic context and never use the active archive selection.
 /// Titles state simulation; no native mailbox, printer, fax server or archive authority is supplied.
 /// Real finished producer bindings are separately verified and must replace synthetic preparation only with

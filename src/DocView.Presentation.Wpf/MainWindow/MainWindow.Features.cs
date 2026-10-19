@@ -5,7 +5,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private readonly FeatureEntryPoints? featureEntries;
-    /// <summary>Current authenticated native actor for a newly captured feature owner; never a synthetic fallback.</summary>
+    /// <summary>Текущий подтверждённый реальный исполнитель нового владельца операции без искусственной подстановки.</summary>
     internal int NativeFeatureActor => !closing && shell.OwnEmployeeId is > 0 ? shell.OwnEmployeeId.Value :
         throw new InvalidOperationException("Authenticated actor unavailable.");
     private readonly Dictionary<string, (Window View, Task Closed)> featureWindows = [];
@@ -55,7 +55,7 @@ internal sealed partial class MainWindow
         return OpenCapturedFeatureAsync(key, token =>
             DocumentFeatureRoutes61.PrintAsync(features, this, origin, document.DocumentId, image, variant, token));
     }
-    /// <summary>Captures the selected native image before any await; common menu binding is handed to its owner.</summary>
+    /// <summary>Фиксирует выбранное реальное изображение до любого ожидания; общая привязка меню передаётся владельцу.</summary>
     internal Task OpenNativeImageDeleteAsync()
     {
         if (closing || nativeSaveBusy || NativeCommandIsOpen || NativeImageDeleteFactory is not { } factory || model.Preview?.ContentContext is not { } origin || model.Preview.SelectedImage is not { } image)
@@ -63,7 +63,7 @@ internal sealed partial class MainWindow
         return OpenNativeCommandWindowAsync("ImageDelete:" + image.ImageId, [image.DocumentId],
             token => factory(this, origin, image, token));
     }
-    /// <summary>Captures exact selected native document IDs for the additive shared-menu handoff.</summary>
+    /// <summary>Фиксирует точные выбранные реальные идентификаторы документов для дополнительного подключения общего меню.</summary>
     internal Task OpenNativeArchiveMutationAsync(DocView.Presentation.Core.DocumentArchiveReviewKind kind)
     {
         if (closing || nativeSaveBusy || NativeCommandIsOpen || NativeArchiveMutationFactory is not { } factory || workspace.ReadContext is not { } origin)
@@ -77,7 +77,7 @@ internal sealed partial class MainWindow
         return OpenNativeCommandWindowAsync("ArchiveMutation:" + first, selected,
             token => factory(this, kind, origin, first, second, token));
     }
-    /// <summary>Recovery menu/log handoff uses an exact retained operation, never the current main selection.</summary>
+    /// <summary>Передача из меню и журнала восстановления использует точную удержанную операцию, а не текущий основной выбор.</summary>
     internal Task OpenNativeArchiveMutationRecoveryAsync(Guid operationId)
     {
         var factory = featureEntries?.NativeArchiveMutationRecovery ?? (nativeSave is null ? null :
@@ -87,7 +87,7 @@ internal sealed partial class MainWindow
         return OpenNativeCommandWindowAsync("NativeMutationRecovery:" + operationId.ToString("N"), [],
             token => factory(this, operationId, token));
     }
-    /// <summary>Exact historical image-delete recovery, independent of current main image/document selection.</summary>
+    /// <summary>Восстановление точного исторического удаления изображения, независимое от текущего основного выбора изображения и документа.</summary>
     internal Task OpenNativeImageDeleteRecoveryAsync(Guid operationId)
     {
         var factory = featureEntries?.NativeImageDeleteRecovery ?? (nativeSave is null ? null :
@@ -115,11 +115,11 @@ internal sealed partial class MainWindow
         return OpenCapturedFeatureAsync(key, token => history ? featureEntries!.NativeMailHistory!(this, origin, image, token) :
             featureEntries!.NativeMail!(this, origin, image, null, token));
     }
-    /// <summary>Response uses the history window's original image/context, never the later main selection.</summary>
+    /// <summary>Ответ использует исходные изображение и контекст окна истории, а не позднейший основной выбор.</summary>
     internal Task OpenNativeMailResponseAsync(DocView.Domain.DocumentReadContext origin, DocView.Domain.DocumentImageMetadata image,
         DocView.Domain.MailResponseContext response) => featureEntries?.NativeMail is not { } factory || response.ImageId != image.ImageId
         ? Task.CompletedTask : OpenCapturedFeatureAsync("Mail", token => factory(this, origin, image, response, token));
-    /// <summary>Captures one immutable source before yielding; parent close observes construction and the actual child drain.</summary>
+    /// <summary>Фиксирует неизменный источник до передачи управления; закрытие родителя наблюдает создание и фактическое завершение ребёнка.</summary>
     private Task OpenCapturedFeatureAsync(string key, Func<CancellationToken, Task<Window>> factory)
     {
         if (closing) return Task.CompletedTask;
@@ -169,7 +169,7 @@ internal sealed partial class MainWindow
         window.Closed += (_, _) => { featureWindows.Remove(key); closed.TrySetResult(); };
         window.Show(); return Task.CompletedTask;
     }
-    /// <summary>A failed child drain leaves the same child and parent alive for explicit close retry.</summary>
+    /// <summary>Неуспешное завершение ребёнка оставляет тех же ребёнка и родителя открытыми для явного повторного закрытия.</summary>
     private async Task CloseFeatureWindowsAsync()
     {
         foreach (var admission in featureAdmission.Values.ToArray()) admission.Cancel();

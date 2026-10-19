@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Detached language choice; native persistence belongs to the injected presentation owner.</summary>
+/// <summary>Отделённый выбор языка; реальное хранение принадлежит внедрённому владельцу представления.</summary>
 /// <remarks>Owner awaits CloseOwnedAsync before disposing the shared model. Cancel/X never saves;
 /// confirmed changes update owned captions without rebuilding document pages or thumbnails.</remarks>
 internal sealed class OperatorLanguageWindow : Window
@@ -73,6 +73,6 @@ internal sealed class OperatorLanguageWindow : Window
         if (choice.SelectedValue is string code && await model.SaveAsync(code)) CloseAfterSave();
     }
     private void CloseAfterSave() { saving = null; Close(); }
-    /// <summary>Observes the explicit write before owner shutdown; never abandons a dispatched operation.</summary>
+    /// <summary>Наблюдает явную запись до завершения владельца; отправленная операция не остаётся бесхозной.</summary>
     internal async Task CloseOwnedAsync() { IsEnabled = false; if (saving is not null) await saving; saving = null; Close(); }
 }

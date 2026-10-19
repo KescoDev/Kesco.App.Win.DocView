@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Lazy programmatic criterion fields; validation, original XML and fixed rules belong to the portable controller.</summary>
+/// <summary>Отложенные программные поля критериев; проверка, исходный XML и постоянные правила принадлежат переносимому контроллеру.</summary>
 internal sealed partial class FoundSearchWindow
 {
     private ListBox? criterionRows;
@@ -20,7 +20,7 @@ internal sealed partial class FoundSearchWindow
     private SearchEditorOption? editingOption;
     private bool selectingCriterion;
     private readonly Dictionary<string, Func<string>> fieldReaders = [];
-    /// <summary>Builds only the bounded option list and type selector; selected fields are constructed on demand.</summary>
+    /// <summary>Создаёт только ограниченный список параметров и выбор типа; поля выбранного элемента создаются по запросу.</summary>
     private void EnsureCriteriaEditor()
     {
         if (criterionRows is not null) return;
@@ -79,7 +79,7 @@ internal sealed partial class FoundSearchWindow
         };
         criteriaTab.Content = panel; UpdateCriteriaState();
     }
-    /// <summary>Constructs selected fields, retaining unknown legacy choice/flag values until the user explicitly changes them.</summary>
+    /// <summary>Создаёт выбранные поля, сохраняя неизвестные прежние значения выбора и признаков до явного изменения пользователем.</summary>
     private void BuildCriterionFields()
     {
         criterionFields!.Children.Clear(); fieldReaders.Clear();
@@ -131,7 +131,7 @@ internal sealed partial class FoundSearchWindow
         }
         criterionFields.IsEnabled = editingOption?.Fixed != true; UpdateCriteriaState();
     }
-    /// <summary>Publishes a new immutable option list once; status/busy notifications never rebuild hidden fields or erase selection.</summary>
+    /// <summary>Однократно выдаёт новый неизменный список параметров; уведомления статуса и занятости не перестраивают скрытые поля и не стирают выбор.</summary>
     private void UpdateCriteriaState()
     {
         if (criterionRows is null) return;
@@ -153,6 +153,6 @@ internal sealed partial class FoundSearchWindow
         applyCriterion!.IsEnabled = !controller.IsBusy && renderedDocument is not null && editingOption?.Fixed != true && criterionType.SelectedItem is SearchCriterionDescriptor;
         removeCriterion!.IsEnabled = !controller.IsBusy && editingOption is { Fixed: false };
     }
-    /// <summary>View-only caption for one controller-owned option; no XML values enter operational logs.</summary>
+    /// <summary>Название параметра контроллера только для отображения; значения XML не попадают в рабочий журнал.</summary>
     private sealed record CriterionRow(SearchEditorOption Option, string Caption);
 }

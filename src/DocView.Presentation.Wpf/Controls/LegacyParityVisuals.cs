@@ -5,13 +5,13 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Local visual primitives for the assigned Catalog/Folders/Search and main-shell visual batches.</summary>
+/// <summary>Локальные визуальные элементы каталога, папок, поиска и основной оболочки.</summary>
 /// <remarks>Explicit calls affect only the supplied view/control. There are no implicit styles, resource changes,
 /// input handlers or controller side effects. The source 8.25-point dialog font is 11 WPF device-independent units;
 /// OS DPI scaling remains WPF-owned. These helpers never change commands, focus, binding or lifetime ownership.</remarks>
 internal static class LegacyParityVisuals
 {
-    /// <summary>Applies the source dialog typography and system control background to one assigned window.</summary>
+    /// <summary>Применяет исходные шрифт диалога и системный фон элементов к явно заданному окну.</summary>
     internal static void Dialog(Window window)
     {
         ExperimentalVisualTheme.Initialize();
@@ -22,7 +22,7 @@ internal static class LegacyParityVisuals
         window.SnapsToDevicePixels = true;
     }
 
-    /// <summary>Sizes an explicitly supplied dialog action from the source AddDBDoc 87-by-27 button contract.</summary>
+    /// <summary>Задаёт размер явной кнопки диалога по исходному контракту AddDBDoc 87×27.</summary>
     /// <remarks>The system Button template retains hover/pressed/disabled/default/focus states.
     /// No command, enabled binding, default/cancel choice, event or dialog result is changed.
     /// A minimum rather than a fixed width allows translated captions to grow. Compact
@@ -40,7 +40,7 @@ internal static class LegacyParityVisuals
         return button;
     }
 
-    /// <summary>Keeps existing caption bindings while allowing long captions to occupy multiple visible lines.</summary>
+    /// <summary>Сохраняет привязки названий, разрешая длинному тексту занимать несколько видимых строк.</summary>
     internal static DataTemplate WrappedCaption()
     {
         var text = new FrameworkElementFactory(typeof(TextBlock));

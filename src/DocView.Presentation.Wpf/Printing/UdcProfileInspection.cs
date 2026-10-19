@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Read-only legacy UDC v6 COM inspection, exclusively inside the finite native-print STA helper.</summary>
+/// <summary>Чтение прежнего UDC v6 COM исключительно внутри ограниченного системного помощника печати STA.</summary>
 internal static class UdcProfileInspection
 {
     internal static UdcProfileSnapshot Read(string printerName)

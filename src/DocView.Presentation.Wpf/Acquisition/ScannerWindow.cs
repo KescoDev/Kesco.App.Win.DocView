@@ -7,10 +7,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive scanner chooser/capture view; device operations and owned page review remain in the model.</summary>
+/// <summary>Неисполняющее представление выбора сканера; операции устройства и управляемый просмотр страниц остаются в модели.</summary>
 public sealed class ScannerWindow : OwnedFeatureWindow
 {
-    /// <summary>Creates a finite chooser; closing cancels and drains its isolated scan and review owner.</summary>
+    /// <summary>Создаёт ограниченный диалог выбора; закрытие отменяет и завершает изолированное сканирование и владельца просмотра.</summary>
     public ScannerWindow(ScannerViewModel model, Func<ValueTask>? release = null) : base(model, "Сканирование", "B17.Scanner", release)
     {
         LegacyParityVisuals.Dialog(this);

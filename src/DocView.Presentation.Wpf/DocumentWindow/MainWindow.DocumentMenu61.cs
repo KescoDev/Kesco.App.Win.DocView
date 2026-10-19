@@ -29,7 +29,7 @@ internal sealed partial class MainWindow
         { documentAvailability61 = null; Apply(); });
     }
 
-    /// <summary>Composition only: reuse existing factories with the independent window's captured authority.</summary>
+    /// <summary>Только подключение: повторно использует существующие фабрики с зафиксированными полномочиями независимого окна.</summary>
     private void ConfigureDocumentMenu61(DocumentWindow window)
     {
         var key = window.SessionKey; int? actor = shell.OwnEmployeeId;
@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
     }
 }
 
-/// <summary>The same captured print/mail factory routing for the shell and its independent document windows.</summary>
+/// <summary>Одинаковая маршрутизация зафиксированных фабрик печати и почты для оболочки и независимых окон документов.</summary>
 internal static class DocumentFeatureRoutes61
 {
     internal static Task<Window> PrintAsync(FeatureEntryPoints features, Window owner, DocumentReadContext context, int id,

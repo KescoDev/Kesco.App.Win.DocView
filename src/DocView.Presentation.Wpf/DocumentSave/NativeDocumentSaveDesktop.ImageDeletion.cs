@@ -8,7 +8,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeDocumentSaveDesktop
 {
-    /// <summary>Restores exact historical image deletion after restart; the view exposes recovery, never another delete.</summary>
+    /// <summary>Восстанавливает точное историческое удаление изображения после перезапуска; представление предлагает восстановление, а не новое удаление.</summary>
     internal async Task<Window> CreateImageDeletionRecoveryWindowAsync(Window owner, Guid operationId, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); ObjectDisposedException.ThrowIf(disposed || queueStopped, this); await ReadActorAsync(token);
@@ -20,7 +20,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         try { view = new(model, logging, false) { Owner = owner }; deletionWindows.Add(view); view.Closed += (_, _) => deletionWindows.Remove(view); return view; }
         catch { await model.DisposeAsync(); throw; }
     }
-    /// <summary>Creates a real owned deletion view from full fresh facts; constructing/showing never deletes.</summary>
+    /// <summary>Создаёт реальное собственное представление удаления по полным свежим сведениям; создание и показ не удаляют.</summary>
     internal async Task<Window> CreateImageDeletionWindowAsync(Window owner, DocumentReadContext origin,
         DocumentImageMetadata capturedImage, CancellationToken token)
     {

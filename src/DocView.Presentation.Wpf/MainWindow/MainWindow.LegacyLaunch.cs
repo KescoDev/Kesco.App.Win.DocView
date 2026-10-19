@@ -14,14 +14,14 @@ internal sealed partial class MainWindow
     private OwnedTrayIcon? trayIcon;
     internal void ConfigureConsoleLaunch(Func<bool,Task<bool>> change) => consoleSwitch=change;
 
-    /// <summary>Composition installs one owned queue; commands execute only after actual workspace initialization.</summary>
+    /// <summary>Сборка зависимостей устанавливает единственную собственную очередь; команды выполняются только после фактической инициализации рабочей области.</summary>
     internal void ConfigureLegacyLaunch(LegacyLaunchDispatcher dispatcher, LegacyLaunchTargetService? targets)
     {
         Dispatcher.VerifyAccess(); if (launches is not null) throw new InvalidOperationException("Launch owner already installed.");
         launches = dispatcher; launchTargets = targets;
     }
 
-    /// <summary>Existing UI/application workflows own rights, windows, effects and dirty transitions; the parser owns none.</summary>
+    /// <summary>Существующие операции интерфейса и приложения владеют правами, окнами, действиями и переходами правок; разборщик ничем из этого не владеет.</summary>
     internal async Task<LegacyLaunchReceipt> ExecuteLegacyLaunchAsync(LegacyLaunchCommand command, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();

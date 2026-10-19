@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>B19 owned presentation extension; existing editor handlers, output and rendition code are untouched.</summary>
+/// <summary>Собственное расширение представления; существующие обработчики редактора, вывод и отрисовка не меняются.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private WorkspaceDisplayViewModel? annotationPreferences;

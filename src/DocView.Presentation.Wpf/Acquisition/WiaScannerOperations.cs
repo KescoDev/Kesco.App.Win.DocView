@@ -6,7 +6,7 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>WIA Automation operations executed only in the isolated STA native helper, never on the desktop thread.</summary>
+/// <summary>Операции WIA Automation выполняются только в изолированном системном помощнике STA, а не потоке приложения.</summary>
 /// <remarks>Device defaults are preserved unless explicitly requested. Parent job bounds memory/lifetime and
 /// cancels a blocking driver by terminating its owned helper. No CommonDialog, profile rewrite or server access.</remarks>
 internal static class WiaScannerOperations

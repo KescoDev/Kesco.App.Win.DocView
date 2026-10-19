@@ -28,7 +28,7 @@ flowchart TD
 
 - [ThumbnailProfile](../../src/DocView.Application/Content/ThumbnailProfile.cs#L4): границы растра **110×110 пикселей**, кэш **64 МиБ / 1024 записи**. Пропорции сохраняются: 1653×2338 превращается в 77×110, а не растягивается в квадрат.
 - [PageProtocol.Fit](../../src/DocView.Imaging.Contracts/Rendering/PageProtocol.cs#L114) вычисляет фактический размер. Размер рамки и размер растрового содержимого — разные величины.
-- [ThumbnailVisuals.Apply / ApplyTile](../../src/DocView.Presentation.Wpf/Content/ThumbnailVisuals.cs#L8): область изображения 110×110, плитка 126×142; общий стиль и размещение используются в обеих панелях.
+- [ThumbnailVisuals.Apply / ApplyTile](../../src/DocView.Presentation.Wpf/Content/ThumbnailVisuals.cs#L24): область изображения 110×110, плитка 126×142; общий стиль и размещение используются в обеих панелях.
 - Назначение `Thumbnail` означает основу страницы без отдельных аннотаций, подписей и штампов. Уже записанные в пиксели TIFF или основное содержимое PDF отметки остаются частью основы. Редактор учитывает физические преобразования страницы, например поворот, обрезку и цветовой режим.
 
 ## Окно просмотра
@@ -37,9 +37,9 @@ flowchart TD
 |---|---|
 | Видимая область | [ThumbnailLane.QueueViewport](../../src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs#L139) выбирает фактически созданные видимые контейнеры, не более 128. Одинаковая геометрия не создаёт повторный запрос. Очередь ёмкостью один сохраняет последнее требование. |
 | Передача запроса | [ThumbnailLane.ApplyViewportAsync](../../src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs#L172) добавляет не более двух следующих страниц для предварительной загрузки и вызывает [PreviewViewModel.LoadThumbnailsAsync](../../src/DocView.Presentation.Core/PreviewViewModel/PreviewViewModel.Session.cs#L19). |
-| Сохранение готового | [ViewportThumbnailViewModel.SetViewportAsync](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L119) оставляет подходящие строки и текущую работу, восстанавливает кадры из кэша. Отменяет чтение, если страница или источник больше не нужны. |
-| Загрузка недостающего | [ViewportThumbnailViewModel.PumpAsync](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L202) последовательно загружает видимые страницы, затем предварительные. Не создаёт задачу декодирования для каждой страницы документа. |
-| Кэш и поворот | [ViewportThumbnailViewModel.Load / TryCachedFrame](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L266) ищет каноническую миниатюру в сохранённой ориентации. Дополнительный поворот получается из неё, а не из уже уменьшенного повёрнутого результата. Это исключает накопление потерь при поворотах. |
+| Сохранение готового | [ViewportThumbnailViewModel.SetViewportAsync](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L120) оставляет подходящие строки и текущую работу, восстанавливает кадры из кэша. Отменяет чтение, если страница или источник больше не нужны. |
+| Загрузка недостающего | [ViewportThumbnailViewModel.PumpAsync](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L201) последовательно загружает видимые страницы, затем предварительные. Не создаёт задачу декодирования для каждой страницы документа. |
+| Кэш и поворот | [ViewportThumbnailViewModel.Load / TryCachedFrame](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L265) ищет каноническую миниатюру в сохранённой ориентации. Дополнительный поворот получается из неё, а не из уже уменьшенного повёрнутого результата. Это исключает накопление потерь при поворотах. |
 | Получение основы | [DocumentContentCatalog.RenderThumbnailAsync](../../src/DocView.Application/Content/ThumbnailImageLoad.cs#L124) задаёт размер, поворот и назначение, проверяет полученный кадр. [DocumentSessionRegistry.RenderThumbnailAsync](../../src/DocView.Application/Content/DocumentSessionRegistry.cs#L169) ограничивает общую работу декодеров и связывает срок жизни запроса с сеансом. |
 | Межпроцессный вызов | [ProcessPageRenderer.RenderThumbnailAsync / RenderRegionCoreAsync](../../src/DocView.Infrastructure/Content/ProcessPageRenderer.cs#L52) формирует `PageRequest` для архивной копии с `Purpose=Thumbnail`. Постоянный рабочий процесс принимает запрос и возвращает заголовок с массивом пикселей. |
 | Показ | [PageThumbnail.Apply](../../src/DocView.Presentation.Core/Content/ViewportThumbnailViewModel.cs#L27) обновляет нужную строку. Привязка [ThumbnailLane.FrameConverter.Convert](../../src/DocView.Presentation.Wpf/Content/ThumbnailLane.cs#L244) получает WPF-битмап через общий кэш. |
@@ -50,7 +50,7 @@ flowchart TD
 
 1. [EditorThumbnailLane.VisiblePages](../../src/DocView.Presentation.Wpf/DocumentEditor/EditorThumbnailLane.cs#L56) получает идентификаторы видимых страниц. [DocumentEditorSurface.Demand](../../src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs#L293) передаёт их координатору [EditorViewportLoadCoordinator](../../src/DocView.Presentation.Core/DocumentEditorViewModel/EditorViewportLoadCoordinator.cs).
 2. [DocumentEditorViewModel.SetThumbnailViewportCore](../../src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Thumbnails.cs#L44) сохраняет подходящие готовые строки по физической идентичности страницы. Здесь не более 128 страниц, без предварительной загрузки соседей.
-3. [EditorThumbnailWork.PumpAsync](../../src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Thumbnails.cs#L195) сначала выполняет `PrepareEditingThumbnails`, затем `RenderEditingPage` с размером 110×110, скрытыми аннотациями и назначением `Thumbnail`. Работа последовательна; устаревший результат не принимается.
+3. [EditorThumbnailWork.PumpAsync](../../src/DocView.Presentation.Core/DocumentEditorViewModel/DocumentEditorViewModel.Thumbnails.cs#L194) сначала выполняет `PrepareEditingThumbnails`, затем `RenderEditingPage` с размером 110×110, скрытыми аннотациями и назначением `Thumbnail`. Работа последовательна; устаревший результат не принимается.
 4. [DocumentEditingSession.RenderAsync](../../src/DocView.Application/DocumentEditingSession/DocumentEditingSession.cs#L327) проверяет [EditingRenditionCache.Capture / TryGet](../../src/DocView.Application/DocumentEditingSession/EditingRenditionCache.cs#L34). Ключ миниатюры зависит от артефакта, исходной страницы, геометрии, преобразований, обрезки, включения и цветового режима. Общая ревизия графа и отдельные аннотации в этот ключ не входят.
 5. При отсутствии кадра вызывается [ProcessEditingArtifactProvider.RenderThumbnailAsync](../../src/DocView.Infrastructure/ProcessEditingArtifactProvider/ProcessEditingArtifactProvider.cs#L175). [EditingWorkerTransport.RenderAsync](../../src/DocView.Infrastructure/EditingWorkerTransport/EditingWorkerTransport.cs#L56) направляет миниатюру в постоянный сеанс декодера, без запуска нового процесса на каждую страницу.
 6. Полученный `PageFrame` сохраняется для нужной строки. [EditorThumbnailLane.PageItem.Refresh](../../src/DocView.Presentation.Wpf/DocumentEditor/EditorThumbnailLane.cs#L208) меняет `Image.Source`, только если изменился отображаемый кадр, и использует тот же `ThumbnailBitmapCache57`.
@@ -59,11 +59,11 @@ flowchart TD
 
 ## Декодер и сглаживание
 
-[Цикл ImagingWorker](../../src/DocView.Imaging.Worker/Program.cs#L49) вызывает [PageDecoder.Render](../../src/DocView.Imaging/Rendering/PageDecoder.cs#L28). Декодер проверяет запрос и исходный файл, выбирает обработчик формата, возвращает BGRA, размеры, число страниц и сведения для проверки источника. Запрос миниатюры не передаёт план отдельных аннотаций.
+[Цикл ImagingWorker](../../src/DocView.Imaging.Worker/Program.cs#L49) вызывает [PageDecoder.Render](../../src/DocView.Imaging/Rendering/PageDecoder.cs#L27). Декодер проверяет запрос и исходный файл, выбирает обработчик формата, возвращает BGRA, размеры, число страниц и сведения для проверки источника. Запрос миниатюры не передаёт план отдельных аннотаций.
 
 ### TIFF
 
-[TiffPageDecoder.Render](../../src/DocView.Imaging/Tiff/TiffPageDecoder.cs#L17) открывает нужную директорию TIFF, читает геометрию и ориентацию, вычисляет конечный размер. Обработка идёт в порядке исходных полос или плиток; многократное распаковывание полос из-за повёрнутого обхода не требуется.
+[TiffPageDecoder.Render](../../src/DocView.Imaging/Tiff/TiffPageDecoder.cs#L15) открывает нужную директорию TIFF, читает геометрию и ориентацию, вычисляет конечный размер. Обработка идёт в порядке исходных полос или плиток; многократное распаковывание полос из-за повёрнутого обхода не требуется.
 
 Для уменьшения серых TIFF и подходящих RGB8-миниатюр используется усреднение по площади:
 
@@ -77,7 +77,7 @@ flowchart TD
 
 ### PDF
 
-[PageDecoder.RenderPdf](../../src/DocView.Imaging/Rendering/PageDecoder.cs#L144) загружает нужную страницу PDFium, вычисляет размер через `PageProtocol.Fit` и вызывает `FPDF_RenderPageBitmap` сразу для небольшого выходного BGRA. Полный экранный кадр предварительно не строится. Для `Thumbnail` отдельные аннотации и отображение полей формы не включаются; основное содержимое PDF сохраняется.
+[PageDecoder.RenderPdf](../../src/DocView.Imaging/Rendering/PageDecoder.cs#L141) загружает нужную страницу PDFium, вычисляет размер через `PageProtocol.Fit` и вызывает `FPDF_RenderPageBitmap` сразу для небольшого выходного BGRA. Полный экранный кадр предварительно не строится. Для `Thumbnail` отдельные аннотации и отображение полей формы не включаются; основное содержимое PDF сохраняется.
 
 ## Кэши и создание WPF-битмапа
 
@@ -85,7 +85,7 @@ flowchart TD
 |---|---|
 | Просмотр: [DocumentRenditionCache](../../src/DocView.Application/Content/DocumentRenditionCache.cs) | Ограниченный LRU с неизменными `PageFrame`; ключ включает контекст доступа, изображение, страницу, размер, поворот и назначение. |
 | Редактор: [EditingRenditionCache](../../src/DocView.Application/DocumentEditingSession/EditingRenditionCache.cs) | Отдельная ограниченная группа миниатюр; её ключ не зависит от общей ревизии аннотаций. |
-| WPF: [ThumbnailBitmapCache57.Get](../../src/DocView.Presentation.Wpf/Content/ThumbnailBitmapCache57.cs#L15) | Слабое соответствие `PageFrame → BitmapSource`. Повторная привязка того же кадра не создаёт новый битмап. Таблица не удерживает вытесненные кадры. |
+| WPF: [ThumbnailBitmapCache57.Get](../../src/DocView.Presentation.Wpf/Content/ThumbnailBitmapCache57.cs#L14) | Слабое соответствие `PageFrame → BitmapSource`. Повторная привязка того же кадра не создаёт новый битмап. Таблица не удерживает вытесненные кадры. |
 
 При первом показе `Get` вызывает `BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, …, pixels, width * 4)` и `Freeze()`. Здесь **96 DPI — параметры WPF-битмапа**, а не изменение разрешения исходного файла. Затем `Image` вписывает его в общую область с `Stretch.Uniform`.
 

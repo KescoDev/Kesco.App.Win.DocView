@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Exact-result recovery and same-scope runtime reopening for the explicit desktop stand.</summary>
+/// <summary>Восстановление точного результата и повторное открытие среды той же области для явного стенда приложения.</summary>
 internal sealed partial class DocumentSaveStandDesktop
 {
     private readonly string? recoveryScope = recoveryDemo ? Guid.NewGuid().ToString("N") : null;
@@ -15,7 +15,7 @@ internal sealed partial class DocumentSaveStandDesktop
     private DocumentSaveRecoveryWindow? recoveryWindow;
     private int responseLost;
 
-    /// <summary>Existing simulator seam loses one explicitly selected response after canonical publication; native startup never installs it.</summary>
+    /// <summary>Существующее средство имитатора теряет один явно выбранный ответ после окончательной публикации; реальный запуск его не устанавливает.</summary>
     private Task LoseOneResponseAsync(StandSaveFaultPoint point, Guid operationId, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -94,7 +94,7 @@ internal sealed partial class DocumentSaveStandDesktop
         return true;
     }
 
-    /// <summary>Closes actual views and drains borrowed service users before their owners; failed disposal remains explicitly retryable.</summary>
+    /// <summary>Закрывает фактические представления и завершает потребителей заимствованных служб до их владельцев; неудачное освобождение можно явно повторить.</summary>
     private async Task DrainRuntimeAsync()
     {
         await DrainImageWorkflowViewsAsync();

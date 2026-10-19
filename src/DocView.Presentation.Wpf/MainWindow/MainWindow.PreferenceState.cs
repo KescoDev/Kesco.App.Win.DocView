@@ -2,11 +2,11 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    /// <summary>Read-only B19 status for owned preference views; no new functional MainWindow methods.</summary>
+    /// <summary>Статус только для чтения собственных представлений настроек без новых функциональных методов MainWindow.</summary>
     internal bool LocalProfileWritesEnabled => display.CanPersist;
-    /// <summary>Borrowed B19 profile owner; children persist defaults without changing other open windows.</summary>
+    /// <summary>Заимствованный владелец профиля; дочерние окна сохраняют исходные значения без изменения других открытых окон.</summary>
     internal DocView.Presentation.Core.WorkspaceDisplayViewModel LocalDisplayPreferences => display;
-    /// <summary>Explicitly admits source-known static column labels; bound data and SQL captions are excluded.</summary>
+    /// <summary>Явно допускает известные исходнику постоянные названия столбцов; связанные данные и SQL-названия исключены.</summary>
     internal void MarkKnownColumnCaptions()
     {
         foreach(var column in documents.Columns)

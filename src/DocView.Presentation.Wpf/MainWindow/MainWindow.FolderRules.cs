@@ -9,7 +9,7 @@ internal sealed partial class MainWindow
     private readonly System.Windows.Controls.Button folderRulesCommand;
     private bool CanOpenFolderRules => shell.CanOpenFolderRules;
 
-    /// <summary>Captures the selected authorized destination and owns rule windows until queue/children drain.</summary>
+    /// <summary>Фиксирует выбранное разрешённое назначение и владеет окнами правил до завершения очереди и детей.</summary>
     private async Task OpenFolderRulesAsync()
     {
         if (!CanOpenFolderRules || model.SelectedFolder is not { } selected) return;

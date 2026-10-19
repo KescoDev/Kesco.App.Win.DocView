@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Imageless desktop chooser borrowing the native renderer and owning its print child and preparation.</summary>
+/// <summary>Выбор приложения без изображения, заимствующий реальную отрисовку и владеющий дочерним окном печати и подготовкой.</summary>
 public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsReader readProvider, IElectronicFormPrintRenderer reportRenderer,
     IEditingArtifactRenderer artifactRenderer, IPrinterCatalog printerCatalog, bool allowSubmission,
     Func<ElectronicFormPrintTemplate, bool> supportPredicate,
@@ -30,7 +30,7 @@ public sealed class NativeElectronicFormPrintDesktop(IElectronicFormPrintFactsRe
     private readonly ILoggerFactory logging = loggingFactory;
     private readonly Func<ValueTask>? releaseOwnedResources = releaseResources;
     private readonly Func<ElectronicFormPrintTemplate, string?>? supportReason = unavailableReason;
-    /// <summary>Reads the native source and constructs an owned chooser; no renderer, printer or audit runs during construction.</summary>
+    /// <summary>Читает реальный источник и создаёт собственный диалог выбора; создание не запускает отрисовку, принтер и аудит.</summary>
     public async Task<Window> CreateAsync(Window owner, DocumentReadContext origin, int documentId, int actorId, CancellationToken token)
     {
         var facts = await reader.ReadAsync(origin, documentId, actorId, token) ?? throw new DeliveryRefusalException(DeliveryIssue.Denied);

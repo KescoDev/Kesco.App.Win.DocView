@@ -3,11 +3,11 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned property-window routing; portable shell/editor state owns capability, validation and history.</summary>
+/// <summary>Собственная маршрутизация окон свойств; переносимое состояние оболочки и редактора владеет возможностями, проверкой и историей.</summary>
 internal sealed partial class MainWindow
 {
     private readonly Func<DocumentReadContext, int, Window, DocumentPropertiesWindow>? propertiesWindowFactory;
-    /// <summary>Captures a single exact-origin card, waits actual editor closure, then refreshes attempted write outcomes.</summary>
+    /// <summary>Фиксирует единственную карточку точного источника, ожидает закрытие редактора, затем обновляет результаты предпринятой записи.</summary>
     private async Task OpenPropertiesAsync()
     {
         if (closing || !shell.CanOpenDocumentProperties || propertiesWindowFactory is null ||

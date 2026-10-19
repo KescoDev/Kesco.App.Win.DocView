@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source КодДокументаSearchForm: code entry, a single-selection list and Add/Delete on the right (256×136 client).</summary>
+/// <summary>Исходный КодДокументаSearchForm: ввод кода, список единственного выбора и Add/Delete справа, клиентская область 256×136.</summary>
 /// <remarks>Core owns ID validation and DIV-041 retention. The View owns only its detached draft and completion;
 /// OK returns a value patch, while Cancel/owner closure performs no edit or search. Lists virtualize on visibility.</remarks>
 internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
@@ -50,7 +50,7 @@ internal sealed class SearchDocumentIdsWindow : Window, IOwnedLookupWindow
         ok.Click += (_, _) => Apply(() => { result = new Dictionary<string, string> { ["value"] = draft.Value() }; Close(); });
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result); Publish();
     }
-    /// <summary>Returns only after actual close; its caller rechecks the captured source XML before applying.</summary>
+    /// <summary>Возвращается только после фактического закрытия; вызывающая сторона перепроверяет зафиксированный исходный XML до применения.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

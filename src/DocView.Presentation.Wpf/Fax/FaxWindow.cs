@@ -7,10 +7,10 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive incoming/outgoing fax list and captured properties panel; late file lookup is explicit.</summary>
+/// <summary>Пассивные список входящих и исходящих факсов и панель зафиксированных свойств; поиск позднего файла явный.</summary>
 public sealed class FaxWindow : OwnedFeatureWindow
 {
-    /// <summary>Creates one folder view; mutation buttons capture its selected row before asynchronous work.</summary>
+    /// <summary>Создаёт представление папки; кнопки изменений фиксируют выбранную строку до асинхронной работы.</summary>
     public FaxWindow(FaxViewModel model, Func<ValueTask>? release = null, IExternalListProfileStore? profiles = null)
         : this(model, release, new ExternalListProfileBinding(profiles, model.Request.Direction == FaxDirection.Incoming ? LegacyWorkspaceContext.FaxIn : LegacyWorkspaceContext.FaxOut)) { }
     private FaxWindow(FaxViewModel model, Func<ValueTask>? release, ExternalListProfileBinding profile) : base(model,

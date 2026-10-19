@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive, modeless subtree-deletion confirmation; retains legacy Yes/No/Cancel with No as the default.</summary>
+/// <summary>Пассивное немодальное подтверждение удаления поддерева с прежними «Да/Нет/Отмена» и «Нет» по умолчанию.</summary>
 /// <remarks>FolderViewModel owns the target and operation. This view renders state and awaits commands; close cancels/drains the write.</remarks>
 internal sealed class FolderDeleteWindow : Window
 {

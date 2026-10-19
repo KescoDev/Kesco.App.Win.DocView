@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped archive selector: one combo, OK and Cancel, opened from the archive root context menu.</summary>
+/// <summary>Исходный выбор архива: один раскрывающийся список, OK и Cancel из контекстного меню архивного корня.</summary>
 /// <remarks>Legacy PropertesCurrentPersonDialog uses a 178×72 client area. This View retains that composition,
 /// loads only one bounded directory page, and exposes page continuations inside the popup. No first-row
 /// default selection. Owns/drains its detached lookup controller before actual close; owner writes only after OK.</remarks>
@@ -63,11 +63,11 @@ internal sealed class CurrentOrganizationWindow : Window
         }
         finally { changing = false; }
     }
-    /// <summary>Shows the owned selector; completion follows the drained controller and actual Closed event.</summary>
+    /// <summary>Показывает собственный выбор; завершение следует после окончания контроллера и фактического события Closed.</summary>
     internal Task<int?> PickAsync() { Closed += (_, _) => completion.TrySetResult(result); Show(); return completion.Task; }
-    /// <summary>Called by the main owner; waits for lookup cancellation/drain and the actual Closed event.</summary>
+    /// <summary>Вызывается главным владельцем; ожидает отмену и завершение поиска и фактическое событие Closed.</summary>
     internal async Task CloseOwnedAsync() { Close(); await completion.Task; }
-    /// <summary>Cancel/drain avoids abandoned lookup tasks and never writes settings on dismissal.</summary>
+    /// <summary>Отмена и завершение исключают бесхозные задачи поиска и не записывают настройки при отказе от диалога.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

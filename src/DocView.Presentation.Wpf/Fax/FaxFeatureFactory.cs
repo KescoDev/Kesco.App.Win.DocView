@@ -5,10 +5,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>B-owned FaxIn/FaxOut seam with actual actor/folder ports, B13 review callback and B15 compose callback.</summary>
+/// <summary>Граница FaxIn/FaxOut с фактическими интерфейсами исполнителя и папки, вызовом проверки сохранения и составления сообщения.</summary>
 public static class FaxFeatureFactory
 {
-    /// <summary>Creates one owned fax view; unavailable save/mail/server capabilities stay explicitly disabled.</summary>
+    /// <summary>Создаёт собственное представление факсов; недоступные возможности сохранения, почты и сервера явно отключены.</summary>
     public static FaxWindow Create(Window owner, FaxPageRequest request, IDeliveryAttemptStore journal,
         IFaxWorkspaceStore store, IFaxFileLocator files, IFaxSendPreparation? preparation = null, IFaxSender? sender = null,
         Func<FaxSummary, CancellationToken, Task<DocumentSaveResult>>? save = null,

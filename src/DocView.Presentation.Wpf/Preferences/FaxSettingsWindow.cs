@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>DEP-A19 source fax draft; B admits this view only after connecting the actual fax filter consumers.</summary>
+/// <summary>Исходный черновик факсов; представление допускается только после подключения фактических потребителей фильтров факсов.</summary>
 internal sealed class FaxSettingsWindow : Window
 {
     internal async Task CloseOwnedAsync() { if (saving is not null) await saving; Close(); }

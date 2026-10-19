@@ -49,7 +49,7 @@ internal sealed partial class MainWindow
         finally { externalTreeNavigationActive = false; }
     }
 
-    /// <summary>Coalesces completed gestures into one owned capture after the new tracks have been arranged.</summary>
+    /// <summary>Объединяет завершённые жесты в одну собственную фиксацию после размещения новых областей.</summary>
     /// <remarks>DragCompleted precedes WPF layout; reading ActualWidth synchronously can persist the previous size.
     /// Loaded priority follows layout/render. Close flushes the last capture before draining the display queue.</remarks>
     private void QueueLayoutCapture(string track)
@@ -65,7 +65,7 @@ internal sealed partial class MainWindow
         }, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Flushes the last arranged manual state before shutdown disposes the local persistence owner.</summary>
+    /// <summary>Сохраняет последнее размещённое ручное состояние до освобождения владельца локального хранения при завершении.</summary>
     private void FlushLayoutCapture()
     {
         pendingLayoutCapture?.Abort(); pendingLayoutCapture = null;
@@ -75,7 +75,7 @@ internal sealed partial class MainWindow
         CaptureLayout();
         pendingLayoutTracks.Clear();
     }
-    /// <summary>Restores only already-realized tree containers after a refused guard; no timer, source read or eager expansion.</summary>
+    /// <summary>Восстанавливает только уже созданные контейнеры дерева после отказа проверки; без таймера, чтения источника и предварительного раскрытия.</summary>
     private void RestoreTreeSelection(TreeView tree, object? previous, object? rejected)
     {
         restoringTreeSelection = true;
@@ -101,7 +101,7 @@ internal sealed partial class MainWindow
         finally { restoringTreeSelection = false; }
     }
     private DocumentColumnsWindow? columnsWindow;
-    /// <summary>Restores current-page containers from portable selection while suppressing binding-generated commands.</summary>
+    /// <summary>Восстанавливает контейнеры текущей страницы по переносимому выбору с подавлением команд, созданных привязкой.</summary>
     private void SyncVisibleSelection()
     {
         if (documents is null || restoringGridSelection || workspace.IsBusy) return;
@@ -114,7 +114,7 @@ internal sealed partial class MainWindow
         finally { restoringGridSelection = false; }
     }
 
-    /// <summary>Restores local display state before navigation; model owns message visibility and all asynchronous work.</summary>
+    /// <summary>Восстанавливает локальное отображение до навигации; модель владеет видимостью сообщений и всей асинхронной работой.</summary>
     private async Task InitializeDisplayAsync(CancellationToken token)
     {
         await display.InitializeAsync(token); if (closing) return;
@@ -129,7 +129,7 @@ internal sealed partial class MainWindow
         displayReady = true; if (model.Messages is { } messages) await messages.SetVisibleAsync(layout.MessagesVisible);
         ApplyMessagePlacement(); ApplyDisplayProfile();
     }
-    /// <summary>Applies source-specific columns only when their immutable profile changes; updates sort priorities separately.</summary>
+    /// <summary>Применяет столбцы источника только при изменении неизменного профиля; приоритеты сортировки обновляет отдельно.</summary>
     private void ApplyDisplayProfile()
     {
         if (documents is null || applyingDisplay) return;
@@ -159,7 +159,7 @@ internal sealed partial class MainWindow
         finally { applyingDisplay = false; }
         ApplyExternalProfile();
     }
-    /// <summary>Captures a completed manual column reorder/resize; does not perform file I/O on the event handler.</summary>
+    /// <summary>Фиксирует завершённые ручные изменение порядка и размера столбца без файлового ввода-вывода в обработчике события.</summary>
     private void CaptureColumns()
     {
         if (!displayReady || applyingDisplay || closing) return;
@@ -177,7 +177,7 @@ internal sealed partial class MainWindow
         appliedProfile = null;
         ApplyDisplayProfile();
     }
-    /// <summary>Captures completed splitter changes into the portable layout snapshot, preserving hidden tracks.</summary>
+    /// <summary>Фиксирует завершённые изменения разделителя в переносимом снимке компоновки с сохранением скрытых областей.</summary>
     private void CaptureLayout()
     {
         if (!displayReady || legacyBody is null || legacyLeft is null || legacyRight is null || !legacyBody.IsVisible) return;
@@ -220,10 +220,10 @@ internal sealed partial class MainWindow
         Left = value.Left; Top = value.Top; Width = value.Width; Height = value.Height;
         if (value.Maximized) WindowState = WindowState.Maximized;
     }
-    /// <summary>Moves the existing InfoGrid using a local profile; all messages remain owned by MessageViewModel.</summary>
+    /// <summary>Перемещает существующий InfoGrid по локальному профилю; всеми сообщениями владеет MessageViewModel.</summary>
     private Task ChangeMessagePlacementAsync(int placement)
     { messagePlacement = placement; display.SetLayout(display.Current.Layout with { MessagePlacement = placement }); ApplyMessagePlacement(); return Task.CompletedTask; }
-    /// <summary>Opens a detached source-shaped column editor for the captured style; owner holds its lifetime.</summary>
+    /// <summary>Открывает отделённый редактор столбцов исходной компоновки зафиксированного стиля; срок жизни удерживает владелец.</summary>
     private Task OpenColumnsAsync()
     {
         if (closing || columnsWindow is not null) return Task.CompletedTask;

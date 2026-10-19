@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped borderless MenuList popup below the Links toolbar button, with Show in catalog at the bottom.</summary>
+/// <summary>Исходный всплывающий MenuList без рамки под кнопкой связей с действием показа в каталоге снизу.</summary>
 /// <remarks>Owns only its detached read controller; pin writes occur after actual closure in the main workspace.
 /// Field/type children load on expansion, direction roots are direct and never recurse through documents.
 /// Esc, deactivation and owner shutdown cancel/drain reads before completing. Separate document opening is a
@@ -118,11 +118,11 @@ internal sealed class DocumentLinksWindow : Window
         controller.PropertyChanged += Changed; Loaded += async (_, _) => { await controller.LoadAsync(); if (!closing && startCreate && editor is not null) await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync()); };
         Closed += (_, _) => { incremental.Dispose(); completion.TrySetResult(result); }; Update();
     }
-    /// <summary>Shows the owned popup; true means only an explicit Show in catalog choice after actual closure.</summary>
+    /// <summary>Показывает собственное всплывающее окно; true означает только явный выбор показа в каталоге после фактического закрытия.</summary>
     internal Task<bool> PickAsync() { Show(); return completion.Task; }
-    /// <summary>Owner shutdown awaits controller cancellation/drain and actual Closed completion.</summary>
+    /// <summary>Завершение владельца ожидает отмену и завершение контроллера и фактическое Closed.</summary>
     internal async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
-    /// <summary>Invokes only the supplied separate-content workflow for an authorized loaded leaf, then dismisses the popup.</summary>
+    /// <summary>Вызывает только переданную отдельную операцию содержимого разрешённого загруженного листа, затем закрывает всплывающее окно.</summary>
     private async Task OpenSelectedAsync()
     {
         if (closing || controller.IsBusy || openDocument is null || tree.SelectedItem is not DocumentLinkPopupNode { Item.DocumentId: { } id }) return;
@@ -145,7 +145,7 @@ internal sealed class DocumentLinksWindow : Window
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Update();
     private void CommandAvailability(object? sender, EventArgs args) { if (!closing) Update(); }
-    /// <summary>Projects bounded read state into the existing virtualized tree and bottom action; it never loads a new branch.</summary>
+    /// <summary>Показывает ограниченное состояние чтения в существующем виртуализированном дереве и нижнем действии; новые ветви не загружает.</summary>
     private void Update()
     {
         tree.ItemsSource = controller.Roots; status.Text = editor?.Status is { Length: > 0 } message ? message : controller.Status; status.Visibility = status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -153,7 +153,7 @@ internal sealed class DocumentLinksWindow : Window
         add.IsEnabled = !closing && !holding && controller.Initialized && !controller.IsBusy; tree.IsEnabled = !closing && !holding;
         if (create is not null) create.IsEnabled = !closing && !holding && !controller.IsBusy && editor!.CreateCommand.CanExecute(null);
     }
-    /// <summary>The view never abandons decoder/database-independent popup reads on deactivation or owner close.</summary>
+    /// <summary>Представление не оставляет бесхозные чтения всплывающего окна при деактивации и закрытии владельца.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

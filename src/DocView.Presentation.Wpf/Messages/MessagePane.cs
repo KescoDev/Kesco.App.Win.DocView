@@ -12,7 +12,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive two-column InfoGrid replacement in one of MainWindow's three legacy message placements.</summary>
+/// <summary>Пассивная замена двухстолбцового InfoGrid в одном из трёх прежних положений сообщений MainWindow.</summary>
 /// <remarks>Each message preserves its own underlined sender/time header and recipients/body row, including
 /// the legacy separate headers caused by unchanged oldSender/oldSent in InfoGrid. Virtualization and paging bound creation.
 /// The main window awaits actions and owns subscription cleanup; no data access, writes or timers live here.</remarks>
@@ -23,7 +23,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
     private readonly StackPanel toolbar;
     private readonly TextBlock status;
     private readonly TextBlock pageCounter;
-    /// <summary>Builds page controls and virtualized cards; run is the owning window's awaited exception boundary.</summary>
+    /// <summary>Строит управление страницами и виртуализированные карточки; run — ожидаемая граница исключений окна-владельца.</summary>
     internal MessagePane(MessageViewModel controller, Func<Func<Task>, Task> run)
     {
         this.controller = controller; DataContext = controller; Margin = new Thickness(0);
@@ -114,10 +114,10 @@ internal sealed class MessagePane : DockPanel, IDisposable
         toolbar.Visibility = controller.Offset > 0 || controller.HasMore ? Visibility.Visible : Visibility.Collapsed;
         status.Visibility = controller.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
-    /// <summary>Detaches view subscription after the owner has drained the controller.</summary>
+    /// <summary>Снимает подписку представления после завершения контроллера владельцем.</summary>
     public void Dispose() => controller.PropertyChanged -= Changed;
 
-    /// <summary>Source80-DIP sender/body columns become stacked readonly cells in narrow placements, preserving full text and pixel scrolling.</summary>
+    /// <summary>Исходные столбцы отправителя и тела по 80 DIP становятся вертикальными ячейками только для чтения в узких положениях с полным текстом и пиксельной прокруткой.</summary>
     private sealed class MessageColumns : Grid
     {
         private bool stacked;
@@ -143,7 +143,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
             return base.MeasureOverride(constraint);
         }
     }
-    /// <summary>Maps portable source color states to WPF brushes only; selected/high-contrast rows retain readable system colors.</summary>
+    /// <summary>Сопоставляет переносимые цветовые состояния только кистям WPF; выбранные и высококонтрастные строки сохраняют читаемые системные цвета.</summary>
     private sealed class MessageToneBrush : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => SystemParameters.HighContrast ? InterfaceBrushes.WindowText : value switch

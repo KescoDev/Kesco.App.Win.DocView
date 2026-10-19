@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>WPF/native form lifetime adapter borrowed by the portable electronic-form controller.</summary>
+/// <summary>Адаптер срока жизни WPF и системной формы, заимствованный переносимым контроллером электронной формы.</summary>
 /// <remarks>Owns one browser at a time, attached before asynchronous startup. Controller serializes show/clear on
 /// this visual's Dispatcher. Clear awaits the browser process/job before detaching its HWND; no native child outlives
 /// the surface. Production navigation is limited to composition's explicit origins. This is read-only B10 navigation;

@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source TextListSearchForm and inherited TemplateList composition (298×192 client).</summary>
+/// <summary>Исходные компоновки TextListSearchForm и унаследованного TemplateList с клиентской областью 298×192.</summary>
 /// <remarks>Input/Add stay above the bottom-docked list; Delete and OR/AND are on its right, with the inherited
 /// footer below. Core owns pending-vs-applied semantics and literal preservation. Visible list rows are virtualized.
 /// The parent owns the exact XML session and applies this detached patch only after OK.</remarks>
@@ -52,7 +52,7 @@ internal sealed class SearchDescriptionWindow : Window, IOwnedLookupWindow
         ok.Click += (_, _) => { result = draft.Attributes(); Close(); }; cancel.Click += (_, _) => Close();
         Closed += (_, _) => completion.TrySetResult(result); Publish();
     }
-    /// <summary>Completes on actual closure; the parent controller remains responsible for applying the captured session.</summary>
+    /// <summary>Завершается при фактическом закрытии; за применение зафиксированного сеанса отвечает родительский контроллер.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

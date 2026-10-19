@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Cancel WPF resize data before Thumb completion can apply its preview offsets.</summary>
+/// <summary>Отменяет данные изменения размера WPF до применения смещений просмотра при завершении Thumb.</summary>
 internal sealed class CancelablePreviewGridSplitter : GridSplitter
 {
     private PresentationSource? dragSource;

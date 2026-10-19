@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Development stand root binding portable commands/state to explicit standalone desktop composition.</summary>
+/// <summary>Корень стенда разработки, связывающий переносимые команды и состояние с явным отдельным подключением приложения.</summary>
 /// <remarks>No fixture, save or dependency logic lives in input handlers. The ViewModel owns requests and
 /// close decisions; platform adapter owns children/runtime. This root owns actual HWND/log flush. Refused
 /// close preserves the visible window; fatal GUI states remain subject to the external test supervisor.</remarks>
@@ -83,7 +83,7 @@ internal sealed class DocumentSaveStandWindow : Window
         closing = true; shutdown = CloseCoreAsync(); await shutdown;
     }
 
-    /// <summary>Observes portable close decision and log flush before actual HWND teardown; failure permits retry.</summary>
+    /// <summary>Наблюдает переносимое решение закрытия и сброс журнала до фактического завершения HWND; ошибка допускает повтор.</summary>
     private async Task CloseCoreAsync()
     {
         try

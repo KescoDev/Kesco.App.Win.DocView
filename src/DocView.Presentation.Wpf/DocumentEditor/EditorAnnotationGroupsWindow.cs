@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source all/own/checked/hidden note visibility dialog with a virtualized metadata-only label list.</summary>
+/// <summary>Исходный диалог видимости всех, собственных, выбранных и скрытых заметок с виртуализированным списком подписей только метаданных.</summary>
 /// <remarks>Owns its detached model and joins the author read before actual closure. The parent surface
 /// owns the finite request and applies the returned filter after closure; this window never changes
 /// image history/output. Group metadata for the full retained document loads without decoding offscreen pixels.</remarks>

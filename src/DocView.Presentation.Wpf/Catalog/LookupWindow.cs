@@ -8,12 +8,12 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Modeless owned catalog picker with a detached draft; no field changes before explicit Apply.</summary>
+/// <summary>Немодальный собственный выбор каталога с отделённым черновиком; поля не меняются до явного Apply.</summary>
 /// <remarks>Opened by search/catalog workflows. Loads names lazily, virtualizes both lists and owns/drains
 /// its portable controller on close. Cancellable asynchronous completion replaces modal synchronization.</remarks>
 internal sealed class LookupWindow : Window, IOwnedLookupWindow
 {
-    /// <summary>Shows this already owned dialog and completes only after its detached draft and controller lifetime close.</summary>
+    /// <summary>Показывает уже принадлежащий владельцу диалог и завершается после закрытия его отделённого черновика и контроллера.</summary>
     internal async Task<string?> PickAsync() { Show(); await shutdown.Completion; return result; }
     private readonly LookupViewModel controller;
     private readonly DataGrid available;
@@ -66,13 +66,13 @@ internal sealed class LookupWindow : Window, IOwnedLookupWindow
         Loaded += async (_, _) => { search.Focus(); initial = controller.SearchAsync(""); await initial; };
         Closed += (_, _) => shutdown.NotifyClosed(); Update();
     }
-    /// <summary>Opens an owned asynchronous dialog; the task completes only after its pending catalog load drains.</summary>
+    /// <summary>Открывает собственный асинхронный диалог; задача завершается только после окончания ожидающей загрузки каталога.</summary>
     internal static Task<string?> PickAsync(Window owner, LookupViewModel controller)
     {
         if (controller.Kind == LookupKind.DocumentType && controller.Format == LookupValueFormat.Types) return new TypeSelectionWindow(controller) { Owner = owner }.PickAsync();
         return new LookupWindow(controller) { Owner = owner }.PickAsync();
     }
-    /// <summary>Lets the owning View await picker shutdown before releasing shared application services.</summary>
+    /// <summary>Позволяет представлению-владельцу дождаться закрытия выбора до освобождения общих служб приложения.</summary>
     internal Task CloseOwnedAsync() { if (!closing) Close(); return shutdown.Completion; }
     Task IOwnedLookupWindow.CloseOwnedAsync() => CloseOwnedAsync();
     private Button Button(string caption, string id, Func<Task> action)

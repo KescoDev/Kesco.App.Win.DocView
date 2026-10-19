@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Explicit source-known captions only; bound/user/provider values never enter this helper.</summary>
+/// <summary>Только явные известные исходнику подписи; связанные, пользовательские значения и данные поставщика в это средство не передаются.</summary>
 internal static class DialogCaptions
 {
     internal static T Static<T>(T target, DependencyProperty property) where T : DependencyObject
@@ -22,7 +22,7 @@ internal static class DialogCaptions
         => DesktopLanguagePresentation.SetStatic(input, AutomationProperties.NameProperty, source);
     internal static T Named<T>(T input, string source) where T : UIElement
     { Name(input, source); return input; }
-    /// <summary>Use only for closed, source-owned string choices; selected values remain unchanged.</summary>
+    /// <summary>Используется только для строковых вариантов закрытого исходного набора; выбранные значения не меняются.</summary>
     internal static ComboBox StaticChoices(ComboBox input, string sourceProperty = ".")
     { input.ItemTemplate = StaticChoiceTemplate(sourceProperty); return input; }
     internal static DataTemplate StaticChoiceTemplate(string sourceProperty)
@@ -42,7 +42,7 @@ internal static class DialogCaptions
                 : DependencyProperty.UnsetValue;
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
-    /// <summary>Formats a reviewed UI resource while retaining original document/user arguments.</summary>
+    /// <summary>Форматирует проверенный ресурс интерфейса с сохранением исходных аргументов документа и пользователя.</summary>
     internal static void Format(TextBlock target, string sourceFormat, params object[] arguments)
     {
         target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Window.Language))

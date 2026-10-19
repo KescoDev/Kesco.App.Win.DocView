@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source LinkTypeDialog: two frozen document captions with the basis/result choices between them.</summary>
+/// <summary>Исходный LinkTypeDialog: два замороженных названия документов с выбором основания и результата между ними.</summary>
 internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource<CatalogLinkDirection?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -43,7 +43,7 @@ internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
     }
     private static TextBox Card(DocumentPropertySnapshot snapshot) => DialogCaptions.Named(new TextBox
     { Text = $"{snapshot.DocumentId}: {snapshot.Values.Name} {snapshot.Values.Number} {snapshot.Values.Date:dd.MM.yyyy}\n{snapshot.Values.Description}", IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, "Документ:");
-    /// <summary>Completes only after actual window closure; closing without a choice returns null.</summary>
+    /// <summary>Завершается только после фактического закрытия; закрытие без выбора возвращает null.</summary>
     internal Task<CatalogLinkDirection?> PickAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

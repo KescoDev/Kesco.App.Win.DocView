@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Read-only lists navigate and select items, never focus a clicked column or scroll it into view.</summary>
+/// <summary>Списки только для чтения переходят и выбирают элементы, не фокусируя нажатый столбец и не прокручивая его в видимую область.</summary>
 internal sealed class DocumentRowSelection60
 {
     private static readonly DependencyProperty OwnerProperty = DependencyProperty.RegisterAttached("Owner", typeof(DocumentRowSelection60), typeof(DocumentRowSelection60));

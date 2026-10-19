@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow
 {
     private DocumentPeopleViewModel? documentPeople;
-    /// <summary>Reproduces DocGrid's read-mark and person-folder context commands using captured current-page identities.</summary>
+    /// <summary>Воспроизводит команды прочтения и папок лиц DocGrid по зафиксированным идентификаторам текущей страницы.</summary>
     /// <remarks>Person names load only when that submenu opens. Dismissal cancels/drains its owned read slot;
     /// commands recheck the source context after every await. No global directory is substituted for document persons.</remarks>
     private void WireDocumentContextMenu()

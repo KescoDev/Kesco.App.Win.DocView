@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owns existing lazy directory windows and joins their actual closure before the Save owner closes.</summary>
+/// <summary>Владеет существующими отложенными окнами каталогов и ожидает фактическое закрытие до закрытия владельца сохранения.</summary>
 internal sealed class OwnedSaveDirectoryPicker(Window owner, PagedSaveDirectoryViewModel directory, ILogger logger) : IAsyncDisposable
 {
     private readonly CancellationTokenSource lifetime = new();

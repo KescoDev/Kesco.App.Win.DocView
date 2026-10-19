@@ -13,10 +13,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Actual property-window completion: refresh necessity and an explicit B13 merge handoff, not an inferred save.</summary>
+/// <summary>Фактическое завершение окна свойств: необходимость обновления и явная передача объединения сохранению, а не предполагаемое сохранение.</summary>
 internal sealed record DocumentPropertiesWindowResult(bool NeedsRefresh, DocumentPropertyMergeHandoff? Merge);
 
-/// <summary>Programmatic PropertiesDBDocDialog composition: requisites left, description/people right, rights/protection/audit below.</summary>
+/// <summary>Программная компоновка PropertiesDBDocDialog: реквизиты слева, описание и лица справа, права, защита и аудит снизу.</summary>
 /// <remarks>Owns the portable property editor and its asynchronous lifetime; Views only bind state and translate
 /// input/viewport events. Recognizable source groups and command sequence, current approximate visual target.
 /// Person names/cards are requested only while visible, with one owned coalescing UI pump plus the Core queue.
@@ -109,7 +109,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         Loaded += (_, _) => initial = InitializeAsync(); IsVisibleChanged += (_, _) => { if (IsVisible) QueuePeople(0); };
         Closed += (_, _) => completion.TrySetResult(new(viewModel.NeedsRefresh, viewModel.PendingMerge));
     }
-    /// <summary>Builds only the legacy top-left requisites: selector, optional name, number choice and date input.</summary>
+    /// <summary>Создаёт только исходные верхние левые реквизиты: выбор, необязательное имя, вариант номера и ввод даты.</summary>
     private Grid Requisites()
     {
         var grid = new Grid(); grid.ColumnDefinitions.Add(new() { Width = new GridLength(64) }); grid.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
@@ -141,7 +141,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     { var check = new CheckBox { Content = caption, ContentTemplate = LegacyParityVisuals.WrappedCaption(), Margin = new Thickness(0, 3, 0, 3) }; check.SetBinding(CheckBox.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay }); check.SetBinding(IsEnabledProperty, new Binding(enabled)); AutomationProperties.SetAutomationId(check, id); return check; }
     private static Button Action(string caption, string id, string command, double width)
     { var button = new Button { Content = caption, Width = width, Height = 26, Margin = new Thickness(5, 0, 0, 0) }; button.SetBinding(Button.CommandProperty, new Binding(command)); AutomationProperties.SetAutomationId(button, id); return button; }
-    /// <summary>Preserves the two source audit columns; the employee link opens only a captured local card, never an external profile.</summary>
+    /// <summary>Сохраняет два исходных столбца аудита; ссылка сотрудника открывает только зафиксированную локальную карточку, а не внешний профиль.</summary>
     private static StackPanel Audit(string nameCaption, string name, string dateCaption, string date, string command, string id)
     {
         var panel = new StackPanel { Margin = new Thickness(2) };
@@ -161,7 +161,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         if (viewModel.State == DocumentPropertyEditorState.MergeRequested || viewModel.State == DocumentPropertyEditorState.Viewing &&
             viewModel.LastReceipt?.Outcome is DocumentPropertyWriteOutcome.Saved or DocumentPropertyWriteOutcome.Unchanged) Close();
     }
-    /// <summary>Coalesces visual requests without timers or one fire-and-forget task per draft change.</summary>
+    /// <summary>Объединяет визуальные запросы без таймеров и отдельной бесхозной задачи на каждое изменение черновика.</summary>
     private void QueuePeople(int offset, bool force = false)
     {
         if (closing || !IsVisible || viewModel.Original is not { } original || viewModel.Draft is not { } draft) return;
@@ -186,7 +186,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
     }
     private void PersonsChanged(object? sender, PropertyChangedEventArgs args)
     { if (!closing) { personStatus.Text = viewModel.Persons.Status; peoplePrevious.IsEnabled = !viewModel.Persons.IsBusy && personOffset > 0; peopleNext.IsEnabled = !viewModel.Persons.IsBusy && viewModel.Persons.Page?.HasMore == true; } }
-    /// <summary>Returns after actual owned-window closure and all accepted editor/viewport work is drained.</summary>
+    /// <summary>Возвращается после фактического закрытия собственного окна и завершения всех принятых работ редактора и видимой области.</summary>
     internal Task<DocumentPropertiesWindowResult> ShowOwnedAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }

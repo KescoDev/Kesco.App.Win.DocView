@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Dispatcher adapter for native save continuations and the existing owned message composer.</summary>
+/// <summary>Адаптер Dispatcher для продолжений реального сохранения и существующего собственного редактора сообщений.</summary>
 /// <remarks>Root composition supplies captured current-context navigation/form/window handoffs; no SQL or
 /// save business rules live here. Callbacks return after registered ownership transfer, not an unbounded
 /// window lifetime, and honor the Application follow-up deadline. Message completion waits for actual send
@@ -18,7 +18,7 @@ internal sealed class DocumentSaveDesktopActions : IDocumentSaveDesktopActions
     private readonly Func<DocumentSaveIdentities, CancellationToken, Task<DocumentSaveIssue>> open;
     private readonly Func<DocumentSaveIdentities, bool, CancellationToken, Task<DocumentSaveIssue>> navigate, form;
 
-    /// <summary>Binds owned UI handoffs; callers explicitly supply existing root workflows, never fallback stubs.</summary>
+    /// <summary>Связывает управляемые передачи интерфейсу; вызывающая сторона явно задаёт существующие корневые операции без запасных заглушек.</summary>
     internal DocumentSaveDesktopActions(Window owner, Func<bool> available,
         Func<WorkFolderKey, int[], MessageSendViewModel> createMessage, Func<MailingListViewModel> mailing,
         Func<DocumentSaveIdentities, CancellationToken, Task<DocumentSaveIssue>> open,
@@ -51,7 +51,7 @@ internal sealed class DocumentSaveDesktopActions : IDocumentSaveDesktopActions
     public Task<DocumentSaveIssue> OpenFormAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token) =>
         OnUiAsync(() => available() && owner.IsLoaded ? form(identities, slave, token) : Task.FromResult(DocumentSaveIssue.CapabilityUnavailable), token);
 
-    /// <summary>Asynchronously transfers to the owning Dispatcher and observes the actual callback task without blocking either thread.</summary>
+    /// <summary>Асинхронно передаёт работу Dispatcher владельца и наблюдает фактическую задачу обработчика без блокировки обоих потоков.</summary>
     private async Task<T> OnUiAsync<T>(Func<Task<T>> action, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

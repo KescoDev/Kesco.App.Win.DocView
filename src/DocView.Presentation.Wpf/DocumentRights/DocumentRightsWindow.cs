@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Read-only DocUserListDialog replacement: employee and In work columns, source purpose and explicit close.</summary>
+/// <summary>Замена DocUserListDialog только для чтения: столбцы сотрудника и работы, исходное назначение и явное закрытие.</summary>
 /// <remarks>Owns its portable page ViewModel. Lists virtualize; navigation requests only one hundred-row page.
 /// Closing drains the read before completion. No grant/recipient mutations or directory names in operational logs.</remarks>
 internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
@@ -47,7 +47,7 @@ internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
         grid.SetBinding(ItemsControl.ItemsSourceProperty, new Binding("Page.Items")); panel.Children.Add(grid);
         Loaded += async (_, _) => await viewModel.LoadCommand.ExecuteAsync(); Closed += (_, _) => completion.TrySetResult();
     }
-    /// <summary>Shows the owned list and completes after read drain and actual closure.</summary>
+    /// <summary>Показывает собственный список и завершается после окончания чтения и фактического закрытия.</summary>
     internal Task ShowOwnedAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }

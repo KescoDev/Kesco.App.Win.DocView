@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
         _ => throw new ArgumentOutOfRangeException(nameof(id))
     };
 
-    /// <summary>One captured native construction/view owns command admission until its actual drain and Closed event.</summary>
+    /// <summary>Одно зафиксированное реальное создание и представление владеют допуском команд до фактического завершения и Closed.</summary>
     private async Task OpenNativeCommandWindowAsync(string key, int[] capturedDocuments, Func<CancellationToken, Task<Window>> factory)
     {
         if (closing || nativeSaveBusy || NativeCommandIsOpen) return;
@@ -84,7 +84,7 @@ internal sealed partial class MainWindow
         finally { nativeEntryPending = false; if (!closing) UpdateState(); }
     }
 
-    /// <summary>Retains the owned source and freezes user input through the original new-rendition port; never Replace.</summary>
+    /// <summary>Удерживает собственный источник и запрещает ввод через исходный интерфейс нового представления, а не Replace.</summary>
     private async Task OpenNativeCopyAsync()
     {
         if (!shell.CanExecute("Menu.NativeCopy") || NativeCopyFactory is not { } factory ||

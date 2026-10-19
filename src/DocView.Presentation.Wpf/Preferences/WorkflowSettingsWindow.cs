@@ -9,7 +9,7 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Detached original operator choices; only explicit Apply writes changed fields.</summary>
+/// <summary>Отделённый исходный выбор оператора; только явный Apply записывает изменённые поля.</summary>
 internal sealed class WorkflowSettingsWindow : Window
 {
     internal async Task CloseOwnedAsync()

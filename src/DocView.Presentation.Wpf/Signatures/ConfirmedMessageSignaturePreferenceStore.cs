@@ -4,7 +4,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>One confirmed Documents setting owner shared with message settings; never a local-profile fallback.</summary>
+/// <summary>Один подтверждённый владелец настроек Documents, общий с настройками сообщений, без подмены локальным профилем.</summary>
 internal sealed class ConfirmedMessageSignaturePreferenceStore(Func<MessageSettingsViewModel?> owner, Dispatcher dispatcher) : ISignaturePreferencesStore
 {
     public Task<bool> ReadMessageOnEndSignAsync(CancellationToken token) => OnOwnerAsync(async () =>

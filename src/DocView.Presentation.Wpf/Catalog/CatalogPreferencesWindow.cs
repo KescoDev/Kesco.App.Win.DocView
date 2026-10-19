@@ -5,10 +5,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Legacy preference dialog being edited; document and archive dates remain distinct.</summary>
+/// <summary>Редактируемый прежний диалог настроек; даты документа и архива остаются раздельными.</summary>
 internal enum CatalogPreferencesPage { Grouping, DocumentDate }
 
-/// <summary>Detached source-shaped grouping/date editor, opened from MainWindow's legacy View menu.</summary>
+/// <summary>Отделённый редактор группировки и дат по исходной компоновке, открываемый прежним меню вида MainWindow.</summary>
 /// <remarks>Mirrors SettingsGroupOrderDialog's two selectors and sublevel checkbox, or SettingsDateFiltersDialog's
 /// radio layout. Returns an immutable draft only on OK; the owner executes and observes the settings write.
 /// Modeless completion avoids modal synchronization. Closing/Escape never writes or replaces a missing value.</remarks>
@@ -67,6 +67,6 @@ internal sealed class CatalogPreferencesWindow : Window
         }
         ok.Click += (_, _) => { result = draft(); Close(); }; Closed += (_, _) => completion.TrySetResult(result);
     }
-    /// <summary>Shows the owned editor and completes after actual closure; callers await and apply the returned draft explicitly.</summary>
+    /// <summary>Показывает собственный редактор и завершается после фактического закрытия; вызывающая сторона ожидает и явно применяет возвращённый черновик.</summary>
     internal Task<CatalogPreferences?> EditAsync() { Show(); return completion.Task; }
 }

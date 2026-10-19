@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
         return true;
     }
 
-    /// <summary>A-owned file host calls this hook after retaining its column choices. No archive menu is borrowed.</summary>
+    /// <summary>Файловый владелец вызывает подключение после сохранения выбора столбцов. Архивное меню не заимствуется.</summary>
     private void PopulateExternalFileMenu60(ContextMenu menu)
     {
         if (externalFileList is null) return;

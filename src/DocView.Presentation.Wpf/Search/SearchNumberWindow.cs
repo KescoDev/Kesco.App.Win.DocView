@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source НомерSearchForm composition: number, No number checkbox, explanation and inherited footer (484×143 client).</summary>
+/// <summary>Исходный НомерSearchForm: номер, флажок отсутствия номера, объяснение и унаследованная нижняя область, клиентская область 484×143.</summary>
 /// <remarks>The explanation reflects the DIV-030 mode already stored in XML. Core owns missing/value semantics;
 /// WPF only retains disabled text and returns a detached patch. No SQL wildcard conversion happens here.</remarks>
 internal sealed class SearchNumberWindow : Window, IOwnedLookupWindow
@@ -34,7 +34,7 @@ internal sealed class SearchNumberWindow : Window, IOwnedLookupWindow
         ok.Click += (_, _) => { draft.Value = input.Text; result = draft.Attributes(); Close(); };
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result);
     }
-    /// <summary>Returns on actual closure; only the parent controller may apply the captured XML edit.</summary>
+    /// <summary>Возвращается при фактическом закрытии; только родительский контроллер применяет зафиксированную правку XML.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

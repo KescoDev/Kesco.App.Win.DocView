@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Detached global message settings; only connected consumers can be edited.</summary>
+/// <summary>Отделённые общие настройки сообщений; редактируются только подключённые потребители.</summary>
 /// <remarks>Cancel/X/defaults never write. A failed save requires reread; no automatic retry or SQL in the view.</remarks>
 internal sealed class MessageSettingsWindow : Window
 {

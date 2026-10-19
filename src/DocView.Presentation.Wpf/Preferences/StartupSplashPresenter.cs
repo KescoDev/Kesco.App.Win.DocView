@@ -9,7 +9,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Native WPF legacy cabinet splash; one Dispatcher owner, no SQL, timers, DoEvents or helper process.</summary>
+/// <summary>Системная заставка WPF с прежним шкафом: один владелец Dispatcher без SQL, таймеров, DoEvents и вспомогательного процесса.</summary>
 public sealed class StartupSplashPresenter : IStartupSplashLifecycle
 {
     private readonly Dispatcher dispatcher;
@@ -20,15 +20,15 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     private TextBlock? caption;
     private bool terminal, started;
     private string language;
-    /// <summary>Observed ContentRendered, not only Show/object creation.</summary>
+    /// <summary>Наблюдаемое ContentRendered, а не только Show и создание объекта.</summary>
     public bool HasFirstPaint { get; private set; }
-    /// <summary>Actual owned native-window closure count, at most one.</summary>
+    /// <summary>Число фактических закрытий собственного системного окна, не более одного.</summary>
     public int ClosedCount { get; private set; }
-    /// <summary>First terminal reason wins across ready/error/cancel/shutdown.</summary>
+    /// <summary>Первая конечная причина имеет приоритет среди готовности, ошибки, отмены и завершения.</summary>
     public StartupSplashCompletion? Completion { get; private set; }
-    /// <summary>Current owned splash; inspection is allowed only on its Dispatcher.</summary>
+    /// <summary>Текущая собственная заставка; проверка разрешена только в её Dispatcher.</summary>
     public Window? Window => window;
-    /// <summary>Optional observation is bounded stage metadata only, never user/provider values.</summary>
+    /// <summary>Необязательное наблюдение содержит только ограниченные метаданные стадий, а не значения пользователя и поставщика.</summary>
     public StartupSplashPresenter(Dispatcher dispatcher, string? language = "ru", Action<string>? observe = null)
     {
         dispatcher.VerifyAccess(); this.dispatcher = dispatcher; this.language = Normalize(language); this.observe = observe;

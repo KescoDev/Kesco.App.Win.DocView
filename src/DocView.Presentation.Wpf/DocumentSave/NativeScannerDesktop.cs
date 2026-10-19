@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owns the scanner adapter and lends a completed ordered batch to native B13 review, without source deletion.</summary>
+/// <summary>Владеет адаптером сканера и предоставляет завершённый упорядоченный набор проверке реального сохранения без удаления источника.</summary>
 internal static class NativeScannerDesktop
 {
     internal static Window Create(Window parent, int actor, NativeDocumentSaveDesktop save, bool captureEnabled, ILoggerFactory? logging = null,

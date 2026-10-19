@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source signer-button dialog: actor, actor plus remove-work, substitute buttons and message checkbox.</summary>
+/// <summary>Исходный диалог кнопок подписанта: исполнитель, исполнитель с удалением из работы, кнопки замещения и флажок сообщения.</summary>
 /// <remarks>Owns portable choice state; preference I/O and intent validation stay in its ViewModel. Cancel/close
 /// drains the active choice before completing. No signature/database write is performed by this window.</remarks>
 internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
@@ -54,7 +54,7 @@ internal sealed class SignatureEmployeeChoiceWindow : Window, IOwnedLookupWindow
         viewModel.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(viewModel.Result);
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing && viewModel.Result is not null) Close(); }
-    /// <summary>Completes with a selected immutable intent only after actual closure and owned preference-task drain.</summary>
+    /// <summary>Завершается выбранным неизменным намерением только после фактического закрытия и окончания собственной задачи настроек.</summary>
     internal Task<DocumentSignatureIntent?> PickAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }

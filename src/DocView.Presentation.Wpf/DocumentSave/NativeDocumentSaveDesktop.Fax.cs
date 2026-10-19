@@ -9,7 +9,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeDocumentSaveDesktop
 {
-    /// <summary>Borrows one actual fax read through capture; the outer fax window owns disposal and immutable dispatch identity.</summary>
+    /// <summary>Заимствует фактическое чтение факса на время фиксации; внешнее окно факса владеет освобождением и неизменной идентичностью отправки.</summary>
     internal Task<DocumentSaveResult> SaveFaxAsync(Window owner, int actor, FaxSummary fax, IIncomingFileRead read,
         IFaxWorkspaceStore store, Action<Guid> pinOperation, CancellationToken token)
     {
@@ -58,7 +58,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         { Backend = DocumentSaveBackend.NativeArchive };
     }
 
-    /// <summary>Read/reconcile the pinned original operation only, with no source capture, requisites recreation or resubmission.</summary>
+    /// <summary>Читает и сверяет только закреплённую исходную операцию без фиксации источника, воссоздания реквизитов и повторной отправки.</summary>
     internal Task<DocumentSaveResult> RecoverFaxAsync(int actor, Guid operation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

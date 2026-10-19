@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Actual SQL fax folder/files and shared B13 save root; owns its delivery journal and temporary reads/previews only.</summary>
+/// <summary>Фактические SQL-папки и файлы факсов и общий корень сохранения; владеет только журналом доставки и временными чтениями и просмотрами.</summary>
 /// <remarks>No telephony dispatch, invented archive identity, second save pipeline or source deletion. Pinned save
 /// operations are reconciled through the original B13 journal on repeated clicks. Failed owned cleanup retains
 /// the same window for retry; parent shutdown drains it before the borrowed native save/artifact runtime.</remarks>

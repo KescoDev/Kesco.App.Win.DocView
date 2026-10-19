@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
     private readonly CancellationTokenSource scannerStartupLifetime = new();
     private readonly CancellationTokenSource startupLifetime = new();
 
-    /// <summary>Owns the initial preferences/navigation reads before commands can capture a coherent workspace.</summary>
+    /// <summary>Владеет начальными чтениями настроек и навигации до фиксации командами согласованной рабочей области.</summary>
     /// <remarks>Loaded awaits the same task and shutdown joins it after cancelling/draining its child owners.
     /// Readiness is released even after a failed dependency so existing refresh/error recovery remains available.
     /// Catalog/read controllers retain their own cancellation/deadline contracts; no worker timeout is widened.</remarks>

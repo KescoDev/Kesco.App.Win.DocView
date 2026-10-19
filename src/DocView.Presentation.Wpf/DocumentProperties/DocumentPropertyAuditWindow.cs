@@ -5,14 +5,14 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned read-only local audit card opened by the properties ViewModel; external employee profiles remain unavailable.</summary>
+/// <summary>Собственная локальная карточка аудита только для чтения из модели свойств; внешние профили сотрудников остаются недоступны.</summary>
 /// <remarks>Uses only detached already-loaded facts. No browser, database, background task or owned native image exists.
 /// The completion signal follows actual Closed; owner cancellation uses OwnedWindowRequest to close this window.</remarks>
 internal sealed class DocumentPropertyAuditWindow : Window
 {
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>Builds bounded local fields without obtaining or inventing employee contact/profile data.</summary>
+    /// <summary>Создаёт ограниченные локальные поля без получения и выдумывания контактов и профиля сотрудника.</summary>
     internal DocumentPropertyAuditWindow(DocumentPropertyAuditCard card)
     {
         LegacyParityVisuals.Dialog(this);
@@ -51,6 +51,6 @@ internal sealed class DocumentPropertyAuditWindow : Window
         Closed += (_, _) => completion.TrySetResult();
     }
 
-    /// <summary>Shows nonmodally under the property owner and completes only after actual closure.</summary>
+    /// <summary>Показывает немодально под владельцем свойств и завершается только после фактического закрытия.</summary>
     internal Task ShowOwnedAsync() { Show(); return completion.Task; }
 }

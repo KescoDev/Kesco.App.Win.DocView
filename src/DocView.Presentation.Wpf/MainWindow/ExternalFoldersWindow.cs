@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Lazy external folder navigator retaining the actual source feature windows and their own capabilities.</summary>
+/// <summary>Отложенная навигация внешних папок с сохранением фактических окон источников и их возможностей.</summary>
 internal sealed class ExternalFoldersWindow : OwnedFeatureWindow
 {
     internal ExternalFoldersWindow(ExternalContextProjection model, string caption, Func<ValueTask>? release = null)

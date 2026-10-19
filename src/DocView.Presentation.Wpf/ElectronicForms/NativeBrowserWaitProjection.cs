@@ -5,7 +5,7 @@ using DocView.Browser.Wpf;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Projects the sole shared cursor writer into an owned foreign HWND; never owns/reset global busy counts.</summary>
+/// <summary>Передаёт состояние единственного общего владельца курсора собственному внешнему HWND; общими счётчиками занятости не владеет и не сбрасывает.</summary>
 internal sealed class NativeBrowserWaitProjection : IDisposable
 {
     private readonly NativeBrowserView browser;

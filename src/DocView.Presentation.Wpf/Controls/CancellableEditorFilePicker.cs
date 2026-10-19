@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Explicit modern Windows file choice with scoped event-driven cancellation of its owned native dialogs.</summary>
+/// <summary>Явный современный выбор файлов Windows с событийной отменой собственных системных диалогов в ограниченной области.</summary>
 /// <remarks>Called only on the editor's UI thread for user interaction, never for file processing or async
 /// synchronization. The caller supplies the finite deadline. One process/thread-filtered hook observes
 /// only this owner's #32770 dialog chain; no unrelated foreground windows are inspected/closed. Native

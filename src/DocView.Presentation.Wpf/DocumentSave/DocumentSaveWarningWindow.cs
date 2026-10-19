@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Explicit approval of captured creation warnings; no document data, mutation or provider errors are displayed.</summary>
+/// <summary>Явное одобрение зафиксированных предупреждений создания без показа данных документа, изменений и ошибок поставщика.</summary>
 /// <remarks>Owned by DocumentSaveInteraction until actual Closed. Every dismissal except the affirmative
 /// button means rejection. The interaction supplies cancellation/deadline and observes prompt teardown.</remarks>
 internal sealed class DocumentSaveWarningWindow : Window
@@ -41,10 +41,10 @@ internal sealed class DocumentSaveWarningWindow : Window
         Closed += (_, _) => closed.TrySetResult();
     }
 
-    /// <summary>Shows modeless interaction and returns only after the owned HWND actually closes.</summary>
+    /// <summary>Показывает немодальное взаимодействие и возвращается только после фактического закрытия собственного HWND.</summary>
     internal Task ReviewAsync() { Show(); return closed.Task; }
 
-    /// <summary>Maps only explicit confirmable issues; blocking/unknown issues must never become an approval prompt.</summary>
+    /// <summary>Сопоставляет только явные подтверждаемые проблемы; блокирующие и неизвестные проблемы не становятся запросом одобрения.</summary>
     private static string Label(DocumentPropertyIssue value) => value switch
     {
         DocumentPropertyIssue.MissingCustomName => "Название документа не указано.",

@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Inline editor visuals under the existing variant strip; portable pane state owns entry/leave decisions.</summary>
+/// <summary>Встроенные визуальные элементы редактора под существующей полосой вариантов; переносимое состояние панели управляет входом и выходом.</summary>
 internal sealed partial class DocumentContentSurface
 {
     private readonly ContentControl editingBody = new() { Visibility = Visibility.Collapsed };
@@ -13,12 +13,12 @@ internal sealed partial class DocumentContentSurface
     private readonly DocumentEditorPaneViewModel? inlineEditor;
     private DocumentEditorSurface? editorSurface;
     private DocumentEditorViewModel? displayedEditor;
-    /// <summary>Main workspace borrows the same pre-navigation guard used by variant switching.</summary>
+    /// <summary>Основная рабочая область заимствует ту же проверку перед переходом, что смена варианта.</summary>
     internal DocumentEditorPaneViewModel? InlineEditor => inlineEditor;
-    /// <summary>Lets the main window leave editor undo/redo keystrokes to the editor's own input bindings.</summary>
+    /// <summary>Позволяет основному окну оставить клавиши отмены и повтора редактора его собственным привязкам ввода.</summary>
     internal bool InlineEditorHasKeyboardFocus => editorSurface?.IsKeyboardFocusWithin == true;
 
-    /// <summary>Constructs the active visual once; a context mismatch hides draft pixels while retaining the explicit close action.</summary>
+    /// <summary>Однократно создаёт активное представление; несовпадение контекста скрывает пиксели черновика, сохраняя явное закрытие.</summary>
     private bool RenderEmbeddedEditor()
     {
         var model = inlineEditor?.Editor;
@@ -37,7 +37,7 @@ internal sealed partial class DocumentContentSurface
         editingBody.Visibility = Visibility.Visible; return true;
     }
 
-    /// <summary>Called and awaited by the portable pane after accepted leave, before it releases its editor VM/lease.</summary>
+    /// <summary>Вызывается и ожидается переносимой панелью после принятого выхода до освобождения модели редактора и заимствования.</summary>
     private async Task DrainEmbeddedEditorAsync(DocumentEditorViewModel model)
     {
         Dispatcher.VerifyAccess();

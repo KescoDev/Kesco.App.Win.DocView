@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Fixed-height recycled variant tiles; resizing changes columns without allocating offscreen containers.</summary>
+/// <summary>Плитки вариантов постоянной высоты с повторным использованием; изменение размера меняет столбцы без создания невидимых контейнеров.</summary>
 internal sealed class VariantTilePanel : VirtualizingPanel, IScrollInfo
 {
     internal const double TileHeight = 44;

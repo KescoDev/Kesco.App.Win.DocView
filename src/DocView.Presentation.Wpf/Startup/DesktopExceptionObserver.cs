@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>First-failure terminal shutdown; repeats cannot recursively close an already failing desktop.</summary>
+/// <summary>Конечное завершение при первой ошибке; повторы не закрывают рекурсивно уже аварийное приложение.</summary>
 internal sealed class DesktopExceptionObserver : IDisposable
 {
     private readonly System.Windows.Application application;

@@ -12,13 +12,13 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeDocumentSaveDesktop
 {
-    /// <summary>Binds stable native recovery authority before lazy initialization; no simulator or second save owner.</summary>
+    /// <summary>Связывает постоянные реальные полномочия восстановления до отложенной инициализации без имитатора и второго владельца сохранения.</summary>
     internal IAcquisitionSaveConsumer CreateAcquisitionConsumer(Window owner, int actor, NativeAcquisitionTarget? target = null) => new NativeAcquisitionConsumer(this, owner, actor, target);
 
-    /// <summary>Window-owned nonce binds a real immutable SQL capture, not a database or editor identity.</summary>
+    /// <summary>Одноразовый идентификатор окна связывает реальную неизменную фиксацию SQL, а не идентичность БД и редактора.</summary>
     internal sealed record NativeAcquisitionTarget(AcquisitionTarget Identity, DocumentMergeFacts Facts);
 
-    /// <summary>Captures an unsigned existing document before opening incoming review; never follows later shell selection.</summary>
+    /// <summary>Фиксирует существующий неподписанный документ до открытия входящей проверки; позднейший выбор оболочки не учитывает.</summary>
     internal async Task<NativeAcquisitionTarget> CaptureAcquisitionTargetAsync(DocumentReadContext origin, int documentId, int actor, CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(1));

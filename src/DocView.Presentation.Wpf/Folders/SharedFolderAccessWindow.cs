@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned owner-grant View preserving ShareWorkFolder's employee list, immediate Add/Remove and full-access checkbox.</summary>
+/// <summary>Собственное представление разрешений владельца с сохранением списка сотрудников ShareWorkFolder, немедленных Add/Remove и флажка полного доступа.</summary>
 /// <remarks>One portable controller owns every read/write. The View owns a modern local lookup child and drains it
 /// before controller disposal. Close does not undo confirmed immediate writes. No SQL or grant rules live here.</remarks>
 internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
@@ -53,7 +53,7 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
     public Task CloseOwnedAsync() { if (!closing) Close(); return completion.Task; }
     private bool Writable => !closing && !choosing && !controller.IsBusy && !controller.IsUncertain && controller.Available;
     private SharedFolderGrant[] Selected() => list.SelectedItems.Cast<SharedFolderGrant>().ToArray();
-    /// <summary>Captures the selected revisions and intended right before a queued write can render a replacement snapshot.</summary>
+    /// <summary>Фиксирует выбранные версии и желаемое право до возможного отображения заменяющего снимка при записи из очереди.</summary>
     private async void AccessChanged(object sender, RoutedEventArgs e)
     {
         if (rendering || !Writable) return;

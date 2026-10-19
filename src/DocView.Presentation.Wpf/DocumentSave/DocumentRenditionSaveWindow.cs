@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Existing-document AddDB composition: readonly requisites/persons left, image/description/links right.</summary>
+/// <summary>Исходный AddDB существующего документа: реквизиты и лица только для чтения слева, изображение, описание и связи справа.</summary>
 /// <remarks>Created only by the standalone rendition adapter with an exact captured target. The borrowed
 /// ViewModel owns save/recovery/source registration; this window joins it before actual HWND close.
 /// No image pixels, files, provider calls or target substitution live in control handlers.</remarks>
@@ -181,7 +181,7 @@ internal sealed class DocumentRenditionSaveWindow : Window, IOwnedLookupWindow
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false; shutdown = CloseCoreAsync(); await shutdown;
     }
-    /// <summary>Joins cancellation, owned prompts and one-shot save before HWND close; a failure retains this owner for retry.</summary>
+    /// <summary>Дожидается отмены, собственных предупреждений и однократного сохранения до закрытия HWND; ошибка сохраняет владельца для повтора.</summary>
     private async Task CloseCoreAsync()
     {
         try

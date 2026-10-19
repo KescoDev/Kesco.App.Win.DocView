@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>View-owned move/size lifecycle; defers only new geometry-driven image demand, never global input or rights.</summary>
+/// <summary>Жизненный цикл перемещения и размера во владении представления; откладывает только новые геометрические запросы изображения, а не общий ввод и права.</summary>
 internal static class ImageResizeGesture
 {
     internal static readonly DependencyProperty IsDeferredProperty = DependencyProperty.RegisterAttached(

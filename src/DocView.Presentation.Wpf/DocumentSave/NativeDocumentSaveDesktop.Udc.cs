@@ -15,7 +15,7 @@ internal sealed partial class NativeDocumentSaveDesktop
     private HeldUdcSaveRequestFactory? udcFactory;
     private UdcReturnWorkflow? udcReturn;
 
-    /// <summary>Private per-actor original UDC metadata; no printer/profile or SQL mutation.</summary>
+    /// <summary>Исходные закрытые метаданные UDC каждого исполнителя без изменения принтера, профиля и SQL.</summary>
     internal static async Task<FileUdcJobStore> OpenUdcStoreAsync(int actor, CancellationToken token)
     {
         if (actor <= 0) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
@@ -24,7 +24,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         return await Task.Run(() => { token.ThrowIfCancellationRequested(); Directory.CreateDirectory(path); return new FileUdcJobStore(path); }, token);
     }
 
-    /// <summary>Owns one actual callback/Return; duplicate/restart paths perform only exact original B13 recovery.</summary>
+    /// <summary>Владеет одним фактическим обратным вызовом и Return; дубликаты и перезапуск выполняют только точное исходное восстановление сохранения.</summary>
     internal Task<DocumentSaveResult> ReturnUdcAsync(Window owner, Guid intent, string? callbackPath, CancellationToken token)
     {
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -141,7 +141,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         finally { if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync(); }
     }
 
-    /// <summary>Resource-only close/retry: original TIFF/capture remain, and failures retain their actual owners.</summary>
+    /// <summary>Закрытие и повтор только ресурсов: исходные TIFF и данные сохраняются, ошибки удерживают фактических владельцев.</summary>
     private async Task ReleaseUdcAsync()
     {
         if (udcReturn is not null) { await udcReturn.DisposeAsync(); udcReturn = null; }

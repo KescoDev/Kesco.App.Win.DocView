@@ -11,7 +11,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class NativeMailDesktop
 {
-    /// <summary>Original configured EWS composition over captured edited bytes; constructor/load do not send or audit.</summary>
+    /// <summary>Исходное настроенное подключение EWS по зафиксированным отредактированным байтам; создание и загрузка не отправляют и не выполняют аудит.</summary>
     internal async Task<MailComposeWindow> CreateEditorComposerAsync(Window parent, EditorTransportOutputCapture capture,
         DocumentEditingOwnerRegistry owners, CancellationToken token)
     {

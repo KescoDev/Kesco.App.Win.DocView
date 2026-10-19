@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Resolves the currently owned editor at execution, never retaining a closed editor command.</summary>
+/// <summary>Находит текущий собственный редактор при выполнении, не удерживая команду закрытого редактора.</summary>
 internal sealed class CurrentEditorToolbarCommand(Func<bool> available, Func<ICommand?> current) : ICommand
 {
     public bool CanExecute(object? parameter) => available();

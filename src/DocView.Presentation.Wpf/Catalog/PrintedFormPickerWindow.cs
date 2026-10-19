@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source SelectPrintingFormDialog: top filter, two directory groups and bottom confirmation, 407×442 client.</summary>
+/// <summary>Исходный SelectPrintingFormDialog: верхний фильтр, две группы справочника и нижнее подтверждение, клиентская область 407×442.</summary>
 /// <remarks>Owned by SearchPrintedFormsWindow. Reads, literal matching, type scope and selection are portable Core
 /// responsibilities. This programmatic View virtualizes both lists and owns/drains its controller on close.</remarks>
 internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
@@ -76,7 +76,7 @@ internal sealed class PrintedFormPickerWindow : Window, IOwnedLookupWindow
         Loaded += async (_, _) => { if (!closing) await FilterAsync(); };
         Closed += (_, _) => completion.TrySetResult(result); Update();
     }
-    /// <summary>Keeps page navigation within the source lists; no substitute selection panel is introduced.</summary>
+    /// <summary>Сохраняет навигацию страниц внутри исходных списков; заменяющую панель выбора не добавляет.</summary>
     private void ConfigureList(ListBox list, bool isTypes)
     {
         AutomationProperties.SetAutomationId(list, isTypes ? "Found.PrintPicker.Types" : "Found.PrintPicker.Forms");

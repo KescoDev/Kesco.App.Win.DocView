@@ -16,13 +16,13 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>UI-less STA helper entry; invoke only for --native-print-worker before constructing App or any window.</summary>
+/// <summary>Вход помощника STA без интерфейса только для --native-print-worker до создания App и любого окна.</summary>
 /// <remarks>All blocking printer/XPS calls live here under the parent's finite job/process owner. No output goes to
 /// stdout/logs, no default printer/driver settings are changed, and no failed submission is repeated.</remarks>
 public static class NativePrintWorker
 {
     private static NativePrintFailureStage failureStage;
-    /// <summary>Handles exactly one authenticated local pipe command on the process's STA main thread, then exits.</summary>
+    /// <summary>Обрабатывает ровно одну подтверждённую команду локального канала в основном STA процесса, затем выходит.</summary>
     public static int Run(string pipeName)
     {
         if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA ||

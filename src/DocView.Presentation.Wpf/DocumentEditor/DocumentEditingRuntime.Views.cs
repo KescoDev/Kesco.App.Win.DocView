@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Desktop composition and finite editor-view admission; portable host retains all draft decisions.</summary>
+/// <summary>Подключение приложения и ограниченный допуск представлений редактора; переносимый владелец сохраняет все решения о черновиках.</summary>
 internal sealed partial class DocumentEditingRuntime
 {
     private readonly Dictionary<DocumentEditingOwnerKey, DocumentEditorWindow> windows = [];
@@ -19,32 +19,32 @@ internal sealed partial class DocumentEditingRuntime
     private bool reviewingShutdown;
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs;
     private Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
-    /// <summary>Binds the native fragment/SavePart route without replacing the ordinary SaveAs contract.</summary>
+    /// <summary>Связывает реальный маршрут фрагмента и SavePart без замены обычного контракта SaveAs.</summary>
     internal void ConfigureNativeSelectionSave(Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task> save) => nativeSelectionSave = save;
-    /// <summary>Typed view handoff; the view captures metadata before its owned chooser and retains its cancellation/close lifetime.</summary>
+    /// <summary>Типизированная передача представлению; оно фиксирует метаданные до собственного выбора и сохраняет срок отмены и закрытия.</summary>
     internal Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task>? CreateSelectionSaveAction(Window owner) =>
         nativeSelectionSave is null ? null : (editor, capture, selection, token) => nativeSelectionSave(owner, editor, capture, selection, token);
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeDownload;
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeEditorMail, nativeEditorPrint;
-    /// <summary>Binds immutable edited Email/Print consumers without changing dirty draft decisions or host ownership.</summary>
+    /// <summary>Связывает неизменных потребителей отредактированного Email/Print без изменения решений о правках черновика и владения редактором.</summary>
     internal void ConfigureNativeEditorMail(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> mail) => nativeEditorMail = mail;
     internal void ConfigureNativeEditorPrint(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> print) => nativeEditorPrint = print;
-    /// <summary>Binds captured current-editor output to independent native Download authority and audit.</summary>
+    /// <summary>Связывает зафиксированный вывод текущего редактора с независимыми реальными полномочиями Download и аудитом.</summary>
     internal void ConfigureNativeDownload(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> download) => nativeDownload = download;
-    /// <summary>Binds native SaveAs to the existing shared draft/provider; in-place replacement is a distinct capability.</summary>
+    /// <summary>Подключает реальный SaveAs к существующим общему черновику и поставщику; замена на месте является отдельной возможностью.</summary>
     internal void ConfigureNativeSaveAs(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> save) => nativeSaveAs = save;
     internal event EventHandler? ViewsChanged;
-    /// <summary>Bounded captured origins for notification subscriptions; they never grant present access.</summary>
+    /// <summary>Ограниченные зафиксированные источники подписок уведомлений; текущего доступа не дают.</summary>
     internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Keys.Concat(opening.Keys).Concat(embedded.Keys.Select(model => model.Key))
         .Concat(panes.Select(pane => pane.OpeningKey).OfType<DocumentEditingOwnerKey>()).Distinct();
 
-    /// <summary>Registers borrowed desktop context without starting the host before Dispatcher synchronization is installed.</summary>
+    /// <summary>Регистрирует заимствованный контекст приложения без запуска редактора до установки синхронизации Dispatcher.</summary>
     internal void ConfigureDesktop(Window owner, Func<SelectedImageFileObserver?> fileObserver)
     { applicationOwner = owner; this.fileObserver = fileObserver; }
-    /// <summary>One portable entry belongs to each readonly surface; opened editor windows belong to the runtime.</summary>
+    /// <summary>Каждой поверхности только для чтения принадлежит отдельный переносимый вход; открытые окна редактора принадлежат среде.</summary>
     internal DocumentEditorEntryViewModel CreateEntry(PreviewViewModel preview, Window owner) =>
         new(preview, (key, token) => OpenAsync(key, owner, token), logging.CreateLogger<DocumentEditorEntryViewModel>());
-    /// <summary>Readonly sign buttons consult the same shared host rather than bypassing another window's draft.</summary>
+    /// <summary>Кнопки подписи просмотра обращаются к тому же общему владельцу, не обходя черновик другого окна.</summary>
     internal ISignatureDocumentPreparation CreateSignaturePreparation(PreviewViewModel preview) =>
         new EditorAwareSignaturePreparation(preview, PrepareScopeSignatureAsync);
     private Task<EditingHostDecision> PrepareScopeSignatureAsync(DocumentSignatureScope scope, CancellationToken token)
@@ -72,7 +72,7 @@ internal sealed partial class DocumentEditingRuntime
                 logging.CreateLogger<DocumentEditingHostService>());
         }
     }
-    /// <summary>Opens/deduplicates the exact captured image, without borrowing another origin or source revision.</summary>
+    /// <summary>Открывает точное зафиксированное изображение без дубликатов и без заимствования другого источника и версии.</summary>
     /// <remarks>Caller owns the finite open task. Repeated requests join a runtime-owned admitted opening;
     /// cancelling a joining caller does not orphan the original task. At most8 openings/windows are admitted.
     /// Native copy/access work belongs to the host/provider, and readonly navigation remains independent.</remarks>
@@ -125,7 +125,7 @@ internal sealed partial class DocumentEditingRuntime
     private static void Activate(Window window)
     { if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal; window.Activate(); }
 
-    /// <summary>Reviews all common drafts before main-window teardown; Cancel restores editable windows/resources.</summary>
+    /// <summary>Проверяет все общие черновики до завершения основного окна; Cancel восстанавливает редактируемые окна и ресурсы.</summary>
     internal async Task<EditingHostDecision> PrepareShutdownAsync(CancellationToken token)
     {
         VerifyDesktop(); if (reviewingShutdown) return new(false, "Закрытие редакторов уже выполняется.");
@@ -157,7 +157,7 @@ internal sealed partial class DocumentEditingRuntime
         }
     }
 
-    /// <summary>Existing root notification queue calls this sequentially; hints invalidate, never authorize a draft.</summary>
+    /// <summary>Существующая корневая очередь уведомлений вызывает последовательно; уведомления аннулируют состояние, но не разрешают черновик.</summary>
     internal async Task ReconcileAsync(NotificationBatch batch, CancellationToken token)
     {
         VerifyDesktop(); if (reviewingShutdown || disposed) return;

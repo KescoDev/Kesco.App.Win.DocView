@@ -6,7 +6,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned nonmodal notification; B attaches once to the real desktop composition and disposes on shutdown.</summary>
+/// <summary>Собственное немодальное уведомление, однократно подключаемое к реальной сборке приложения и освобождаемое при завершении.</summary>
 public sealed class SqlErrorNotificationPresenter : IDisposable
 {
     private readonly Window owner;
@@ -18,9 +18,9 @@ public sealed class SqlErrorNotificationPresenter : IDisposable
     private Window? notification;
     private TextBlock? message;
     private bool disposed;
-    /// <summary>Overflow of the bounded pending UI queue, independently observable by composition.</summary>
+    /// <summary>Переполнение ограниченной ожидающей очереди интерфейса, независимо наблюдаемое сборкой зависимостей.</summary>
     public long DroppedCount { get; private set; }
-    /// <summary>Created on the owner Dispatcher; receives only admitted protected snapshots.</summary>
+    /// <summary>Создаётся в Dispatcher владельца; получает только допущенные защищённые снимки.</summary>
     public SqlErrorNotificationPresenter(Window owner, ISqlDiagnosticNotifications source, Func<string>? locale = null)
     {
         owner.Dispatcher.VerifyAccess(); this.owner = owner; this.source = source; this.locale = locale ?? (() => "RU");
@@ -86,7 +86,7 @@ public sealed class SqlErrorNotificationPresenter : IDisposable
             if (!disposed && owner.IsVisible && pending.Count != 0)
                 delivery ??= owner.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Deliver));
     }
-    /// <summary>Owner Dispatcher cancels pending operations and closes only the owned notification.</summary>
+    /// <summary>Dispatcher владельца отменяет ожидающие операции и закрывает только собственное уведомление.</summary>
     public void Dispose()
     {
         owner.Dispatcher.VerifyAccess();

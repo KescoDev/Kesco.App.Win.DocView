@@ -6,17 +6,17 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned routing for source AddEForm/AddDocData and explicit child-form handoffs; server persistence belongs to B13.</summary>
+/// <summary>Управляемая маршрутизация исходных AddEForm/AddDocData и явных передач дочерним формам; серверное сохранение принадлежит механизму сохранения.</summary>
 internal sealed partial class MainWindow
 {
     private readonly Func<ElectronicFormEntryRequest, Window, ElectronicFormWorkflowWindow>? formWorkflowFactory;
     private int? previousFormTypeId;
     private ElectronicFormDirection previousFormDirection;
-    /// <summary>Registers an independently owned form for captured committed IDs without borrowing the main draft or preview.</summary>
+    /// <summary>Регистрирует независимо принадлежащую форму зафиксированных подтверждённых идентификаторов без заимствования основного черновика и просмотра.</summary>
     internal async Task<DocumentSaveIssue> OpenSavedFormNativeAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token)
         => (await OpenSavedFormHandoffAsync(identities, slave, token)).Route.SaveIssue;
 
-    /// <summary>Observes actual initialization and keeps optional form ownership separate from a committed Save receipt.</summary>
+    /// <summary>Наблюдает фактическую инициализацию и отделяет владение необязательной формой от квитанции зафиксированного Save.</summary>
     internal async Task<CommittedSaveFormResult> OpenSavedFormHandoffAsync(DocumentSaveIdentities identities, bool slave, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    /// <summary>Existing electronic data is selected in its own captured document window; current main selection is never replaced.</summary>
+    /// <summary>Существующие электронные данные выбираются в собственном зафиксированном окне документа без замены текущего основного выбора.</summary>
     internal async Task SelectSavedElectronicFormAsync(DocumentLinkScope scope, int requestedId, CancellationToken token)
     {
         Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
@@ -102,8 +102,8 @@ internal sealed partial class MainWindow
     }
 }
 
-/// <summary>Source form entry points; no entry implies a new persisted document or placeholder ID.</summary>
+/// <summary>Исходные входы форм; ни один не подразумевает новый сохранённый документ и подставной идентификатор.</summary>
 internal enum ElectronicFormEntryKind { Existing, New, Child }
-/// <summary>Captured chooser/editor context and session preferences; names and controls are not authorization.</summary>
+/// <summary>Зафиксированные контекст выбора и редактора и настройки сеанса; имена и элементы интерфейса не являются полномочиями.</summary>
 internal sealed record ElectronicFormEntryRequest(ElectronicFormEntryKind Kind, DocumentLinkScope? Scope, PreviewViewModel? Preview,
     int? CurrentPersonId, int? PreviousTypeId, ElectronicFormDirection PreviousDirection, bool IsMainWindow = true);

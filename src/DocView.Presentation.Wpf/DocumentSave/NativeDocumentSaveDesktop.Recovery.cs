@@ -22,7 +22,7 @@ internal sealed partial class NativeDocumentSaveDesktop
         return current;
     }
 
-    /// <summary>Opens original actor/backend journal records without archive discovery or automatic business writes.</summary>
+    /// <summary>Открывает исходные записи журнала исполнителя и механизма без поиска архива и автоматической предметной записи.</summary>
     /// <remarks>Explicit recovery never submits content again. New protected captures permit original missing-group
     /// completion after fresh review. Historical records without that capture and uncertain open attempts stay gated.</remarks>
     internal Task<bool> ShowRecoveryAsync(Window owner, CancellationToken token)
@@ -69,7 +69,7 @@ internal sealed partial class NativeDocumentSaveDesktop
     }
 }
 
-/// <summary>Bounded selection of original journal identities; captions never supply mutation or recovery authority.</summary>
+/// <summary>Ограниченный выбор исходных идентификаторов журнала; названия не дают полномочий изменения и восстановления.</summary>
 internal sealed class NativeSaveRecoveryPicker : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

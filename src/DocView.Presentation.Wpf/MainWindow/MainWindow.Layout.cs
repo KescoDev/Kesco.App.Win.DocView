@@ -22,7 +22,7 @@ internal sealed partial class MainWindow
     private Func<Task>? simulateNotificationAction;
     private MenuItem createItem = null!, renameItem = null!, deleteItem = null!, moveItem = null!;
 
-    /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
+    /// <summary>Строит основное окно по исходнику: меню и панель, общие дерево, сообщения и список, документ и строка состояния.</summary>
     /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
     /// Tree and message dimensions retain the existing persisted layout contract. The source Flow toolbar wraps at narrow widths.
     /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
@@ -127,7 +127,7 @@ internal sealed partial class MainWindow
         return root;
     }
 
-    /// <summary>Identifies the actual neighboring panels rather than an optional hidden message track.</summary>
+    /// <summary>Определяет фактические соседние панели, а не необязательную скрытую область сообщений.</summary>
     private void AddSplitter(Grid owner, bool vertical, int track, string id)
     {
         int first = track - 1;
@@ -137,7 +137,7 @@ internal sealed partial class MainWindow
         owner.Children.Add(splitter);
     }
 
-    /// <summary>Moves the existing message View into source placements 0/1/2; hiding releases its allocated track.</summary>
+    /// <summary>Перемещает существующее представление сообщений в исходные положения 0/1/2; скрытие освобождает выделенную область.</summary>
     private void ApplyMessagePlacement()
     {
         if (legacyBody is null || legacyLeft is null || legacyRight is null || messagePane is null) return;
@@ -166,7 +166,7 @@ internal sealed partial class MainWindow
         FitWorkspaceTracks();
     }
 
-    /// <summary>Fits fixed panels to the current body while preserving the separately saved manual intent.</summary>
+    /// <summary>Вписывает постоянные панели в текущее тело окна, сохраняя отдельно записанное ручное намерение.</summary>
     /// <remarks>Only outer geometry/placement invokes this adapter. Temporary minimum-window fitting is never
     /// captured as a new preference; only a completed pointer/keyboard splitter gesture commits its named track.</remarks>
     private void FitWorkspaceTracks()
@@ -180,7 +180,7 @@ internal sealed partial class MainWindow
         legacyRight.RowDefinitions[2].Height = new(fitted.BottomMessageHeight);
     }
 
-    /// <summary>Builds the original top-menu order and places migrated commands in their original groups.</summary>
+    /// <summary>Строит исходный порядок верхнего меню и помещает перенесённые команды в исходные группы.</summary>
     /// <remarks>Unavailable feature commands remain disabled and named in the migration plan. Icon/font parity is unverified.</remarks>
     private Menu CreateLegacyMenu()
     {
@@ -273,11 +273,11 @@ internal sealed partial class MainWindow
         return menu;
     }
 
-    /// <summary>Opens the source-shaped grouping editor; settings changes go through the catalog's CAS write.</summary>
+    /// <summary>Открывает исходный редактор группировки; изменения настроек проходят условную запись каталога.</summary>
     private Task OpenCatalogGroupingAsync() => OpenCatalogPreferencesAsync(CatalogPreferencesPage.Grouping);
-    /// <summary>Opens the source-shaped document-date radio editor; untouched archive date is preserved.</summary>
+    /// <summary>Открывает исходный редактор выбора даты документа; нетронутая архивная дата сохраняется.</summary>
     private Task OpenCatalogFilterAsync() => OpenCatalogPreferencesAsync(CatalogPreferencesPage.DocumentDate);
-    /// <summary>Opens the source MenuList workflow; add is applied only after the popup has drained and actually closed.</summary>
+    /// <summary>Открывает исходную операцию MenuList; добавление применяется только после завершения и фактического закрытия всплывающего окна.</summary>
     private Task OpenLinksAsync() => OpenLinksCoreAsync(false);
     private readonly Func<DocumentLinkScope, Window, DocumentLinksViewModel>? linkEditorFactory;
     private async Task OpenLinksCoreAsync(bool create)
@@ -306,7 +306,7 @@ internal sealed partial class MainWindow
         finally { catalogDialog = null; UpdateState(); }
     }
 
-    /// <summary>Uses the legacy root-context archive selector; no settings row is created by catalog reads.</summary>
+    /// <summary>Использует прежний выбор архива из контекста корня; чтение каталога не создаёт строку настроек.</summary>
     private async Task OpenCurrentOrganizationAsync()
     {
         if (closing || catalogDialog is not null || workWindow is not null || workspace.Catalog.IsBusy) return;
@@ -326,7 +326,7 @@ internal sealed partial class MainWindow
         finally { catalogDialog = null; UpdateState(); }
     }
 
-    /// <summary>Uses the archive root's original Select archive command and typed folders' Share command.</summary>
+    /// <summary>Использует исходную команду выбора архива корня и команду общего доступа папок типов.</summary>
     private void PrepareCatalogContextMenu(ContextMenu menu, CatalogNavigationNode node)
     {
         menu.Items.Clear();
@@ -339,7 +339,7 @@ internal sealed partial class MainWindow
         if (node.Offset > 0) Add("Предыдущие элементы", "Catalog.PreviousChildren", () => workspace.Catalog.ChildrenAsync(node, Math.Max(0, node.Offset - 100)), idle);
         if (node.HasMore) Add("Следующие элементы", "Catalog.NextChildren", () => workspace.Catalog.ChildrenAsync(node, node.Offset + 100), idle);
     }
-    /// <summary>Captures the folder before the detached recipient picker, then asks to confirm precisely that snapshot.</summary>
+    /// <summary>Фиксирует папку до отделённого выбора получателя, затем запрашивает подтверждение точно этого снимка.</summary>
     private async Task OpenCatalogShareAsync(CatalogNavigationNode node)
     {
         if (closing || catalogDialog is not null || workspace.Catalog.IsBusy || workspace.Catalog.Preferences is not { } prefs) return;

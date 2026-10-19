@@ -5,10 +5,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>One bounded frozen WPF-owned copy of selected stamp pixels, independent of native decode and page caches.</summary>
+/// <summary>Одна ограниченная замороженная копия пикселей выбранного штампа во владении WPF, независимая от декодирования библиотекой и кэшей страницы.</summary>
 internal static class StampViewImage
 {
-    /// <summary>Borrows straight-alpha BGRA; source physical density stays in the portable placement geometry, not WPF layout DPI.</summary>
+    /// <summary>Заимствует BGRA с непреумноженной прозрачностью; физическая плотность остаётся в переносимой геометрии размещения, а не DPI компоновки WPF.</summary>
     internal static BitmapSource Create(StampBitmap stamp)
     {
         var image = stamp.Image;

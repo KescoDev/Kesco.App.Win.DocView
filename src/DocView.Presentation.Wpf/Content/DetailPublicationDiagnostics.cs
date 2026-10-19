@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Opt-in metadata receipt for the actual frozen WPF detail, through the existing logger only.</summary>
+/// <summary>Явно включаемая квитанция метаданных фактического замороженного детального кадра WPF только через существующий журнал.</summary>
 internal static class DetailPublicationDiagnostics
 {
     internal static void Write(ILogger logger, string surface, object identity, BitmapSource bitmap,

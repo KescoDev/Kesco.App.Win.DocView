@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Header-only legacy column menu; no row selection, navigation or database effects.</summary>
+/// <summary>Прежнее меню столбцов только заголовка без выбора строки, навигации и действий БД.</summary>
 internal static class DocumentColumnHeaderMenu60
 {
     internal static void Install(DataGrid grid, Func<DataGridColumn, bool> locked,

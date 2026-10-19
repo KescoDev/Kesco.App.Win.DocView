@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
     private bool CanOpenSharedProperties => shell.CanOpenSharedProperties;
     private bool CanChangeSharedMembership => shell.CanChangeSharedMembership;
 
-    /// <summary>Captures actual-owner folder and owns immediate grant/lookup children until their queue drains.</summary>
+    /// <summary>Фиксирует папку фактического владельца и владеет непосредственными дочерними разрешениями и поиском до завершения очереди.</summary>
     private async Task OpenSharedAccessAsync()
     {
         if (!CanOpenOwnerSharedAccess || model.SelectedFolder is not { } folder) return;
@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             }, RefreshOwnedWorkAsync, UpdateState);
         await lifetime.Completion;
     }
-    /// <summary>Captures one incoming shared-folder command; it never delegates to owner Work/end-work services.</summary>
+    /// <summary>Фиксирует команду входящей общей папки; не передаёт её службам Work и завершения работы владельца.</summary>
     private async Task OpenSharedMembershipAsync(bool? present)
     {
         if (!CanOpenSharedProperties || present is not null && !CanChangeSharedMembership || workspace.Shared?.Selected is not { } folder) return;
@@ -47,7 +47,7 @@ internal sealed partial class MainWindow
             }, RefreshOwnedWorkAsync, UpdateState);
         await lifetime.Completion;
     }
-    /// <summary>Shared-root context has properties and scoped placement actions, never foreign folder CRUD/rules.</summary>
+    /// <summary>Контекст общего корня содержит свойства и ограниченные размещения, а не создание, переименование, удаление и правила чужих папок.</summary>
     private void PrepareSharedFolderMenu(ContextMenu menu, SharedFolderNode node)
     {
         menu.Items.Clear(); if (node.IsPlaceholder) return;

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source discovery/navigation composition; retains existing native child save, fax, preview and mail workflows.</summary>
+/// <summary>Подключение обнаружения источников и навигации с сохранением существующих реальных дочерних операций сохранения, факса, просмотра и почты.</summary>
 internal sealed class NativeExternalFolders
 {
     private readonly List<(Window View, Task Closed)> children = [];

@@ -7,13 +7,13 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive owned feature window; closes only after model and optional exclusive workflow owner drain.</summary>
+/// <summary>Пассивное собственное окно операции; закрывается только после завершения модели и необязательного исключительного владельца операции.</summary>
 public abstract class OwnedFeatureWindow : Window
 {
     private readonly OwnedFeatureViewModel model;
     private readonly Func<ValueTask>? release;
     private bool closing, allowClose;
-    /// <summary>Creates a finite feature view; composition transfers exclusive release ownership, if supplied.</summary>
+    /// <summary>Создаёт ограниченное представление операции; при наличии исключительного освобождения сборка зависимостей передаёт владение.</summary>
     protected OwnedFeatureWindow(OwnedFeatureViewModel model, string title, string automationId, Func<ValueTask>? release)
     {
         this.model = model; this.release = release; DataContext = model; Title = title;
@@ -21,7 +21,7 @@ public abstract class OwnedFeatureWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         AutomationProperties.SetAutomationId(this, automationId);
     }
-    /// <summary>Drains cancellation and held resources without blocking Dispatcher; failure retains the owner/window.</summary>
+    /// <summary>Завершает отмену и удерживаемые ресурсы без блокировки Dispatcher; ошибка сохраняет владельца и окно.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e); if (allowClose) return; e.Cancel = true; if (closing) return;
@@ -35,7 +35,7 @@ public abstract class OwnedFeatureWindow : Window
     }
 }
 
-/// <summary>Small passive C# visual helpers shared by new feature windows; no I/O/business logic.</summary>
+/// <summary>Небольшие пассивные визуальные средства C#, общие для окон операций, без ввода-вывода и предметной логики.</summary>
 internal static class FeatureUi
 {
     internal static Button Button(string caption, string id, Func<Task> action)

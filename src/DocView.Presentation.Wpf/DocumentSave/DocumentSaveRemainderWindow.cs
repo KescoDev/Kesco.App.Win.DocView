@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source SaveChanges composition for one confirmed subset: Save/Don't save, indented Open copy and OK/Cancel.</summary>
+/// <summary>Исходный SaveChanges подтверждённого подмножества: сохранить или не сохранять, вложенное открытие копии и OK/Cancel.</summary>
 /// <remarks>The desktop root owns the finite modeless interaction. Actual second outcomes stay separate
 /// from the first completed save; explicit read-only recovery is shown after an uncertain second submit.
 /// Closing cancels/joins the VM but never discards the retained remainder.</remarks>
@@ -76,7 +76,7 @@ internal sealed class DocumentSaveRemainderWindow : Window, IOwnedLookupWindow
         }
         finally { changing = false; }
     }
-    /// <summary>Shows and reads exact first proof; caller owns its actual Closed task.</summary>
+    /// <summary>Показывает и читает точное первое подтверждение; задача фактического Closed принадлежит вызывающей стороне.</summary>
     internal async Task ShowAsync() { Show(); await model.LoadCommand.ExecuteAsync(); await closed.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync()

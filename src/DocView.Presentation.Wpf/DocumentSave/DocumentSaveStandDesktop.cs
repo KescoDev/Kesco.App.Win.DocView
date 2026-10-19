@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Platform composition for the explicit private B13 desktop stand; native DB services are never created.</summary>
+/// <summary>Платформенное подключение явного закрытого стенда сохранения приложения; службы реальной БД не создаются.</summary>
 /// <remarks>The portable root owns each request. This adapter owns common editor host/runtime and modeless
 /// child windows, retaining refused drafts and durable evidence. Calls/events use the owning Dispatcher;
 /// private roots and synthetic fixture facts are composition values, not WPF input event business logic.</remarks>
@@ -60,14 +60,14 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Creates the presentation owner only while the runtime is operational, including recovery after an early shutdown refusal.</summary>
+    /// <summary>Создаёт владельца представления только при работоспособной среде, включая восстановление после раннего отказа закрытия.</summary>
     private DocumentEditingHostService CreateEditingHost(StandDocumentSaveRuntime current) =>
         new(current.EditingOwners, new EditingDraftInteraction(owner.Dispatcher, review =>
             faxEditor is { IsVisible: true } editor && review.Acquisition is not null ? editor :
             savedEditor is { IsVisible: true } archived && review.Key == archived.ViewModel.ArchiveKey ? archived : owner),
             logging.CreateLogger<DocumentEditingHostService>(), current.AcquisitionEditingOwners);
 
-    /// <summary>Owns common save review until actual HWND/command teardown; output/dispatch belongs to Application.</summary>
+    /// <summary>Владеет общей проверкой сохранения до фактического завершения HWND и команд; вывод и отправка принадлежат Application.</summary>
     private async Task<DocumentSaveResult?> ShowSaveAsync(AcquiredFaxDocumentSaveSource? acquisition, EditorAcquisitionSaveIntent? editing, CancellationToken token,
         EditorArchiveSaveIntent? archiveEditing = null, Action<DocumentSaveResult?>? observeResult = null)
     {
@@ -166,7 +166,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested(); RequireWriteAdmission();
         return ShowSaveAsync(null, null, token);
     }
-    /// <summary>Defends direct platform entry points as well as portable commands; retained evidence is never replaced to bypass recovery.</summary>
+    /// <summary>Защищает прямые платформенные входы и переносимые команды; удержанные подтверждения не заменяются ради обхода восстановления.</summary>
     private void RequireWriteAdmission()
     {
         if (!DocumentSaveStandViewModel.IsResolvedObservation(saveObservation) || HasPendingRemainder || deletionObservation is { IsComplete: false })
@@ -179,7 +179,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         return host is null ? Task.FromResult(new EditingHostDecision(true)) : host.PrepareShutdownAsync(token);
     }
-    /// <summary>Drains actual child views before host/runtime dependencies; failed teardown can be observed again.</summary>
+    /// <summary>Завершает фактические дочерние представления до зависимостей владельца и среды; неуспешное завершение можно наблюдать повторно.</summary>
     public async ValueTask DisposeAsync()
     {
         owner.Dispatcher.VerifyAccess(); if (disposed) return; stopping = true; Changed?.Invoke(this, EventArgs.Empty);

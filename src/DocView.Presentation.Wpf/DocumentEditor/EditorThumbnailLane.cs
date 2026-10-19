@@ -12,7 +12,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Recycled editor page lane, including metadata-only excluded rows for restore.</summary>
+/// <summary>Панель страниц редактора с повторным использованием контейнеров, включая строки исключённых страниц только с метаданными для восстановления.</summary>
 /// <remarks>The owning surface supplies demand to its single Core viewport coordinator. This View
 /// starts no requests or queue: it reports only actually visible stable IDs, at most 128, without prefetch.
 /// Each realized item borrows one guarded thumbnail and owns its bounded WPF image copy. Disposal
@@ -52,7 +52,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         editor.PropertyChanged += Changed; Update();
     }
 
-    /// <summary>Actual viewport rows only; authorization and excluded-page pixel policy remain in Core.</summary>
+    /// <summary>Только фактические строки видимой области; проверка доступа и правила пикселей исключённых страниц остаются в Core.</summary>
     internal IReadOnlyList<Guid> VisiblePages()
     {
         if (disposed || !IsVisible || !IsLoaded || ActualHeight <= 0) return [];
@@ -126,7 +126,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
     { if (args.VerticalChange != 0 || args.ViewportHeightChange != 0 || args.ExtentHeightChange != 0 || args.ViewportWidthChange != 0) ScheduleMeasure(); }
     private void DetachScroll() { if (scroll is not null) scroll.ScrollChanged -= Scrolled; scroll = null; }
 
-    /// <summary>Follows explicit page navigation after layout, preserving manual scroll during passive render notifications.</summary>
+    /// <summary>Следует явной навигации страницы после компоновки, сохраняя ручную прокрутку при пассивных уведомлениях отрисовки.</summary>
     /// <remarks>Legacy EnsureVisible semantics with one coalesced callback. WPF realizes the destination viewport;
     /// the common viewport queue subsequently loads only those rows, never every intermediate page.</remarks>
     private void ScheduleReveal()
@@ -139,7 +139,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         }, DispatcherPriority.Loaded);
     }
 
-    /// <summary>Coalesces container/scroll/layout events into one finite post-layout notification, without IO.</summary>
+    /// <summary>Объединяет события контейнеров, прокрутки и компоновки в одно конечное уведомление после компоновки без ввода-вывода.</summary>
     private void ScheduleMeasure()
     {
         if (disposed || !IsLoaded || measure is { Status: DispatcherOperationStatus.Pending }) return;
@@ -165,7 +165,7 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         return null;
     }
 
-    /// <summary>Releases only this lane's visual copies/listeners; it never disposes the borrowed editor.</summary>
+    /// <summary>Освобождает только визуальные копии и обработчики панели; заимствованный редактор не освобождает.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= Changed;

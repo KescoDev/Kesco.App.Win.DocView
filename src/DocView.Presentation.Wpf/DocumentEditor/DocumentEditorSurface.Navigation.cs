@@ -8,12 +8,12 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source toolbar composition: editable page/scale combos and the compact page-range field.</summary>
+/// <summary>Исходная панель: редактируемые списки страницы и масштаба и компактное поле диапазона страниц.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private bool refreshPageRanges = true;
 
-    /// <summary>Places the legacy editable page selector between the arrows; navigation stays in the borrowed Core command.</summary>
+    /// <summary>Помещает прежний редактируемый выбор страницы между стрелками; навигация остаётся в заимствованной команде Core.</summary>
     private void AddPageChoice(Panel parent)
     {
         var number = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 52, Margin = new Thickness(2), MaxDropDownHeight = 250 };
@@ -38,7 +38,7 @@ internal sealed partial class DocumentEditorSurface
         parent.Children.Add(total);
     }
 
-    /// <summary>Combines fit modes and explicit percentages in the source toolbar's single scale selector.</summary>
+    /// <summary>Объединяет режимы вписывания и явные проценты в единственном исходном выборе масштаба панели.</summary>
     private void AddScaleChoice(Panel parent)
     {
         var scale = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 135, Margin = new Thickness(2) };
@@ -79,7 +79,7 @@ internal sealed partial class DocumentEditorSurface
         parent.Children.Add(scale);
     }
 
-    /// <summary>Creates the compact range field/menu; Core parses ordinals without decoding offscreen pages or changing history.</summary>
+    /// <summary>Создаёт компактное поле и меню диапазона; Core разбирает номера без декодирования невидимых страниц и изменения истории.</summary>
     private void AddPageRanges(Panel parent)
     {
         var ranges = new TextBox

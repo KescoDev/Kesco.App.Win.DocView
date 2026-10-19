@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Modeless, owner-scoped replacement for legacy EnterStringDialog used by work-folder create and rename.</summary>
+/// <summary>Немодальная замена прежнего EnterStringDialog в области владельца для создания и переименования рабочих папок.</summary>
 /// <remarks>
 /// C# visual tree with entry/save/cancel and inline validation. Owns the operation model; close asynchronously
 /// cancels/observes its one save. MainWindow applies the confirmed result and restores refresh commands on Closed.
@@ -60,7 +60,7 @@ internal sealed class FolderNameWindow : Window
         if (!closing && model.IsComplete) Close();
     }
 
-    /// <summary>Used both by the Cancel button and owner shutdown; lifetime disposal observes the in-flight write.</summary>
+    /// <summary>Используется кнопкой отмены и завершением владельца; освобождение срока жизни наблюдает выполняющуюся запись.</summary>
     internal Task FinishAsync() => model.DisposeAsync().AsTask();
 
     protected override async void OnClosing(CancelEventArgs e)

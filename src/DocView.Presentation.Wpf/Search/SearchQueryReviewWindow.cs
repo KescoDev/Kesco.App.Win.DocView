@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned DIV-008 warning: a saved query never silently skips unsupported XML conditions.</summary>
+/// <summary>Собственное предупреждение: сохранённый запрос не пропускает неподдерживаемые условия XML скрыто.</summary>
 /// <remarks>Replaces the source yes/no warning with its approved bounded condition review. It owns no search
 /// task: completion returns the user's answer; the main window then awaits the controller operation.
 /// Closing, owner shutdown or invalidated review means No. No modal message loop or synchronous wait.</remarks>
@@ -46,6 +46,6 @@ internal sealed class SearchQueryReviewWindow : Window
         Closed += (_, _) => { controller.PropertyChanged -= Changed; completion.TrySetResult(accepted && controller.NeedsConfirmation); };
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!controller.NeedsConfirmation) Close(); }
-    /// <summary>Completes on actual closure; closing the main owner also releases this awaited task.</summary>
+    /// <summary>Завершается при фактическом закрытии; закрытие основного владельца также завершает ожидаемую задачу.</summary>
     internal Task<bool> CompleteAsync() { Show(); return completion.Task; }
 }

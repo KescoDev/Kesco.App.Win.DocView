@@ -1,6 +1,6 @@
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Reviewed static MainWindow menu IDs and literal captions at the preserved A checkpoint.</summary>
+/// <summary>Проверенные постоянные идентификаторы меню MainWindow и текстовые подписи.</summary>
 /// <remarks>Only MenuItem headers with matching ID AND original literal opt in; no SQL or document values.</remarks>
 internal static class KnownMainMenuCaptions
 {

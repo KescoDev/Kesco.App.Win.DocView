@@ -18,7 +18,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Reusable C# document visual: upper variants/signatures, own host command band and thumbnail lane beside the image/browser.</summary>
+/// <summary>Повторно используемое представление документа C#: сверху варианты и подписи, собственная панель команд и миниатюры рядом с изображением и браузером.</summary>
 /// <remarks>Main and separate document windows borrow their independent preview/controller and own this surface.
 /// Views forward actions to portable MVVM controllers, copy only displayed frames into frozen WPF images and retain
 /// normalized window-local scroll. No SQL, file decode or form-save rule occurs here. Programmatic virtualization
@@ -62,7 +62,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly bool hostCommands;
     private int displayedPageCount = -1;
 
-    /// <summary>Fresh unparented command band for this surface's own window; null when using the existing internal layout.</summary>
+    /// <summary>Новая ещё не прикреплённая панель команд окна этой поверхности; null при использовании существующей внутренней компоновки.</summary>
     /// <remarks>The creating host attaches it once during construction. It is never shared across windows;
     /// this surface retains command visibility, bindings and shutdown responsibility.</remarks>
     internal FrameworkElement? HostCommandBand => hostCommands ? toolbar : null;
@@ -241,7 +241,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         return CommandIcons.Content(id, caption, iconOnly: true);
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Render(); ObserveOverlayReadiness(); } }
-    /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
+    /// <summary>Показывает только уже разрешённое состояние; смена каталога и варианта не создаёт представления всех страниц.</summary>
     internal void Render()
     {
         if (closing) return; Dispatcher.VerifyAccess(); bool priorUpdating = updating; updating = true;
@@ -320,7 +320,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         page.Width = width;
         QueueSourceDetail();
     }
-    /// <summary>Bounds only the upper visual section; source variants/signature actions scroll while the image retains a viewport.</summary>
+    /// <summary>Ограничивает только верхний визуальный раздел; варианты и подписи прокручиваются, сохраняя область просмотра изображения.</summary>
     private void FitContentHeader()
     {
         if (closing) return;
@@ -330,7 +330,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         contentHeader.ColumnDefinitions[0].MinWidth = Math.Min(80, available);
         if (signatures is not null) signatures.MaxWidth = Math.Max(1, available - Math.Min(80, available));
     }
-    /// <summary>Stops input, browser and thumbnail producers; owner then releases its portable preview/session lease.</summary>
+    /// <summary>Останавливает ввод, браузер и запросы миниатюр; затем владелец освобождает переносимый просмотр и заимствование сеанса.</summary>
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);

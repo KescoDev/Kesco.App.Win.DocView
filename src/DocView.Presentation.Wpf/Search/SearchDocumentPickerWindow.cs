@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source SelectDocUniversal composition: query header, top result grid, people/links left and viewer right.</summary>
+/// <summary>Исходный SelectDocUniversal: заголовок запроса, верхняя таблица результатов, лица и связи слева, просмотрщик справа.</summary>
 /// <remarks>Owns the read-only picker and surface. Explicit paging bounds lists; virtualized containers realize
 /// visible rows only. Every event awaits an observed controller task; close cancels/drains before completion.
 /// The selected anchor and linked preview are separate (DIV-051). New-window opening is a supplied B10 capability.</remarks>
@@ -44,9 +44,9 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     private Task externalTask = Task.CompletedTask;
     private IAsyncDisposable? notifications;
     private Task initial = Task.CompletedTask;
-    /// <summary>Freshly revalidated single choice; null on Cancel/retry.</summary>
+    /// <summary>Заново проверенный единственный выбор; null при отмене и повторе.</summary>
     internal DocumentDetails? SelectedDocument { get; private set; }
-    /// <summary>Only an explicit Edit button returns to the exact original query draft.</summary>
+    /// <summary>Только явная кнопка Edit возвращает к точному исходному черновику запроса.</summary>
     internal bool Retry { get; private set; }
     internal SearchDocumentPickerWindow(SearchDocumentPickerViewModel controller, SearchDocumentPickerSurface surface,
         string summary, Func<DocumentReadContext, int, CancellationToken, Task>? openDocument = null,
@@ -188,7 +188,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
         Closed += (_, _) => shutdown.NotifyClosed(); Update();
     }
     private async Task InitializeAsync() { if (!controller.Loaded) await controller.LoadPageAsync(token: lifetime.Token); if (!closing) Update(); }
-    /// <summary>Attaches the main owner's bounded notification/file registration before Show; this View owns its drain.</summary>
+    /// <summary>Подключает ограниченную регистрацию уведомлений и файлов основного владельца до Show; завершением владеет данное представление.</summary>
     internal void AttachNotifications(IAsyncDisposable registration)
     { if (notifications is not null || closing) throw new InvalidOperationException("Picker registration is already attached or closed."); notifications = registration; }
     private void ConfigureLinks()
@@ -278,7 +278,7 @@ internal sealed class SearchDocumentPickerWindow : Window, IOwnedLookupWindow
     {
         base.OnClosing(args); if (!args.Cancel) args.Cancel = !shutdown.RequestClose();
     }
-    /// <summary>Stops input/notifications before draining the borrowed display bindings and their owned controllers.</summary>
+    /// <summary>Останавливает ввод и уведомления до завершения заимствованных привязок отображения и их собственных контроллеров.</summary>
     private async Task CleanupAsync()
     {
         closing = true; incremental.Dispose(); linkPaging59?.Dispose(); IsEnabled = false; lifetime.Cancel(); controller.PropertyChanged -= Changed; surface.PropertyChanged -= Changed;

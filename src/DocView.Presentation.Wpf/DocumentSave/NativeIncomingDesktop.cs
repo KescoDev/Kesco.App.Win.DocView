@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Configured native incoming folder and existing B13 save consumer; owns source/watcher, not the shared save runtime.</summary>
+/// <summary>Настроенная реальная входящая папка и существующий потребитель сохранения; владеет источником и наблюдателем, а не общей средой сохранения.</summary>
 /// <remarks>No fallback source, source deletion, database identity substitution or unowned initialization.
 /// Stable actor/root scope preserves incoming recovery across reopen; explicit configuration grants no SQL rights.</remarks>
 internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocumentSaveDesktop save,

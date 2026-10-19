@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned rule-list View replacing PropertiesFolderRuleViewDialog with its list and command grouping.</summary>
+/// <summary>Собственное представление списка правил взамен PropertiesFolderRuleViewDialog с его списком и группировкой команд.</summary>
 /// <remarks>Created from an authorized non-root work folder. The portable controller owns all reads/writes;
 /// this View owns modeless editor/scope children, virtualizes the current page and drains them on close.</remarks>
 internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
@@ -117,7 +117,7 @@ internal sealed class FolderRulesWindow : Window, IOwnedLookupWindow
         try { if (child is not null) await child.CloseOwnedAsync(); await childTask; await controller.DisposeAsync(); controller.PropertyChanged -= Changed; }
         finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
-    /// <summary>Formats the portable direction for the list; never serializes a rule or changes its conditions.</summary>
+    /// <summary>Форматирует переносимое направление для списка без сериализации правила и изменения условий.</summary>
     private sealed class ModeCaption : IValueConverter
     {
         public object Convert(object value, Type target, object parameter, System.Globalization.CultureInfo culture) =>

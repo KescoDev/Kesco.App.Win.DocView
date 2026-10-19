@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned one-image delete/read-only recovery view, with exact captured target and retained unknown result.</summary>
+/// <summary>Собственное представление удаления одного изображения и восстановления чтением с точной зафиксированной целью и удержанным неизвестным результатом.</summary>
 /// <remarks>The standalone desktop captures its result before teardown. The borrowed ViewModel owns
 /// confirmation/service tasks; Cancel cancels/joins them, never assumes rollback or deletes a physical file.</remarks>
 internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
@@ -50,7 +50,7 @@ internal sealed class DocumentImageDeletionWindow : Window, IOwnedLookupWindow
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainAsync(completion); return completion.Task;
     }
-    /// <summary>Drains owned commands, then posts HWND closure after the original WPF Closing event has unwound.</summary>
+    /// <summary>Завершает собственные команды, затем откладывает закрытие HWND до выхода из исходного события Closing WPF.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
         try

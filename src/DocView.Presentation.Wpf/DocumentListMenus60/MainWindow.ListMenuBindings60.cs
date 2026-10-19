@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
     private IReadOnlyList<string> lastDocumentMenuMissing60 = [];
     private long documentMenuRevision60;
 
-    /// <summary>Same captured row commands for keyboard input; text controls keep their native clipboard semantics.</summary>
+    /// <summary>Те же зафиксированные команды строк для клавиатуры; текстовые элементы сохраняют системные правила буфера обмена.</summary>
     private bool TryExecuteDocumentListShortcut60(Key key, ModifierKeys modifiers)
     {
         if (Keyboard.FocusedElement is TextBoxBase or PasswordBox) return false;

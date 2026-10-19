@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>One legacy ListViewThumbnails presentation for every preview and editor.</summary>
+/// <summary>Единое прежнее оформление ListViewThumbnails для каждого просмотра и редактора.</summary>
 internal static class ThumbnailVisuals
 {
     internal const double InitialWidth = 150;

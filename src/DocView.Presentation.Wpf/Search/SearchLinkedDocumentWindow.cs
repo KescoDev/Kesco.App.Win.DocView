@@ -10,7 +10,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source LinkedDokumentSearchForm composition: top DocBlock, two direction/depth rows and inherited footer.</summary>
+/// <summary>Исходный LinkedDokumentSearchForm: верхний DocBlock, две строки направления и глубины и унаследованная нижняя область.</summary>
 /// <remarks>The injected owned chooser performs reviewed read-only search. Closing cancels/drains it and the caption
 /// read before returning a detached patch. No database or XML parsing belongs in this C# visual tree.</remarks>
 internal sealed class SearchLinkedDocumentWindow : Window, IOwnedLookupWindow

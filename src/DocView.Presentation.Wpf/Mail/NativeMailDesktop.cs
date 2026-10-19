@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Shared native mail composition, borrowing established SQL/imaging ports and owning per-window EWS resources.</summary>
+/// <summary>Общее реальное подключение почты с заимствованием установленных интерфейсов SQL и изображений и владением ресурсами EWS каждого окна.</summary>
 /// <remarks>No network/audit/send at startup or window construction. Construction only captures authorized archive
 /// sources. All original audit/correlation and finished handles are retained through awaited send and retryable close.
 /// Missing explicit configuration never selects demo or a default mailbox. No administrative Exchange operations.</remarks>
@@ -31,7 +31,7 @@ internal sealed partial class NativeMailDesktop(DocView.DataAccess.SqlDatabaseEx
         new(http, options, audit.CorrelateAsync, (actor, image, selected, token) =>
             new SqlMailConversationCatalog(database).ContainsAsync(actor, image, selected.ConversationId, token), logs.CreateLogger<EwsMailboxClient>());
 
-    /// <summary>Opens a passive fax-source composer; original row/file and unsaved Email authority are supplied by native fax composition.</summary>
+    /// <summary>Открывает пассивный редактор источника факса; исходные строку, файл и полномочия Email несохранённого документа предоставляет реальное подключение факсов.</summary>
     internal async Task<MailComposeWindow> CreateFaxComposerAsync(Window parent, int actor, FaxSummary fax,
         IIncomingFileRead original, IFaxWorkspaceStore workspace, CancellationToken token)
     {

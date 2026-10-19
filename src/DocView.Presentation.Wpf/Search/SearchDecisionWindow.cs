@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned asynchronous search warning with an optional bounded XML review and explicit Yes/No response.</summary>
+/// <summary>Собственное асинхронное предупреждение поиска с необязательной ограниченной проверкой XML и явными «Да/Нет».</summary>
 /// <remarks>Used for approved DIV-008 review and source zero-results retry. No execution occurs inside this View;
 /// owner closure means No and releases the caller's awaited task. User text remains outside operational logs.</remarks>
 internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
@@ -32,7 +32,7 @@ internal sealed class SearchDecisionWindow : Window, IOwnedLookupWindow
         yes.Click += (_, _) => { accepted = true; Close(); }; no.Click += (_, _) => Close();
         Closed += (_, _) => completion.TrySetResult(accepted);
     }
-    /// <summary>Completes only on actual closure; the caller owns the subsequent operation.</summary>
+    /// <summary>Завершается только при фактическом закрытии; последующая операция принадлежит вызывающей стороне.</summary>
     internal Task<bool> AskAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

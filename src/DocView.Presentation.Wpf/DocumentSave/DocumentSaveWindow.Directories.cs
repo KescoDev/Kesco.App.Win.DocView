@@ -70,7 +70,7 @@ internal sealed partial class DocumentSaveWindow
         };
     }
 
-    /// <summary>Refreshes only selected rows; directory results are requested only by explicit picker navigation.</summary>
+    /// <summary>Обновляет только выбранные строки; результаты справочников запрашиваются только при явной навигации выбора.</summary>
     private void PreserveSelectedRows()
     {
         if (directories is null) return;

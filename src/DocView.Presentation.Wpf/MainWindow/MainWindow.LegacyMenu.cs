@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
 {
     private readonly Dictionary<string, MenuItem> legacyMenuCommands = new(StringComparer.Ordinal);
 
-    /// <summary>Source order from MainFormDialog.Designer.cs; service/recovery commands remain registered, not exposed as legacy menu items.</summary>
+    /// <summary>Исходный порядок MainFormDialog.Designer.cs; служебные команды и восстановление зарегистрированы, но не показаны как прежние пункты меню.</summary>
     private void ApplyLegacyMainMenu(Menu menu)
     {
         void Remember(ItemCollection items)

@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned modeless approval of one immutable fresh completion review; closing never implies approval.</summary>
+/// <summary>Собственное немодальное одобрение одной неизменной свежей проверки завершения; закрытие не означает одобрение.</summary>
 /// <remarks>Created only by the completion interaction. It borrows the review, owns its HWND and returns
 /// after actual Closed. Safe group captions/IDs omit private requisites, revisions and paths.</remarks>
 internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedLookupWindow
@@ -47,7 +47,7 @@ internal sealed class DocumentSaveCompletionConfirmationWindow : Window, IOwnedL
         Closed += (_, _) => closed.TrySetResult();
     }
 
-    /// <summary>Displays once and waits for the actual owned HWND closure.</summary>
+    /// <summary>Показывает однократно и ожидает фактического закрытия собственного HWND.</summary>
     internal Task ReviewAsync() { Show(); return closed.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { Dispatcher.VerifyAccess(); if (!closed.Task.IsCompleted) Close(); await closed.Task; }

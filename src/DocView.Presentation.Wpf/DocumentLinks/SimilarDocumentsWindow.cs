@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source SimilarDocs composition: visible candidates, person/date filters and separate leave/merge/cancel actions.</summary>
+/// <summary>Исходный SimilarDocs: видимые кандидаты, фильтры лиц и даты и отдельные действия сохранения, объединения и отмены.</summary>
 /// <remarks>Borrows the frozen-review ViewModel owned by the property-save workflow. No merge, Found write or
 /// hidden-document preview occurs in this View. The owner drains reads after the actual decision window closes.</remarks>
 internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
@@ -74,7 +74,7 @@ internal sealed class SimilarDocumentsWindow : Window, IOwnedLookupWindow
         finally { rendering = false; }
         incremental.Update(viewModel.Mode);
     }
-    /// <summary>Returns only after actual closure; the property owner revalidates the frozen choice.</summary>
+    /// <summary>Возвращается только после фактического закрытия; владелец свойств перепроверяет зафиксированный выбор.</summary>
     internal Task<SimilarDocumentDecision> PickAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

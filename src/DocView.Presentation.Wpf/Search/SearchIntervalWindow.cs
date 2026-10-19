@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source interval dialog: left comparison radios, right values, optional Today boxes and the inherited footer.</summary>
+/// <summary>Исходный диалог интервала: варианты сравнения слева, значения справа, необязательные флажки Today и унаследованная нижняя область.</summary>
 /// <remarks>Uses NumericIntervalSearchForm 330×207 and DateIntervalSearchForm 330×256 resource client sizes.
 /// WPF DatePicker replaces the legacy date control while Core owns draft/radio/Today semantics. This View owns
 /// no I/O, timers or search task. OK returns a detached patch; Cancel/owner close returns null. Its caller must
@@ -125,7 +125,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
     private static void Put(Canvas canvas, FrameworkElement control, int left, int top, int width, int height, string id)
     { control.Width = width; control.Height = height; Canvas.SetLeft(control, left); Canvas.SetTop(control, top); AutomationProperties.SetAutomationId(control, id); canvas.Children.Add(control); }
     private void UpdateFields() { foreach (var update in updateFields) update(); }
-    /// <summary>Shows one owned detached editor and completes only on actual closure.</summary>
+    /// <summary>Показывает собственный отделённый редактор и завершается только при фактическом закрытии.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Configured source/transport factories for the main shell; absent native capabilities remain disabled.</summary>
+/// <summary>Настроенные фабрики источников и способов передачи основной оболочки; отсутствующие реальные возможности остаются отключены.</summary>
 /// <remarks>Factories construct an owned modeless view from captured authority, without starting a send/save.
 /// They must not substitute simulator IDs for the shell's native current document. MainWindow retains and
 /// observes actual closure before releasing its dependencies.</remarks>

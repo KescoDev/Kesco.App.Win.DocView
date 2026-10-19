@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned administrative crop dialog; closure cancels and joins the sole write command.</summary>
+/// <summary>Собственный административный диалог обрезки; закрытие отменяет единственную команду записи и дожидается её.</summary>
 internal sealed class DocumentStampMaintenanceWindow : Window, IOwnedLookupWindow
 {
     private readonly DocumentStampMaintenanceViewModel model;

@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped save/discard/cancel prompt for navigation, view close and application shutdown.</summary>
+/// <summary>Исходный запрос сохранения, отбрасывания и отмены при навигации, закрытии представления и приложения.</summary>
 /// <remarks>Owns only local choice and the actual Closed signal. Save follows the host's capability;
 /// until B13 it is disabled. Esc, window close and cancellation preserve Cancel. The caller observes
 /// and closes this modeless window under the host's finite deadline; no draft or file is modified here.</remarks>
@@ -44,6 +44,6 @@ internal sealed class EditingDraftWindow : Window
         }
     }
 
-    /// <summary>Shows once and completes only on actual closure; caller owns deadline/cancellation.</summary>
+    /// <summary>Показывает однократно и завершается только после фактического закрытия; срок и отмена принадлежат вызывающей стороне.</summary>
     internal Task ReviewAsync() { Show(); return completion.Task; }
 }

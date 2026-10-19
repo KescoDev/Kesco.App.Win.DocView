@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Read-only read-state cell, with checkbox artwork and an accessible status rather than an editable toggle.</summary>
+/// <summary>Ячейка прочтения только для чтения со значком флажка и доступным статусом, а не редактируемым переключателем.</summary>
 internal static class ArchiveReadStateColumn
 {
     internal static DataGridColumn Create()

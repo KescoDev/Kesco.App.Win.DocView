@@ -8,7 +8,7 @@ using System.Runtime.CompilerServices;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Returns a closing search to its live owner once, unless the user supplied newer input during the drain.</summary>
+/// <summary>Однократно возвращает закрывающийся поиск действующему владельцу, если пользователь не ввёл новые данные во время завершения.</summary>
 internal sealed class OwnedSearchActivation(Window child)
 {
     private static readonly ConditionalWeakTable<Window, OwnedSearchActivation> owners = new();

@@ -5,7 +5,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Shared row-menu rendering. Unimplemented ports are reported, never replaced with inert commands.</summary>
+/// <summary>Общее отображение меню строк. Нереализованные интерфейсы явно сообщаются, а не заменяются бездействующими командами.</summary>
 internal static class LegacyListMenuBuilder60
 {
     internal static IReadOnlyList<string> Populate(ContextMenu menu, LegacyListMenuContext60 context, Func<string, MenuItem?> resolve)
@@ -28,7 +28,7 @@ internal static class LegacyListMenuBuilder60
         return missing;
     }
 
-    /// <summary>Borrows a live command while rejecting any change to its captured source selection.</summary>
+    /// <summary>Заимствует действующую команду, отклоняя изменение зафиксированного исходного выбора.</summary>
     internal static MenuItem Command(string caption, ICommand command, Func<bool> current, string? icon = null) =>
         new() { Header = caption, Command = new CapturedCommand60(command, current), Icon = icon is null ? null : CommandIcons.Create(icon) };
 

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped detached review; binds portable choices and shows unknown server inventory explicitly.</summary>
+/// <summary>Отделённая проверка исходной компоновки, связывающая переносимый выбор и явно показывающая неизвестный серверный перечень.</summary>
 /// <remarks>No SQL/files/property edits are executed here. The desktop owns the finite modeless lifetime;
 /// closure cancels/joins the model and actual prompt before HWND teardown. Accepted review is not a merge receipt.</remarks>
 internal sealed class DocumentArchiveReviewWindow : Window, IOwnedLookupWindow

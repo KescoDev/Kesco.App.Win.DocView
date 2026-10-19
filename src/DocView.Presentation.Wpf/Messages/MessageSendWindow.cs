@@ -9,7 +9,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Programmatic WPF composer preserving common/personal text, recipients, lists and Send/SendAndDel commands.</summary>
+/// <summary>Программный редактор сообщений WPF с общим и личным текстом, получателями, списками и командами Send/SendAndDel.</summary>
 /// <remarks>MainWindow owns this modeless window and its queue controller. One optional list-creation child is owned
 /// explicitly; closing drains both controllers. Providers and business validation remain outside event handlers.</remarks>
 internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
@@ -20,7 +20,7 @@ internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
     private readonly CheckBox checkAll; private MailingListEditorWindow? child; private MailingListViewModel? childViewModel;
     private bool closing, allowClose;
     private Task? closeTask;
-    /// <summary>Actual user close before owner shutdown; cancellation/owner drain never manufactures a user Cancel.</summary>
+    /// <summary>Фактическое пользовательское закрытие до завершения владельца; отмена и завершение не выдумывают пользовательскую Cancel.</summary>
     internal bool UserCloseRequested { get; private set; }
     internal MessageSendWindow(MessageSendViewModel controller, Func<MailingListViewModel> mailingFactory)
     {
@@ -85,7 +85,7 @@ internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
     private Task AddSelectedEmployeeAsync() { if (employees.SelectedItem is MessageEmployee employee) controller.AddEmployee(employee.Id); return Task.CompletedTask; }
     private Task AddSelectedListAsync() => lists.SelectedItem is MailingListSummary list ? controller.AddListAsync(list.Id) : Task.CompletedTask;
     private Task SendAsync(bool remove) { recipients.CommitEdit(DataGridEditingUnit.Cell, true); recipients.CommitEdit(DataGridEditingUnit.Row, true); return controller.SendAsync(remove); }
-    /// <summary>Creates a normal owned mailing-list editor from checked common recipients, without sending or changing the draft.</summary>
+    /// <summary>Создаёт обычный собственный редактор рассылки по отмеченным общим получателям без отправки и изменения черновика.</summary>
     private Task CreateListAsync()
     {
         if (!controller.CanEdit || child is not null || controller.SelectedEmployees().Count == 0) return Task.CompletedTask;
@@ -112,7 +112,7 @@ internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
         var box = new ListBox { DisplayMemberPath = display }; AutomationProperties.SetAutomationId(box, id); VirtualizingPanel.SetIsVirtualizing(box, true);
         var style = new Style(typeof(ListBoxItem)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(key) { StringFormat = format })); box.ItemContainerStyle = style; return box;
     }
-    /// <summary>Lets MainWindow await the entire composer/list-editor shutdown before disposing shared services and logs.</summary>
+    /// <summary>Позволяет MainWindow ожидать полное завершение редактора сообщения и списка до освобождения общих служб и журналов.</summary>
     internal Task CloseOwnedAsync()
     {
         if (closeTask is not null) return closeTask;
@@ -121,7 +121,7 @@ internal sealed partial class MessageSendWindow : Window, IOwnedLookupWindow
         _ = CloseObservedAsync(completion); return closeTask;
     }
     Task IOwnedLookupWindow.CloseOwnedAsync() => CloseOwnedAsync();
-    /// <summary>Observes one drain and transfers its failure to every owner; no second shutdown is started on reentry.</summary>
+    /// <summary>Наблюдает единственное завершение и передаёт ошибку каждому владельцу; повторный вход не запускает второе завершение.</summary>
     private async Task CloseObservedAsync(TaskCompletionSource completion)
     {
         try { await CloseCoreAsync(); completion.TrySetResult(); }

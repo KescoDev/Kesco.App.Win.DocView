@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Auxiliary terminal mode. Construction creates no WPF window, SQL connection or business runtime.</summary>
+/// <summary>Вспомогательный режим терминала. Создание не открывает WPF, соединение SQL и предметную среду.</summary>
 public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IManagementConnectionEditor connections,
     string? isolatedTestNamespace = null, Action<string>? interactionObserver = null, string? initialDisplayLevel = null) : IManagementConsoleEntryPoint
 {

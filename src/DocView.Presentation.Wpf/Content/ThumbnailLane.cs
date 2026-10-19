@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Recycled page-index lane; only viewport pages obtain thumbnail models, decoded frames and WPF image sources.</summary>
+/// <summary>Панель индексов страниц с повторным использованием контейнеров; только видимые страницы получают модели миниатюр, декодированные кадры и изображения WPF.</summary>
 /// <remarks>Document surface owns this adapter. Indexed IList stores only a page count; it never allocates an array
 /// of all document pages. Fixed-height recycled containers permit pixel viewport calculation. One capacity-one
 /// queue coalesces scrolling; visible count is capped at 128, prefetch at two, requests canceled on replacement/close.
@@ -77,7 +77,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         SizeChanged += (_, _) => ScheduleViewport("Resize"); IsVisibleChanged += (_, _) => ScheduleViewport("Visibility");
         consumer = ConsumeAsync();
     }
-    /// <summary>Adopts the currently borrowed controller and metadata count without fetching or decoding offscreen pages.</summary>
+    /// <summary>Принимает текущий заимствованный контроллер и число страниц из метаданных без получения и декодирования невидимых страниц.</summary>
     internal void Update()
     {
         if (closed) return;
@@ -97,7 +97,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         status.Text = controller?.Error ?? ""; viewportCause = "SelectionOrContentUpdate"; QueueViewport();
     }
 
-    /// <summary>Follows successful toolbar/page-number navigation and document replacement in the lazy thumbnail lane.</summary>
+    /// <summary>Следует успешной навигации панели и номера страницы и замене документа в отложенной панели миниатюр.</summary>
     /// <remarks>Selection follows the latest page intent independently of a retained previous frame. The indexed item source and virtualized ScrollIntoView
     /// realize the target viewport, not all intervening pages. Ordinary thumbnail scrolling remains independent
     /// while the selected page is unchanged; the guarded event cannot feed back into a second preview request.</remarks>
@@ -135,7 +135,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         if (closed) return;
         foreach (var row in pages.Realized) row.Bind(controller?.Visible.FirstOrDefault(x => x.PageIndex == row.Index));
     }
-    /// <summary>Captures fixed-row visible geometry; duplicate layouts do not restart the same Core generation.</summary>
+    /// <summary>Фиксирует видимую геометрию постоянных строк; повторная компоновка не перезапускает то же поколение Core.</summary>
     private void QueueViewport()
     {
         if (closed) return;
@@ -198,7 +198,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
     private async Task CloseAsync() { await lifetime.CancelAsync(); try { await consumer; } finally { lifetime.Dispose(); } }
     private sealed record ViewportRequest(DocumentReadContext? Context, DocumentImageMetadata? Image, int Rotation, int[] Pages, long Generation, Guid ResizeOperation);
 
-    /// <summary>Read-only random-access count adapter used by WPF's collection view; enumerator is only a compatibility fallback.</summary>
+    /// <summary>Адаптер количества с произвольным доступом только для чтения коллекции WPF; перечислитель — запасной вариант совместимости.</summary>
     private sealed class PageIndices(int count) : IList
     {
         public int Count => count; public bool IsReadOnly => true; public bool IsFixedSize => true; public bool IsSynchronized => false; public object SyncRoot => this;
@@ -210,7 +210,7 @@ internal sealed class ThumbnailLane : Grid, IAsyncDisposable
         public int Add(object? value) => throw new NotSupportedException(); public void Clear() => throw new NotSupportedException();
         public void Insert(int index, object? value) => throw new NotSupportedException(); public void Remove(object? value) => throw new NotSupportedException(); public void RemoveAt(int index) => throw new NotSupportedException();
     }
-    /// <summary>Owns only realized/recycled containers; the callback binds small current-viewport state.</summary>
+    /// <summary>Владеет только созданными и повторно используемыми контейнерами; обработчик связывает небольшое состояние текущей видимой области.</summary>
     private sealed class PageList(Action prepared, ThumbnailBitmapCache57 bitmaps) : ListBox
     {
         internal HashSet<PageItem> Realized { get; } = [];

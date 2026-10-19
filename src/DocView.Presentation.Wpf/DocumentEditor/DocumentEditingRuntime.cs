@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Lazy desktop composition/lifetime for the shared B12 editor and guarded stamp workflows.</summary>
+/// <summary>Отложенные подключение и срок общего редактора и защищённых операций штампов в приложении.</summary>
 /// <remarks>Contains no view/business logic. Program supplies borrowed DB/read/author/logging services; main-window
 /// async shutdown owns disposal after all history/visual tasks. Provider construction opens no files/workers.
 /// The desktop host resolves dirty owners before shutdown; a refusal preserves resources for a later retry.</remarks>
@@ -23,19 +23,19 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
     private Task? shutdown;
     private bool disposed;
 
-    /// <summary>Only shared editor registry; every editable view and stamp workflow uses this instance.</summary>
+    /// <summary>Единственный общий реестр редакторов; каждое редактируемое представление и операция штампа используют этот экземпляр.</summary>
     internal DocumentEditingOwnerRegistry Owners { get; }
-    /// <summary>Borrowed original artifact provider; native save drains before this runtime disposes it.</summary>
+    /// <summary>Заимствованный исходный поставщик артефактов; реальное сохранение завершается до его освобождения средой.</summary>
     internal ProcessEditingArtifactProvider Artifacts => artifacts;
-    /// <summary>Shared metadata/selected-artwork read service for the portable chooser.</summary>
+    /// <summary>Общая служба чтения метаданных и выбранного оформления переносимого выбора.</summary>
     internal DocumentStampCatalogService Catalog { get; }
-    /// <summary>Lazy read-only composition for existing DB layers, independent of physical editing permission.</summary>
+    /// <summary>Отложенное подключение чтения существующих слоёв БД, независимое от разрешения физического редактирования.</summary>
     internal DocumentStampOverlayService Overlays { get; }
-    /// <summary>Visible-page composition after file-only base cache reuse, shared by full pages and thumbnails.</summary>
+    /// <summary>Композиция видимой страницы после повторного использования кэша только основы файла.</summary>
     internal DocumentStampPageComposer PageOverlays { get; }
-    /// <summary>Selected-only isolated decode and preview preparation.</summary>
+    /// <summary>Изолированное декодирование только выбранного оформления и подготовка просмотра.</summary>
     internal DocumentStampPlacementService Placement { get; }
-    /// <summary>Initial placement and history restoration share the same clean-source reservation/write path.</summary>
+    /// <summary>Начальное размещение и восстановление истории используют общий путь резервирования и записи чистого источника.</summary>
     internal DocumentStampCommitService Stamps { get; }
 
     internal DocumentEditingRuntime(INonTransactionalDatabaseExecutor database, DocumentPropertyService properties,
@@ -63,7 +63,7 @@ internal sealed partial class DocumentEditingRuntime : IAsyncDisposable
         Stamps = new(Owners, Overlays, signatures, new SqlDocumentSignatureStore(database), logging.CreateLogger<DocumentStampCommitService>(), Catalog);
     }
 
-    /// <summary>Drains reservations/editing owners before stopping workers; dirty refusal does not dispose the artifact provider.</summary>
+    /// <summary>Завершает резервирования и владельцев редактирования до остановки рабочих процессов; отказ из-за правок не освобождает поставщика артефактов.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync)

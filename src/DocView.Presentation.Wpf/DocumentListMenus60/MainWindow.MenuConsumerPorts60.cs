@@ -1,6 +1,6 @@
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Delegates into A-owned admitted host state. Capture performs no reads or mutations.</summary>
+/// <summary>Передаёт вызов допущенному состоянию владельца. Фиксация не выполняет чтения и изменения.</summary>
 internal sealed class MenuConsumerPorts60
 {
     internal Func<int, string?>? HttpLink { get; set; }

@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source auto-sized vertical format/transport checkboxes with the inherited 40-pixel footer.</summary>
+/// <summary>Исходные вертикальные флажки формата и способа передачи с автоматическим размером и унаследованной нижней областью 40 пикселей.</summary>
 /// <remarks>Legacy computes content dimensions from measured checkbox captions; WPF measures the same order
 /// instead of hard-coding a guessed resource size. Core owns flag constraints. This View creates no background
 /// task beyond its awaited close completion, and returns a detached value patch only after OK.</remarks>
@@ -48,7 +48,7 @@ internal sealed class SearchChoiceWindow : Window, IOwnedLookupWindow
         ok.Click += (_, _) => { result = new Dictionary<string, string> { ["value"] = draft.Value }; Close(); };
         cancel.Click += (_, _) => Close(); Closed += (_, _) => completion.TrySetResult(result);
     }
-    /// <summary>Returns on actual closure; original XML ownership remains with the caller's captured editor session.</summary>
+    /// <summary>Возвращается при фактическом закрытии; исходный XML остаётся у зафиксированного сеанса редактора вызывающей стороны.</summary>
     internal Task<IReadOnlyDictionary<string, string>?> EditAsync() { Show(); return completion.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync() { Close(); return completion.Task; }

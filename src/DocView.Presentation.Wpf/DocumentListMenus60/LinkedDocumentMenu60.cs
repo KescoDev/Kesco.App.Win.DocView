@@ -6,7 +6,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Orders existing link actions and adds captured clipboard commands without loading the tree.</summary>
+/// <summary>Упорядочивает существующие действия связей и добавляет зафиксированные команды буфера обмена без загрузки дерева.</summary>
 internal static class LinkedDocumentMenu60
 {
     internal static void Complete(ContextMenu menu, int documentId, string caption, Func<bool> current,

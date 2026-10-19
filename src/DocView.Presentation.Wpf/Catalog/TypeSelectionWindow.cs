@@ -9,14 +9,14 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Common owned close/drain contract for source-specific lookup Views, used by their search-window owner.</summary>
+/// <summary>Общий контракт управляемого закрытия и завершения представлений справочников для владельца поискового окна.</summary>
 internal interface IOwnedLookupWindow
 {
-    /// <summary>Cancels owned reads/children and completes only after the actual Closed event.</summary>
+    /// <summary>Отменяет собственные чтения и дочерние окна и завершается только после фактического Closed.</summary>
     Task CloseOwnedAsync();
 }
 
-/// <summary>Source ТипДокументаSearchForm composition: selected list, Choose/Delete at right, inherited OK/Cancel footer.</summary>
+/// <summary>Исходная компоновка ТипДокументаSearchForm: выбранный список, выбор и удаление справа, унаследованные OK/Cancel снизу.</summary>
 /// <remarks>The B08 criterion opens this detached editor. An empty draft immediately opens SelectTypeDialog's
 /// replacement; this parent hides until that child closes. Visible selected names load in bounded chunks.
 /// Lists virtualize, no XML changes before OK, and close drains the owned chooser/controller before completion.</remarks>
@@ -56,7 +56,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
         controller.PropertyChanged += Changed; Closed += (_, _) => completion.TrySetResult(result);
         Loaded += async (_, _) => { if (initialized) return; initialized = true; if (controller.Selected.Count == 0) await ShowPickerAsync(); else await ResolveVisibleNamesAsync(); }; Update();
     }
-    /// <summary>Shows the owned detached selected-type editor and awaits actual close.</summary>
+    /// <summary>Показывает собственный отделённый редактор выбранных типов и ожидает фактическое закрытие.</summary>
     internal Task<string?> PickAsync() { Show(); return completion.Task; }
     private Button Action(string caption, string id, Func<Task> run)
     { var button = new Button { Content = caption, Width = 75, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty); AutomationProperties.SetAutomationId(button, id); button.Click += async (_, _) => { if (!closing) await run(); }; return button; }
@@ -66,7 +66,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
         try { var choice = await picker.PickAsync(); if (!closing && choice is not null) controller.AddType(choice); }
         finally { child = null; if (!closing) { Show(); Activate(); Update(); await ResolveVisibleNamesAsync(); } }
     }
-    /// <summary>Visits only realized list containers; name reads never enumerate/load the entire directory or selected-name population.</summary>
+    /// <summary>Обходит только созданные контейнеры списка; чтение имён не перечисляет и не загружает весь справочник и набор выбранных названий.</summary>
     private async Task ResolveVisibleNamesAsync()
     {
         if (closing || loadingNames || !IsVisible) return;
@@ -82,7 +82,7 @@ internal sealed class TypeSelectionWindow : Window, IOwnedLookupWindow
     private void Update() { choose.IsEnabled = !closing && child is null; remove.IsEnabled = !closing && child is null && selected.SelectedItems.Count > 0; apply.IsEnabled = !closing && child is null; selected.ToolTip = controller.Status; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync() { if (!closing) Close(); await completion.Task; }
-    /// <summary>Owner close cancels the hidden parent's owned chooser first; no late child completion reopens it.</summary>
+    /// <summary>Закрытие владельца сначала отменяет собственный выбор скрытого родителя; позднее завершение ребёнка не открывает его заново.</summary>
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;

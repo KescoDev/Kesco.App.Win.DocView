@@ -14,7 +14,7 @@ internal sealed partial class DocumentSaveWindow
     private readonly RadioButton tiff = new() { Content = "TIF", GroupName = "SaveFormat" }, pdf = new() { Content = "PDF", GroupName = "SaveFormat" };
     private ComboBox storage = null!;
 
-    /// <summary>Legacy left column: document type/name/number/date over the selectable person list.</summary>
+    /// <summary>Прежний левый столбец: тип, имя, номер и дата документа над выбираемым списком лиц.</summary>
     private void BuildRequisites(StackPanel left)
     {
         var fields = new StackPanel { Margin = new Thickness(6) };
@@ -28,7 +28,7 @@ internal sealed partial class DocumentSaveWindow
         back.Click += (_, _) => model.ReturnToRequisites();
     }
 
-    /// <summary>Legacy expanded right groups and lower choices; unsupported fixture actions stay disabled.</summary>
+    /// <summary>Прежние раскрытые правые группы и нижний выбор; неподдерживаемые тестовые действия остаются отключёнными.</summary>
     private void BuildArchiveOptions(StackPanel left, StackPanel right, IReadOnlyList<LookupEntry> storages)
     {
         description.MinHeight = 62; description.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; Id(description, "Description");
@@ -74,7 +74,7 @@ internal sealed partial class DocumentSaveWindow
         Grid.SetColumn(value, 1); line.Children.Add(value); return line;
     }
 
-    /// <summary>Projects immutable portable state; guarded writes prevent bindings/selection refresh from inventing new input.</summary>
+    /// <summary>Отображает неизменное переносимое состояние; защищённые присваивания не дают привязкам и обновлению выбора выдумать новый ввод.</summary>
     private void Render()
     {
         if (changing) return;

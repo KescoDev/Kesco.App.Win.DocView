@@ -4,7 +4,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Desktop adapter for the common editor host's finite, explicit dirty-draft decision.</summary>
+/// <summary>Адаптер приложения для ограниченного явного решения о правках общего владельца редактора.</summary>
 /// <remarks>The host calls on its captured UI context and supplies the review deadline. The adapter owns
 /// one modeless prompt until actual closure, including cancellation. It performs no persistence or discard;
 /// the host conditionally applies the returned choice to the reviewed graph revision.</remarks>

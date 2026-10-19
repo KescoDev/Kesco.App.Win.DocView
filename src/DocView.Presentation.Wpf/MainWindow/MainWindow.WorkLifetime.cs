@@ -9,7 +9,7 @@ internal sealed partial class MainWindow
     private Task documentWorkObservation = Task.CompletedTask;
     private bool ownedWorkRefreshRequired;
 
-    /// <summary>Retains refresh intent through failed cleanup/reads; only a successful authoritative read clears it.</summary>
+    /// <summary>Сохраняет намерение обновления при ошибках очистки и чтения; снимает его только успешное чтение достоверных данных.</summary>
     private async Task RefreshOwnedWorkAsync()
     {
         if (closing || !ownedWorkRefreshRequired) return;
@@ -19,7 +19,7 @@ internal sealed partial class MainWindow
         ownedWorkRefreshRequired = workspace.Error.Length != 0 || workspace.NavigationRefusalVersion != refusal;
     }
 
-    /// <summary>Normal user-close is observed without an async-void Closed handler or another controller disposal.</summary>
+    /// <summary>Обычное закрытие пользователем наблюдается без обработчика Closed async-void и повторного освобождения контроллера.</summary>
     private async Task ObserveDocumentWorkAsync(OwnedWindowLifetime lifetime)
     {
         try { await lifetime.Completion; }
@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    /// <summary>Owner shutdown joins the same retained observer, which reports a failed outcome once.</summary>
+    /// <summary>Завершение владельца ожидает того же удержанного наблюдателя, однократно сообщающего ошибочный результат.</summary>
     private async Task CloseDocumentWorkAsync(OwnedWindowLifetime lifetime)
     {
         _ = lifetime.CloseAsync();

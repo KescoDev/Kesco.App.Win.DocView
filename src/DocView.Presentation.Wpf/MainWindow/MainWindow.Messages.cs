@@ -12,7 +12,7 @@ internal sealed partial class MainWindow
     private bool messageSelectionPreparing;
     private Task messagePreparationTask = Task.CompletedTask;
 
-    /// <summary>Captures the real database source before pre-compose read marks can replace its rows.</summary>
+    /// <summary>Фиксирует реальный источник БД до возможной замены строк отметками прочтения перед составлением сообщения.</summary>
     private async Task OpenContextSendAsync()
     {
         if (!CanOpenSend || OwnEmployeeId is not { } actor) return;
@@ -61,7 +61,7 @@ internal sealed partial class MainWindow
         finally { messageSelectionPreparing = false; if (!closing) UpdateState(); }
     }
 
-    /// <summary>The requesting child owns this composer and its actual close, not the main Work-dialog slot.</summary>
+    /// <summary>Запрашивающее дочернее окно владеет редактором сообщения и его фактическим закрытием, а не место основного рабочего диалога.</summary>
     internal async Task<MessageSendWindow> CreateCapturedComposerAsync(DocumentReadContext origin, IReadOnlyList<int> ids,
         Window owner, CancellationToken token, ComposeMessageLaunch? launch = null)
     {

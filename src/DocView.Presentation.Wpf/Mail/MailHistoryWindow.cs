@@ -5,10 +5,10 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Passive lazy conversation list for the captured Mails context, distinct from outgoing compose.</summary>
+/// <summary>Пассивный отложенный список бесед зафиксированного контекста Mails, отдельный от составления исходящего письма.</summary>
 public sealed class MailHistoryWindow : OwnedFeatureWindow
 {
-    /// <summary>Creates history without preloading a mailbox or starting unowned subscriptions.</summary>
+    /// <summary>Создаёт историю без предварительной загрузки ящика и запуска бесхозных подписок.</summary>
     public MailHistoryWindow(MailHistoryViewModel model, Func<ValueTask>? releaseSource = null) : base(model, "Переписка", "B15.History", releaseSource)
     {
         LegacyParityVisuals.Dialog(this);

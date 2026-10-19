@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Resizes an explicit pair of workspace tracks even when an optional message track lies between them.</summary>
+/// <summary>Меняет размеры явной пары областей рабочей области, даже если между ними находится необязательная область сообщений.</summary>
 /// <remarks>MainWindow owns this passive visual adapter. Standard PreviousAndNext resizing cannot identify
 /// the document/list in the source-derived five-track grids when messages are hidden. Pointer and keyboard
 /// input change only the designated pair; hidden tracks and persisted preferences are never read or written here.
@@ -30,7 +30,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
     private readonly string action;
     private Guid operation;
 
-    /// <summary>Creates an owned splitter with explicit track identities and a completed-input notification.</summary>
+    /// <summary>Создаёт собственный разделитель с явными идентификаторами областей и уведомлением завершённого ввода.</summary>
     internal WorkspacePanelSplitter(Grid owner, bool columns, int first, int second, string id, Action committed, ILogger? logger = null)
     {
         this.owner = owner; this.columns = columns; this.first = first; this.second = second; this.committed = committed;
@@ -69,7 +69,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         Unloaded += (_, _) => { if (resizing) { if (IsDragging) CancelDrag(); else Finish(true); } };
     }
 
-    /// <summary>Captures actual arranged geometry and both original ownership modes before one input gesture.</summary>
+    /// <summary>Фиксирует фактическую геометрию после компоновки и оба исходных режима владения до жеста ввода.</summary>
     private void Begin(bool previewOnly = false)
     {
         if (resizing || !IsEnabled) return;
@@ -101,7 +101,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         else owner.RowDefinitions[track].Height = value;
     }
 
-    /// <summary>Updates only the bounded preview during mouse capture; keyboard applies its single step immediately.</summary>
+    /// <summary>Во время захвата мыши обновляет только ограниченный просмотр; клавиатура немедленно применяет один шаг.</summary>
     private void Apply(double delta)
     {
         if (!resizing || !double.IsFinite(delta)) return;
@@ -129,7 +129,7 @@ internal sealed class WorkspacePanelSplitter : Thumb
         }
     }
 
-    /// <summary>Restores cancelled geometry or reports one completed gesture; the owner controls capture/persistence.</summary>
+    /// <summary>Восстанавливает отменённую геометрию либо сообщает завершённый жест; владелец управляет фиксацией и хранением.</summary>
     private void Finish(bool cancelled)
     {
         if (!resizing) return;

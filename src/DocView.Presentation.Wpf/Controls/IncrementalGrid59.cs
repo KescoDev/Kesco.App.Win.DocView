@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Coalesces viewport events into bounded next-page reads. Failed/no-progress reads need explicit retry.</summary>
+/// <summary>Объединяет события видимой области в ограниченные чтения следующей страницы. Ошибка и отсутствие продвижения требуют явного повтора.</summary>
 internal sealed class IncrementalGrid59 : IDisposable
 {
     private readonly Control grid;
@@ -93,7 +93,7 @@ internal sealed class IncrementalGrid59 : IDisposable
     }
 }
 
-/// <summary>Appends existing row objects without resetting ItemsSource, selected containers or scroll offset.</summary>
+/// <summary>Добавляет существующие объекты строк без сброса ItemsSource, выбранных контейнеров и смещения прокрутки.</summary>
 internal sealed class IncrementalRows59<T> where T : class
 {
     internal ObservableCollection<T> Items { get; } = [];

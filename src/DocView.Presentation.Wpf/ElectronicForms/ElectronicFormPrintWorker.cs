@@ -13,13 +13,13 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Original Report2005 SOAP/IMAGE/EMF contract in the finite isolated STA helper, before any printer is opened.</summary>
+/// <summary>Исходный контракт Report2005 SOAP/IMAGE/EMF в ограниченном изолированном помощнике STA до открытия принтера.</summary>
 public static class ElectronicFormPrintWorker
 {
-    /// <summary>Original pinned WSDL namespace, shared with controlled contract tests.</summary>
+    /// <summary>Исходное закреплённое пространство WSDL, общее с контролируемыми проверками контрактов.</summary>
     public const string ReportNamespace = "http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices";
     private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/", Report = ReportNamespace;
-    /// <summary>Executes only an explicitly trusted report command. Injected HTTP is a construction test port, never a production fallback.</summary>
+    /// <summary>Выполняет только явно доверенную команду отчёта. Внедрённый HTTP — тестовый интерфейс создания, а не рабочий запасной маршрут.</summary>
     public static NativePrintResponse Execute(NativePrintCommand packet, HttpMessageHandler? transport = null)
     {
         var stage = NativePrintFailureStage.ElectronicFormAdmission;

@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped page/thumbnail menus using the same observed commands and captured local scope.</summary>
+/// <summary>Меню страницы и миниатюр по исходной компоновке с теми же наблюдаемыми командами и зафиксированной локальной областью.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private void ConfigureMenus(

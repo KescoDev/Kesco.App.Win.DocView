@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Connects the existing fax view to actual B13 save/association in an explicitly private demo archive.</summary>
+/// <summary>Связывает существующее представление факсов с фактическими сохранением и связью в явно закрытом демонстрационном архиве.</summary>
 /// <remarks>No native fax identity or server is inferred. The feature owns its runtime and dialogs until actual
 /// close. A retained operation is reconciled through the original B13 journal, never submitted again.</remarks>
 internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)

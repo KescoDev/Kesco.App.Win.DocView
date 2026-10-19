@@ -9,7 +9,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Native GDI EMF decoding confined to the job-limited helper; original 300 DPI, observed frame/paper only.</summary>
+/// <summary>Системное декодирование GDI EMF ограничено помощником задания; исходные 300 DPI и только наблюдаемые кадр и бумага.</summary>
 internal static class ElectronicFormEmfRasterizer
 {
     internal static (BitmapSource Bitmap, ElectronicFormRenderedPage Page) Render(byte[] bytes, XElement? settings, XNamespace ns)

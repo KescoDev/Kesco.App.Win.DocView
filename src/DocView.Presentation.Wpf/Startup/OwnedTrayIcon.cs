@@ -4,7 +4,7 @@ using System.Windows.Interop;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>One native notification icon for the owning WPF main HWND; no Forms/global hotkey hook.</summary>
+/// <summary>Один системный значок уведомления основного HWND WPF без Forms и общего перехвата клавиш.</summary>
 internal sealed class OwnedTrayIcon : IDisposable
 {
     private const uint Callback=0x8000+71;

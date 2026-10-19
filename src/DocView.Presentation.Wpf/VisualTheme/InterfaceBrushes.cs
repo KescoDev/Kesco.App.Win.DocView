@@ -4,7 +4,7 @@ using DocView.Infrastructure;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Dispatcher-owned mutable chrome brushes. Only explicit UI call sites use these; document pixels stay untouched.</summary>
+/// <summary>Изменяемые кисти оформления во владении Dispatcher. Используются только явными вызовами интерфейса; пиксели документа не меняются.</summary>
 /// <remarks>Each entry remembers its original color for exact Legacy restoration. Color changes repaint existing
 /// controls/templates without replacing controls, bindings, selections, data or virtualization.</remarks>
 internal static class InterfaceBrushes

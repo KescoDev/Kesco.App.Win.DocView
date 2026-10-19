@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Standalone source-shaped document grid above its lazily loaded image grid, with explicit OK/Cancel.</summary>
+/// <summary>Отдельная таблица документов исходной компоновки над отложенно загружаемой таблицей изображений с явными OK/Cancel.</summary>
 /// <remarks>The save desktop owns the modeless window and finite request; the portable model owns reads
 /// and fresh acceptance. This view performs no catalog queries, editing disposition, save or deletion.
 /// Cancel/X/Escape returns no selection and observes actual read/command drain before HWND closure.</remarks>
@@ -86,7 +86,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
     private static Button Button(string caption, string id)
     { var button = LegacyParityVisuals.ActionButton(new Button { Content = caption, MinWidth = 80, Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(7, 4, 7, 4) }); Id(button, id); return button; }
     private static void Id(DependencyObject value, string suffix) => AutomationProperties.SetAutomationId(value, "Save.Target." + suffix);
-    /// <summary>Observes the actual modeless lifetime; cancellation is supplied by the desktop's owned-window request.</summary>
+    /// <summary>Наблюдает фактический немодальный срок жизни; отмену предоставляет собственный оконный запрос приложения.</summary>
     internal Task ShowAsync() { Show(); return closed.Task; }
     /// <inheritdoc />
     public Task CloseOwnedAsync()
@@ -95,7 +95,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); shutdown = completion.Task;
         _ = DrainAsync(completion); return completion.Task;
     }
-    /// <summary>Drains owned reads, then posts HWND closure after an idle synchronous Closing event has unwound.</summary>
+    /// <summary>Завершает собственные чтения, затем откладывает закрытие HWND до выхода из незанятого синхронного Closing.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
         try

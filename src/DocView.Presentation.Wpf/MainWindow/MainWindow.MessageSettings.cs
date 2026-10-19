@@ -11,7 +11,7 @@ internal sealed partial class MainWindow
     private MessageSettingsViewModel? messagePreferences;
     internal MessageSettingsViewModel? ConfirmedMessagePreferences => messagePreferences;
     private MessageSettingsWindow? messageSettingsWindow;
-    /// <summary>Independent DEP-A19 extension; installs only the previously unavailable global command.</summary>
+    /// <summary>Независимое расширение, устанавливающее только ранее недоступную общую команду.</summary>
     internal void AttachMessagePreferences(MessageSettingsViewModel? preferences)
     {
         if (preferences is null || messagePreferences is not null || closing) return;

@@ -9,7 +9,7 @@ internal sealed partial class MainWindow
     private readonly Func<Window, LocalImageOutputWindow>? localOutputFactory;
     private LocalImageOutputWindow? localOutputWindow;
     private readonly Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory;
-    /// <summary>Captures current-page selected native document IDs and actual source context before any owned read.</summary>
+    /// <summary>Фиксирует выбранные реальные идентификаторы документов текущей страницы и фактический контекст источника до собственного чтения.</summary>
     private Task OpenArchiveOutputAsync()
     {
         if (closing || archiveOutputFactory is null || workWindow is not null || catalogDialog is not null ||

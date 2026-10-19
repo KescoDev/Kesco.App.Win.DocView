@@ -7,10 +7,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source SubForm properties/AddEForm routing using this window's immutable scope and independent preview.</summary>
+/// <summary>Исходная маршрутизация свойств и AddEForm SubForm через неизменную область этого окна и независимый просмотр.</summary>
 internal sealed partial class DocumentWindow
 {
-    /// <summary>Joins actual initial loading and selects a real persisted variant only in this captured viewer.</summary>
+    /// <summary>Ожидает фактическую начальную загрузку и выбирает реальный сохранённый вариант только в данном зафиксированном просмотрщике.</summary>
     internal async Task SelectElectronicFormAsync(DocumentLinkScope scope, CancellationToken token)
     {
         if (scope.Origin != controller.Context || scope.DocumentId != controller.DocumentId)
@@ -30,7 +30,7 @@ internal sealed partial class DocumentWindow
             throw new DocumentContentException("Сохранённая электронная форма недоступна.");
     }
 
-    /// <summary>Joins actual initial loading before applying an authenticated source launch selection.</summary>
+    /// <summary>Ожидает фактическую начальную загрузку до применения подтверждённого исходного выбора запуска.</summary>
     internal async Task ApplyLaunchSelectionAsync(OpenDocumentLaunch request, CancellationToken token)
     {
         await loaded.Task.WaitAsync(token); await initial;

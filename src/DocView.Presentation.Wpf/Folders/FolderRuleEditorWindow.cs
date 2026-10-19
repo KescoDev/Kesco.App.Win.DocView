@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Source-shaped rule editor: name, incoming/outgoing choice, nine conditions, explanation and Save/Cancel.</summary>
+/// <summary>Редактор правил исходной компоновки: имя, входящие или исходящие, девять условий, объяснение и Save/Cancel.</summary>
 /// <remarks>Owns a detached portable draft, lazy catalog/document chooser children and observed command tasks.
 /// No SQL or matching belongs here. Cancel never saves, and write failure leaves the editor available for review.</remarks>
 internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
@@ -86,7 +86,7 @@ internal sealed class FolderRuleEditorWindow : Window, IOwnedLookupWindow
     private async Task RunAsync(Func<Task> action)
     { try { await action(); } catch (OperationCanceledException) { } catch (Exception) { if (!closing) status.Text = "Выбор недоступен. Исходное условие сохранено."; } }
 
-    /// <summary>Creates only nine bounded rows; expensive lookup/preview work begins exclusively on an explicit chooser action.</summary>
+    /// <summary>Создаёт только девять ограниченных строк; затратный поиск и просмотр начинаются исключительно явным выбором.</summary>
     private void BuildConditions()
     {
         conditions.Children.Clear();

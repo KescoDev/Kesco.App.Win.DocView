@@ -7,13 +7,13 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Inline main-panel composition borrowing the same host, source observers and shutdown review as editor windows.</summary>
+/// <summary>Встроенная основная панель с теми же владельцем, наблюдателями источника и проверкой закрытия, что окна редактора.</summary>
 internal sealed partial class DocumentEditingRuntime
 {
     private readonly List<DocumentEditorPaneViewModel> panes = [];
     private readonly Dictionary<DocumentEditorViewModel, SelectedImageFileObserver?> embedded = [];
 
-    /// <summary>Creates the main surface's lazy portable pane; the surface owns visual drain and eventual pane disposal.</summary>
+    /// <summary>Создаёт отложенную переносимую панель основной поверхности; поверхность владеет завершением представления и последующим освобождением панели.</summary>
     internal DocumentEditorPaneViewModel CreatePane(PreviewViewModel preview, Func<DocumentEditorViewModel, Task> drainVisual)
     {
         var pane = new DocumentEditorPaneViewModel(preview, AcquireEmbeddedAsync, drainVisual, ReleaseEmbeddedAsync,
@@ -21,11 +21,11 @@ internal sealed partial class DocumentEditingRuntime
         pane.PropertyChanged += PaneChanged; panes.Add(pane); preview.ConfigureTransitionGuard(pane); return pane;
     }
     private void PaneChanged(object? sender, PropertyChangedEventArgs args) => ViewsChanged?.Invoke(this, EventArgs.Empty);
-    /// <summary>Uses the ordinary captured entry command, with its finite cancellation, for the main inline pane.</summary>
+    /// <summary>Использует обычную зафиксированную команду входа с конечной отменой для основной встроенной панели.</summary>
     internal DocumentEditorEntryViewModel CreatePaneEntry(PreviewViewModel preview, DocumentEditorPaneViewModel pane) =>
         new(preview, pane.OpenAsync, logging.CreateLogger<DocumentEditorEntryViewModel>(), pane);
 
-    /// <summary>Constructs only a View for the already acquired common model; its consumer lifetime belongs to the content surface.</summary>
+    /// <summary>Создаёт только представление уже полученной общей модели; срок жизни потребителя принадлежит поверхности содержимого.</summary>
     internal DocumentEditorSurface CreateEmbeddedSurface(DocumentEditorViewModel model) => new(model, logging,
         artifacts.RegisterImport, editor => new(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
         nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(applicationOwner!, editor, selected, ct),
@@ -52,7 +52,7 @@ internal sealed partial class DocumentEditingRuntime
             if (model is not null) await model.DisposeAsync(); else await lease.DisposeAsync(); throw;
         }
     }
-    /// <summary>Called after actual visual drain; removal is published only after the observer and borrowed model are released.</summary>
+    /// <summary>Вызывается после фактического завершения представления; удаление сообщается только после освобождения наблюдателя и заимствованной модели.</summary>
     private async Task ReleaseEmbeddedAsync(DocumentEditorViewModel model)
     {
         VerifyDesktop();

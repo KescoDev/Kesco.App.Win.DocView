@@ -8,7 +8,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Finite owned WPF picker/confirmation adapter for the portable new-document save dialog.</summary>
+/// <summary>Ограниченный собственный адаптер выбора и подтверждения WPF для переносимого диалога сохранения нового документа.</summary>
 /// <remarks>The view's commands call on their serialized Dispatcher context. Only this request's native
 /// dialog chain or modeless warning window is cancelled. A selected path goes straight to an injected
 /// metadata-only registration; no decoding, SQL, file copy or path logging takes place. Actual close is

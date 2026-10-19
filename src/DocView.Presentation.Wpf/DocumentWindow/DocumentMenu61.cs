@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Shared command identity, captions, shortcuts and passive admission for document menus.</summary>
+/// <summary>Общие идентичность команд, названия, клавиши и проверка допуска без действий для меню документа.</summary>
 internal static class DocumentMenu61
 {
     internal static readonly (string Id, string Caption)[] DocumentActions = [
@@ -40,7 +40,7 @@ internal static class DocumentMenu61
     }
 }
 
-/// <summary>One execution capture. No delegate resolves a target from the main selection after an await.</summary>
+/// <summary>Одна фиксация выполнения. Делегаты не определяют цель по основному выбору после ожидания.</summary>
 internal sealed record DocumentWindowAction61(Window Owner, DocumentReadContext Context, int DocumentId,
     DocumentDetails Details, DocumentImageMetadata? Image, DocumentContentKey? Variant, int PageIndex, CancellationToken Token,
     Func<bool> IsCurrent, Func<Func<CancellationToken, Task<Window>>, Task> ShowAsync);
@@ -66,7 +66,7 @@ internal sealed class DocumentMenuCommand61(Func<bool> available, Action execute
     internal void Update() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
-/// <summary>Each independent document window drains its person submenu, including reads cancelled on menu dismissal.</summary>
+/// <summary>Каждое независимое окно документа завершает собственное подменю лиц, включая чтения, отменённые при закрытии меню.</summary>
 internal sealed class DocumentPeopleMenuLifetime61 : IAsyncDisposable
 {
     internal DocumentPeopleViewModel? Active { get; set; }

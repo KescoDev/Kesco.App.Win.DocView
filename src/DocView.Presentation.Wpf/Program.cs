@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Composition root: injects the archive adapter, diagnostics and state; performs no SQL execution.</summary>
+/// <summary>Корень сборки зависимостей внедряет архивный адаптер, диагностику и состояние без выполнения SQL.</summary>
 internal static partial class Program
 {
     [STAThread]

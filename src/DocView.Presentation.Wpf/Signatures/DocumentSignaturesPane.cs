@@ -11,7 +11,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Legacy signDocumentPanel: visible compact rows, link actions and per-row removal.</summary>
+/// <summary>Прежний signDocumentPanel: видимые компактные строки, действия ссылок и удаление каждой строки.</summary>
 internal sealed class DocumentSignaturesPane : Border, IAsyncDisposable
 {
     private readonly DocumentSignaturePanelViewModel viewModel;

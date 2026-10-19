@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Modeless exact-operation recovery view: readonly checking and explicitly confirmed completion are distinct commands.</summary>
+/// <summary>Немодальное восстановление точной операции: проверка чтением и явно подтверждённое завершение являются разными командами.</summary>
 /// <remarks>The stand root owns this view; the VM borrows its coordinator. Close cancels/joins prompts and
 /// commands before actual Closed, so runtime teardown cannot outlive a borrowed service user. DIV-132 is
 /// a new recovery UX; its compact composition does not claim a nonexistent legacy recovery dialog.</remarks>
@@ -60,7 +60,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         }
     }
 
-    /// <summary>Opens without effects or automatic completion and completes after actual Closed.</summary>
+    /// <summary>Открывается без действий и автоматического завершения, заканчивается после фактического Closed.</summary>
     internal Task ShowAsync() { Show(); return closed.Task; }
     /// <inheritdoc />
     public async Task CloseOwnedAsync()
@@ -74,7 +74,7 @@ internal sealed class DocumentSaveRecoveryWindow : Window, IOwnedLookupWindow
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return;
         closing = true; IsEnabled = false; shutdown = CloseCoreAsync(); await shutdown;
     }
-    /// <summary>Joins the model's owned command/prompt tasks before allowing the HWND to close; failure permits explicit retry.</summary>
+    /// <summary>Дожидается собственных задач команд и предупреждений модели до разрешения закрыть HWND; ошибка допускает явный повтор.</summary>
     private async Task CloseCoreAsync()
     {
         try { await model.DisposeAsync(); await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }

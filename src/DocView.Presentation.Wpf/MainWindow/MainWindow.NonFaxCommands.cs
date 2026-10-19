@@ -5,7 +5,7 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class MainWindow
 {
-    /// <summary>Source ScanCurrentDocument captures the existing document before target authority awaits.</summary>
+    /// <summary>Исходный ScanCurrentDocument фиксирует существующий документ до ожидания полномочий цели.</summary>
     internal Task OpenNativeScannerAddAsync()
     {
         if (closing || nativeSaveBusy || NativeCommandIsOpen || featureEntries?.ScannerAdd is not { } factory ||
@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
         return OpenCapturedFeatureAsync("ScannerAdd:" + id, token => factory(this, origin, id, token));
     }
 
-    /// <summary>Explicit Help is independent of the automatic ShowNews preference and captures owned lifetime.</summary>
+    /// <summary>Явная справка независима от автоматического ShowNews и фиксирует управляемый срок жизни.</summary>
     internal Task OpenNativeHelpAsync()
     {
         if (closing || featureEntries?.NativeHelp is not { } factory)
@@ -23,7 +23,7 @@ internal sealed partial class MainWindow
         return OpenCapturedFeatureAsync("LegacyHelp", token => factory(this, token));
     }
 
-    /// <summary>Resets all active non-fax list styles rather than only the detached columns dialog.</summary>
+    /// <summary>Сбрасывает все активные стили списков, кроме факсов, а не только отделённый диалог столбцов.</summary>
     internal async Task ResetNativeDocumentColumnsAsync()
     {
         if (closing || !displayReady || workspace.IsBusy || columnsWindow is not null)

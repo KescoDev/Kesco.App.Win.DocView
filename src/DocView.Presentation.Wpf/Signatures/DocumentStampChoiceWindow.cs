@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Legacy stamp chooser composition with virtualized metadata, right commands and one selected-only preview.</summary>
+/// <summary>Прежний выбор штампа с виртуализированными метаданными, командами справа и просмотром только одного выбранного.</summary>
 /// <remarks>Owns the model and joins lazy list/preview work before actual closure. Disabled definitions remain
 /// selectable for approval explanations, without decoding blobs. No catalog maintenance or DB writes here.</remarks>
 internal sealed class DocumentStampChoiceWindow : Window, IOwnedLookupWindow

@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Legacy main-window composition with one archive/work tree and DocGrid beside the document surface.</summary>
+/// <summary>Прежняя компоновка основного окна с единым деревом архива и работы и DocGrid рядом с поверхностью документа.</summary>
 /// <remarks>
 /// Keeps tree/list beside the document surface, but full mandatory legacy composition
 /// (menus/toolbars, InfoGrid placements and DocControl sections) remains pending;
@@ -26,7 +26,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class MainWindow : Window
 {
     private readonly ArchiveShellViewModel shell;
-    /// <summary>Nonzero when owned resource cleanup failed; Program preserves it after the message loop exits.</summary>
+    /// <summary>Ненулевой код при ошибке очистки собственных ресурсов; Program сохраняет его после выхода из цикла сообщений.</summary>
     internal int ShutdownExitCode { get; private set; }
     private readonly ArchiveViewModel model;
     private readonly ArchiveWorkspaceViewModel workspace;
@@ -88,7 +88,7 @@ internal sealed partial class MainWindow : Window
     private Task? notificationReceiver;
     private bool archiveLoaded;
 
-    /// <summary>Builds the archive sections entirely in C# and wires them to the independent presentation state.</summary>
+    /// <summary>Создаёт архивные разделы целиком в C# и связывает с независимым состоянием представления.</summary>
     internal MainWindow(ArchiveViewModel model, bool demo, IAsyncDisposable logs, ILogger logger, IAsyncDisposable? previewResources = null, FolderRenamer? folderRenamer = null, FolderCreator? folderCreator = null, FolderDeleter? folderDeleter = null, FolderMover? folderMover = null, Func<int, DocumentWorkViewModel>? documentWorkFactory = null, Func<WorkFolderKey, int[], bool, WorkBatchViewModel>? workBatchFactory = null, WorkHistoryViewModel? history = null, Func<MailingListViewModel>? mailingFactory = null, Func<WorkFolderKey, int[], MessageSendViewModel>? sendFactory = null,
         ILogger<NotificationQueue>? notificationLogger = null, INotificationReceiver? notificationSource = null, Func<Task>? simulateNotification = null,
         Func<Action<DatabaseNotification>, NotificationSubscriptionSession>? subscriptionFactory = null, Func<FoundSearchViewModel>? searchFactory = null,
@@ -437,7 +437,7 @@ internal sealed partial class MainWindow : Window
         UpdateState();
     }
 
-    /// <summary>Creates the virtualized, read-only work grid with server-controlled ordering across pages.</summary>
+    /// <summary>Создаёт виртуализированную рабочую таблицу только для чтения с серверным порядком между страницами.</summary>
     private DataGrid CreateDocumentGrid()
     {
         var grid = new DataGrid
@@ -598,7 +598,7 @@ internal sealed partial class MainWindow : Window
         ApplyRightPaneSelection();
     }
 
-    /// <summary>Builds the page surface and view-only navigation; decoding stays behind the application port.</summary>
+    /// <summary>Создаёт поверхность страницы и навигацию только просмотра; декодирование остаётся за интерфейсом приложения.</summary>
     private FrameworkElement CreatePreviewPane()
     {
         if (model.Preview is null)
@@ -622,7 +622,7 @@ internal sealed partial class MainWindow : Window
 
     private bool CanRenameFolder() => shell.CanRenameFolder;
 
-    /// <summary>Captures a folder before showing one owned nonmodal editor; a successful write only changes its tree label.</summary>
+    /// <summary>Фиксирует папку до показа собственного немодального редактора; успешная запись меняет только её название в дереве.</summary>
     private async Task OpenRenameAsync()
     {
         if (!CanRenameFolder() || !await workspace.PrepareNavigationAsync() || !CanRenameFolder()) return;
@@ -640,7 +640,7 @@ internal sealed partial class MainWindow : Window
 
     private bool CanCreateFolder() => shell.CanCreateFolder;
 
-    /// <summary>Maps native ordinary/Ctrl drag gestures to the same captured controller used by the destination dialog.</summary>
+    /// <summary>Сопоставляет системные обычные жесты и перетаскивание с Ctrl тому же зафиксированному контроллеру, что диалог назначения.</summary>
     /// <remarks>DragDrop only tracks the user's gesture; database work starts asynchronously after it returns. Foreign/process data is rejected.</remarks>
     private void WireFolderDragging(TreeView tree)
     {
@@ -688,7 +688,7 @@ internal sealed partial class MainWindow : Window
         tree.DragOver += (_, e) => DragTarget(e, false); tree.Drop += (_, e) => DragTarget(e, true);
     }
 
-    /// <summary>Finds the nearest nested item, rather than the employee-root container owned directly by TreeView.</summary>
+    /// <summary>Находит ближайший вложенный элемент, а не контейнер корня сотрудника, напрямую принадлежащий TreeView.</summary>
     private static TreeViewItem? FolderItemFromElement(DependencyObject element)
     {
         for (DependencyObject? current = element; current is not null;
@@ -697,7 +697,7 @@ internal sealed partial class MainWindow : Window
         return null;
     }
 
-    /// <summary>Opens the captured source's accessible destination view; the controller owns writes and reconciliation.</summary>
+    /// <summary>Открывает доступное представление назначения зафиксированного источника; контроллер владеет записью и сверкой.</summary>
     private async Task OpenMoveAsync()
     {
         if (closing || !workspace.IsWork || catalogDialog is not null || workWindow is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanMove) return;
@@ -713,7 +713,7 @@ internal sealed partial class MainWindow : Window
         folderEditor.Show(); UpdateState();
     }
 
-    /// <summary>Shows the captured target's passive confirmation; the controller owns deletion and reconciliation.</summary>
+    /// <summary>Показывает пассивное подтверждение зафиксированной цели; контроллер владеет удалением и сверкой.</summary>
     private async Task OpenDeleteAsync()
     {
         if (closing || !workspace.IsWork || workWindow is not null || catalogDialog is not null || history?.IsBusy == true || model.ReadMarks?.IsBusy == true || !folderViewModel.CanDelete) return;
@@ -729,7 +729,7 @@ internal sealed partial class MainWindow : Window
         folderEditor.Show(); UpdateState();
     }
 
-    /// <summary>Captures the destination once; confirmed creation selects its new child even if navigation moved during the write.</summary>
+    /// <summary>Однократно фиксирует назначение; подтверждённое создание выбирает нового потомка даже при навигации во время записи.</summary>
     private async Task OpenCreateAsync()
     {
         if (!CanCreateFolder() || !await workspace.PrepareNavigationAsync() || !CanCreateFolder()) return;
@@ -749,7 +749,7 @@ internal sealed partial class MainWindow : Window
     private bool CanOpenMailingLists => shell.CanOpenMailingLists;
     private bool CanOpenSearch => shell.CanOpenSearch;
     private bool CanOpenSend => !messageSelectionPreparing && shell.CanOpenSend;
-    /// <summary>Forwards captured selection to the shared controller and owns the asynchronous composer window lifetime.</summary>
+    /// <summary>Передаёт зафиксированный выбор общему контроллеру и владеет асинхронным сроком окна составления сообщения.</summary>
     private async Task OpenSendAsync()
     {
         if (!CanOpenSend) return;
@@ -772,7 +772,7 @@ internal sealed partial class MainWindow : Window
         };
         workWindow.Show(); UpdateState();
     }
-    /// <summary>Owns the independent list manager and its queued controller for this window lifetime.</summary>
+    /// <summary>Владеет независимым управлением списками и его контроллером очереди на время жизни окна.</summary>
     private Task OpenMailingListsAsync()
     {
         if (!CanOpenMailingLists) return Task.CompletedTask;
@@ -780,15 +780,15 @@ internal sealed partial class MainWindow : Window
         workWindow.Closed += async (_, _) => { await operation.DisposeAsync(); workWindow = null; workViewModel = null; UpdateState(); };
         workWindow.Show(); UpdateState(); return Task.CompletedTask;
     }
-    /// <summary>Captures current source selection across pages; stale UI containers cannot redirect a batch after navigation.</summary>
+    /// <summary>Фиксирует текущий выбор источника между страницами; устаревшие контейнеры интерфейса не перенаправляют набор после навигации.</summary>
     private int[] CapturedDocumentIds() => CapturedDocuments().Select(x => x.DocumentId).Distinct().ToArray();
     private bool CanOpenDocumentWork => shell.CanOpenDocumentWork;
     private WorkDocument[] CapturedDocuments() => workspace.CaptureWorkSelection();
     private bool CanMarkMessages => shell.CanMarkMessages;
-    /// <summary>Captures the current selection for the controller; Space only reads, the toolbar toggles based on any unread row.</summary>
+    /// <summary>Фиксирует текущий выбор для контроллера; пробел только читает, панель переключает по наличию любой непрочитанной строки.</summary>
     private Task MarkMessagesAsync(bool readOnly) => shell.MarkSelectedAsync(readOnly);
 
-    /// <summary>Opens the queued batch controller with immutable document identities and reconciles the owner after any attempted write.</summary>
+    /// <summary>Открывает контроллер набора очереди с неизменными идентификаторами документов и сверяет владельца после любой попытки записи.</summary>
     private Task batchPreparationTask = Task.CompletedTask;
     private Task OpenWorkBatchAsync(bool ending) => batchPreparationTask = OpenWorkBatchCoreAsync(ending);
     private async Task OpenWorkBatchCoreAsync(bool ending)
@@ -824,7 +824,7 @@ internal sealed partial class MainWindow : Window
         workWindow.Show(); UpdateState();
     }
 
-    /// <summary>Captures a code or opens an empty lookup; the controller owns document actions and owner reconciliation.</summary>
+    /// <summary>Фиксирует код или открывает пустой поиск; контроллер владеет действиями документов и сверкой владельца.</summary>
     private async Task OpenDocumentWorkAsync(int? documentId)
     {
         if (!CanOpenDocumentWork || !await workspace.PrepareNavigationAsync() || !CanOpenDocumentWork) return;
@@ -843,7 +843,7 @@ internal sealed partial class MainWindow : Window
         UpdateState();
     }
 
-    /// <summary>Observes framework event tasks; expected archive errors are already represented by the model.</summary>
+    /// <summary>Наблюдает задачи событий платформы; ожидаемые архивные ошибки уже представлены моделью.</summary>
     private async Task RunAsync(Func<Task> action)
     {
         if (closing) return;
@@ -853,12 +853,12 @@ internal sealed partial class MainWindow : Window
     }
 
     private bool CanUseHistory => shell.CanUseHistory;
-    /// <summary>Replays captured legacy entries and refreshes the current navigation context even after an uncertain result.</summary>
+    /// <summary>Повторяет зафиксированные прежние записи и обновляет текущий контекст навигации даже после неопределённого результата.</summary>
     private async Task ReplayHistoryAsync(bool forward, int count = 1)
     {
         await shell.ReplayHistoryAsync(forward, count); UpdateState();
     }
-    /// <summary>Provides legacy multi-undo/redo selection through an accessible context menu; each item includes all newer entries.</summary>
+    /// <summary>Предоставляет прежний множественный выбор отмены и повтора через доступное контекстное меню; элемент включает все более новые записи.</summary>
     private void AttachHistoryMenu(Button button, bool forward)
     {
         button.ContextMenu = new ContextMenu();
@@ -875,7 +875,7 @@ internal sealed partial class MainWindow : Window
         };
     }
 
-    /// <summary>Cancels owned loads and drains diagnostics before permitting the final window close.</summary>
+    /// <summary>Отменяет собственные загрузки и завершает диагностику до разрешения окончательного закрытия окна.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
@@ -1036,7 +1036,7 @@ internal sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>Owns the optional stand receive task; transport failure leaves periodic authoritative reads available.</summary>
+    /// <summary>Владеет необязательной задачей приёма стенда; ошибка транспорта сохраняет доступность периодического чтения достоверных данных.</summary>
     private async Task ReceiveNotificationsAsync()
     {
         try { await notificationSource!.RunAsync(hint => PublishDatabaseNotification(hint), default); }

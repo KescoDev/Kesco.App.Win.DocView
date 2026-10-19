@@ -11,7 +11,7 @@ internal sealed partial class MainWindow
     private string lastSearchXml = SearchEntryDrafts.Empty;
     private bool searchActionBusy;
     private enum SavedNodeAction { Edit, Rename, Delete }
-    /// <summary>Source Found-node actions; mutation commands require the actual owner, independently rechecked by persistence.</summary>
+    /// <summary>Исходные действия узла Found; команды изменения требуют фактического владельца, независимо перепроверяемого хранилищем.</summary>
     private void AddSearchNodeActions(ContextMenu menu, SearchNavigationNode node)
     {
         if (node.IsPlaceholder) return;
@@ -27,7 +27,7 @@ internal sealed partial class MainWindow
         Add("Переименовать…", "Found.Node.Rename", () => ChangeSavedNodeAsync(node, SavedNodeAction.Rename), owner && CanOpenSearch);
         Add("Удалить запрос…", "Found.Node.Delete", () => ChangeSavedNodeAsync(node, SavedNodeAction.Delete), owner && CanOpenSearch);
     }
-    /// <summary>Captures one current-operator query snapshot and owns its editor/rename/confirmation plus recovery reads.</summary>
+    /// <summary>Фиксирует снимок запроса текущего оператора и владеет редактором, переименованием, подтверждением и восстановительными чтениями.</summary>
     private async Task ChangeSavedNodeAsync(SearchNavigationNode node, SavedNodeAction action)
     {
         if (!CanOpenSearch || node.QueryId is not { } id || OwnEmployeeId != node.EmployeeId || workspace.Search is not { } navigation || searchFactory is null) return;
@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
             if (!closing) await workspace.ShowFoundAsync(node.EmployeeId);
         }
     }
-    /// <summary>Shows a visible failure/recovery choice; retry performs a bounded name read only, never repeats the mutation.</summary>
+    /// <summary>Показывает видимую ошибку и выбор восстановления; повтор выполняет только ограниченное чтение имени, а не изменение.</summary>
     private async Task ShowSavedFailureAsync(string failure)
     {
         if (closing) return;
@@ -80,16 +80,16 @@ internal sealed partial class MainWindow
         if (!closing && refresh && OwnEmployeeId is { } employeeId && workspace.Search is { } navigation && navigation.Roots.FirstOrDefault(x => x.EmployeeId == employeeId) is { } root)
             await navigation.ChildrenAsync(root, root.Offset);
     }
-    /// <summary>General search preserves its detached draft across cancellation and explicit zero-result retry.</summary>
+    /// <summary>Общий поиск сохраняет отделённый черновик при отмене и явном повторе нулевого результата.</summary>
     private Task OpenSearchAsync() => OpenSourceSearchAsync(lastSearchXml, remember: true);
-    /// <summary>FindID uses a separate source entry and does not overwrite the general search draft.</summary>
+    /// <summary>FindID использует отдельный исходный вход и не перезаписывает черновик общего поиска.</summary>
     private async Task OpenIdSearchAsync()
     {
         if (!CanOpenSearch) return;
         string xml = await searchWorkflow!.CreateIdDraftAsync();
         if (CanOpenSearch) await OpenSourceSearchAsync(xml, remember: false);
     }
-    /// <summary>Owns each source search/zero-decision window; results and saved nodes return to the shared main tree/grid.</summary>
+    /// <summary>Владеет каждым исходным окном поиска и решения нулевого результата; результаты и сохранённые узлы возвращаются в общие дерево и таблицу.</summary>
     private async Task OpenSourceSearchAsync(string xml, bool remember)
     {
         if (!CanOpenSearch || OwnEmployeeId is not { } employeeId) return;
@@ -115,7 +115,7 @@ internal sealed partial class MainWindow
             if (closing || !retry) return;
         }
     }
-    /// <summary>Owns the saved-query warning lifetime; navigation cannot implicitly authorize omitted conditions.</summary>
+    /// <summary>Владеет сроком предупреждения сохранённого запроса; навигация не даёт неявного согласия пропустить условия.</summary>
     private async Task SelectSearchNodeAsync(SearchNavigationNode node)
     {
         if (closing || catalogDialog is not null || workWindow is not null || workspace.Search is not { } search) return;

@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Read-only original Changes page, owned browser/close and explicit configured-origin gate.</summary>
+/// <summary>Исходная страница Changes только для чтения, собственные браузер и закрытие и явная проверка настроенного источника.</summary>
 internal sealed class StartupNewsWindow : Window
 {
     private readonly CancellationTokenSource lifetime = new();
