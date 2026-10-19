@@ -4,15 +4,15 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Captured dialog draft; later UI confirmation cannot substitute a newer page/revision silently.</summary>
+/// <summary>Зафиксированный черновик диалога; позднее подтверждение интерфейса не может неявно подставить новую страницу или версию.</summary>
 public sealed record EditorAnnotationIntent(Guid Page, long Revision, EditingAnnotation Mark);
-/// <summary>Captured native-space move/resize, separate from confirmation of a style/author change.</summary>
+/// <summary>Зафиксированное перемещение или изменение размера в исходных координатах отдельно от подтверждения изменения стиля или автора.</summary>
 public sealed record EditorAnnotationMove(Guid Page, long Revision, Guid Mark, EditingRectangle Bounds);
 
-/// <summary>Portable annotation commands and window-local selection/filter state; native decoding and authority stay behind Application.</summary>
+/// <summary>Независимые от среды команды аннотаций и локальное состояние выбора и фильтра окна; собственное декодирование и полномочия остаются за Application.</summary>
 public sealed partial class DocumentEditorViewModel
 {
-    /// <summary>Reads a complete document-wide catalog through the shared owner's serialized, authorized queue.</summary>
+    /// <summary>Читает полный каталог документа через последовательную очередь общего владельца с проверкой доступа.</summary>
     /// <remarks>The detached groups dialog owns/awaits this task and cancels it before editor disposal. No new
     /// viewport demand or history is created. The current publication is checked again after state projection;
     /// delayed results cannot expose labels from a replaced/revoked draft. This method requires the view context.</remarks>
@@ -33,7 +33,7 @@ public sealed partial class DocumentEditorViewModel
     private long annotationViewRevision;
     private bool inspectingAnnotations;
 
-    /// <summary>Current-authorized loaded metadata, or null when uninspected/stale/revoked/closed; private draft ownership remains intact.</summary>
+    /// <summary>Загруженные метаданные с действующими полномочиями либо null, если они не исследованы, устарели, отозваны или закрыты; владение частным черновиком сохраняется.</summary>
     public EditingPageAnnotations? ActiveAnnotations
     {
         get
@@ -46,32 +46,32 @@ public sealed partial class DocumentEditorViewModel
             return state.Graph.Annotations?.GetValueOrDefault(page.Id);
         }
     }
-    /// <summary>Window-local filter, unrelated to persisted Keep/Burn/Remove or current permissions.</summary>
+    /// <summary>Локальный фильтр окна, не связанный с сохранёнными Keep, Burn, Remove или текущими правами.</summary>
     public EditingAnnotationView AnnotationView => annotationView;
-    /// <summary>Window-local invalidation identity even when a newly supplied filter is value-equal to the previous one.</summary>
+    /// <summary>Локальный идентификатор сброса окна даже при равном значении вновь переданного фильтра.</summary>
     internal long AnnotationViewRevision => annotationViewRevision;
-    /// <summary>Lazy metadata projection of visible layers; the View owns virtualization and eventual bounded appearance rendering.</summary>
+    /// <summary>Отложенное представление метаданных видимых слоёв; представление владеет виртуализацией и последующей ограниченной отрисовкой вида.</summary>
     public IEnumerable<EditingAnnotation> VisibleAnnotations => EditingAnnotationOrder.BackToFront(
         ActiveAnnotations?.Marks ?? ImmutableArray<EditingAnnotation>.Empty).Where(annotationView.Includes);
-    /// <summary>Selected visible retained mark; a hidden/deleted/other-page ID never becomes an edit capability.</summary>
+    /// <summary>Выбранная видимая сохранённая пометка; скрытый, удалённый или принадлежащий другой странице идентификатор не даёт права правки.</summary>
     public EditingAnnotation? SelectedAnnotation => selectedAnnotation is { } id ?
         ActiveAnnotations?.Marks.FirstOrDefault(mark => mark.Id == id && annotationView.Includes(mark)) : null;
-    /// <summary>Loads only the active included page's annotations through the observed owner queue.</summary>
+    /// <summary>Загружает аннотации только активной включённой страницы через наблюдаемую очередь владельца.</summary>
     public AsyncUiCommand InspectAnnotationsCommand { get; private set; } = null!;
-    /// <summary>Commits one captured marker/frame/text/note dialog, assigning the authenticated author in Application.</summary>
+    /// <summary>Фиксирует результат одного диалога маркера, рамки, текста или заметки по сохранённому снимку с назначением проверенного автора в Application.</summary>
     public AsyncUiCommand AddAnnotationCommand { get; private set; } = null!;
-    /// <summary>Commits one captured complete style dialog, including thickness/text/font in shared undo.</summary>
+    /// <summary>Фиксирует один полный снимок диалога стиля, включая толщину, текст и шрифт, в общей истории отмены.</summary>
     public AsyncUiCommand EditAnnotationCommand { get; private set; } = null!;
-    /// <summary>Applies one captured source-space move/resize without changing the old group label.</summary>
+    /// <summary>Применяет одно зафиксированное перемещение или изменение размера в координатах источника без изменения прежней метки группы.</summary>
     public AsyncUiCommand MoveAnnotationCommand { get; private set; } = null!;
-    /// <summary>Explicitly removes the selected visible known layer as one reversible user action.</summary>
+    /// <summary>Явно удаляет выбранный видимый известный слой одним обратимым действием пользователя.</summary>
     public AsyncUiCommand RemoveAnnotationCommand { get; private set; } = null!;
-    /// <summary>Changes selected included pages' annotation output, without consulting view filters.</summary>
+    /// <summary>Меняет вывод аннотаций выбранных включённых страниц без учёта фильтров просмотра.</summary>
     public AsyncUiCommand AnnotationOutputCommand { get; private set; } = null!;
-    /// <summary>Changes selected included pages' stamp Burn/Remove output intent; no DB stamp is fabricated.</summary>
+    /// <summary>Меняет намерение вывода штампа Burn или Remove выбранных включённых страниц; штамп базы данных не выдумывается.</summary>
     public AsyncUiCommand StampOutputCommand { get; private set; } = null!;
 
-    /// <summary>Wires portable typed commands into the same command ownership, error observation and shutdown as page editing.</summary>
+    /// <summary>Подключает независимые типизированные команды к тому же владению командами, наблюдению ошибок и завершению, что и правка страниц.</summary>
     private void InitializeAnnotationCommands()
     {
         InspectAnnotationsCommand = Command(_ => new ReadEditingAnnotations(ActivePage!.Id, State!.Graph.Revision),
@@ -96,7 +96,7 @@ public sealed partial class DocumentEditorViewModel
             parameter => HasIncludedSelection && parameter is EditingStampOutput output && Enum.IsDefined(output));
     }
 
-    /// <summary>Captures a new dialog draft in original native units; Cancel leaves this private value uncommitted.</summary>
+    /// <summary>Фиксирует новый черновик диалога в исходных единицах; отмена оставляет это частное значение незаписанным.</summary>
     /// <remarks>View translates viewport selection through SelectionToSource first. Current author is never
     /// supplied by a UI string. Application/Domain validate actual bounds, encoding and current authority later.</remarks>
     public EditorAnnotationIntent CreateAnnotationIntent(EditingAnnotationKind kind, EditingRectangle sourceBounds,
@@ -107,14 +107,14 @@ public sealed partial class DocumentEditorViewModel
         var mark = new EditingAnnotation(Guid.NewGuid(), null, kind, sourceBounds, Style: style, Text: text, CanEdit: true);
         mark.Validate(); return new(page.Id, State.Graph.Revision, mark);
     }
-    /// <summary>Captures the exact selected mark/revision for a style dialog; no source/shared state changes yet.</summary>
+    /// <summary>Фиксирует точные выбранную пометку и версию для диалога стиля; исходное и общее состояние ещё не меняется.</summary>
     public EditorAnnotationIntent CaptureSelectedAnnotation()
     {
         if (!CanEdit || ActivePage is not { IsIncluded: true } page || SelectedAnnotation is not { CanEdit: true } mark || State is null)
             throw new InvalidOperationException("Selected annotation is not editable.");
         return new(page.Id, State.Graph.Revision, mark);
     }
-    /// <summary>Changes only this view's selected layer; uninspected/hidden/removed IDs leave the previous selection intact.</summary>
+    /// <summary>Меняет только выбранный слой этого представления; неисследованный, скрытый или удалённый идентификатор сохраняет прежний выбор.</summary>
     public void SelectAnnotation(Guid? id)
     {
         if (IsClosed || resolving) return;
@@ -122,7 +122,7 @@ public sealed partial class DocumentEditorViewModel
             throw new ArgumentException("Annotation is not visible in this page.", nameof(id));
         selectedAnnotation = id; Changed();
     }
-    /// <summary>Changes only this view's filter with bounded ordinal groups; hidden layers survive undo/output intact.</summary>
+    /// <summary>Меняет только фильтр этого представления с ограниченными порядковыми группами; скрытые слои сохраняются при отмене и выводе.</summary>
     public void SetAnnotationView(EditingAnnotationView value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -133,17 +133,17 @@ public sealed partial class DocumentEditorViewModel
         if (SelectedAnnotation is null) selectedAnnotation = null;
         Changed();
     }
-    /// <summary>Applies a detached group's local view choice only if its original scope survived actual child closure.</summary>
+    /// <summary>Применяет локальный выбор просмотра отдельной группы, только если исходная область действия сохранилась после фактического закрытия потомка.</summary>
     public bool TryApplyAnnotationView(EditorAnnotationViewIntent intent)
     {
         ArgumentNullException.ThrowIfNull(intent);
         if (!IsRevisionCurrent(intent.Revision) || ActivePage?.Id != intent.Page) return false;
         SetAnnotationView(intent.View); return true;
     }
-    /// <summary>A captured dialog may operate only on its current inspected included page/revision.</summary>
+    /// <summary>Зафиксированный диалог может работать только с текущими исследованными включённой страницей и версией.</summary>
     internal bool IsCurrentAnnotationIntent(Guid page, long revision) => IsCurrentPageIntent(page, revision) && ActiveAnnotations is not null;
 
-    /// <summary>Checks projected and immediate owner publication before passive viewport requests, without granting mutation authority.</summary>
+    /// <summary>Проверяет отражённую и непосредственную публикацию владельца перед пассивными запросами области просмотра, не предоставляя права изменения.</summary>
     internal bool IsCurrentPageIntent(Guid page, long revision)
     {
         if (IsClosed || resolving || lifetime.IsCancellationRequested || view.DraftOwner.Lifetime.IsCancellationRequested ||
@@ -153,7 +153,7 @@ public sealed partial class DocumentEditorViewModel
         return !current.IsClosed && current.State.Availability == DocumentEditingAvailability.Available && current.State.Graph.Revision == revision;
     }
 
-    /// <summary>One coordinator-owned lazy inspection before its active frame; cancellable through the same authorized owner queue.</summary>
+    /// <summary>Одно отложенное исследование координатора перед его активным кадром; отменяется через ту же очередь владельца с проверкой доступа.</summary>
     /// <remarks>Only EditorViewportLoadCoordinator calls this on the serialized presentation context and awaits it.
     /// Shared hydration advances revision without dirty. Its publication may cancel this captured viewport demand;
     /// the next demand uses the new revision. No independent decoder/task, timer or UI author lookup is introduced.</remarks>

@@ -2,23 +2,23 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Source category-tab identity and caption, shared by source-shaped Views without WPF.</summary>
+/// <summary>Идентификатор и подпись вкладки исходной категории для независимых от WPF представлений по образцу источника.</summary>
 public sealed record SearchSourceCategory(int Id, string Caption);
-/// <summary>One source checkbox or summary-only editor entry; null category means it is not a top-level checkbox.</summary>
+/// <summary>Один исходный флажок или запись редактора только для сводки; пустая категория означает отсутствие флажка верхнего уровня.</summary>
 /// <remarks>Caption/order come from GetOptionsInGroup and Russian resources, not inferred contract prefixes.
 /// LegacyEditor records the owning source dialog; null means no child dialog in EditNode.
 /// SourceType identifies the compiled behavioral reference, not a runtime type to instantiate.</remarks>
 public sealed record SearchSourceCondition(string Name, string Caption, int? CategoryId, int Order,
     string? LegacyEditor, string SourceType)
 {
-    /// <summary>Selection relationships owned by Domain; editor fields remain in SearchCriterionCatalog.</summary>
+    /// <summary>Связи выбора, которыми владеет Domain; поля редактора остаются в SearchCriterionCatalog.</summary>
     public SearchConditionRule Rule => SearchConditionRules.Find(Name)!;
 }
 
-/// <summary>Audited source search composition: eight categories, 76 legacy checkboxes plus restored incoming fax.</summary>
+/// <summary>Проверенный состав исходного поиска: восемь категорий, 76 прежних флажков и восстановленный входящий факс.</summary>
 public static class SearchSourceCatalog
 {
-    /// <summary>Source group IDs and Russian resource captions in their original order.</summary>
+    /// <summary>Исходные идентификаторы групп и русские ресурсные подписи в первоначальном порядке.</summary>
     public static IReadOnlyList<SearchSourceCategory> Categories { get; } = Array.AsReadOnly(new SearchSourceCategory[]
     {
         new(0, "Документ"),
@@ -30,7 +30,7 @@ public static class SearchSourceCatalog
         new(6, "Связи"),
         new(7, "Бухгалтерия"),
     });
-    /// <summary>Immutable source entries including summary-only dependencies and compatibility criteria.</summary>
+    /// <summary>Неизменяемые исходные записи, включая зависимости только для сводки и условия совместимости.</summary>
     public static IReadOnlyList<SearchSourceCondition> All { get; } = Array.AsReadOnly(new SearchSourceCondition[]
     {
         new("Image.NotSpreadOutHow", "способ не отправки изображения документа из архива", null, -1, "SpreadOutHowSearchForm", "Image.NotSpreadOut.NotSpreadOutHow"),
@@ -127,9 +127,9 @@ public static class SearchSourceCatalog
         new("1C.НеПроведен", "не перенесен в 1С", 7, 1, "БухгалтерииSearchForm", "_1C.НеПроведен"),
         new("Бухгалтерский", "документ бухгалтерский", 7, 2, null, "_1C.Бухгалтерский"),
     });
-    /// <summary>One category's checkbox entries in source order, without generated/internal options.</summary>
+    /// <summary>Флажки одной категории в исходном порядке без создаваемых и внутренних параметров.</summary>
     public static IReadOnlyList<SearchSourceCondition> InCategory(int id) =>
         Array.AsReadOnly(All.Where(x => x.CategoryId == id).OrderBy(x => x.Order).ToArray());
-    /// <summary>Finds an exact source entry for the summary/editor; unknown XML remains separately visible.</summary>
+    /// <summary>Находит точную исходную запись для сводки или редактора; неизвестный XML остаётся видимым отдельно.</summary>
     public static SearchSourceCondition? Find(string name) => All.FirstOrDefault(x => x.Name == name);
 }

@@ -4,28 +4,28 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owned local compose draft with legacy from/to/subject/body/attachment composition and explicit send/receipt.</summary>
+/// <summary>Собственный локальный черновик письма с исходными отправителем, получателями, темой, текстом и вложениями, явной отправкой и подтверждением.</summary>
 public sealed class MailComposeViewModel : OwnedFeatureViewModel
 {
     private readonly MailWorkflow workflow;
     private readonly int actorId;
     private readonly ImmutableArray<MailRecipient> contacts;
     private MailDraft? captured;
-    /// <summary>Explicit authorized original-message capture; a forward includes these original attachments.</summary>
+    /// <summary>Явный снимок исходного сообщения с проверкой доступа; пересылка включает исходные вложения.</summary>
     public MailResponseContext? ResponseContext { get; }
-    /// <summary>Configured sender choices; preparation still rechecks actual mailbox authorization.</summary>
+    /// <summary>Настроенные варианты отправителя; подготовка повторно проверяет фактические полномочия почтового ящика.</summary>
     public ImmutableArray<MailRecipient> Senders { get; }
-    /// <summary>Selected sender; changing it cannot mutate an external primary address.</summary>
+    /// <summary>Выбранный отправитель; его изменение не меняет внешний основной адрес.</summary>
     public MailRecipient Sender { get; set; }
-    /// <summary>Local bounded address input; captured contacts retain their original Person/subordinate association.</summary>
+    /// <summary>Локальный ограниченный ввод адреса; зафиксированные контакты сохраняют исходную связь Person и подчинённого лица.</summary>
     public string To { get; set; }
-    /// <summary>Local subject input; never diagnostic text.</summary>
+    /// <summary>Локальный ввод темы; не является диагностическим текстом.</summary>
     public string Subject { get; set; } = "";
-    /// <summary>Local HTML body input; rich editor integration is separate from browser page execution.</summary>
+    /// <summary>Локальный ввод HTML-текста; подключение форматированного редактора отделено от выполнения страницы браузера.</summary>
     public string HtmlBody { get; set; } = "";
-    /// <summary>Immutable B14 capture; selecting a different subset creates a replacement capture before send.</summary>
+    /// <summary>Неизменяемый снимок отправки почты; выбор другого подмножества заменяет снимок до отправки.</summary>
     public OutputSelection Attachments { get; set; }
-    /// <summary>Creates a compose owner for one operator and an actual selected attachment capture.</summary>
+    /// <summary>Создаёт владельца составления письма для одного оператора и фактического снимка выбранных вложений.</summary>
     public MailComposeViewModel(MailWorkflow workflow, int actorId, ImmutableArray<MailRecipient> senders,
         ImmutableArray<MailRecipient> contacts, OutputSelection attachments, MailResponseContext? response = null)
     {
@@ -43,7 +43,7 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
             }
         }
     }
-    /// <summary>Freezes a new capture only after explicit send; changing fields after an unknown result cannot silently resend it.</summary>
+    /// <summary>Закрепляет новый снимок только после явной отправки; правка полей после неизвестного исхода не может неявно повторить отправку.</summary>
     public Task SendAsync()
     {
         if (IsBusy || captured is not null) return Task.CompletedTask;
@@ -58,17 +58,17 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
         captured = draft;
         return RunAsync(async token => Display(await workflow.SendAsync(draft, token), "Почтовый сервер принял письмо."));
     }
-    /// <summary>Queries the same captured UID; never sends another letter.</summary>
+    /// <summary>Запрашивает тот же зафиксированный UID; не отправляет другое письмо.</summary>
     public Task ReconcileAsync() => captured is null ? Task.CompletedTask : RunAsync(async token =>
         Display(await workflow.ReconcileAsync(captured.IntentId, actorId, token), "Почтовый сервер принял письмо."));
-    /// <summary>Starts a distinct draft only after a known no-send refusal; Unknown/Accepted cannot authorize resend.</summary>
+    /// <summary>Начинает отдельный черновик только после известного отказа без отправки; Unknown и Accepted не разрешают повторную отправку.</summary>
     public void BeginNewDraft()
     {
         if (IsBusy || Receipt?.State != DeliveryState.NotStarted || Receipt.Issue == DeliveryIssue.CleanupFailed) return;
         captured = null; Receipt = null; Status = ""; Changed();
     }
 
-    /// <summary>Replaces only selected flags; page/source identities and captured rights remain unchanged.</summary>
+    /// <summary>Заменяет только флаги выбора; идентификаторы страниц и источника, зафиксированные права остаются неизменными.</summary>
     public void SelectAttachments(IEnumerable<Guid> itemIds)
     {
         if (IsBusy || captured is not null) return;

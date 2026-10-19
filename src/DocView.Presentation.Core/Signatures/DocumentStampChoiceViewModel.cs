@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable legacy stamp chooser state: metadata list, required approvals and one lazy selected-image preview.</summary>
+/// <summary>Независимое от среды состояние выбора штампа исходной системы: метаданные, нужные согласования и один отложенный предпросмотр выбранного изображения.</summary>
 /// <remarks>The owning view activates LoadCommand and awaits SelectAsync on its serialized presentation context.
 /// Selection replacement cancels/retires old results. Parent invalidates on source/authority change and awaits
 /// disposal before releasing dependencies. Accept yields only a placement draft; signing/force-save remain
@@ -25,34 +25,34 @@ public sealed class DocumentStampChoiceViewModel : INotifyPropertyChanged, IAsyn
     private long generation;
     private Task? disposal;
 
-    /// <summary>Metadata-only rows including currently disabled choices; personal captions never enter logs.</summary>
+    /// <summary>Строки только с метаданными, включая сейчас недоступные варианты; личные подписи не журналируются.</summary>
     public IReadOnlyList<DocumentStampDefinition> Definitions { get; private set; } = [];
-    /// <summary>Selected metadata identity; does not imply that its appearance is ready or placement is permitted.</summary>
+    /// <summary>Выбранный идентификатор метаданных; не означает готовность внешнего вида и разрешение размещения.</summary>
     public int? SelectedId { get; private set; }
-    /// <summary>Only the current chosen appearance; the view borrows immutable pixels and releases old references on notification.</summary>
+    /// <summary>Только текущий выбранный вид; представление заимствует неизменяемые пиксели и освобождает прежние ссылки по уведомлению.</summary>
     public StampBitmap? Preview => prepared?.Bitmap;
-    /// <summary>Current selection decode is pending; acceptance stays disabled through completion.</summary>
+    /// <summary>Декодирование текущего выбора ожидает завершения; принятие до этого недоступно.</summary>
     public bool IsLoadingPreview => loadingPreview;
-    /// <summary>List activation/reload is running; selection cannot use a partially replaced review.</summary>
+    /// <summary>Выполняется открытие или перезагрузка списка; выбор не использует частично заменённую проверку.</summary>
     public bool IsLoadingDefinitions => LoadCommand.IsRunning;
-    /// <summary>Display-only original approval requirement for a disabled choice, never diagnostic data.</summary>
+    /// <summary>Исходное требование согласования недоступного варианта только для отображения, не для диагностики.</summary>
     public string RequiredSignatures { get; private set; } = "";
-    /// <summary>Safe loading/capability failure or empty-list explanation for the chooser.</summary>
+    /// <summary>Безопасное сообщение ошибки загрузки или недоступности либо объяснение пустого списка выбора.</summary>
     public string Status { get; private set; } = "";
-    /// <summary>Only explicit acceptance produces a result; it is not a signature or save receipt.</summary>
+    /// <summary>Только явное принятие создаёт результат; не является подтверждением подписи или сохранения.</summary>
     public DocumentStampPlacementDraft? Result { get; private set; }
-    /// <summary>Explicit cancellation or disposal without an accepted choice; never a placement result.</summary>
+    /// <summary>Явная отмена или освобождение без принятого выбора; не является результатом размещения.</summary>
     public bool IsCancelled { get; private set; }
-    /// <summary>Loads only definition metadata on explicit dialog activation or reload.</summary>
+    /// <summary>Загружает только метаданные определений при явном открытии или перезагрузке диалога.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Transfers the current prepared draft to the parent placement flow, with no database write.</summary>
+    /// <summary>Передаёт подготовленный текущий черновик родительскому процессу размещения без записи в базу данных.</summary>
     public AsyncUiCommand AcceptCommand { get; }
-    /// <summary>Cancels pending reads/preview and resolves the chooser without a selected draft.</summary>
+    /// <summary>Отменяет ожидающие чтения и предпросмотр, завершает выбор без выбранного черновика.</summary>
     public AsyncUiCommand CancelCommand { get; }
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Captures the parent's current real-image signing review without starting I/O or decoding every definition.</summary>
+    /// <summary>Фиксирует текущую родительскую проверку подписи реального изображения без запуска ввода-вывода и декодирования всех определений.</summary>
     public DocumentStampChoiceViewModel(DocumentSignatureSnapshot baseline, DocumentStampCatalogService catalog,
         DocumentStampPlacementService placement, ILogger<DocumentStampChoiceViewModel> logger)
     {
@@ -71,7 +71,7 @@ public sealed class DocumentStampChoiceViewModel : INotifyPropertyChanged, IAsyn
         LoadCommand.PropertyChanged += LoadingChanged;
     }
 
-    /// <summary>Replaces the preview only; disabled rows show their required approvals without requesting bytes.</summary>
+    /// <summary>Заменяет только предпросмотр; недоступные строки показывают нужные согласования без запроса байтов.</summary>
     public Task SelectAsync(int? stampId, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
@@ -106,7 +106,7 @@ public sealed class DocumentStampChoiceViewModel : INotifyPropertyChanged, IAsyn
         }, busy => { if (Current()) { loadingPreview = busy; Changed(); } }, token);
     }
 
-    /// <summary>Parent retires this captured scope on any content/authority transition; the same chooser cannot silently retarget.</summary>
+    /// <summary>Родитель завершает этот зафиксированный контекст при любом переходе содержимого или полномочий; тот же диалог не переназначается неявно.</summary>
     public void Invalidate()
     {
         if (stopping) return;
@@ -149,7 +149,7 @@ public sealed class DocumentStampChoiceViewModel : INotifyPropertyChanged, IAsyn
         AcceptCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged(); LoadCommand.NotifyCanExecuteChanged();
         PropertyChanged?.Invoke(this, new(null));
     }
-    /// <summary>Cancels/drains command and latest-preview ownership before the dialog releases its data and subscriptions.</summary>
+    /// <summary>Отменяет команды и последний предпросмотр, ожидает завершения до освобождения данных и подписок диалогом.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

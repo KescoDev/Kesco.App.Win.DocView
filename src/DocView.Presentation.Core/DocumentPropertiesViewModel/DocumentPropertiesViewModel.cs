@@ -6,54 +6,54 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Explicit response to a captured property warning; closing a confirmation always means Cancel.</summary>
+/// <summary>Явный ответ на зафиксированное предупреждение о свойствах; закрытие подтверждения всегда означает отмену.</summary>
 public enum DocumentPropertyChoice
 {
-    /// <summary>Cancel this save attempt and preserve input.</summary>
+    /// <summary>Отменить эту попытку сохранения и сохранить введённые данные.</summary>
     Cancel,
-    /// <summary>Accept this warning for this review only.</summary>
+    /// <summary>Принять предупреждение только для этой проверки.</summary>
     Accept,
-    /// <summary>Return to editing without writing.</summary>
+    /// <summary>Вернуться к редактированию без записи.</summary>
     Edit,
-    /// <summary>Explicitly choose no-number and perform a fresh review.</summary>
+    /// <summary>Явно выбрать отсутствие номера и выполнить новую проверку.</summary>
     NoNumber
 }
 
-/// <summary>UI adapter for named confirmations; it receives immutable input, never controls or provider details.</summary>
+/// <summary>Адаптер интерфейса для именованных подтверждений; получает неизменяемые данные, а не элементы управления или сведения поставщика.</summary>
 public interface IDocumentPropertyInteraction
 {
-    /// <summary>Returns one decision; cancellation must dismiss its owned prompt and stop this attempt.</summary>
+    /// <summary>Возвращает одно решение; отмена должна закрыть принадлежащий ему запрос и остановить попытку.</summary>
     Task<DocumentPropertyChoice> ConfirmAsync(DocumentPropertyReview review, DocumentPropertyIssue issue, CancellationToken token);
 }
 
-/// <summary>Observable lifecycle of a property editor; conflict/uncertain states require explicit reconciliation.</summary>
+/// <summary>Наблюдаемый жизненный цикл редактора свойств; конфликт и неизвестный исход требуют явной сверки.</summary>
 public enum DocumentPropertyEditorState
 {
-    /// <summary>No authorized baseline has loaded.</summary>
+    /// <summary>Исходные данные с подтверждённым доступом ещё не загружены.</summary>
     Empty,
-    /// <summary>One cancellable read is active.</summary>
+    /// <summary>Выполняется одно отменяемое чтение.</summary>
     Loading,
-    /// <summary>Viewing an immutable loaded baseline.</summary>
+    /// <summary>Просмотр неизменяемых загруженных исходных данных.</summary>
     Viewing,
-    /// <summary>Editing a detached draft.</summary>
+    /// <summary>Редактирование независимого черновика.</summary>
     Editing,
-    /// <summary>Reviewing/confirming one captured draft, with input frozen.</summary>
+    /// <summary>Проверка и подтверждение одного зафиксированного черновика с блокировкой ввода.</summary>
     Confirming,
-    /// <summary>One conditional transaction is active; no other command may write.</summary>
+    /// <summary>Выполняется одна условная транзакция; другим командам запись запрещена.</summary>
     Saving,
-    /// <summary>Concurrent state changed; the original draft remains available.</summary>
+    /// <summary>Параллельное изменение состояния; исходный черновик сохранён.</summary>
     Conflict,
-    /// <summary>A save may have committed; never retry until a successful explicit reload.</summary>
+    /// <summary>Сохранение могло завершиться записью; повтор запрещён до успешной явной перезагрузки.</summary>
     Uncertain,
-    /// <summary>Captured authority was revoked; no loaded baseline remains usable.</summary>
+    /// <summary>Зафиксированные полномочия отозваны; загруженные исходные данные более недоступны для использования.</summary>
     Unavailable,
-    /// <summary>Explicit existing-document merge requested; only the separate B13 workflow may perform it.</summary>
+    /// <summary>Запрошено явное объединение с существующим документом; выполнить его может только отдельный процесс объединения.</summary>
     MergeRequested,
-    /// <summary>Owner has stopped commands and drained their asynchronous lifetime.</summary>
+    /// <summary>Владелец прекратил приём команд и дождался завершения их асинхронной работы.</summary>
     Closed
 }
 
-/// <summary>Portable B11 MVVM owner for detached requisites, explicit confirmations and atomic-save outcomes.</summary>
+/// <summary>Независимый от среды владелец MVVM для отдельных реквизитов, явных подтверждений и результатов атомарного сохранения.</summary>
 /// <remarks>Created for one captured document/origin and called on its presentation context. All commands freeze
 /// input before their first await and share state-based exclusion; duplicates join AsyncUiCommand's owned task.
 /// No timers, WPF types, SQL or async-void workflow. View owns prompts and awaits disposal before closing.
@@ -70,66 +70,66 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
     private readonly AsyncUiCommand[] commands;
     private Task? disposal;
     private bool stopping;
-    /// <summary>Exact source authority captured by the window opener; never silently broadens during an edit.</summary>
+    /// <summary>Точные полномочия источника, зафиксированные при открытии окна; во время правки они не расширяются неявно.</summary>
     public DocumentReadContext Context { get; }
-    /// <summary>Stable document identity for every read/review/write.</summary>
+    /// <summary>Постоянный идентификатор документа для каждого чтения, проверки и записи.</summary>
     public int DocumentId { get; }
-    /// <summary>Original full revision used by CAS; a conflict never silently replaces it.</summary>
+    /// <summary>Исходная полная версия для сравнения с последующей заменой; конфликт не подменяет её неявно.</summary>
     public DocumentPropertySnapshot? Original { get; private set; }
-    /// <summary>Current detached input; immutable reviews capture this value rather than subsequent control values.</summary>
+    /// <summary>Текущий независимый ввод; неизменяемые проверки фиксируют это значение, а не последующие значения элементов управления.</summary>
     public DocumentPropertyDraft? Draft { get; private set; }
-    /// <summary>Latest evaluated errors/confirmation list, invalidated by any input change.</summary>
+    /// <summary>Последний рассчитанный список ошибок и подтверждений, сбрасываемый при любом изменении ввода.</summary>
     public DocumentPropertyReview? Review { get; private set; }
-    /// <summary>Typed B13 request from the visible duplicate chooser; it is not a committed merge or property save.</summary>
+    /// <summary>Типизированный запрос видимого выбора дубликата; не означает выполненного объединения или сохранения свойств.</summary>
     public DocumentPropertyMergeHandoff? PendingMerge { get; private set; }
-    /// <summary>Actual last write receipt retained before history registration or subsequent UI state updates.</summary>
+    /// <summary>Фактическое подтверждение последней записи, сохранённое до регистрации истории и последующих изменений состояния интерфейса.</summary>
     public DocumentPropertyWrite? LastReceipt { get; private set; }
-    /// <summary>Lazy bounded name/role/dated-card section; its View requests pages only while visible.</summary>
+    /// <summary>Ограниченный раздел имени, роли и карточек с датами с отложенной загрузкой; представление запрашивает страницы только при его видимости.</summary>
     public DocumentPropertyPersonsViewModel Persons { get; }
-    /// <summary>Current server baseline on conflict; displayed separately from preserved input.</summary>
+    /// <summary>Текущие серверные исходные данные при конфликте; отображаются отдельно от сохранённого ввода.</summary>
     public DocumentPropertySnapshot? ConflictingSnapshot { get; private set; }
-    /// <summary>Explicit editor phase driving command and field availability.</summary>
+    /// <summary>Явная стадия редактора, определяющая доступность команд и полей.</summary>
     public DocumentPropertyEditorState State { get; private set; } = DocumentPropertyEditorState.Empty;
-    /// <summary>One owner operation is active; all independent command buttons share this exclusion.</summary>
+    /// <summary>Выполняется одна операция владельца; все независимые кнопки команд подчиняются этому взаимному исключению.</summary>
     public bool IsBusy => selecting || State is DocumentPropertyEditorState.Loading or DocumentPropertyEditorState.Confirming or DocumentPropertyEditorState.Saving;
-    /// <summary>The owning workspace must refresh after an attempted write, including an unknown outcome.</summary>
+    /// <summary>Рабочая область владельца должна обновиться после попытки записи, в том числе с неизвестным исходом.</summary>
     public bool NeedsRefresh { get; private set; }
-    /// <summary>Safe outcome/error message; document input is never copied to operational logs.</summary>
+    /// <summary>Безопасное сообщение результата или ошибки; ввод документа никогда не копируется в рабочие журналы.</summary>
     public string Status { get; private set; } = "Загрузка реквизитов…";
-    /// <summary>Read/explicit reconcile command; no automatic destructive reload of a changed draft.</summary>
+    /// <summary>Команда чтения и явной сверки; автоматическая перезагрузка с потерей изменённого черновика запрещена.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Enters edit mode while preserving readonly original values.</summary>
+    /// <summary>Включает редактирование, сохраняя исходные значения только для чтения.</summary>
     public AsyncUiCommand EditCommand { get; }
-    /// <summary>Discards only the local edit; does not issue a database mutation.</summary>
+    /// <summary>Отбрасывает только локальную правку; не изменяет базу данных.</summary>
     public AsyncUiCommand CancelEditCommand { get; }
-    /// <summary>Captures input, reviews all warnings and executes at most one conditional write.</summary>
+    /// <summary>Фиксирует ввод, проверяет все предупреждения и выполняет не более одной условной записи.</summary>
     public AsyncUiCommand SaveCommand { get; }
-    /// <summary>Field capabilities from the current type facts plus signature/data restrictions.</summary>
+    /// <summary>Доступность полей по текущим сведениям о типе и ограничениям подписей и данных.</summary>
     public DocumentPropertyFields EditableFields { get; private set; }
-    /// <summary>Document classification input.</summary>
+    /// <summary>Ввод классификации документа.</summary>
     public int TypeId { get => Draft?.Values.TypeId ?? 0; set => Change(DocumentPropertyFields.Type, x => x with { Values = x.Values with { TypeId = value } }); }
-    /// <summary>Original/edited custom name; a readonly name is never cleared by layout construction.</summary>
+    /// <summary>Исходное или изменённое пользовательское имя; построение разметки не очищает имя только для чтения.</summary>
     public string Name { get => Draft?.Values.Name ?? ""; set => Change(DocumentPropertyFields.Name, x => x with { Values = x.Values with { Name = value } }); }
-    /// <summary>Optional custom-name checkbox, distinct from persisted metadata.</summary>
+    /// <summary>Необязательный флажок пользовательского имени, отдельный от сохранённых метаданных.</summary>
     public bool UseCustomName { get => Draft?.UseCustomName ?? false; set => Change(DocumentPropertyFields.Name, x => x with { UseCustomName = value }); }
-    /// <summary>Raw number preserved until original server normalization.</summary>
+    /// <summary>Исходный номер, сохраняемый до штатной серверной нормализации.</summary>
     public string Number { get => Draft?.Values.Number ?? ""; set => Change(DocumentPropertyFields.Number, x => x with { Values = x.Values with { Number = value } }); }
-    /// <summary>Explicit no-number choice; the actual save candidate stores an empty number.</summary>
+    /// <summary>Явный выбор отсутствия номера; сохраняемый кандидат содержит пустой номер.</summary>
     public bool NoNumber { get => Draft?.NoNumber ?? false; set => Change(DocumentPropertyFields.Number, x => x with { NoNumber = value, Values = value ? x.Values with { Number = "" } : x.Values }); }
-    /// <summary>Nullable business date, independent of framework DatePicker types.</summary>
+    /// <summary>Необязательная деловая дата, независимая от типов DatePicker среды.</summary>
     public DateOnly? Date { get => Draft?.Values.Date; set => Change(DocumentPropertyFields.Date, x => x with { Values = x.Values with { Date = value } }); }
-    /// <summary>Protection against inherited link access.</summary>
+    /// <summary>Защита от унаследованного доступа по связям.</summary>
     public bool Protected { get => Draft?.Values.Protected ?? false; set => Change(DocumentPropertyFields.Protection, x => x with { Values = x.Values with { Protected = value } }); }
-    /// <summary>Description remains editable when signatures lock other requisites.</summary>
+    /// <summary>Описание остаётся доступным для правки, когда подписи блокируют другие реквизиты.</summary>
     public string Description { get => Draft?.Values.Description ?? ""; set => Change(DocumentPropertyFields.Description, x => x with { Values = x.Values with { Description = value } }); }
-    /// <summary>Detached explicit people, excluding derived/signed rows; setters never alter their preserved roles.</summary>
+    /// <summary>Независимые явно выбранные лица, без производных и подписанных строк; методы установки не меняют сохранённые роли.</summary>
     public ImmutableArray<int> EditablePersonIds => Draft?.EditablePersonIds ?? [];
-    /// <summary>Retained roles/signature-protected people shown separately from editable selections.</summary>
+    /// <summary>Сохранённые роли и защищённые подписями лица, показанные отдельно от редактируемого выбора.</summary>
     public IReadOnlyList<DocumentPropertyPerson> RetainedPersons => Original?.Persons.Where(x => x.Position != 0 || x.SignatureProtected).ToArray() ?? [];
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Creates commands but performs no I/O; the owning View explicitly starts LoadCommand.</summary>
+    /// <summary>Создаёт команды без ввода-вывода; представление владельца явно запускает LoadCommand.</summary>
     public DocumentPropertiesViewModel(DocumentPropertyService service, IDocumentPropertyInteraction interaction,
         DocumentReadContext context, int documentId, ILogger<DocumentPropertiesViewModel> logger,
         WorkHistoryViewModel history, SimilarDocumentService similar, IDocumentSimilarityInteraction similarityInteraction,
@@ -152,9 +152,9 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         history.PropertyChanged += HistoryChanged;
     }
 
-    /// <summary>Applies a detached bounded picker result; derived/signed selections remain immutable.</summary>
+    /// <summary>Применяет независимый ограниченный результат выбора; производные и подписанные выбранные записи остаются неизменными.</summary>
     public void SelectPersons(ImmutableArray<int> ids) => Change(DocumentPropertyFields.Persons, x => x with { EditablePersonIds = ids });
-    /// <summary>Allows a View to bind each field's editability without copying business rules into control events.</summary>
+    /// <summary>Позволяет представлению привязать доступность правки каждого поля без копирования деловых правил в события элементов управления.</summary>
     public bool CanEdit(DocumentPropertyFields field) => !stopping && !selecting && State == DocumentPropertyEditorState.Editing && (EditableFields & field) == field;
 
     private void Change(DocumentPropertyFields field, Func<DocumentPropertyDraft, DocumentPropertyDraft> change, bool selectionCommit = false)
@@ -172,7 +172,7 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         Changed();
     }
 
-    /// <summary>Loads exact-origin baseline and current field facts; failure cannot enable editing an unconfirmed revision.</summary>
+    /// <summary>Загружает исходные данные точного источника и текущие сведения о полях; ошибка не разрешает правку неподтверждённой версии.</summary>
     private async Task LoadAsync(CancellationToken token)
     {
         State = DocumentPropertyEditorState.Loading; Status = "Загрузка реквизитов…"; Changed();
@@ -189,7 +189,7 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         finally { Changed(); }
     }
 
-    /// <summary>Owns captured review, sequential prompts and exactly one write; NoNumber restarts review without writing.</summary>
+    /// <summary>Управляет зафиксированной проверкой, последовательными запросами и ровно одной записью; NoNumber запускает проверку заново без записи.</summary>
     private async Task SaveAsync(CancellationToken token)
     {
         using var reservation = history.TryBeginDocumentAction();
@@ -309,7 +309,7 @@ public sealed partial class DocumentPropertiesViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged();
     }
     private void HistoryChanged(object? sender, PropertyChangedEventArgs args) { if (!stopping) SaveCommand.NotifyCanExecuteChanged(); }
-    /// <summary>Stops prompt/I/O commands, observes every completion and records uncertain shutdown writes before owner resources disappear.</summary>
+    /// <summary>Останавливает запросы подтверждения и команды ввода-вывода, наблюдает каждое завершение и фиксирует записи с неизвестным исходом до освобождения ресурсов владельца.</summary>
     public ValueTask DisposeAsync()
     {
         if (disposal is not null) return new(disposal);

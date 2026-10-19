@@ -5,14 +5,14 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable B11-to-B10 handoff selecting a genuinely persisted electronic variant under one captured viewer identity.</summary>
+/// <summary>Независимая от среды передача от редактора свойств к просмотру с выбором реально сохранённого электронного варианта при одном зафиксированном идентификаторе просмотра.</summary>
 /// <remarks>The form ViewModel owns/serializes/awaits these tasks. Fresh details and content reads preserve the origin;
 /// navigation changes cancel the handoff instead of replacing another card. No SQL, browser, dispatcher, save or work
 /// insertion occurs here. The owner supplies the normal B10 authorized detail port; all I/O propagates cancellation.</remarks>
 public sealed class ElectronicFormPreviewService(PreviewViewModel preview, DocumentReadContext context, int documentId,
     Func<DocumentReadContext, int, CancellationToken, Task<DocumentDetails?>> readDetails, ILogger<ElectronicFormPreviewService> logger)
 {
-    /// <summary>Refreshes real variants and selects only a present electronic key, never a fabricated form.</summary>
+    /// <summary>Обновляет реальные варианты и выбирает только присутствующий электронный ключ без вымышленной формы.</summary>
     public async Task SelectExistingAsync(int requestedDocumentId, CancellationToken token)
     {
         if (requestedDocumentId != documentId || !Matches()) throw new DocumentContentException("Выбранный документ изменился. Откройте форму заново.");

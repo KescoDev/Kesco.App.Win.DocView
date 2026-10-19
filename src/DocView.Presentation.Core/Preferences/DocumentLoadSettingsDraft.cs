@@ -2,26 +2,26 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached source load/layout choices; cancel/defaults never mutate the borrowed workspace.</summary>
+/// <summary>Независимые параметры загрузки и компоновки источника; отмена и значения по умолчанию не меняют заимствованную рабочую область.</summary>
 public sealed class DocumentLoadSettingsDraft(WorkspaceLayoutPreference original)
 {
-    /// <summary>Main source placement: between, left, below.</summary>
+    /// <summary>Размещение основного источника: между, слева, снизу.</summary>
     public int MainPlacement { get; set; } = original.MessagePlacement;
-    /// <summary>Default only for newly opened independent children.</summary>
+    /// <summary>Значение по умолчанию только для новых независимых дочерних окон.</summary>
     public int ChildPlacement { get; set; } = original.SubWindowMessagePlacement;
-    /// <summary>Passive message read before image loading.</summary>
+    /// <summary>Пассивное чтение сообщения перед загрузкой изображения.</summary>
     public bool MessagesFirst { get; set; } = original.LoadMessagesFirst;
-    /// <summary>Next document's preferred variant, independent of the current selection.</summary>
+    /// <summary>Предпочитаемый вариант следующего документа, независимый от текущего выбора.</summary>
     public bool Web { get; set; } = original.ShowWebPanel;
-    /// <summary>Default TIFF command toolbar; does not hide annotations.</summary>
+    /// <summary>Панель команд TIFF по умолчанию; не скрывает аннотации.</summary>
     public bool Notes { get; set; } = original.ShowNoteBar;
-    /// <summary>Single-document personal composer default, captured when a new composer opens.</summary>
+    /// <summary>Значение по умолчанию личного сообщения по одному документу, фиксируемое при открытии нового редактора сообщения.</summary>
     public bool PersonMessage { get; set; } = original.PersonMessage;
-    /// <summary>Explicit owned-main barcode input opt-in; never enables a scanner or global hook.</summary>
+    /// <summary>Явное включение ввода штрихкода собственного главного окна; не включает сканер и глобальный перехват.</summary>
     public bool CatchBarcode { get; set; } = original.CatchBarcode;
-    /// <summary>Source defaults affect this draft only.</summary>
+    /// <summary>Исходные значения по умолчанию влияют только на этот черновик.</summary>
     public void Defaults() { MainPlacement = ChildPlacement = 0; MessagesFirst = Web = Notes = CatchBarcode = false; PersonMessage = true; }
-    /// <summary>Merges into the latest snapshot so concurrent splitter/thumbnail changes are preserved.</summary>
+    /// <summary>Объединяет с последним снимком, сохраняя параллельные изменения разделителя и миниатюр.</summary>
     public WorkspaceLayoutPreference Build(WorkspaceLayoutPreference latest)
     {
         if (MainPlacement is < 0 or > 2 || ChildPlacement is < 0 or > 2) throw new InvalidDataException("Invalid message placement.");

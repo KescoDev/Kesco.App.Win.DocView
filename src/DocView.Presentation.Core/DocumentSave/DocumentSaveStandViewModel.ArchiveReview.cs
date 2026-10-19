@@ -2,11 +2,11 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class DocumentSaveStandViewModel
 {
-    /// <summary>Reviews survivor/description and known metadata; unavailable master remains an error.</summary>
+    /// <summary>Проверяет остающийся объект, описание и известные метаданные; недоступный основной объект остаётся ошибкой.</summary>
     public AsyncUiCommand ReviewMergeCommand { get; private set; } = null!;
-    /// <summary>Reviews and confirms an exact document, separate from image deletion/save recovery.</summary>
+    /// <summary>Проверяет и подтверждает точный документ отдельно от удаления изображения и восстановления сохранения.</summary>
     public AsyncUiCommand ReviewDocumentDeleteCommand { get; private set; } = null!;
-    /// <summary>Reviews electronic data deletion, never interpreted as printed-image deletion.</summary>
+    /// <summary>Проверяет удаление электронных данных; не трактуется как удаление печатного изображения.</summary>
     public AsyncUiCommand ReviewElectronicFormDeleteCommand { get; private set; } = null!;
     private void InitializeArchiveReviewCommands()
     {

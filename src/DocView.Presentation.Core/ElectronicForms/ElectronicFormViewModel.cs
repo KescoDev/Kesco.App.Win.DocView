@@ -6,31 +6,31 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable late browser outcome; contains neither navigation addresses nor page/native diagnostics.</summary>
+/// <summary>Независимый от среды поздний исход браузера; не содержит адресов навигации и диагностики страницы или собственного кода.</summary>
 public enum ElectronicFormDisplayState
 {
-    /// <summary>An allowed page has completed initial navigation.</summary>
+    /// <summary>Разрешённая страница завершила начальную навигацию.</summary>
     Loaded,
-    /// <summary>An attempted navigation was refused by the configured browser policy.</summary>
+    /// <summary>Попытка навигации отклонена настроенным правилом браузера.</summary>
     Blocked,
-    /// <summary>The owned browser/transport failed after it was opened.</summary>
+    /// <summary>Собственный браузер или транспорт завершился ошибкой после открытия.</summary>
     Failed
 }
 
-/// <summary>UI adapter capability for an authorized form; implementations own their browser resources and finite native deadlines.</summary>
+/// <summary>Возможность адаптера интерфейса для разрешённой формы; реализации владеют ресурсами браузера и конечными сроками собственных операций.</summary>
 public interface IElectronicFormDisplay
 {
-    /// <summary>Reports safe late state on the presentation context; owner detaches before display teardown.</summary>
+    /// <summary>Сообщает безопасное позднее состояние в контексте представления; владелец отсоединяется до уничтожения отображения.</summary>
     event Action<ElectronicFormDisplayState>? StateChanged;
-    /// <summary>Displays the resolved allowed address; caller owns cancellation and awaits completion.</summary>
+    /// <summary>Показывает определённый разрешённый адрес; вызывающий управляет отменой и ожидает завершения.</summary>
     Task ShowAsync(Uri address, CancellationToken token);
-    /// <summary>Displays an address resolved by a fresh authorized document read with its exact document-scoped origin.</summary>
+    /// <summary>Показывает адрес, полученный новым чтением документа с проверкой доступа и точным происхождением в области этого документа.</summary>
     Task ShowDocumentAsync(Uri address, CancellationToken token) => ShowAsync(address, token);
-    /// <summary>Clears page pixels/capabilities and observes owned browser shutdown.</summary>
+    /// <summary>Очищает пиксели и возможности страницы, наблюдает завершение собственного браузера.</summary>
     Task ClearAsync(CancellationToken token);
 }
 
-/// <summary>Portable MVVM coordination of electronic variant selection and reauthorized browser navigation.</summary>
+/// <summary>Независимая от среды координация MVVM выбора электронного варианта и навигации браузера с повторной проверкой доступа.</summary>
 /// <remarks>One capacity-one coalescing queue consumes preview selection changes. A replacement cancels the active
 /// navigation; no task per PropertyChanged or polling timer. The supplied dispatch delegate runs callbacks on the
 /// presentation context without introducing a framework dependency. All producer calls and disposal originate on
@@ -56,13 +56,13 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     private bool closed;
     private Task? disposal;
     private string status = "";
-    /// <summary>Safe form capability/loading/error text, without URI or page contents.</summary>
+    /// <summary>Безопасный текст доступности, загрузки и ошибок формы без URI и содержимого страницы.</summary>
     public string Status => status;
     public bool IsLoading { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Connects this View's preview to borrowed navigation and browser ports; no browser opens until electronic data is selected.</summary>
+    /// <summary>Связывает предпросмотр представления с заимствованными портами навигации и браузера; браузер не открывается до выбора электронных данных.</summary>
     public ElectronicFormViewModel(PreviewViewModel preview, ElectronicFormNavigationService navigation,
         IElectronicFormDisplay display, Func<Func<Task>, Task> dispatch, IReadOnlySet<string> origins, Uri? fallback, bool mainWindow, ILogger logger)
     {
@@ -74,7 +74,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
     {
         if (args.PropertyName is nameof(PreviewViewModel.SelectedVariant) or nameof(PreviewViewModel.IsContentBusy)) QueueSelection();
     }
-    /// <summary>Captures immutable intent and immediately cancels superseded work before the serial consumer can adopt it.</summary>
+    /// <summary>Фиксирует неизменяемое намерение и немедленно отменяет вытесненную работу до её принятия последовательным обработчиком.</summary>
     private void QueueSelection()
     {
         if (closed) return;
@@ -95,7 +95,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
-    /// <summary>Runs on the presentation context; database resolution remains in Application and native lifetime in the display adapter.</summary>
+    /// <summary>Работает в контексте представления; определение данных базы остаётся в Application, собственное время жизни — в адаптере отображения.</summary>
     private async Task ApplyAsync(Intent intent)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(preview, "Browser");
@@ -135,7 +135,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
         }
     }
     private void SetStatus(string value) { status = value; PropertyChanged?.Invoke(this, new(nameof(Status))); }
-    /// <summary>Reports late Chromium failure without retrying navigation or launching work from an IPC callback.</summary>
+    /// <summary>Сообщает позднюю ошибку Chromium без повтора навигации и запуска работы из обратного вызова IPC.</summary>
     private void DisplayChanged(ElectronicFormDisplayState state)
     {
         if (closed || wanted?.Key is null) return;
@@ -147,7 +147,7 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
             _ => "Процесс просмотра электронной формы завершился с ошибкой. Обновите документ."
         });
     }
-    /// <summary>Invalidates navigation, drains its owned consumer and clears the borrowed display; never disposes another window's preview.</summary>
+    /// <summary>Отменяет действительность навигации, ожидает собственный обработчик и очищает заимствованное отображение; не освобождает предпросмотр чужого окна.</summary>
     public ValueTask DisposeAsync()
     {
         if (disposal is not null) return new(disposal);

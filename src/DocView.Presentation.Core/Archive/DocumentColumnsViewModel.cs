@@ -5,27 +5,27 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached column editor row; the dialog may change width/visibility without mutating the live profile.</summary>
+/// <summary>Независимая строка редактора колонок; диалог меняет ширину и видимость без изменения действующего профиля.</summary>
 public sealed class DocumentColumnDraft(DocumentColumnPreference value) : INotifyPropertyChanged
 {
     private string language = "ru";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Changes only this metadata caption; numeric and boolean edits stay untouched.</summary>
+    /// <summary>Меняет только подпись метаданных; числовые и логические правки остаются нетронутыми.</summary>
     public void SetLanguage(string code)
     {
         if (!OperatorLanguage.IsSupported(code)) throw new ArgumentException("Unsupported UI language.", nameof(code));
         if (code == language) return; language = code; PropertyChanged?.Invoke(this,new(nameof(Caption)));
     }
-    /// <summary>Immutable field identity, independent of column captions and SQL.</summary>
+    /// <summary>Неизменяемый идентификатор поля, независимый от подписей колонок и SQL.</summary>
     public DocumentSortField Field { get; } = value.Field;
-    /// <summary>User-chosen width in logical pixels, validated on acceptance.</summary>
+    /// <summary>Выбранная ширина в логических пикселях, проверяемая при принятии.</summary>
     public double Width { get; set; } = value.Width;
-    /// <summary>User-chosen visibility; at least one accepted column must remain visible.</summary>
+    /// <summary>Выбранная видимость; хотя бы одна принятая колонка должна остаться видимой.</summary>
     public bool Visible { get; set; } = value.Visible;
-    /// <summary>Source-derived Russian caption used by both grid and settings dialog.</summary>
+    /// <summary>Русская подпись по исходной системе для таблицы и диалога настроек.</summary>
     public string Caption => UiTextCatalog.Translate(CaptionFor(Field),language);
-    /// <summary>Maps portable fields to recognizable shared DocGrid labels.</summary>
+    /// <summary>Сопоставляет независимые поля с узнаваемыми подписями общего DocGrid.</summary>
     public static string CaptionFor(DocumentSortField field) => field switch
     {
         DocumentSortField.IsRead => "Прочитан",
@@ -41,24 +41,24 @@ public sealed class DocumentColumnDraft(DocumentColumnPreference value) : INotif
     };
 }
 
-/// <summary>Portable MVVM for source SettingsColumnsDialog; acceptance produces a validated detached profile.</summary>
+/// <summary>Независимая от среды модель MVVM исходного SettingsColumnsDialog; принятие создаёт проверенный независимый профиль.</summary>
 public sealed class DocumentColumnsViewModel
 {
     private DocumentListProfile profile;
     private string language = "ru";
-    /// <summary>Relabels typed column metadata in place; no resetting drafts, rows, provider order or source captions.</summary>
+    /// <summary>Переименовывает типизированные метаданные колонок на месте без сброса черновиков, строк, порядка поставщика и подписей источника.</summary>
     public void SetLanguage(string code) { foreach(var row in Columns) row.SetLanguage(code); language = code; }
-    /// <summary>Clones the current source style; cancel requires no write or restoration.</summary>
+    /// <summary>Клонирует текущий стиль источника; отмена не требует записи или восстановления.</summary>
     public DocumentColumnsViewModel(DocumentListProfile profile) { this.profile = profile; ResetRows(); }
-    /// <summary>Fixed bounded rows, ordered as the user currently wants the columns.</summary>
+    /// <summary>Фиксированные ограниченные строки в текущем желаемом порядке колонок.</summary>
     public ObservableCollection<DocumentColumnDraft> Columns { get; } = [];
-    /// <summary>Moves a captured row one place without changing its field identity.</summary>
+    /// <summary>Перемещает зафиксированную строку на одну позицию без изменения идентификатора поля.</summary>
     public void Move(DocumentColumnDraft row, int direction)
     { if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction)); int index = Columns.IndexOf(row); if (index >= 0 && index + direction >= 0 && index + direction < Columns.Count) Columns.Move(index, index + direction); }
-    /// <summary>Resets only the detached current style, including its default provider order.</summary>
+    /// <summary>Сбрасывает только независимый текущий стиль, включая порядок поставщика по умолчанию.</summary>
     public void Reset() { profile = WorkspaceDisplayPreferences.DefaultProfile(profile.Style); ResetRows(); }
     private void ResetRows() { Columns.Clear(); foreach (var column in profile.Columns.OrderBy(x => x.Position)) { var row=new DocumentColumnDraft(column); row.SetLanguage(language); Columns.Add(row); } }
-    /// <summary>Validates all values and removes hidden sort keys, matching legacy visible-column ordering.</summary>
+    /// <summary>Проверяет все значения и удаляет скрытые ключи сортировки в соответствии с порядком видимых колонок исходной системы.</summary>
     public DocumentListProfile Accept()
     {
         var visible = Columns.Where(x => x.Visible).Select(x => x.Field).ToHashSet();

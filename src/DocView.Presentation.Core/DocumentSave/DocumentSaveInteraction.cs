@@ -4,51 +4,51 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owned opaque local source choice and initial output hint; no filename enters portable presentation state.</summary>
+/// <summary>Собственный непрозрачный выбор локального источника и начальная подсказка вывода; имя файла не попадает в независимое состояние представления.</summary>
 /// <remarks>The dialog retains Registration until preparation consumes it or the submitted action actually ends.
 /// Disposing it before admission could unregister the source. Disposal never deletes the user's original file.</remarks>
 public sealed record DocumentSavePickedSource(IEditingImportRegistration Registration, EditingOutputFormat SuggestedFormat)
 {
-    /// <summary>Excludes registration implementation details from accidental record diagnostics.</summary>
+    /// <summary>Исключает детали реализации регистрации из случайной диагностики записи.</summary>
     public override string ToString() => nameof(DocumentSavePickedSource);
 }
 
-/// <summary>Owned desktop interaction ports for source AddDBDoc selection and explicit creation warnings.</summary>
+/// <summary>Собственные порты взаимодействия рабочего стола для выбора AddDBDoc исходной системы и явных предупреждений создания.</summary>
 /// <remarks>WPF/Avalonia adapters own their child dialogs, honor caller cancellation/deadlines and return only
 /// after actual close. No file decoding, SQL or save synchronization belongs in these UI interactions.</remarks>
 public interface IDocumentSaveInteraction
 {
-    /// <summary>Returns one registered user choice, or null after explicit cancel; caller owns its registration.</summary>
+    /// <summary>Возвращает один зарегистрированный выбор пользователя либо null после явной отмены; вызывающий владеет регистрацией.</summary>
     Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token);
-    /// <summary>Confirms exactly the captured warning list; false/cancel never authorizes a save.</summary>
+    /// <summary>Подтверждает именно зафиксированный список предупреждений; false и отмена не разрешают сохранение.</summary>
     Task<bool> ConfirmAsync(ImmutableArray<DocumentPropertyIssue> warnings, CancellationToken token);
 }
 
-/// <summary>Observable new-document dialog phases; unknown dispatch is a distinct state with recovery-only actions.</summary>
+/// <summary>Наблюдаемые стадии диалога нового документа; отправка с неизвестным исходом выделена в состояние только с действиями восстановления.</summary>
 public enum DocumentSaveDialogState
 {
-    /// <summary>Idle raw input may change; no review or dispatch is running.</summary>
+    /// <summary>Бездействующий исходный ввод допускает правку; проверка и отправка не выполняются.</summary>
     Editing,
-    /// <summary>Original settings/template/current type defaults are being loaded by this dialog.</summary>
+    /// <summary>Диалог загружает исходные настройки, шаблон и текущие значения по умолчанию типа.</summary>
     LoadingDefaults,
-    /// <summary>Original Similar metadata is being read for the reviewed creation candidate.</summary>
+    /// <summary>Читаются исходные метаданные Similar для проверяемого кандидата создания.</summary>
     FindingSimilar,
-    /// <summary>One owned cancellable picker is awaiting an explicit local source.</summary>
+    /// <summary>Один собственный отменяемый диалог выбора ожидает явный локальный источник.</summary>
     ChoosingSource,
-    /// <summary>Current creation facts and normalized candidate are being checked.</summary>
+    /// <summary>Проверяются текущие сведения о создании и нормализованный кандидат.</summary>
     Reviewing,
-    /// <summary>Only this captured warning list is awaiting explicit acceptance.</summary>
+    /// <summary>Только этот зафиксированный список предупреждений ожидает явного принятия.</summary>
     Confirming,
-    /// <summary>The single accepted coordinator action owns preparation and possible dispatch.</summary>
+    /// <summary>Единственное принятое действие координатора владеет подготовкой и возможной отправкой.</summary>
     Saving,
-    /// <summary>Unknown or partial result; input/new dispatch is blocked and exact recovery is available.</summary>
+    /// <summary>Неизвестный или частичный результат; ввод и новая отправка блокируются, доступно точное восстановление.</summary>
     ReconciliationRequired,
-    /// <summary>Known operation observations are being read without replay.</summary>
+    /// <summary>Читаются известные наблюдения операции без повторного выполнения.</summary>
     Recovering,
-    /// <summary>Expected backend, physical content and all required steps are confirmed.</summary>
+    /// <summary>Подтверждены ожидаемый механизм, физическое содержимое и все обязательные шаги.</summary>
     Completed,
-    /// <summary>Owner cancellation and command/source-registration drain completed.</summary>
+    /// <summary>Отмена владельца и ожидание завершения команд и регистраций источника завершены.</summary>
     Closed,
-    /// <summary>Requisites were captured for an outer acquisition owner; no file save was submitted by this dialog.</summary>
+    /// <summary>Реквизиты зафиксированы для внешнего владельца получения документов; диалог не отправлял сохранение файла.</summary>
     Captured
 }

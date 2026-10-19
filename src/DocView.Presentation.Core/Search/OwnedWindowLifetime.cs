@@ -2,7 +2,7 @@ using System.Runtime.ExceptionServices;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Observes one owned window's actual-close/drain outcome and restores its caller even on failure.</summary>
+/// <summary>Наблюдает фактическое закрытие и завершение операций одного собственного окна, восстанавливает вызывающего даже при ошибке.</summary>
 /// <remarks>All ports run on the presentation context. The completion port includes actual Closed and drain.
 /// Normal user close and owner close join one observation; no second resource disposal or write is started.
 /// Release receives the sticky reconciliation requirement before a read-only refresh, and update runs on every outcome.</remarks>
@@ -12,13 +12,13 @@ public sealed class OwnedWindowLifetime(Func<Task> completion, Func<Task> close,
     private Task? observation, closeTask;
     private Exception? closeFailure;
 
-    /// <summary>One retained outcome, including release, reconciliation and caller-state restoration.</summary>
+    /// <summary>Один сохранённый исход, включая освобождение, сверку и восстановление состояния вызывающего.</summary>
     public Task Completion => observation ??= ObserveAsync();
 
-    /// <summary>Sticky refresh intent survives a failing cleanup or reconciliation read.</summary>
+    /// <summary>Сохраняемое намерение обновления переживает ошибку очистки или чтения сверки.</summary>
     public bool RequiresRefresh { get; private set; }
 
-    /// <summary>Requests the owned close once and returns the same observation used for normal user close.</summary>
+    /// <summary>Однократно запрашивает собственное закрытие и возвращает то же наблюдение, что и для обычного закрытия пользователем.</summary>
     public Task CloseAsync()
     {
         var observed = Completion;

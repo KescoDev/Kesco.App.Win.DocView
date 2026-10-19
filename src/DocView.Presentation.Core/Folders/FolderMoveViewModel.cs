@@ -4,14 +4,14 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Accessible destination caption and stable identity from the move dialog's captured workspace.</summary>
+/// <summary>Доступная подпись назначения и постоянный идентификатор из зафиксированной рабочей области диалога перемещения.</summary>
 public sealed record FolderDestination(WorkFolderKey Key, string Caption)
 {
-    /// <summary>Unique selector even when siblings have identical names.</summary>
+    /// <summary>Уникальный селектор даже при одинаковых именах соседних узлов.</summary>
     public string AutomationId => $"MoveTarget.{Key.EmployeeId}.{Key.FolderId ?? 0}";
 }
 
-/// <summary>MVVM move controller shared by ordinary/Ctrl drag and the passive destination dialog.</summary>
+/// <summary>Контроллер перемещения MVVM, общий для обычного перетаскивания, перетаскивания с Ctrl и пассивного диалога назначения.</summary>
 /// <remarks>
 /// Captures the source and candidate targets, excluding its whole subtree and read-only owners. Provider rechecks current state.
 /// Presentation context owns all calls. One task at a time; duplicate submissions share it. Dispose cancels/drains the write.
@@ -24,7 +24,7 @@ public sealed class FolderMoveViewModel : IFolderOperation
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Creates a captured move session from the visible own non-root folder and authoritative read snapshot.</summary>
+    /// <summary>Создаёт зафиксированный сеанс перемещения из видимой собственной некорневой папки и достоверного снимка чтения.</summary>
     public FolderMoveViewModel(FolderNode source, IReadOnlyList<FolderNode> roots, FolderMover mover)
     {
         if (!source.CanRename) throw new ArgumentException("Folder cannot be moved.", nameof(source));
@@ -43,13 +43,13 @@ public sealed class FolderMoveViewModel : IFolderOperation
         if (!found) throw new ArgumentException("Source is outside the current workspace.", nameof(source));
         Destinations = targets.AsReadOnly();
     }
-    /// <summary>Captured identity; selection changes cannot redirect this operation.</summary>
+    /// <summary>Зафиксированный идентификатор; смена выбора не перенаправляет операцию.</summary>
     public WorkFolderKey Source { get; }
-    /// <summary>Captured source caption displayed only in its owned view.</summary>
+    /// <summary>Зафиксированная подпись источника только для собственного представления.</summary>
     public string Name { get; }
-    /// <summary>Own destinations outside the source subtree; root is allowed only for Into.</summary>
+    /// <summary>Собственные назначения вне поддерева источника; корень допустим только для Into.</summary>
     public IReadOnlyList<FolderDestination> Destinations { get; }
-    /// <summary>Committed source row, retained across a late cancellation.</summary>
+    /// <summary>Записанная строка источника, сохраняемая при поздней отмене.</summary>
     public WorkFolder? Result { get; private set; }
     /// <inheritdoc />
     public bool IsBusy { get; private set; }
@@ -61,10 +61,10 @@ public sealed class FolderMoveViewModel : IFolderOperation
     public string Error { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Controls drag feedback and dialog availability without querying SQL or starting a write.</summary>
+    /// <summary>Управляет откликом перетаскивания и доступностью диалога без запросов SQL и запуска записи.</summary>
     public bool CanMoveTo(WorkFolderKey destination, FolderMoveKind kind) => !disposed && !IsBusy && !RequiresRefresh && !IsComplete &&
         new FolderMove(Source, destination, kind).HasValidIdentities && Destinations.Any(x => x.Key == destination);
-    /// <summary>Starts the captured move; invalid dialog selections remain editable, uncertain writes cannot be repeated.</summary>
+    /// <summary>Запускает зафиксированное перемещение; недопустимый выбор диалога допускает правку, записи с неизвестным исходом не повторяются.</summary>
     public Task ConfirmAsync(WorkFolderKey destination, FolderMoveKind kind)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -73,7 +73,7 @@ public sealed class FolderMoveViewModel : IFolderOperation
         if (!CanMoveTo(destination, kind)) { Error = "Выберите допустимую папку назначения."; Changed(); return Task.CompletedTask; }
         IsBusy = true; Error = ""; active = MoveCoreAsync(new(Source, destination, kind)); Changed(); return active;
     }
-    /// <summary>Observes every provider outcome and prevents an implicit retry after a possibly committed write.</summary>
+    /// <summary>Наблюдает каждый исход поставщика и предотвращает неявный повтор после возможно выполненной записи.</summary>
     private async Task MoveCoreAsync(FolderMove move)
     {
         try

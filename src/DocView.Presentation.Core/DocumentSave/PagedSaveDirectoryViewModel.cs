@@ -4,18 +4,18 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Save directory observations use existing bounded lookup ports; they never authorize a save.</summary>
+/// <summary>Наблюдения справочников сохранения используют существующие ограниченные порты поиска; не разрешают сохранение.</summary>
 public sealed class PagedSaveDirectoryViewModel(CatalogBrowser browser)
 {
-    /// <summary>Creates the original type chooser, without reading or choosing a default directory row.</summary>
+    /// <summary>Создаёт исходный выбор типа без чтения и выбора строки справочника по умолчанию.</summary>
     public DocumentTypePickerViewModel CreateTypePicker() => new(browser);
-    /// <summary>Preserves every selected identity independently of the currently visible directory page.</summary>
+    /// <summary>Сохраняет каждый выбранный идентификатор независимо от текущей видимой страницы справочника.</summary>
     public LookupViewModel CreatePersonPicker(ImmutableArray<int> selected) =>
         new(browser, LookupKind.Person, string.Join(',', selected), LookupValueFormat.Ids, multiple: true);
-    /// <summary>Creates the existing lazy storage tree, including original selected-ID route restoration.</summary>
+    /// <summary>Создаёт существующее дерево мест хранения с отложенной загрузкой, включая восстановление исходного пути выбранного идентификатора.</summary>
     public StoragePickerViewModel CreateStoragePicker() => new(browser);
 
-    /// <summary>Resolves only the selected type and one visible page of person names. Missing names retain IDs.</summary>
+    /// <summary>Разрешает только выбранный тип и одну видимую страницу имён лиц; при отсутствии имени сохраняет идентификатор.</summary>
     /// <remarks>Never walks directory pages. Additional selected identities remain explicit and removable;
     /// absence from this observation neither drops them nor proves that they have been deleted.</remarks>
     public async Task<SaveDirectoryDisplay> ResolveSelectedAsync(int typeId, ImmutableArray<int> persons, CancellationToken token)
@@ -28,9 +28,9 @@ public sealed class PagedSaveDirectoryViewModel(CatalogBrowser browser)
             [.. persons.Distinct().Select(id => names.FirstOrDefault(row => row.Id == id) ?? Unresolved(id))]);
     }
 
-    /// <summary>A preserved identity is visibly unresolved, never a fabricated catalog caption or authority.</summary>
+    /// <summary>Сохранённый идентификатор явно остаётся неразрешённым, без вымышленной подписи каталога и полномочий.</summary>
     public static LookupEntry Unresolved(int id) => new(id, $"Код {id} (название не загружено)");
 }
 
-/// <summary>Only selected display rows, distinct from a page of selectable directory results.</summary>
+/// <summary>Только выбранные строки отображения, отдельные от страницы доступных результатов справочника.</summary>
 public sealed record SaveDirectoryDisplay(IReadOnlyList<LookupEntry> Types, IReadOnlyList<LookupEntry> Persons);

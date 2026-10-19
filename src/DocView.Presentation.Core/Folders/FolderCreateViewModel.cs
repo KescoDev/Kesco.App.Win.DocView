@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owns one create-folder attempt and captures its parent independently of later tree selection.</summary>
+/// <summary>Владеет одной попыткой создания папки и фиксирует родителя независимо от последующего выбора дерева.</summary>
 /// <remarks>
 /// Called on the window's UI context; at most one write runs. Blank/oversize input can be corrected locally.
 /// Failed or cancelled writes require refresh before another attempt, since a lost commit response can hide a created folder.
@@ -17,13 +17,13 @@ public sealed class FolderCreateViewModel : IFolderNameEditor
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Accepts an own root/folder; this UI capability never substitutes for provider authorization.</summary>
+    /// <summary>Принимает собственный корень или папку; возможность интерфейса не заменяет разрешения поставщика.</summary>
     public FolderCreateViewModel(FolderNode parent, FolderCreator creator)
     {
         if (!parent.CanCreate) throw new ArgumentException("Parent does not allow creation.", nameof(parent));
         Parent = parent.Key; this.creator = creator;
     }
-    /// <summary>Captured destination whose deletion/revocation must be checked again by the provider.</summary>
+    /// <summary>Зафиксированное назначение, удаление или отзыв доступа к которому поставщик должен проверить повторно.</summary>
     public WorkFolderKey Parent { get; }
     /// <inheritdoc />
     public string InitialName => "Новая папка";

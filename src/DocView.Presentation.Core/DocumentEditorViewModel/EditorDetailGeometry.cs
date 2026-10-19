@@ -3,13 +3,13 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Exact source crop plus placement in the existing full-page logical overlay geometry.</summary>
+/// <summary>Точная исходная обрезка и размещение в существующей логической геометрии наложения полной страницы.</summary>
 public sealed record EditorDetailViewport(EditingRectangle Source, EditingRectangle Placement, int Width, int Height);
 
-/// <summary>Pure visible DIP to source-native ROI mapping through the existing crop/D4 transform.</summary>
+/// <summary>Чистое преобразование видимых DIP в исходную область интереса по существующей обрезке и преобразованию D4.</summary>
 public static class EditorDetailGeometry
 {
-    /// <summary>Requests details only where overview density is insufficient; TIFF never invents source samples.</summary>
+    /// <summary>Запрашивает детализацию только при недостаточной плотности обзора; TIFF не выдумывает исходные отсчёты.</summary>
     public static EditorDetailViewport? For(EditingPage page, EditorDisplayLayout layout, EditorViewportMetrics viewport,
         double scrollX, double scrollY)
     {
