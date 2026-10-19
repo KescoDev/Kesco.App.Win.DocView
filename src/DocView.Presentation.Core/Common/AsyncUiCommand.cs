@@ -49,7 +49,7 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     {
         if (IsRunning) return active;
         if (!CanExecute(parameter)) return Task.CompletedTask;
-        // Install ownership before any synchronous state notification can request shutdown or reenter Execute.
+        // Устанавливаем владение до того, как синхронное уведомление состояния сможет запросить завершение или повторно войти в Execute.
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         active = completion.Task; IsRunning = true; Error = "";
         runner = RunCoreAsync(parameter, completion);
@@ -58,7 +58,7 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private async Task RunCoreAsync(object? parameter, TaskCompletionSource completion)
     {
         var elapsed = Stopwatch.StartNew(); IDisposable? scope = null; string outcome = "Completed";
-        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "UiCommand" } }); logger.LogDebug("UI command started"); } catch {/* A failing sink must not prevent the user's action. */}
+        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "UiCommand" } }); logger.LogDebug("UI command started"); } catch {/* Ошибка приёмника не должна препятствовать действию пользователя. */}
         try
         {
             Changed(); await execute(parameter, lifetime.Token);
@@ -69,14 +69,14 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
             Error = "Не удалось выполнить действие. Подробности сохранены в журнале.";
             outcome = "Failed";
             try { logger.LogError(error, "MVVM command failed: {ExceptionType}", error.GetType().Name); }
-            catch { /* Diagnostics must not replace the original failure or orphan command completion. */ }
-            try { failed?.Invoke(); } catch {/* Failure observation must not orphan task ownership. */}
+            catch { /* Диагностика не должна подменять исходную ошибку и оставлять завершение команды без владельца. */ }
+            try { failed?.Invoke(); } catch {/* Наблюдение ошибки не должно оставлять владение задачей без ответственного. */}
         }
         finally
         {
             IsRunning = false;
-            try { Changed(); } catch { /* A faulty view subscriber cannot orphan the owner task. */ }
-            try { logger.LogDebug("UI command ended with {Outcome} in {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); scope?.Dispose(); } catch {/* Completion must survive collector failure. */}
+            try { Changed(); } catch { /* Ошибка подписчика представления не должна оставлять задачу владельца незавершённой. */ }
+            try { logger.LogDebug("UI command ended with {Outcome} in {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); scope?.Dispose(); } catch {/* Завершение должно сохраняться при ошибке сборщика. */}
             completion.TrySetResult();
         }
     }
@@ -113,6 +113,6 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private void LogCloseCallbackFailure(Exception error)
     {
         try { logger.LogWarning("MVVM command close callback failed with {ExceptionType}", error.GetType().Name); }
-        catch { /* A sink failure cannot bypass cancellation/drain ownership. */ }
+        catch { /* Ошибка приёмника не может обойти владение отменой и ожиданием завершения. */ }
     }
 }

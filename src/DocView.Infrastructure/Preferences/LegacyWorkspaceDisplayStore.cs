@@ -30,7 +30,7 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
         token.ThrowIfCancellationRequested();
         double? Number(RegistryKey? key, string name)
         {
-            // Legacy Options store ints as their own type or invariant text; never coerce arbitrary objects.
+            // Исходные Options хранят int собственным типом или текстом независимого формата; не преобразуем произвольные объекты принудительно.
             object? raw = key?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
             return raw is int value ? value : raw is string text && double.TryParse(text,
                 System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out double parsed) ? parsed : null;
@@ -64,7 +64,7 @@ public sealed class LegacyWorkspaceDisplayStore(string filePath) : IWorkspaceDis
             foreach (var field in Enum.GetValues<DocView.Domain.DocumentSortField>())
                 if (LegacyDocumentListProfile.NameFor(style, field) is { } name)
                 {
-                    // ColParams.getOption migrates new{name} first. Read it without performing that registry mutation.
+                    // ColParams.getOption сначала переносит new{name}. Читаем без выполнения этого изменения реестра.
                     foreach (string option in new[] { name, "new" + name })
                     {
                         object? raw = key.GetValue(option, null, RegistryValueOptions.DoNotExpandEnvironmentNames);

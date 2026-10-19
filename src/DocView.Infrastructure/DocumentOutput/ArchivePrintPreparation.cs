@@ -151,7 +151,7 @@ public sealed class ArchivePrintPreparation : IPrintPreparation, IAsyncDisposabl
                 RequireRenderBudget(page, surface.DpiX, surface.DpiY);
             }
             await RequireAsync(request, deadline.Token).ConfigureAwait(false);
-            // Record before the original audit call: a lost audit reply never authorizes another INSERT.
+            // Записываем до исходного вызова аудита: потерянный ответ аудита не разрешает новый INSERT.
             attempted.Add(request.IntentId);
             Stage(request.IntentId, NativeOutputDiagnosticStep.ReleaseAudit);
             int auditId = await audit.CreateAsync(image.ImageId, machine, request.Printer, request.Selection.RawReason, deadline.Token).ConfigureAwait(false);

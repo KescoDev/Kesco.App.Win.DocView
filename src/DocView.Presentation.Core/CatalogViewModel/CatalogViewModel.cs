@@ -138,11 +138,11 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
     public Task ChildrenAsync(CatalogNavigationNode node, int offset = 0) => Submit(false, async token =>
     {
         if (Preferences is not { } prefs || !Contains(node)) return;
-        // Existing expanded nodes are bounded; refresh releases branches before accepting excessive navigation state.
+        // Существующие раскрытые узлы ограничены; обновление освобождает ветви до принятия избыточного состояния навигации.
         if (Flatten(Roots).Take(5001).Count() - Flatten(node.Children).Count() + 100 > 5000) throw new InvalidOperationException("Обновите дерево: достигнут лимит загруженных узлов.");
         var page = await browser.ChildrenAsync(node.Item.Path, prefs, new(offset), token); token.ThrowIfCancellationRequested(); node.Apply(page, offset); Status = "Ветка каталога загружена.";
-        // A tree expansion may supersede the same node's selection read. Finish both parts
-        // through this queue when that node is still the user's selected target.
+        // Раскрытие дерева может вытеснить чтение выбора того же узла. Завершаем обе части
+        // через эту очередь, пока узел остаётся выбранной пользователем целью.
         if (selectionTarget == node.Item.Path) await LoadPathAsync(node.Item.Path, 0, true, token);
     });
     /// <summary>Меняет сгруппированный контекст, не перенося строки и карточку прежней папки.</summary>
@@ -240,7 +240,7 @@ public sealed partial class CatalogViewModel(CatalogBrowser browser) : INotifyPr
         if (resolved.Path is null) { Status = resolved.Reason ?? "Контекст недоступен."; return; }
         if (resolved.Route is { } route && !await RestoreRouteAsync(route, prefs, token)) return;
         selectionTarget = resolved.Path; pinnedSelectionTarget = null; await LoadPathAsync(resolved.Path, 0, true, token);
-        // The resolved row may lie beyond the first page. Read its authorized card independently of viewport membership.
+        // Определённая строка может находиться за первой страницей. Читаем разрешённую карточку независимо от присутствия в области просмотра.
         var details = await browser.DetailsAsync(id, Path, prefs, token); token.ThrowIfCancellationRequested(); Details = details;
     }
     /// <summary>Принимает независимо проверенное изменение исходных серверных настроек до публикации пути и карточки в новом контексте.</summary>

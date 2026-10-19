@@ -104,7 +104,7 @@ public sealed class LocalImageDiskOutputViewModel : INotifyPropertyChanged, IAsy
         var selection = Capture();
         var target = await interaction.PickDestinationAsync(destination, confirmed, token);
         if (target is null) { status = "Папка назначения не выбрана."; return; }
-        // The previous receipt stays visible if destination/preparation refuses this new explicit intent.
+        // Прежнее подтверждение остаётся видимым при отказе назначения или подготовки для нового явного намерения.
         var result = await output.ExecuteAsync(selection, target.Value, token);
         cleanup = result.CleanupRequired;
         if (result.Batch is { } batch)

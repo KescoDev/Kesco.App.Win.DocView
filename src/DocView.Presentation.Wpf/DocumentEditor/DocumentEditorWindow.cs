@@ -73,7 +73,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
             await surface.DisposeAsync();
             if (files is not null) await files.DisposeAsync();
             await ViewModel.DisposeAsync();
-            // A clean/released shared owner can drain synchronously; never reenter Close while WPF is still raising Closing.
+            // Чистый или освобождённый общий владелец может завершиться синхронно; не входим повторно в Close, пока WPF ещё вызывает Closing.
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); return true;
         }
         catch (Exception failure)

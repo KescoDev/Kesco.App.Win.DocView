@@ -96,7 +96,7 @@ public sealed partial class FoundSearchViewModel
             }
             var candidate = result.Document;
             if (!selected || candidate.Xml == xml) return candidate;
-            // Only newly activated options receive defaults. Imported explicit employees/values are untouched.
+            // Значения по умолчанию получают только вновь включённые параметры. Импортированные явные сотрудники и значения не меняются.
             foreach (var option in candidate.Options.Where(x => x.Index >= previousCount).ToArray())
             {
                 var descriptor = SearchCriterionCatalog.Find(option.Name);

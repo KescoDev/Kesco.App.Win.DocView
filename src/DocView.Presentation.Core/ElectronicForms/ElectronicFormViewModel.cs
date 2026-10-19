@@ -110,8 +110,8 @@ public sealed class ElectronicFormViewModel : INotifyPropertyChanged, IAsyncDisp
             await display.ClearAsync(source.Token);
             if (intent.Context is null || intent.Key is null) { SetStatus(""); return; }
             SetStatus("Загрузка электронной формы…");
-            // Selecting electronic data is the legacy ShowWebPanel=true path. Subscribe is
-            // a local view identity (DocControl.RefreshDoc), not a database authorization.
+            // Выбор электронных данных соответствует исходному пути ShowWebPanel=true. Subscribe является
+            // локальным идентификатором представления (DocControl.RefreshDoc), а не полномочиями базы данных.
             var address = await navigation.ResolveAsync(intent.Context, intent.Key.Value.Value, preview.ElectronicFormSubscription, mainWindow, true, fallback, origins, source.Token);
             source.Token.ThrowIfCancellationRequested();
             if (intent.Generation != generation) return;

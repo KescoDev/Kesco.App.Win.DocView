@@ -44,7 +44,7 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
             DocumentSignatureKind.Primary => AddCapability is 0 or 1 or 2,
             DocumentSignatureKind.Final => Scope.ImageId is null && AddCapability == 1,
             DocumentSignatureKind.Annul => Scope.ImageId is not null && AddCapability == 2,
-            // Original stamp adapter enforces its own definition/geometry permission in B12 and in server triggers.
+            // Исходный адаптер штампов обеспечивает собственные права определения и геометрии при размещении и в серверных триггерах.
             DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal => Scope.ImageId is not null,
             _ => false
         };
@@ -73,11 +73,11 @@ public static class DocumentSignatureRules
     {
         if (!Enum.IsDefined(intent.Kind) || !snapshot.CanAdd(intent.Kind) || snapshot.Employees.IsDefault ||
             !snapshot.Employees.Any(x => x.Id == intent.EmployeeForId)) return false;
-        // Source chooser offers sign-and-remove only for the actual actor, not its substitute buttons.
+        // Исходный диалог предлагает подписать с удалением только для фактического действующего лица, а не для кнопок его заместителей.
         if (intent.RemoveFromWork && intent.EmployeeForId != snapshot.Properties.ActorId) return false;
         if (intent.Kind is not (DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal)) return intent.Geometry is null;
-        // Source accepts signed coordinates/angles; stamp insertion chooses its actual angle on the server.
-        // B12 rendering clips/transforms geometry without introducing a different persisted-coordinate contract.
+        // Источник принимает координаты и углы со знаком; фактический угол вставки штампа выбирается сервером.
+        // Отрисовка штампа обрезает и преобразует геометрию без изменения правил сохраняемых координат.
         return intent.Geometry is { } g && g.Page > 0 && g.Zoom > 0 &&
             (intent.Kind == DocumentSignatureKind.Stamp ? g.StampId is > 0 : g.StampId is null);
     }

@@ -31,8 +31,8 @@ internal static class SourcePreparationHost
                 var held = JsonSerializer.Deserialize<HeldSourcePreparationRequest>(json) ?? throw new InvalidDataException();
                 held.Validate();
                 using var handle = new SafeFileHandle(new IntPtr(held.SourceHandle), ownsHandle: true);
-                // An overlapped handle belongs to the parent's completion port. Derive a synchronous
-                // read handle from the pinned file object, never from its possibly replaced name.
+                // Дескриптор перекрытого ввода-вывода принадлежит порту завершения родителя. Получаем синхронный
+                // дескриптор чтения из закреплённого файлового объекта, а не из его возможно заменённого имени.
                 using var synchronous = held.AsynchronousSource ? ReOpenFile(handle, 0x80000000, 7, 0x08000000) : null;
                 if (synchronous?.IsInvalid == true) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
                 using var original = new FileStream(synchronous ?? handle, FileAccess.Read);
@@ -55,7 +55,7 @@ internal static class SourcePreparationHost
                 NotSupportedException => "Unsupported",
                 _ => "PreparationFailed"
             };
-            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error) }); } catch { /* The owning pipe may already have closed. */ }
+            try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error) }); } catch { /* Канал владельца мог уже закрыться. */ }
             return 4;
         }
     }

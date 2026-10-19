@@ -43,7 +43,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     /// <inheritdoc />
     public Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token)
     {
-        // Stamps require exact chosen artwork/page guards through the dedicated placement port.
+        // Штампы требуют точных проверок выбранного изображения и страницы через отдельный порт размещения.
         if (intent.Kind is DocumentSignatureKind.Stamp or DocumentSignatureKind.Internal || !DocumentSignatureRules.CanAdd(expected, intent))
             return Task.FromResult(new DocumentSignatureReceipt(DocumentSignatureOutcome.Denied));
         return Mutate(expected, intent, null, false, token);
@@ -123,7 +123,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
                 var beforeSignature = await ReadAsync(target, token).ConfigureAwait(false);
                 if (beforeSignature is null || !adjusted.HasSameRevision(beforeSignature))
                     throw new InvalidDataException("Signature review changed before the separate deletion.");
-                // A later cancellation stops signature deletion; it cannot undo the independently confirmed financial prefix.
+                // Поздняя отмена останавливает удаление подписи; не отменяет независимо подтверждённую финансовую начальную часть операции.
                 token.ThrowIfCancellationRequested();
             }
             Dictionary<string, object?> parameters; string sql;
@@ -205,7 +205,7 @@ public sealed partial class SqlDocumentSignatureStore(INonTransactionalDatabaseE
     /// <summary>Наблюдает закреплённое разрешённое содержимое после нормального ответа, сохраняя полномочия Work/Shared и исходную область интерфейса.</summary>
     private async Task<DocumentSignatureSnapshot?> ReadReceiptAsync(DocumentSignatureScope scope, bool financial = false)
     {
-        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        // Независимое подтверждение SQL использует срок ожидания исполнителя, переживая позднюю отмену вызывающего.
         var origin = scope.Origin is CatalogDocumentContext or SearchResultsContext ? new DocumentNodeContext(scope.DocumentId) : scope.Origin;
         var receipt = await ReadCoreAsync(scope with { Origin = origin }, financial ? "Signature.FinancialReceipt" : "Signature.Receipt", CancellationToken.None).ConfigureAwait(false);
         return receipt is null ? null : receipt with { Scope = scope };

@@ -46,7 +46,7 @@ public sealed class TiffDiagnostics : IDisposable
             LibraryCalls = libraryCalls is null ? null : new("Stopwatch", libraryCalls.ToArray(), directCalls, droppedCalls,
                 droppedCalls == 0, "SelectedTiffApiUntilSnapshotIncludingIoCallbacks.NotWholeAction")
         };
-        // Share the existing 8 KiB reply with failure/geometry fields; optional capture never breaks IPC.
+        // Делим существующий ответ 8 КиБ с полями ошибки и геометрии; необязательный захват не должен нарушать IPC.
         while (System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length > 4096)
         {
             if (result.LibraryCalls is { Intervals.Length: > 0 } calls)

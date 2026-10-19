@@ -46,7 +46,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
             if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 1024)
                 throw new ArgumentException("A bounded display name is required.");
             var lease = await provider.OpenImportAsync(selection, deadline.Token).ConfigureAwait(false);
-            // Register before projecting metadata so any projection failure still leaves an owned cleanup target.
+            // Регистрируем до создания представления метаданных, чтобы любая его ошибка оставляла собственную цель очистки.
             outputs.Add(lease);
             var pages = lease.NativePages.Select((geometry, index) => new EditingPage(Guid.NewGuid(), lease.Id,
                 index, geometry, new(0), geometry.Bounds)).ToImmutableArray();

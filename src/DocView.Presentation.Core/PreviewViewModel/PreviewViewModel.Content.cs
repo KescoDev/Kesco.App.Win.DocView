@@ -75,8 +75,8 @@ public sealed partial class PreviewViewModel
             {
                 if (!value || generation != variantRequestGeneration || token.IsCancellationRequested || folder != request.Context || documentId != request.DocumentId ||
                     SelectedVariant != request.Current || selectedMetadata != request.CurrentRevision || !Variants.Any(x => x == variant)) return;
-                // Publish the accepted identity before releasing the transition. Lazy children must not briefly
-                // reopen the old content scope between the guard completion and the actual variant replacement.
+                // Публикуем принятый идентификатор до освобождения перехода. Потомки с отложенной загрузкой не должны кратко
+                // открывать прежний контекст содержимого между завершением защиты и фактической заменой варианта.
                 InstallVariant(variant); switched = true;
             },
                 _ => Status = "Не удалось завершить редактирование текущего варианта.", value => { transitionBusy = value; PropertyChanged?.Invoke(this, new(nameof(IsTransitionBusy))); }, token);

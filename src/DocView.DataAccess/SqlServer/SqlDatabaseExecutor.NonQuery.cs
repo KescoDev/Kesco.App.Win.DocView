@@ -42,7 +42,7 @@ public sealed partial class SqlDatabaseExecutor
         }
         catch { }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        // The outer owner deliberately outlives the catch blocks so observations are captured before disposal.
+        // Внешний владелец намеренно переживает блоки catch, чтобы наблюдения были зафиксированы до освобождения.
         var connection = new SqlConnection();
         var command = connection.CreateCommand();
         try
@@ -68,7 +68,7 @@ public sealed partial class SqlDatabaseExecutor
             observation = ObserveCommand(operationName, procedureName, commandType, command, rawConnection: actualConfiguration);
             dispatched = true;
             int affected = await command.ExecuteNonQueryAsync(deadline.Token).ConfigureAwait(false);
-            // A cancellation that arrives after the driver's confirmed completion must not erase that response.
+            // Отмена после подтверждённого завершения драйвера не должна стирать этот ответ.
             var result = new DatabaseNonQueryResult(id, affected, Observe(command));
             observation?.End(DocView.Application.OperationOutcome.Success, affected); outcome = "Completed"; return result;
         }
@@ -90,7 +90,7 @@ public sealed partial class SqlDatabaseExecutor
         finally
         {
             observation?.End(outcome == "Cancelled" ? DocView.Application.OperationOutcome.Cancelled : outcome == "Timeout" ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error);
-            // Cleanup/logging cannot replace a confirmed response or the failed RPC's retained observations.
+            // Очистка и журналирование не могут подменять подтверждённый ответ и сохранённые наблюдения неудачного RPC.
             foreach (IAsyncDisposable resource in new IAsyncDisposable[] { command, connection })
             {
                 try { await resource.DisposeAsync().ConfigureAwait(false); }

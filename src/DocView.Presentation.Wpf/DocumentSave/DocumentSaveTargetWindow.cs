@@ -33,7 +33,7 @@ internal sealed class DocumentSaveTargetWindow : Window, IOwnedLookupWindow
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         DockPanel.SetDock(buttons, Dock.Right); actions.Children.Add(buttons);
         var accept = Button("OK", "Accept"); var cancel = Button("Отмена", "Cancel");
-        // A command binds admission; explicit close follows only its freshly accepted selection.
+        // Команда закрепляет допуск; явное закрытие следует только за её только что принятым выбором.
         accept.Command = model.AcceptCommand;
         model.AcceptCommand.PropertyChanged += Accepted;
         cancel.Click += (_, _) => Close(); buttons.Children.Add(accept); buttons.Children.Add(cancel);

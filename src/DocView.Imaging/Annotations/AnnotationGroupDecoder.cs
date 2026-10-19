@@ -33,7 +33,7 @@ public static class AnnotationGroupDecoder
         {
             Span<byte> header = stackalloc byte[16]; int count = source.Read(header);
             if (!NativeSourceFormat.Matches(request.Format, header[..count])) throw new FileMetadataMismatchException();
-            // Local raster artifacts have no Wang/PDF author layer; original EXIF/XMP remain untouched.
+            // Локальные растровые артефакты не имеют слоя автора Wang/PDF; исходные EXIF/XMP остаются нетронутыми.
         }
         var ordered = groups.Order(StringComparer.Ordinal).ToArray(); publish(new("Start", ordered.Length, 0));
         for (int index = 0; index < ordered.Length; index++) publish(new("Group", ordered.Length, index, ordered[index]));
@@ -45,8 +45,8 @@ public static class AnnotationGroupDecoder
         if (tag is null) return;
         var envelope = WangAnnotationEnvelope.TakeOwnership(tag);
         if (envelope.Issue != WangAnnotationEnvelopeIssue.None) throw new UnsupportedDocumentFeaturesException();
-        // Use the same per-tag encoding decision as preview/inspection/Keep output, including labels whose
-        // bytes alone might be valid UTF-8 while another field establishes the Windows-1251 fallback.
+        // Используем то же решение о кодировке каждого тега, что и предпросмотр, анализ и вывод Keep, включая подписи,
+        // байты которых сами по себе допустимы в UTF-8, хотя другое поле определяет запасную Windows-1251.
         int effectiveCodePage = WangAnnotationValueReader.Read(envelope, codePage ?? 0).SourceCodePage;
         var encoding = WangAnnotationValueReader.EncodingFor(effectiveCodePage); bool mark = false, hasGroup = false;
         foreach (var block in envelope.Blocks)

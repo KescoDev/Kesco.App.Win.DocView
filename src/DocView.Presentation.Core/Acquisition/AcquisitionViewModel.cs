@@ -178,7 +178,7 @@ public sealed class AcquisitionViewModel(IIncomingFileSource source, Acquisition
             if (!IsBusy && CapturedImport is null)
             {
                 dirty = false;
-                // RunAsync owns/observes this task and close awaits it. Events during the load coalesce into one next load.
+                // RunAsync владеет этой задачей и наблюдает её, а закрытие ожидает. События при загрузке объединяются в одну следующую загрузку.
                 _ = RefreshAsync();
             }
             else Changed();

@@ -74,6 +74,6 @@ public sealed class LatestOperation : IAsyncDisposable
         lock (sync) { if (closed) return; closed = true; revision++; current?.Cancel(); }
         await gate.WaitAsync();
         gate.Release();
-        // No WaitHandle is allocated. Keep the managed gate valid for already-cancelled queued continuations.
+        // WaitHandle не выделяется. Сохраняем управляемый барьер действительным для уже отменённых продолжений очереди.
     }
 }

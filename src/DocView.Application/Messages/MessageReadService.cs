@@ -33,15 +33,15 @@ public sealed class MessageReadService(IMessageReadStore store, ILogger<MessageR
                 try { receipt = await RunAsync("Mark", ct => store.MarkAsync(employee, document, read, ct), token).ConfigureAwait(false); }
                 catch(Exception error) when(error is DocumentWorkException or TimeoutException)
                 {
-                    // Legacy DALC returns false for dependency failure and its worker continues other tuples.
-                    // Preserve that scope without retrying a possibly committed tuple; report aggregate failure after yielding all successes.
+                    // Исходный DALC возвращает false при ошибке зависимости, и его обработчик продолжает другие кортежи.
+                    // Сохраняем эту область без повтора возможно записанного кортежа; сообщаем общую ошибку после выдачи всех успешных результатов.
                     failures++;continue;
                 }
                 if (receipt is null) continue;
                 Validate(receipt);
                 if (receipt.EmployeeId != employee || receipt.DocumentId != document || receipt.WasRead != read)
                     throw new InvalidDataException("Mismatched message receipt.");
-                // Do not check cancellation after commit: the caller must observe and register this confirmed write.
+                // Не проверяем отмену после записи: вызывающий должен увидеть и зарегистрировать подтверждённую запись.
                 yield return receipt;
             }
         if(failures>0)throw new MessageReadBatchException(failures);

@@ -117,7 +117,7 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
                     bool landscape = Orientation(request, page) == PrintOrientation.Landscape;
                     double expectedWidth = landscape ? Math.Max(paperWidth, paperHeight) : Math.Min(paperWidth, paperHeight);
                     double expectedHeight = landscape ? Math.Min(paperWidth, paperHeight) : Math.Max(paperWidth, paperHeight);
-                    // Original report may select custom media; this common adapter cannot silently substitute another paper size.
+                    // Исходный отчёт может выбрать особый носитель; общий адаптер не может неявно подставлять другой размер бумаги.
                     if (Math.Abs(surface.Width / 96 * 25.4 - expectedWidth) > .254 || Math.Abs(surface.Height / 96 * 25.4 - expectedHeight) > .254)
                         throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
                 }

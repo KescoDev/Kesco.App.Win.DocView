@@ -72,7 +72,7 @@ public sealed partial class EwsMailboxClient
                     {
                         if (noError || await reader.ReadElementContentAsStringAsync().ConfigureAwait(false) != "NoError")
                             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
-                        noError = true; continue; // XmlReader already points at the next sibling.
+                        noError = true; continue; // XmlReader уже указывает на следующий соседний узел.
                     }
                     if (path.SequenceEqual(filePath) && name == T + "AttachmentId")
                     {

@@ -90,7 +90,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         artifacts.Add(source.Id, source); InitialState = Capture();
         thumbnailSource = source.Id;
         notifications = new(InitialState);
-        // This owned worker offloads potentially large metadata batches and then awaits genuinely asynchronous ports.
+        // Собственный обработчик выносит потенциально большие пакеты метаданных и затем ожидает действительно асинхронные порты.
         consumer = Task.Run(ConsumeAsync);
     }
 
@@ -128,8 +128,8 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         {
             await foreach (var pending in queue.Reader.ReadAllAsync().ConfigureAwait(false))
             {
-                // The actor predates its callers: channel delivery does not carry their AsyncLocal route.
-                // Capture at admission and restore per request, including cancellation and provider cleanup.
+                // Обработчик создан раньше вызывающих: доставка каналом не переносит их маршрут AsyncLocal.
+                // Фиксируем при приёме и восстанавливаем для каждого запроса, включая отмену и очистку поставщика.
                 using var panelRoute = pending.PanelOwner is { } panel ? DatabaseActivity.RoutePanel(panel) : DatabaseActivity.RoutePanel(pending, "Background");
                 EditingRequestResult result = new(EditingRequestOutcome.Failed, Error: "Не удалось выполнить действие редактора.");
                 try { result = await ProcessAsync(pending).ConfigureAwait(false); }
@@ -139,7 +139,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 }
                 finally
                 {
-                    // Even a faulty publication/log sink cannot strand this already accepted producer task.
+                    // Даже неисправный приёмник публикаций или журнала не должен оставлять уже принятую задачу источника незавершённой.
                     try
                     {
                         var current = notifications.Current;
@@ -154,7 +154,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         }
         finally
         {
-            // A fatal loop failure must never strand producers waiting for an unobserved completion.
+            // Неустранимая ошибка цикла не должна оставлять источники в ожидании ненаблюдаемого завершения.
             Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
             renditionCache.RemoveOwner(renditionOwner);
             while (queue.Reader.TryRead(out var pending))
@@ -192,7 +192,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 { outcome = "StateChanged"; return new(EditingRequestOutcome.StateChanged, current); }
                 if (current.Graph.IsDirty && !close.DiscardDraft)
                 { outcome = "DraftDecisionRequired"; return new(EditingRequestOutcome.DraftDecisionRequired, current); }
-                // This queue position is the close point. Later queued actions complete Closed rather than mutating a discarded draft.
+                // Эта позиция очереди является точкой закрытия. Последующие действия завершаются как Closed, не меняя отброшенный черновик.
                 Interlocked.Exchange(ref closing, 1); queue.Writer.TryComplete();
                 renditionCache.RemoveOwner(renditionOwner);
                 try { await lifetime.CancelAsync().ConfigureAwait(false); }
@@ -275,10 +275,10 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 applied = await InsertAsync(import, pending.Token).ConfigureAwait(false);
             else
             {
-                // No await separates the final cancellation check from the all-or-nothing metadata mutation.
+                // Между окончательной проверкой отмены и изменением метаданных по принципу «всё или ничего» нет await.
                 pending.Token.ThrowIfCancellationRequested(); applied = Apply(pending.Request);
             }
-            // The apply point has passed. Cleanup cancellation cannot turn an actual mutation into Cancelled.
+            // Точка применения пройдена. Отмена очистки не может превратить фактическое изменение в Cancelled.
             if (preparedOutput is { } previous && previous.Descriptor.GraphRevision != graph.Revision)
                 await InvalidatePreparedOutputAsync().ConfigureAwait(false);
             await RetireUnusedAsync().ConfigureAwait(false);
@@ -412,7 +412,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             { availability = check; throw new DocumentContentException("Источник изменён во время подготовки импорта."); }
             IEnumerable<int> indices = request.SourceIndices.IsEmpty ? Enumerable.Range(0, imported.NativePages.Length) : request.SourceIndices;
             var added = CreatePages(imported, indices);
-            // Register the lease before mutation; if validation rejects the graph, finally releases only this new lease.
+            // Регистрируем право удержания до изменения; если граф отклонён проверкой, finally освобождает только это новое право.
             artifacts.Add(imported.Id, imported);
             bool applied;
             try { token.ThrowIfCancellationRequested(); applied = graph.Insert(added, request.Before); }

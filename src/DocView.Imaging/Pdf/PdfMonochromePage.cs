@@ -25,7 +25,7 @@ internal static class PdfMonochromePage
         var window = PdfBaseRaster.Describe(prepared, crop); token.ThrowIfCancellationRequested();
         var geometry = PdfSourceGeometry.TryCreate(prepared) ?? throw new UnsupportedDocumentFeaturesException();
         var actual = PdfNativeGeometry.Read(page);
-        // Import can materialize inherited dictionary entries; compare effective semantics rather than direct box presence.
+        // Импорт может создавать унаследованные записи словаря; сравниваем действующий смысл, а не прямое наличие границ.
         if (actual.QuarterTurns != prepared.Pdf!.QuarterTurns || actual.EffectiveBox != prepared.Pdf.EffectiveBox ||
             fpdfview.FPDF_GetPageWidthF(page) != prepared.Width || fpdfview.FPDF_GetPageHeightF(page) != prepared.Height)
             throw new FileMetadataMismatchException();

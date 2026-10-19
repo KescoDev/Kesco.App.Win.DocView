@@ -18,7 +18,7 @@ public sealed partial class ProcessEditingArtifactProvider
         bool transferred = false;
         try
         {
-            // No merged file or archive action exists until every captured held source has been inspected.
+            // До анализа всех зафиксированных удерживаемых источников не существует объединённого файла и архивного действия.
             foreach (var value in held)
                 inputs.Add(await PrepareOneAsync(string.Empty, value.Format, value.Source.Length, 0, token,
                     heldSource: value.Source).ConfigureAwait(false));
@@ -34,8 +34,8 @@ public sealed partial class ProcessEditingArtifactProvider
             var format = held.All(value => value.Format == "TIF") ? EditingOutputFormat.Tiff : EditingOutputFormat.Pdf;
             var graph = new DocumentEditingState(pages.ToImmutable(), format).Snapshot();
             result = await PrepareOutputCoreAsync(graph, inputs.ToImmutableArray(), token).ConfigureAwait(false);
-            // Cleanup must succeed before the combined artifact can be returned to B13. Failed leases stay
-            // registered under this same provider, including the merged output, for the owner's close retry.
+            // Очистка должна завершиться успешно до возврата объединённого артефакта сохранению. Права удержания с ошибкой остаются
+            // зарегистрированы у того же поставщика, включая объединённый вывод, для повторного закрытия владельцем.
             foreach (var input in inputs) await input.DisposeAsync().ConfigureAwait(false);
             transferred = true; return result;
         }

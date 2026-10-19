@@ -68,7 +68,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         var operation = Guid.NewGuid(); var watch = Stopwatch.StartNew();
         using var scope = logger.BeginScope(new Dictionary<string, object> { { "OperationId", operation }, { "Operation", "BrowserStart" } });
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        // Native-cold CEF initialization measured 18.4 seconds on the stand; preserve finite startup with headroom.
+        // Холодная инициализация неуправляемого CEF на стенде заняла 18.4 секунды; сохраняем конечный срок запуска с запасом.
         deadline.CancelAfter(TimeSpan.FromSeconds(40));
         logger.LogInformation("Browser initialization started");
         try
@@ -77,7 +77,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
                 parentHandle.ToInt64(), Environment.ProcessId, width, height, origins.ToArray()); open.Validate();
             profileId = open.Id;
             await HostSlots.WaitAsync(deadline.Token).ConfigureAwait(false); slotHeld = true;
-            // Process creation/dependency access stays off the desktop Dispatcher; the host waits for its first command.
+            // Создание процесса и доступ к зависимостям выполняются вне Dispatcher рабочего стола; узел размещения ожидает первую команду.
             await Task.Run(StartProcess, CancellationToken.None).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
             readerTask = ReadAsync(); consumerTask = ConsumeAsync(); stderrTask = DrainStderrAsync();
@@ -104,7 +104,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         LogLifecycle("NavigationStart", command.Id, address.AbsoluteUri);
         try
         {
-            // The command deadline measures host admission, not remote document/network latency.
+            // Срок команды измеряет приём узлом размещения, а не задержку удалённого документа или сети.
             await SendAsync(command, token).ConfigureAwait(false);
             var result = await completion.Task.WaitAsync(loadDeadline.Token).ConfigureAwait(false);
             if (result.State != BrowserState.Loaded) throw new BrowserProcessException("Не удалось загрузить основную страницу электронной формы.");
@@ -199,7 +199,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
                     if (notice.NavigationId == navigationId && notice.State is BrowserState.Loaded or BrowserState.Failed or BrowserState.Blocked)
                         documentLoaded?.TrySetResult(notice);
                 }
-                // Only validated state/code are diagnostic; bootstrap, URI, proposals and capabilities never enter the log.
+                // В диагностике только проверенные состояние и код; начальные данные, URI, предложения и полномочия не журналируются.
                 if (notice.Selection is null)
                     logger.Log(notice.State is BrowserState.Starting or BrowserState.Loaded or BrowserState.Blocked or BrowserState.Failed ? LogLevel.Information : LogLevel.Debug,
                         "Browser host state {State}; code {Code}", notice.State, notice.Code);
@@ -314,7 +314,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
     }
     private async Task DrainStderrAsync()
     {
-        // Drain continuously even after the capture allowance is exhausted. Never ReadLine on unbounded native text.
+        // Непрерывно вычитываем даже после исчерпания лимита захвата. Не используем ReadLine для неограниченного неуправляемого текста.
         char[] buffer = new char[1024]; long total = 0, captured = 0;
         try
         {
@@ -365,7 +365,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
         Abort();
         if (startTask is not null) try { await startTask.ConfigureAwait(false); } catch { }
-        // Initialization can race cancellation before publishing the job; close that late-created job as well.
+        // Инициализация может совпасть с отменой до публикации задания; закрываем и это поздно созданное задание.
         Interlocked.Exchange(ref job, null)?.Dispose();
         if (process is { } owned)
         {

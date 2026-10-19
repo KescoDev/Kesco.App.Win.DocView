@@ -103,8 +103,8 @@ internal sealed partial class DocumentEditingRuntime
             token.ThrowIfCancellationRequested();
             if (reviewingShutdown) throw new OperationCanceledException(token);
             model = new(lease, logging.CreateLogger<DocumentEditorViewModel>()); observer = fileObserver?.Invoke();
-            // A readonly child may close while this independent captured draft is still open.
-            // Owning by the application avoids WPF forcibly closing a dirty editor with that readonly child.
+            // Дочернее окно только для чтения может закрыться, пока этот независимый зафиксированный черновик ещё открыт.
+            // Владение приложением не позволяет WPF принудительно закрыть изменённый редактор вместе с этим дочерним окном только для чтения.
             window = CreateOwnedEditorWindow60(model, observer);
             windows.Add(key, window);
             window.Closed += (_, _) => { windows.Remove(key); ViewsChanged?.Invoke(this, EventArgs.Empty); };
@@ -152,7 +152,7 @@ internal sealed partial class DocumentEditingRuntime
         }
         finally
         {
-            // Accepted shutdown keeps admission closed while the main window tears down other still-visible children.
+            // Принятое завершение сохраняет запрет приёма, пока главное окно освобождает другие ещё видимые дочерние окна.
             if (!approved) { reviewingShutdown = false; foreach (var pane in panes) pane.SetSuspended(false); foreach (var window in windows.Values.Concat(localWindows60.Values)) window.IsEnabled = true; }
         }
     }

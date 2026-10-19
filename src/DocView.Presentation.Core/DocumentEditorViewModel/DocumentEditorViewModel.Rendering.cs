@@ -50,7 +50,7 @@ public sealed partial class DocumentEditorViewModel
         { InvalidateRenderedPage(); Changed(); return; }
         long revision = state.Graph.Revision;
         long filterRevision = annotationViewRevision; var capturedView = annotationView;
-        // Retain the still-authorized overview while a different resolution is pending.
+        // Сохраняем всё ещё разрешённый обзор, пока ожидается другое разрешение изображения.
         renderSlot.Cancel(); renderError = ""; Changed();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token, view.DraftOwner.Lifetime);
         await renderSlot.RunAsync(async ct =>

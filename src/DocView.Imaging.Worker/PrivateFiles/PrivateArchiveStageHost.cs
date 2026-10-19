@@ -69,7 +69,7 @@ internal static class PrivateArchiveStageHost
         string rootHash = RootFingerprint(stand); var current = ReadRecord(recordPath);
         if (current is not null && (current.Native != native || current.RootSha256 != rootHash || current.ArchiveId != request.ArchiveId ||
             request.Artifact is not null && current.Artifact != request.Artifact)) throw new StageConflictException();
-        // An absent ownership record permits no target deletion and need not contact an unavailable share.
+        // Отсутствие записи владения не разрешает удаление назначения и не требует обращения к недоступному общему ресурсу.
         if (request.Action == "Delete" && current is null) return new(request.OperationId, Guid.Empty, Removed: true);
         if (request.Action == "Read" && current is null) throw new StageIncompleteException();
         using var markerLease = native ? null : OpenStandMarker(stand);

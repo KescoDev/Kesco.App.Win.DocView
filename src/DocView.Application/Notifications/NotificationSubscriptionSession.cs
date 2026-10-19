@@ -142,7 +142,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
         {
             await registration.Receiver.RunAsync(hint =>
             {
-                // Routing is per exclusive socket, not trusted packet employee fields (substitution can mention other employees).
+                // Маршрутизация определяется исключительным сокетом, а не недоверенными полями сотрудника в пакете: замещение может упоминать других сотрудников.
                 bool expected = registration.Request.Condition == 12
                     ? hint.Kind == DatabaseNotificationKind.Fax && hint.FolderId == registration.Request.Parameter
                     : registration.Request.Condition == 14
@@ -165,7 +165,7 @@ public sealed class NotificationSubscriptionSession : IAsyncDisposable
     private Task<bool> EnsureAsync(Registration registration, CancellationToken token)
     {
         bool opening = !registration.Attempted;
-        // Mark before awaiting: uncertain commits recover with renewal, never a second forced INSERT/usage increment.
+        // Отмечаем до ожидания: неизвестный исход записи восстанавливается продлением, а не вторым принудительным INSERT или увеличением использования.
         registration.Attempted = true;
         return store.EnsureAsync(registration.Request, opening, token);
     }

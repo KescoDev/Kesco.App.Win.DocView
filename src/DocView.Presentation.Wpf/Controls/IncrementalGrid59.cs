@@ -57,8 +57,8 @@ internal sealed class IncrementalGrid59 : IDisposable
     }
     private void Schedule()
     {
-        // Appending while a thumb is held changes its range/size underneath the pointer. Keep the drag
-        // over already loaded rows stable; admit the next page only after the final offset is known.
+        // Добавление при удерживаемом ползунке меняет его диапазон и размер под указателем. Сохраняем устойчивость перетаскивания
+        // по уже загруженным строкам; допускаем следующую страницу только после определения окончательного смещения.
         if (disposed || stopped || running || scheduled || draggingScrollBar || remaining == 0 || !grid.IsLoaded || !canRead()) return;
         scheduled = true;
         grid.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () =>

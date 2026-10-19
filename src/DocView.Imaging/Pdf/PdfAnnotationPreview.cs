@@ -17,7 +17,7 @@ internal static class PdfAnnotationPreview
         if (count is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
         var removed = plan.Removed.IsDefault ? [] : plan.Removed.ToHashSet();
         if (removed.Any(ordinal => ordinal < 0 || ordinal >= count)) throw new FileMetadataMismatchException();
-        // Hidden means no annotation rendering flag; no author decode or native page mutation is needed.
+        // Hidden означает отсутствие флага отрисовки аннотаций; декодирование авторского слоя и изменение страницы собственными средствами не требуются.
         if (plan.Mode == "Hidden") return;
         if (plan.Mode is "CurrentGroup" or "SelectedGroups")
         {

@@ -226,13 +226,13 @@ internal sealed partial class MainWindow : Window
         treeStyle.Setters.Add(new Setter(TreeViewItem.IsSelectedProperty, new Binding(nameof(FolderNode.IsSelected)) { Mode = BindingMode.OneWay }));
         tree.Resources[typeof(TreeViewItem)] = treeStyle;
         VirtualizingPanel.SetIsVirtualizing(tree, true); VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);
-        // External entries are commands, not selection-driven navigation. WPF binding/focus
-        // reconciliation may select a container again after a refusal; only explicit input
-        // is allowed to open a picker or resolve the scanner folder.
+        // Внешние записи являются командами, а не навигацией по выбору. Согласование привязки или фокуса WPF
+        // может повторно выбрать контейнер после отказа; только явный ввод
+        // может открыть диалог выбора или определить папку сканера.
         tree.PreviewMouseDown += async (_, e) =>
         {
             if (e.ChangedButton != MouseButton.Left || FindNavigationItem(e.OriginalSource as DependencyObject)?.DataContext is not ExternalNavigationNode external) return;
-            // A configured scanner is a folder, including its ordinary expander and selection.
+            // Настроенный сканер является папкой с обычным раскрытием и выбором.
             if (external.Kind == DocView.Application.LegacyWorkspaceContext.Scaner && external.ScannerPath is not null) return;
             e.Handled = true;
             await RunExternalTreeActionAsync(external);
@@ -398,7 +398,7 @@ internal sealed partial class MainWindow : Window
             if (closing) return;
             if (externalEditor is { } fileEditor)
             {
-                if (e.Key == Key.Escape) return; // The full editor owns fragment/annotation cancellation.
+                if (e.Key == Key.Escape) return; // Полный редактор управляет отменой фрагмента и аннотации.
                 if (e.Key == Key.F5) { e.Handled = true; await RunAsync(() => fileEditor.RevalidateAsync(startupLifetime.Token)); return; }
                 if (Keyboard.FocusedElement is not TextBoxBase)
                 {
@@ -421,10 +421,10 @@ internal sealed partial class MainWindow : Window
             if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; if (filterButton?.Command is AsyncUiCommand filter) await filter.ExecuteAsync(); }
             if (e.Key == Key.Escape)
             {
-                // The embedded editor owns fragment/annotation cancellation, including toolbar focus.
+                // Встроенный редактор управляет отменой фрагмента и аннотации, включая фокус панели инструментов.
                 if (contentSurface?.InlineEditorHasKeyboardFocus == true) return;
                 e.Handled = true;
-                // Window preview routing precedes the child gesture handler; Escape must not clear its document/frame.
+                // Предварительная маршрутизация окна предшествует дочернему обработчику жеста; Escape не должен очищать его документ или кадр.
                 if (contentSurface?.TryCancelStampPlacement() != true) workspace.Cancel();
             }
             if (e.Key == Key.F7) { e.Handled = true; if (sendMessage?.Command is AsyncUiCommand send) await send.ExecuteAsync(); }
@@ -457,8 +457,8 @@ internal sealed partial class MainWindow : Window
         };
         AutomationProperties.SetAutomationId(grid, "Archive.Documents");
         InitializeListWait(grid);
-        // Keep the bounded data page separate from its viewport: recycled containers
-        // are created on demand, with no offscreen row cache or outer ScrollViewer.
+        // Отделяем ограниченную страницу данных от области просмотра: повторно используемые контейнеры
+        // создаются по требованию, без кэша невидимых строк и внешнего ScrollViewer.
         ScrollViewer.SetCanContentScroll(grid, true);
         VirtualizingPanel.SetIsVirtualizing(grid, true);
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
@@ -919,7 +919,7 @@ internal sealed partial class MainWindow : Window
                 if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
-        // Dirty Cancel must happen before cancelling the workspace, transports or any reusable child resources.
+        // Отказ от закрытия изменённого документа должен предшествовать отмене рабочей области, транспортов и повторно используемых дочерних ресурсов.
         if (!fatalShutdown && editingResources is DocumentEditingRuntime editorRuntime)
         {
             try
@@ -934,7 +934,7 @@ internal sealed partial class MainWindow : Window
                 if (fatalShutdown) return; closing = false; IsEnabled = true; UpdateState(); return;
             }
         }
-        // Keep the parent alive if local output still owns quarantined native resources.
+        // Сохраняем родителя, пока локальный вывод владеет изолированными неуправляемыми ресурсами.
         if (localOutputWindow is { } outputWindow)
         {
             try { await outputWindow.CloseOwnedAsync(); }
@@ -967,7 +967,7 @@ internal sealed partial class MainWindow : Window
             if (subscriptions is not null) await subscriptions.DisposeAsync();
             if (notificationSource is not null)
             {
-                // Receive fault is observed by the owned task; disposal still releases the socket.
+                // Ошибка приёма наблюдается собственной задачей; освобождение по-прежнему освобождает сокет.
                 try { await notificationSource.DisposeAsync(); } catch (Exception error) { logger.LogWarning("Notification transport close: {ErrorType}", error.GetType().Name); }
                 if (notificationReceiver is not null) await notificationReceiver;
             }
@@ -991,7 +991,7 @@ internal sealed partial class MainWindow : Window
             await messageNoticeOperation;
             if (launches is not null) await launches.DisposeAsync();
             logger.LogDebug("Main window child workflow shutdown completed");
-            // Signature panels borrow shared history; drain them before history or the preview registry closes.
+            // Панели подписей заимствуют общую историю; ожидаем их завершения до закрытия истории или реестра предпросмотра.
             try { await nativeCopyOperation; }
             catch (OperationCanceledException) when (startupLifetime.IsCancellationRequested) { }
             catch (Exception error) { logger.LogError(error, "Captured native copy did not complete before parent shutdown"); }

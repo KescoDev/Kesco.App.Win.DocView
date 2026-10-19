@@ -28,7 +28,7 @@ public sealed class DocumentStampPageComposer(IDocumentContentReader content, Do
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token, DocumentImagePage? reviewedSource = null)
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentNullException.ThrowIfNull(expected); ArgumentNullException.ThrowIfNull(baseFrame);
-        ArgumentNullException.ThrowIfNull(signatures); // Retain the established composition constructor contract.
+        ArgumentNullException.ThrowIfNull(signatures); // Сохраняем существующий договор конструктора сборки зависимостей.
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || expectedStoredQuarterTurns is < 0 or > 3) throw new ArgumentOutOfRangeException(nameof(pageIndex));
         using var limit = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, limit.Token);

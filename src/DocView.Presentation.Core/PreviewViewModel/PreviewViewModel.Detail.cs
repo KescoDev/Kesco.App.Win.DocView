@@ -35,7 +35,7 @@ public sealed partial class PreviewViewModel
         bool pdf = source.Space == "PdfPoints";
         var native = new EditingPageGeometry(source.Width, source.Height, pdf ? 72 : null, pdf ? 72 : null,
             pdf ? EditingCoordinateSpace.PdfPoints : EditingCoordinateSpace.Pixels);
-        // Geometry-only adapter to the shared crop/D4 mapper; these IDs never enter an editing owner or authorization port.
+        // Адаптер только геометрии к общему преобразованию обрезки и D4; эти идентификаторы не передаются владельцу правки или порту полномочий.
         var geometryPage = new EditingPage(Guid.Parse("44a7e970-06ef-47ac-b3b0-152dd7957c11"),
             Guid.Parse("44a7e970-06ef-47ac-b3b0-152dd7957c12"), source.PageIndex, native,
             new(source.QuarterTurns, false, false), native.Bounds);
@@ -49,8 +49,8 @@ public sealed partial class PreviewViewModel
         if (detailLifetime.IsCancellationRequested || detailIntent == viewport) return;
         DetailGeneration++;
         activeDetail?.Cancel(); detailIntent = viewport; detailFrame = null; detailPublished = null; detailStatus = "";
-        // Detail changes do not revoke base-thumbnail demand. The serialized renderer
-        // admits detail after the current finite decode without killing its shared worker.
+        // Изменения детализации не отменяют запрос базовых миниатюр. Последовательное средство отрисовки
+        // принимает детализацию после текущего конечного декодирования без уничтожения общего обработчика.
         PropertyChanged?.Invoke(this, new(nameof(DetailFrame)));
         if (viewport is null) return;
         detailConsumer ??= ConsumeDetailsAsync(); detailWake.Writer.TryWrite(true);
@@ -75,9 +75,9 @@ public sealed partial class PreviewViewModel
                 try
                 {
                     using var panelRoute = DatabaseActivity.RoutePanel(this, "Content");
-                    // The overview is already visible. Let rapid page/scroll/layout input
-                    // settle before another authorized SQL/read/decode cycle, rather than
-                    // starting an ROI that will cancel and restart the shared native worker.
+                    // Обзор уже виден. Даём быстрым изменениям страницы, прокрутки и компоновки
+                    // завершиться до нового цикла SQL, чтения и декодирования с проверкой доступа, вместо
+                    // запуска области интереса, которая отменит и перезапустит общий неуправляемый обработчик.
                     await Task.Delay(120, cancellation.Token);
                     if (!Current()) continue;
                     var region = new PageRenderRegion(intent.Source.X, intent.Source.Y, intent.Source.Width, intent.Source.Height);

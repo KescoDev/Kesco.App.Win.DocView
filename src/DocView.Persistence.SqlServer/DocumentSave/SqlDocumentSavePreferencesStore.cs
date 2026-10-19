@@ -51,7 +51,7 @@ public sealed class SqlDocumentSavePreferencesStore(INonTransactionalDatabaseExe
                 sql += ",СохранениеПослатьСообщение=@SaveSendMessage";
                 parameters.Add("SaveSendMessage", choices.SendMessage);
             }
-            // Read-only receipt observation does not expand the original UPDATE's write targets.
+            // Наблюдение подтверждения только чтением не расширяет цели записи исходного UPDATE.
             sql += """
                 ;
                 SELECT @@ROWCOUNT AS ChangedCount;

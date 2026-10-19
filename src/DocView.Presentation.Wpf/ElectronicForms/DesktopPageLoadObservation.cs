@@ -16,7 +16,7 @@ internal static class DesktopPageLoadObservation
     private static void Notify()
     {
         if (Changed is not { } observers) return;
-        foreach (Action observer in observers.GetInvocationList()) try { observer(); } catch { /* Observation cannot retain a load lease. */ }
+        foreach (Action observer in observers.GetInvocationList()) try { observer(); } catch { /* Наблюдение не может удерживать право загрузки. */ }
     }
     private sealed class Lease(Guid id) : IDisposable
     {

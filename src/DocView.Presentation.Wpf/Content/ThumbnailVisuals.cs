@@ -14,7 +14,7 @@ internal static class ThumbnailVisuals
     internal const double TileHeight = 142;
     internal static void ApplyTile(ListBoxItem tile)
     {
-        // These containers are derived controls, so WPF does not find a ListBoxItem implicit style by type.
+        // Контейнеры являются производными элементами управления, поэтому WPF не находит неявный стиль ListBoxItem по типу.
         tile.SetResourceReference(FrameworkElement.StyleProperty, typeof(ListBoxItem));
         tile.Height = TileHeight;
         tile.BorderThickness = new Thickness(1);

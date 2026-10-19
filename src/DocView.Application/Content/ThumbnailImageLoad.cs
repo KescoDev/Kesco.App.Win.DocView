@@ -76,7 +76,7 @@ public sealed partial class DocumentContentCatalog
                 foreach(var value in values) loaded.Rotations[value.Key] = value.Value;
                 loaded.AllRotationsPrepared = true;
             } else if(reader is IDocumentPageRotationReader) {
-                // Compatibility ports may be in-memory. SQL production implements the image-level reader above.
+                // Порты совместимости могут работать в памяти. Рабочая реализация SQL предоставляет показанное выше чтение на уровне изображения.
                 if(expected.Pages <= 0) throw new NotSupportedException("Complete rotations are required for unknown page count.");
                 foreach(var chunk in Enumerable.Range(0, expected.Pages).Chunk(ThumbnailImageLoad.MaximumBatch))
                     await PrepareThumbnailRotationsAsync(loaded, chunk, ct).ConfigureAwait(false);
@@ -103,7 +103,7 @@ public sealed partial class DocumentContentCatalog
                 var missing = pages.Distinct().Where(x => !loaded.Rotations.ContainsKey(x)).ToArray();
                 if (missing.Length == 0) return true;
                 if (reader is not IDocumentPageRotationReader rotations) throw new NotSupportedException("Batch rotation provider is required.");
-                // Validate every chunk before publishing any part of the requested group.
+                // Проверяем каждый фрагмент до публикации любой части запрошенной группы.
                 var pending = new Dictionary<int, int>();
                 foreach (var chunk in missing.Chunk(ThumbnailImageLoad.MaximumBatch))
                 {

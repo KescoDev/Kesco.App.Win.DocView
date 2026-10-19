@@ -11,8 +11,8 @@ internal sealed class ConfirmedMessageSignaturePreferenceStore(Func<MessageSetti
     {
         token.ThrowIfCancellationRequested();
         var model = owner() ?? throw new InvalidOperationException("Confirmed message settings unavailable.");
-        // ReloadAsync joins the already owned operation when busy; a confirmed cached setting needs no extra SQL read.
-        // Unknown is healed only by explicit message-settings reread, never by merely opening another signer chooser.
+        // Занятый ReloadAsync ожидает уже собственную операцию; подтверждённая кэшированная настройка не требует дополнительного чтения SQL.
+        // Unknown устраняется только явным перечитыванием настроек сообщений, а не простым открытием другого диалога подписанта.
         if (model.IsBusy || model.Current is null && !model.RequiresReload) await model.ReloadAsync().WaitAsync(token);
         if (model.RequiresReload || model.Current is null) throw new ConfirmationFailure(model.SqlDiagnosticPublished);
         return model.Current.MessageOnEndSign;

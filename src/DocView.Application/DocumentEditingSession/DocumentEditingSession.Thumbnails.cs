@@ -25,7 +25,7 @@ public sealed partial class DocumentEditingSession
         if(completeDisplayRotations) return;
         if (request.Refresh)
             foreach (var page in pages.Where(x => x.ArtifactId == thumbnailSource)) thumbnailRotations.Remove(page.SourcePageIndex);
-        if (access is null) return; // Local/imported sources have no DB view rotations.
+        if (access is null) return; // У локальных и импортированных источников нет поворотов просмотра из базы данных.
         var missing = pages.Where(x => x.IsIncluded && x.ArtifactId == thumbnailSource && !thumbnailRotations.ContainsKey(x.SourcePageIndex))
             .Select(x => x.SourcePageIndex).Distinct().ToArray();
         if (missing.Length == 0) return;

@@ -16,7 +16,7 @@ internal sealed partial class MainWindow
     {
         if (preferences is null || messagePreferences is not null || closing) return;
         var item = FindMessageSettings(this);
-        if (item is null || item.Command is not null) return; // Never replace B's functional wiring.
+        if (item is null || item.Command is not null) return; // Не заменяем существующее работающее подключение команд.
         messagePreferences = preferences;
         item.Command = shell.Register("Menu.MessageSettings", OpenMessageSettingsAsync); item.IsEnabled = true;
         preferences.Changed += MessagePreferencesChanged;

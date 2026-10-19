@@ -61,7 +61,7 @@ public sealed class ManagementDiagnostics(JsonFileLoggerProvider provider, ILogg
         if (string.IsNullOrWhiteSpace(command.SafeCommandText)) return "[TEXT_UNAVAILABLE]";
         if (command.CommandType == "StoredProcedure") return Name.IsMatch(command.SafeCommandText) ? command.SafeCommandText : "[TEXT_UNAVAILABLE]";
         if (!command.SourceControlledText) return "[TEXT_UNAVAILABLE_DYNAMIC]";
-        // Only reviewed source-controlled templates are admitted. Values remain parameterized.
+        // Допускаются только проверенные шаблоны под управлением версий. Значения остаются параметризованными.
         return DiagnosticText.Protect(command.SafeCommandText);
     }
     /// <summary>Счётчики процесса измеряются только по запросу; неизвестные показатели отправителя сохраняют null.</summary>

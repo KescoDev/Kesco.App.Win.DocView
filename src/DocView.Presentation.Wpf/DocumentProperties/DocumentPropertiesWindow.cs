@@ -44,14 +44,14 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Properties.Window");
         var layout = new Grid { Margin = new Thickness(8) }; Content = layout;
-        // Requisites/people consume the remaining height; audit/status/buttons keep their measured height.
+        // Реквизиты и лица занимают оставшуюся высоту; аудит, состояние и кнопки сохраняют измеренную высоту.
         foreach (var height in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto })
             layout.RowDefinitions.Add(new() { Height = height });
 
-        // The source's two-column top region is preserved; each section binds the same frozen editor state.
+        // Сохраняется исходная двухколоночная верхняя область; каждый раздел привязан к одному замороженному состоянию редактора.
         var top = new Grid(); top.ColumnDefinitions.Add(new() { Width = new GridLength(266, GridUnitType.Star) }); top.ColumnDefinitions.Add(new() { Width = new GridLength(313, GridUnitType.Star) });
         top.RowDefinitions.Add(new() { Height = new GridLength(70) }); top.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star) }); layout.Children.Add(top);
-        // Keep long readonly inputs accessible without pushing audit/commands outside the window.
+        // Сохраняем доступность длинного ввода только для чтения, не выталкивая аудит и команды за окно.
         var requisiteScroll = new ScrollViewer { Content = Requisites(), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var requisites = Group("Документ", requisiteScroll, new Thickness(0, 0, 7, 0)); Grid.SetRowSpan(requisites, 2); top.Children.Add(requisites);
         var description = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 500, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -117,7 +117,7 @@ internal sealed class DocumentPropertiesWindow : Window, IOwnedLookupWindow
         void Label(string text, int row) { var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 3, 4) }; Grid.SetRow(label, row); grid.Children.Add(label); }
         void Input(UIElement input, int row, bool span = false) { Grid.SetRow(input, row); Grid.SetColumn(input, span ? 0 : 1); if (span) Grid.SetColumnSpan(input, 2); grid.Children.Add(input); }
         Label("Тип:", 0); var type = new DockPanel { Margin = new Thickness(0, 0, 0, 5) }; var choose = Action("…", "Properties.Type.Choose", nameof(viewModel.ChooseTypeCommand), 28); DockPanel.SetDock(choose, Dock.Right); type.Children.Add(choose);
-        // TextBox.Text defaults to TwoWay even for a readonly visual; this display label has no public setter.
+        // TextBox.Text по умолчанию использует TwoWay даже для элемента только чтения; у этой подписи нет открытого метода установки.
         var typeName = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 30, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; typeName.SetBinding(TextBox.TextProperty, new Binding(nameof(viewModel.TypeCaption)) { Mode = BindingMode.OneWay }); AutomationProperties.SetAutomationId(typeName, "Properties.Type"); type.Children.Add(typeName); Input(type, 0);
         DialogCaptions.Name(typeName, "Тип документа");
         DialogCaptions.Name(choose, "Выбрать тип документа");

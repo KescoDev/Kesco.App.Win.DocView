@@ -89,8 +89,8 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
         InitializeWaitPanels();
 
-        // Legacy InitializeComponent: output settings, compact view tools, then 150-DIP lane and page.
-        // Editing actions belong to the page/thumbnail context menus, as in the source control.
+        // Исходный InitializeComponent: настройки вывода, компактные инструменты просмотра, затем полоса 150 DIP и страница.
+        // Действия правки находятся в контекстных меню страницы и миниатюр, как в исходном элементе управления.
         var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
         AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
         output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
@@ -140,7 +140,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(new AdornerDecorator { Child = area });
         AutomationProperties.SetAutomationId(thumbnailSplitter, "Editor.ThumbnailSplitter");
         ImageResizeGesture.Track(thumbnailSplitter, this, logger, "EditorThumbnailSplitter");
-        // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.
+        // Запускаем собственный обработчик только после успешного создания визуального дерева и доверенных ресурсов.
         viewport = new(editor, logging.CreateLogger<EditorViewportLoadCoordinator>());
         if (physicalDisplay is not null) display = new(scroll, physicalDisplay, MeasureViewport, logging.CreateLogger<EditorDisplayObserver>());
         ConfigureMenus(nativeDownload, nativeSaveAs, nativeMail, nativePrint);
@@ -154,11 +154,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0 || args.HorizontalChange != 0 || args.VerticalChange != 0) MeasureViewport();
         };
         InputBindings.Add(new KeyBinding(editor.UndoCommand, Key.Z, ModifierKeys.Control)); InputBindings.Add(new KeyBinding(editor.RedoCommand, Key.Y, ModifierKeys.Control));
-        // Handle Escape for the whole editor, even after focus moved from the page to its toolbar.
+        // Обрабатываем Escape для всего редактора, даже после перехода фокуса со страницы на панель инструментов.
         PreviewKeyDown += (_, args) =>
         {
             if (args.Handled || args.Key != Key.Escape) return;
-            // Let GridSplitter receive Escape before any Thumb completion. Track handles focus elsewhere.
+            // Передаём Escape в GridSplitter до завершения любого Thumb. Track обрабатывает фокус в другом месте.
             if (thumbnailSplitter.IsDragging) return;
             if (!CloseEditorPopup(this)) page.CancelGesture();
             args.Handled = true;
@@ -205,7 +205,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             catch (DeliveryRefusalException refusal)
             {
                 try { logger.LogWarning("Editor output refused with {IssueCode}", refusal.Issue); }
-                catch { /* Retain the typed refusal even if logging is unavailable. */ }
+                catch { /* Сохраняем типизированный отказ даже при недоступном журналировании. */ }
                 error = refusal.Issue switch
                 {
                     DeliveryIssue.Denied => "Действие недоступно по текущим правам.",
@@ -228,7 +228,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             UpdateWaitPanels();
             UpdateThumbnailVisibility();
             foreach (var refresh in refreshers) refresh();
-            // Show one current issue/action, with failures taking precedence over ordinary progress.
+            // Показываем одну текущую проблему или действие; ошибки имеют приоритет над обычным ходом работы.
             status.Text = new[] { error, editor.RenderError, editor.DetailError, editor.DisplayError, viewport.Status, editor.Status }
                 .FirstOrDefault(value => !string.IsNullOrEmpty(value)) ?? "";
             string warning = RasterReadWarning.For(editor.Frame);

@@ -78,7 +78,7 @@ public sealed class DocumentMenuWorkAdmission60 : IAsyncDisposable
                     if (!closed && request.Revision == revision && !cancellation.IsCancellationRequested)
                     { snapshot = result; publish = true; }
             }
-            // Service already logs failures; unavailable membership does not authorize a mutation.
+            // Служба уже журналирует ошибки; недоступная принадлежность не разрешает изменение.
             catch (Exception) { }
             finally
             {

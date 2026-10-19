@@ -52,7 +52,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
             var method = error is null ? null : new System.Diagnostics.StackTrace(error,false).GetFrame(0)?.GetMethod();
             string function = method is System.Reflection.MethodBase frame ? $"{frame.DeclaringType?.FullName}.{frame.Name}" : category;
             string subject = LegacyErrorEmailFormatter.Subject(new(Guid.Empty,now,category,level,eventId.Id,state.ToString(),new Dictionary<string,string>(),""));
-            // Legacy user-key bug reads Computer twice; body values and event IDs are not duplicate identity.
+            // Ошибка ключа пользователя исходной системы читает Computer дважды; значения текста и идентификаторы событий не определяют дубликат.
             string fingerprint=$"{Environment.MachineName}\n{Environment.MachineName}\n{function}\n{subject}";
             if(repeats.ContainsKey(fingerprint)||admissions.Count>=3){Interlocked.Increment(ref suppressed);return;}
             if(repeats.Count>=128)repeats.Remove(repeats.MinBy(x=>x.Value).Key);
@@ -92,7 +92,7 @@ internal sealed class ProductionErrorEmailQueue:IAsyncDisposable
                     logger.LogWarning(new EventId(1102,"ErrorReportDeliveryFailed"),"Support diagnostic delivery failed: {ReportId}, {ExceptionType}",report.ReportId,error.GetType().Name);
                     if(attempt is {IsCompleted:false})
                     {
-                        // A violating adapter cannot create unbounded parallel sends. Retain/observe its task and stop this consumer.
+                        // Нарушающий договор адаптер не может создавать неограниченные параллельные отправки. Удерживаем и наблюдаем его задачу, останавливаем этот обработчик.
                         _=attempt.ContinueWith(t=>{_ = t.Exception;},CancellationToken.None,TaskContinuationOptions.ExecuteSynchronously,TaskScheduler.Default);
                         Interlocked.Exchange(ref stopped,1);reports.Writer.TryComplete();break;
                     }

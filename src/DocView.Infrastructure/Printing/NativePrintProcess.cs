@@ -47,7 +47,7 @@ public sealed class NativePrintProcess(string executable, ILogger<NativePrintPro
                     "Native device {RequestId} {Step} ended with {Outcome}; issue {IssueCode}; code {Number}; job {JobId}; elapsed {ElapsedMs} ms",
                     requestId, step, outcome, issue, number, jobId, watch.ElapsedMilliseconds);
             }
-            catch { /* A diagnostic sink cannot change worker dispatch, receipts or owned cleanup. */ }
+            catch { /* Приёмник диагностики не может менять отправку обработчику, подтверждения и собственную очистку. */ }
         }
     }
 

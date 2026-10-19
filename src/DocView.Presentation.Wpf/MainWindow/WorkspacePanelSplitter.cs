@@ -46,8 +46,8 @@ internal sealed class WorkspacePanelSplitter : Thumb
         DragDelta += (_, _) =>
         {
             var current = Mouse.GetPosition(owner);
-            // Thumb-relative deltas depend on whether layout has already moved the thumb between input events.
-            // The owning grid stays fixed, so its pointer displacement cannot accumulate overshoot or lose movement.
+            // Смещения относительно Thumb зависят от того, успела ли компоновка переместить ползунок между событиями ввода.
+            // Сетка владельца неподвижна, поэтому перемещение указателя относительно неё не накапливает перелёт и не теряет движение.
             Apply(columns ? current.X - dragOrigin.X : current.Y - dragOrigin.Y);
         };
         DragCompleted += (_, args) => Finish(args.Canceled);

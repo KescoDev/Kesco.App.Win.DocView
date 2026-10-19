@@ -15,7 +15,7 @@ internal static class SearchResultsSql
             var origin = For(related.Origin, parameters);
             parameters["PreviewSource"] = related.SourceDocumentId; parameters["PreviewTarget"] = related.TargetDocumentId;
             parameters["PreviewDirection"] = (int)related.Direction;
-            // The inner d intentionally scopes the original predicate to the source; no SQL alias/text rewriting is needed.
+            // Внутренний d намеренно ограничивает исходное условие источником; переписывание псевдонимов и текста SQL не требуется.
             return (origin.Prelude, $"""
                 d.КодДокумента=@PreviewTarget AND EXISTS(SELECT 1 FROM dbo.vwДокументы d
                   WHERE d.КодДокумента=@PreviewSource AND ({origin.Predicate}))
@@ -43,7 +43,7 @@ internal static class SearchResultsSql
         var query = context switch { SavedQueryDocumentContext savedContext => savedContext.Query, AdHocQueryDocumentContext direct => direct.Query, _ => throw new ArgumentException("Unknown search context.") };
         var compiled = SqlFoundSearchStore.Compile(query);
         foreach (var item in compiled.Parameters) parameters[item.Key] = item.Value;
-        // Only generated SQL uses this fixed identity token; all user values are already separate parameters.
+        // Только создаваемый SQL использует этот фиксированный элемент идентификатора; все пользовательские значения уже переданы отдельными параметрами.
         string predicate = compiled.Predicate.Replace("@Employee", "@SearchOperator", StringComparison.Ordinal);
         if (context is AdHocQueryDocumentContext)
             return (identity + compiled.Declarations, "@SearchOperator=@SearchOwner AND (" + predicate + ")");

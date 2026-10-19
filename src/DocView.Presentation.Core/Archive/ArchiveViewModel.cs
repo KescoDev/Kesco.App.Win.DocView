@@ -161,7 +161,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
         folder = Flatten(Folders).FirstOrDefault(x => x.Key == folder.Key) ?? throw new ArgumentException("Folder is not in the visible workspace.");
         if (SelectedFolder is { } previous) previous.IsSelected = false;
         SelectedFolder = folder;
-        // Set the model first so WPF selection notifications cannot issue a second read for the same folder.
+        // Сначала задаём модель, чтобы уведомления выбора WPF не запустили второе чтение той же папки.
         var parents = Flatten(Folders).SelectMany(x => x.Children.Select(child => (child.Key, Parent: x))).ToDictionary(x => x.Key, x => x.Parent);
         var current = folder;
         while (parents.TryGetValue(current.Key, out var parent)) { parent.IsExpanded = true; current = parent; }
@@ -449,7 +449,7 @@ public sealed class ArchiveViewModel(ArchiveBrowser browser, PreviewViewModel? p
             {
                 var nodes = descendants.Select(x => built[x.Key]).ToArray();
                 built[entry.Key] = new(entry.Key, entry.Name, nodes, editableOwners.Contains(entry.Key.EmployeeId), true, counts.GetValueOrDefault(entry.Key));
-                // Reveal paths to unread descendants, as legacy WorkFolderNode updates do; do not aggregate their counts.
+                // Раскрываем пути к непрочитанным потомкам, как при обновлениях исходного WorkFolderNode; не суммируем их счётчики.
                 if (nodes.Any(n => n.HasUnread || n.IsExpanded)) built[entry.Key].IsExpanded = true;
             }
             else

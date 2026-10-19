@@ -167,7 +167,7 @@ public sealed class DocumentArchiveReviewViewModel : INotifyPropertyChanged, IAs
     {
         foreach (var captured in Second is null ? new[] { First } : new[] { First, Second })
         {
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); // SQL uses the executor timeout.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); // SQL использует срок ожидания исполнителя.
             var current = native is not null ? await native.ReadAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token)
                 : await catalog!.ReadTargetAsync(captured.Origin, captured.Properties.DocumentId, deadline.Token);
             if (current is null || !captured.HasSameRevision(current)) return false;

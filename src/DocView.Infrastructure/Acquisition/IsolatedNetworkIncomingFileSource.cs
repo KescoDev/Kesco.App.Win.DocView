@@ -103,7 +103,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     /// <inheritdoc />
     public async IAsyncEnumerable<IncomingFileChange> ChangesAsync([EnumeratorCancellation] CancellationToken token)
     {
-        // Explicitly initializes only this configured scope's watcher; no synthetic file lookup.
+        // Явно инициализирует наблюдатель только этой настроенной области; без вымышленного поиска файла.
         _ = await RequestAsync(new("watch"), token).ConfigureAwait(false);
         await foreach (var item in notifications.Reader.ReadAllAsync(token).ConfigureAwait(false))
         {

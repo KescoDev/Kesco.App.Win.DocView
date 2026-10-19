@@ -29,7 +29,7 @@ internal sealed class CurrentOrganizationWindow : Window
         AutomationProperties.SetAutomationId(this, "Catalog.Organization.Window"); var canvas = new Canvas { Width = 178, Height = 72 }; Content = canvas;
         organizations = new ComboBox { Width = 160, Height = 21, MaxDropDownHeight = 200, DisplayMemberPath = nameof(Choice.Caption) };
         DialogCaptions.Name(organizations, "Архив");
-        // UI Automation must announce the visible archive name, not the internal Choice record representation.
+        // Автоматизация интерфейса должна объявлять видимое имя архива, а не внутреннее представление записи Choice.
         var choiceStyle = new Style(typeof(ComboBoxItem)); choiceStyle.Setters.Add(new Setter(MaxWidthProperty, 320d));
         choiceStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(Choice.Caption))));
         choiceStyle.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(Choice.Id)) { StringFormat = "Catalog.Organization.Item.{0}" }));

@@ -43,8 +43,8 @@ public static class DocumentSaveJournalRules
             throw new InvalidDataException("Invalid save recovery record.");
         entry.Artifact?.Validate(); entry.Identities?.Validate();
         entry.ExpectedImage.Validate();
-        // Preserve even unexpected positive response IDs as observations for reconciliation.
-        // Only ConfirmsContent may bind them to the approved destination/source.
+        // Сохраняем даже неожиданные положительные идентификаторы ответа как наблюдения для сверки.
+        // Только ConfirmsContent может связать их с одобренным назначением и источником.
     }
 
     /// <summary>Сверяет точную разрешённую проверку со всеми физическими сведениями промежуточного файла и положительными достоверными идентификаторами.</summary>

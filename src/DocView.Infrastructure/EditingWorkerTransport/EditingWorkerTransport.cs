@@ -56,8 +56,8 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
-        // Base thumbnails use the same bounded persistent decoder as viewer pages. Starting a
-        // fresh codec process for every small frame dominated scrolling throughput in the editor.
+        // Базовые миниатюры используют тот же ограниченный постоянный декодер, что и страницы просмотра. Запуск
+        // нового процесса кодека для каждого малого кадра определял основную задержку прокрутки редактора.
         if (request.Purpose == PageRenderPurpose.Thumbnail)
             return RenderOriginalSessionAsync(request, token);
         string mode = request.Color is NativePixelColor.Grayscale or NativePixelColor.BlackWhite ? "--render-color-v2-stdio" : "--render-once-stdio";
@@ -105,8 +105,8 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
     {
         var begin = AnnotationRenderProtocol.Validate(plan);
-        // Unmodified All is exactly the established PageDecoder path (including original annotations/color).
-        // Reuse its owned serialized worker. Filtered/modified layers retain their strict streamed one-shot protocol.
+        // Неизменённый All в точности соответствует существующему пути PageDecoder, включая исходные аннотации и цвет.
+        // Повторно используем его собственный последовательный обработчик. Изменённые и отобранные слои сохраняют строгий потоковый одноразовый протокол.
         if (!begin.HasModifiedLayers && begin.Mode == "All")
         {
             try { logger.LogDebug("Editing preview uses {Mode}", "ProviderOwnedOriginalSession"); } catch { }
@@ -232,7 +232,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
                 { logger.LogWarning("Editing worker termination failed with {ExceptionType}", error.GetType().Name); }
             }
-            // Observability borrows the retained native process handle; it never changes the request's receipt/error.
+            // Наблюдение заимствует удерживаемый дескриптор неуправляемого процесса; не меняет подтверждение и ошибку запроса.
             try
             {
                 if (started && logger.IsEnabled(LogLevel.Debug))
@@ -243,7 +243,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 }
                 logger.LogInformation("Editing worker {Mode} ended {Outcome} in {ElapsedMs} ms", mode, outcome, watch.ElapsedMilliseconds);
             }
-            catch { /* Diagnostic sinks must not replace a native result or its original exception. */ }
+            catch { /* Приёмники диагностики не должны подменять результат неуправляемого кода или его исходное исключение. */ }
         }
     }
 

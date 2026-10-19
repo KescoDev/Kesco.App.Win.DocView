@@ -91,7 +91,7 @@ public static class LegacyDocumentListProfile
             if (matches.Length != 1 || parts.Length == 2 && !parts[1].Equals("asc", StringComparison.OrdinalIgnoreCase) &&
                 !parts[1].Equals("desc", StringComparison.OrdinalIgnoreCase)) return DocumentSort.Default;
             if (result.Any(x => x.Field == matches[0].Field)) return DocumentSort.Default;
-            // Source SetSort only applies visible columns. ASC is the DataView default without a direction.
+            // Исходный SetSort применяет только видимые колонки. ASC является значением DataView по умолчанию без указания направления.
             if (matches[0].Visible) result.Add(new(matches[0].Field, parts.Length == 1 || parts[1].Equals("asc", StringComparison.OrdinalIgnoreCase)));
         }
         return new(result);

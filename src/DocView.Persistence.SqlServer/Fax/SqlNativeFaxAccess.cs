@@ -63,7 +63,7 @@ public sealed class SqlNativeFaxAccess(IDatabaseExecutor database, bool mailConf
         bool email = false;
         if (visible && mailConfigured)
         {
-            // Original unsaved-source authority is independent of fax visibility and archive Download.
+            // Исходные полномочия несохранённого источника независимы от видимости факса и архивного Download.
             var unsaved = await new SqlDocumentReleaseRightsReader(database).ReadAsync(null, token).ConfigureAwait(false);
             email = unsaved.Succeeded && unsaved.Value!.CanEmail;
         }

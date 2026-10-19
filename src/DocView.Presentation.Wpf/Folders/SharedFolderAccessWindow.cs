@@ -30,8 +30,8 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         var footer = new StackPanel(); DockPanel.SetDock(footer, Dock.Bottom); body.Children.Add(footer);
         full.HorizontalAlignment = HorizontalAlignment.Center;
         AutomationProperties.SetAutomationId(full, "SharedAccess.FullAccess"); footer.Children.Add(full);
-        // State events also cover UI Automation Toggle, which does not raise the pointer Click event.
-        // Render suppresses these events while restoring the confirmed server snapshot.
+        // События состояния покрывают также Toggle автоматизации интерфейса, не вызывающий событие Click указателя.
+        // Render подавляет эти события при восстановлении подтверждённого серверного снимка.
         full.Checked += AccessChanged; full.Unchecked += AccessChanged; full.Indeterminate += AccessChanged;
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "SharedAccess.Status"); footer.Children.Add(status);
         var commands = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 5) }; footer.Children.Add(commands);
@@ -42,8 +42,8 @@ internal sealed class SharedFolderAccessWindow : Window, IOwnedLookupWindow
         nameStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
         nameStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 40d));
         nameStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
-        // The existing confirmed name stays in its column; three compact lines keep
-        // long authorized captions readable without growing a row without a bound.
+        // Существующее подтверждённое имя остаётся в колонке; три компактные строки сохраняют
+        // читаемость длинных разрешённых подписей без неограниченного роста строки.
         AutomationProperties.SetAutomationId(list, "SharedAccess.List"); list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Сотрудник", Binding = new Binding(nameof(SharedFolderGrant.RecipientName)), ElementStyle = nameStyle, Width = new DataGridLength(1, DataGridLengthUnitType.Star) }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         list.Columns.Add(DialogCaptions.Static(new DataGridTextColumn { Header = "Доступ", Binding = new Binding(nameof(SharedFolderGrant.Access)) { Converter = new AccessCaption() }, Width = 104 }, System.Windows.Controls.DataGridColumn.HeaderProperty));
         var style = new Style(typeof(DataGridRow)); style.Setters.Add(new Setter(AutomationProperties.AutomationIdProperty, new Binding(nameof(SharedFolderGrant.RecipientId)) { StringFormat = "SharedAccess.Recipient.{0}" })); style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(SharedFolderGrant.RecipientName)))); list.RowStyle = style;

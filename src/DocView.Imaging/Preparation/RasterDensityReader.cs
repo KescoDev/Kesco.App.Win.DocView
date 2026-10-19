@@ -21,7 +21,7 @@ internal static class RasterDensityReader
     {
         Span<byte> header = stackalloc byte[54]; source.ReadExactly(header[..18]);
         uint dib = BinaryPrimitives.ReadUInt32LittleEndian(header[14..]);
-        if (dib == 12) return (null, null); // OS/2 core header has no density fields.
+        if (dib == 12) return (null, null); // Базовый заголовок OS/2 не содержит полей плотности.
         if (dib < 40 || dib > MaximumMetadataBytes) throw new NotSupportedException("Unsupported BMP header.");
         source.ReadExactly(header[18..]);
         int x = BinaryPrimitives.ReadInt32LittleEndian(header[38..]), y = BinaryPrimitives.ReadInt32LittleEndian(header[42..]);
@@ -142,7 +142,7 @@ internal static class RasterDensityReader
             }
         }
         if (!seenX && !seenY && unit is null) return null;
-        // Unknown unit is deliberately not replaced by a process/platform physical-resolution default.
+        // Неизвестная единица намеренно не заменяется физическим разрешением процесса или платформы по умолчанию.
         return unit switch { 2 => (x, y), 3 => (x * 2.54, y * 2.54), _ => (null, null) };
     }
     private static ushort U16(ReadOnlySpan<byte> data, bool little) => little ? BinaryPrimitives.ReadUInt16LittleEndian(data) : BinaryPrimitives.ReadUInt16BigEndian(data);

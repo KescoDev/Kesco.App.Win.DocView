@@ -97,7 +97,7 @@ public static class ElectronicFormPrintWorker
             using var response = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).GetAwaiter().GetResult();
             if (response.StatusCode != HttpStatusCode.OK || response.Content.Headers.ContentLength is > 26 * 1024 * 1024)
                 throw new InvalidDataException("Original report endpoint refused the request.");
-            // Bounded streaming read. Redirects and SOAP faults are never interpreted as a rendered page.
+            // Ограниченное потоковое чтение. Перенаправления и ошибки SOAP не считаются отрисованной страницей.
             using var input = response.Content.ReadAsStreamAsync(deadline.Token).GetAwaiter().GetResult();
             using var bytes = new MemoryStream(); byte[] buffer = new byte[8192];
             while (true)

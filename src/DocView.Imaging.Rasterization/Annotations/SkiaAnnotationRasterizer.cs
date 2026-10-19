@@ -18,7 +18,7 @@ public sealed class SkiaAnnotationRasterizer : IAnnotationRasterizer
         if (frame.Width is < 1 or > PageProtocol.MaxDimension || frame.Height is < 1 or > PageProtocol.MaxDimension ||
             (long)frame.Width * frame.Height > PageProtocol.MaxPixels || frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4)
             throw new ArgumentException("Invalid private annotation frame.");
-        // PageFrame is opaque BGRA by contract. Do not interpret straight alpha as premultiplied pixels.
+        // По договору PageFrame содержит непрозрачный BGRA. Не трактуем обычный альфа-канал как пиксели с предварительным умножением.
         for (int offset = 3; offset < frame.Pixels.Length; offset += 4)
             if (frame.Pixels[offset] != 255) throw new ArgumentException("Annotation base frame must be opaque.");
         token.ThrowIfCancellationRequested(); var pin = GCHandle.Alloc(frame.Pixels, GCHandleType.Pinned);

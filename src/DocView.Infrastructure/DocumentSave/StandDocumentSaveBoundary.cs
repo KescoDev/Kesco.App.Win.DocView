@@ -163,7 +163,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (request.DestinationBaseline is null || !target.HasSameRevision(request.DestinationBaseline))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             if (request.Intent.Properties.Values != target.Values)
-                return Admission(DocumentSaveIssue.ReviewRequired, []); // Original existing-image RPC is not a property-save operation.
+                return Admission(DocumentSaveIssue.ReviewRequired, []); // Исходный RPC существующего изображения не является сохранением свойств.
             if (request.Intent.PrintedFormId is { } form && state.Images.Any(x => x.Metadata.DocumentId == documentId && x.Metadata.PrintedFormId == form))
             {
                 var issue = ReviewPrintedReplacement(state, request, form);
@@ -209,7 +209,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentSaveAdmission, 
             if (!validation.IsValid || validation.Candidate != request.Intent.Properties.Values) return Admission(DocumentSaveIssue.ReviewRequired, []);
             confirmations = validation.Confirmations;
         }
-        // MissingNumber asks for a renewed NoNumber candidate; accepting a warning cannot replace that explicit choice.
+        // MissingNumber запрашивает нового кандидата NoNumber; принятие предупреждения не заменяет этот явный выбор.
         return Admission(confirmations.Contains(DocumentPropertyIssue.MissingNumber) ? DocumentSaveIssue.ReviewRequired : DocumentSaveIssue.None, confirmations);
     }
 
