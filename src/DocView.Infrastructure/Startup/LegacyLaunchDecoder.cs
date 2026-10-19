@@ -6,10 +6,10 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded legacy text/XML decoder. No filesystem, SQL, callback, printing or sending occurs here.</summary>
+/// <summary>Ограниченное прежнее декодирование текста и XML. Файловая система, SQL, обратный вызов, печать и отправка здесь не выполняются.</summary>
 public static class LegacyLaunchDecoder
 {
-    /// <summary>Retains existing application flags separately from the legacy launch sentence.</summary>
+    /// <summary>Сохраняет существующие признаки приложения отдельно от прежней строки запуска.</summary>
     public static LegacyLaunchRequest DecodeArguments(IReadOnlyList<string> arguments)
     {
         if (arguments.Count > 128 || arguments.Any(value => value is null || value.Length > 4096)) throw Bad("LaunchArgumentsLimit");
@@ -27,7 +27,7 @@ public static class LegacyLaunchDecoder
         return Decode(string.Join(' ', parts));
     }
 
-    /// <summary>Decodes source ID/i/p and DocView URI, file prefix plus XML fragments, and all active XML names.</summary>
+    /// <summary>Декодирует исходные ID/i/p и URI DocView, файловый префикс с фрагментами XML и все действующие XML-имена.</summary>
     public static LegacyLaunchRequest Decode(string sentence, Guid? requestId = null, DateTimeOffset? issuedAtUtc = null)
     {
         if (sentence is null || sentence.Length > LegacyLaunchRequest.MaximumCharacters || sentence.Contains('\0')) throw Bad("LaunchPayloadLimit");

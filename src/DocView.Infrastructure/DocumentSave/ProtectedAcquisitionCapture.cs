@@ -7,14 +7,14 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Windows current-user protection for bounded original acquisition metadata in the existing B13 journal.</summary>
+/// <summary>Защита Windows текущего пользователя для ограниченных исходных метаданных получения в существующем журнале сохранения.</summary>
 /// <remarks>No document bytes, pathname reopening or save authority. The original journal still binds actor,
 /// backend, operation and fingerprint. DPAPI UI is forbidden; native allocations are always released.</remarks>
 public static class ProtectedAcquisitionCapture
 {
     private const int MaximumPlaintext = 128 * 1024;
 
-    /// <summary>Protects an immutable validated capture; oversize metadata refuses before save admission.</summary>
+    /// <summary>Защищает неизменные проверенные исходные данные; чрезмерные метаданные отклоняются до допуска сохранения.</summary>
     public static string Protect(AcquisitionRequest capture)
     {
         _ = DocumentSaveAcquisitionCorrelation.Fingerprint(capture);
@@ -41,7 +41,7 @@ public static class ProtectedAcquisitionCapture
         finally { CryptographicOperations.ZeroMemory(json); }
     }
 
-    /// <summary>Recovers only a protected capture matching the independently validated original journal identity.</summary>
+    /// <summary>Восстанавливает только защищённые данные, совпадающие с независимо проверенной исходной идентичностью журнала.</summary>
     public static AcquisitionRequest Recover(DocumentSaveJournalEntry entry)
     {
         DocumentSaveJournalRules.Validate(entry);
@@ -74,7 +74,7 @@ public static class ProtectedAcquisitionCapture
         finally { CryptographicOperations.ZeroMemory(ciphertext); CryptographicOperations.ZeroMemory(packed); }
     }
 
-    /// <summary>Current-user, no-UI DPAPI for bounded private recovery metadata; never protects artifact bytes or grants authority.</summary>
+    /// <summary>DPAPI текущего пользователя без интерфейса для ограниченных закрытых метаданных восстановления; не защищает байты артефактов и не даёт полномочий.</summary>
     internal static byte[] Transform(byte[] bytes, bool protect)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();

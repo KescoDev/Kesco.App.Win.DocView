@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Connects the source-backed ImageFolder route to the existing planning, native preparation and local publisher.</summary>
+/// <summary>Связывает исходный маршрут ImageFolder с существующими планированием, подготовкой средствами формата и локальным публикатором.</summary>
 /// <remarks>No archive IDs, audit or universal free-file rights are fabricated. One immediate-admission operation,
 /// sixteen source slots, existing provider byte/worker limits and a five-minute operation deadline bound work.
 /// Provider/publisher are borrowed and outlive successful disposal; this owner retains original/prepared leases
@@ -25,7 +25,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
     private bool unconfirmed;
     private volatile bool closing;
 
-    /// <summary>Borrows existing technical owners without opening a path, starting a job or acquiring permission.</summary>
+    /// <summary>Заимствует существующих технических владельцев без открытия пути, запуска задания и получения прав.</summary>
     public LocalImageDiskOutput(ProcessEditingArtifactProvider provider, LocalDiskOutputPublisher publisher,
         ILogger<DiskOutputWorkflow>? logger = null)
     {
@@ -143,7 +143,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
     private async Task<OutputItemFacts> CurrentAsync(Source source, CancellationToken token) =>
         source.Item.CapturedFacts with { Available = !closing && await provider.IsCacheSourceCurrentAsync(source.Lease, token).ConfigureAwait(false) };
 
-    /// <summary>Rechecks this route's immutable registered source seal immediately before publisher commit.</summary>
+    /// <summary>Перепроверяет неизменное подтверждение зарегистрированного источника этого маршрута непосредственно перед фиксацией публикатора.</summary>
     /// <remarks>Only the active workflow calls this while operation admission is held; no UI-supplied rights are reused.</remarks>
     async ValueTask<OutputFactsReadResult> IDiskOutputReleaseFacts.ReadAsync(OutputPlanItem item, CancellationToken token) =>
         sources.TryGetValue(item.ReviewedFacts.ItemId, out var source)
@@ -194,7 +194,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
         if (closing) { operation.Release(); throw new ObjectDisposedException(nameof(LocalImageDiskOutput)); }
     }
 
-    /// <summary>Shared platform projection for the existing local/archive automatic filename policy.</summary>
+    /// <summary>Общее платформенное представление существующих правил автоматических имён локальных и архивных файлов.</summary>
     internal static string AutomaticName(string displayName)
     {
         string stem = Path.GetFileNameWithoutExtension(displayName);
@@ -209,7 +209,7 @@ public sealed class LocalImageDiskOutput : ILocalImageDiskOutput, IDiskOutputRel
         return stem;
     }
 
-    /// <summary>Cancels and joins the sole operation before releasing owned preparations and imported snapshots.</summary>
+    /// <summary>Отменяет единственную операцию и дожидается её до освобождения собственных подготовок и импортированных снимков.</summary>
     /// <remarks>Failed cleanup throws and retains references for explicit recovery/repeated close. Borrowed
     /// provider/publisher must not be disposed by composition until this method succeeds.</remarks>
     public async ValueTask DisposeAsync()

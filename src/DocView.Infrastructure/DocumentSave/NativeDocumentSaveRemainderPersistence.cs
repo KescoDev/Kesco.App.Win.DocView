@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Native companion ownership in the existing private journal and artifact store. Never replays a save.</summary>
+/// <summary>Владение реальным сопутствующим файлом в существующих закрытых журнале и хранилище артефактов. Сохранение не повторяет.</summary>
 public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemainderPersistence
 {
     private readonly ProcessDocumentSaveJournal journal;

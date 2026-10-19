@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded lossless-option replacement for legacy SearchOptionsDialog XML editing and fixed-aware clear.</summary>
+/// <summary>Ограниченная замена редактирования XML прежнего SearchOptionsDialog без потери параметров и очистка с учётом постоянных условий.</summary>
 /// <remarks>Original input remains byte-for-character unchanged on Read. Editing serializes the draft tree but
 /// preserves other options/attributes, comments and root metadata. Compatibility repair remains an explicit
 /// separate workflow. No database, logging, filesystem, WPF or search execution is performed.</remarks>
@@ -78,7 +78,7 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
         foreach (var option in tree.Root!.Elements().Where(x => !IsFixed(x)).ToArray()) option.Remove();
         return Edited(tree);
     }
-    /// <summary>Uses adapter preflight bounds but parses original text so normalization cannot overwrite stored intent.</summary>
+    /// <summary>Использует предварительные ограничения адаптера, но разбирает исходный текст, чтобы нормализация не перезаписала сохранённое намерение.</summary>
     private XDocument Parse(string xml)
     {
         if (!adapter.Normalize(xml).ParsedOptions) throw new ArgumentException("XML невалиден: исправьте структуру перед редактированием.");
@@ -89,7 +89,7 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
         if (tree.Root!.Elements().Count() > 128) throw new ArgumentException("Редактор поддерживает не более 128 условий.");
         return tree;
     }
-    /// <summary>Matches the legacy clear predicate; an existing fixed restriction cannot be edited through index forgery.</summary>
+    /// <summary>Повторяет прежнее условие очистки; существующее постоянное ограничение нельзя изменить подставным индексом.</summary>
     private static bool IsFixed(XElement element) => string.Equals((string?)element.Attribute("fixed"), "true", StringComparison.OrdinalIgnoreCase);
     private static XElement GetEditable(XDocument tree, int index)
     {
@@ -97,7 +97,7 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
         if (option is null || IsFixed(option)) throw new ArgumentException("Условие отсутствует или является фиксированным.");
         return option;
     }
-    /// <summary>Rejects serialization growth before publishing any changed draft.</summary>
+    /// <summary>Отклоняет рост сериализованных данных до выдачи изменённого черновика.</summary>
     private static SearchEditorDocument Edited(XDocument tree)
     {
         string xml = tree.ToString(SaveOptions.DisableFormatting);

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Reviewed compatibility contracts for ordinary ILogger fields/scopes; unknown values are denied.</summary>
+/// <summary>Проверенные контракты совместимости обычных полей и областей ILogger; неизвестные значения отклоняются.</summary>
 /// <remarks>This is the final boundary after standard .NET classification/redaction, not a secret detector.
 /// Each admitted field has an audited diagnostic purpose and a bounded primitive type. New fields require
 /// review; arbitrary text, objects, financial values, personal/contact data and provider payloads stay out.
@@ -34,7 +34,7 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint","Phase","ConnectionStatus"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-    /// <summary>Admits only reviewed field/type pairs; numeric/enum-looking strings do not acquire trust.</summary>
+    /// <summary>Допускает только проверенные пары полей и типов; похожие на числа и перечисления строки не получают доверия.</summary>
     internal static bool Allows(string name, object? value)
     {
         if (name.Equals("LibraryVersion", StringComparison.OrdinalIgnoreCase)) return value is string library && library.Length <= 2048;

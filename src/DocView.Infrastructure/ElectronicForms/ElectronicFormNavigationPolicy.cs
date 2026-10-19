@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Exact DocControl.ShowHTMLDoc URL construction after independently validating the authorized source.</summary>
+/// <summary>Точное построение URL DocControl.ShowHTMLDoc после независимой проверки разрешённого источника.</summary>
 /// <remarks>An authorized document reader may grant only its type template's exact origin (DIV-172).
 /// Stand navigation requires no allow-list by default; the configured restriction is an explicit environment opt-in.
 /// No file/credential/executable scheme is allowed.

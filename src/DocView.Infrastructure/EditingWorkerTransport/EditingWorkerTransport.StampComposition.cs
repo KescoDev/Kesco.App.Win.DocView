@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Consumes an owned cancellable producer sequentially; exact count, byte budgets, EOF and zero exit gate publication.</summary>
+    /// <summary>Последовательно использует собственного отменяемого отправителя; точное количество, пределы байтов, конец потока и нулевой выход разрешают выдачу.</summary>
     internal Task<PageFrame> ComposeStampsAsync(PageFrame frame, StampCompositionRequest request,
         IAsyncEnumerable<EncodedStampLayer> layers, CancellationToken token) => RunAsync("--stamp-compose-v1-stdio", async (input, ct) =>
     {

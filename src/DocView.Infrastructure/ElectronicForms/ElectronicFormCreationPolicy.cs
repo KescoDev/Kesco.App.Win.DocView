@@ -4,7 +4,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>New/child editor URI adapter fixing source concatenation without giving the page any desktop mutation authority.</summary>
+/// <summary>Адаптер URI нового и дочернего редакторов, исправляющий исходное объединение строк без выдачи странице полномочий изменения приложения.</summary>
 /// <remarks>Database HTTP(S) templates, no credentials/fragments, bounded query and exact reserved keys.
 /// Managed origin enforcement is optional in the user-authorized domain-stand compatibility mode.
 /// Used by B11 client handoffs; B13 separately validates an actual server-save result. No network/browser work or logging.</remarks>

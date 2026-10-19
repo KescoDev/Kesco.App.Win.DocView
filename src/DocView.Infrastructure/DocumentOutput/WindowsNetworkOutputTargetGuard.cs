@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Nonmutating delete-access admission distinguishes target sharing32/33 from actual ACL5 before overwrite.</summary>
+/// <summary>Допуск удаления без изменения различает совместный доступ 32/33 цели и фактический отказ ACL 5 до перезаписи.</summary>
 internal static class WindowsNetworkOutputTargetGuard
 {
     internal static SafeFileHandle Open(string path)

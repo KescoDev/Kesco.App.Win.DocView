@@ -4,7 +4,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Owns one finite stand copy/read/delete process, including closed framing and actual zero exit.</summary>
+    /// <summary>Владеет одним ограниченным процессом копирования, чтения и удаления стенда, включая полную структуру и фактический нулевой выход.</summary>
     /// <remarks>Private roots/hash travel only over stdin. No codec/GPU fallback, filesystem replay or SQL
     /// command occurs. Missing ownership can acknowledge cleanup but cannot return a successful stage.</remarks>
     internal Task<PrivateArchiveStageReply> ArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token)
@@ -13,7 +13,7 @@ internal sealed partial class EditingWorkerTransport
         return RunArchiveStageAsync(request, token, native: false);
     }
 
-    /// <summary>Uses the same supervised stage ledger/worker with explicit native catalog scope; never invokes simulator commit.</summary>
+    /// <summary>Использует те же контролируемые журнал промежуточных файлов и рабочий процесс с явной областью реального каталога; фиксацию имитатора не вызывает.</summary>
     internal Task<PrivateArchiveStageReply> NativeArchiveStageAsync(PrivateArchiveStageRequest request, CancellationToken token)
     {
         PrivateArchiveStageProtocol.ValidateNative(request);
@@ -44,10 +44,10 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Closed stand filesystem failure with no paths, content, hashes or native exception messages.</summary>
+/// <summary>Замкнутая файловая ошибка стенда без путей, содержимого, хешей и сообщений системных исключений.</summary>
 internal sealed class PrivateArchiveStageException : IOException
 {
-    /// <summary>Fixed technical outcome mapped by the stand adapter to a safe Application issue.</summary>
+    /// <summary>Постоянный технический результат, преобразуемый адаптером стенда в безопасную проблему приложения.</summary>
     internal string Code { get; }
     internal PrivateArchiveStageException(string code, int? fileFailureHResult = null) : base("Archive staging did not complete.")
     { Code = code; if (fileFailureHResult is { } observed) HResult = observed; }

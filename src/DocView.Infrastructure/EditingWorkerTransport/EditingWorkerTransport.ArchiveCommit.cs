@@ -4,7 +4,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Owns one finite stand canonical-file process through bounded framing, EOF and actual zero exit.</summary>
+    /// <summary>Владеет одним ограниченным процессом окончательного файла стенда до полного ограниченного пакета, конца потока и фактического нулевого выхода.</summary>
     /// <remarks>Filesystem acknowledgements carry no native SQL identities. Timeout/partial output is never
     /// retried as a copy; recovery must independently observe exact durable ownership and content.</remarks>
     internal Task<PrivateArchiveCommitReply> ArchiveCommitAsync(PrivateArchiveCommitRequest request, CancellationToken token)
@@ -30,9 +30,9 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Closed standalone file outcome, without paths, fingerprints, document metadata or raw exceptions.</summary>
+/// <summary>Замкнутый результат отдельного файла без путей, отпечатков, метаданных документа и исходных исключений.</summary>
 internal sealed class PrivateArchiveCommitException(string code) : IOException("Stand canonical file operation did not complete.")
 {
-    /// <summary>Fixed technical classification mapped to a safe Application issue by the stand-only owner.</summary>
+    /// <summary>Постоянная техническая классификация, преобразуемая владельцем стенда в безопасную проблему приложения.</summary>
     internal string Code { get; } = code;
 }

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One actual fax-folder source for the existing mail consumer, with independent current unsaved Email authority.</summary>
+/// <summary>Один фактический источник папки факсов существующего почтового потребителя с независимыми текущими полномочиями Email несохранённого документа.</summary>
 /// <remarks>The original incoming read is borrowed only during capture. The existing imaging provider owns its immutable
 /// snapshot and finished output; no archive identity/audit/mark, second artifact store, pathname reopen or original
 /// deletion is introduced. Original fax/mail metadata is protected before send. Close follows delivery drain and retains
@@ -21,10 +21,10 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
     private IEditingArtifactLease? snapshot;
     private bool closing;
     private readonly Guid captureId = Guid.NewGuid();
-    /// <summary>Exact registered FaxFolder selection; empty until successful actual held-file initialization.</summary>
+    /// <summary>Точный зарегистрированный выбор FaxFolder; пуст до успешной инициализации фактического удерживаемого файла.</summary>
     public OutputSelection Selection { get; private set; } = new(OutputTransport.Email, "", []);
 
-    /// <summary>Captures the actual held fax file into the existing bounded provider, with fresh row/rights before and after.</summary>
+    /// <summary>Фиксирует фактический удерживаемый файл факса в существующем ограниченном поставщике со свежими строкой и правами до и после.</summary>
     public async Task InitializeAsync(IIncomingFileRead original, CancellationToken token)
     {
         if (!await gate.WaitAsync(0, token).ConfigureAwait(false)) throw new DeliveryRefusalException(DeliveryIssue.Busy);
@@ -136,7 +136,7 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
         catch { /* Diagnostics cannot release or retarget a fax source. */ }
     }
 
-    /// <summary>Delivery has drained first; release failures keep their exact owners and never repeat send/audit.</summary>
+    /// <summary>Сначала завершается доставка; ошибки освобождения сохраняют точных владельцев и не повторяют отправку и аудит.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;

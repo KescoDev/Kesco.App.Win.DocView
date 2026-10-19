@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Portable consumer of the isolated WIA STA helper; only explicit capture touches a selected device.</summary>
+/// <summary>Переносимый потребитель изолированного помощника WIA STA; выбранное устройство затрагивает только явное сканирование.</summary>
 /// <remarks>Composition enables acquisition only after the scanner replacement decision. The batch owns local
 /// TIFFs until the ordinary incoming/B13 consumer finishes; no partial/error result is imported automatically.</remarks>
 public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisitionEnabled = false) : IScannerDeviceAdapter, IAsyncDisposable
@@ -12,7 +12,7 @@ public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisiti
     private string? pendingCleanup;
     private bool closed;
 
-    /// <summary>Enumerates connected scanner identities without connecting or transferring from a device.</summary>
+    /// <summary>Перечисляет подключённые сканеры без подключения к устройству и передачи с него.</summary>
     public async ValueTask<IReadOnlyList<ScannerDevice>> ListAsync(CancellationToken token)
     {
         var result = await worker.ExecuteAsync(new("wia-list"), token).ConfigureAwait(false);
@@ -22,7 +22,7 @@ public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisiti
         return devices;
     }
 
-    /// <summary>Reads actual transfer items/default DPI for the explicitly selected connected device.</summary>
+    /// <summary>Читает фактические элементы передачи и DPI по умолчанию явно выбранного подключённого устройства.</summary>
     public async ValueTask<IReadOnlyList<ScannerItem>> ReadItemsAsync(string deviceId, CancellationToken token)
     {
         var request = new ScannerCapture(deviceId, "discovery", 1);
@@ -34,7 +34,7 @@ public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisiti
         return items;
     }
 
-    /// <summary>Returns only a completed ordered batch; caller must dispose it after all source borrows drain.</summary>
+    /// <summary>Возвращает только завершённый упорядоченный набор; вызывающая сторона освобождает его после окончания всех заимствований источников.</summary>
     public async ValueTask<IScannerCaptureBatch> CaptureAsync(ScannerCapture request, CancellationToken token)
     {
         if (!acquisitionEnabled) throw new DeliveryRefusalException(DeliveryIssue.Denied);
@@ -76,8 +76,7 @@ public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisiti
         }
     }
 
-    /// <summary>After the caller cancels/drains device operations, retries retained incomplete-transfer cleanup.
-    /// A failure retains its exact directory and can be retried by the window close owner.</summary>
+    /// <summary>После отмены и завершения операций устройства повторяет сохранённую очистку неполной передачи. Ошибка сохраняет точный каталог для повторной попытки владельцем закрытия окна.</summary>
     public async ValueTask DisposeAsync()
     {
         await captureGate.WaitAsync().ConfigureAwait(false);
@@ -93,22 +92,22 @@ public sealed class IsolatedWiaScanner(NativePrintProcess worker, bool acquisiti
     }
 }
 
-/// <summary>Owns completed device output and the ordinary incoming source; B13 receives existing held streams.</summary>
+/// <summary>Владеет завершённым результатом устройства и обычным входящим источником; сохранение получает существующие удерживаемые потоки.</summary>
 public sealed class WiaScanBatch : IScannerCaptureBatch
 {
     private readonly string scope;
     private readonly SemaphoreSlim closeGate = new(1, 1);
     private bool closed;
-    /// <summary>Captured transfer order and frame counts, before the directory's display sorting.</summary>
+    /// <summary>Зафиксированные порядок передачи и число кадров до сортировки отображения каталога.</summary>
     public IReadOnlyList<ScannerTransferFile> Files { get; }
-    /// <summary>Existing incoming adapter over the batch's private local output.</summary>
+    /// <summary>Существующий входящий адаптер поверх закрытого локального результата набора.</summary>
     public IIncomingFileSource Source { get; }
     internal WiaScanBatch(string scope, ScannerTransferFile[] files)
     {
         this.scope = scope; Files = Array.AsReadOnly(files);
         Source = new DirectoryIncomingFileSource(scope, IncomingFolderKind.Scanner, Guid.NewGuid());
     }
-    /// <summary>Drains the source, then removes only its private TIFFs. Outstanding consumers cause retryable cleanup failure.</summary>
+    /// <summary>Дожидается источника, затем удаляет только собственные TIFF. Незавершённые потребители вызывают повторяемую ошибку очистки.</summary>
     public async ValueTask DisposeAsync()
     {
         await closeGate.WaitAsync().ConfigureAwait(false);

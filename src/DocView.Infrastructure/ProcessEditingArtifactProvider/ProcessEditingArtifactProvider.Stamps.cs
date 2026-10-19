@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Stamp decoding/composition under the same global preview admission and worker lifetime as draft pages.</summary>
+/// <summary>Декодирование и композиция штампов с тем же общим допуском просмотра и сроком рабочего процесса, что страницы черновика.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -33,7 +33,7 @@ public sealed partial class ProcessEditingArtifactProvider
         return RunStampWorkAsync("Stamp.Compose", ct => worker.ComposeStampsAsync(frame, request, layers, ct), token);
     }
 
-    /// <summary>One shared bounded producer/worker lifetime; shutdown/caller/timeout cancel queue, lazy reads and private process.</summary>
+    /// <summary>Один общий ограниченный срок отправителя и рабочего процесса; завершение, отмена пользователя и срок отменяют очередь, отложенные чтения и закрытый процесс.</summary>
     private Task<T> RunStampWorkAsync<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0, this);

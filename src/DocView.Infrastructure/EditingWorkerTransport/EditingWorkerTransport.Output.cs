@@ -3,10 +3,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded private PDF/TIFF output producer; caller retains source read/output cleanup ownership through actual exit.</summary>
+/// <summary>Ограниченная закрытая подготовка PDF/TIFF; вызывающая сторона сохраняет владение чтением источника и очисткой результата до фактического выхода.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Sends included-page batches and returns native metadata only after Ready/EOF and actual zero process exit.</summary>
+    /// <summary>Отправляет наборы включённых страниц и возвращает метаданные формата только после Ready, конца потока и фактического нулевого выхода процесса.</summary>
     /// <remarks>One owned five-minute, 512 MiB native job. Parent cancellation terminates only that process;
     /// enclosing provider owns all registered partial files and rechecks authority before publishing preparation.
     /// This private physical receipt is neither an archive write nor a B13 server receipt.</remarks>

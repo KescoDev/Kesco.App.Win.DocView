@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Print-only producer over a real form rendition. Every read/page repeats captured source authority independently of Email.</summary>
+/// <summary>Подготовка только печати поверх реального представления формы. Каждое чтение и страница заново проверяют зафиксированные полномочия источника независимо от Email.</summary>
 /// <remarks>Legacy WebMode has no image LogPrint: this producer never fabricates an image or inserts an image audit.
 /// Delivery borrows the existing actual artifact until release. Explicit same-intent resubmission is forbidden.</remarks>
 public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDisposable
@@ -36,18 +36,18 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
         Selection = new(OutputTransport.Print, "", [new(item, true, new(template.Name, null, true, "form", true, 0, "tif"),
             OutputContentKind.Paged, new(0, pages, lease.PreferredOutput, false, false, false, false), [new(lease.Id, pages.Length)], OutputPageChoice.All, [])]);
     }
-    /// <summary>Actual registered private rendition with real pages, Print-only facts and no archive image surrogate.</summary>
+    /// <summary>Фактическое зарегистрированное закрытое представление с реальными страницами, сведениями только Print и без подставного архивного изображения.</summary>
     public OutputSelection Selection { get; }
-    /// <summary>Actual report paper/margins for the typed printer composition; never filled from a printer default or guessed paper hint.</summary>
+    /// <summary>Фактические бумага и поля отчёта для типизированной настройки принтера; не заполняются значениями принтера по умолчанию и угаданной бумагой.</summary>
     public ImmutableArray<ElectronicFormRenderedPage> SourcePageSettings => artifact.RenderReceipt?.Pages ?? [];
-    /// <summary>Original uniform report margins for the initial print draft; null when the actual renderer supplied no uniform contract.</summary>
+    /// <summary>Исходные одинаковые поля отчёта для начального черновика печати; null, если реальная отрисовка не предоставила единый контракт.</summary>
     public PrintMargins? SourceMargins => SourcePageSettings.IsDefaultOrEmpty ? null : SourcePageSettings.All(p =>
         p.MarginLeftMm == SourcePageSettings[0].MarginLeftMm && p.MarginTopMm == SourcePageSettings[0].MarginTopMm &&
         p.MarginRightMm == SourcePageSettings[0].MarginRightMm && p.MarginBottomMm == SourcePageSettings[0].MarginBottomMm) &&
         SourcePageSettings[0] is { MarginLeftMm: { } left, MarginTopMm: { } top, MarginRightMm: { } right, MarginBottomMm: { } bottom }
         ? new(left, top, right, bottom) : null;
     private ImmutableArray<EditingPage> Pages => Selection.Items[0].Editing!.Pages;
-    /// <summary>Authorizes before rendering and after artifact inspection. Failure drains the actual renderer output.</summary>
+    /// <summary>Проверяет доступ до отрисовки и после проверки артефакта. Ошибка дожидается освобождения фактического результата отрисовки.</summary>
     public static async Task<ElectronicFormPrintPreparation> OpenAsync(ElectronicFormPrintFacts facts, ElectronicFormPrintTemplate template,
         IElectronicFormPrintFactsReader reader, IElectronicFormPrintRenderer producer, IEditingArtifactRenderer renderer,
         IPrinterCatalog printers, bool submissionEnabled, CancellationToken token, ILogger? logger = null)
@@ -181,7 +181,7 @@ public sealed class ElectronicFormPrintPreparation : IPrintPreparation, IAsyncDi
         public async ValueTask ReleaseAsync(CancellationToken token)
         { await owner.gate.WaitAsync(token).ConfigureAwait(false); try { if (!released) { released = true; owner.borrows--; } } finally { owner.gate.Release(); } }
     }
-    /// <summary>Caller first drains its print view/workflow. A live borrow is observable cleanup debt, never freed beneath submission.</summary>
+    /// <summary>Вызывающая сторона сначала завершает представление и операцию печати. Действующее заимствование — наблюдаемый долг очистки, его нельзя освободить во время отправки.</summary>
     public async ValueTask DisposeAsync()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);

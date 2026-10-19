@@ -2,7 +2,7 @@ using Microsoft.Win32;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Legacy LogModule SMTP relay and support address, read without modifying registry values.</summary>
+/// <summary>Прежние ретранслятор SMTP и адрес поддержки LogModule, читаемые без изменения значений реестра.</summary>
 public sealed record LegacyArchiveErrorMailSettings60(string? SmtpServer, string? SupportEmail)
 {
     public const string RegistryPath = @"Software\Kesco";

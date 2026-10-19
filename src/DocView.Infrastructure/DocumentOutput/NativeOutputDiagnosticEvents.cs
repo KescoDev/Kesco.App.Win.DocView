@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace DocView.Infrastructure;
 
 internal enum NativeOutputDiagnosticStep { CaptureChoices, CaptureSource, CurrentFacts, ReleaseAudit, MarkedOutput, PrintPrepare, PrintRender, PrintPreview, Close }
-/// <summary>Native B14 producer events in the common engine; only closed codes and safe correlation/actual audit IDs.</summary>
+/// <summary>События реального исполнителя вывода в общем журнале; только замкнутые коды, безопасная связь и фактические идентификаторы аудита.</summary>
 internal static partial class NativeOutputDiagnosticEvents
 {
     [LoggerMessage(2370, LogLevel.Information, "Native output {OperationId} entered {Step}")]

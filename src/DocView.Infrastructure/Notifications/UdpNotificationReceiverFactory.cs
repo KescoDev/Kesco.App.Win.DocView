@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Reserves a production receiver in the legacy port range on an explicitly configured local IPv4 address.</summary>
+/// <summary>Резервирует рабочий приёмник в прежнем диапазоне портов на явно настроенном локальном адресе IPv4.</summary>
 /// <remarks>No DNS probing, firewall change or guessed network interface. Called by the subscription session's
 /// background consumer. Socket ownership transfers to the session; occupied/OS-reserved ports advance within the bounded range.</remarks>
 public sealed class UdpNotificationReceiverFactory(IPAddress local, IPAddress server, ILogger<UdpNotificationSource> logger) : INotificationReceiverFactory

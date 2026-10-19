@@ -7,14 +7,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Inspects an actual completed original UDC job and held TIFF before the existing B13 Return workflow.</summary>
+/// <summary>Проверяет фактическое завершённое исходное задание UDC и удерживаемый TIFF до существующей операции Return сохранения.</summary>
 /// <remarks>Caller persists the original pending job capture. Disappearance from spooler is Unknown, not completion.
 /// This inspector performs no save, move or delete, and does not replace B13 fresh target/rights/recovery authority.</remarks>
 public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditingArtifactProvider provider, string callbackExecutable,
     ILogger<UdcCallbackInspector>? diagnosticLogger = null)
 {
     private readonly ILogger logger = diagnosticLogger ?? NullLogger<UdcCallbackInspector>.Instance;
-    /// <summary>Returns one retained read-only original after profile, job, folder, TIFF and page validation.</summary>
+    /// <summary>Возвращает удерживаемый оригинал только для чтения после проверки профиля, задания, папки, TIFF и страниц.</summary>
     public async ValueTask<InspectedUdcOutput> InspectAsync(UdcPendingJob pending, string callbackPath, CancellationToken token)
     {
         using var scope = DiagnosticOperationScope.Begin(logger, pending.IntentId);
@@ -97,7 +97,7 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
         finally { if (original is not null) await original.DisposeAsync().ConfigureAwait(false); }
     }
 
-    /// <summary>Checks original v6 profile values; inspection never rewrites shared printer configuration.</summary>
+    /// <summary>Проверяет исходные значения профиля версии 6; общую конфигурацию принтера не переписывает.</summary>
     public static bool MatchesLegacyProfile(UdcProfileSnapshot? profile, string executable) => profile?.IsValid() == true
         && profile.Version is >= 6 and < 7 && profile.Overwrite
         && profile.ResolutionX <= 204 && profile.ResolutionY <= 200 && profile.Format == 3 && profile.LocationMode == 1
@@ -106,14 +106,14 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
         && Path.IsPathFullyQualified(executable) && profile.CallbackApplication.Equals(executable, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Owns the original callback handle until HeldUdcSaveRequestFactory/Return finish and drain.</summary>
+/// <summary>Владеет исходным дескриптором обратного вызова до окончания и завершения HeldUdcSaveRequestFactory/Return.</summary>
 public sealed class InspectedUdcOutput : IAsyncDisposable
 {
-    /// <summary>Validated original intent/document/form and actual TIFF page count.</summary>
+    /// <summary>Проверенные исходные намерение, документ и форма и фактическое число страниц TIFF.</summary>
     public UdcReturnRequest Request { get; }
-    /// <summary>Borrowed by B's existing held-source factory; callers must not reopen the UI path.</summary>
+    /// <summary>Заимствуется существующей фабрикой удерживаемого источника; вызывающие стороны не открывают путь интерфейса заново.</summary>
     public FileStream Original { get; }
     internal InspectedUdcOutput(UdcReturnRequest request, FileStream original) { Request = request; Original = original; }
-    /// <summary>Closes only this retained original handle; never removes the source file.</summary>
+    /// <summary>Закрывает только удерживаемый исходный дескриптор; исходный файл не удаляет.</summary>
     public ValueTask DisposeAsync() => Original.DisposeAsync();
 }

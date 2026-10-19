@@ -3,12 +3,12 @@ using System.Text;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Trusted per-user/session demo namespace retained across process/window restart, independent of source filenames.</summary>
+/// <summary>Доверенное демонстрационное пространство пользователя и сеанса, сохраняемое при перезапуске процесса и окна независимо от имён исходных файлов.</summary>
 /// <remarks>Only explicit demo composition invokes this off the UI. This small configuration holds an opaque
 /// GUID, never a save receipt, document or alternative operation store. Unknown configuration refuses reset.</remarks>
 public static class PersistentDemoIncomingScope
 {
-    /// <summary>Resolves one stable configured scope and existing delivery-journal directory, with bounded local IO.</summary>
+    /// <summary>Определяет постоянную настроенную область и существующий каталог журнала доставки ограниченным локальным вводом-выводом.</summary>
     public static (Guid Scope, string DeliveryRoot) Open()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();

@@ -8,7 +8,7 @@ using Serilog.Formatting.Display;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit Windows diagnostic terminal owned by the common logger's separate async consumer.</summary>
+/// <summary>Явный диагностический терминал Windows во владении отдельного асинхронного обработчика общего журнала.</summary>
 /// <remarks>Created before WPF only for --debug-console. Emit runs on the bounded Serilog queue, never on UI.
 /// It receives already sanitized events. A newly allocated console disables QuickEdit selection suspension;
 /// an existing attached console's mode/lifetime is untouched. Dispose follows sink drain, including a late
@@ -21,7 +21,7 @@ internal sealed class DiagnosticConsoleSink : ILogEventSink, IDisposable
     private readonly MessageTemplateTextFormatter formatter = new("{Timestamp:HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj} {Properties:j}{NewLine}",
         System.Globalization.CultureInfo.InvariantCulture);
     private DiagnosticConsoleSink(TextWriter writer, bool ownsConsole) { this.writer = writer; this.ownsConsole = ownsConsole; }
-    /// <summary>Allocates an explicit interactive console or borrows an existing one; caller transfers ownership to Serilog.</summary>
+    /// <summary>Создаёт явную интерактивную консоль либо заимствует существующую; вызывающая сторона передаёт владение Serilog.</summary>
     internal static DiagnosticConsoleSink Open()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();

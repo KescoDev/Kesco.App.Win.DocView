@@ -4,14 +4,14 @@ using System.Net.Mail;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Trusted composition's single-operator EWS scope; never populated from message bodies or IPC URLs.</summary>
+/// <summary>Доверенная область EWS единственного оператора из сборки зависимостей; не заполняется из тел сообщений и межпроцессных URL.</summary>
 /// <remarks>Folder IDs must be the actual authorized mailbox folders, including Sent Items. Sender choices
 /// are already authorized identities; this adapter never changes an account's primary SMTP address.</remarks>
 public sealed record EwsMailboxOptions(Uri Endpoint, int ActorId, string Mailbox,
     string SentFolderId, ImmutableArray<string> FolderIds, ImmutableArray<string> SenderAddresses,
     string ServerVersion = "Exchange2010_SP1", bool AllowResponses = false)
 {
-    /// <summary>Rejects unbounded identifiers, redirects encoded in configuration and unsupported protocol versions.</summary>
+    /// <summary>Отклоняет чрезмерные идентификаторы, перенаправления в конфигурации и неподдерживаемые версии протокола.</summary>
     public void Validate()
     {
         if (Endpoint is null || !Endpoint.IsAbsoluteUri || Endpoint.Scheme != Uri.UriSchemeHttps ||
@@ -29,7 +29,7 @@ public sealed record EwsMailboxOptions(Uri Endpoint, int ActorId, string Mailbox
         !value.Any(char.IsControl) && MailAddress.TryCreate(value, out var address) &&
         address.Address.Equals(value, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Creates an exclusively owned Windows-auth client without redirects, cookies or retry middleware.</summary>
+    /// <summary>Создаёт исключительного клиента с аутентификацией Windows без перенаправлений, cookie и промежуточных обработчиков повтора.</summary>
     /// <remarks>Composition owns disposal after all feature owners drain. No certificate bypass or embedded credentials.</remarks>
     public static HttpClient CreateWindowsClient() => new(new HttpClientHandler
     {

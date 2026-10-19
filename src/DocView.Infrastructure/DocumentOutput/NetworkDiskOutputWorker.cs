@@ -11,10 +11,10 @@ internal sealed record NetworkOutputCommand(string Operation, string Directory =
 internal sealed record NetworkOutputResponse(string Stage, DiskOutputIssue Issue = DiskOutputIssue.None,
     DiskOutputStatus Status = DiskOutputStatus.Failed, string Name = "", string Digest = "", int NativeErrorCode = 0);
 
-/// <summary>Owned remote I/O helper; no network filesystem calls, original bytes or driver handles run in the UI.</summary>
+/// <summary>Собственный помощник удалённого ввода-вывода; сетевые файловые вызовы, исходные байты и дескрипторы драйвера не обрабатываются в интерфейсе.</summary>
 public static class NetworkDiskOutputWorker
 {
-    /// <summary>Private pipe entry point before ordinary application/SQL composition; parent owns job/deadline.</summary>
+    /// <summary>Закрытая точка входа каналов до обычной сборки приложения и SQL; задание и срок принадлежат родителю.</summary>
     public static async Task<int> RunAsync(string pipeName)
     {
         if (!OperatingSystem.IsWindows() || !pipeName.StartsWith("docview-network-output-", StringComparison.Ordinal)) return 2;

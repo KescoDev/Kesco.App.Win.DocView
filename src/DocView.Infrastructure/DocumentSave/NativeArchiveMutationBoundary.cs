@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Finite native document/form/merge boundary over original SQL and the existing private journal.</summary>
+/// <summary>Ограниченная граница реальных документов, форм и объединения поверх исходного SQL и существующего закрытого журнала.</summary>
 /// <remarks>Normal original replies are scoped server-boundary confirmation, not a client transfer-inventory proof.
 /// Earlier property/COM/cross-database effects may survive later failure. Unknown never repeats effects, including
 /// across restart. Local registry reservations preserve existing drafts without implying cross-client SQL CAS.</remarks>
@@ -144,7 +144,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             request.OperationId, phase, request.Kind, request.First.Properties.DocumentId, request.Second?.Properties.DocumentId,
             actorId, request.Merge?.SurvivingDocumentId, request.Merge?.RemovedDocumentId, issue, error?.GetType().Name, error?.HResult); } catch { }
     }
-    /// <summary>Cancels and joins every accepted request before synchronization is released; no recovery operation is replayed.</summary>
+    /// <summary>Отменяет все принятые запросы и дожидается их до освобождения синхронизации; восстановительные операции не воспроизводятся повторно.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource done; Task[] tasks;

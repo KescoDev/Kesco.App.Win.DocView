@@ -3,7 +3,7 @@ using MimeKit;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit production-only SMTP error-notification policy; no credential is stored in JSON or diagnostics.</summary>
+/// <summary>Явные правила уведомлений об ошибках SMTP только рабочей среды; учётные данные не хранятся в JSON и диагностике.</summary>
 /// <remarks>Loaded by common logging composition. Disabled/incomplete configuration never connects to a server.
 /// Sender/recipients are operator configuration, not values proposed by a document or web page.</remarks>
 public sealed class ProductionErrorMailOptions
@@ -29,11 +29,11 @@ public sealed class ProductionErrorMailOptions
     }
     private static bool Address(string? value)=>value is not null&&value.Length is >0 and <=254&&!value.Any(char.IsControl)&&
         MailboxAddress.TryParse(value,out var address)&&string.IsNullOrEmpty(address.Name)&&address.Address==value;
-    /// <summary>Safe diagnostic representation omits server, mailboxes and credentials.</summary>
+    /// <summary>Безопасное диагностическое представление без сервера, почтовых ящиков и учётных данных.</summary>
     public override string ToString()=>"ProductionErrorMailOptions(TLS enabled)";
 }
 
-/// <summary>Non-secret JSON settings; credentials are read only by the SMTP adapter from explicit environment variables.</summary>
+/// <summary>Несекретные настройки JSON; учётные данные читает только адаптер SMTP из явных переменных окружения.</summary>
 internal sealed record ErrorMailSettings
 {
     public bool Enabled{get;init;}

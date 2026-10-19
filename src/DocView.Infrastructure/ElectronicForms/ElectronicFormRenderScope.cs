@@ -5,17 +5,17 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One user-private renderer staging directory with exact marker and finite owned cleanup inventory.</summary>
+/// <summary>Один закрытый для пользователя промежуточный каталог отрисовки с точной отметкой и конечным перечнем собственной очистки.</summary>
 public sealed class ElectronicFormRenderScope : IDisposable
 {
     private readonly ElectronicFormReportCommand command;
     private readonly int actor;
     private bool disposed;
-    /// <summary>Private scope directory passed only over the authenticated owned-worker pipe.</summary>
+    /// <summary>Закрытый каталог области, передаваемый только по защищённому каналу собственного рабочего процесса.</summary>
     public string Directory { get; }
-    /// <summary>The only allowed renderer output filename.</summary>
+    /// <summary>Единственное допустимое имя выходного файла отрисовки.</summary>
     public string OutputPath => Path.Combine(Directory, "report.tif");
-    /// <summary>Creates the unique local directory with an explicit current-user ACL before any report request.</summary>
+    /// <summary>Создаёт уникальный локальный каталог с явным ACL текущего пользователя до запроса отчёта.</summary>
     public ElectronicFormRenderScope(ElectronicFormReportCommand command, int actor)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
@@ -44,7 +44,7 @@ public sealed class ElectronicFormRenderScope : IDisposable
             File.Delete(Path.Combine(Directory, "scope.json")); owned.Delete(false); throw;
         }
     }
-    /// <summary>Worker/parent both verify the exact scope identity and reject links or unexpected files.</summary>
+    /// <summary>Рабочий процесс и родитель проверяют точную идентичность области и отклоняют ссылки и неожиданные файлы.</summary>
     public static void Validate(string directory, ElectronicFormReportCommand command, int actor)
     {
         if (!Path.IsPathFullyQualified(directory) || directory.StartsWith("\\\\", StringComparison.Ordinal)) throw new InvalidDataException("Invalid renderer directory.");
@@ -61,7 +61,7 @@ public sealed class ElectronicFormRenderScope : IDisposable
         if (marker != new Marker(command.ScopeId, command.DocumentId, command.FormId, actor, command.VersionFingerprint))
             throw new InvalidDataException("Mismatched renderer ownership.");
     }
-    /// <summary>Deletes only this validated scope's two known files, then its now-empty directory; failure remains observable.</summary>
+    /// <summary>Удаляет только два известных файла проверенной области, затем её пустой каталог; ошибка остаётся наблюдаемой.</summary>
     public void Dispose()
     {
         if (disposed) return; Validate(Directory, command, actor);

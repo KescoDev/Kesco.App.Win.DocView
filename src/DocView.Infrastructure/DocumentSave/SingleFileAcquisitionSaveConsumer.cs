@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One bounded ordered held-file batch into the existing B13 capture, preparation, save and durable recovery pipeline.</summary>
+/// <summary>Один ограниченный упорядоченный набор удерживаемых файлов в существующем пути фиксации, подготовки, сохранения и устойчивого восстановления.</summary>
 /// <remarks>All dependencies are borrowed. The trusted review callback resolves the original captured target
 /// context and confirms requisites; it must never dispatch. Every source is prepared before a single B13
 /// dispatch. Handles are consumed while A's acquisition owner retains them, never deleted here.</remarks>
@@ -17,7 +17,7 @@ public sealed class SingleFileAcquisitionSaveConsumer : IAcquisitionSaveConsumer
     private readonly DocumentSaveBackend backend;
     private readonly Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken, Task<DocumentSaveRequest?>> review;
 
-    /// <summary>Binds an authenticated actor and backend, without opening files or acquiring archive rights.</summary>
+    /// <summary>Связывает подтверждённого исполнителя и механизм без открытия файлов и получения архивных прав.</summary>
     public SingleFileAcquisitionSaveConsumer(ProcessEditingArtifactProvider provider, DocumentSaveCoordinator saves,
         int actorId, DocumentSaveBackend backend,
         Func<AcquisitionRequest, LocalDocumentSaveSource, CancellationToken, Task<DocumentSaveRequest?>> review)

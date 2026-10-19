@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Private named-pipe command, read only in an owned isolated STA helper; paths are private staging, never source paths.</summary>
+/// <summary>Закрытая команда именованного канала, читаемая только собственным изолированным помощником STA; пути относятся к закрытому промежуточному хранению, а не источникам.</summary>
 public sealed record NativePrintCommand(string Operation, string Printer = "", Guid Intent = default, int Actor = 0,
     PrintOrientation Orientation = PrintOrientation.Portrait, short Copies = 1, PrintScale Scale = PrintScale.Fit,
     PrintMargins? Margins = null, PrintSurface? Surface = null, string? Directory = null, int Pages = 0, int JobId = 0,
@@ -16,47 +16,47 @@ public sealed record NativePrintCommand(string Operation, string Printer = "", G
     public override string ToString() => nameof(NativePrintCommand);
 }
 
-/// <summary>Safe typed worker result; no raw driver exception or document content is returned.</summary>
+/// <summary>Безопасный типизированный результат рабочего процесса без исходного исключения драйвера и содержимого документа.</summary>
 public sealed record NativePrintResponse(DeliveryIssue Issue, string[]? Printers = null, PrintSurface? Surface = null,
     int JobId = 0, bool Observed = false, bool CancelRequested = false, UdcProfileSnapshot? UdcProfile = null,
     NativePrintFailureStage FailureStage = NativePrintFailureStage.None, int FailureHResult = 0,
     ScannerDevice[]? Scanners = null, ScannerItem[]? ScannerItems = null, ScannerTransferFile[]? ScannedFiles = null,
     bool JobCompleted = false, ElectronicFormRenderReceipt? ElectronicForm = null);
 
-/// <summary>Bounded worker diagnostic stages; no driver text, paths or document data.</summary>
+/// <summary>Ограниченные диагностические стадии рабочего процесса без текста драйвера, путей и данных документа.</summary>
 public enum NativePrintFailureStage
 {
-    /// <summary>No worker failure was reported.</summary>
+    /// <summary>Ошибка рабочего процесса не сообщалась.</summary>
     None,
-    /// <summary>Command validation or printer access failed.</summary>
+    /// <summary>Ошибка проверки команды или доступа к принтеру.</summary>
     Dispatch,
-    /// <summary>Opening the private XPS package failed.</summary>
+    /// <summary>Ошибка открытия закрытого пакета XPS.</summary>
     RenderOpen,
-    /// <summary>Page serialization failed.</summary>
+    /// <summary>Ошибка сериализации страницы.</summary>
     RenderWrite,
-    /// <summary>The writer did not request exactly one ticket per captured page.</summary>
+    /// <summary>Средство записи не запросило ровно один билет печати для каждой зафиксированной страницы.</summary>
     RenderTicketCount,
-    /// <summary>Captured eform command/scope admission failed before any printer access.</summary>
+    /// <summary>Исходные команда электронной формы и область не прошли допуск до доступа к принтеру.</summary>
     ElectronicFormAdmission,
-    /// <summary>Original Report2005 load/session failed.</summary>
+    /// <summary>Ошибка исходной загрузки или сеанса Report2005.</summary>
     ReportLoad,
-    /// <summary>Original id/DT parameter setup failed.</summary>
+    /// <summary>Ошибка исходной настройки параметров id/DT.</summary>
     ReportParameters,
-    /// <summary>Original per-page IMAGE/EMF render failed.</summary>
+    /// <summary>Ошибка исходной постраничной отрисовки IMAGE/EMF.</summary>
     ReportPage,
-    /// <summary>Original per-page execution/page-settings read failed.</summary>
+    /// <summary>Ошибка исходного постраничного выполнения или чтения параметров страницы.</summary>
     ReportInfo,
-    /// <summary>Bounded native EMF decoding failed.</summary>
+    /// <summary>Ошибка ограниченного декодирования EMF системными средствами.</summary>
     ElectronicFormRaster,
-    /// <summary>Owned TIFF output/receipt failed.</summary>
+    /// <summary>Ошибка собственного вывода TIFF и квитанции.</summary>
     ElectronicFormOutput
 }
 
-/// <summary>Length-prefixed bounded JSON framing shared with the isolated helper; no stdout protocol or content logs.</summary>
+/// <summary>Общая с изолированным помощником ограниченная структура JSON с префиксом длины; без протокола stdout и журналов содержимого.</summary>
 public static class NativePrintProtocol
 {
     private const int Limit = 1024 * 1024;
-    /// <summary>Writes one bounded packet; caller owns the stream and deadline.</summary>
+    /// <summary>Записывает ограниченный пакет; поток и срок принадлежат вызывающей стороне.</summary>
     public static async Task WriteAsync<T>(Stream stream, T value, CancellationToken token)
     {
         byte[] body = JsonSerializer.SerializeToUtf8Bytes(value);
@@ -66,7 +66,7 @@ public static class NativePrintProtocol
         await stream.WriteAsync(body, token).ConfigureAwait(false);
         await stream.FlushAsync(token).ConfigureAwait(false);
     }
-    /// <summary>Reads exactly one packet without allocating an unbounded line or trusting a peer length.</summary>
+    /// <summary>Читает ровно один пакет без выделения неограниченной строки и доверия длине другой стороны.</summary>
     public static async Task<T> ReadAsync<T>(Stream stream, CancellationToken token)
     {
         byte[] header = new byte[4]; await stream.ReadExactlyAsync(header, token).ConfigureAwait(false);

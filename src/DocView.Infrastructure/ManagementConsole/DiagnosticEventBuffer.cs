@@ -5,13 +5,13 @@ using Serilog.Events;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded independent observer history with separate original and protected projections.</summary>
+/// <summary>Ограниченная независимая история наблюдения с отдельными исходным и защищённым представлениями.</summary>
 public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
 {
     private readonly object gate = new();
     private readonly Queue<ManagementEvent> events = new();
     private long sequence;
-    /// <summary>Events retired from observer memory; file admission is unaffected.</summary>
+    /// <summary>События, вытесненные из памяти наблюдателя; допуск файловой записи не меняется.</summary>
     public long Retired { get; private set; }
     /// <inheritdoc />
     public void Emit(LogEvent value)
@@ -30,7 +30,7 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }
-    /// <summary>Live console projection before common file redaction, bounded on the producer thread.</summary>
+    /// <summary>Представление текущей консоли до общего скрытия файловых данных, ограниченное в потоке отправителя.</summary>
     public void PublishRaw<TState>(string category, Microsoft.Extensions.Logging.LogLevel level,
         Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? error, Func<TState, Exception?, string> formatter,
         Microsoft.Extensions.Logging.IExternalScopeProvider scopes, IReadOnlyList<KeyValuePair<string, object?>> protectedState)
@@ -83,7 +83,7 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             while (events.Count > Math.Clamp(capacity, 16, 16384)) { events.Dequeue(); Retired++; }
         }
     }
-    /// <summary>Detached bounded page, also reporting a sequence gap to slow observers.</summary>
+    /// <summary>Отделённая ограниченная страница, также сообщающая пропуск последовательности медленным наблюдателям.</summary>
     public (ManagementEvent[] Events, long Latest, long Gap) Read(long after, int limit = 256)
     {
         lock (gate)

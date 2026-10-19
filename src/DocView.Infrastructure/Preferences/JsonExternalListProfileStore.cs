@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded per-source, current-Windows-user local settings; atomic writes have unique owned temporaries.</summary>
+/// <summary>Ограниченные локальные настройки текущего пользователя Windows по источникам; атомарная запись имеет уникальные собственные временные файлы.</summary>
 public sealed class JsonExternalListProfileStore(string directory) : IExternalListProfileStore
 {
     private readonly string root = Path.GetFullPath(directory);

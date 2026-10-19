@@ -6,7 +6,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Actual isolated XPS/spooler consumer for one configured operator/queue, with no automatic second submission.</summary>
+/// <summary>Реальный изолированный обработчик XPS и очереди печати одного настроенного оператора и очереди без автоматической второй отправки.</summary>
 /// <remarks>Activation requires B's published no-retry DIV and a native Print producer. A simulator/local-download
 /// preparation cannot implement the raster contract accidentally. Job lookup is by original intent title; disappearance
 /// from the queue is Unknown, not proof of printing or permission to send again.</remarks>
@@ -18,7 +18,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
     private RasterFiles? retainedFiles;
     private bool closed;
 
-    /// <summary>Inspects the configured real UDC profile without changing global printer/profile/callback settings.</summary>
+    /// <summary>Проверяет настроенный реальный профиль UDC без изменения общих настроек принтера, профиля и обратного вызова.</summary>
     public async ValueTask<UdcProfileSnapshot> ReadUdcProfileAsync(CancellationToken token)
     {
         var result = await process.ExecuteAsync(new("udc-profile", printer), token).ConfigureAwait(false);
@@ -98,7 +98,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
         }
     }
 
-    /// <summary>Prepares actual XPS without printing, using the same raster/layout pipeline as Submit for fidelity tests/exported preview.</summary>
+    /// <summary>Подготавливает фактический XPS без печати по тому же пути растра и компоновки, что Submit, для проверок точности и экспортируемого просмотра.</summary>
     /// <remarks>Does not itself grant Print authority; caller must pass a live native Print preparation and captured printer surface.</remarks>
     public async ValueTask PrepareXpsAsync(IPreparedRasterPrint preparation, PrintSurface surface, Stream destination, CancellationToken token,
         PrintSurface? landscapeSurface = null)
@@ -132,7 +132,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
         }
     }
 
-    /// <summary>Retries only this adapter's temporary-file release. A confirmed job is never submitted again.</summary>
+    /// <summary>Повторяет только освобождение временных файлов адаптера. Подтверждённое задание повторно не отправляется.</summary>
     public async ValueTask<bool> RetryCleanupAsync(CancellationToken token)
     {
         await preparationGate.WaitAsync(token).ConfigureAwait(false);
@@ -147,7 +147,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
         catch { return false; }
     }
 
-    /// <summary>Composition drains its delivery coordinator first, then awaits staging cleanup. Failure is explicitly retryable.</summary>
+    /// <summary>Сборка зависимостей сначала завершает координатор доставки, затем ожидает очистку промежуточного хранения. Ошибку можно явно повторить.</summary>
     public async ValueTask DisposeAsync()
     {
         await preparationGate.WaitAsync().ConfigureAwait(false);

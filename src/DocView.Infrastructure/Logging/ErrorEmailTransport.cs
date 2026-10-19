@@ -3,14 +3,14 @@ using MimeKit;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Asynchronous notification delivery port; simulators never contact a production mailbox.</summary>
+/// <summary>Интерфейс асинхронной доставки уведомлений; имитаторы не обращаются к рабочему почтовому ящику.</summary>
 public interface IErrorEmailTransport
 {
-    /// <summary>Sends one bounded report with cancellation/deadline. A failed acknowledgement must not cause automatic retries.</summary>
+    /// <summary>Отправляет ограниченный отчёт с отменой и сроком. Неуспешное подтверждение не вызывает автоматических повторов.</summary>
     Task SendAsync(ErrorEmailReport report, CancellationToken token);
 }
 
-/// <summary>Standard MailKit SMTP/TLS adapter for explicitly configured production diagnostics.</summary>
+/// <summary>Стандартный адаптер MailKit SMTP/TLS для явно настроенной рабочей диагностики.</summary>
 /// <remarks>Called only by the common engine's single email consumer. Owns/disposes one client/message per attempt;
 /// genuine async connect/auth/send/disconnect, required TLS/default certificate validation and ten-second transport
 /// timeout. The queue supplies its deadline token. Credentials are read from DOCVIEW_ERROR_MAIL_USER/PASSWORD;

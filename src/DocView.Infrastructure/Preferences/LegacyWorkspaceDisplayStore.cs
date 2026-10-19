@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace DocView.Infrastructure;
 
-/// <summary>First-launch read-only legacy layout import into the existing bounded JSON display store.</summary>
+/// <summary>Импорт прежней компоновки при первом запуске только чтением в существующее ограниченное JSON-хранилище отображения.</summary>
 /// <remarks>Uses only current-user local registry. A present JSON always wins, including malformed JSON
 /// (the presentation retains defaults and warns). Registry values are never written/deleted and no document
 /// identity, path, page/scroll, authorization context, credential or DB setting is imported.

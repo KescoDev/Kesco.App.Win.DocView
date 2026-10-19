@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Owned single SMTP consumer of durable notices. Atomic claims prevent concurrent renderer delivery.</summary>
+/// <summary>Собственный единственный обработчик SMTP устойчивых уведомлений. Атомарный захват исключает одновременную доставку несколькими средствами отрисовки.</summary>
 internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
 {
     private readonly string directory;

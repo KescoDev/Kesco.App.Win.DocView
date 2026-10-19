@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Full-artifact author catalog sharing bounded rendering admission, cancellation and protected file lifetime.</summary>
+/// <summary>Каталог авторов всего артефакта с общими ограниченными допуском отрисовки, отменой и сроком защищённого файла.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -40,7 +40,7 @@ public sealed partial class ProcessEditingArtifactProvider
         }
         return ReadGroupsCoreAsync(artifact, target, indices, validationOnly, token);
     }
-    /// <summary>Owns native read registration/admission until completion; closing the source cancels before private-file cleanup.</summary>
+    /// <summary>Удерживает регистрацию и допуск чтения библиотеки до завершения; закрытие источника отменяет работу до очистки закрытого файла.</summary>
     private async Task<ImmutableHashSet<string>> ReadGroupsCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target, int[] indices,
         int[] validationOnly, CancellationToken token)
     {

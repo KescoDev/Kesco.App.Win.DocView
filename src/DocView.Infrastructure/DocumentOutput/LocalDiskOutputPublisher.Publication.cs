@@ -220,7 +220,7 @@ public sealed partial class LocalDiskOutputPublisher
         }
     }
 
-    /// <summary>Explicitly reconciles a retained local attempt using pinned volume/file identity and streamed SHA256, not Exists/length alone.</summary>
+    /// <summary>Явно сверяет удержанную локальную попытку по закреплённой идентичности тома и файла и потоковому SHA256, а не только Exists и длине.</summary>
     /// <remarks>No publication replay or target deletion. A missing proof remains Unknown; successful reconciliation
     /// then permits workflow cleanup recovery. This is process-local evidence, not crash-durable or remote SQL parity.</remarks>
     public Task<DiskPublicationOutcome> ReconcileAsync(Guid operationId, Guid itemId, CancellationToken cancellationToken = default) =>

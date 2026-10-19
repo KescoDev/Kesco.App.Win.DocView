@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Legacy archive naming rule from DocumentEnvironment.GetFileNameFromID; used only by the file adapter and fixture tools.</summary>
+/// <summary>Прежнее правило архивных имён DocumentEnvironment.GetFileNameFromID; используется только файловым адаптером и инструментами тестовых данных.</summary>
 public static class ArchiveImagePath
 {
-    /// <summary>Builds an ID-derived path inside a configured root; file extensions are restricted to supported document formats.</summary>
+    /// <summary>Строит путь по идентификатору внутри настроенного корня; расширения ограничены поддерживаемыми форматами документов.</summary>
     public static string Resolve(string root, int imageId, string format)
     {
         if (imageId <= 0 || !Path.IsPathFullyQualified(root)) throw new ArgumentException("Invalid archive location.");

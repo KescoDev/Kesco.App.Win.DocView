@@ -6,7 +6,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Duplicates a borrowed read handle only into this job-owned worker; child termination closes the duplicate on every path.</summary>
+    /// <summary>Дублирует заимствованный дескриптор чтения только в собственный рабочий процесс задания; завершение ребёнка закрывает дубликат при любом пути.</summary>
     internal Task<PreparedEditingSource> PrepareHeldAsync(FileStream source, string preparedPath, string format, long bytes, CancellationToken token)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();

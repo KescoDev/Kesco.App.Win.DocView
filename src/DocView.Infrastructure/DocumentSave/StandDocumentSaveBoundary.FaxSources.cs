@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class StandDocumentSaveBoundary
 {
-    /// <summary>Registers this provider's actual sealed TIFF/PDF as a persistent private fax fixture source.</summary>
+    /// <summary>Регистрирует фактический защищённый TIFF/PDF поставщика как постоянный закрытый тестовый источник факса.</summary>
     /// <remarks>Trusted stand composition only. Caller retains its source lease through this awaited task.
     /// Catalog intent precedes the one worker copy; independent verification precedes Sealed. Existing
     /// intent is verified only, never recopied. Uncertainty retains catalog/file evidence. Fixture sources
@@ -61,7 +61,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Captures the exact acknowledged persistent fixture source without opening pixels or changing state.</summary>
+    /// <summary>Фиксирует точный подтверждённый постоянный тестовый источник без открытия пикселей и изменения состояния.</summary>
     public Task<AcquiredFaxDocumentSaveSource?> ReadFaxSourceAsync(DocumentReadContext origin, DocumentSaveFax fax, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(origin); ArgumentNullException.ThrowIfNull(fax);
@@ -96,7 +96,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Matches every immutable acquisition/default/source field against actual private authority.</summary>
+    /// <summary>Сопоставляет каждое неизменное поле получения, исходных значений и источника с фактическими закрытыми полномочиями.</summary>
     private StandFaxSource RequireFaxSource(StandSaveCatalog state, AcquiredFaxDocumentSaveSource source)
     {
         source.Validate(); RequireOrigin(state, source.Capture.Facts.Origin);

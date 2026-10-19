@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Late-file consumer of an authorized per-folder source factory; no guessed SQL/server path or UI reopen.</summary>
+/// <summary>Обработчик запоздавшего файла разрешённой фабрики источников папок без угаданных путей SQL и сервера и повторного открытия интерфейсом.</summary>
 /// <remarks>Composition resolves actual configured FaxPath/folder accessibility and current operator authority.
 /// Factory transfers an exclusive source owner. Single-basename metadata lookup avoids a full folder scan;
 /// twelve bounded probes account for incomplete/locked writes. Caller holds both source and read until dispose.</remarks>

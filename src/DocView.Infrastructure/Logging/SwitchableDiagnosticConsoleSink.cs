@@ -3,7 +3,7 @@ using Serilog.Events;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One switchable destination of the existing sanitized async console consumer.</summary>
+/// <summary>Одно переключаемое назначение существующего безопасного асинхронного консольного обработчика.</summary>
 /// <remarks>Never reconfigures the file logger or borrows/terminates a parent terminal.</remarks>
 internal sealed class SwitchableDiagnosticConsoleSink(Action<string> failure, ILogEventSink? fixture = null) : ILogEventSink, IDisposable
 {

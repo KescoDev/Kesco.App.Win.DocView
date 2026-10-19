@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Browser bootstrap capability for one desktop lookup; never serialize or log the capability as diagnostic data.</summary>
+/// <summary>Начальная возможность доступа браузера одного выбора приложения; не сериализуется и не журналируется как диагностика.</summary>
 /// <remarks>The View owns/disposes this endpoint when its captured draft closes/changes. Capability is delivered only
 /// through the configured browser bootstrap, never in a remote URI query. Session selection itself grants no permissions.</remarks>
 public sealed class WebSelectionEndpoint:IAsyncDisposable
@@ -17,15 +17,15 @@ public sealed class WebSelectionEndpoint:IAsyncDisposable
     private readonly Action<WebSelectionEndpoint> release;
     private readonly byte[] capability;
     private int released;
-    /// <summary>Captured application session, owned until this endpoint closes.</summary>
+    /// <summary>Зафиксированный сеанс приложения во владении до закрытия этой конечной точки.</summary>
     public WebSelectionSession Session {get;}
-    /// <summary>Session route for the browser protocol; does not include any secret.</summary>
+    /// <summary>Маршрут сеанса протокола браузера без секретов.</summary>
     public Uri CallbackUri {get;}
-    /// <summary>Exact allowed page origin; wildcard CORS is never used.</summary>
+    /// <summary>Точный разрешённый источник страницы; CORS с подстановочным знаком не используется.</summary>
     public string Origin {get;}
-    /// <summary>Secret capability delivered to the authorized page; must never enter logs, URLs or an arbitrary JS host object.</summary>
+    /// <summary>Секретная возможность доступа для разрешённой страницы; не попадает в журналы, URL и произвольный объект JavaScript.</summary>
     public string Capability=>Convert.ToHexString(capability);
-    /// <summary>Legacy cookie-only endpoint; no HTTP listener or page-facing callback is required.</summary>
+    /// <summary>Прежняя конечная точка только cookie; HTTP-слушатель и доступный странице обратный вызов не требуются.</summary>
     public bool CookieResponseOnly { get; }
     internal WebSelectionEndpoint(LoopbackWebSelectionListener owner,WebSelectionSession session,Uri callback,string origin)
     {release=owner.Release;Session=session;CallbackUri=callback;Origin=origin;capability=RandomNumberGenerator.GetBytes(32);}
@@ -42,7 +42,7 @@ public sealed class WebSelectionEndpoint:IAsyncDisposable
         try{return CryptographicOperations.FixedTimeEquals(capability,Convert.FromHexString(value));}
         catch(FormatException){return false;}
     }
-    /// <summary>Native browser return channel: same captured Application validation as HTTP, with independent capability/origin checks.</summary>
+    /// <summary>Обратный канал системного браузера: та же зафиксированная проверка Application, что HTTP, с независимыми проверками возможности доступа и источника.</summary>
     /// <remarks>Owned browser consumer calls this for main-frame proposals; no browser implementation enters Application.
     /// The owner still disposes this endpoint on draft change/close. Caller owns and awaits the returned task.</remarks>
     public Task<WebSelectionReply> SubmitEmbeddedAsync(Guid sessionId,string actualOrigin,string capability,
@@ -59,14 +59,14 @@ public sealed class WebSelectionEndpoint:IAsyncDisposable
         }
         return Session.SubmitAsync(kind,ids,token);
     }
-    /// <summary>Removes the transport capability and cancels pending selection exactly once.</summary>
+    /// <summary>Ровно один раз удаляет транспортную возможность доступа и отменяет ожидающий выбор.</summary>
     public async ValueTask DisposeAsync(){if(Interlocked.Exchange(ref released,1)!=0)return;release(this);
         await Session.DisposeAsync().ConfigureAwait(false);CryptographicOperations.ZeroMemory(capability);}
-    /// <summary>Safe diagnostic representation deliberately omits the capability and page origin.</summary>
+    /// <summary>Безопасное диагностическое представление намеренно исключает возможность доступа и источник страницы.</summary>
     public override string ToString()=>$"WebSelectionEndpoint({Session.Id})";
 }
 
-/// <summary>HTTP listener adapter for the versioned desktop/person/employee callback contract, bound only to IPv4 loopback.</summary>
+/// <summary>Адаптер HTTP-слушателя версионированного контракта обратного вызова приложения, лица и сотрудника, привязанный только к локальному IPv4.</summary>
 /// <remarks>Composition owns Start/Dispose and supplies the application broker's sessions. One accept task and one
 /// bounded consumer own at most sixteen queued requests; overload gets 503, never unbounded handler tasks.
 /// Payloads are at most 16KiB; read/response deadlines are five seconds and application validation has its own deadline.
@@ -85,21 +85,21 @@ public sealed class LoopbackWebSelectionListener:IAsyncDisposable
     private readonly Dictionary<Guid,WebSelectionEndpoint> endpoints=[];
     private Task? accepting,consuming,shutdown;
     private bool started,closed;
-    /// <summary>Loopback-only protocol base; the listener never serves production form HTML.</summary>
+    /// <summary>База протокола только локального интерфейса; слушатель не обслуживает HTML рабочих форм.</summary>
     public Uri BaseUri {get;}
-    /// <summary>Creates an unstarted transport with an explicitly selected high port.</summary>
+    /// <summary>Создаёт незапущенный транспорт с явно выбранным высоким портом.</summary>
     public LoopbackWebSelectionListener(int port,ILogger<LoopbackWebSelectionListener> logger)
     {
         if(port is <1024 or >65535)throw new ArgumentOutOfRangeException(nameof(port));
         this.logger=logger;BaseUri=new($"http://127.0.0.1:{port}/docview/v1/");listener.Prefixes.Add(BaseUri.AbsoluteUri);
     }
-    /// <summary>Binds the existing loopback prefix and starts owned asynchronous network consumers; binding failure is explicit.</summary>
+    /// <summary>Привязывает существующий локальный префикс и запускает собственных асинхронных сетевых обработчиков; ошибка привязки явна.</summary>
     public void Start()
     {
         lock(sync){ObjectDisposedException.ThrowIf(closed,this);if(started)return;listener.Start();started=true;
             consuming=ConsumeAsync();accepting=AcceptAsync();}
     }
-    /// <summary>Registers one trusted desktop session and exact HTTP(S) origin; caller owns the returned endpoint.</summary>
+    /// <summary>Регистрирует один доверенный сеанс приложения и точный источник HTTP(S); возвращённой конечной точкой владеет вызывающая сторона.</summary>
     public WebSelectionEndpoint Register(WebSelectionSession session,Uri origin)
     {
         if(!origin.IsAbsoluteUri||origin.Scheme is not("http" or "https")||origin.UserInfo.Length!=0
@@ -228,7 +228,7 @@ public sealed class LoopbackWebSelectionListener:IAsyncDisposable
         response.Close();
     }
 
-    /// <summary>Stops accepting, invalidates capabilities and observes both owned tasks; concurrent callers share the same cleanup.</summary>
+    /// <summary>Прекращает приём, аннулирует возможности доступа и дожидается обеих собственных задач; одновременные вызовы разделяют очистку.</summary>
     public ValueTask DisposeAsync(){lock(sync)return new(shutdown??=ShutdownAsync());}
     private async Task ShutdownAsync()
     {

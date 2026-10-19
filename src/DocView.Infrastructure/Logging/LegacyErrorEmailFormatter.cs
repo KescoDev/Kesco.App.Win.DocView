@@ -6,7 +6,7 @@ using System.Xml.Xsl;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Applies the original embedded Kesco.Lib.Win.Log Letter.xslt to already sanitized common-engine diagnostics.</summary>
+/// <summary>Применяет исходный встроенный Kesco.Lib.Win.Log Letter.xslt к уже очищенной диагностике общего механизма.</summary>
 /// <remarks>Trusted static stylesheet only, no document(), script or external resolver. This is shared presentation
 /// for every project category, not another collector/transport. Error, Info/Node and Exceptions/Ex/Node preserve
 /// the legacy layout; source messages, SQL text, paths, credentials and personal/environment inventory are omitted.</remarks>

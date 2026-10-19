@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Forwards bounded worker-owned timing facts through the existing structured logger.</summary>
+/// <summary>Передаёт ограниченные измерения рабочего процесса через существующий структурированный журнал.</summary>
 internal static class TiffDiagnosticLogging
 {
     internal static void Write(ILogger logger, TiffRequestDiagnostics? diagnostics, bool targetedFailure = false)

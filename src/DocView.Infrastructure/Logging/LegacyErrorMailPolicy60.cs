@@ -6,16 +6,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit mail intent for migrated DetailedException/LogicalException producers.</summary>
+/// <summary>Явное намерение почты перенесённых исполнителей DetailedException/LogicalException.</summary>
 public interface ILegacyErrorMailIntent60
 {
-    /// <summary>Whether this exception contributes mail permission to its wrapper chain.</summary>
+    /// <summary>Признак добавления этим исключением разрешения почты цепочке его оболочек.</summary>
     bool SendMail { get; }
-    /// <summary>ExternalError/Alarm requires a nonempty workstation domain, as in legacy desktop LogModule.</summary>
+    /// <summary>ExternalError/Alarm требует непустой домен рабочего места, как прежний LogModule приложения.</summary>
     bool ExternalOrAlarm { get; }
 }
 
-/// <summary>Kesco.Log eligibility; never serializes raw messages or exception objects.</summary>
+/// <summary>Допустимость Kesco.Log; исходные сообщения и объекты исключений не сериализует.</summary>
 internal static class LegacyErrorMailPolicy60
 {
     private static readonly int[] ExternalSql = [-2,-1,2,51,53,64,233,10054,10060,10061,11001,17806,17142,17147,17148,17809,18452,18456,1385,4064,7411,229,8645,1205,6005,9002];

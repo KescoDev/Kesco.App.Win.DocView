@@ -3,12 +3,12 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Strict EDID base-block admission for physical editor sizing; unsupported metadata remains unknown.</summary>
+/// <summary>Строгий допуск базового блока EDID для физических размеров редактора; неподдерживаемые метаданные остаются неизвестными.</summary>
 /// <remarks>Used only by the Windows reader after binding the current GDI monitor to its exact PnP instance.
 /// Borrows the bytes; reads no serial/name/extension content and owns no native resources.</remarks>
 internal static class EdidPhysicalDisplay
 {
-    /// <summary>Requires a consistent digital preferred timing at the current native mode before deriving independent axis densities.</summary>
+    /// <summary>Требует согласованную предпочтительную цифровую развёртку текущего собственного режима до определения независимой плотности осей.</summary>
     internal static PhysicalDisplayDensity? Read(ReadOnlySpan<byte> data, string hardwareId, int width, int height, uint rotation)
     {
         if (data.Length < 128 || data.Length > 32768 || data.Length % 128 != 0 ||

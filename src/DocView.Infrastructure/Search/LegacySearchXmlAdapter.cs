@@ -4,7 +4,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Upgrades ten image-distribution families and the DIV-009 work alias using XML nodes, not string replacement.</summary>
+/// <summary>Обновляет десять семейств распространения изображений и рабочий псевдоним через узлы XML, а не замену строк.</summary>
 /// <remarks>
 /// Reference: RepairOldSearchOptions.RepairAllSpreadOutSearchOptions in the legacy Data library.
 /// Used by SearchXmlAnalyzer before the found-search controller's explicit review. Only unambiguous
@@ -15,10 +15,10 @@ namespace DocView.Infrastructure;
 /// </remarks>
 public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
 {
-    /// <summary>Resource bound for an individual saved query, not the number of search results.</summary>
+    /// <summary>Предел ресурсов отдельного сохранённого запроса, а не число результатов поиска.</summary>
     public const int MaximumCharacters = 256 * 1024;
 
-    /// <summary>Old family names and their equivalent distribution bit mask; order matches legacy repair.</summary>
+    /// <summary>Старые имена семейств и равнозначные битовые маски распространения; порядок соответствует прежнему исправлению.</summary>
     private sealed record Family(string Main, string Who, string When, string Mask, bool Negative = false,
         string? Where = null, string? How = null)
     {
@@ -138,7 +138,7 @@ public sealed class LegacySearchXmlAdapter : ILegacySearchXmlAdapter
             changes.AsReadOnly(), warnings.AsReadOnly());
     }
 
-    /// <summary>Known old send modes only; unknown values require review instead of legacy's silent zero mask.</summary>
+    /// <summary>Только известные старые режимы отправки; неизвестные требуют проверки вместо прежней скрытой нулевой маски.</summary>
     private static string? ConvertSendType(string? value) => value?.Trim() switch
     {
         null or "" or "0" or "3" => "9", "1" => "8", "2" => "1", _ => null

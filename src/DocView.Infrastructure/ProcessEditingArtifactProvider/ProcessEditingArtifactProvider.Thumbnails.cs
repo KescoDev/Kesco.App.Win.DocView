@@ -2,5 +2,5 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Additive thumbnail port on the existing finite owned worker/lease provider.</summary>
+/// <summary>Дополнительный интерфейс миниатюр существующего ограниченного поставщика рабочих процессов и источников.</summary>
 public sealed partial class ProcessEditingArtifactProvider : IEditingThumbnailArtifactRenderer { }

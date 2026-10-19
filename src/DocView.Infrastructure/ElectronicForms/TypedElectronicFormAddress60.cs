@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>DBDocsStyle.CreateNewDoc/createAnswerItem_Click parameter spelling and order.</summary>
+/// <summary>Написание и порядок параметров DBDocsStyle.CreateNewDoc/createAnswerItem_Click.</summary>
 public sealed class TypedElectronicFormAddress60 : ITypedElectronicFormAddress60
 {
     public Uri Resolve(TypedElectronicFormTarget60 target, int documentId, int? currentPersonId)

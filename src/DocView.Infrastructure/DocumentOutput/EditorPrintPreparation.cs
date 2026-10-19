@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Original single-image LogPrint and raster producer over exact finished edited pages, never original archive bytes.</summary>
+/// <summary>Исходный единичный LogPrint и подготовка растра точных готовых отредактированных страниц, а не исходных архивных байтов.</summary>
 /// <remarks>Captured pages already contain order/crop/rotation/authored layers. Independent Print rights repeat
 /// before preview, audit and every rendered page. No Download audit/mark, driver guess or automatic resubmission.
 /// Delivery owns render borrows until actual adapter completion; parent close must drain before disposing capture.</remarks>
@@ -19,7 +19,7 @@ public sealed class EditorPrintPreparation(EditorOutputFactsOwner capture, IEdit
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly HashSet<Guid> attempted = [];
     private int borrows; private volatile bool closing;
-    /// <summary>Exact prepared page order and original archive identities solely for audit.</summary>
+    /// <summary>Точный порядок подготовленных страниц и исходные архивные идентификаторы только для аудита.</summary>
     public OutputSelection Selection => capture.Selection;
     private bool Matches(PrintRequest request) => !closing && request is not null && request.Form is null &&
         request.ActorId == capture.Source.Baseline.Properties.ActorId && capture.Matches(request.Selection) &&
@@ -125,7 +125,7 @@ public sealed class EditorPrintPreparation(EditorOutputFactsOwner capture, IEdit
         public async ValueTask ReleaseAsync(CancellationToken token)
         { await owner.gate.WaitAsync(token).ConfigureAwait(false); try { if (!released) { released = true; owner.borrows--; } } finally { owner.gate.Release(); } }
     }
-    /// <summary>Refuses disposal before delivery release; afterwards drains the same captured finished artifact.</summary>
+    /// <summary>Отклоняет освобождение до окончания доставки; затем дожидается освобождения того же зафиксированного готового артефакта.</summary>
     public async ValueTask DisposeAsync()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); await gate.WaitAsync(deadline.Token).ConfigureAwait(false);

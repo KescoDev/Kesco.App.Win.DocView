@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Connects exact local output preparations to the existing finished B13 handle/hold seam.</summary>
+/// <summary>Связывает точные локальные подготовки с существующей границей готовых дескрипторов и удержаний сохранения.</summary>
 /// <remarks>The trusted preparation owner produced these descriptors from the reviewed plan and retains
 /// their original leases until workflow cleanup completes. This immutable binding map owns no files,
 /// does not reopen paths, render, audit or grant rights. The workflow owns each successfully transferred
@@ -15,7 +15,7 @@ public sealed class FinishedLocalDiskOutputSource : IDiskOutputArtifactSource
     private readonly DiskOutputRequest request;
     private readonly ImmutableDictionary<Guid, DocumentSaveArtifact> finished;
 
-    /// <summary>Binds one reviewed local PDF/TIFF batch to its actual sealed, independently owned preparations.</summary>
+    /// <summary>Связывает проверенный локальный набор PDF/TIFF с фактическими защищёнными подготовленными файлами независимого владения.</summary>
     /// <remarks>No I/O or ownership transfer occurs here. Archive/original-file requests, missing/extra items,
     /// aliased artifacts and inconsistent format/page counts are rejected before a borrow can be acquired.</remarks>
     public FinishedLocalDiskOutputSource(ProcessEditingArtifactProvider provider, DiskOutputRequest request,
@@ -43,7 +43,7 @@ public sealed class FinishedLocalDiskOutputSource : IDiskOutputArtifactSource
         finished = bindings.ToImmutable();
     }
 
-    /// <summary>Transfers one provider-verified finished handle atomically, without changing original lease ownership.</summary>
+    /// <summary>Атомарно передаёт готовый дескриптор, проверенный поставщиком, без изменения исходного владения источником.</summary>
     /// <remarks>Provider acquisition has its existing finite deadline and reader reservation. Cancellation or
     /// constructor failure before transfer disposes the borrow; after transfer workflow must release it.
     /// A different request/item cannot reuse this binding even if it repeats the same scalar identifiers.</remarks>

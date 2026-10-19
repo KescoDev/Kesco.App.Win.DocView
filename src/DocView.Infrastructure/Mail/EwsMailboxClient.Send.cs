@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class EwsMailboxClient
 {
-    /// <summary>Creates one draft with all finished attachments, then sends that exact draft and saves a Sent Items copy.</summary>
+    /// <summary>Создаёт один черновик со всеми готовыми вложениями, затем отправляет точный черновик и сохраняет копию в Sent Items.</summary>
     /// <remarks>The DeliveryCoordinator must have persisted its irreversible dispatch barrier before calling.
     /// UID is the original intent, not a new random ID per retry. A missing reply never permits a new send.
     /// EWS/HTTP failure after creating the draft conservatively leaves Unknown; no DeleteItem cleanup is guessed.</remarks>
@@ -75,7 +75,7 @@ public sealed partial class EwsMailboxClient
         catch (Exception error) when (error is not OutOfMemoryException) { return Unknown(draft.IntentId); }
     }
 
-    /// <summary>Queries only the original sent UID and correlates existing business rows; no draft/create/send retry.</summary>
+    /// <summary>Запрашивает только исходный отправленный UID и связывает существующие предметные строки; создание черновика и отправку не повторяет.</summary>
     public async ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token)
     {
         Actor(actorId);

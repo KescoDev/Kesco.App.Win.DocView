@@ -15,7 +15,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Authenticated Windows launch routing, scoped to the owner SID/session/stable product.</summary>
+/// <summary>Подтверждённая маршрутизация запуска Windows в области SID владельца, сеанса и постоянного продукта.</summary>
 /// <remarks>No shared mutex and no foreign-process cleanup. First pipe instance owns the route. Admission
 /// receipts distinguish queued work from execution. A failed/lost acknowledgment never triggers resubmission.</remarks>
 [SupportedOSPlatform("windows")]
@@ -40,7 +40,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         listener = ListenAsync();
     }
 
-    /// <summary>Creates the owned route or reports an existing/inaccessible route; it never falls back to another owner.</summary>
+    /// <summary>Создаёт собственный маршрут либо сообщает существующий или недоступный; к другому владельцу не переходит.</summary>
     public static WindowsLaunchIpc? TryStart(string deploymentRoot, Func<LegacyLaunchRequest, LegacyLaunchReceipt> accept, ILogger logger, Guid? syntheticInvocation = null)
     {
         ArgumentNullException.ThrowIfNull(accept); ArgumentNullException.ThrowIfNull(logger);
@@ -57,7 +57,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         catch { pipe?.Dispose(); throw; }
     }
 
-    /// <summary>Stable product route independent of deployment; explicit synthetic invocations are isolated.</summary>
+    /// <summary>Постоянный маршрут продукта, независимый от поставки; явные искусственные вызовы изолированы.</summary>
     public static string RouteName(string deploymentRoot, Guid? syntheticInvocation = null)
     {
         using var process = Process.GetCurrentProcess(); using var identity = WindowsIdentity.GetCurrent();
@@ -66,7 +66,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
         return LaunchRouteIdentity.Create(owner, process.SessionId, syntheticInvocation);
     }
 
-    /// <summary>Transfers exactly once to an authenticated existing owner. Unknown never means permission to retry.</summary>
+    /// <summary>Передаёт ровно один раз подтверждённому существующему владельцу. Unknown не разрешает повтор.</summary>
     public static async Task<LegacyLaunchReceipt> ForwardAsync(string deploymentRoot, LegacyLaunchRequest request,
         CancellationToken token, TimeSpan? timeout = null, Guid? syntheticInvocation = null)
     {
@@ -174,7 +174,7 @@ public sealed class WindowsLaunchIpc : IAsyncDisposable
             if (identity.User?.Value != expectedSid) throw new LegacyLaunchException("LaunchPeerIdentityRefused");
     }
 
-    /// <summary>Aborts pipe IO and joins the real owned listener; no process or external route is removed.</summary>
+    /// <summary>Прерывает ввод-вывод канала и дожидается собственного действующего слушателя; процесс и внешний маршрут не удаляются.</summary>
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref stopping, 1) == 0) { lifetime.Cancel(); server.Dispose(); }

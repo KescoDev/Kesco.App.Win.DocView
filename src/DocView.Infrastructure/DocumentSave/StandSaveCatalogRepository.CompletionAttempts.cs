@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class StandSaveCatalogRepository
 {
-    /// <summary>Validates bounded historical approvals without treating them as commands or successful completion.</summary>
+    /// <summary>Проверяет ограниченные исторические одобрения, не считая их командами и успешным завершением.</summary>
     private void ValidateCompletionAttempts(StandSaveCatalog state)
     {
         Bound(state.CompletionAttempts, MaximumOperations);
@@ -41,7 +41,7 @@ internal sealed partial class StandSaveCatalogRepository
         }
     }
 
-    /// <summary>Requires exact immutable history and a separate effects-free approval publication against actual full current facts.</summary>
+    /// <summary>Требует точной неизменной истории и отдельной публикации одобрения без действий относительно фактических полных текущих сведений.</summary>
     private static void PreserveCompletionAttempts(StandSaveCatalog before, StandSaveCatalog after)
     {
         var next = after.CompletionAttempts.ToDictionary(value => value.AttemptId);

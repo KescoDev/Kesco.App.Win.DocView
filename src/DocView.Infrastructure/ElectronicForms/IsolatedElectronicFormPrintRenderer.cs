@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Real owned Report2005 worker/import bridge; parent reauthorizes actual source before and after native decoding.</summary>
+/// <summary>Реальная управляемая передача Report2005 между рабочим процессом и импортом; родитель перепроверяет фактический источник до и после декодирования формата.</summary>
 public sealed class IsolatedElectronicFormPrintRenderer(NativePrintProcess process, ProcessEditingArtifactProvider artifacts,
     IElectronicFormPrintFactsReader reader, string? endpoint, IEnumerable<string> allowedOrigins, ILogger? logger = null)
     : IElectronicFormPrintRenderer

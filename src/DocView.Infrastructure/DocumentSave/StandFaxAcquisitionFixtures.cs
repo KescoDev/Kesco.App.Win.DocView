@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit synthetic fax-file provisioning for one actual standalone runtime, never a user save adapter.</summary>
+/// <summary>Явное предоставление искусственных файлов факсов одной фактической отдельной среде, а не пользовательский адаптер сохранения.</summary>
 /// <remarks>Trusted composition supplies absolute TIF/PDF fixture paths. One consumer/sixteen waiting jobs,
 /// five-minute deadline including wait. Actual facts/source evidence is private and persistent; repeats verify
 /// the sealed source without reopening input. Original files are never deleted. Runtime owns cancel/drain;
@@ -25,7 +25,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
     private readonly Task consumer;
     private Task? shutdown;
 
-    /// <summary>Borrows the fully initialized runtime's exact namespace/provider/boundary; construction performs no file IO.</summary>
+    /// <summary>Заимствует точные пространство, поставщика и границу полностью инициализированной среды; создание не выполняет файловый ввод-вывод.</summary>
     internal StandFaxAcquisitionFixtures(SimulatorDocumentContext context, StandDocumentSaveBoundary boundary,
         ProcessEditingArtifactProvider provider, ILogger<StandFaxAcquisitionFixtures> logger)
     {
@@ -35,7 +35,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger)); consumer = Task.Run(ConsumeAsync);
     }
 
-    /// <summary>Queues explicit stand registration; source identity must remain pinned across restart/lost responses.</summary>
+    /// <summary>Ставит явную регистрацию стенда в очередь; идентичность источника сохраняется при перезапуске и потере ответов.</summary>
     /// <remarks>Repeating an acknowledged source verifies its original descriptor and ignores the input pathname.
     /// Unsealed prior evidence refuses another copy. Success owns no working lease; source stays with the durable store.</remarks>
     public Task<AcquiredFaxDocumentSaveSource> RegisterAsync(Guid sourceId, DocumentFaxSaveFacts facts,
@@ -58,7 +58,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
         }
     }
 
-    /// <summary>Owns all admitted jobs through finite preparation/publication/cleanup, including queue expiry and shutdown.</summary>
+    /// <summary>Владеет всеми принятыми заданиями до завершения ограниченных подготовки, публикации и очистки, включая истечение очереди и закрытие.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
@@ -100,7 +100,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
         }
     }
 
-    /// <summary>Uses existing fact/source CAS and actual inspected provider ownership; only a genuinely new source owns the copy.</summary>
+    /// <summary>Использует существующую условную замену сведений и источника и фактическое проверенное владение поставщика; только действительно новый источник владеет копией.</summary>
     private async Task<AcquiredFaxDocumentSaveSource> RegisterCoreAsync(Job job, CancellationToken token)
     {
         var facts = await boundary.RegisterFaxAcquisitionAsync(job.Facts, token).ConfigureAwait(false);
@@ -133,7 +133,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
         }
     }
 
-    /// <summary>Closes admission and joins the consumer before runtime closes its borrowed provider; durable evidence is untouched.</summary>
+    /// <summary>Закрывает допуск и дожидается обработчика до закрытия заимствованного поставщика средой; устойчивые подтверждения не меняются.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion;
@@ -151,7 +151,7 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
         catch (Exception error) { completion.TrySetException(error); }
     }
 
-    /// <summary>Private queued fixture input; paths and fact values never enter record diagnostics.</summary>
+    /// <summary>Закрытый ввод тестовых данных очереди; пути и значения сведений не попадают в диагностику записей.</summary>
     private sealed record Job(Guid SourceId, DocumentFaxSaveFacts Facts, string Path, CancellationToken Token)
     {
         internal long AcceptedAt { get; } = Stopwatch.GetTimestamp();

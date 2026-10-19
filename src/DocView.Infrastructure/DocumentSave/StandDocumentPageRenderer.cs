@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Lazy read-only viewer for operation-named standalone content with one owned immutable working source.</summary>
+/// <summary>Отложенный просмотр отдельного содержимого по имени операции только для чтения с единственным собственным неизменным рабочим источником.</summary>
 /// <remarks>Composition pins the explicit catalog context and owns this renderer before its borrowed B12 provider.
 /// One active/eight waiting calls, two-minute overall deadline with caller cancellation; workers retain existing
 /// job/time bounds. No full-page pixel cache, SQL, replication or canonical deletion. Full-page requests independently
@@ -113,7 +113,7 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
     }
 
-    /// <summary>Releases only this viewer's working copy; canonical archive content is never removed.</summary>
+    /// <summary>Освобождает только рабочую копию данного просмотрщика; окончательное содержимое архива не удаляется.</summary>
     private async Task ReleaseSourceAsync()
     {
         if (source is null) return;
@@ -122,7 +122,7 @@ public sealed class StandDocumentPageRenderer(StandDocumentSaveBoundary owner, S
         source = null; sourceImage = null; binding = null;
     }
 
-    /// <summary>Cancels/drains finite owned render work before releasing its source; borrowed provider remains composition-owned.</summary>
+    /// <summary>Отменяет собственную ограниченную отрисовку и дожидается её до освобождения источника; заимствованный поставщик остаётся у сборки зависимостей.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync) return new(shutdown ??= DrainAsync());

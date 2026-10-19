@@ -10,7 +10,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Optional Windows monitor physical metadata, separate from portable editor geometry and WPF logical DPI.</summary>
+/// <summary>Необязательные физические метаданные монитора Windows, отдельные от переносимой геометрии редактора и логического DPI WPF.</summary>
 /// <remarks>Reads only current-session display metadata and the exact monitor's protected HKLM EDID value.
 /// Enumeration is capped at 32 adapters/two bindings, the binary value at 32 KiB, and all handles are owned/disposed
 /// within one off-UI call. Remote/mirrored/ambiguous/unsupported displays return unknown. Caller serializes requests
@@ -19,7 +19,7 @@ namespace DocView.Infrastructure;
 [SupportedOSPlatform("windows")]
 public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysicalDisplayReader> logger) : IPhysicalDisplayReader
 {
-    /// <summary>Runs bounded synchronous OS metadata calls on an owned worker, never on the View's Dispatcher.</summary>
+    /// <summary>Выполняет ограниченные синхронные вызовы метаданных ОС в собственном рабочем потоке, а не Dispatcher представления.</summary>
     public async Task<PhysicalDisplayDensity?> ReadAsync(PhysicalDisplayRegion region, CancellationToken cancellationToken)
     {
         region.Validate(); var operation = Guid.NewGuid(); long started = Stopwatch.GetTimestamp();
@@ -45,7 +45,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         }
     }
 
-    /// <summary>Captures and then rechecks the exact monitor binding/mode; no name or serial leaves this adapter.</summary>
+    /// <summary>Фиксирует и перепроверяет точные привязку и режим монитора; имя и серийный номер не выходят из адаптера.</summary>
     private static PhysicalDisplayDensity? Read(PhysicalDisplayRegion region, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -69,7 +69,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         return density is not null && currentHandle == handle && TryBinding(handle, bounds, token, out var after) && after == first ? density : null;
     }
 
-    /// <summary>Rejects spanning viewports, unknown adapter state, multiple monitor bindings and inconsistent desktop mode.</summary>
+    /// <summary>Отклоняет области на нескольких мониторах, неизвестное состояние адаптера, несколько привязок мониторов и несогласованный режим рабочего стола.</summary>
     private static bool TryBinding(nint monitor, Native.Rectangle bounds, CancellationToken token, out Binding binding)
     {
         binding = default; var info = Native.MonitorInfo.Create();
@@ -99,7 +99,7 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
         binding = new(info.Device, panel.Id, mode.Width, mode.Height, mode.Rotation); return true;
     }
 
-    /// <summary>Size-probes a binary EDID value before allocation; a changed size/type fails instead of retrying unboundedly.</summary>
+    /// <summary>Определяет размер двоичного EDID до выделения памяти; изменение размера и типа вызывает отказ без неограниченного повтора.</summary>
     private static byte[]? ReadBinary(SafeRegistryHandle handle)
     {
         uint size = 0;
@@ -112,10 +112,10 @@ public sealed partial class WindowsPhysicalDisplayReader(ILogger<WindowsPhysical
     [GeneratedRegex(@"\A\\\\\?\\DISPLAY#([A-Z]{3}[0-9A-F]{4})#([A-Z0-9&_-]{1,100})#\{E6F07B5F-EE97-4A90-B076-33F57BF4EAA7\}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 100)]
     private static partial Regex MonitorInterface();
 
-    /// <summary>Transient equality evidence for rechecking display topology; never published, cached or logged.</summary>
+    /// <summary>Временное подтверждение равенства для перепроверки топологии экранов; не выдаётся, не кэшируется и не журналируется.</summary>
     private readonly record struct Binding(string Device, string Interface, uint Width, uint Height, uint Rotation);
 
-    /// <summary>Win32 ABI definitions only; no GDI context or unmanaged resource ownership.</summary>
+    /// <summary>Только определения ABI Win32 без владения контекстом GDI и неуправляемыми ресурсами.</summary>
     private static class Native
     {
         [StructLayout(LayoutKind.Sequential)]

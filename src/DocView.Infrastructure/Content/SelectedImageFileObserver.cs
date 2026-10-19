@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Event-only local archive-file invalidations for one selected View; forwards hints into its existing notification queue.</summary>
+/// <summary>Событийные уведомления об устаревании локальных архивных файлов одного выбранного представления; направляет их в существующую очередь уведомлений.</summary>
 /// <remarks>Composition/View owns this observer. A capacity-one selection queue coalesces replacements; one owned consumer
 /// reads authorized copy metadata and registers at most sixteen local fixed-drive watchers off the Dispatcher.
 /// No remote watcher, periodic timer, file byte read or replication is performed. Every hint is only invalidation,
@@ -27,11 +27,11 @@ public sealed class SelectedImageFileObserver:IAsyncDisposable
     private bool closed;
     private Task? disposal;
 
-    /// <summary>Creates an idle observer; producer supplies actual current selection, not paths from the UI.</summary>
+    /// <summary>Создаёт бездействующего наблюдателя; отправитель предоставляет фактический текущий выбор, а не пути интерфейса.</summary>
     public SelectedImageFileObserver(IArchiveLocationProvider locations,Action<DatabaseNotification> publish,ILogger logger)
     {this.locations=locations;this.publish=publish;this.logger=logger;consumer=ConsumeAsync();}
 
-    /// <summary>Updates the current immutable scope/image and cancels a superseded lookup without creating a Task per event.</summary>
+    /// <summary>Обновляет текущие неизменные область и изображение и отменяет устаревший поиск без отдельной Task на событие.</summary>
     public void Select(DocumentReadContext? context,DocumentImageMetadata? image)
     {
         CancellationTokenSource? cancel;
@@ -46,7 +46,7 @@ public sealed class SelectedImageFileObserver:IAsyncDisposable
         CancelLookup(cancel);changes.Writer.TryWrite(true);
     }
 
-    /// <summary>Serial lookup/watcher owner; FileSystemWatcher callbacks only enqueue current-document hints.</summary>
+    /// <summary>Последовательный владелец поиска и наблюдателя; обработчики FileSystemWatcher только ставят уведомления текущего документа в очередь.</summary>
     private async Task ConsumeAsync()
     {
         var watchers=new List<FileSystemWatcher>();
@@ -101,10 +101,10 @@ public sealed class SelectedImageFileObserver:IAsyncDisposable
         lock(sync){if(closed||wanted?.Generation!=selection.Generation)return;}
         publish(new(DatabaseNotificationKind.Document,DocumentId:selection.Image.DocumentId));
     }
-    /// <summary>Selection can supersede a lookup just as its sole consumer disposes the old token source.</summary>
+    /// <summary>Выбор может сменить поиск одновременно с освобождением прежнего источника отмены его единственным обработчиком.</summary>
     private static void CancelLookup(CancellationTokenSource? source)
     {try{source?.Cancel();}catch(ObjectDisposedException){/* The consumer already completed this obsolete lookup. */}}
-    /// <summary>Stops producers and observes metadata/watcher teardown; no watcher outlives its document View.</summary>
+    /// <summary>Останавливает отправителей и дожидается освобождения метаданных и наблюдателя; наблюдатель не переживает представление документа.</summary>
     public ValueTask DisposeAsync(){lock(sync){closed=true;return new(disposal??=Task.Run(DisposeCoreAsync));}}
     private async Task DisposeCoreAsync(){await lifetime.CancelAsync().ConfigureAwait(false);changes.Writer.TryComplete();await consumer.ConfigureAwait(false);}
     private sealed record Selection(DocumentReadContext Context,DocumentImageMetadata Image,long Generation);

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One exact held UDC callback through native TIFF inspection, capture-only review and original B13 submission.</summary>
+/// <summary>Один точный удерживаемый ответ UDC через проверку TIFF средствами формата, проверку только фиксации и исходную отправку сохранения.</summary>
 /// <remarks>Caller independently establishes printer profile/job/callback authority and owns the original stream.
 /// This producer borrows ports, owns an existing provider snapshot/finished hold/registration, and never moves or
 /// deletes the original. Close follows UdcReturnWorkflow drain; retained cleanup is retryable. No second save store
@@ -26,7 +26,7 @@ public sealed class HeldUdcSaveRequestFactory : IUdcSaveRequestFactory, IAsyncDi
     private EditingImportChoice? registration;
     private bool closing, attempted;
 
-    /// <summary>Binds an externally established exact callback and borrowed read-only object handle; performs no I/O.</summary>
+    /// <summary>Связывает внешне установленный точный ответ и заимствованный дескриптор объекта только для чтения без ввода-вывода.</summary>
     public HeldUdcSaveRequestFactory(ProcessEditingArtifactProvider provider, UdcReturnRequest captured, FileStream heldSource,
         DocumentSaveBackend backend, Func<UdcReturnRequest, LocalDocumentSaveSource, CancellationToken, Task<DocumentSaveRequest?>> review,
         ILogger<HeldUdcSaveRequestFactory>? logger = null)
@@ -42,7 +42,7 @@ public sealed class HeldUdcSaveRequestFactory : IUdcSaveRequestFactory, IAsyncDi
         this.logger = logger ?? NullLogger<HeldUdcSaveRequestFactory>.Instance;
     }
 
-    /// <summary>Original reviewed request for existing-owner recovery; not a native restart or permission token.</summary>
+    /// <summary>Исходный проверенный запрос для восстановления существующего владельца; не реальный перезапуск и не токен прав.</summary>
     public DocumentSaveRequest? CapturedRequest { get; private set; }
 
     /// <inheritdoc />
@@ -99,7 +99,7 @@ public sealed class HeldUdcSaveRequestFactory : IUdcSaveRequestFactory, IAsyncDi
         finally { gate.Release(); }
     }
 
-    /// <summary>Stops/joins factory work and releases only owned registrations/holds/snapshots; repeated close retries unfinished steps.</summary>
+    /// <summary>Останавливает работу фабрики, дожидается её и освобождает только собственные регистрации, удержания и снимки; повторное закрытие повторяет незавершённые шаги.</summary>
     public async ValueTask DisposeAsync()
     {
         using var correlation = DiagnosticOperationScope.Begin(logger, captured.IntentId);
@@ -122,7 +122,7 @@ public sealed class HeldUdcSaveRequestFactory : IUdcSaveRequestFactory, IAsyncDi
         finally { gate.Release(); }
     }
 
-    /// <summary>Closed phase codes and actual exceptions enter the common redaction pipeline; callback names/paths never do.</summary>
+    /// <summary>Замкнутые коды фаз и фактические исключения проходят общий механизм скрытия чувствительных данных; имена и пути ответа не передаются.</summary>
     private void Trace(string step, string outcome, long elapsed, Exception? error = null)
     {
         try

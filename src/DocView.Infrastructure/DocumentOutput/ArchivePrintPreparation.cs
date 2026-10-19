@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One captured native archive image under independent Print rights and original single-image LogPrint.</summary>
+/// <summary>Одно зафиксированное реальное архивное изображение с независимыми правами Print и исходным единичным LogPrint.</summary>
 /// <remarks>The window owns the immutable source lease. Prepared deliveries borrow it until awaited driver
 /// completion; close must drain DeliveryCoordinator before disposal. No Download audit, source modification,
 /// full-page cache, fabricated printer/job or automatic print retry. Each read/render has a finite deadline.
@@ -54,10 +54,10 @@ public sealed class ArchivePrintPreparation : IPrintPreparation, IAsyncDisposabl
             [new(lease.Id, pages.Length)], OutputPageChoice.All, [])]);
     }
 
-    /// <summary>Exact immutable page inventory captured before the settings window opens; not transport authority.</summary>
+    /// <summary>Точный неизменный перечень страниц до открытия окна настроек; не транспортные полномочия.</summary>
     public OutputSelection Selection { get; }
 
-    /// <summary>Reads a current native image and transfers one held source into this owner; failure cleans only that hold.</summary>
+    /// <summary>Читает текущее реальное изображение и передаёт удерживаемый источник владельцу; ошибка очищает только это удержание.</summary>
     public static async Task<ArchivePrintPreparation> OpenAsync(IEditingArtifactProvider provider,
         IEditingArtifactRenderer renderer, IEditingArtifactCacheValidator validator,
         IDocumentContentReader content, DocumentPropertyService properties, DocumentReleaseAdmission admission,

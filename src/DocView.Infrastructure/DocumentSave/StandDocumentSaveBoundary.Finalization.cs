@@ -71,7 +71,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Publishes selected editable persons while retaining derived/signed rows and monotonic actual row IDs.</summary>
+    /// <summary>Публикует выбранных редактируемых лиц с сохранением производных и подписанных строк и монотонных фактических идентификаторов строк.</summary>
     private async Task<StandCatalogRevision> CompletePersonsAsync(StandCatalogRevision current, StandCatalogOperation operation,
         DocumentPropertyDraft draft, ImmutableArray<DocumentPropertyIssue> confirmations, CancellationToken token)
     {
@@ -125,7 +125,7 @@ public sealed partial class StandDocumentSaveBoundary
         return await repository.WriteObservedAsync(current, nextState, token).ConfigureAwait(false);
     }
 
-    /// <summary>Rechecks each captured target and publishes only explicit direct relations, bases before results.</summary>
+    /// <summary>Перепроверяет каждую зафиксированную цель и публикует только явные прямые связи: основания перед результатами.</summary>
     private async Task<StandCatalogRevision> CompleteLinksAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token,
         ImmutableArray<StandCatalogLinkIntent>? approvedLinks = null)
     {
@@ -151,7 +151,7 @@ public sealed partial class StandDocumentSaveBoundary
         { Completed = operation.Completed | DocumentSaveRequiredSteps.Links, Proof = operation.Proof with { Links = expected.ToImmutable() } }, token).ConfigureAwait(false);
     }
 
-    /// <summary>Publishes one monotonic private operation revision against the exact observed catalog digest.</summary>
+    /// <summary>Публикует одну монотонную закрытую версию операции относительно точного наблюдаемого хеша каталога.</summary>
     private Task<StandCatalogRevision> PublishOperationAsync(StandCatalogRevision current, StandCatalogOperation operation, CancellationToken token) =>
         repository.WriteObservedAsync(current, current.State with
         { Revision = checked(current.State.Revision + 1), Operations = current.State.Operations.SetItem(Index(current.State.Operations, x => x.OperationId == operation.OperationId), operation) }, token);

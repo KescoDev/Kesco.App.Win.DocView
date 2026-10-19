@@ -3,40 +3,40 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Immutable startup policy shared by the sole DocView collection pipeline.</summary>
+/// <summary>Неизменные начальные правила единственного пути сбора журналов DocView.</summary>
 /// <remarks>Composition loads the bounded Logging section before WPF. No reload timer or dynamic sink activation.
 /// Invalid settings yield safe defaults plus issue codes; raw configuration is never logged.</remarks>
 public sealed record DocViewLoggingOptions
 {
-    /// <summary>Default level and longest category-prefix overrides using standard Microsoft level names.</summary>
+    /// <summary>Уровень по умолчанию и переопределения по самому длинному началу категории со стандартными именами уровней Microsoft.</summary>
     public IReadOnlyDictionary<string, LogLevel> Levels { get; init; } = new Dictionary<string, LogLevel> { { "Default", LogLevel.Information } };
-    /// <summary>Local directory beside the host executable, including single-file deployments; CLI/env may override.</summary>
+    /// <summary>Локальный каталог рядом с исполняемым файлом, включая однофайловую поставку; командная строка и окружение могут переопределить.</summary>
     public string Directory { get; init; } = Path.Combine(AppContext.BaseDirectory, "logs");
-    /// <summary>Size rotation within each dated directory; null explicitly keeps one unlimited daily file.</summary>
+    /// <summary>Разделение по размеру внутри каталогов дат; null явно сохраняет один неограниченный файл в день.</summary>
     public long? FileSizeLimitBytes { get; init; } = 10 * 1024 * 1024;
-    /// <summary>Optional advanced per-day part limit; null retains every part throughout the configured days.</summary>
+    /// <summary>Необязательный дополнительный предел частей в день; null сохраняет все части в пределах настроенных дней.</summary>
     public int? RetainedFileCount { get; init; }
-    /// <summary>Retained local calendar days including today, cleaned on open/day change without a timer.</summary>
+    /// <summary>Число сохраняемых местных календарных дней, включая сегодня; очистка при открытии и смене дня без таймера.</summary>
     public int RetentionDays { get; init; } = 3;
-    /// <summary>Raw bounded local diagnostics by default; false explicitly selects protected file values.</summary>
+    /// <summary>Исходная ограниченная локальная диагностика по умолчанию; false явно выбирает защищённые значения файлового журнала.</summary>
     public bool DisableAnonymization { get; init; } = true;
-    /// <summary>Independent UI flag; disabling notifications does not disable admitted error logging.</summary>
+    /// <summary>Независимый признак интерфейса; отключение уведомлений не отключает допущенную запись ошибок.</summary>
     public bool ShowSqlNotifications { get; init; } = true;
     internal Guid ApplicationInstanceId { get; init; } = Guid.NewGuid();
-    /// <summary>Explicit process-launch diagnostic console; independent Debug threshold and bounded queue.</summary>
+    /// <summary>Явная диагностическая консоль запуска процесса с независимым порогом Debug и ограниченной очередью.</summary>
     public bool DebugConsole { get; init; }
-    /// <summary>Pending event capacity; overflow drops/counts events rather than blocking producers.</summary>
+    /// <summary>Ёмкость ожидающих событий; переполнение отбрасывает и считает события, не блокируя отправителей.</summary>
     public int QueueCapacity { get; init; } = 1024;
-    /// <summary>Independent optional terminal queue; never consumes the file queue capacity.</summary>
+    /// <summary>Независимая необязательная очередь терминала; ёмкость файловой очереди не расходует.</summary>
     public int ConsoleQueueCapacity { get; init; } = 1024;
-    /// <summary>Maximum awaited off-UI drain time; remaining drain errors stay observed after timeout.</summary>
+    /// <summary>Максимальное ожидаемое время завершения вне интерфейса; оставшиеся ошибки продолжают наблюдаться после истечения срока.</summary>
     public int ShutdownTimeoutSeconds { get; init; } = 5;
-    /// <summary>Safe issue codes, excluding paths, values and parser messages.</summary>
+    /// <summary>Безопасные коды проблем без путей, значений и сообщений разбора.</summary>
     public IReadOnlyList<string> Issues { get; init; } = [];
-    /// <summary>Optional explicitly enabled production notification policy; stand/default configurations never send.</summary>
+    /// <summary>Необязательные явно включаемые рабочие уведомления; стендовая и начальная конфигурации не отправляют.</summary>
     public ProductionErrorMailOptions? ErrorMail { get; init; }
 
-    /// <summary>Loads appsettings.json/Logging and two explicit env overrides, without enumerating credentials.</summary>
+    /// <summary>Загружает appsettings.json/Logging и две явные переменные окружения без перебора учётных данных.</summary>
     public static DocViewLoggingOptions Load(string file, Func<string, string?>? environment = null)
     {
         environment ??= Environment.GetEnvironmentVariable; var options = new DocViewLoggingOptions(); var issues = new List<string>(); ErrorMailSettings? mail = null;
@@ -120,7 +120,7 @@ public sealed record DocViewLoggingOptions
         { longest = pair.Key.Length; minimum = pair.Value; }
         return minimum;
     }
-    /// <summary>Rejects unbounded retention/events/deadlines and network destinations before collector creation.</summary>
+    /// <summary>Отклоняет неограниченные хранение, события, сроки и сетевые назначения до создания сборщика.</summary>
     public void Validate()
     {
         ValidateDirectory(Directory);

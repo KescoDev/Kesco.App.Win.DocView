@@ -5,7 +5,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Finished local print payload with the exact captured layout and independently owned source holds.</summary>
+/// <summary>Готовые локальные данные печати с точной зафиксированной компоновкой и независимо принадлежащими удержаниями источников.</summary>
 /// <remarks>The producer guarantees physical preparation fidelity; a native print adapter must explicitly support
 /// this payload. Its presence does not establish driver, UDC, electronic form or archive LogPrint capability.</remarks>
 public sealed class FinishedLocalPrint : IPreparedPrint
@@ -14,7 +14,7 @@ public sealed class FinishedLocalPrint : IPreparedPrint
     internal FinishedLocalPrint(PrintRequest request, FinishedLocalDeliveryArtifacts owned) { Request = request; this.owned = owned; }
     /// <inheritdoc />
     public PrintRequest Request { get; }
-    /// <summary>Ordered completed file handles, borrowed until awaited submission ends.</summary>
+    /// <summary>Упорядоченные готовые файловые дескрипторы, заимствованные до завершения ожидаемой отправки.</summary>
     public ImmutableArray<FinishedLocalDeliveryArtifact> Artifacts => owned.Artifacts;
     /// <inheritdoc />
     public DeliveryIssue PreparationIssue => owned.Issue;
@@ -22,7 +22,7 @@ public sealed class FinishedLocalPrint : IPreparedPrint
     public ValueTask ReleaseAsync(CancellationToken token) => owned.ReleaseAsync(token);
 }
 
-/// <summary>Independent Print consumer of B13 finished borrows; no Download authority or synthetic preview fallback.</summary>
+/// <summary>Независимый потребитель Print готовых заимствований сохранения без полномочий Download и подстановки искусственного просмотра.</summary>
 public sealed class FinishedLocalPrintPreparation : IPrintPreparation
 {
     private readonly ProcessEditingArtifactProvider provider;
@@ -30,7 +30,7 @@ public sealed class FinishedLocalPrintPreparation : IPrintPreparation
     private readonly ImmutableArray<(Guid Item, DocumentSaveArtifact Artifact)> bindings;
     private readonly Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts;
     private readonly Func<Guid, CancellationToken, ValueTask<PageFrame>> preview;
-    /// <summary>Borrows the native preview/fresh-facts ports and binds outputs already prepared for this exact request.</summary>
+    /// <summary>Заимствует интерфейсы реального просмотра и свежих сведений, связывая результаты, уже подготовленные для точного запроса.</summary>
     public FinishedLocalPrintPreparation(ProcessEditingArtifactProvider provider, PrintRequest request,
         IReadOnlyDictionary<Guid, DocumentSaveArtifact> finishedByItem,
         Func<CancellationToken, ValueTask<OutputFactsReadResult>> currentFacts,

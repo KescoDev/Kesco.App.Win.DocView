@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Fresh full image revision/availability, held source seal and independent Download rights from existing ports.</summary>
+/// <summary>Свежие полная версия и доступность изображения, удерживаемое подтверждение источника и независимые права Download из существующих интерфейсов.</summary>
 /// <remarks>One immutable exact-origin capture map, not a new SQL workflow/cache. Read permission is separate from editing.
 /// Caller owns source leases and all tasks; each observation has a ten-second deadline. Missing/malformed observations
 /// never reuse captured authority. A current observation is not a lock against a later external mutation.</remarks>
@@ -18,7 +18,7 @@ public sealed class ArchiveDiskReleaseFacts : IDiskOutputReleaseFacts
     private readonly ImmutableDictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources;
     private readonly ImmutableDictionary<Guid, (long Revision, IEditingArtifactLease Lease)>? preparedSources;
 
-    /// <summary>Borrows exact existing read ports/source leases; captures immutable full metadata rather than filename/size identity.</summary>
+    /// <summary>Заимствует точные существующие интерфейсы чтения и источники; фиксирует полные неизменные метаданные, а не идентичность по имени и размеру файла.</summary>
     public ArchiveDiskReleaseFacts(ProcessEditingArtifactProvider provider, IDocumentContentReader content,
         DocumentReleaseAdmission admission, DocumentReadContext origin,
         IReadOnlyDictionary<Guid, (DocumentImageMetadata Image, IEditingArtifactLease Lease)> sources,

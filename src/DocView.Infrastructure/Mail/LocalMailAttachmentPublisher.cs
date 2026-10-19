@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Local fixed-volume, no-overwrite attachment publication; never executes a downloaded document.</summary>
+/// <summary>Локальная публикация вложения на постоянном томе без перезаписи; загруженный документ не выполняется.</summary>
 public sealed class LocalMailAttachmentPublisher : IMailAttachmentPublisher
 {
     private static readonly SemaphoreSlim writes = new(2, 2);

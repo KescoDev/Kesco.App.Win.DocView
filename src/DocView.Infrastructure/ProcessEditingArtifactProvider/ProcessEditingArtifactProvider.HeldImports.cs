@@ -6,7 +6,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class ProcessEditingArtifactProvider
 {
-    /// <summary>Runs inside one existing preparation admission, never nesting the serialized gate.</summary>
+    /// <summary>Выполняется внутри одного существующего допуска подготовки без вложенного захвата последовательной блокировки.</summary>
     private async Task<IEditingArtifactLease> PrepareHeldImportsAsync(
         ImmutableArray<(FileStream Source, string Format)> held, CancellationToken token)
     {

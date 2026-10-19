@@ -3,9 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Closed native file operations, independent of user data and protocol payloads.</summary>
+/// <summary>Замкнутые реальные файловые операции, независимые от пользовательских данных и содержимого протокола.</summary>
 internal enum NativeSaveDiagnosticStep { StageTemp, VerifyTemp, InspectCanonical, ReleaseOwned }
-/// <summary>Native worker telemetry routed through the same common logger/sanitizer as SQL and Application.</summary>
+/// <summary>Телеметрия реального рабочего процесса через те же общий журнал и очистку чувствительных данных, что SQL и слой приложения.</summary>
 internal static partial class NativeSaveDiagnosticEvents
 {
     [LoggerMessage(2360, LogLevel.Information, "Native save {OperationId} started {Step}")]

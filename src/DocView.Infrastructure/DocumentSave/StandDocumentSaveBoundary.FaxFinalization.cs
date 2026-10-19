@@ -5,7 +5,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class StandDocumentSaveBoundary
 {
-    /// <summary>Publishes only this registered acquisition's exact current image association and required-group proof.</summary>
+    /// <summary>Публикует только точную текущую связь изображения и подтверждение обязательной группы данного зарегистрированного получения.</summary>
     /// <remarks>Called after persons/links by the owned finalization operation. Independent source seal
     /// and refreshed full-content checks precede one private CAS. The resulting group remains observable
     /// on later faults; recovery never reruns it. This simulates the separate original two-ID fax step,
@@ -20,7 +20,7 @@ public sealed partial class StandDocumentSaveBoundary
         return CompleteFaxAsync(current, operation, captured.SourceId, fax, token);
     }
 
-    /// <summary>Completes original registered acquisition identity without constructing an executable save request.</summary>
+    /// <summary>Завершает исходную зарегистрированную идентичность получения без построения исполняемого запроса сохранения.</summary>
     private async Task<StandCatalogRevision> CompleteFaxAsync(StandCatalogRevision current,
         StandCatalogOperation operation, Guid sourceId, DocumentSaveFax fax, CancellationToken token)
     {
@@ -53,7 +53,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token).ConfigureAwait(false);
     }
 
-    /// <summary>Requires the operation's original immutable sealed stand source and matching acquisition direction.</summary>
+    /// <summary>Требует исходный неизменный защищённый источник операции на стенде и совпадающее направление получения.</summary>
     private static StandFaxSource RequireCompletionFaxSource(StandSaveCatalog state, StandCatalogOperation operation,
         Guid sourceId, DocumentSaveFax fax)
     {

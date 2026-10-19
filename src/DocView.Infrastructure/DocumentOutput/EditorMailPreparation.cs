@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Original Email audit and #E-marked finished bytes from the captured current editor, never an archive byte reread.</summary>
+/// <summary>Исходный аудит Email и готовые байты с отметкой #E текущего зафиксированного редактора, а не повторное чтение архива.</summary>
 /// <remarks>Original image IDs are retained for LogEmail and UID correlation only. Source ownership/authority
 /// remains in EditorOutputFactsOwner; independent Email checks repeat before/after preparation and send.
 /// One owned output/finished-hold list drains before capture disposal. Unknown audit/send is never replayed.</remarks>
@@ -19,7 +19,7 @@ public sealed class EditorMailPreparation(EditorOutputFactsOwner capture, IArchi
     private readonly List<IArchiveMailFinishedHold> holds = [];
     private readonly HashSet<Guid> attempted = [];
     private volatile bool closing;
-    /// <summary>Actual finished editor selection; no private path or original-file acquisition enters the UI.</summary>
+    /// <summary>Фактический выбор готового результата редактора; закрытый путь и получение исходного файла не попадают в интерфейс.</summary>
     public OutputSelection Selection => capture.Selection;
     /// <inheritdoc />
     public ValueTask<OutputFactsReadResult> ReadFactsAsync(MailDraft draft, CancellationToken token) =>
@@ -71,7 +71,7 @@ public sealed class EditorMailPreparation(EditorOutputFactsOwner capture, IArchi
         public ImmutableArray<MailAttachmentRead> Attachments { get; } = hold.Artifacts.Select(item => new MailAttachmentRead(item.ItemId, item.Content, item.Length, item.ContentType)).ToImmutableArray();
         public ValueTask ReleaseAsync(CancellationToken token) => hold.ReleaseAsync(token);
     }
-    /// <summary>Releases transport holds before marked outputs and the immutable captured editor owner; no retry of audit/preparation.</summary>
+    /// <summary>Освобождает транспортные удержания до результатов с отметками и неизменного владельца редактора; аудит и подготовку не повторяет.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true; using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6));

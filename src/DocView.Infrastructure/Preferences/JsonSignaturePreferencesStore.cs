@@ -3,7 +3,7 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded per-user JSON MessageOnEndSign store; original legacy profile import belongs to B19.</summary>
+/// <summary>Ограниченное JSON-хранилище MessageOnEndSign пользователя; первоначальный импорт прежнего профиля выполняется отдельно.</summary>
 /// <remarks>Composition owns this adapter until all chooser tasks finish. A semaphore permits one file operation;
 /// callers own their cancellable tasks. Native file open/rename metadata have no asynchronous filesystem API,
 /// so the bounded operation begins on a worker, with genuine asynchronous stream I/O for contents. No UI waits,
@@ -51,6 +51,6 @@ public sealed class JsonSignaturePreferencesStore(string filePath) : ISignatureP
         try { return await Task.Run(() => action(token), token).ConfigureAwait(false); }
         finally { operation.Release(); }
     }
-    /// <summary>Called by composition only after all accepted chooser operations have been drained.</summary>
+    /// <summary>Вызывается сборкой зависимостей только после завершения всех принятых операций выбора.</summary>
     public void Dispose() => operation.Dispose();
 }

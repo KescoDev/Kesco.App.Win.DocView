@@ -4,13 +4,13 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Attaches only the auxiliary process to its parent's console, or creates its own terminal.</summary>
+/// <summary>Прикрепляет только вспомогательный процесс к консоли родителя либо создаёт собственный терминал.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class ManagementTerminalSession : IDisposable
 {
     private bool attached;
     private SafeFileHandle? ownedInput, ownedOutput;
-    /// <summary>Redirected standard streams remain usable; no WPF or resident window is created.</summary>
+    /// <summary>Перенаправленные стандартные потоки остаются доступны; окно WPF и резидентное окно не создаются.</summary>
     public ManagementTerminalSession(bool dedicatedWindow = false)
     {
         if (dedicatedWindow)

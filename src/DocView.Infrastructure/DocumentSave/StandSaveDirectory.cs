@@ -3,23 +3,23 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit simulator type facts, independent of native SQL directories and electronic-form integrations.</summary>
+/// <summary>Явные сведения типов имитатора, независимые от реальных справочников SQL и интеграции электронных форм.</summary>
 public sealed record StandSaveType(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, ImmutableArray<int> PrintedFormIds)
 {
-    /// <summary>Explicit fixture default for the requisites transition; null preserves the user's existing protection.</summary>
+    /// <summary>Явное тестовое значение перехода к реквизитам; null сохраняет существующую защиту пользователя.</summary>
     public bool? DefaultProtection { get; init; }
 }
 
-/// <summary>Immutable current fixture authority for standalone save review; numeric IDs grant no native authority.</summary>
+/// <summary>Неизменные текущие тестовые полномочия проверки отдельного сохранения; числовые идентификаторы реальных полномочий не дают.</summary>
 /// <remarks>The fixture controller may replace the whole snapshot to simulate revocation/directory changes.
 /// The save owner rechecks it before publication. Persons preserve creation's any-visible semantics; storage IDs
 /// describe paper locations, not file paths. No credentials, server URLs or document bodies belong here.</remarks>
 public sealed record StandSaveDirectory(bool ActorEnabled, ImmutableArray<StandSaveType> Types,
     ImmutableArray<int> VisiblePersonIds, ImmutableArray<int> OriginalStorageIds)
 {
-    /// <summary>Explicit fixture attribution for newly edited notes; null means no authenticated stand author.</summary>
+    /// <summary>Явное тестовое авторство новых заметок; null означает отсутствие подтверждённого автора стенда.</summary>
     public string? AnnotationAuthorName { get; init; }
-    /// <summary>Rejects incomplete or oversized fixtures before they can participate in admission.</summary>
+    /// <summary>Отклоняет неполные и чрезмерные тестовые данные до участия в допуске.</summary>
     public void Validate()
     {
         if (AnnotationAuthorName is { } label && (string.IsNullOrWhiteSpace(label) ||
@@ -33,29 +33,29 @@ public sealed record StandSaveDirectory(bool ActorEnabled, ImmutableArray<StandS
             OriginalStorageIds.IsDefault || OriginalStorageIds.Length > 4096 || OriginalStorageIds.Any(id => id <= 0) ||
             OriginalStorageIds.Distinct().Count() != OriginalStorageIds.Length) throw new ArgumentException("Invalid standalone directory fixtures.");
     }
-    /// <summary>Prevents accidental disclosure of directory selections through record formatting.</summary>
+    /// <summary>Предотвращает случайное раскрытие выбора справочников при форматировании записей.</summary>
     public override string ToString() => nameof(StandSaveDirectory);
 }
 
-/// <summary>Explicit post-publication simulator fault checkpoints; faults never authorize a replay.</summary>
+/// <summary>Явные контрольные точки ошибок имитатора после публикации; ошибки не разрешают повтор.</summary>
 public enum StandSaveFaultPoint
 {
-    /// <summary>Actual allocated private identities and captured intent are durable.</summary>
+    /// <summary>Фактически выделенные закрытые идентификаторы и зафиксированное намерение устойчиво сохранены.</summary>
     CatalogReserved,
-    /// <summary>Immutable canonical file is sealed; its catalog pointer is not yet published.</summary>
+    /// <summary>Неизменный окончательный файл защищён; указатель каталога ещё не опубликован.</summary>
     FilePublished,
-    /// <summary>Document/image/main pointers are durable, before dispatch response.</summary>
+    /// <summary>Указатели документа, изображения и основного изображения устойчиво сохранены до ответа отправки.</summary>
     CatalogPublished,
-    /// <summary>Exact person-group proof is durable.</summary>
+    /// <summary>Точное подтверждение группы лиц устойчиво сохранено.</summary>
     PersonsPublished,
-    /// <summary>Exact whole direct-link-group proof is durable.</summary>
+    /// <summary>Точное подтверждение всей группы прямых связей устойчиво сохранено.</summary>
     LinksPublished,
-    /// <summary>Exact registered fax/image association and required-group proof are durable.</summary>
+    /// <summary>Точные зарегистрированная связь факса и изображения и подтверждение обязательной группы устойчиво сохранены.</summary>
     FaxPublished,
-    /// <summary>Deletion capture is checked, before its atomic private metadata/proof publication.</summary>
+    /// <summary>Данные удаления проверены до атомарной публикации закрытых метаданных и подтверждения.</summary>
     ImageDeleteBeforePublish,
-    /// <summary>Deleted metadata and historical proof are durable, before the caller receives its result.</summary>
+    /// <summary>Удалённые метаданные и историческое подтверждение устойчиво сохранены до получения результата вызывающей стороной.</summary>
     ImageDeleteAfterPublish,
-    /// <summary>Explicit continuation identity/review is durable; no missing required group has been attempted yet.</summary>
+    /// <summary>Идентификатор и проверка явного продолжения устойчиво сохранены; ни одна недостающая обязательная группа ещё не выполнялась.</summary>
     CompletionAttemptRecorded
 }

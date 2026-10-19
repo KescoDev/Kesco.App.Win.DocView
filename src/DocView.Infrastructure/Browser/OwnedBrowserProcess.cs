@@ -5,10 +5,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Safe user-facing browser failure, deliberately excluding page URI, capability and native diagnostics.</summary>
+/// <summary>Безопасная пользовательская ошибка браузера, намеренно исключающая URI страницы, возможность доступа и системную диагностику.</summary>
 public sealed class BrowserProcessException(string message) : Exception(message);
 
-/// <summary>Owns a single native Chromium host and its bounded IPC/state consumer; portable business code never references it.</summary>
+/// <summary>Владеет одним системным процессом Chromium и его ограниченным обработчиком протокола и состояния; переносимый предметный код на него не ссылается.</summary>
 /// <remarks>Created by the desktop browser adapter, disposed by its owning view. At most four hosts globally.
 /// One acknowledged command, one pipe writer and one bounded 32-event consumer. The reader remains independent of
 /// Application selection validation, preventing reply/ack deadlock. Native-cold startup has a forty-second deadline,
@@ -47,14 +47,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         (exitObservation ?? throw new InvalidOperationException("Browser has not started.")).WaitAsync(token);
     private bool slotHeld, closing;
 
-    /// <summary>Supplies the local host executable and owned asynchronous callbacks; never pass page input as an executable path.</summary>
+    /// <summary>Задаёт локальный исполняемый файл браузера и управляемые асинхронные обработчики; ввод страницы нельзя передавать как путь запуска.</summary>
     public OwnedBrowserProcess(string executable, ILogger logger,
         Func<BrowserNotice, CancellationToken, ValueTask> stateChanged,
         Func<EmbeddedSelectionProposal, CancellationToken, Task<EmbeddedSelectionReply>> selection, Action<Uri>? externalLinkLauncher = null)
     { this.executable = Path.GetFullPath(executable); this.logger = logger; this.stateChanged = stateChanged; this.selection = selection;
         this.externalLinkLauncher = externalLinkLauncher ?? WindowsWebLinkLauncher59.Open; }
 
-    /// <summary>Starts and attaches the host once. Caller owns this task and its token; repeated calls share initialization.</summary>
+    /// <summary>Однократно запускает и прикрепляет процесс. Задача и токен принадлежат вызывающей стороне; повторные вызовы разделяют инициализацию.</summary>
     public Task StartAsync(IntPtr parentHandle, int width, int height, IReadOnlySet<string> origins, CancellationToken token)
     {
         lock (sync)
@@ -92,7 +92,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Loads a trusted form; page/bootstrap data travel only through inherited private pipes, not arguments/logs.</summary>
+    /// <summary>Загружает доверенную форму; данные страницы и начальной настройки передаются только по унаследованным закрытым каналам, не аргументами и журналом.</summary>
     public async Task NavigateAsync(Uri address, BrowserBootstrap? bootstrap, CancellationToken token)
     {
         var command = new BrowserCommand(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Navigate, Address: address.AbsoluteUri, Bootstrap: bootstrap);
@@ -121,14 +121,14 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
         finally { lock (sync) { if (ReferenceEquals(documentLoaded, completion)) documentLoaded = null; } }
     }
-    /// <summary>Applies a coalesced physical viewport update; callers serialize or coalesce size events before this boundary.</summary>
+    /// <summary>Применяет объединённое обновление физической видимой области; до этой границы вызывающая сторона упорядочивает или объединяет изменения размеров.</summary>
     public Task ResizeAsync(int width, int height, CancellationToken token) =>
         SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Resize, Width: width, Height: height), token);
-    /// <summary>Transfers keyboard focus using an acknowledged host command, without a synchronous cross-process UI wait.</summary>
+    /// <summary>Передаёт клавиатурный фокус подтверждаемой командой процесса без синхронного ожидания межпроцессного интерфейса.</summary>
     public Task FocusAsync(CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.Focus), token);
     public Task SetDesktopWaitAsync(bool waiting, CancellationToken token) => SendAsync(new(BrowserProtocol.Version, Guid.NewGuid(), BrowserCommandKind.DesktopCursor, DesktopWaiting: waiting), token);
 
-    /// <summary>Only one request may await an acknowledgement; cancellation quarantines rather than reusing a partial frame.</summary>
+    /// <summary>Только один запрос ожидает подтверждения; отмена изолирует неполный пакет вместо повторного использования.</summary>
     private async Task SendAsync(BrowserCommand command, CancellationToken token)
     {
         command.Validate(); var watch = Stopwatch.StartNew(); bool acquired = false;
@@ -171,7 +171,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { writerGate.Release(); }
     }
 
-    /// <summary>Reads acknowledgements independently of state/selection callbacks, rejecting malformed or uncorrelated replies.</summary>
+    /// <summary>Читает подтверждения независимо от обработчиков состояния и выбора, отклоняя неверные и несвязанные ответы.</summary>
     private async Task ReadAsync()
     {
         try
@@ -229,7 +229,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { notices.Writer.TryComplete(); }
     }
 
-    /// <summary>Serial bounded selection/state consumer; validation and replies use the same endpoint/session as HTTP.</summary>
+    /// <summary>Последовательный ограниченный обработчик выбора и состояния; проверка и ответы используют те же конечную точку и сеанс, что HTTP.</summary>
     private async Task ConsumeAsync()
     {
         try
@@ -268,7 +268,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         }
     }
 
-    /// <summary>Creates only the configured local host with a minimal OS environment, excluding every database credential.</summary>
+    /// <summary>Создаёт только настроенный локальный процесс с минимальным окружением ОС, исключающим все учётные данные БД.</summary>
     private void StartProcess()
     {
         var elapsed = Stopwatch.StartNew(); logger.LogInformation("Browser process launch started");
@@ -334,7 +334,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         finally { LogLifecycle("StderrDrain", navigationId, $"Captured={captured};Discarded={total - captured}"); }
     }
 
-    /// <summary>Signals cancellation and closes only the owned job immediately; safe to call before destroying the parent's HWND.</summary>
+    /// <summary>Немедленно подаёт отмену и закрывает только собственное задание; безопасно вызывать до уничтожения родительского HWND.</summary>
     public void Abort() => Abort("OwnerAbort");
     private void Abort(string reason)
     {
@@ -345,7 +345,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         logger.LogInformation("Browser lifecycle {BrowserEvent}; session {BrowserSessionId}, navigation {NavigationId}, app {AppProcessId}, host {BrowserProcessId}, reason {BrowserReason}, elapsed {ElapsedMs}",
             action, browserSessionId, navigation, Environment.ProcessId, process?.Id, BrowserDiagnostic.Bound(reason, 4096), elapsed);
 
-    /// <summary>Shares one observed teardown task; callers must await it before destroying their native parent view.</summary>
+    /// <summary>Разделяет единственную наблюдаемую задачу завершения; вызывающие стороны ожидают её до уничтожения системного родительского представления.</summary>
     public ValueTask DisposeAsync()
     {
         lock (sync) { closing = true; return new(disposeTask ??= Task.Run(DisposeCoreAsync)); }
@@ -386,7 +386,7 @@ public sealed class OwnedBrowserProcess : IAsyncDisposable
         logger.LogDebug("Owned browser resources released");
     }
 
-    /// <summary>Removes only this host's generated ephemeral profile after its process exit; a locked leftover is reported.</summary>
+    /// <summary>Удаляет только временный профиль этого процесса после его выхода; заблокированный остаток явно сообщается.</summary>
     private void CleanupProfile()
     {
         if (profileId == Guid.Empty) return;

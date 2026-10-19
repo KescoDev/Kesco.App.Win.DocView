@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit test-archive implementation of durable B13 staging; never a production SQL/archive adapter.</summary>
+/// <summary>Явная реализация устойчивого промежуточного сохранения в тестовом архиве, а не рабочий адаптер SQL и архива.</summary>
 /// <remarks>Composition pins one archive identity and marked local/UNC or unique TEMP root. One active call
 /// and sixteen waiting callers are bounded by an overall five-minute deadline including private retention;
 /// cleanup has twenty seconds. Isolated workers reserve exact sources, copy/hash/flush and close handles.
@@ -21,7 +21,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Validates immutable trusted configuration without IO, share setup, ACL changes or SQL access.</summary>
+    /// <summary>Проверяет неизменную доверенную конфигурацию без ввода-вывода, настройки общих ресурсов, изменения ACL и доступа SQL.</summary>
     public StandDocumentSaveStaging(ProcessDocumentSaveArtifactStore artifacts, string workerExecutable,
         ILogger<StandDocumentSaveStaging> logger, int archiveId, string standRoot)
     {
@@ -33,7 +33,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         transport = new(workerExecutable, logger ?? throw new ArgumentNullException(nameof(logger)));
     }
 
-    /// <summary>Retains preparation independently of temporary provider lifetime before creating one exact stand Temp file.</summary>
+    /// <summary>Удерживает подготовку независимо от времени жизни временного поставщика до создания точного файла Temp стенда.</summary>
     /// <remarks>Existing sealed ownership is observed without re-copy; partial/lost response remains retained.
     /// A different requested archive is rejected before either private retention or stand IO.</remarks>
     public Task<DocumentSaveStage> StageAsync(Guid operationId, int archiveId, DocumentSaveArtifact artifact, CancellationToken token)
@@ -48,7 +48,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         }, TimeSpan.FromMinutes(5), token);
     }
 
-    /// <summary>Verifies a captured stage by operation, exact artifact, archive and persisted token after restart.</summary>
+    /// <summary>После перезапуска проверяет зафиксированный промежуточный файл по операции, точному артефакту, архиву и сохранённому токену.</summary>
     /// <remarks>Does not borrow a temporary editing provider, create new content or report server finalization.
     /// The standalone simulator uses this before dispatch/probe; a derived filename alone cannot pass.</remarks>
     public Task VerifyAsync(Guid operationId, DocumentSaveStage stage, CancellationToken token)
@@ -64,7 +64,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         }, TimeSpan.FromMinutes(2), token);
     }
 
-    /// <summary>Releases exact stand ownership first, then private evidence, only on explicit coordinator cleanup.</summary>
+    /// <summary>Освобождает сначала точное владение стенда, затем закрытые подтверждения только по явной очистке координатора.</summary>
     /// <remarks>Changed configured root, malformed ownership, incomplete creation or IO failure prevents later
     /// private cleanup. Unknown dispatch must never call this method. There is no expiry/dispose sweep.</remarks>
     public Task ReleaseAsync(Guid operationId, CancellationToken token)
@@ -77,14 +77,14 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         }, TimeSpan.FromSeconds(20), token);
     }
 
-    /// <summary>Resolves only a trusted simulator's captured file; the consumer must independently verify/read it.</summary>
+    /// <summary>Определяет только зафиксированный файл доверенного имитатора; потребитель обязан независимо проверить и прочитать его.</summary>
     internal string ResolveForServer(DocumentSaveStage stage)
     {
         if (stage.ArchiveId != archiveId || stage.Token == Guid.Empty) throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return PrivateArchiveStageProtocol.Resolve(standRoot, stage.Token, Describe(stage.Token, stage.Artifact));
     }
 
-    /// <summary>Maps inspected native scalar evidence without publishing path/fingerprint values as diagnostics.</summary>
+    /// <summary>Сопоставляет проверенные скалярные сведения формата без выдачи путей и отпечатков как диагностики.</summary>
     private static PrivateSaveArtifactDescriptor Describe(Guid operationId, DocumentSaveArtifact artifact)
     {
         if (operationId == Guid.Empty) throw new ArgumentException("An owned operation is required.");
@@ -92,7 +92,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         return new(artifact.Token, artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.Pages, artifact.Bytes, artifact.Sha256);
     }
 
-    /// <summary>Owns bounded queue admission through dependency completion; closed failures retain uncertain evidence.</summary>
+    /// <summary>Управляет ограниченным допуском очереди до завершения зависимости; замкнутые ошибки сохраняют неопределённые подтверждения.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, TimeSpan timeout, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17)
@@ -115,7 +115,7 @@ public sealed class StandDocumentSaveStaging : IDocumentSaveStaging, IDocumentSa
         finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }
     }
 
-    /// <summary>Keeps filesystem classifications separate from original SQL errors; this adapter never executes SQL.</summary>
+    /// <summary>Отделяет классификацию файловой системы от исходных ошибок SQL; этот адаптер SQL не выполняет.</summary>
     private static DocumentSaveOperationException Failure(string code) => new(code switch
     {
         "Conflict" => DocumentSaveIssue.Conflict,

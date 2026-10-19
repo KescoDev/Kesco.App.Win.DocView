@@ -6,7 +6,7 @@ using Serilog.Formatting;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Event-date/run journals, bounded owned cleanup at startup/day/size rotation.</summary>
+/// <summary>Журналы по дате события и запуску, ограниченная собственная очистка при запуске и смене дня или размера.</summary>
 internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
 {
     internal const string MarkerName = ".docview-log-day";

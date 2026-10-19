@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit local adapter budgets; reservations fail instead of growing an unbounded queue or buffer.</summary>
+/// <summary>Явные технические пределы локального адаптера; резервирование завершается отказом вместо роста неограниченной очереди и буфера.</summary>
 public sealed record LocalDiskOutputLimits(int Registrations = 32, int ActiveLeases = 2, int CollisionProbes = 4096,
     long ArtifactBytes = 2L * 1024 * 1024 * 1024, long StagingBytes = 4L * 1024 * 1024 * 1024, int BufferBytes = 64 * 1024)
 {
@@ -16,7 +16,7 @@ public sealed record LocalDiskOutputLimits(int Registrations = 32, int ActiveLea
     }
 }
 
-/// <summary>Opt-in technical correction-test seams; does not change the default two-minute production job deadline.</summary>
+/// <summary>Явно включаемые средства технических проверок исправлений; не меняют двухминутный срок рабочего задания по умолчанию.</summary>
 /// <remarks>Only a shorter finite deadline is accepted, on the same executor linked-token path. Observer is
 /// instance-owned, receives no paths/content, and must be nonblocking without I/O. Observer exceptions are isolated
 /// from worker lifetime; neither mutable global counters nor an alternative test executor are introduced.</remarks>
@@ -32,66 +32,66 @@ public sealed record LocalDiskOutputTestOptions(TimeSpan? JobTimeout = null,
     }
 }
 
-/// <summary>Actual owned executor task lifecycle for deterministic constructor/disposal regression evidence.</summary>
+/// <summary>Фактический жизненный цикл собственной задачи исполнителя для воспроизводимой проверки создания и освобождения.</summary>
 public enum LocalDiskOutputWorkerState
 {
-    /// <summary>Task.Run returned this owned pump task; observed synchronously by its construction owner.</summary>
+    /// <summary>Task.Run вернул собственную задачу цикла, синхронно наблюдаемую владельцем создания.</summary>
     Created,
-    /// <summary>The pump entered its owned channel lifetime.</summary>
+    /// <summary>Цикл вошёл в свой срок жизни канала.</summary>
     Started,
-    /// <summary>The pump's channel lifetime ended, before its task completes.</summary>
+    /// <summary>Срок жизни канала цикла завершился до окончания его задачи.</summary>
     Drained
 }
 
-/// <summary>Instance-scoped technical worker identity/state, without document data or filesystem paths.</summary>
+/// <summary>Технические идентичность и состояние рабочего процесса отдельного экземпляра без данных документа и путей файлов.</summary>
 public sealed record LocalDiskOutputWorkerObservation(LocalDiskOutputWorkerState State, int WorkerId);
 
-/// <summary>Safe local error or explicit opt-in fault injection; never carries paths or raw exception messages.</summary>
+/// <summary>Безопасная локальная ошибка либо явно включённое внесение неисправности; не содержит путей и исходных сообщений исключений.</summary>
 public sealed class DiskOutputFilesystemException : Exception
 {
-    /// <summary>Creates a closed diagnostic without embedding a provider exception or sensitive path.</summary>
+    /// <summary>Создаёт диагностику из замкнутого набора без исключения поставщика и чувствительного пути.</summary>
     public DiskOutputFilesystemException(DiskOutputIssue issue) : base("Local disk output operation failed.")
     {
         if (!Enum.IsDefined(issue) || issue == DiskOutputIssue.None) throw new ArgumentException("Invalid filesystem issue.");
         Issue = issue;
     }
-    /// <summary>Safe diagnostic consumed by the adapter/workflow; not a success or audit claim.</summary>
+    /// <summary>Безопасная диагностика адаптера и операции; не утверждение об успехе и аудите.</summary>
     public DiskOutputIssue Issue { get; }
-    /// <summary>Optional closed OS admission code; never a path or raw operating-system message.</summary>
+    /// <summary>Необязательный замкнутый код допуска ОС без пути и исходного сообщения операционной системы.</summary>
     public int NativeErrorCode { get; init; }
 }
 
-/// <summary>Opt-in deterministic filesystem fault/race seam; default production composition supplies no hook.</summary>
+/// <summary>Явно включаемое внесение воспроизводимых ошибок и гонок файловой системы; рабочее подключение по умолчанию не задаёт обработчик.</summary>
 public enum LocalDiskOutputStep
 {
-    /// <summary>The exclusive owned staging file has opened; no final target has been written.</summary>
+    /// <summary>Исключительный собственный промежуточный файл открыт; окончательная цель ещё не записана.</summary>
     StagingCreated,
-    /// <summary>One bounded chunk was written, allowing deterministic cancellation/read-write faults.</summary>
+    /// <summary>Записан один ограниченный блок для воспроизводимой отмены и ошибок чтения и записи.</summary>
     CopyChunk,
-    /// <summary>Final guard succeeded; a race can now occupy the candidate before the no-overwrite rename.</summary>
+    /// <summary>Окончательная проверка успешна; гонка может занять кандидата до переименования без перезаписи.</summary>
     BeforeCommit,
-    /// <summary>Rename completed; late cancellation cannot erase its receipt.</summary>
+    /// <summary>Переименование завершено; поздняя отмена не стирает квитанцию.</summary>
     Committed,
-    /// <summary>Owned staging/handles are about to release; faults exercise quarantine/recovery.</summary>
+    /// <summary>Собственные промежуточный файл и дескрипторы готовятся к освобождению; ошибки проверяют изоляцию и восстановление.</summary>
     BeforeCleanup
 }
 
-/// <summary>Private technical hook data, confined to Infrastructure/tests; never serialize or log these paths.</summary>
+/// <summary>Закрытые технические данные обработчика только инфраструктуры и тестов; эти пути не сериализуются и не журналируются.</summary>
 public sealed record LocalDiskOutputHookContext(DiskOutputPreparationRequest Preparation, string? StagingPath,
     string? CandidatePath, long BytesCopied, int Probe);
 
-/// <summary>Closed counters for measurement, without document paths, names, reasons or bytes.</summary>
+/// <summary>Счётчики измерений из замкнутого набора без путей, имён, причин и байтов документа.</summary>
 public sealed record LocalDiskOutputCounters(int Registrations, int ActiveLeases, long ReservedStagingBytes,
     int AdmittedJobs, int StagingFiles, int UncertainCommits);
 
-/// <summary>Lifetime of one explicitly approved unsynced local destination; active publication retains it.</summary>
+/// <summary>Срок явного разрешения одного несинхронизируемого локального назначения; активная публикация удерживает его.</summary>
 public sealed class LocalDiskOutputRegistration : IAsyncDisposable
 {
     private readonly LocalDiskOutputPublisher owner;
     internal LocalDiskOutputRegistration(LocalDiskOutputPublisher owner, DiskOutputDestination destination)
     { this.owner = owner; Destination = destination; }
-    /// <summary>Opaque Application destination, without its technical directory path.</summary>
+    /// <summary>Непрозрачное назначение слоя приложения без технического пути каталога.</summary>
     public DiskOutputDestination Destination { get; }
-    /// <summary>Prevents new reservations and waits for current holds; never deletes targets or sources.</summary>
+    /// <summary>Запрещает новые резервирования и ожидает текущие удержания; цели и источники не удаляет.</summary>
     public ValueTask DisposeAsync() => new(owner.CloseRegistrationAsync(Destination));
 }

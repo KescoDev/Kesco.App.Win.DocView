@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Captured native archive Email source: independent rights, original audit matrix and marked finished holds.</summary>
+/// <summary>Зафиксированный реальный архивный источник Email: независимые права, исходная матрица аудита и удерживаемые готовые файлы с отметками.</summary>
 /// <remarks>Borrowed technical/SQL ports; this owner retains every original/partial output and transfer through awaited
 /// send or cleanup. One durable audit intent precedes #E preparation; failed/unknown SQL/send is never repeated here.
 /// No Download audit, paths in consumer contracts, source mutation, second store or mailbox operation. Current facts
@@ -35,10 +35,10 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         this.artifacts = artifacts; this.content = content; this.properties = properties; this.admission = admission;
         this.origin = origin; this.audit = audit; this.actor = actor; this.logger = logger;
     }
-    /// <summary>Exact original archive inventory; selected flags may change, source/page identities cannot.</summary>
+    /// <summary>Точный исходный архивный перечень; признаки выбора могут меняться, идентификаторы источников и страниц — нет.</summary>
     public OutputSelection Selection { get; private set; } = new(OutputTransport.Email, "", []);
 
-    /// <summary>Captures up to sixteen native images before compose; does not audit, mark or send.</summary>
+    /// <summary>Фиксирует до шестнадцати реальных изображений до составления сообщения без аудита, отметки и отправки.</summary>
     public static async Task<ArchiveMailPreparation> OpenAsync(IArchiveMailArtifactAccess artifacts,
         IDocumentContentReader content, DocumentPropertyService properties, DocumentReleaseAdmission admission,
         DocumentReadContext origin, ImmutableArray<DocumentImageMetadata> images, FileMailAuditIntentStore audit,
@@ -184,7 +184,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         public ValueTask ReleaseAsync(CancellationToken token) => hold.ReleaseAsync(token);
     }
 
-    /// <summary>Drains original and partial/finished owned holds; failed cleanup retains the same owner for retry.</summary>
+    /// <summary>Дожидается и освобождает исходные, частичные и готовые удержания; неудачная очистка сохраняет того же владельца для повтора.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;

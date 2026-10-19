@@ -4,18 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Durable archive notifications with optional owned registry SMTP delivery.</summary>
+/// <summary>Устойчивые архивные уведомления с необязательной собственной доставкой SMTP по реестру.</summary>
 public sealed record PageCountMismatchNotice(int ImageId, int DatabasePages, int ActualPages, long? Bytes, Guid CopyId,
     long? ActualBytes = null);
 
-/// <summary>Attempts durable mismatch mail admission, subject to legacy repeat suppression; callers handle storage failure separately from display.</summary>
+/// <summary>Пытается устойчиво принять письмо о несовпадении с прежним подавлением повторов; ошибки хранения вызывающая сторона обрабатывает отдельно от отображения.</summary>
 public interface IPageCountMismatchOutbox
 {
-    /// <summary>Completes after durable admission or suppression within the legacy 20-minute window.</summary>
+    /// <summary>Завершается после устойчивого принятия либо подавления в прежнем двадцатиминутном окне.</summary>
     Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token);
 }
 
-/// <summary>Durable mail admission with optional SMTP consumer. Contains scalar diagnostics, never attachments or SMB credentials.</summary>
+/// <summary>Устойчивый приём почты с необязательным обработчиком SMTP. Содержит скалярную диагностику без вложений и учётных данных SMB.</summary>
 public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? timeProvider = null,
     Func<IErrorEmailTransport?>? deliveryTransportFactory = null, ILogger? deliveryLogger = null) : IPageCountMismatchOutbox, IAsyncDisposable
 {
@@ -26,11 +26,11 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         deliveryTransportFactory, deliveryLogger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
     private readonly object shutdownSync = new();
     private Task? shutdown;
-    /// <summary>Stable per-user location, independent of run-log retention.</summary>
+    /// <summary>Постоянное место пользователя, независимое от срока хранения журналов запуска.</summary>
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DocView", "PendingErrorMail", "ArchiveMetadataMismatch");
 
-    /// <summary>Production registry connector; no JSON enable flag or SMTP credentials are required by legacy policy.</summary>
+    /// <summary>Рабочее подключение по реестру; прежние правила не требуют признака включения JSON и учётных данных SMTP.</summary>
     public static FilePageCountMismatchOutbox CreateRegistryConnected(ILogger logger) => new(DefaultDirectory,
         deliveryTransportFactory: LegacyArchiveErrorMailTransport60.FromRegistry, deliveryLogger: logger);
 
@@ -94,7 +94,7 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         finally { gate.Release(); }
     }
 
-    /// <summary>Drains the owned SMTP consumer, then cancels outstanding transport after three seconds.</summary>
+    /// <summary>Дожидается собственного обработчика SMTP, затем отменяет незавершённую передачу через три секунды.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync) return new(shutdown ??= StopDeliveryAsync());

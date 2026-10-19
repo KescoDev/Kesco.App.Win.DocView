@@ -10,7 +10,7 @@ using Serilog.Sinks.Async;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Common Microsoft logging provider backed by Serilog's bounded async and rolling JSON file sinks.</summary>
+/// <summary>Общий поставщик журналирования Microsoft на ограниченных асинхронном и сменяемом файловом JSON-приёмниках Serilog.</summary>
 /// <remarks>Composition injects ILogger throughout DocView. Shared size-rolled collections live in daily directories;
 /// ApplicationInstanceId/ProcessId distinguish them. Producers never wait for disk. Normal window close awaits
 /// off-Dispatcher drain before HWND closure. Overload/failure/deadline counters are observable and never mask
@@ -31,41 +31,41 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     private Task? shutdown;
     private int stopped;
     private long rejected;
-    /// <summary>Non-secret correlation distinguishing this run in the common collection.</summary>
+    /// <summary>Несекретная связь, различающая текущий запуск в общем сборе.</summary>
     public Guid ApplicationInstanceId { get; }
-    /// <summary>Independent bounded safe observer stream; retiring its history never drops file events.</summary>
+    /// <summary>Независимый ограниченный поток безопасного наблюдения; вытеснение его истории не теряет файловые события.</summary>
     public DiagnosticEventBuffer Diagnostics { get; } = new();
-    /// <summary>Bounded raw console stream with an independent protected export projection.</summary>
+    /// <summary>Ограниченный поток исходной консольной диагностики с независимым защищённым представлением экспорта.</summary>
     public DiagnosticEventBuffer RawDiagnostics { get; } = new(1024);
-    /// <summary>Common factory and final compatibility boundary use the same immutable redaction mode.</summary>
+    /// <summary>Общая фабрика и окончательная граница совместимости используют один неизменный режим скрытия данных.</summary>
     public bool DisableAnonymization => options.DisableAnonymization;
-    /// <summary>First part in the startup day's directory; size rolls create further docview_nnn.jsonl parts.</summary>
+    /// <summary>Первая часть каталога дня запуска; смена по размеру создаёт следующие части docview_nnn.jsonl.</summary>
     public string FilePath { get; }
-    /// <summary>Events dropped by saturation/stopped/invalid producers; sink failures have a separate counter.</summary>
+    /// <summary>События, потерянные из-за переполнения, остановки и неверных отправителей; ошибки приёмника имеют отдельный счётчик.</summary>
     public long DroppedCount => Interlocked.Read(ref rejected) + health.Dropped + consoleHealth.Dropped;
-    /// <summary>Optional console queue overflow, counted separately from the file consumer.</summary>
+    /// <summary>Переполнение необязательной консольной очереди, отдельно учитываемое от файлового обработчика.</summary>
     public long ConsoleDroppedCount => consoleHealth.Dropped;
-    /// <summary>Console initialization/output failures; never disable or delay file logging.</summary>
+    /// <summary>Ошибки инициализации и вывода консоли; не отключают и не задерживают файловый журнал.</summary>
     public long ConsoleWriteFailureCount => consoleHealth.Failures;
-    /// <summary>Whether the explicit console sink opened successfully.</summary>
+    /// <summary>Признак успешного открытия явного консольного приёмника.</summary>
     public bool ConsoleAvailable => console.Enabled;
-    /// <summary>Source Console launch changes only the existing sanitized console destination; disk policy is retained.</summary>
+    /// <summary>Исходный запуск Console меняет только существующее безопасное назначение асинхронной консоли; дисковые правила сохраняются.</summary>
     public Task<bool> SetConsoleEnabledAsync(bool enabled) => Task.Run(() => Volatile.Read(ref stopped) == 0 && console.SetEnabled(enabled));
-    /// <summary>Observed sink failure count, without raw error messages.</summary>
+    /// <summary>Наблюдаемое число ошибок приёмника без исходных сообщений.</summary>
     public long WriteFailureCount => health.Failures;
-    /// <summary>Safe last failure type/code, excluding paths, event text and credentials.</summary>
+    /// <summary>Безопасные тип и код последней ошибки без путей, текста событий и учётных данных.</summary>
     public string? LastWriteError => health.LastError;
-    /// <summary>True if drain exceeded its deadline; the outstanding task still observes errors.</summary>
+    /// <summary>True при превышении срока завершения; незавершённая задача продолжает наблюдать ошибки.</summary>
     public bool ShutdownTimedOut { get; private set; }
-    /// <summary>Successfully delivered production diagnostics, excluding suppressed repeats.</summary>
+    /// <summary>Успешно доставленная рабочая диагностика без подавленных повторов.</summary>
     public long EmailSentCount => mail?.Sent ?? 0;
-    /// <summary>Failed SMTP attempts; failures stay local and are never automatically retried.</summary>
+    /// <summary>Неуспешные попытки SMTP; ошибки остаются локальными и автоматически не повторяются.</summary>
     public long EmailFailureCount => mail?.Failed ?? 0;
-    /// <summary>Repeat/rate suppressed notifications; their local error events are still collected.</summary>
+    /// <summary>Уведомления, подавленные по повтору и частоте; их локальные события ошибок всё равно собираются.</summary>
     public long EmailSuppressedCount => mail?.Suppressed ?? 0;
-    /// <summary>Compatibility constructor; desktop composition supplies the loaded common policy.</summary>
+    /// <summary>Конструктор совместимости; сборка зависимостей приложения предоставляет загруженные общие правила.</summary>
     public JsonFileLoggerProvider(string directory) : this(new DocViewLoggingOptions { Directory = directory }) { }
-    /// <summary>Creates the standard sink pipeline before displaying WPF; caller owns bounded shutdown.</summary>
+    /// <summary>Создаёт стандартный путь приёмников до показа WPF; вызывающая сторона владеет ограниченным завершением.</summary>
     public JsonFileLoggerProvider(DocViewLoggingOptions options) : this(options, null, null) { }
     // Deterministic tests inject a synthetic transport/blocked sink; desktop configuration cannot activate these hooks.
     internal JsonFileLoggerProvider(DocViewLoggingOptions options, IErrorEmailTransport? transport, ILogEventSink? testSink = null, ILogEventSink? testConsoleSink = null)
@@ -98,12 +98,12 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
         if (options.DebugConsole && !ConsoleAvailable) CreateLogger("DocView.LogCollector").LogWarning("Diagnostic console unavailable; failures {FailureCount}", ConsoleWriteFailureCount);
         if (!fileReady) CreateLogger("DocView.LogCollector").LogWarning("File logging unavailable; failures {FailureCount}", WriteFailureCount);
     }
-    /// <summary>File-category policy runs before its queue; enabling Debug console must not widen disk collection.</summary>
+    /// <summary>Файловые правила категорий применяются до очереди; включение Debug-консоли не расширяет сбор на диск.</summary>
     private bool FileAllows(LogEvent value)
     {
         return true; // Trace..Critical file admission is independent of all human display settings.
     }
-    /// <summary>Checks the startup destination before WPF; an unavailable collector must not prevent application startup.</summary>
+    /// <summary>Проверяет начальное назначение до WPF; недоступный сборщик не должен препятствовать запуску приложения.</summary>
     private bool PrepareFile()
     {
         try
@@ -122,9 +122,9 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
     }
     /// <inheritdoc />
     public void SetScopeProvider(IExternalScopeProvider scopeProvider) => scopes = scopeProvider;
-    /// <summary>Requests off-UI shutdown without a synchronous disk flush; composition also awaits DisposeAsync.</summary>
+    /// <summary>Запрашивает завершение вне интерфейса без синхронного сброса диска; сборка зависимостей также ожидает DisposeAsync.</summary>
     public void Dispose() { _ = BeginShutdown(); }
-    /// <summary>Awaits the single observed drain for at most the configured deadline; no synchronous UI waits.</summary>
+    /// <summary>Ожидает единственное наблюдаемое завершение не дольше настроенного срока без синхронных ожиданий интерфейса.</summary>
     public async ValueTask DisposeAsync()
     {
         try { await BeginShutdown().WaitAsync(TimeSpan.FromSeconds(options.ShutdownTimeoutSeconds)).ConfigureAwait(false); }
@@ -177,7 +177,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             return pending.Count==0;
         }
     }
-    /// <summary>Normalizes standard Serilog JSON timestamps to UTC without another disk pipeline.</summary>
+    /// <summary>Нормализует стандартные даты JSON Serilog в UTC без второго пути записи на диск.</summary>
     private sealed class UtcJsonFormatter : ITextFormatter
     {
         private readonly JsonFormatter formatter = new(renderMessage: false);
@@ -191,7 +191,7 @@ public sealed class JsonFileLoggerProvider : ILoggerProvider, ISupportExternalSc
             output.Write(line);
         }
     }
-    /// <summary>Standard inspector/failure callbacks retain safe counters and type names without a monitor timer.</summary>
+    /// <summary>Стандартные обработчики наблюдения и ошибок удерживают безопасные счётчики и имена типов без таймера контроля.</summary>
     private sealed class CollectorHealth : IAsyncLogEventSinkMonitor, ILoggingFailureListener
     {
         private IAsyncLogEventSinkInspector? inspector;

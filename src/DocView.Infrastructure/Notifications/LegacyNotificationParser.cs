@@ -4,15 +4,15 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Decodes the numeric ASCII contracts emitted by the pinned SQL snapshot for conditions 11, 12 and 14.</summary>
+/// <summary>Декодирует числовые контракты ASCII закреплённого снимка SQL для условий 11, 12 и 14.</summary>
 /// <remarks>Used only at the transport boundary. Rejects unknown/truncated/oversized packets without logging their contents.
 /// Image replication condition 15 is a different contract and is not silently treated as a document notification.</remarks>
 public static class LegacyNotificationParser
 {
-    /// <summary>Hard protocol budget; audited SQL emitters use varchar(100) for these messages.</summary>
+    /// <summary>Жёсткий предел протокола; проверенные отправители SQL используют varchar(100) для этих сообщений.</summary>
     public const int MaximumBytes = 256;
 
-    /// <summary>Parses a borrowed datagram; no reference to its buffer escapes the call.</summary>
+    /// <summary>Разбирает заимствованную датаграмму; ссылка на её буфер не выходит из вызова.</summary>
     public static bool TryParse(ReadOnlySpan<byte> packet, out DatabaseNotification? notification)
     {
         notification = null;

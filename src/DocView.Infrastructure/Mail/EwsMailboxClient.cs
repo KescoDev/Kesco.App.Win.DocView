@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded EWS 2010 SP1/2013 SOAP adapter for one authorized operator; no Graph/SMTP or account administration.</summary>
+/// <summary>Ограниченный адаптер SOAP EWS 2010 SP1/2013 одного разрешённого оператора без Graph/SMTP и администрирования учётной записи.</summary>
 /// <remarks>HttpClient is borrowed. The correlation callback belongs to B13/B14's original audit owner and
 /// must resolve persisted intent-to-LogEmail rows without preparing/auditing again. Dispose drains subscriptions
 /// and in-flight requests before composition disposes HttpClient. Provider strings never become diagnostics.</remarks>
@@ -32,7 +32,7 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
     private int closed;
     private Task? disposeTask;
 
-    /// <summary>Binds existing transport/audit owners; construction performs no network or SQL operation.</summary>
+    /// <summary>Связывает существующих владельцев транспорта и аудита; создание не выполняет сетевых операций и SQL.</summary>
     public EwsMailboxClient(HttpClient client, EwsMailboxOptions options,
         Func<Guid, int, string, string, CancellationToken, ValueTask> correlate,
         Func<int, int, MailConversation, CancellationToken, ValueTask<bool>>? authorizeResponse = null,
@@ -128,7 +128,7 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
         EwsMailboxOptions.Id((string?)element?.Attribute(attribute)) ? (string)element!.Attribute(attribute)! :
             throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
 
-    /// <summary>Stops admission, cancels/drains subscription and requests; borrowed HttpClient remains owned by composition.</summary>
+    /// <summary>Закрывает допуск, отменяет подписку и запросы и дожидается их; заимствованный HttpClient остаётся у сборки зависимостей.</summary>
     public ValueTask DisposeAsync()
     {
         lock (subscriptionSync)

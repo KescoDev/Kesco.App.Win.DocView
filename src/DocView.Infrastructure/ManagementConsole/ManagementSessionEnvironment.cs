@@ -1,15 +1,15 @@
 namespace DocView.Infrastructure;
 
-/// <summary>Process-local environment adapter; never writes user/system environment or HKCU.</summary>
+/// <summary>Адаптер окружения текущего процесса; окружение пользователя, системы и HKCU не записывает.</summary>
 public interface IManagementSessionEnvironment
 {
-    /// <summary>Reads one explicitly selected resident variable.</summary>
+    /// <summary>Читает одну явно выбранную переменную резидентного процесса.</summary>
     string? Read(string key);
-    /// <summary>Changes one explicitly confirmed resident variable.</summary>
+    /// <summary>Меняет одну явно подтверждённую переменную резидентного процесса.</summary>
     void Write(string key, string? value);
 }
 
-/// <summary>Runs inside the diagnostic host's resident process, not the console observer.</summary>
+/// <summary>Работает внутри резидентного процесса диагностического узла, а не консольного наблюдателя.</summary>
 public sealed class ManagementSessionEnvironment : IManagementSessionEnvironment
 {
     /// <inheritdoc />
@@ -18,7 +18,7 @@ public sealed class ManagementSessionEnvironment : IManagementSessionEnvironment
     public void Write(string key, string? value) => Environment.SetEnvironmentVariable(key, value, EnvironmentVariableTarget.Process);
 }
 
-/// <summary>Explicit single-variable request; values remain in live authenticated IPC only.</summary>
+/// <summary>Явный запрос одной переменной; значения остаются только в текущем подтверждённом межпроцессном обмене.</summary>
 public sealed record ManagementEnvironmentEdit(string Key, string? ExpectedValue, string? NewValue);
-/// <summary>Detached live-only result. Conflict does not overwrite another editor's value.</summary>
+/// <summary>Отделённый результат только текущего наблюдения. Конфликт не перезаписывает значение другого редактора.</summary>
 public sealed record ManagementEnvironmentResult(string Key, string? Value, string Code);

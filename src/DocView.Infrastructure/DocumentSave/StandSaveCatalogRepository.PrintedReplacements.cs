@@ -8,7 +8,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class StandSaveCatalogRepository
 {
-    /// <summary>Checks prospective full content/history publication before allocating or dispatching files.</summary>
+    /// <summary>Проверяет будущую полную публикацию содержимого и истории до выделения идентификаторов и отправки файлов.</summary>
     /// <remarks>Small fixed headroom covers timestamp serialization precision; actual write still checks
     /// the exact payload independently. No serialization bytes or requisites enter diagnostics.</remarks>
     internal void EnsurePublicationCapacity(StandSaveCatalog prospective)
@@ -18,7 +18,7 @@ internal sealed partial class StandSaveCatalogRepository
             throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
     }
 
-    /// <summary>Validates immutable captured old owners and historical replacements without granting current mutation authority.</summary>
+    /// <summary>Проверяет неизменных зафиксированных прежних владельцев и исторические замены без выдачи текущих полномочий изменения.</summary>
     private void ValidatePrintedReplacements(StandSaveCatalog state)
     {
         Bound(state.PrintedReplacements, MaximumOperations);
@@ -75,7 +75,7 @@ internal sealed partial class StandSaveCatalogRepository
                 if (!removedIds.Add(image.ImageId)) throw new InvalidDataException("Image has more than one historical removal proof.");
     }
 
-    /// <summary>Preserves all old history and requires new proof to match the same whole-record publication exactly.</summary>
+    /// <summary>Сохраняет всю прежнюю историю и требует точного соответствия нового подтверждения той же публикации полной записи.</summary>
     private static void PreservePrintedReplacements(StandSaveCatalog before, StandSaveCatalog after)
     {
         var histories = after.PrintedReplacements.ToDictionary(value => value.OperationId);
@@ -96,7 +96,7 @@ internal sealed partial class StandSaveCatalogRepository
         }
     }
 
-    /// <summary>Maps the validated enclosing catalog identity; serialized history never carries an abstract read origin.</summary>
+    /// <summary>Сопоставляет проверенную идентичность внешнего каталога; сериализованная история не содержит абстрактный источник чтения.</summary>
     internal static DocumentPrintedFormReplacementReceipt PrintedReplacementReceipt(StandSaveCatalog state, StandPrintedReplacement proof) =>
         new(proof.OperationId, proof.FormId,
             new(new SimulatorDocumentContext(state.CatalogId, state.ActorId), proof.BeforeProperties, proof.BeforeImages, proof.BeforeMainImageId),

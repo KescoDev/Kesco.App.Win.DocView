@@ -2,18 +2,18 @@ using System.Text.Json;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Internal pre-UI document-view configuration; deliberately exposes no menu/settings toggle.</summary>
+/// <summary>Внутренняя конфигурация просмотра документа до интерфейса; намеренно не предоставляет переключателя меню и настроек.</summary>
 /// <remarks>Reads at most 64 KiB from trusted appsettings.json at startup. No reload/polling timer. Missing config
 /// leaves full-page caching disabled by the current user decision; malformed flags also disable it with safe issue codes. A valid environment override takes priority.
 /// Explicit environment override
 /// DOCVIEW_FULL_PAGE_CACHE_ENABLED accepts only true/false and never enumerates or logs other variables.</remarks>
 public sealed record DocumentViewRuntimeOptions
 {
-    /// <summary>Permit reliable bounded full-page cache; unknown adapter evidence still causes a miss.</summary>
+    /// <summary>Разрешить надёжный ограниченный кэш полных страниц; неизвестное подтверждение адаптера всё равно означает промах.</summary>
     public bool FullPageCacheEnabled { get; init; }
-    /// <summary>Safe fallback issue codes, without config values, paths or parser exceptions.</summary>
+    /// <summary>Безопасные коды проблем запасного поведения без значений конфигурации, путей и исключений разбора.</summary>
     public IReadOnlyList<string> Issues { get; init; } = [];
-    /// <summary>Loads internal JSON flag and optional environment override before WPF starts.</summary>
+    /// <summary>Загружает внутренний признак JSON и необязательную переменную окружения до запуска WPF.</summary>
     public static DocumentViewRuntimeOptions Load(string file, Func<string, string?>? environment = null)
     {
         environment ??= Environment.GetEnvironmentVariable; bool enabled = false; var issues = new List<string>();

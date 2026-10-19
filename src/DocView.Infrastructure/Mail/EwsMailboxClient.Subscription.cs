@@ -14,7 +14,7 @@ public sealed partial class EwsMailboxClient
     private bool subscriptionOutcomeUnknown;
     private TaskCompletionSource? subscribingCompletion;
 
-    /// <summary>Creates one actual EWS streaming subscription; replacement requires awaiting disposal of its previous owner.</summary>
+    /// <summary>Создаёт одну фактическую потоковую подписку EWS; замена требует ожидания освобождения предыдущего владельца.</summary>
     public async ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token)
     {
         Actor(actorId); ArgumentNullException.ThrowIfNull(invalidate);

@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Actual cancellable UNC source with one job-limited helper, bounded invalidations and immutable local read holds.</summary>
+/// <summary>Фактический отменяемый источник UNC с одним помощником в ограниченном задании, ограниченными уведомлениями и неизменными локальными источниками чтения.</summary>
 /// <remarks>Composition supplies an authorized UNC scope. Remote enumeration/open/watch/copy never runs in the UI
 /// process. Original handles stay open in the helper while consumers borrow the copied read-only FileStream. A killed
 /// helper cannot change the already captured local bytes. No failure/cancellation deletes or modifies an original.</remarks>
@@ -33,7 +33,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
     private string? staging;
     private bool reserved, closed, failed;
 
-    /// <summary>Captures scope only; no network/OS call or background process starts until an explicit read/watch.</summary>
+    /// <summary>Фиксирует только область; сетевые вызовы, вызовы ОС и фоновый процесс не запускаются до явного чтения или наблюдения.</summary>
     public IsolatedNetworkIncomingFileSource(string executable, string directory, IncomingFolderKind kind, Guid sourceId, bool recursiveWatch = false)
     {
         if (!Path.IsPathFullyQualified(executable) || executable.StartsWith("\\\\", StringComparison.Ordinal) ||
@@ -218,7 +218,7 @@ public sealed class IsolatedNetworkIncomingFileSource : IIncomingFileSource, IIn
         }
     }
 
-    /// <summary>Closes admission, drains watcher and owned child, then deletes only private copies; unresolved borrows require release first.</summary>
+    /// <summary>Закрывает допуск, дожидается наблюдателя и собственного дочернего процесса, затем удаляет только закрытые копии; неосвобождённые заимствования нужно сначала вернуть.</summary>
     public async ValueTask DisposeAsync()
     {
         closed = true; await lifetime.CancelAsync().ConfigureAwait(false);

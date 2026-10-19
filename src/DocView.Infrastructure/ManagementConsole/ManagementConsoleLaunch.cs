@@ -2,13 +2,13 @@ using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Separates the public GUI-plus-console request from the private observer process.</summary>
+/// <summary>Разделяет общедоступный запрос интерфейса с консолью и закрытый процесс наблюдателя.</summary>
 public sealed record ManagementConsoleLaunch(bool OpenConsole, bool ObserverOnly, string[] ApplicationArguments)
 {
-    /// <summary>Internal process route. The public --console option must never enter this route.</summary>
+    /// <summary>Внутренний маршрут процесса. Общедоступный --console не должен попадать на этот маршрут.</summary>
     public const string ObserverArgument = "--management-console-observer";
 
-    /// <summary>Removes only the public switch, preserving ordinary document/startup arguments.</summary>
+    /// <summary>Удаляет только общедоступный переключатель, сохраняя обычные аргументы документа и запуска.</summary>
     public static ManagementConsoleLaunch Parse(IReadOnlyList<string> arguments)
     {
         if (arguments.Count == 1 && arguments[0].Equals(ObserverArgument, StringComparison.OrdinalIgnoreCase))
@@ -32,13 +32,12 @@ public sealed record ManagementConsoleLaunch(bool OpenConsole, bool ObserverOnly
         return new(open, false, remaining.ToArray());
     }
 
-    /// <summary>Starts a separate observer without forwarding document arguments or restarting services.
-    /// Disposing the returned process handle does not terminate the observer or resident.</summary>
+    /// <summary>Запускает отдельного наблюдателя без передачи аргументов документа и перезапуска служб. Освобождение возвращённого дескриптора не завершает наблюдателя и резидентный процесс.</summary>
     public static Process StartObserver(string executablePath)
         => Process.Start(CreateObserverStartInfo(executablePath))
             ?? throw new InvalidOperationException("ManagementObserverStartFailed");
 
-    /// <summary>Builds the standalone executable invocation without shell command concatenation.</summary>
+    /// <summary>Строит вызов отдельного исполняемого файла без объединения команд оболочки.</summary>
     public static ProcessStartInfo CreateObserverStartInfo(string executablePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);

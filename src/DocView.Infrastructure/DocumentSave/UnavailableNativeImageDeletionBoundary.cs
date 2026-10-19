@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit native image-delete gate until original RPC, durable intent and independent server proof are composed.</summary>
+/// <summary>Явный допуск реального удаления изображения до совместного подключения исходного RPC, устойчивого намерения и независимого серверного подтверждения.</summary>
 /// <remarks>Does not call SQL, stage files, write audit/deleted-table fields or substitute standalone IDs.
 /// Known procedure source is insufficient to enable a write without recovery/proof ownership.</remarks>
 public sealed class UnavailableNativeImageDeletionBoundary : IDocumentImageDeletionBoundary

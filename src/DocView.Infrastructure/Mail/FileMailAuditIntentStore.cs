@@ -7,7 +7,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Durable original intent-to-LogEmail identities for EWS UID reconciliation after window/application restart.</summary>
+/// <summary>Устойчивые исходные связи намерения с идентификаторами LogEmail для сверки UID EWS после перезапуска окна и приложения.</summary>
 /// <remarks>Private current-user DPAPI metadata only: no attachment store, paths, body or addresses.
 /// A durable barrier precedes the original autocommit audit matrix. Incomplete/unknown audit cannot repeat INSERT
 /// or authorize send. Correlation repeats only the original identifier updates on the same proven rows/values.
@@ -29,7 +29,7 @@ public sealed class FileMailAuditIntentStore
         RespectRequiredConstructorParameters = true
     };
 
-    /// <summary>Borrows original SQL audit; composition supplies an existing private local metadata directory.</summary>
+    /// <summary>Заимствует исходный аудит SQL; сборка зависимостей предоставляет существующий закрытый локальный каталог метаданных.</summary>
     public FileMailAuditIntentStore(string directory, IMailBusinessAudit audit)
     {
         this.audit = audit ?? throw new ArgumentNullException(nameof(audit));
@@ -39,7 +39,7 @@ public sealed class FileMailAuditIntentStore
         RefuseAncestors();
     }
 
-    /// <summary>Creates the original audit once and durably records all actual row IDs before attachment preparation/send.</summary>
+    /// <summary>Однократно создаёт исходный аудит и устойчиво записывает все фактические идентификаторы строк до подготовки вложений и отправки.</summary>
     public async ValueTask<ImmutableArray<MailAuditRow>> CreateAsync(MailPreparationRequest request, CancellationToken token)
     {
         if (request is null || !request.Draft.IsValid() || request.Plan.Transport != OutputTransport.Email ||
@@ -73,7 +73,7 @@ public sealed class FileMailAuditIntentStore
         return rows;
     }
 
-    /// <summary>Persists one original local-fax/mail binding before send, with zero archive audit rows as in legacy IsNotFromDB.</summary>
+    /// <summary>Сохраняет исходную связь локального факса и почты до отправки с нулём строк архивного аудита, как прежний IsNotFromDB.</summary>
     /// <remarks>Only the native fax producer supplies this binding after fresh unsaved Email/source admission.
     /// Repeated intent fails rather than preparing/sending again. No fax mark or business SQL is performed here.</remarks>
     public async ValueTask CaptureFaxAsync(MailPreparationRequest request, FaxMailResendCapture capture, CancellationToken token)
@@ -94,7 +94,7 @@ public sealed class FileMailAuditIntentStore
         }, deadline.Token).ConfigureAwait(false);
     }
 
-    /// <summary>Reads only the protected original fax binding; no reconstruction from the current selected row.</summary>
+    /// <summary>Читает только защищённую исходную связь факса без восстановления из текущей выбранной строки.</summary>
     public async ValueTask<FaxMailResendCapture?> ReadFaxAsync(Guid intent, int actor, CancellationToken token)
     {
         if (intent == Guid.Empty || actor <= 0) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -109,7 +109,7 @@ public sealed class FileMailAuditIntentStore
         return capture;
     }
 
-    /// <summary>Resolves original protected audit rows after restart and updates only legacy conversation/item identifiers.</summary>
+    /// <summary>После перезапуска определяет исходные защищённые строки аудита и обновляет только прежние идентификаторы беседы и элемента.</summary>
     public async ValueTask CorrelateAsync(Guid intent, int actor, string conversation, string item, CancellationToken token)
     {
         if (intent == Guid.Empty || actor <= 0 || conversation is not { Length: > 0 and <= 2048 } || item is not { Length: > 0 and <= 2048 })

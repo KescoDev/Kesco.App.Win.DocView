@@ -5,14 +5,14 @@ using MimeKit;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Legacy SMTP relay policy: HKCU\Software\Kesco, port 25, no explicit credentials or TLS.</summary>
+/// <summary>Прежние правила SMTP: HKCU\Software\Kesco, порт 25, без явных учётных данных и TLS.</summary>
 public sealed class LegacyArchiveErrorMailTransport60 : IErrorEmailTransport
 {
     private readonly string host;
     private readonly string support;
     private LegacyArchiveErrorMailTransport60(string host, string support) { this.host = host; this.support = support; }
 
-    /// <summary>Captures current registry settings; missing/invalid values leave durable notifications pending.</summary>
+    /// <summary>Фиксирует текущие настройки реестра; отсутствие и неверные значения оставляют устойчивые уведомления ожидающими.</summary>
     public static IErrorEmailTransport? FromRegistry() => FromSettings(LegacyArchiveErrorMailSettings60.Read());
 
     internal static IErrorEmailTransport? FromSettings(LegacyArchiveErrorMailSettings60 settings)

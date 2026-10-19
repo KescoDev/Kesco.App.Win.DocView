@@ -3,10 +3,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Complete metadata-only catalogs through the same owned process/job transport as page inspection.</summary>
+/// <summary>Полные каталоги только метаданных через тот же собственный процесс и транспорт задания, что проверка страниц.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Owns one finite artifact scan and rejects incomplete, duplicated, unordered or oversized labels.</summary>
+    /// <summary>Владеет одним ограниченным чтением артефакта и отклоняет неполные, повторные, неупорядоченные и чрезмерные подписи.</summary>
     internal Task<ImmutableHashSet<string>> InspectGroupsAsync(AnnotationGroupRequest request, CancellationToken token)
     {
         AnnotationGroupProtocol.Validate(request);

@@ -3,13 +3,13 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Captured local file version for a properties dialog, never an archive document identity.</summary>
+/// <summary>Зафиксированная локальная версия файла для окна свойств, а не архивный идентификатор документа.</summary>
 public sealed record LocalImageFileFacts60(string Path, long Bytes, DateTime CreatedUtc, DateTime WrittenUtc);
 
-/// <summary>File properties I/O and source-shaped scanner description rename, outside presentation handlers.</summary>
+/// <summary>Ввод-вывод свойств файла и переименование описания сканера по исходным правилам вне обработчиков представления.</summary>
 public static class LocalImageFileProperties60
 {
-    /// <summary>Captures actual metadata off the presentation thread.</summary>
+    /// <summary>Получает фактические метаданные вне потока представления.</summary>
     public static Task<LocalImageFileFacts60> ReadAsync(string path, CancellationToken token)
         => Task.Run(() => { token.ThrowIfCancellationRequested(); return Read(path); }, token);
 
@@ -20,7 +20,7 @@ public static class LocalImageFileProperties60
         return new(file.FullName, file.Length, file.CreationTimeUtc, file.LastWriteTimeUtc);
     }
 
-    /// <summary>Preserves the scan timestamp, refuses changed input and never overwrites another file.</summary>
+    /// <summary>Сохраняет время сканирования, отклоняет изменившийся ввод и не перезаписывает другой файл.</summary>
     public static Task<string> RenameScanAsync(LocalImageFileFacts60 captured, string description, CancellationToken token)
     {
         string target = ScanRenameTarget(captured, description);
@@ -36,7 +36,7 @@ public static class LocalImageFileProperties60
         }, token);
     }
 
-    /// <summary>Validates the proposed description before the host closes an active editor.</summary>
+    /// <summary>Проверяет предлагаемое описание до закрытия активного редактора владельцем окна.</summary>
     public static string ScanRenameTarget(LocalImageFileFacts60 captured, string description)
     {
         ArgumentNullException.ThrowIfNull(captured); ArgumentNullException.ThrowIfNull(description);

@@ -4,12 +4,12 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>One exact finished local output borrowed through B13; no path or archive admission is exposed.</summary>
+/// <summary>Один точный готовый локальный результат, заимствованный через сохранение; путь и архивный допуск не раскрываются.</summary>
 /// <remarks>Consumer borrows Content through its awaited transport action; only the enclosing prepared owner
 /// releases it. A stream is never replaced or reopened after acquisition.</remarks>
 public sealed record FinishedLocalDeliveryArtifact(Guid ItemId, Stream Content, long Length, string ContentType);
 
-/// <summary>Shared technical ownership for the independent Email and Print consumers, not a transport permission.</summary>
+/// <summary>Общее техническое владение независимых потребителей Email и Print, а не разрешение передачи.</summary>
 internal sealed class FinishedLocalDeliveryArtifacts : IArchiveMailFinishedHold
 {
     private sealed class Hold(Stream stream, Func<CancellationToken, ValueTask> release)

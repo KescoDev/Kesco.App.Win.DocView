@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Native fax acquisition source ownership over actual held files and the existing imaging provider.</summary>
+/// <summary>Владение реальным источником получения факса поверх фактически удерживаемых файлов и существующего поставщика изображений.</summary>
 /// <remarks>One source per exact window acquisition, at most sixteen retained entries. Fresh original SQL fax
 /// facts/association precede and follow capture/preparation. No fabricated archive IDs, input path reopening,
 /// original deletion, new store or dispatcher work. The native save root owns this registry through queue/durable
@@ -42,7 +42,7 @@ public sealed class NativeFaxSourceRegistry(ProcessEditingArtifactProvider provi
         catch { /* Diagnostic sinks never change source ownership or authorization. */ }
     }
 
-    /// <summary>Borrows an actual read until this task completes; retains its own immutable snapshot and partial capture owners.</summary>
+    /// <summary>Заимствует фактическое чтение до завершения задачи; удерживает собственный неизменный снимок и владельцев частичной фиксации.</summary>
     /// <remarks>Caller independently owns and observes original-read disposal after completion, including failures.
     /// No concurrent read/seek is allowed during capture. Failed snapshot owners remain in this bounded registry
     /// for observed shutdown cleanup; no source pathname is reopened or deleted.</remarks>
@@ -143,7 +143,7 @@ public sealed class NativeFaxSourceRegistry(ProcessEditingArtifactProvider provi
         if (current is null || current != capture.Facts) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
 
-    /// <summary>After native queue/durable transfer, releases captured snapshots/holds; failed entries stay for retry.</summary>
+    /// <summary>После реальной очереди и устойчивой передачи освобождает зафиксированные снимки и удержания; неуспешные записи сохраняются для повтора.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true;

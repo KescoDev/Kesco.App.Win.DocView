@@ -6,7 +6,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class StandSaveCatalogRepository
 {
-    /// <summary>Validates historical deletion ownership and forbids resurrection of an already deleted ID.</summary>
+    /// <summary>Проверяет историческое владение удалением и запрещает восстановление уже удалённого идентификатора.</summary>
     private void ValidateDeletions(StandSaveCatalog state)
     {
         Bound(state.DeletedImages, MaximumOperations);
@@ -35,7 +35,7 @@ internal sealed partial class StandSaveCatalogRepository
         }
     }
 
-    /// <summary>Retains every prior proof and allows a current image to disappear only with exact same-publication evidence.</summary>
+    /// <summary>Сохраняет все прежние подтверждения и разрешает исчезновение текущего изображения только при точном подтверждении в той же публикации.</summary>
     private static void PreserveDeletions(StandSaveCatalog before, StandSaveCatalog after)
     {
         var next = after.DeletedImages.ToDictionary(x => x.OperationId);
@@ -66,14 +66,14 @@ internal sealed partial class StandSaveCatalogRepository
         }
     }
 
-    /// <summary>Maps only an enclosing validated private namespace; abstracts never enter the opaque JSON record.</summary>
+    /// <summary>Сопоставляет только внешнее проверенное закрытое пространство; абстрактные сущности не входят в непрозрачную запись JSON.</summary>
     internal static DocumentImageDeletionReceipt DeletionReceipt(StandSaveCatalog state, StandDeletedImage deletion) =>
         new(deletion.OperationId, new(new SimulatorDocumentContext(state.CatalogId, state.ActorId), deletion.BeforeProperties,
             deletion.BeforeImages, deletion.BeforeMainImageId), deletion.ImageId,
             new(new SimulatorDocumentContext(state.CatalogId, state.ActorId), deletion.AfterProperties, deletion.AfterImages,
                 deletion.AfterMainImageId), deletion.DeletedAt);
 
-    /// <summary>Captures the complete ordered current image/property/main facts without reading canonical file bytes.</summary>
+    /// <summary>Фиксирует полные упорядоченные текущие сведения изображений, свойств и основного указателя без чтения окончательных байтов файлов.</summary>
     internal static DocumentMergeFacts Facts(StandSaveCatalog state, StandSavedDocument document) =>
         new(new SimulatorDocumentContext(state.CatalogId, state.ActorId), document.Metadata,
             state.Images.Where(x => x.Metadata.DocumentId == document.Metadata.DocumentId).Select(x => x.Metadata).ToImmutableArray(), document.MainImageId);

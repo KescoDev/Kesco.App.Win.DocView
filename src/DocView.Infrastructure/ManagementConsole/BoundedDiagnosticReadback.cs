@@ -2,10 +2,10 @@ using System.Text;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Finite saved-log input: bounded file discovery, character budget and line allocation.</summary>
+/// <summary>Конечный ввод сохранённых журналов: ограниченные поиск файлов, объём символов и выделение памяти строк.</summary>
 public static class BoundedDiagnosticReadback
 {
-    /// <summary>Reads existing protected files verbatim; does not re-mask console content.</summary>
+    /// <summary>Читает существующие защищённые файлы дословно; содержимое консоли повторно не скрывает.</summary>
     public static IReadOnlyList<string> Read(string directory, CancellationToken token = default)
     {
         var lines = new List<string>();

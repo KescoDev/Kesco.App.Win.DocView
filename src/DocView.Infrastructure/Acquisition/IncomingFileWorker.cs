@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Private bounded worker command; configured scope is supplied once, never accepted from list selection.</summary>
+/// <summary>Закрытая ограниченная команда рабочего процесса; настроенная область задаётся один раз и не принимается из выбора списка.</summary>
 public sealed record IncomingWorkerCommand(string Operation, string? Directory = null, IncomingFolderKind Kind = default,
     Guid SourceId = default, string? Staging = null, string? Continuation = null, string? Name = null,
     IncomingFile? File = null, Guid Key = default, bool RecursiveWatch = false, IncomingFileSort? Sort = null)
@@ -13,17 +13,17 @@ public sealed record IncomingWorkerCommand(string Operation, string? Directory =
     public override string ToString() => nameof(IncomingWorkerCommand);
 }
 
-/// <summary>Typed response; original file metadata is private business data and never logged.</summary>
+/// <summary>Типизированный ответ; исходные метаданные файлов являются закрытыми предметными данными и не журналируются.</summary>
 public sealed record IncomingWorkerResponse(DeliveryIssue Issue, IncomingFilePage? Page = null, IncomingFile? File = null, Guid Key = default, IncomingDirectoryPage? Directories = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(IncomingWorkerResponse);
 }
 
-/// <summary>Network-file helper entry, invoked before desktop startup; all potentially hanging UNC OS calls stay in this process.</summary>
+/// <summary>Точка входа помощника сетевых файлов до запуска основного приложения; все способные зависнуть системные вызовы UNC остаются в этом процессе.</summary>
 public static class IncomingFileWorker
 {
-    /// <summary>Owns one scope, one event writer and at most 100 original handles. Parent job/deadlines supervise all OS calls.</summary>
+    /// <summary>Владеет одной областью, одним писателем событий и не более 100 исходными дескрипторами. Родительские задание и сроки контролируют все вызовы ОС.</summary>
     public static async Task<int> RunAsync(string controlName, string eventsName)
     {
         if (!ValidPipe(controlName) || !ValidPipe(eventsName)) return 2;

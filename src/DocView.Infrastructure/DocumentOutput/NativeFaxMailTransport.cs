@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>B-owned output producer seam: established mail outcome triggers only the original protected fax mark.</summary>
+/// <summary>Граница исполнителя вывода: установленный результат почты запускает только исходную защищённую отметку факса.</summary>
 /// <remarks>Read-only EWS reconciliation uses the same intent/actor binding after restart. Mark failure leaves the actual
 /// Accepted receipt intact and is separately diagnosed. No early mark, archive audit, pathname cleanup or fax redial.</remarks>
 public sealed class NativeFaxMailTransport(IMailTransport mail, FileMailAuditIntentStore intents, IFaxMailResendMarker marker,

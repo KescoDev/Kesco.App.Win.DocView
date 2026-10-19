@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Process-local file identity and exact-handle staging deletion; no path-only ownership inference.</summary>
+/// <summary>Идентичность файла внутри процесса и удаление промежуточного файла по точному дескриптору без вывода владения только из пути.</summary>
 internal static class WindowsDiskOutputIdentity
 {
     internal readonly record struct Identity(uint Volume, uint High, uint Low);

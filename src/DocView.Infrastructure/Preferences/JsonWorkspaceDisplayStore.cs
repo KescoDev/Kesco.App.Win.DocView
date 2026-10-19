@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>OS-user local display profiles with bounded JSON and asynchronous, atomic file replacement.</summary>
+/// <summary>Локальные профили отображения пользователя ОС с ограниченным JSON и асинхронной атомарной заменой файла.</summary>
 /// <remarks>Composition supplies the current user's configuration path, optionally a TEMP simulator fixture.
 /// This adapter owns each stream and temporary file; caller serializes writes. No registry import, DB access,
 /// retries or background tasks. A five-second deadline bounds I/O; profile/schema validation is local JSON only.</remarks>

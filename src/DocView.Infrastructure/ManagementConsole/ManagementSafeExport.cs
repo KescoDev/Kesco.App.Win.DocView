@@ -2,10 +2,10 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Safe boundary for historical readback/export as well as current producer snapshots.</summary>
+/// <summary>Безопасная граница исторического чтения и экспорта и текущих снимков отправителя.</summary>
 public static class ManagementSafeExport
 {
-    /// <summary>Historical logs are untrusted; credentials and content fields never acquire export permission.</summary>
+    /// <summary>Исторические журналы недоверенны; учётные данные и поля содержимого не получают разрешения экспорта.</summary>
     public static ManagementEvent Protect(ManagementEvent value)
     {
         bool hasProtectedProjection = value.ProtectedProjection is not null;

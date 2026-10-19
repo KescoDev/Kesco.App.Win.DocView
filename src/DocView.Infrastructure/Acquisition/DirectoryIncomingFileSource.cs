@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Scoped nonrecursive incoming folder, bounded keyset pages, exclusive readiness hold and owned watcher.</summary>
+/// <summary>Входящая папка ограниченной области без рекурсии, с ограниченными страницами по ключу, исключительным удержанием готовности и собственным наблюдателем.</summary>
 /// <remarks>Created for a private/authorized folder, never an arbitrary UI-selected path. No original deletion.
 /// Metadata enumeration is bounded at 50000 files and retains only the best 101 page rows. Created/changed is
 /// invalidation, not readiness. A caller must first observe a stable nonzero version over the readiness interval;
@@ -35,7 +35,7 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
     private readonly object changesGate = new(); // Enqueue, overflow and empty observation share one wake-up boundary.
     private int rescan, closed;
 
-    /// <summary>Registers one actual folder identity and watcher; no shared stand directories are created or mutated.</summary>
+    /// <summary>Регистрирует фактическую папку и наблюдателя; общие каталоги стенда не создаются и не меняются.</summary>
     public DirectoryIncomingFileSource(string directory, IncomingFolderKind kind, Guid sourceId, TimeSpan? stability = null,
         ILogger<DirectoryIncomingFileSource>? logger = null, bool recursiveWatch = false)
         : this(directory, kind, sourceId, stability, false, logger, recursiveWatch) { }
@@ -230,7 +230,7 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
             if (!changes.Writer.TryWrite(item)) rescan = 1;
         }
     }
-    /// <summary>Stops callbacks, drains owned filesystem work and completes the single change stream; never closes borrowed reads.</summary>
+    /// <summary>Останавливает обработчики, дожидается собственной файловой работы и завершает единственный поток изменений; заимствованные чтения не закрывает.</summary>
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref closed, 1) != 0) return;

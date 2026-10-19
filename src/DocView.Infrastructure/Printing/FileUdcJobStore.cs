@@ -5,11 +5,11 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Original UDC target and actual job evidence across callbacks/restart; never artifact bytes or SQL authority.</summary>
+/// <summary>Исходная цель UDC и фактическое подтверждение задания при обратных вызовах и перезапуске; не байты артефакта и полномочия SQL.</summary>
 public sealed record UdcJobCapture(UdcPrintCapture Target, int ActorId, string Printer, string Fingerprint,
     bool DispatchStarted = false, int? JobId = null, bool ReturnStarted = false)
 {
-    /// <summary>Actual observed job, available only after durable dispatch/receipt binding.</summary>
+    /// <summary>Фактическое наблюдаемое задание, доступное только после устойчивой связи отправки и квитанции.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public UdcPendingJob Pending => JobId is { } job && DispatchStarted ? Target.ObserveJob(ActorId, Printer, job) :
         throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
@@ -17,7 +17,7 @@ public sealed record UdcJobCapture(UdcPrintCapture Target, int ActorId, string P
     public override string ToString() => nameof(UdcJobCapture);
 }
 
-/// <summary>Bounded current-user DPAPI journal for original native UDC dispatch and irreversible Return barriers.</summary>
+/// <summary>Ограниченный журнал DPAPI текущего пользователя для исходной реальной отправки UDC и необратимых барьеров Return.</summary>
 /// <remarks>Per-intent exclusive filesystem handles prevent duplicate transitions, not other agents' admission.
 /// Atomic replacement follows durable flush. Existing captures are never evicted to permit replay. Private local
 /// filesystem tasks are observed to kernel completion. Composition supplies a pre-created local directory.</remarks>
@@ -32,7 +32,7 @@ public sealed class FileUdcJobStore
         UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
     };
 
-    /// <summary>Uses one existing private directory, excluding UNC and reparse ancestors.</summary>
+    /// <summary>Использует существующий закрытый каталог без UNC и перенаправленных предков.</summary>
     public FileUdcJobStore(string directory)
     {
         if (!Path.IsPathFullyQualified(directory)) throw new ArgumentException("Private UDC directory required.");
@@ -41,7 +41,7 @@ public sealed class FileUdcJobStore
         CheckRoot();
     }
 
-    /// <summary>Persists the exact actual submission capture before any driver dispatch; same-ID reuse is refused.</summary>
+    /// <summary>Сохраняет точные фактически отправляемые данные до обращения к драйверу; повторный идентификатор отклоняется.</summary>
     public Task<UdcJobCapture> PrepareAsync(PrintRequest request, UdcPrintCapture target, CancellationToken token) => RunAsync(() =>
     {
         if (!request.IsValid() || !target.Matches(request)) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -53,7 +53,7 @@ public sealed class FileUdcJobStore
         Write(capture, false); return capture;
     }, token);
 
-    /// <summary>One-way dispatch barrier; failure forbids entering the printer.</summary>
+    /// <summary>Односторонний барьер отправки; ошибка запрещает вход в принтер.</summary>
     public Task MarkDispatchedAsync(UdcJobCapture expected, CancellationToken token) => RunAsync(() =>
     {
         using var exclusive = Lock(expected.Target.IntentId);
@@ -61,7 +61,7 @@ public sealed class FileUdcJobStore
         Write(expected with { DispatchStarted = true }, true); return true;
     }, token);
 
-    /// <summary>Persists only a real observed job; another job cannot replace a retained receipt.</summary>
+    /// <summary>Сохраняет только реальное наблюдаемое задание; другое задание не заменяет удерживаемую квитанцию.</summary>
     public Task ObserveJobAsync(Guid intent, int actor, int job, CancellationToken token) => RunAsync(() =>
     {
         using var exclusive = Lock(intent); var entry = Read(intent);
@@ -70,11 +70,11 @@ public sealed class FileUdcJobStore
         if (entry.JobId is null) Write(entry with { JobId = job }, true); return true;
     }, token);
 
-    /// <summary>Read-only exact-intent lookup; metadata alone cannot authorize Return.</summary>
+    /// <summary>Поиск точного намерения только чтением; одни метаданные не разрешают Return.</summary>
     public Task<UdcJobCapture?> ReadAsync(Guid intent, CancellationToken token) => RunAsync(() =>
     { using var exclusive = Lock(intent); return Read(intent); }, token);
 
-    /// <summary>Owns the exact intent until the callback/save/recovery task and its holds have drained.</summary>
+    /// <summary>Владеет точным намерением до завершения задачи обратного вызова, сохранения и восстановления и всех её удержаний.</summary>
     public Task<UdcReturnLease> AcquireReturnAsync(Guid intent, int actor, CancellationToken token) => RunAsync(() =>
     {
         var exclusive = Lock(intent);
@@ -150,17 +150,17 @@ public sealed class FileUdcJobStore
     private static void CheckFile(string path)
     { if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new IOException("UDC metadata file unavailable."); }
 
-    /// <summary>Per-intent callback owner; disposal only releases the lock, retaining original capture and TIFF.</summary>
+    /// <summary>Владелец обратного вызова отдельного намерения; освобождение снимает только блокировку, сохраняя исходные данные и TIFF.</summary>
     public sealed class UdcReturnLease : IAsyncDisposable
     {
         private readonly FileUdcJobStore owner;
         private readonly FileStream exclusive;
         private bool released;
-        /// <summary>Exact protected capture; a previously started Return permits only B13 recovery.</summary>
+        /// <summary>Точные защищённые данные; ранее начатый Return разрешает только восстановление сохранения.</summary>
         public UdcJobCapture Capture { get; private set; }
         internal UdcReturnLease(FileUdcJobStore owner, UdcJobCapture capture, FileStream exclusive)
         { this.owner = owner; Capture = capture; this.exclusive = exclusive; }
-        /// <summary>Persists irreversible Return admission immediately before the original B13 submission.</summary>
+        /// <summary>Сохраняет необратимый допуск Return непосредственно перед исходной отправкой координатору сохранения.</summary>
         public Task MarkReturnStartedAsync(CancellationToken token) => RunAsync(() =>
         {
             ObjectDisposedException.ThrowIf(released, this);

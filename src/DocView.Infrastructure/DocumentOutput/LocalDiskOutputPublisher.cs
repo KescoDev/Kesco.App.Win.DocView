@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded local Windows publisher; copies only finished pinned artifacts to exclusive staging then renames without overwrite.</summary>
+/// <summary>Ограниченный локальный публикатор Windows; копирует только готовые закреплённые артефакты в исключительное промежуточное хранение, затем переименовывает без перезаписи.</summary>
 /// <remarks>Not wired to production UI/SQL. Trusted composition must confirm an unsynced fixed local directory.
 /// No UNC/cloud/crash durability/batch atomicity is claimed. All admitted jobs are owned and drained; metadata
 /// calls run off the submitting context. Unresolved leases retain their budgets until explicit recovery.</remarks>
@@ -21,7 +21,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
     private long reservedBytes;
     private readonly ILogger logger;
 
-    /// <summary>Validates all synchronous options before creating owned pumps; optional test seams never log technical context.</summary>
+    /// <summary>Проверяет все синхронные параметры до создания собственных циклов; необязательные тестовые обработчики не журналируют технический контекст.</summary>
     /// <remarks>A rejected constructor creates no asynchronous lifetime for a caller that cannot dispose it.
     /// Test options can only shorten the default job deadline and observe this instance's worker lifecycle.</remarks>
     public LocalDiskOutputPublisher(LocalDiskOutputLimits? limits = null,
@@ -34,7 +34,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         executor = new(testOptions);
     }
 
-    /// <summary>Registers an explicitly trusted unsynced local directory, without exposing its path to Application.</summary>
+    /// <summary>Регистрирует явно доверенный несинхронизируемый локальный каталог без раскрытия пути слою приложения.</summary>
     /// <remarks>Validation and filesystem observations run on the owned executor; no directory is created or deleted.
     /// Caller owns the returned lifetime. UNC/network/removable/reparse locations and unknown capability are refused.</remarks>
     public Task<LocalDiskOutputRegistration> RegisterDestinationAsync(string directory, bool confirmedUnsyncedLocal,
@@ -86,7 +86,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         catch (DiskOutputFilesystemException error) { return DiskOutputPreparation<IDiskOutputDestinationLease>.Refused(error.Issue); }
     }
 
-    /// <summary>Closed counters, suitable for bounded resource checks and performance reports without sensitive data.</summary>
+    /// <summary>Счётчики из замкнутого набора для проверок ограниченных ресурсов и отчётов производительности без чувствительных данных.</summary>
     public LocalDiskOutputCounters Counters
     {
         get
@@ -131,7 +131,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         }
     }
 
-    /// <summary>Closes admission and drains jobs, refusing disposal while transferred leases still require their owner.</summary>
+    /// <summary>Закрывает допуск и дожидается заданий, отклоняя освобождение, пока переданные заимствования ещё требуют владельца.</summary>
     /// <remarks>CleanupRequired throws a safe exception and preserves the executor for explicit lease cleanup/reconciliation.
     /// No active source/target is forcibly disposed or forgotten. Close/recover workflows first, then registrations
     /// and publisher. A second disposal after recovery drains the remaining jobs under their finite native deadline.</remarks>
@@ -175,7 +175,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         catch (Exception) { return false; }
     }
 
-    /// <summary>Conservative Windows adapter validity; never changes a valid plan's requested logical name.</summary>
+    /// <summary>Осторожная проверка допустимости адаптера Windows; запрошенное логическое имя допустимого плана не меняется.</summary>
     private static bool ValidName(string? name, string directory)
     {
         if (string.IsNullOrEmpty(name) || name.Length > 255 || name.EndsWith('.') || name.EndsWith(' ') ||
@@ -196,7 +196,7 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
         _ => DiskOutputIssue.DependencyFailure
     };
 
-    /// <summary>Records the actual OS cause before closed-result translation; only fixed phase codes and opaque operation/item IDs.</summary>
+    /// <summary>Фиксирует фактическую причину ОС до преобразования в замкнутый результат; только постоянные коды фаз и непрозрачные идентификаторы операции и элемента.</summary>
     private void FileFailure(DiskOutputPreparationRequest preparation, string step, Exception error)
     {
         try

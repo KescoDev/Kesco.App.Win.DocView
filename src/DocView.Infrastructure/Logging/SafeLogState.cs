@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounds structured state and applies the selected raw/protected policy before async disk collection.</summary>
+/// <summary>Ограничивает структурированное состояние и применяет выбранные исходные или защищённые правила до асинхронного сбора на диск.</summary>
 /// <remarks>Raw mode admits bounded scalar text and exception reasons. Protected mode uses closed field/type
 /// contracts. Neither mode serializes arbitrary documents or SQL objects through reflection/ToString.</remarks>
 internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>>
@@ -17,7 +17,7 @@ internal sealed class SafeLogState : IReadOnlyList<KeyValuePair<string, object?>
     private static readonly Regex OperationName = new(@"\A[A-Za-z0-9_.-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     private readonly KeyValuePair<string, object?>[] fields;
     private SafeLogState(Dictionary<string, object?> fields) => this.fields = fields.ToArray();
-    /// <summary>Snapshots caller-owned scopes/state on the producing thread before async sinks can retain them.</summary>
+    /// <summary>Фиксирует области и состояние вызывающей стороны в потоке отправителя до их удержания асинхронными приёмниками.</summary>
     internal static SafeLogState Create<T>(T state, IExternalScopeProvider scopes, Exception? error, bool readable = false)
     {
         var fields = new Dictionary<string, object?>(StringComparer.Ordinal); int characters = 0;

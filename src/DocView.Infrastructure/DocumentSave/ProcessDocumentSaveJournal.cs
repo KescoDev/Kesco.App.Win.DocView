@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Private B13 recovery store using externally bounded filesystem jobs; no synchronous IO reaches WPF.</summary>
+/// <summary>Закрытое хранилище восстановления сохранения с внешне ограниченными файловыми заданиями; синхронный ввод-вывод не достигает WPF.</summary>
 /// <remarks>Composition supplies the existing document worker and owns this adapter. One active operation and
 /// at most32 waiting calls bound process demand; coordinator normally supplies one producer. Ten-second
 /// admission/operation cancellation propagates to the process/job, whose transport observes finite teardown.
@@ -34,7 +34,7 @@ public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, I
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Validates only trusted configuration; actual directory/ACL/file work stays inside the owned worker.</summary>
+    /// <summary>Проверяет только доверенную конфигурацию; фактическая работа каталогов, ACL и файлов остаётся в собственном рабочем процессе.</summary>
     public ProcessDocumentSaveJournal(string workerExecutable, ILogger<ProcessDocumentSaveJournal> logger, string? root = null)
     {
         this.root = PrivateJournalProtocol.ValidateRoot(root ?? PrivateJournalProtocol.DefaultRoot);
@@ -76,7 +76,7 @@ public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, I
         return records.Where(entry => entry.CleanupPending || entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted)).Take(maximum).ToImmutableArray();
     }, token);
 
-    /// <summary>Strictly validates bounded private scalar records before exposing recovery facts to Application.</summary>
+    /// <summary>Строго проверяет ограниченные закрытые скалярные записи до предоставления сведений восстановления слою приложения.</summary>
     private static DocumentSaveJournalEntry Parse(string record, Guid? operationId)
     {
         if (Encoding.UTF8.GetByteCount(record) is < 1 or > PrivateJournalProtocol.MaximumRecordBytes)
@@ -87,7 +87,7 @@ public sealed partial class ProcessDocumentSaveJournal : IDocumentSaveJournal, I
         return entry;
     }
 
-    /// <summary>Bounds queue demand and owns a finite deadline spanning gate wait and protocol calls.</summary>
+    /// <summary>Ограничивает спрос очереди и владеет конечным сроком ожидания блокировки и вызовов протокола.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 33) { Interlocked.Decrement(ref waiting); throw new IOException("Private journal is busy."); }

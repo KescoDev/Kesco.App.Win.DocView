@@ -7,7 +7,7 @@ internal sealed partial class StandSaveCatalogRepository
 {
     internal const int MaximumFaxAcquisitions = 128;
 
-    /// <summary>Validates bounded private acquisition defaults independently of saved fax/image associations.</summary>
+    /// <summary>Проверяет ограниченные закрытые исходные значения получения независимо от сохранённых связей факса и изображения.</summary>
     private static void ValidateFaxAcquisitions(StandSaveCatalog state)
     {
         Bound(state.FaxAcquisitions, MaximumFaxAcquisitions);
@@ -50,7 +50,7 @@ internal sealed partial class StandSaveCatalogRepository
             throw new InvalidDataException("Fax association lacks actual operation proof.");
     }
 
-    /// <summary>Prevents overwriting/dropping fixture history or creating an unobserved acquisition during namespace creation.</summary>
+    /// <summary>Не допускает перезапись и потерю тестовой истории и создание ненаблюдаемого получения при создании пространства.</summary>
     private static void PreserveFaxAcquisitions(StandSaveCatalog before, StandSaveCatalog after)
     {
         var current = after.FaxAcquisitions.ToDictionary(value => value.FaxId);
@@ -64,7 +64,7 @@ internal sealed partial class StandSaveCatalogRepository
                 throw new InvalidDataException("Registered fax source evidence changed or disappeared.");
     }
 
-    /// <summary>Maps private defaults to the enclosing actual namespace; association remains a separate current observation.</summary>
+    /// <summary>Сопоставляет закрытые исходные значения фактическому внешнему пространству; связь остаётся отдельным текущим наблюдением.</summary>
     internal static DocumentFaxSaveFacts FaxFacts(StandSaveCatalog state, StandFaxAcquisition value, int? associatedImageId) =>
         new(new SimulatorDocumentContext(state.CatalogId, state.ActorId), state.ActorId,
             new(value.FaxId, value.Incoming), value.FolderId, value.TransferEndedAt, associatedImageId,

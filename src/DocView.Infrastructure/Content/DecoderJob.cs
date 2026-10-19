@@ -3,7 +3,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Windows job owned by the renderer: limits committed decoder memory and terminates it when the owner closes.</summary>
+/// <summary>Задание Windows во владении средства отрисовки: ограничивает выделенную память декодера и завершает его при закрытии владельца.</summary>
 /// <remarks>Fault/resource isolation only; this is not a security sandbox or an authorization boundary.</remarks>
 internal sealed class DecoderJob : IDisposable
 {

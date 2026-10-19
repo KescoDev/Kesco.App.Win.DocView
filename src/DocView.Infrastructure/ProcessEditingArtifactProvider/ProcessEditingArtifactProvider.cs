@@ -7,21 +7,21 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Explicit local picker selection; disposal unregisters an unused token but never deletes the user's file.</summary>
+/// <summary>Явный локальный выбор файла; освобождение снимает неиспользованный токен, но не удаляет пользовательский файл.</summary>
 /// <remarks>The file-picker adapter owns this registration while the Application imports through its opaque value.
 /// A consumed token cannot be replayed; no filename crosses into Domain/Application or operational logs.</remarks>
 public sealed class EditingImportChoice : IEditingImportRegistration
 {
     private readonly ProcessEditingArtifactProvider owner;
     private int released;
-    /// <summary>Opaque captured selection passed to InsertEditingPages.</summary>
+    /// <summary>Непрозрачный зафиксированный выбор для InsertEditingPages.</summary>
     public EditingImportSelection Selection { get; }
     internal EditingImportChoice(ProcessEditingArtifactProvider owner, Guid id) { this.owner = owner; Selection = new(id); }
-    /// <summary>Forgets only an unused picker path; imported private sources have their own asynchronous lease.</summary>
+    /// <summary>Забывает только неиспользованный путь выбора; импортированные закрытые источники имеют собственное асинхронное заимствование.</summary>
     public void Dispose() { if (Interlocked.Exchange(ref released, 1) == 0) owner.RemoveSelection(Selection.Id); }
 }
 
-/// <summary>Owns immutable private working files and selected local imports through bounded isolated preparation workers.</summary>
+/// <summary>Владеет неизменными закрытыми рабочими файлами и выбранными локальными импортами через ограниченные изолированные процессы подготовки.</summary>
 /// <remarks>Composition owns this adapter and disposes it after all edit sessions. One active preparation,
 /// eight waiting preparations, at most 64 retained/partial artifact identities and 4 GiB retained source bytes;
 /// each source is at most 1 GiB.
@@ -34,9 +34,9 @@ public sealed class EditingImportChoice : IEditingImportRegistration
 public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactProvider, IEditingArtifactRenderer, IEditingArtifactAnnotationReader, IEditingArtifactAnnotationGroupReader,
     IEditingArtifactOutputPreparer, IEditingArtifactCacheValidator, IStampBitmapDecoder, IStampPageCompositor, IAsyncDisposable
 {
-    /// <summary>Whole-adapter private-file budget, including retained redo/import artifacts.</summary>
+    /// <summary>Общий предел закрытых файлов адаптера, включая удерживаемые артефакты повтора и импорта.</summary>
     public const long MaximumRetainedBytes = 4L * 1024 * 1024 * 1024;
-    /// <summary>Bounds owned file identities, including failed partial cleanup targets.</summary>
+    /// <summary>Ограничивает собственные файловые идентификаторы, включая неуспешно очищенные частичные цели.</summary>
     public const int MaximumRetainedArtifacts = 64;
     private readonly IArchiveLocationProvider locations;
     private readonly StandDocumentSaveBoundary? standaloneSources;
@@ -64,7 +64,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     private readonly object shutdownSync = new();
     private Task? shutdown;
 
-    /// <summary>Creates a lazy per-instance workspace; constructor performs no directory/source IO.</summary>
+    /// <summary>Создаёт отложенную рабочую область экземпляра; конструктор не обращается к каталогам и источникам.</summary>
     /// <param name="workspaceRoot">Trusted local application-data root chosen by composition, never a user document directory.</param>
     /// <param name="executable">Composition's fixed Imaging.Worker executable.</param>
     /// <param name="locations">Borrowed exact-origin archive-copy discovery adapter.</param>
@@ -83,7 +83,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         this.locations = locations; this.logger = logger; worker = new(executable, logger); lifetimeToken = lifetime.Token;
     }
 
-    /// <summary>Registers an explicit file-picker result without reading the source or granting database permissions.</summary>
+    /// <summary>Регистрирует явный результат выбора файла без чтения источника и выдачи прав БД.</summary>
     /// <remarks>Caller owns/disposes the returned registration. Maximum sixteen outstanding selections; no expiry timer.</remarks>
     public EditingImportChoice RegisterImport(string path)
     {
@@ -99,13 +99,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
     internal void RemoveSelection(Guid id) { lock (resourcesSync) { selections.Remove(id); heldSelections.Remove(id); } }
 
-    /// <summary>Registers a borrowed read-only Windows file handle for one native import without reopening a source pathname.</summary>
+    /// <summary>Регистрирует заимствованный дескриптор Windows только для чтения для единственного импорта формата без повторного открытия исходного пути.</summary>
     /// <remarks>Caller owns the stream and keeps it open without concurrent reads/seeks through awaited preparation.
     /// Registration consumes the existing sixteen-selection budget and grants no archive or deletion authority.</remarks>
     public EditingImportChoice RegisterHeldImport(FileStream source, string format)
         => RegisterHeldImports([(source, format)]);
 
-    /// <summary>Registers one ordered all-source import; inspection and native merging finish before any save dispatch.</summary>
+    /// <summary>Регистрирует упорядоченный импорт всех источников; проверка и объединение средствами формата завершаются до отправки сохранения.</summary>
     /// <remarks>Streams are borrowed without pathname reopening. One to sixteen distinct files share existing
     /// registration/preparation/artifact budgets. The caller holds every source through awaited preparation.</remarks>
     public EditingImportChoice RegisterHeldImports(ImmutableArray<(FileStream Source, string Format)> sources)
@@ -171,7 +171,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     public Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView annotationView,
         int maxWidth, int maxHeight, CancellationToken token)
         => RenderAsync(source, page, annotations, annotationView, maxWidth, maxHeight, token, PageRenderPurpose.Page);
-    /// <summary>Explicit base-only thumbnail admission; original/draft layers are neither inspected nor rendered.</summary>
+    /// <summary>Явный допуск миниатюры только основы; исходные и черновые слои не проверяются и не отрисовываются.</summary>
     public Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token)
         => RenderAsync(source, page, null, new(), maxWidth, maxHeight, token, PageRenderPurpose.Thumbnail);
     private Task<PageFrame> RenderAsync(IEditingArtifactLease source, EditingPage page, EditingPageAnnotations? annotations, EditingAnnotationView annotationView,
@@ -197,7 +197,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         return RenderCoreAsync(artifact, target, page, annotations, annotationView, maxWidth, maxHeight, token, purpose);
     }
-    /// <summary>Owns one lease read registration and bounded native process through cancellation and actual exit.</summary>
+    /// <summary>Владеет одной регистрацией чтения заимствования и ограниченным системным процессом до отмены и фактического выхода.</summary>
     private async Task<PageFrame> RenderCoreAsync(ArtifactLease artifact, PrivateArtifactCleanupRequest target, EditingPage page,
         EditingPageAnnotations? annotations, EditingAnnotationView annotationView, int maxWidth, int maxHeight, CancellationToken token, PageRenderPurpose purpose)
     {
@@ -264,7 +264,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }, token);
     }
 
-    /// <summary>Runs one owned preparation away from UI, with finite admission/dependency lifetime and sanitized failure.</summary>
+    /// <summary>Выполняет собственную подготовку вне интерфейса с конечным сроком допуска и зависимостей и безопасной ошибкой.</summary>
     private Task<IEditingArtifactLease> RunPreparationAsync(Func<CancellationToken, Task<IEditingArtifactLease>> prepare,
         CancellationToken token, int? documentId = null, int? imageId = null, bool nativeOutput = false)
     {
@@ -335,7 +335,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         });
     }
 
-    /// <summary>Confirms prior non-lease partial cleanup before admitting another file outside retained-byte accounting.</summary>
+    /// <summary>Подтверждает прежнюю очистку частичных файлов вне заимствований до допуска следующего файла вне учёта удерживаемых байтов.</summary>
     /// <remarks>The preparation consumer holds preparationGate, so at most one bounded partial can exist in
     /// addition to retained leases. Each cleanup has its own five-second worker/job deadline; request cancellation
     /// waits for that observed cleanup then prevents new dispatch. Failure keeps the target registered and denies
@@ -359,7 +359,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
     }
 
-    /// <summary>Registers private ownership before dispatch; retains a file only after a complete verified worker receipt.</summary>
+    /// <summary>Регистрирует закрытое владение до отправки; удерживает файл только после полной проверенной квитанции рабочего процесса.</summary>
     private async Task<IEditingArtifactLease> PrepareOneAsync(string path, string format, long? expectedBytes, int expectedPages, CancellationToken token, string? expectedSha256 = null, FileStream? heldSource = null)
     {
         var id = Guid.NewGuid(); var target = new PrivateArtifactCleanupRequest(workspace, id, format);
@@ -404,13 +404,13 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
     }
 
-    /// <summary>Confirms worker deletion before retiring ownership; a failed partial remains registered for shutdown retry.</summary>
+    /// <summary>Подтверждает удаление рабочим процессом до снятия владения; неуспешный частичный файл остаётся зарегистрирован для повторной очистки при закрытии.</summary>
     private async Task CleanupTargetAsync(PrivateArtifactCleanupRequest target)
     {
         await worker.CleanupAsync(target).ConfigureAwait(false);
         lock (resourcesSync) targets.Remove(target.ArtifactId);
     }
-    /// <summary>Releases one immutable guard and its owned file; failed cleanup remains visible to provider shutdown.</summary>
+    /// <summary>Освобождает одно неизменное удержание и собственный файл; неуспешная очистка остаётся видимой завершению поставщика.</summary>
     private async Task ReleaseAsync(ArtifactLease lease)
     {
         PrivateArtifactCleanupRequest? target;
@@ -430,11 +430,11 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         }
         finally { lease.ExitReader(); }
     }
-    /// <summary>Local input admission, independent of the archive's restricted TIF/PDF storage formats.</summary>
+    /// <summary>Допуск локального ввода, независимый от архивных ограничений хранения TIF/PDF.</summary>
     private static string Format(string path) => NativeSourceFormat.FromPath(path) ??
         throw new DocumentContentException("Импорт этого формата ещё не подключён. Доступны TIF/PDF/JPEG/PNG/BMP.");
 
-    /// <summary>Cancels preparation and observes one shared shutdown, retrying any owned failed cleanup target.</summary>
+    /// <summary>Отменяет подготовку и наблюдает единое завершение, повторяя очистку собственных неосвобождённых целей.</summary>
     public ValueTask DisposeAsync()
     {
         lock (shutdownSync)
@@ -443,7 +443,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
             return new(shutdown);
         }
     }
-    /// <summary>Stops admission, drains the active preparation, releases guards and cleans only registered private artifacts.</summary>
+    /// <summary>Закрывает допуск, дожидается активной подготовки, освобождает удержания и очищает только зарегистрированные закрытые артефакты.</summary>
     private async Task ShutdownAsync()
     {
         Interlocked.Exchange(ref closing, 1); var failures = new List<Exception>();
@@ -477,7 +477,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         lifetime.Dispose();
     }
 
-    /// <summary>Owns one local read-share guard and borrows provider cleanup; no native handle or path enters the public lease.</summary>
+    /// <summary>Владеет одним локальным удержанием совместного чтения и заимствует очистку поставщика; системный дескриптор и путь не входят в открытое заимствование.</summary>
     private sealed class ArtifactLease : IEditingArtifactLease
     {
         private readonly ProcessEditingArtifactProvider owner;
@@ -494,17 +494,17 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         public Guid Id { get; }
         public ImmutableArray<EditingPageGeometry> NativePages { get; }
         public EditingOutputFormat PreferredOutput => nativeSource.Format == "PDF" ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff;
-        /// <summary>Actual immutable encoding; render/inspection must never infer it from the preferred save format.</summary>
+        /// <summary>Фактическая неизменная кодировка; отрисовка и проверка не выводят её из предпочтительного формата сохранения.</summary>
         internal string SourceFormat => nativeSource.Format;
         public long Bytes => nativeSource.Bytes;
         public string Sha256 => nativeSource.Sha256;
-        /// <summary>Borrowed original inspection facts for private selected-page protocols; they contain no native handles.</summary>
+        /// <summary>Заимствованные исходные сведения проверки для закрытых протоколов выбранной страницы; системных дескрипторов не содержат.</summary>
         internal NativeEditingPage NativePage(int index) => nativeSource.Pages[index];
         internal ArtifactLease(ProcessEditingArtifactProvider owner, Guid id, FileStream guard, PreparedEditingSource nativeSource,
             ImmutableArray<EditingPageGeometry> pages)
         { this.owner = owner; Id = id; this.guard = guard; this.nativeSource = nativeSource; NativePages = pages; readerLifetime = readers.Token; }
         internal CancellationToken ReaderLifetime => readerLifetime;
-        /// <summary>Only read under the lease reader gate; the Windows read-share seal has remained open since validated preparation.</summary>
+        /// <summary>Читается только под блокировкой читателей заимствования; защита совместного чтения Windows открыта с момента проверенной подготовки.</summary>
         internal bool HasReadGuard => guard.CanRead && !guard.SafeFileHandle.IsClosed;
         internal async Task EnterReaderAsync(CancellationToken token)
         {
@@ -516,7 +516,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 readerGate.Release(); throw new ObjectDisposedException(nameof(ArtifactLease));
             }
         }
-        /// <summary>Stops new readers, cancels queued/active native rendering and reserves the gate for observed file cleanup.</summary>
+        /// <summary>Останавливает новых читателей, отменяет ожидающую и активную отрисовку библиотекой и резервирует блокировку для наблюдаемой очистки файла.</summary>
         internal async Task StopReadersAsync()
         {
             lock (releaseSync) releasing = true;

@@ -4,7 +4,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Owns one bounded read-only native canonical probe through private framing, EOF and actual zero exit.</summary>
+    /// <summary>Владеет одной ограниченной проверкой реального окончательного файла только чтением до закрытого пакета, конца потока и фактического нулевого выхода.</summary>
     /// <remarks>Returns scalar content facts only, never paths, rights or native SQL identities. Parent owns the
     /// returned task and two-minute process deadline; timeout/partial replies cannot trigger publication replay.</remarks>
     internal Task<StoredDocumentInspection> ArchiveProbeAsync(PrivateArchiveCommitRequest request, CancellationToken token)
@@ -34,9 +34,9 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Closed native reopen failure, without paths, private fingerprints or original exception messages.</summary>
+/// <summary>Замкнутая ошибка повторного открытия средствами формата без путей, закрытых отпечатков и исходных сообщений исключений.</summary>
 internal sealed class PrivateArchiveProbeException(string code) : IOException("Canonical native inspection did not complete.")
 {
-    /// <summary>Fixed classification translated by the standalone save owner.</summary>
+    /// <summary>Постоянная классификация, преобразуемая владельцем отдельного сохранения.</summary>
     internal string Code { get; } = code;
 }

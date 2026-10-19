@@ -14,7 +14,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
         if (imageId <= 0 || pages.Count > ThumbnailImageLoad.MaximumBatch || pages.Any(x => x < 0)) throw new ArgumentException("Invalid rotation batch.");
         return Task.FromResult<IReadOnlyDictionary<int, int>>(pages.Distinct().ToDictionary(x => x, _ => 0));
     }
-    /// <summary>Reads a bounded private document list for the explicit stand browser; no document bytes or thumbnails.</summary>
+    /// <summary>Читает ограниченный закрытый список документов для явного браузера стенда без байтов документов и миниатюр.</summary>
     public Task<ImmutableArray<DocumentPropertySnapshot>> ReadDocumentsAsync(SimulatorDocumentContext origin, CancellationToken token) =>
         OwnedAsync("ReadDocuments", Guid.Empty, async ct =>
         {
@@ -22,7 +22,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
             if (!Volatile.Read(ref directory).ActorEnabled) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             return current.State.Documents.Select(x => x.Metadata).OrderByDescending(x => x.SavedAt).ThenByDescending(x => x.DocumentId).ToImmutableArray();
         }, token);
-    /// <summary>Reads a current stand property baseline only after exact catalog-origin and actor checks.</summary>
+    /// <summary>Читает текущее исходное состояние свойств стенда только после точных проверок источника каталога и исполнителя.</summary>
     public Task<DocumentPropertySnapshot?> ReadPropertiesAsync(DocumentReadContext origin, int documentId, CancellationToken token) =>
         OwnedAsync<DocumentPropertySnapshot?>("ReadProperties", Guid.Empty, async ct =>
         {
@@ -31,7 +31,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
             return current.State.Documents.SingleOrDefault(x => x.Metadata.DocumentId == documentId)?.Metadata;
         }, token);
 
-    /// <summary>Reads lazy stand content metadata without opening files, generating thumbnails or copying page rasters.</summary>
+    /// <summary>Отложенно читает метаданные содержимого стенда без открытия файлов, создания миниатюр и копирования растров страниц.</summary>
     Task<DocumentContentSnapshot?> IDocumentContentReader.ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token) =>
         OwnedAsync<DocumentContentSnapshot?>("ReadContent", Guid.Empty, async ct =>
         {
@@ -52,7 +52,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
             return image is null || pageIndex < 0 || pageIndex >= image.Pages ? null : new(image, 0);
         }, token);
 
-    /// <summary>Returns only a configured standalone copy; operation naming remains the stand source resolver's responsibility.</summary>
+    /// <summary>Возвращает только настроенную отдельную копию; имена операций определяет средство разрешения источников стенда.</summary>
     Task<IReadOnlyList<ArchiveImageLocation>?> IArchiveLocationProvider.ReadAsync(DocumentReadContext origin, int documentId, int imageId, CancellationToken token) =>
         OwnedAsync<IReadOnlyList<ArchiveImageLocation>?>("ReadLocation", Guid.Empty, async ct =>
         {
@@ -62,17 +62,17 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
                 ? [new ArchiveImageLocation(archiveId, "Стенд сохранения", standRoot, true)] : [];
         }, token);
 
-    /// <summary>Resolves only exact current standalone content for B12 immutable copying; caller must validate its copied digest and recheck.</summary>
+    /// <summary>Определяет только точное текущее отдельное содержимое для неизменного копирования редактором; вызывающая сторона проверяет хеш копии и повторяет проверку состояния.</summary>
     /// <remarks>No raw path leaves Infrastructure. The source is immutable operation content, not a name/date match;
     /// archive pointer changes or property/rights changes invalidate the subsequent full recheck.</remarks>
     internal Task<StandEditingSource> ResolveEditingSourceAsync(DocumentEditingAccess access, CancellationToken token) =>
         ReadSourceBindingAsync(access, verifyOwnership: true, token);
 
-    /// <summary>Reads only current private binding after an already verified working-copy import; creates no content proof by itself.</summary>
+    /// <summary>Читает только текущую закрытую привязку после уже проверенного импорта рабочей копии; само по себе подтверждения содержимого не создаёт.</summary>
     internal Task<StandEditingSource> ReadEditingSourceBindingAsync(DocumentEditingAccess access, CancellationToken token) =>
         ReadSourceBindingAsync(access, verifyOwnership: false, token);
 
-    /// <summary>Shares exact source/rights lookup; only initial working-copy admission also observes the canonical ownership/file.</summary>
+    /// <summary>Разделяет точный поиск источника и прав; только начальный допуск рабочей копии также наблюдает окончательные владение и файл.</summary>
     private Task<StandEditingSource> ReadSourceBindingAsync(DocumentEditingAccess access, bool verifyOwnership, CancellationToken token) =>
         OwnedAsync("ResolveSource", Guid.Empty, async ct =>
         {
@@ -87,7 +87,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
             return new StandEditingSource(files.ResolveForReopen(operation.OperationId, operation.Stage), operation.Stage.Artifact, image.OperationId);
         }, token);
 
-    /// <summary>Rechecks full current rights/property/image/pointer facts after immutable copying, without another full hash pass.</summary>
+    /// <summary>Перепроверяет полные текущие права, свойства, изображение и указатель после неизменного копирования без нового полного хеширования.</summary>
     internal Task<bool> RecheckEditingSourceAsync(DocumentEditingAccess access, StandEditingSource expected, CancellationToken token) =>
         OwnedAsync("RecheckSource", Guid.Empty, async ct =>
         {
@@ -101,7 +101,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
             return operation.Stage.Artifact == expected.Artifact && files.ResolveForReopen(operation.OperationId, operation.Stage) == expected.Path;
         }, token);
 
-    /// <summary>Checks current private directory facts for a stand-only property-read/review service, never native writes.</summary>
+    /// <summary>Проверяет текущие закрытые сведения справочников для стендового чтения и проверки свойств, а не реальной записи.</summary>
     internal async Task<DocumentPropertyFacts?> ReadPropertyFactsAsync(DocumentReadContext origin, int documentId, DocumentPropertyDraft draft, CancellationToken token)
     {
         if (await ReadPropertiesAsync(origin, documentId, token).ConfigureAwait(false) is null) return null;
@@ -112,19 +112,19 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
     }
 }
 
-/// <summary>Private standalone source binding; no pathname, digest or catalog authority appears in record formatting.</summary>
+/// <summary>Закрытая привязка отдельного источника; путь, хеш и полномочия каталога не появляются в форматировании записи.</summary>
 internal sealed record StandEditingSource(string Path, DocumentSaveArtifact Artifact, Guid OperationId)
 {
     public override string ToString() => nameof(StandEditingSource);
 }
 
-/// <summary>Explicit read-only stand property adapter for B12 access checks; does not authorize native or simulated B11 mutations.</summary>
+/// <summary>Явный адаптер чтения свойств стенда для проверок доступа редактора; не разрешает реальные и имитируемые изменения свойств.</summary>
 internal sealed class StandDocumentSavePropertyReader(StandDocumentSaveBoundary owner) : IDocumentPropertyStore
 {
     public Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token) => owner.ReadPropertiesAsync(context, documentId, token);
     public Task<DocumentPropertyFacts?> ReadFactsAsync(DocumentReadContext context, int documentId, DocumentPropertyDraft draft, CancellationToken token) =>
         owner.ReadPropertyFactsAsync(context, documentId, draft, token);
-    /// <summary>Rejects a miswired mutation before IO; this adapter exists solely for independent stand baseline reads.</summary>
+    /// <summary>Отклоняет ошибочно подключённое изменение до ввода-вывода; адаптер существует только для независимого чтения исходного состояния стенда.</summary>
     public Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context, DocumentPropertyReview review, CancellationToken token)
     {
         token.ThrowIfCancellationRequested(); return Task.FromResult(new DocumentPropertyWrite(DocumentPropertyWriteOutcome.Denied));

@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Optional PDF24 Reader CLI consumer of a finished native Print PDF, disabled by default.</summary>
+/// <summary>Необязательный обработчик командной строки PDF24 Reader для готового реального PDF печати, по умолчанию отключён.</summary>
 /// <remarks>Official Creator manual: /newWindow /printTo queue file. Reader exit does not identify a spooler
 /// job or prove physical printing, so every attempted launch stays Unknown without automatic replay. Deployment
 /// supplies the installed binary's pinned digest. No installer, PDF24 online service or synthetic PDF backend.</remarks>
@@ -109,7 +109,7 @@ public sealed class Pdf24PrintAdapter(string executable, string sha256, int acto
         await gate.WaitAsync(token).ConfigureAwait(false);
         try { Cleanup(); return true; } catch { return false; } finally { gate.Release(); }
     }
-    /// <summary>Drains admitted CLI work and releases private staging only; cannot retract an uncertain print.</summary>
+    /// <summary>Завершает принятые команды и освобождает только закрытые промежуточные файлы; неопределённую печать отозвать не может.</summary>
     public async ValueTask DisposeAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);

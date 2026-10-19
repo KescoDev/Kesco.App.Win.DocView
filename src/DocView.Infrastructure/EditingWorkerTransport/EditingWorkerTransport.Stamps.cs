@@ -2,10 +2,10 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Private stamp bitmap transport sharing the existing observed process/job lifecycle.</summary>
+/// <summary>Закрытая передача битмапов штампа с общим существующим наблюдаемым жизненным циклом процесса и задания.</summary>
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Streams borrowed source bytes once; accepts pixels only after strict metadata, EOF and actual zero worker exit.</summary>
+    /// <summary>Однократно передаёт заимствованные исходные байты потоком; принимает пиксели только после строгих метаданных, конца потока и фактического нулевого выхода.</summary>
     internal Task<StampBitmap> DecodeStampAsync(ReadOnlyMemory<byte> encoded, bool internalMark, CancellationToken token)
     {
         var request = new StampBitmapRequest(StampBitmapProtocol.Version, encoded.Length, internalMark);

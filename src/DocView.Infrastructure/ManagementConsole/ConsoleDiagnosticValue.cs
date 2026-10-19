@@ -1,8 +1,8 @@
 namespace DocView.Infrastructure;
 
-/// <summary>Separate bounded raw/protected projections. Local file uses its policy; exports/mail use Protected.</summary>
+/// <summary>Отдельные ограниченные исходное и защищённое представления. Локальный файл использует свои правила; экспорт и почта — Protected.</summary>
 public sealed record ConsoleDiagnosticValue(string Raw, string Protected)
 {
-    /// <summary>Only the authorized live console formatter sees this textual projection.</summary>
+    /// <summary>Только разрешённое форматирование текущей консоли видит это текстовое представление.</summary>
     public override string ToString() => Raw;
 }

@@ -6,7 +6,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class StandDocumentSaveBoundary
 {
-    /// <summary>Persists a new exact companion intent before its single worker copy; lost acknowledgments retain evidence, never trigger recopy.</summary>
+    /// <summary>Устойчиво сохраняет новое точное намерение сопутствующего файла до единственного копирования рабочим процессом; потеря подтверждения сохраняет сведения, но не запускает повторное копирование.</summary>
     public Task RetainAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(capture); capture.Validate();
@@ -36,7 +36,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Reads bounded pending private observations; no source file open, replay, pointer update or new identity allocation occurs.</summary>
+    /// <summary>Читает ограниченные ожидающие закрытые наблюдения без открытия источника, повторения, изменения указателя и выделения нового идентификатора.</summary>
     public Task<ImmutableArray<DocumentSaveRemainderPersistenceRecord>> ReadPendingAsync(CancellationToken token) =>
         OwnedAsync("ReadRemainders", Guid.Empty, async ct =>
         {
@@ -46,7 +46,7 @@ public sealed partial class StandDocumentSaveBoundary
                 .Select(x => StandSaveCatalogRepository.RemainderRecord(current.State, x)).ToImmutableArray();
         }, token);
 
-    /// <summary>Independently verifies a pending companion and acknowledges only an exact previously sealed worker file.</summary>
+    /// <summary>Независимо проверяет ожидающий сопутствующий файл и подтверждает только точный ранее защищённый файл рабочего процесса.</summary>
     /// <remarks>Cleanup-state observations do not assert that a file is still present; they can never reopen or republish it.</remarks>
     public Task<DocumentSaveRemainderPersistenceRecord> VerifyAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token)
     {
@@ -59,7 +59,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Transfers a newly copied temporary lease only from the exact independently verified sealed companion.</summary>
+    /// <summary>Передаёт новый скопированный временный источник только из точного независимо проверенного защищённого сопутствующего файла.</summary>
     /// <remarks>The caller retains the returned lease before inspecting it and owns disposal. A missing/corrupt
     /// file leaves its mapping visible; this method never recreates or deletes the durable companion.</remarks>
     public Task<IEditingArtifactLease> OpenAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token)
@@ -76,7 +76,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Durably pins the second barrier after completed first-catalog proof and fresh source checks, before the only submit.</summary>
+    /// <summary>Устойчиво закрепляет второй барьер после подтверждения завершения первого каталога и свежих проверок источника до единственной отправки.</summary>
     /// <remarks>A repeat with the same exact pin only observes it. An existing changed pin or already dispatched
     /// second cannot become a new request, even when the coordinator journal response is missing.</remarks>
     public Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token)
@@ -106,7 +106,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Preserves an actual pre-admission response after proving no private dispatch operation exists under its pinned identity.</summary>
+    /// <summary>Сохраняет фактический ответ до допуска после доказательства отсутствия закрытой отправки под закреплённым идентификатором.</summary>
     /// <remarks>Caller is the Application workflow observing its real coordinator response. The same-CAS
     /// absence/fence prevents a later private allocation; a journal absence alone never invokes this method.
     /// Failed publication retains uncertainty and permits observation retry, never source dispatch replay.</remarks>
@@ -139,7 +139,7 @@ public sealed partial class StandDocumentSaveBoundary
             x.FollowUpIssues.SequenceEqual(y.FollowUpIssues);
     }
 
-    /// <summary>Records explicit Application-confirmed cleanup then removes only this companion's worker-owned file/record.</summary>
+    /// <summary>Записывает явную подтверждённую приложением очистку, затем удаляет только собственные файл и запись этого сопутствующего результата.</summary>
     /// <remarks>Application must verify first/second disposition before calling. Source/canonical files are
     /// untouched. Interrupted cleanup repeats only deletion under exact historical ownership, never encoding
     /// or save. Missing FileCreated proof refuses an existing file in the worker; Released history remains.</remarks>
@@ -167,7 +167,7 @@ public sealed partial class StandDocumentSaveBoundary
         }, token);
     }
 
-    /// <summary>Allows current captures/pins only with full actual source revision and original signature prohibitions.</summary>
+    /// <summary>Разрешает текущую фиксацию и закрепление только при полной фактической версии источника и исходных запретах подписей.</summary>
     private void RequireCurrentRemainderSource(StandSaveCatalog state, DocumentEditingAccess baseline)
     {
         RequireOrigin(state, baseline.Origin);
@@ -179,7 +179,7 @@ public sealed partial class StandDocumentSaveBoundary
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
     }
 
-    /// <summary>Historical observation remains bound to configured actor/archive/namespace, without requiring obsolete source rows.</summary>
+    /// <summary>Историческое наблюдение остаётся связано с настроенными исполнителем, архивом и пространством без требования устаревших исходных строк.</summary>
     private void RequireRemainderBinding(StandSaveCatalog state, DocumentSaveRemainderPersistenceCapture capture)
     {
         if (!Volatile.Read(ref directory).ActorEnabled || capture.First.ActorId != actorId || capture.First.ArchiveId != archiveId)
@@ -201,7 +201,7 @@ public sealed partial class StandDocumentSaveBoundary
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
 
-    /// <summary>Publishes only a previously mapped file's sealed observation, using whole-catalog CAS without write retry.</summary>
+    /// <summary>Публикует только защищённое наблюдение ранее сопоставленного файла с условной заменой всего каталога без повтора записи.</summary>
     private async Task<DocumentSaveRemainderPersistenceRecord> VerifyRemainderCoreAsync(StandCatalogRevision current,
         StandSavedRemainder value, CancellationToken token)
     {
@@ -218,7 +218,7 @@ public sealed partial class StandDocumentSaveBoundary
         return StandSaveCatalogRepository.RemainderRecord(current.State, value);
     }
 
-    /// <summary>Retains unrelated private rows/history and conditionally advances exactly one companion record.</summary>
+    /// <summary>Сохраняет посторонние закрытые строки и историю, условно продвигая ровно одну запись сопутствующего файла.</summary>
     private Task<StandCatalogRevision> PublishRemainderAsync(StandCatalogRevision current, StandSavedRemainder old,
         StandSavedRemainder next, CancellationToken token) => repository.WriteObservedAsync(current, current.State with
         {

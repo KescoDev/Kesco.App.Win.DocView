@@ -3,7 +3,7 @@ using DocView.Domain;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Owned off-context local I/O pumps; synchronous metadata calls never run on the submitting UI context.</summary>
+/// <summary>Собственные циклы локального ввода-вывода вне контекста; синхронные метаданные не читаются в контексте вызывающего интерфейса.</summary>
 /// <remarks>Two workers and eight admitted jobs bound work. Real copies use async streams inside jobs. Dispose
 /// drains all admitted jobs; no Task.Run per operation, abandoned native call or unobserved exception. Cancellation
 /// is cooperative: the local kernel call itself cannot be forcibly interrupted by this in-process executor.</remarks>
@@ -16,7 +16,7 @@ internal sealed class BoundedDiskOutputExecutor : IAsyncDisposable
     private int admitted;
     private int closing;
 
-    /// <summary>Creates pumps only after publisher validation; actual tasks are observed and owned until Dispose drains them.</summary>
+    /// <summary>Создаёт циклы только после проверки публикатора; фактические задачи наблюдаемы и удерживаются до их завершения Dispose.</summary>
     internal BoundedDiskOutputExecutor(LocalDiskOutputTestOptions? testOptions)
     {
         jobTimeout = testOptions?.EffectiveJobTimeout ?? LocalDiskOutputTestOptions.DefaultJobTimeout;

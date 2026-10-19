@@ -4,7 +4,7 @@ namespace DocView.Infrastructure;
 
 internal sealed partial class EditingWorkerTransport
 {
-    /// <summary>Owns one copy/read/delete process through bounded framing, exact acknowledgement and actual exit.</summary>
+    /// <summary>Владеет одним процессом копирования, чтения и удаления до ограниченного пакета, точного подтверждения и фактического выхода.</summary>
     /// <remarks>Copy uses two minutes, read/hash two minutes for at most1GiB, delete ten seconds; each has finite
     /// teardown through the common job transport. No decoder/GPU fallback or filesystem retry is applied.
     /// Private roots, source workspaces and fingerprints travel only over stdin and never enter diagnostics.</remarks>
@@ -32,9 +32,9 @@ internal sealed partial class EditingWorkerTransport
     }
 }
 
-/// <summary>Closed private durability failure; no filesystem path, document data or native message escapes the transport.</summary>
+/// <summary>Замкнутая ошибка устойчивого закрытого хранения; путь, данные документа и системное сообщение не выходят за транспорт.</summary>
 internal sealed class PrivateSaveArtifactException(string code) : IOException("Private save artifact operation did not complete.")
 {
-    /// <summary>Closed capacity/conflict/incomplete/IO reason for owned staging/recovery.</summary>
+    /// <summary>Замкнутая причина ёмкости, конфликта, неполноты и ввода-вывода для собственного промежуточного хранения и восстановления.</summary>
     internal string Code { get; } = code;
 }

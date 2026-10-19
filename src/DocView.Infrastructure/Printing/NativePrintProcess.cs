@@ -7,14 +7,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Runs one private print command in a job-limited child; no driver/COM operation enters the desktop process.</summary>
+/// <summary>Выполняет закрытую команду печати в дочернем процессе ограниченного задания; драйвер и COM не работают в основном процессе приложения.</summary>
 /// <remarks>B wires --native-print-worker before desktop startup. A named-pipe connection is required before the
 /// command is sent, so the child cannot touch a printer before the parent assigns its kill-on-close job.</remarks>
 public sealed class NativePrintProcess(string executable, ILogger<NativePrintProcess>? logger = null)
 {
     private readonly ILogger diagnostics = logger ?? NullLogger<NativePrintProcess>.Instance;
     private static readonly SemaphoreSlim slots = new(2, 2);
-    /// <summary>Awaits one command and child exit; timeout/cancellation kills only this owned child and drains it.</summary>
+    /// <summary>Ожидает команду и выход дочернего процесса; срок и отмена завершают только собственного ребёнка и дожидаются его.</summary>
     public async ValueTask<NativePrintResponse> ExecuteAsync(NativePrintCommand command, CancellationToken token)
     {
         var requestId = Guid.NewGuid(); var watch = Stopwatch.StartNew();

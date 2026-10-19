@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Owned native PDF/TIFF preparation; sources remain sealed and every partial output remains registered.</summary>
+/// <summary>Собственная подготовка PDF/TIFF средствами формата; источники защищены, каждый частичный результат зарегистрирован.</summary>
 public sealed partial class ProcessEditingArtifactProvider
 {
     /// <inheritdoc />
@@ -20,7 +20,7 @@ public sealed partial class ProcessEditingArtifactProvider
         return RunPreparationAsync(ct => PrepareOutputCoreAsync(graph, sources, ct), token, nativeOutput: true);
     }
 
-    /// <summary>Prepares exact included pages and independently verified legacy audit metadata in the existing owned worker.</summary>
+    /// <summary>Подготавливает точные включённые страницы и независимо проверенные прежние метаданные аудита в существующем собственном рабочем процессе.</summary>
     /// <remarks>Caller already owns actual audit/current authority. This metadata API grants no rights and performs no SQL.
     /// The ordinary admission, partial-target cleanup and sealed lease ownership apply; original sources remain read-only.</remarks>
     public Task<IEditingArtifactLease> PrepareMarkedNativeOutputAsync(DocumentEditingSnapshot graph,
@@ -32,7 +32,7 @@ public sealed partial class ProcessEditingArtifactProvider
         return RunPreparationAsync(ct => PrepareOutputCoreAsync(graph, sources, ct, mark), token, nativeOutput: true);
     }
 
-    /// <summary>Runs on the owned preparation task; acquires ordered source readers before worker dispatch and output publication.</summary>
+    /// <summary>Выполняется в собственной задаче подготовки; получает упорядоченных читателей источников до отправки рабочему процессу и публикации результата.</summary>
     /// <remarks>Shared preparation admission is one active/eight waiting; render never acquires preparationGate,
     /// so its reader/render gates cannot form a cycle. All multi-source reads use artifact-ID order. Linked source
     /// cancellation drains readers before source deletion. No IO runs under resourcesSync. The provider owns
@@ -168,7 +168,7 @@ public sealed partial class ProcessEditingArtifactProvider
         }
     }
 
-    /// <summary>Captures only complete authoring metadata; native writer rechecks actual source identity and exact representation.</summary>
+    /// <summary>Фиксирует только полные метаданные создания; средство записи формата перепроверяет фактическую идентичность источника и точное представление.</summary>
     private static NativeAnnotationEdit NativeEdit(EditingAnnotation mark)
     {
         mark.Validate();

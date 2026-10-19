@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Native save admission/RPC/probe composition; physical evidence is independently verified in the owned worker.</summary>
+/// <summary>Подключение реальных допуска сохранения, RPC и проверки; физические подтверждения независимо проверяет собственный рабочий процесс.</summary>
 /// <remarks>Dependencies are borrowed by one native coordinator. No simulator, JSON catalog, second journal,
 /// server-file substitute, automatic replay, metadata repair or grant occurs. Late errors preserve original
 /// uncertain state. Caller owns awaited finite tasks and the existing durable journal/artifact owner.</remarks>

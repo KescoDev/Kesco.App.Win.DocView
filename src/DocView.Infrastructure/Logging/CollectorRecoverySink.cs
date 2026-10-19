@@ -4,7 +4,7 @@ using Serilog.Parsing;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Consumer-side loss marker before the next writable event. Never recursively logs.</summary>
+/// <summary>Отметка потери у получателя перед следующим записываемым событием. Рекурсивное журналирование запрещено.</summary>
 internal sealed class CollectorRecoverySink(ILogEventSink target, Func<(long Dropped, long Failures)> counters) : ILogEventSink, IDisposable
 {
     private long recordedDropped, recordedFailures;

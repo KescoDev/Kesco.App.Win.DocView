@@ -4,7 +4,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Owns the Chromium process tree: kill-on-close, sixteen processes and one GiB committed memory.</summary>
+/// <summary>Владеет деревом процессов Chromium: завершение при закрытии, не более шестнадцати процессов и одного ГиБ выделенной памяти.</summary>
 /// <remarks>Separate from DecoderJob because Chromium requires subprocesses. Fault/lifetime isolation only,
 /// not a security sandbox. Created before any navigation/bootstrap is sent to the waiting host.</remarks>
 internal sealed class BrowserProcessJob:IDisposable

@@ -7,13 +7,13 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Complete immutable-copy receipt and native metadata, retained privately by the artifact adapter.</summary>
+/// <summary>Полная квитанция неизменной копии и метаданные формата, закрыто удерживаемые адаптером артефактов.</summary>
 internal sealed record PreparedEditingSource(long Bytes, string Format, string Sha256, ImmutableArray<NativeEditingPage> Pages)
 {
     internal string? ReleaseMark { get; init; }
 }
 
-/// <summary>Stable private error used only to distinguish a missing archive copy from corrupt/unsupported content.</summary>
+/// <summary>Постоянная закрытая ошибка только для различения отсутствующей архивной копии и повреждённого либо неподдерживаемого содержимого.</summary>
 internal sealed class SourcePreparationFailureException : Exception
 {
     internal string Code { get; }
@@ -22,20 +22,20 @@ internal sealed class SourcePreparationFailureException : Exception
     { Code = code; OutputRefusal = outputRefusal; if (fileFailureHResult is { } observed) HResult = observed; }
 }
 
-/// <summary>Stable bounded preview failure, without exposing native codec text or the private source filename.</summary>
+/// <summary>Постоянная ограниченная ошибка просмотра без текста кодека и имени закрытого источника.</summary>
 internal sealed class EditingPageRenderFailureException(string code) : Exception("Editing preview failed.")
 {
     internal string Code { get; } = code;
 }
 
-/// <summary>One-shot process/stdio ownership for source preparation and finite private-file cleanup.</summary>
+/// <summary>Однократное владение процессом и стандартными потоками для подготовки источника и ограниченной очистки закрытого файла.</summary>
 /// <remarks>Native/filesystem work stays inside a job-limited process. Every task is returned to its artifact
 /// provider, no detached readers/retries. Stdout is bounded framed JSON; filenames travel only in private stdin.
 /// Cancellation/deadline closes the owned job, kills only this process tree and observes its exit within five seconds.</remarks>
 internal sealed partial class EditingWorkerTransport(string executable, ILogger logger)
 {
     private readonly ProcessPageRenderer previewSession = new(executable, new PreviewSessionLogger(logger));
-    /// <summary>Drains the provider-owned render session; preparation/output workers retain their one-shot boundary.</summary>
+    /// <summary>Дожидается сеанса отрисовки поставщика; рабочие процессы подготовки и вывода сохраняют однократную границу.</summary>
     internal ValueTask DisposeRenderSessionAsync() => previewSession.DisposeAsync();
     private async Task<PageFrame> RenderOriginalSessionAsync(PageRequest request, CancellationToken token)
     {
@@ -52,7 +52,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
     }
     // A transport fault disables optional GPU initialization for subsequent workers owned here.
     private int forceCpu;
-    /// <summary>Renders one private native crop and observes actual worker exit; caller retains the artifact read registration.</summary>
+    /// <summary>Отрисовывает закрытую обрезку источника через наблюдаемый рабочий процесс; вызывающая сторона сохраняет регистрацию чтения артефакта.</summary>
     internal Task<PageFrame> RenderAsync(PageRequest request, CancellationToken token)
     {
         PageProtocol.Validate(request);
@@ -64,7 +64,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         return RunPreviewWithFallbackAsync(() => RunAsync<PageFrame>(mode, request, (output, ct) => ReadRenderedFrameAsync(request, output, ct), TimeSpan.FromSeconds(30), token), token);
     }
 
-    /// <summary>Shares strict bounded pixel/error validation between original preview and the explicit annotation protocol.</summary>
+    /// <summary>Разделяет строгую ограниченную проверку пикселей и ошибок между исходным просмотром и явным протоколом аннотаций.</summary>
     private async Task<PageFrame> ReadRenderedFrameAsync(PageRequest request, Stream output, CancellationToken ct)
     {
         var reply = await ReadAsync<PageReply>(output, PageProtocol.MaxHeaderBytes, ct).ConfigureAwait(false);
@@ -101,7 +101,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics, HasMissingRasterBlocks = reply.HasMissingRasterBlocks };
     }
 
-    /// <summary>Streams one captured view/authoring intent; old workers reject the distinct mode instead of silently ignoring changes.</summary>
+    /// <summary>Потоково передаёт зафиксированное намерение просмотра и создания; старый рабочий процесс отклоняет отдельный режим, а не скрыто игнорирует изменения.</summary>
     internal Task<PageFrame> RenderAnnotationsAsync(AnnotationRenderPlan plan, CancellationToken token)
     {
         var begin = AnnotationRenderProtocol.Validate(plan);
@@ -125,7 +125,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         }, (output, ct) => ReadRenderedFrameAsync(plan.Request, output, ct), TimeSpan.FromSeconds(30), token), token);
     }
 
-    /// <summary>Retries only reproducible read-only previews after a completed worker teardown, once without GPU.</summary>
+    /// <summary>Однократно повторяет только воспроизводимый просмотр чтением после полного завершения рабочего процесса, без GPU.</summary>
     /// <remarks>Both attempts retain the caller's source lease and cancellation; each has its own 30-second
     /// process deadline. Structured content errors and caller cancellation are not transport failures. Native
     /// output/preparation/mutations never call this wrapper and therefore cannot be duplicated.</remarks>
@@ -141,14 +141,14 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             return await render().ConfigureAwait(false);
         }
     }
-    /// <summary>Receives bounded metadata batches and accepts a copy only after a complete receipt and actual zero worker exit.</summary>
+    /// <summary>Получает ограниченные наборы метаданных и принимает копию только после полной квитанции и фактического нулевого выхода рабочего процесса.</summary>
     internal Task<PreparedEditingSource> PrepareAsync(SourcePreparationRequest request, CancellationToken token)
     {
         SourcePreparationProtocol.Validate(request);
         return RunAsync("--prepare-stdio", request, ReadPreparationAsync, TimeSpan.FromMinutes(2), token);
     }
 
-    /// <summary>Deletes only one owned GUID-addressed private file; failure never drops the provider's ownership record.</summary>
+    /// <summary>Удаляет только собственный закрытый файл по GUID; ошибка не удаляет запись владения поставщика.</summary>
     internal Task<bool> CleanupAsync(PrivateArtifactCleanupRequest request)
     {
         _ = PrivateArtifactCleanupProtocol.Resolve(request);
@@ -173,12 +173,12 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         }, TimeSpan.FromSeconds(5), CancellationToken.None);
     }
 
-    /// <summary>Owns the process/job through one request, including failed start, pipe failure and terminal exit validation.</summary>
+    /// <summary>Владеет процессом и заданием одного запроса, включая неудачный запуск, ошибку каналов и проверку конечного выхода.</summary>
     private Task<T> RunAsync<T>(string mode, object request, Func<Stream, CancellationToken, Task<T>> read,
         TimeSpan timeout, CancellationToken token) => RunAsync(mode, (input, ct) =>
             WriteRequestAsync(input, request, SourcePreparationProtocol.MaximumRequestBytes, ct), read, timeout, token);
 
-    /// <summary>Owns one bounded asynchronous producer/response consumer; EOF and actual zero exit confirm the result.</summary>
+    /// <summary>Владеет ограниченными асинхронными отправителем и получателем ответа; конец потока и фактический нулевой выход подтверждают результат.</summary>
     private async Task<T> RunAsync<T>(string mode, Func<Stream, CancellationToken, Task> write, Func<Stream, CancellationToken, Task<T>> read,
         TimeSpan timeout, CancellationToken token, Action<Process>? onStarted = null)
     {
@@ -247,14 +247,14 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         }
     }
 
-    /// <summary>Writes one private bounded JSON frame; object contents/paths never enter diagnostics.</summary>
+    /// <summary>Записывает закрытый ограниченный пакет JSON; содержимое объектов и пути не попадают в диагностику.</summary>
     private static Task WriteRequestAsync(Stream input, object request, int maximum, CancellationToken token)
     {
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
         return WriteRequestBytesAsync(input, json, maximum, token);
     }
 
-    /// <summary>Frames a caller-owned bounded buffer; completion is observed before reusing/releasing its bytes.</summary>
+    /// <summary>Формирует пакет ограниченного буфера вызывающей стороны; завершение наблюдается до повторного использования и освобождения байтов.</summary>
     private static async Task WriteRequestBytesAsync(Stream input, byte[] json, int maximum, CancellationToken token)
     {
         if (json.Length is < 1 || json.Length > maximum) throw new InvalidDataException("Oversized editing request.");
@@ -262,7 +262,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         await input.WriteAsync(prefix, token).ConfigureAwait(false); await input.WriteAsync(json, token).ConfigureAwait(false);
     }
 
-    /// <summary>Validates sequential bounded page metadata and rejects partial/oversized/contradictory receipts before ownership transfer.</summary>
+    /// <summary>Проверяет последовательные ограниченные метаданные страниц и отклоняет частичные, чрезмерные и противоречивые квитанции до передачи владения.</summary>
     private async Task<PreparedEditingSource> ReadPreparationAsync(Stream output, CancellationToken token)
     {
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(); int count = 0; long bytes = 0; string? format = null;
@@ -307,7 +307,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
         throw new InvalidDataException("Too many preparation replies.");
     }
 
-    /// <summary>Rejects impossible original/normalized geometry; native facts remain private to the technical writer adapter.</summary>
+    /// <summary>Отклоняет невозможную исходную и нормализованную геометрию; сведения формата остаются закрытыми у технического адаптера записи.</summary>
     private static void ValidatePage(NativeEditingPage page, string format)
     {
         if (NativeSourceFormat.IsRaster(format))
@@ -337,11 +337,11 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
             !ValidBox(page.Pdf.EffectiveBox) || page.Pdf.MediaBox is { } media && !ValidBox(media, requirePositive: false) ||
             page.Pdf.CropBox is { } crop && !ValidBox(crop, requirePositive: false)) throw new InvalidDataException("Invalid native PDF facts.");
     }
-    /// <summary>Validates native bottom-left boxes without confusing them with top-left crop coordinates.</summary>
+    /// <summary>Проверяет исходные области от левого нижнего угла без смешения с координатами обрезки от левого верхнего.</summary>
     private static bool ValidBox(NativePdfBox box, bool requirePositive = true) => box is not null && double.IsFinite(box.Left) && double.IsFinite(box.Bottom) &&
         double.IsFinite(box.Right) && double.IsFinite(box.Top) && (!requirePositive || box.Right > box.Left && box.Top > box.Bottom);
 
-    /// <summary>Reads one bounded JSON frame; malformed length/EOF never allocates a source-sized buffer.</summary>
+    /// <summary>Читает ограниченный пакет JSON; неверная длина и конец потока не приводят к выделению буфера размером с источник.</summary>
     private static async Task<T> ReadAsync<T>(Stream input, int maximumBytes, CancellationToken token)
     {
         byte[] prefix = new byte[4]; await input.ReadExactlyAsync(prefix, token).ConfigureAwait(false);

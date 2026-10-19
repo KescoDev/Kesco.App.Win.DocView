@@ -7,7 +7,7 @@ using System.Diagnostics;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Native archive disk composition using existing source leases, Download authority, audit/mark and publisher.</summary>
+/// <summary>Реальный архивный дисковый вывод с существующими источниками, полномочиями Download, аудитом, отметкой и публикатором.</summary>
 /// <remarks>Provider/content/property/admission ports are borrowed. This owner retains all original/finished leases,
 /// publisher registrations and audit observations until observed cleanup. One captured inventory, at most sixteen
 /// images, one submission; no fallback, source overwrite, full-file UI buffering or automatic audit replay.</remarks>

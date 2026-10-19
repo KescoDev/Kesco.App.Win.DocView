@@ -7,7 +7,7 @@ namespace DocView.Infrastructure;
 
 public sealed partial class EwsMailboxClient
 {
-    /// <summary>Downloads only a currently selected message's current file attachment, streaming decoded bytes with a finite bound.</summary>
+    /// <summary>Загружает только текущее файловое вложение текущего выбранного сообщения, передавая декодированные байты потоком с конечным пределом.</summary>
     /// <remarks>SQL conversation membership is independently enforced by MailConversationSource. The caller
     /// owns a private empty staging destination and must discard it on any failure; no file is automatically opened.
     /// Original source streams and output publication policy remain outside the EWS adapter.</remarks>

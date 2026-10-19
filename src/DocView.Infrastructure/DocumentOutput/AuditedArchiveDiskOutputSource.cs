@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Original five-target audit before actual marked preparation and finished-handle transfer for one exact archive batch.</summary>
+/// <summary>Исходный аудит пяти параметров до фактической подготовки с отметкой и передачи готового дескриптора точного архивного набора.</summary>
 /// <remarks>Borrowed ports/original leases, owned partial/finished outputs. No path reopen or second artifact store.
 /// Retain this owner and its audit observations after uncertainty; do not construct a replacement to retry Unknown.
 /// Recipient workflow does final fresh review and owns each transferred borrow. Close follows workflow drain and
@@ -35,7 +35,7 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
         internal FinishedDiskOutputArtifact? Transfer { get; set; }
     }
 
-    /// <summary>Binds actual source leases, principal metadata and a trusted directory matching this destination registration.</summary>
+    /// <summary>Связывает фактические источники, метаданные пользователя и доверенный каталог, соответствующий регистрации назначения.</summary>
     public AuditedArchiveDiskOutputSource(ProcessEditingArtifactProvider provider, DiskOutputRequest request,
         ArchiveDiskReleaseFacts facts, DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid, IEditingArtifactLease> sources,
         int employeeId, string machineName, string destinationDirectory, ILogger? logger = null)
@@ -54,7 +54,7 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
         this.sources = sources.ToImmutableDictionary(); this.employeeId = employeeId; this.machineName = machineName; this.destinationDirectory = destinationDirectory;
     }
 
-    /// <summary>Original typed audit outcomes, retained independently of file/publication success; never infer an ID for Unknown.</summary>
+    /// <summary>Исходные типизированные результаты аудита, удерживаемые независимо от успеха файла и публикации; Unknown не позволяет вывести идентификатор.</summary>
     public ImmutableDictionary<Guid, DocumentReleaseAuditResult> AuditObservations
     { get { lock (resources) return observations.ToImmutableDictionary(); } }
 
@@ -124,7 +124,7 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
     }
     private static DiskOutputPreparation<IDiskOutputArtifactLease> Refuse(DiskOutputIssue issue) => DiskOutputPreparation<IDiskOutputArtifactLease>.Refused(issue);
 
-    /// <summary>Cancels/joins acquisition and retries every retained partial/finished output; failure leaves this owner available for repeated close.</summary>
+    /// <summary>Отменяет получение, дожидается его и повторяет освобождение всех удержанных частичных и готовых результатов; ошибка оставляет владельца для повторного закрытия.</summary>
     public async ValueTask DisposeAsync()
     {
         closing = true; lifetime.Cancel();

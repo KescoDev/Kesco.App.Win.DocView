@@ -3,27 +3,27 @@ using DocView.Application;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Bounded pre-UI launch overrides, independent of WPF and database construction.</summary>
+/// <summary>Ограниченные параметры запуска до интерфейса, независимые от WPF и создания БД.</summary>
 /// <remarks>Program parses once before opening sinks, then applies CLI after JSON/env. Existing demo/file
 /// arguments are forwarded without interpreting their values. Malformed recognized options fail before UI
 /// or database access; diagnostics expose only a fixed code, never raw command-line text.</remarks>
 public sealed record StartupCommandLine
 {
-    /// <summary>Unconsumed arguments for existing stand workflows and future file-open dispatch.</summary>
+    /// <summary>Необработанные аргументы существующих операций стенда и диспетчеризации открытия файлов.</summary>
     public IReadOnlyList<string> RemainingArguments { get; private init; } = [];
-    /// <summary>Explicit cache override; null retains the internal JSON/environment policy.</summary>
+    /// <summary>Явная настройка кэша; null сохраняет внутренние правила JSON и окружения.</summary>
     public bool? FullPageCacheEnabled { get; private init; }
-    /// <summary>Explicit absolute local journal directory, never reported as diagnostic text.</summary>
+    /// <summary>Явный абсолютный локальный каталог журнала, не выдаваемый диагностическим текстом.</summary>
     public string? LogDirectory { get; private init; }
-    /// <summary>Explicit default file threshold; configured category overrides remain active.</summary>
+    /// <summary>Явный порог файла по умолчанию; настроенные исключения категорий остаются действующими.</summary>
     public LogLevel? LogLevel { get; private init; }
-    /// <summary>Requests the optional Debug console; does not change the file threshold.</summary>
+    /// <summary>Запрашивает необязательную консоль Debug без изменения порога файлового журнала.</summary>
     public bool DebugConsole { get; private init; }
-    /// <summary>Explicit private invocation identity, accepted only with an exact synthetic stand mode.</summary>
+    /// <summary>Явный закрытый идентификатор вызова, принимаемый только с точным искусственным режимом стенда.</summary>
     public Guid? SyntheticInvocation { get; private init; }
-    /// <summary>Typed private launch input; parser construction performs no IO or application action.</summary>
+    /// <summary>Типизированный закрытый ввод запуска; создание разборщика не выполняет ввод-вывод и действия приложения.</summary>
     public LegacyLaunchRequest? LaunchRequest { get; private init; }
-    /// <summary>Parses space-separated or equals-form values, rejecting duplicate recognized options.</summary>
+    /// <summary>Разбирает значения через пробел и знак равенства, отклоняя повторные распознанные параметры.</summary>
     /// <exception cref="StartupOptionException">A recognized option is malformed; IssueCode is safe to display.</exception>
     public static StartupCommandLine Parse(IReadOnlyList<string> arguments)
     {
@@ -81,21 +81,21 @@ public sealed record StartupCommandLine
         catch (LegacyLaunchException failure) { throw new StartupOptionException(failure.IssueCode); }
         return result with { RemainingArguments = Array.AsReadOnly(remaining.ToArray()), LaunchRequest = launch };
     }
-    /// <summary>Overrides only explicit CLI fields after the loaded file policy; keeps mail/privacy/category policy.</summary>
+    /// <summary>Применяет только явно заданные поля командной строки после загруженных правил файла; сохраняет правила почты, конфиденциальности и категорий.</summary>
     public DocViewLoggingOptions Apply(DocViewLoggingOptions options)
     {
         var levels = new Dictionary<string, LogLevel>(options.Levels, StringComparer.OrdinalIgnoreCase);
         if (LogLevel is { } level) levels["Default"] = level;
         return options with { Levels = levels, Directory = LogDirectory ?? options.Directory, DebugConsole = DebugConsole };
     }
-    /// <summary>Overrides the startup cache flag without adding UI state or changing cache evidence/size rules.</summary>
+    /// <summary>Меняет начальный признак кэша без состояния интерфейса и изменения правил подтверждения и размера кэша.</summary>
     public DocumentViewRuntimeOptions Apply(DocumentViewRuntimeOptions options)
         => FullPageCacheEnabled is { } enabled ? options with { FullPageCacheEnabled = enabled } : options;
 }
 
-/// <summary>Safe launch validation error used before logger creation; contains no raw argument/path.</summary>
+/// <summary>Безопасная ошибка проверки запуска до создания журнала; не содержит исходные аргументы и путь.</summary>
 public sealed class StartupOptionException(string issueCode) : ArgumentException(issueCode)
 {
-    /// <summary>Fixed diagnostic code suitable for stderr/logging without formatting the original command line.</summary>
+    /// <summary>Постоянный диагностический код для stderr и журналирования без форматирования исходной командной строки.</summary>
     public string IssueCode { get; } = issueCode;
 }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Infrastructure;
 
-/// <summary>Separate durable-file owner for B13 staging/recovery; temporary editing-provider shutdown cannot erase it.</summary>
+/// <summary>Отдельный владелец устойчивых файлов промежуточного сохранения и восстановления; завершение временного поставщика редактора их не стирает.</summary>
 /// <remarks>Composition supplies a trusted worker/root/provider. One active operation and sixteen waiting calls
 /// bound processes; a two-minute queue/operation deadline includes source reader reservation. The caller owns
 /// the returned task. No automatic replay, source deletion, SQL/archive completion or dirty reset is performed.
@@ -19,16 +19,16 @@ public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtif
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
 
-    /// <summary>Trusted filesystem scope shared only with stand staging; never a Presentation/Application path.</summary>
+    /// <summary>Доверенная область файловой системы, общая только с промежуточным хранением стенда; не путь Presentation и Application.</summary>
     internal string PrivateRoot => root;
 
-    /// <summary>Validates trusted configuration without creating folders or touching a source on the caller's context.</summary>
+    /// <summary>Проверяет доверенную конфигурацию без создания папок и обращения к источнику в контексте вызывающей стороны.</summary>
     public ProcessDocumentSaveArtifactStore(ProcessEditingArtifactProvider source, string workerExecutable,
         ILogger<ProcessDocumentSaveArtifactStore> logger, string? root = null)
         : this(() => source, workerExecutable, logger, root)
     { ArgumentNullException.ThrowIfNull(source); }
 
-    /// <summary>Breaks only the private stand composition cycle; runtime binds the provider before exposing any task.</summary>
+    /// <summary>Разрывает только цикл подключения закрытого стенда; среда связывает поставщика до предоставления задач.</summary>
     /// <remarks>Read/verify/delete depend solely on persisted private ownership and never call the accessor.
     /// The accessor is stable after synchronous composition, not a mutable dependency or native fallback.</remarks>
     internal static ProcessDocumentSaveArtifactStore CreateDeferred(Func<ProcessEditingArtifactProvider> source,
@@ -44,20 +44,20 @@ public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtif
         transport = new(workerExecutable, logger ?? throw new ArgumentNullException(nameof(logger)));
     }
 
-    /// <summary>Copies this provider's exact prepared artifact to durable private storage; uncertainty retains partial evidence.</summary>
+    /// <summary>Копирует точный подготовленный артефакт поставщика в устойчивое закрытое хранилище; неопределённость сохраняет частичные подтверждения.</summary>
     public Task RetainAsync(Guid operationId, DocumentSaveArtifact artifact, CancellationToken token) => RunAsync(async ct =>
     {
         _ = Descriptor(operationId, artifact);
         await source().RetainSaveArtifactAsync(root, operationId, artifact, ct).ConfigureAwait(false);
     }, token);
 
-    /// <summary>Independently verifies an exact persisted artifact, including after the temporary source provider has closed.</summary>
+    /// <summary>Независимо проверяет точный сохранённый артефакт, в том числе после закрытия временного поставщика источника.</summary>
     public Task VerifyAsync(Guid operationId, DocumentSaveArtifact artifact, CancellationToken token) => RunAsync(async ct =>
     {
         await transport.SaveArtifactAsync(new(root, "Read", operationId, Descriptor(operationId, artifact)), ct).ConfigureAwait(false);
     }, token);
 
-    /// <summary>Independently verifies then copies an exact durable companion to this provider's new guarded working lease.</summary>
+    /// <summary>Независимо проверяет, затем копирует точный устойчивый сопутствующий файл в новый защищённый рабочий источник поставщика.</summary>
     /// <remarks>The store gate excludes local deletion during the bounded preparation. Cross-process loss or
     /// replacement fails the provider's bytes/pages/hash checks; the caller receives no partial or foreign lease.
     /// Caller owns the returned lease. Durable file ownership never transfers to the temporary provider.</remarks>
@@ -74,7 +74,7 @@ public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtif
         return result ?? throw new InvalidDataException("Companion copy did not transfer its lease.");
     }
 
-    /// <summary>Removes only this operation's proven owned durable file/record; unknown dispatch must not call this.</summary>
+    /// <summary>Удаляет только доказанно принадлежащие операции устойчивые файл и запись; неизвестная отправка не должна вызывать удаление.</summary>
     /// <remarks>Missing file is idempotent cleanup only with validated ownership; incomplete creation evidence
     /// or malformed ownership refuses deletion. There is no automatic dispose/expiry cleanup of unresolved saves.</remarks>
     public Task ReleaseAsync(Guid operationId, CancellationToken token) => RunAsync(async ct =>
@@ -83,13 +83,13 @@ public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtif
         await transport.SaveArtifactAsync(new(root, "Delete", operationId), ct).ConfigureAwait(false);
     }, token);
 
-    /// <summary>Supplies a trusted staging adapter with a derived private target, never a UI/Application filepath.</summary>
+    /// <summary>Предоставляет доверенному адаптеру промежуточного хранения вычисленную закрытую цель, а не путь интерфейса и слоя приложения.</summary>
     /// <remarks>The consumer must await VerifyAsync and retain its physical source through its own bounded copy job.
     /// A derived path alone is not an open handle, ownership transfer, physical receipt or permission to delete.</remarks>
     internal string ResolveForStaging(Guid operationId, DocumentSaveArtifact artifact) =>
         PrivateSaveArtifactProtocol.Resolve(root, operationId, Descriptor(operationId, artifact));
 
-    /// <summary>Maps only inspected immutable scalar evidence; SHA/token stay private and never enter logs.</summary>
+    /// <summary>Сопоставляет только проверенные неизменные скалярные подтверждения; SHA и токен остаются закрытыми и не журналируются.</summary>
     private static PrivateSaveArtifactDescriptor Descriptor(Guid operationId, DocumentSaveArtifact artifact)
     {
         if (operationId == Guid.Empty) throw new ArgumentException("An owned save operation is required.");
@@ -97,7 +97,7 @@ public sealed class ProcessDocumentSaveArtifactStore : IDurableDocumentSaveArtif
         return new(artifact.Token, artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF", artifact.Pages, artifact.Bytes, artifact.Sha256);
     }
 
-    /// <summary>Bounds waiting callers and owns a finite deadline before the first process/dependency starts.</summary>
+    /// <summary>Ограничивает ожидающие вызовы и задаёт конечный срок до запуска первого процесса и зависимости.</summary>
     private async Task RunAsync(Func<CancellationToken, Task> operation, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17) { Interlocked.Decrement(ref waiting); throw new IOException("Private artifact queue is full."); }
