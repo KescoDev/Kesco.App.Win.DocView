@@ -2,26 +2,26 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Read-only DS_person directory; permission and SID visibility are rechecked on each read.</summary>
+/// <summary>Справочник DS_person только для чтения; разрешения и видимость SID проверяются при каждом чтении.</summary>
 public interface IFaxRecipientReader
 {
-    /// <summary>Reads a bounded prefix page using the current actor's authenticated connection.</summary>
+    /// <summary>Читает ограниченную страницу по началу строки через подтверждённое соединение текущего исполнителя.</summary>
     Task<FaxRecipientPage> SearchAsync(FaxRecipientQuery query, CancellationToken token);
-    /// <summary>Reads exactly one current contact; deletion, revocation or ambiguous identity returns no contact.</summary>
+    /// <summary>Читает ровно один текущий контакт; удаление, отзыв доступа и неоднозначный идентификатор возвращают отсутствие контакта.</summary>
     Task<FaxRecipient?> ReadAsync(int actorId, int contactId, CancellationToken token, int? personId = null);
 }
 
-/// <summary>Original office/country conversion; supplied separately from DS_person, without client defaults.</summary>
+/// <summary>Исходное преобразование офиса и страны; предоставляется отдельно от DS_person, без клиентских значений по умолчанию.</summary>
 public interface IFaxDialNumberResolver
 {
-    /// <summary>Converts a local dial string using captured workstation identity; never places a call.</summary>
+    /// <summary>Преобразует локальный номер для набора по зафиксированному рабочему месту; звонок не выполняет.</summary>
     Task<string?> ResolveAsync(int actorId, string number, CancellationToken token);
 }
 
-/// <summary>Read-only chooser authority and final revalidation; no directory mutation or transmission.</summary>
+/// <summary>Полномочия выбора только для чтения и завершающая перепроверка; без изменения справочника и передачи.</summary>
 public sealed class FaxRecipientService(IFaxRecipientReader reader, IFaxDialNumberResolver? numbers = null)
 {
-    /// <summary>Rejects invalid/unbounded queries before the provider is entered.</summary>
+    /// <summary>Отклоняет неверные и чрезмерные запросы до обращения к поставщику.</summary>
     public async Task<FaxRecipientPage> SearchAsync(FaxRecipientQuery query, CancellationToken token)
     {
         if (!query.IsValid()) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -34,7 +34,7 @@ public sealed class FaxRecipientService(IFaxRecipientReader reader, IFaxDialNumb
         return page;
     }
 
-    /// <summary>Explicit confirmation rereads the exact identity and resolves its original number.</summary>
+    /// <summary>Явное подтверждение повторно читает точный идентификатор и определяет исходный номер.</summary>
     public async Task<FaxRecipientSelection> ConfirmAsync(int actorId, FaxRecipient contact, CancellationToken token)
     {
         if (actorId <= 0 || contact is null || !contact.IsValid()) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -48,7 +48,7 @@ public sealed class FaxRecipientService(IFaxRecipientReader reader, IFaxDialNumb
         return selection;
     }
 
-    /// <summary>Fresh pre-dispatch validation of both contact facts and resolved destination.</summary>
+    /// <summary>Свежая проверка сведений контакта и определённого назначения перед отправкой.</summary>
     public async Task<bool> AuthorizeAsync(FaxRecipientSelection selection, CancellationToken token)
     {
         if (!selection.IsValid()) return false;

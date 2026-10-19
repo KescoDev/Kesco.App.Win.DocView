@@ -1,16 +1,16 @@
 namespace DocView.Application;
 
-/// <summary>Non-secret provenance shown independently for each legacy key.</summary>
+/// <summary>Несекретное происхождение, показываемое отдельно для каждого прежнего ключа.</summary>
 public sealed record ConnectionSummary(string Key, string Source, string Server, string Database, string Authentication, string? Issue);
-/// <summary>Result of an explicit draft action, never a provider exception or connection value.</summary>
+/// <summary>Результат явного действия черновика, а не исключение поставщика и значение соединения.</summary>
 public sealed record ConnectionEditResult(bool Success, string Code);
-/// <summary>Owned in-memory secret draft. No serialization, logging or plaintext backup is permitted.</summary>
+/// <summary>Секретный черновик в памяти под управлением владельца. Сериализация, журналирование и открытые резервные копии запрещены.</summary>
 public interface IConnectionDraft
 {
     ConnectionSummary Summary { get; }
     IReadOnlyDictionary<string, string> DisplayFields { get; }
     bool Changed { get; }
-    /// <summary>Original old/new values for live-terminal Save review only; never serialize these differences.</summary>
+    /// <summary>Исходные старые и новые значения только для проверки Save в действующем терминале; различия не сериализуются.</summary>
     IReadOnlyList<string> Differences => [];
     ConnectionEditResult SetField(string name, string value);
     ConnectionEditResult SetConnectionString(string value);
@@ -18,7 +18,7 @@ public interface IConnectionDraft
     Task<ConnectionEditResult> TestAsync(CancellationToken token = default);
     ConnectionEditResult Save();
 }
-/// <summary>Explicit operator editor, separate from read-only startup resolution.</summary>
+/// <summary>Явный редактор оператора, отдельный от начального определения только для чтения.</summary>
 public interface IManagementConnectionEditor
 {
     IConnectionDraft Open(string key);

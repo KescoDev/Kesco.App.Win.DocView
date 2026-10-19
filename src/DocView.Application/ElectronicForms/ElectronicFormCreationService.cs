@@ -4,81 +4,81 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Business direction selected in the legacy new-form type chooser, independent of link direction.</summary>
+/// <summary>Предметное направление, выбранное в прежнем выборе типа новой формы, независимое от направления связи.</summary>
 public enum ElectronicFormDirection
 {
-    /// <summary>The type/current-person context does not require incoming/outgoing classification.</summary>
+    /// <summary>Контекст типа и текущего лица не требует классификации на входящее и исходящее.</summary>
     None,
-    /// <summary>The current person receives the document.</summary>
+    /// <summary>Текущее лицо получает документ.</summary>
     Incoming,
-    /// <summary>The current person issues the document.</summary>
+    /// <summary>Текущее лицо выдаёт документ.</summary>
     Outgoing
 }
 
-/// <summary>Authorized named form type; the server application owns its fields and persistence.</summary>
+/// <summary>Разрешённый именованный тип формы; его поля и сохранение принадлежат серверному приложению.</summary>
 public sealed record ElectronicFormType(int TypeId, string Caption, string UrlTemplate, bool RequiresDirection, int ActorId);
 
-/// <summary>One bounded page of form types; null from the port means login/current-person authority is unavailable.</summary>
+/// <summary>Одна ограниченная страница типов форм; null от интерфейса означает недоступность входа или полномочий текущего лица.</summary>
 public sealed record ElectronicFormTypePage(IReadOnlyList<ElectronicFormType> Items, bool HasMore);
 
-/// <summary>Visible service contract eligible for the captured source document, never an arbitrary type or URL identity.</summary>
+/// <summary>Видимый договор обслуживания, допустимый для зафиксированного исходного документа; не произвольная идентичность типа или URL.</summary>
 public sealed record ElectronicFormContract(int DocumentId, string Caption);
 
-/// <summary>One visible contract page and the configured child editor template (URLs code 14).</summary>
+/// <summary>Одна страница видимых договоров и настроенный шаблон дочернего редактора, код URLs 14.</summary>
 public sealed record ElectronicFormContractPage(IReadOnlyList<ElectronicFormContract> Items, bool HasMore, string UrlTemplate);
 
-/// <summary>Read-only directory/server handoff port for B11; no new document or placeholder form is inserted.</summary>
+/// <summary>Интерфейс чтения справочника и передачи серверу; не вставляет новый документ и подставную форму.</summary>
 /// <remarks>Providers enforce login, form-type eligibility, current-person existence and exact source context.
 /// All pages are bounded in SQL before materialization. Child contracts must be visible and connected to the
 /// source through the legacy auto-payment basis type predicate. Caller owns cancellation and returned tasks.</remarks>
 public interface IElectronicFormCreationReader
 {
-    /// <summary>Reads named types with НаличиеФормы&gt;0, by caption/ID, for the currently authorized creation context.</summary>
+    /// <summary>Читает именованные типы с НаличиеФормы&gt;0 в порядке названия и идентификатора для текущего разрешённого контекста создания.</summary>
     Task<ElectronicFormTypePage?> ReadTypesAsync(int? currentPersonId, PageRequest page, CancellationToken token);
-    /// <summary>Rechecks one selected eligible type and current person, independent of any old chooser page.</summary>
+    /// <summary>Повторно проверяет выбранный допустимый тип и текущее лицо независимо от старой страницы выбора.</summary>
     Task<ElectronicFormType?> ReadTypeAsync(int typeId, int? currentPersonId, CancellationToken token);
-    /// <summary>Returns null when the exact source document is unavailable; hidden contracts never become choices.</summary>
+    /// <summary>Возвращает null при недоступности точного исходного документа; скрытые договоры не становятся вариантами выбора.</summary>
     Task<ElectronicFormContractPage?> ReadContractsAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken token);
-    /// <summary>Rechecks one chosen contract's current authorized relationship before opening the child editor.</summary>
+    /// <summary>Повторно проверяет текущую разрешённую связь выбранного договора до открытия дочернего редактора.</summary>
     Task<ElectronicFormContract?> ReadContractAsync(DocumentReadContext context, int documentId, int contractId, CancellationToken token);
 }
 
-/// <summary>Immutable new-type navigation; no fabricated existing-document identity is included.</summary>
+/// <summary>Неизменная навигация нового типа без выдуманного идентификатора существующего документа.</summary>
 public sealed record NewElectronicFormNavigation(ElectronicFormType Type, int? CurrentPersonId,
     ElectronicFormDirection Direction, bool IsMainWindow, IReadOnlySet<string> AllowedOrigins);
 
-/// <summary>Immutable child-editor navigation under independently rechecked source/contract identities.</summary>
+/// <summary>Неизменная навигация дочернего редактора с независимо перепроверенными идентификаторами источника и договора.</summary>
 public sealed record ChildElectronicFormNavigation(int DocumentId, int ContractId, string UrlTemplate, IReadOnlySet<string> AllowedOrigins);
 
-/// <summary>Pure HTTP(S) URI construction, implemented outside Application; no navigation or persistence side effects.</summary>
+/// <summary>Чистое построение HTTP(S) URI вне слоя приложения; без переходов и сохранения.</summary>
 public interface IElectronicFormCreationPolicy
 {
-    /// <summary>Builds currentperson/docDir/docview parameters without inventing a document ID.</summary>
+    /// <summary>Строит параметры currentperson, docDir и docview без выдуманного идентификатора документа.</summary>
     Uri Resolve(NewElectronicFormNavigation navigation);
-    /// <summary>Sets exact separate docid/contractid parameters; excludes legacy ambiguous id replacements.</summary>
+    /// <summary>Задаёт точные раздельные параметры docid и contractid; исключает прежние неоднозначные замены id.</summary>
     Uri Resolve(ChildElectronicFormNavigation navigation);
 }
 
-/// <summary>Client handoff outcome; a launched editor is not a confirmed database mutation.</summary>
+/// <summary>Результат клиентской передачи; запущенный редактор не означает подтверждённое изменение БД.</summary>
 public enum ElectronicFormCreationAction
 {
-    /// <summary>Current metadata authorizes navigation to the configured server editor, without claiming persistence.</summary>
+    /// <summary>Текущие метаданные разрешают переход к настроенному серверному редактору без утверждения о сохранении.</summary>
     LaunchEditor,
-    /// <summary>Multiple contracts require an explicit user choice.</summary>
+    /// <summary>Несколько договоров требуют явного выбора пользователя.</summary>
     ChooseContract,
-    /// <summary>Creation/source authority is unavailable.</summary>
+    /// <summary>Полномочия создания или источника недоступны.</summary>
     Denied,
-    /// <summary>The source or chosen relationship changed; no stale editor is launched.</summary>
+    /// <summary>Источник или выбранная связь изменились; устаревший редактор не запускается.</summary>
     Conflict,
-    /// <summary>No visible eligible service contract is linked to the source.</summary>
+    /// <summary>С источником не связан ни один видимый допустимый договор обслуживания.</summary>
     NoContract
 }
 
-/// <summary>Frozen handoff or explicit chooser data, with no fake save receipt.</summary>
+/// <summary>Зафиксированная передача или явные данные выбора, без ложной квитанции сохранения.</summary>
 public sealed record ElectronicFormCreationPlan(ElectronicFormCreationAction Action, Uri? Address = null,
     ElectronicFormContractPage? Contracts = null, int? ContractId = null);
 
-/// <summary>B11 On_AddDocData and child-form preparation; actual new-document saving belongs to the B13 server contract.</summary>
+/// <summary>Подготовка On_AddDocData и дочерней формы; фактическое сохранение нового документа принадлежит серверному контракту сохранения.</summary>
 /// <remarks>Finite 15-second read operations, no UI context, no writes/retries, structured IDs/timing without URI or
 /// personal text. New-type and child requests remain distinct. Multiple service contracts require explicit selection
 /// (DIV-079). Rechecks narrow stale-launch races; the external editor must independently reauthorize at save time.
@@ -86,7 +86,7 @@ public sealed record ElectronicFormCreationPlan(ElectronicFormCreationAction Act
 public sealed class ElectronicFormCreationService(IElectronicFormCreationReader reader, DocumentPropertyService properties,
     IElectronicFormCreationPolicy policy, ILogger<ElectronicFormCreationService> logger)
 {
-    /// <summary>Loads a visible chooser page without opening the editor or writing recent-use settings.</summary>
+    /// <summary>Загружает видимую страницу выбора без открытия редактора и записи недавнего использования.</summary>
     public Task<ElectronicFormTypePage?> ReadTypesAsync(int? currentPersonId, PageRequest page, CancellationToken token) =>
         Run("EForm.Types", null, async ct =>
         {
@@ -100,7 +100,7 @@ public sealed class ElectronicFormCreationService(IElectronicFormCreationReader 
             return result;
         }, token);
 
-    /// <summary>Reauthorizes the selected form type; does not fabricate DocumentId=0 or mark opening as saving.</summary>
+    /// <summary>Повторно проверяет полномочия выбранного типа формы; не создаёт фиктивный DocumentId=0 и не считает открытие сохранением.</summary>
     public Task<ElectronicFormCreationPlan> PrepareNewAsync(int typeId, int? currentPersonId, ElectronicFormDirection direction,
         bool mainWindow, IReadOnlySet<string> origins, CancellationToken token) => Run<ElectronicFormCreationPlan>("EForm.NewEditor", null, async ct =>
         {
@@ -118,7 +118,7 @@ public sealed class ElectronicFormCreationService(IElectronicFormCreationReader 
             return new(ElectronicFormCreationAction.LaunchEditor, address);
         }, token);
 
-    /// <summary>Loads only visible service contracts for a still-authorized source; owner supplies the next viewport page.</summary>
+    /// <summary>Загружает только видимые договоры обслуживания для всё ещё разрешённого источника; следующую страницу видимой области задаёт владелец.</summary>
     public Task<ElectronicFormContractPage?> ReadContractsAsync(DocumentReadContext context, int documentId, PageRequest page,
         CancellationToken token) => Run("EForm.Contracts", documentId, async ct =>
         {
@@ -128,7 +128,7 @@ public sealed class ElectronicFormCreationService(IElectronicFormCreationReader 
             if (result is not null) Contracts(result, page.Size); return result;
         }, token);
 
-    /// <summary>Chooses a sole contract or requests explicit selection, then rechecks exact source/contract before URI handoff.</summary>
+    /// <summary>Выбирает единственный договор либо требует явного выбора, затем повторно проверяет точные источник и договор до передачи URI.</summary>
     public Task<ElectronicFormCreationPlan> PrepareChildAsync(DocumentReadContext context, int documentId, int? contractId,
         IReadOnlySet<string> origins, CancellationToken token) => Run<ElectronicFormCreationPlan>("EForm.ChildEditor", documentId, async ct =>
         {

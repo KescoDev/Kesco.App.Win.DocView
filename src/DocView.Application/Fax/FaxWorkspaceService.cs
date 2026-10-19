@@ -4,30 +4,30 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Authorized original fax list/mutations boundary; native mapping must retain legacy SQL targets and side effects.</summary>
+/// <summary>Разрешённая граница исходного списка факсов и изменений; реальное сопоставление сохраняет прежние SQL-цели и побочные эффекты.</summary>
 public interface IFaxWorkspaceStore
 {
-    /// <summary>Lazy exact-direction/unsaved page under current operator rights.</summary>
+    /// <summary>Отложенная страница точного направления и несохранённых факсов с текущими правами оператора.</summary>
     ValueTask<FaxPage> ListAsync(FaxPageRequest request, CancellationToken token);
-    /// <summary>Reads the exact captured fax and rights, never a current UI row or invented archive ID.</summary>
+    /// <summary>Читает точный зафиксированный факс и права, а не текущую строку интерфейса и не выдуманный архивный идентификатор.</summary>
     ValueTask<FaxSummary?> ReadAsync(int actorId, int faxId, CancellationToken token);
-    /// <summary>Rechecks rights/version immediately before its one legacy mutation and returns actual/unknown evidence.</summary>
+    /// <summary>Повторно проверяет права и версию непосредственно перед единственным прежним изменением и возвращает фактическое либо неопределённое подтверждение.</summary>
     ValueTask<DeliveryReceipt> MutateAsync(FaxMutation mutation, CancellationToken token);
-    /// <summary>One original SetField batch UPDATE; unsupported providers refuse without per-row fallback writes.</summary>
+    /// <summary>Один исходный пакетный UPDATE SetField; неподдерживающие поставщики отказывают без резервной построчной записи.</summary>
     ValueTask<DeliveryReceipt> SetReadBatchAsync(FaxReadBatch batch, CancellationToken token) =>
         ValueTask.FromResult(new DeliveryReceipt(batch.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable));
 }
-/// <summary>Late-file locator for authorized folder/fax identity; no arbitrary path fallback.</summary>
+/// <summary>Поиск запоздавшего файла по разрешённым папке и факсу; без запасного произвольного пути.</summary>
 public interface IFaxFileLocator
 {
-    /// <summary>Returns an owned exact file read or unavailable while SQL/file arrival is out of order.</summary>
+    /// <summary>Возвращает принадлежащее операции чтение точного файла либо недоступность при несовпадении порядка поступления SQL и файла.</summary>
     ValueTask<IIncomingFileRead?> OpenAsync(int actorId, FaxSummary fax, CancellationToken token);
 }
 
-/// <summary>Dedicated lazy fax list, incoming properties/spam/read and private intent duplicate protection.</summary>
+/// <summary>Отдельный отложенный список факсов, свойства входящих, спам, прочтение и защита закрытого намерения от дубликатов.</summary>
 public sealed class FaxWorkspaceService(IFaxWorkspaceStore store, IFaxFileLocator files, DeliveryCoordinator delivery)
 {
-    /// <summary>Captures one incoming-folder read/unread batch, rechecks every row and never retries an unknown write.</summary>
+    /// <summary>Фиксирует один набор отметок прочтения входящей папки, перепроверяет каждую строку и не повторяет запись с неизвестным результатом.</summary>
     public Task<DeliveryReceipt> SetReadBatchAsync(FaxReadBatch batch, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(batch);
@@ -46,7 +46,7 @@ public sealed class FaxWorkspaceService(IFaxWorkspaceStore store, IFaxFileLocato
             return new MutationAdmission();
         }
     }
-    /// <summary>Loads one bounded page; retains late-file rows rather than silently dropping authorized faxes.</summary>
+    /// <summary>Загружает одну ограниченную страницу; сохраняет строки запоздавших файлов, не отбрасывая разрешённые факсы незаметно.</summary>
     public async ValueTask<FaxPage> ListAsync(FaxPageRequest request, CancellationToken token)
     {
         if (request is null || !request.IsValid()) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -59,7 +59,7 @@ public sealed class FaxWorkspaceService(IFaxWorkspaceStore store, IFaxFileLocato
         return page;
     }
 
-    /// <summary>Rechecks the captured ID/version before resolving a late file; caller owns a returned read hold.</summary>
+    /// <summary>Перепроверяет зафиксированные идентификатор и версию до поиска запоздавшего файла; возвращённым удержанием чтения владеет вызывающая сторона.</summary>
     public async ValueTask<IIncomingFileRead?> OpenAsync(int actorId, int faxId, Guid version, CancellationToken token)
     {
         if (actorId <= 0 || faxId <= 0 || version == Guid.Empty) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
@@ -70,7 +70,7 @@ public sealed class FaxWorkspaceService(IFaxWorkspaceStore store, IFaxFileLocato
         return await files.OpenAsync(actorId, row, deadline.Token).ConfigureAwait(false);
     }
 
-    /// <summary>Mutates only a captured eligible incoming row; replays return the original intent receipt.</summary>
+    /// <summary>Меняет только зафиксированную допустимую входящую строку; повторы возвращают исходную квитанцию намерения.</summary>
     public Task<DeliveryReceipt> MutateAsync(FaxMutation mutation, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(mutation);

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Prepares an explicit local file, registered fax or exact shared editing draft through owned isolated output codecs.</summary>
+/// <summary>Подготавливает явно выбранный локальный файл, зарегистрированный факс или точный общий черновик через управляемые изолированные кодеки вывода.</summary>
 /// <remarks>Called by DocumentSaveCoordinator after admission and journal creation. The picker token is consumed
 /// once; source/output leases remain owned until ReleaseAsync after a proven abort or required completion.
 /// An unknown dispatch retains them until recovery or an independently verified stand-only durable handoff.
@@ -73,7 +73,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Observes preparation before releasing only this operation's leases; a cancelled observer does not abandon cleanup.</summary>
+    /// <summary>Дожидается подготовки перед освобождением источников только этой операции; отменённый наблюдатель не оставляет очистку бесхозной.</summary>
     /// <remarks>The coordinator calls this only after no dispatch or confirmed required completion. Stand shutdown
     /// may also call it after TransferStandSubsetsForShutdownAsync verifies an independent durable stage;
     /// that handoff preserves the journal, stage and unresolved result. Cleanup has one
@@ -94,7 +94,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         return cleanup.WaitAsync(token);
     }
 
-    /// <summary>Transfers quiescent stand shared-editing preparations to their independently verified durable stage before runtime shutdown.</summary>
+    /// <summary>Перед завершением среды передаёт завершившие работу подготовки общего редактирования стенда их независимо проверенным устойчивым промежуточным файлам.</summary>
     /// <remarks>Only StandDocumentSaveRuntime calls this after desktop commands and views drain. The first
     /// result remains unknown/partial: no journal, dispatch, finalization or stage cleanup is performed.
     /// Native and other preparations are untouched. The historical method name also covers full-page captures.
@@ -142,7 +142,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Transfers quiescent native preparations to the original durable artifact owner before provider shutdown.</summary>
+    /// <summary>Перед остановкой поставщика передаёт завершившие работу реальные подготовки исходному владельцу устойчивого артефакта.</summary>
     /// <remarks>Composition first drains the coordinator and views. Unknown dispatch requires an exact durable
     /// journal and independently sealed source. Only temporary leases are released, never archive files, durable
     /// evidence, dirty state or replay authority. A server move of Temp does not invalidate the private source.
@@ -182,7 +182,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Owns local import/native preparation and publishes inspected evidence only after all expected geometry agrees.</summary>
+    /// <summary>Владеет локальным импортом и подготовкой средствами формата; выдаёт проверенное подтверждение только после совпадения всей ожидаемой геометрии.</summary>
     private async Task PrepareOwnedAsync(Entry entry, CancellationToken token)
     {
         try
@@ -240,7 +240,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Registers transferred ownership before metadata validation, while rejecting aliases without disposing another source.</summary>
+    /// <summary>Регистрирует переданное владение до проверки метаданных, отклоняя повторные ссылки без освобождения другого источника.</summary>
     private void Register(Entry entry, IEditingArtifactLease lease)
     {
         if (lease is null) throw new InvalidDataException("Native preparation returned no owned artifact.");
@@ -251,7 +251,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         }
     }
 
-    /// <summary>Validates bounded immutable source/output metadata without opening files or treating a preferred format as source encoding.</summary>
+    /// <summary>Проверяет ограниченные неизменные метаданные источника и результата без открытия файлов; предпочтительный формат не считает кодировкой источника.</summary>
     private static void Validate(IEditingArtifactLease lease, CancellationToken token)
     {
         if (lease.Id == Guid.Empty || lease.NativePages.IsDefaultOrEmpty || lease.NativePages.Length > DocumentEditingState.MaximumPages ||
@@ -261,7 +261,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         foreach (var page in lease.NativePages) { token.ThrowIfCancellationRequested(); page.Validate(); }
     }
 
-    /// <summary>Preserves captured page order and applies the shared native crop/output rules to metadata only.</summary>
+    /// <summary>Сохраняет зафиксированный порядок страниц и применяет общие правила обрезки и вывода только к метаданным.</summary>
     private static DocumentEditingSnapshot CreateGraph(DocumentSaveSelection selection, IEditingArtifactLease source, CancellationToken token)
     {
         var indices = selection.ClientPageIndices.IsEmpty ? Enumerable.Range(0, source.NativePages.Length) : selection.ClientPageIndices;
@@ -279,7 +279,7 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
         return graph.Snapshot();
     }
 
-    /// <summary>Drains the owned producer, then disposes in reverse transfer order; unsuccessful cleanup retains capacity/ownership.</summary>
+    /// <summary>Дожидается своего исполнителя и освобождает ресурсы в обратном порядке передачи; неуспешная очистка сохраняет занятое место и владение.</summary>
     private async Task ReleaseOwnedAsync(Entry entry)
     {
         await entry.Execution.ConfigureAwait(false);

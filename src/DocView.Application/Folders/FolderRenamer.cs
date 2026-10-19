@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Write port for own work-folder names; every call must recheck the authenticated owner at the data source.</summary>
+/// <summary>Интерфейс записи имён собственных рабочих папок; каждый вызов повторно проверяет подтверждённого владельца в источнике данных.</summary>
 public interface IFolderWriter
 {
-    /// <summary>Atomically renames an existing own folder and returns its stored name, or null for missing/unauthorized folders.</summary>
+    /// <summary>Атомарно переименовывает существующую собственную папку и возвращает сохранённое имя либо null для отсутствующей или неразрешённой папки.</summary>
     /// <remarks>
     /// No rename of roots or substituted employees. Providers own their transaction and preserve hierarchy/documents.
     /// Cancellation is propagated; failure/cancellation during commit can require a fresh read to determine the outcome.
@@ -16,14 +16,14 @@ public interface IFolderWriter
     Task<WorkFolder?> RenameAsync(WorkFolderKey folder, string name, CancellationToken cancellationToken);
 }
 
-/// <summary>Sanitized write failure: asks for reconciliation because a lost response does not prove rollback.</summary>
+/// <summary>Безопасная ошибка записи: требует сверки, поскольку потерянный ответ не подтверждает откат.</summary>
 public sealed class FolderWriteException(string diagnosticReference) : Exception("Не удалось подтвердить сохранение. Обновите дерево перед повтором.")
 {
-    /// <summary>Safe correlation reference for support; never SQL, parameters or a server message.</summary>
+    /// <summary>Безопасная ссылка связи для поддержки; не SQL, параметры и сообщение сервера.</summary>
     public string DiagnosticReference { get; } = diagnosticReference;
 }
 
-/// <summary>Own-folder rename workflow initiated by the tree's rename dialog; normalizes the legacy name before writing.</summary>
+/// <summary>Переименование собственной папки из диалога дерева; нормализует имя по прежним правилам до записи.</summary>
 /// <remarks>
 /// Runs without a UI context, with a 30-second default deadline and one atomic provider operation.
 /// No retry or post-write cancellation check: a confirmed commit must be reported as success.
@@ -31,7 +31,7 @@ public sealed class FolderWriteException(string diagnosticReference) : Exception
 /// </remarks>
 public sealed class FolderRenamer(IFolderWriter writer, ILogger<FolderRenamer> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Rejects root/blank requests before I/O; the provider independently rechecks current ownership.</summary>
+    /// <summary>Отклоняет корневые и пустые запросы до ввода-вывода; поставщик независимо перепроверяет текущего владельца.</summary>
     public async Task<WorkFolder?> RenameAsync(WorkFolderKey folder, string input, CancellationToken cancellationToken)
     {
         if (folder.FolderId is null) throw new ArgumentException("Рабочий корень нельзя переименовать.", nameof(folder));

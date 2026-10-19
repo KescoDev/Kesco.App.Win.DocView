@@ -4,18 +4,18 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Read-only message use case called by the message controller; validates provider pages and owns a dependency deadline.</summary>
+/// <summary>Операция приложения для чтения сообщений контроллером; проверяет страницы поставщика и управляет сроком зависимости.</summary>
 /// <remarks>Runs on any context, no UI affinity or writes. Caller awaits errors/cancellation; no implicit retries.
 /// Logs only identities, timings and exception types, never message bodies or recipients.</remarks>
 public sealed class MessageBrowser(IMessageReader reader, ILogger<MessageBrowser> logger, TimeSpan? timeout = null)
 {
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
 
-    /// <summary>Reads one page without changing read state; distinguishes caller cancellation from a dependency deadline.</summary>
+    /// <summary>Читает страницу без изменения прочтения; различает отмену вызывающей стороны и истечение срока зависимости.</summary>
     public Task<MessagePage?> LoadAsync(WorkFolderKey folder, int documentId, PageRequest page, CancellationToken cancellationToken)
         => LoadInContextAsync(new WorkDocumentContext(folder), documentId, page, cancellationToken);
 
-    /// <summary>Reads messages in the exact shared-surface context without assuming a work folder or changing read marks.</summary>
+    /// <summary>Читает сообщения точного контекста общего представления без предположения о рабочей папке и без изменения отметок прочтения.</summary>
     public async Task<MessagePage?> LoadInContextAsync(DocumentReadContext context, int documentId, PageRequest page, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);

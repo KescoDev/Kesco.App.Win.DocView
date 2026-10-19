@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Folder rule CRUD and manual sorting use cases, initiated by the three folder-rule presentation windows.</summary>
+/// <summary>Операции создания, чтения, изменения и удаления правил папки и ручной сортировки, запускаемые тремя окнами правил.</summary>
 /// <remarks>Callable on any context, without WPF. Each call owns a finite cancellation deadline and is awaited
 /// by the presentation queue. Save never applies. Apply supplies exact transitions only when the underlying
 /// operation can prove them; original server acknowledgements require refresh instead of guessed history.
@@ -12,11 +12,11 @@ namespace DocView.Application;
 public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWriter writer,
     IFolderRuleApplication application, ILogger<FolderRuleService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Upper bound shared with work-batch history; exceeding it must reject rather than truncate an action.</summary>
+    /// <summary>Верхний предел, общий с историей рабочих наборов; превышение отклоняет действие, а не обрезает его.</summary>
     public const int MaximumMatches = 1000;
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
 
-    /// <summary>Loads one page and validates provider identities before exposing it to an editor.</summary>
+    /// <summary>Загружает страницу и проверяет идентификаторы поставщика до передачи редактору.</summary>
     public Task<FolderRulePage?> ReadAsync(WorkFolderKey destination, PageRequest page, CancellationToken token)
     {
         RequireDestination(destination);
@@ -31,7 +31,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Normalizes only the rule name; preserves the original message string and optimistic revision.</summary>
+    /// <summary>Нормализует только имя правила; сохраняет исходную строку сообщения и версию для проверки одновременных изменений.</summary>
     public Task<FolderRuleWriteResult> SaveAsync(WorkFolderKey destination, FolderRuleDefinition definition,
         FolderRuleSnapshot? original, CancellationToken token)
     {
@@ -52,7 +52,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Captures a bounded same-folder selection before source-order individual deletions.</summary>
+    /// <summary>Фиксирует ограниченный выбор одной папки перед отдельными удалениями в исходном порядке.</summary>
     public Task<FolderRuleDeleteResult> DeleteAsync(IReadOnlyList<FolderRuleSnapshot> originals, CancellationToken token)
     {
         var captured = originals.ToArray();
@@ -68,7 +68,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Read-only preview under captured scope; results are advisory until apply rechecks all state.</summary>
+    /// <summary>Предварительный просмотр чтением в зафиксированной области; результаты ориентировочные до повторной проверки всего состояния при применении.</summary>
     public Task<FolderRulePreview> PreviewAsync(FolderRuleApplyRequest request, CancellationToken token)
     {
         request.Validate();
@@ -84,7 +84,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         }, token);
     }
 
-    /// <summary>Applies once; validates exact evidence or an explicit acknowledgement with no invented transitions/count.</summary>
+    /// <summary>Применяет однократно; проверяет точное подтверждение либо явный ответ без выдуманных переходов и количества.</summary>
     public Task<FolderRuleApplyResult> ApplyAsync(FolderRuleApplyRequest request, CancellationToken token)
     {
         request.Validate();
@@ -119,7 +119,7 @@ public sealed class FolderRuleService(IFolderRuleReader reader, IFolderRuleWrite
         if (rule.Id <= 0 || rule.Destination != destination) throw new InvalidDataException("Invalid rule identity.");
         rule.Definition.Validate();
     }
-    /// <summary>Observes cancellation and failures with safe type-only logging; never turns a cancelled post-commit receipt into a retry.</summary>
+    /// <summary>Наблюдает отмену и ошибки, безопасно записывая только тип; отменённая квитанция после фиксации не превращается в повторную попытку.</summary>
     private async Task<T> RunAsync<T>(string action, Func<CancellationToken, Task<T>> operation, CancellationToken token)
     {
         using var limit = new DocView.Application.DatabaseAwareDeadline(deadline);

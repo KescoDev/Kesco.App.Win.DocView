@@ -19,7 +19,7 @@ public interface ITypedElectronicFormAddress60
 
 public sealed record TypedElectronicFormPlan60(Uri? Address, bool ConfirmationRequired = false);
 
-/// <summary>Separate legacy typed-child/answer route, never the service-contract child workflow.</summary>
+/// <summary>Отдельный прежний маршрут типизированной дочерней формы или ответа, не операция дочерней формы договора обслуживания.</summary>
 public sealed class TypedElectronicFormService60(ITypedElectronicFormMenuReader60 reader, ITypedElectronicFormAddress60 addresses)
 {
     public Task<TypedElectronicFormMenu60?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)

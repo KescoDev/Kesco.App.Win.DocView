@@ -4,23 +4,23 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Protects original completion inputs in the existing journal before any file/server dispatch.</summary>
+/// <summary>Защищает исходные данные завершения в существующем журнале до любой файловой или серверной отправки.</summary>
 public interface IDocumentSaveCompletionRetention
 {
-    /// <summary>Opaque current-user protected metadata; never an executable file-save request on recovery.</summary>
+    /// <summary>Непрозрачные метаданные, защищённые для текущего пользователя; при восстановлении не являются исполняемым запросом сохранения файла.</summary>
     Task<string> RetainCompletionAsync(DocumentSaveRequest request, CancellationToken token);
 }
 
-/// <summary>Infrastructure protection of the original request, used only for explicit missing-group completion.</summary>
+/// <summary>Инфраструктурная защита исходного запроса, используемая только для явного завершения недостающих групп.</summary>
 public interface INativeDocumentSaveCompletionCapture
 {
-    /// <summary>Protects bounded metadata without paths/document bytes, before admission.</summary>
+    /// <summary>Защищает ограниченные метаданные без путей и байтов документа до допуска.</summary>
     string Protect(DocumentSaveRequest request);
-    /// <summary>Returns the exact journal-bound original metadata; no staging, source reopening or content dispatch.</summary>
+    /// <summary>Возвращает точные исходные метаданные, связанные с журналом; без промежуточного размещения, повторного открытия источника и отправки содержимого.</summary>
     DocumentSaveRequest Recover(DocumentSaveJournalEntry entry);
 }
 
-/// <summary>Native finalization and explicit missing-group continuation using the existing journal and original use case.</summary>
+/// <summary>Реальное завершение и явное продолжение недостающих групп через существующий журнал и исходную операцию.</summary>
 /// <remarks>Each attempt has a durable fence before its first original group. Confirmed groups never repeat.
 /// A lost/uncertain group leaves the fence open and prohibits another attempt. Read-only recovery never writes.
 /// Preflight is not SQL CAS; individual original commits remain separate. The coordinator owns/drains all calls.</remarks>

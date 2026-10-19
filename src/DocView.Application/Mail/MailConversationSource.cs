@@ -4,37 +4,37 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Original operator/image logEmail conversation membership, independently of mailbox content.</summary>
+/// <summary>Исходная принадлежность бесед logEmail оператору и изображению, независимая от содержимого почтового ящика.</summary>
 public interface IMailConversationCatalog
 {
-    /// <summary>Reads at most 100 distinct conversation IDs and a private continuation without loading mail bodies.</summary>
+    /// <summary>Читает не более 100 различных идентификаторов бесед и закрытое продолжение без загрузки тел писем.</summary>
     ValueTask<MailConversationCatalogPage> ReadAsync(int actorId, int imageId, string? continuation, CancellationToken token);
-    /// <summary>Rechecks one conversation's current membership before a lazy message read.</summary>
+    /// <summary>Перепроверяет текущую принадлежность беседы перед отложенным чтением сообщения.</summary>
     ValueTask<bool> ContainsAsync(int actorId, int imageId, string conversationId, CancellationToken token);
 }
-/// <summary>Private SQL catalog continuation and actual authorized conversation IDs, never diagnostic data.</summary>
+/// <summary>Закрытое продолжение SQL-каталога и фактические разрешённые идентификаторы бесед; не диагностические данные.</summary>
 public sealed record MailConversationCatalogPage(ImmutableArray<string> ConversationIds, string? Continuation)
 {
-    /// <summary>Excludes mailbox identifiers from incidental formatting.</summary>
+    /// <summary>Исключает идентификаторы почтового ящика из случайного форматирования.</summary>
     public override string ToString() => nameof(MailConversationCatalogPage);
 }
-/// <summary>Established EWS 2010/2013 mailbox reader/subscription port, isolated from SQL and account administration.</summary>
+/// <summary>Существующий интерфейс чтения и подписки почтового ящика EWS 2010/2013, изолированный от SQL и администрирования учётной записи.</summary>
 public interface IEwsConversationReader
 {
-    /// <summary>Reads one bounded page from configured authorized folders, restricted to supplied catalog conversations.</summary>
+    /// <summary>Читает одну ограниченную страницу настроенных разрешённых папок, ограниченную переданными беседами каталога.</summary>
     ValueTask<MailConversationPage> ReadAsync(int actorId, ImmutableArray<string> conversations, string? continuation, CancellationToken token);
-    /// <summary>Rechecks actual item's conversation and mailbox scope before returning one body and attachment metadata.</summary>
+    /// <summary>Перепроверяет фактическую беседу элемента и область почтового ящика перед возвратом одного тела и метаданных вложений.</summary>
     ValueTask<MailMessage> ReadMessageAsync(int actorId, MailConversation selection, CancellationToken token);
-    /// <summary>Copies one freshly authorized file attachment into a caller-owned private staging stream.</summary>
+    /// <summary>Копирует одно файловое вложение после новой проверки доступа в закрытый промежуточный поток вызывающей стороны.</summary>
     /// <remarks>No path is accepted. Caller must discard partial output on failure and explicitly publish only
     /// after success. Reading history never calls this method automatically.</remarks>
     ValueTask<long> CopyAttachmentAsync(int actorId, MailConversation selection, string attachmentId, Stream destination, CancellationToken token)
         => ValueTask.FromException<long>(new DeliveryRefusalException(DeliveryIssue.Unavailable));
-    /// <summary>Transfers one owned finite streaming subscription; notifications cannot send or write business audits.</summary>
+    /// <summary>Передаёт одну управляемую ограниченную потоковую подписку; уведомления не отправляют сообщения и не записывают предметный аудит.</summary>
     ValueTask<IMailConversationSubscription> SubscribeAsync(int actorId, Action<MailConversationEvent> invalidate, CancellationToken token);
 }
 
-/// <summary>Lazy original SQL-membership → EWS-content composition; no whole-mailbox preload or SQL body fallback.</summary>
+/// <summary>Отложенно объединяет исходную SQL-принадлежность с содержимым EWS; без загрузки всего ящика и подстановки тела из SQL.</summary>
 /// <remarks>Continuations contain only read cursors, never authority. Every page re-reads its actual catalog,
 /// and each body read rechecks conversation membership; the EWS owner additionally validates actual ItemId.
 /// The enclosing session supplies finite cancellation and owns the transferred subscription.</remarks>

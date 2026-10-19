@@ -4,17 +4,17 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Private remainder descriptor after independently confirmed completion of its selected-page save.</summary>
+/// <summary>Закрытое описание остатка после независимого подтверждения завершения сохранения выбранных страниц.</summary>
 /// <remarks>The Application owner retains the actual lease. This descriptor grants no file path,
 /// current source revision, replacement, checkpoint or cleanup authority. A second save is a separate action.</remarks>
 public sealed record DocumentSaveRemainder(Guid FirstOperationId, EditingDocumentSaveSource Source,
     DocumentSaveArtifact Artifact, DocumentSaveBackend Backend)
 {
-    /// <summary>Keeps private source metadata/fingerprints out of incidental diagnostics.</summary>
+    /// <summary>Исключает закрытые метаданные и отпечатки источника из случайной диагностики.</summary>
     public override string ToString() => nameof(DocumentSaveRemainder);
 }
 
-/// <summary>Bounded independent ownership of SavePart remainder output, separate from first-save cleanup.</summary>
+/// <summary>Ограниченное независимое владение результатом остатка SavePart, отдельное от очистки первого сохранения.</summary>
 /// <remarks>Created by the save composition with its actual durable journal. The editing queue registers
 /// every new remainder candidate before validation. Sixteen retained slots include failed candidates; no
 /// eviction or automatic replay. One active journal/discard action and sixteen waiting calls, with a
@@ -39,7 +39,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
     // Serializes journal-backed user decisions and disposal; encoding registers under sync independently.
     private readonly SemaphoreSlim gate = new(1, 1);
     private int admitted;
-    /// <summary>Owns one live preparation or observation-only recovered capture; a recovered slot never contains an executable first request.</summary>
+    /// <summary>Владеет одной действующей подготовкой либо восстановленными данными только для наблюдения; восстановленное место не содержит исполняемого первого запроса.</summary>
     private sealed class Slot
     {
         internal Slot(DocumentSaveRequest request)
@@ -79,12 +79,12 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         internal DocumentSaveResult? ReplacementResult { get; set; }
     }
 
-    /// <summary>Unresolved ownership count; runtime close must not dispose the artifact provider while nonzero.</summary>
+    /// <summary>Число неосвобождённых ресурсов во владении; завершение среды не должно освобождать поставщика артефактов, пока оно ненулевое.</summary>
     public int PendingCount { get { lock (sync) return slots.Values.Count(OwnsTemporaryFiles) + openCopies.Count; } }
-    /// <summary>Whether this composition can encode and lazily display an independently owned native copy.</summary>
+    /// <summary>Признак способности данной сборки зависимостей закодировать и отложенно отобразить независимо принадлежащую копию в поддерживаемом формате.</summary>
     public bool CanOpenCopy { get { lock (sync) return shutdown is null && copyPreparer is not null && copyRenderer is not null; } }
 
-    /// <summary>Returns detached metadata only after the exact first-save completed journal receipt is confirmed.</summary>
+    /// <summary>Возвращает отделённые метаданные только после подтверждения точной квитанции завершения первого сохранения в журнале.</summary>
     public Task<DocumentSaveRemainder> ReadConfirmedAsync(Guid operationId, CancellationToken token) => RunAsync(operationId,
         "ReadRemainder", async ct =>
         {
@@ -99,7 +99,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
             }
         }, token);
 
-    /// <summary>Explicitly discards only this private remainder after first-save completion or proven pre-dispatch abort.</summary>
+    /// <summary>Явно отбрасывает только этот закрытый остаток после завершения первого сохранения или доказанного прерывания до отправки.</summary>
     /// <remarks>Unknown outcomes, active encoding and failed disposal retain the slot. Once actual disposal
     /// begins it is observed to completion despite late cancellation, avoiding a lost cleanup task. No source,
     /// canonical saved file, editor history or database data is changed.</remarks>
@@ -138,7 +138,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }, token).ConfigureAwait(false);
     }
 
-    /// <summary>Reserves finite ownership before encoding; a missing owner must fail before first-save dispatch.</summary>
+    /// <summary>Резервирует ограниченное владение до кодирования; отсутствие владельца вызывает отказ до отправки первого сохранения.</summary>
     internal void Reserve(DocumentSaveRequest request)
     {
         request.Validate();
@@ -157,7 +157,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }
     }
 
-    /// <summary>Takes exclusive ownership immediately after encoding, before validating the candidate.</summary>
+    /// <summary>Принимает исключительное владение сразу после кодирования, до проверки кандидата.</summary>
     internal void Retain(Guid operationId, IEditingArtifactLease lease)
     {
         ArgumentNullException.ThrowIfNull(lease);
@@ -170,7 +170,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }
     }
 
-    /// <summary>Publishes exact selected/remainder evidence only after both outputs and source access were verified.</summary>
+    /// <summary>Выдаёт точные подтверждения выбранного результата и остатка только после проверки обоих результатов и доступа к источнику.</summary>
     internal void Seal(Guid operationId, IEditingArtifactLease lease, DocumentSaveArtifact selected, DocumentSaveArtifact remainder)
     {
         selected.Validate(); remainder.Validate();
@@ -187,7 +187,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }
     }
 
-    /// <summary>Ends only preparation ownership; an already transferred remainder remains separately retained.</summary>
+    /// <summary>Завершает только владение подготовкой; уже переданный остаток удерживается отдельно.</summary>
     internal void PreparationReleased(Guid operationId)
     {
         lock (sync)
@@ -205,7 +205,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
     }
 
-    /// <summary>Trusts only the pinned journal operation/actor/mode/target/mask/provenance and selected output.</summary>
+    /// <summary>Доверяет только закреплённым операции журнала, исполнителю, режиму, цели, маске, происхождению и выбранному результату.</summary>
     private void CheckJournal(Slot slot, DocumentSaveJournalEntry? entry, bool completed)
     {
         if (entry is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
@@ -225,7 +225,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }
     }
 
-    /// <summary>Owns admission/deadline/serialized dependency work; logs only operation IDs, timing and error types.</summary>
+    /// <summary>Управляет допуском, сроком и последовательной работой зависимостей; записывает только идентификаторы операций, время и типы ошибок.</summary>
     private async Task<T> RunAsync<T>(Guid operationId, string action, Func<CancellationToken, Task<T>> run, CancellationToken token,
         TimeSpan? timeout = null, bool namespaceObservation = false)
     {
@@ -261,7 +261,7 @@ public sealed partial class DocumentSaveRemainders(IDocumentSaveJournal journal,
         }
     }
 
-    /// <summary>Refuses retained outputs/open copies; otherwise cancels and joins admitted observations before disposing coordination.</summary>
+    /// <summary>Отказывает при удерживаемых результатах и открытых копиях; иначе отменяет принятые наблюдения и дожидается их перед освобождением координации.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion; Task[] pending;

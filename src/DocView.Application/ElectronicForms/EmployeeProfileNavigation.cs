@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace DocView.Application;
 
-/// <summary>Original UsersURL + employee ID, resolved through the existing documents URLs reader.</summary>
+/// <summary>Исходный UsersURL с идентификатором сотрудника, определённый существующим читателем URL документов.</summary>
 public sealed class EmployeeProfileNavigation(IWebFormAddressReader reader)
 {
     public async Task<Uri> ResolveAsync(int employeeId, CancellationToken token)

@@ -5,7 +5,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentSaveRemainders
 {
-    /// <summary>Pins a distinct stand replacement request after exact first completion and fresh original-image access.</summary>
+    /// <summary>Закрепляет отдельный запрос замены на стенде после точного первого завершения и новой проверки доступа к исходному изображению.</summary>
     internal Task<DocumentSaveRequest> CaptureReplacementAsync(Guid operationId, DocumentEditingAccess current, CancellationToken token) =>
         RunAsync(operationId, "ReviewRemainderReplacement", async ct =>
         {
@@ -34,7 +34,7 @@ public sealed partial class DocumentSaveRemainders
             }
         }, token);
 
-    /// <summary>Marks the exact reviewed request before its one submit; an accepted identity is never reused for another candidate.</summary>
+    /// <summary>Отмечает точный проверенный запрос до единственной отправки; принятый идентификатор не используется для другого кандидата.</summary>
     internal async Task MarkReplacementSubmittedAsync(DocumentSaveRequest request, CancellationToken token)
     {
         request.Validate();
@@ -54,7 +54,7 @@ public sealed partial class DocumentSaveRemainders
             await DurableOwner.PinSecondAsync(capture, second, token).ConfigureAwait(false);
     }
 
-    /// <summary>Lends only the immutable file registered to the actual submitted second request; no lease ownership escapes.</summary>
+    /// <summary>Предоставляет только неизменный файл, зарегистрированный для фактически отправленного второго запроса; владение источником не передаётся.</summary>
     internal DocumentSaveArtifact LendReplacementArtifact(DocumentSaveRequest request)
     {
         request.Validate();
@@ -70,7 +70,7 @@ public sealed partial class DocumentSaveRemainders
         }
     }
 
-    /// <summary>Returns the pinned second identity for readonly recovery; a missing/never-submitted request grants no such authority.</summary>
+    /// <summary>Возвращает закреплённый второй идентификатор для восстановления чтением; отсутствующий или неотправленный запрос не даёт таких полномочий.</summary>
     internal DocumentSaveRemainderSecondCapture GetSubmittedReplacement(Guid firstOperationId)
     {
         lock (sync)
@@ -82,7 +82,7 @@ public sealed partial class DocumentSaveRemainders
         }
     }
 
-    /// <summary>Records only an actual coordinator pre-admission rejection as no-dispatch proof, never a user-supplied result.</summary>
+    /// <summary>Записывает только фактический отказ координатора до допуска как доказательство отсутствия отправки, а не результат, предоставленный пользователем.</summary>
     internal async Task ObserveReplacementResultAsync(DocumentSaveRequest request, DocumentSaveResult result, CancellationToken token)
     {
         if (request.Source is not PreparedRemainderDocumentSaveSource source || result.OperationId != request.OperationId ||
@@ -98,23 +98,23 @@ public sealed partial class DocumentSaveRemainders
         await PersistReplacementRejectionAsync(source.FirstOperationId, token).ConfigureAwait(false);
     }
 
-    /// <summary>Runs a second-save workflow under the same gate as remainder discard/copy, keeping the borrowed file alive.</summary>
+    /// <summary>Выполняет второе сохранение под той же блокировкой, что отбрасывание и копирование остатка, сохраняя заимствованный файл.</summary>
     internal Task<T> RunReplacementAsync<T>(Guid firstOperationId, Func<CancellationToken, Task<T>> action, CancellationToken token) =>
         RunAsync(firstOperationId, "ReplaceRemainderSource", action, token, TimeSpan.FromMinutes(5));
 
-    /// <summary>Whether this owner has crossed the second-submit barrier; review may not recreate that operation.</summary>
+    /// <summary>Признак пересечения владельцем барьера второй отправки; проверка не может воссоздать эту операцию.</summary>
     internal bool HasSubmittedReplacement(Guid firstOperationId)
     { lock (sync) return Find(firstOperationId).ReplacementSubmitted; }
 
-    /// <summary>Returns only the actual previously observed second response; a new view cannot invent a missing result.</summary>
+    /// <summary>Возвращает только фактический ранее наблюдавшийся второй ответ; новое представление не выдумывает отсутствующий результат.</summary>
     internal DocumentSaveResult? LastReplacementResult(Guid firstOperationId)
     { lock (sync) return Find(firstOperationId).ReplacementResult; }
 
-    /// <summary>True only for an actual pre-admission response acknowledged by optional durable private absence/fence evidence.</summary>
+    /// <summary>True только для фактического ответа до допуска, подтверждённого необязательными устойчивыми закрытыми сведениями об отсутствии операции и барьере.</summary>
     internal bool HasConfirmedReplacementNoEffects(Guid firstOperationId)
     { lock (sync) return slots.TryGetValue(firstOperationId, out var slot) && slot.ReplacementNoEffects; }
 
-    /// <summary>Retries only publication of a retained actual response, never missing-journal inference or save dispatch.</summary>
+    /// <summary>Повторяет только выдачу удержанного фактического ответа, но не выводы по отсутствующему журналу и не отправку сохранения.</summary>
     /// <remarks>Caller holds the decision/replacement gate. Failure preserves the actual response but keeps
     /// cleanup/close permission unconfirmed until observation publication is independently acknowledged.</remarks>
     internal async Task PersistReplacementRejectionAsync(Guid firstOperationId, CancellationToken token)
@@ -137,7 +137,7 @@ public sealed partial class DocumentSaveRemainders
         }
     }
 
-    /// <summary>Retains an actual readonly coordinator response against the exact durable second capture, without creating a replay request.</summary>
+    /// <summary>Удерживает фактический ответ координатора, полученный чтением, для точных устойчивых вторых исходных данных без создания повторного запроса.</summary>
     internal void ObserveRecoveredReplacementResult(Guid firstOperationId, DocumentSaveRemainderSecondCapture second, DocumentSaveResult result)
     {
         lock (sync)
@@ -151,7 +151,7 @@ public sealed partial class DocumentSaveRemainders
         }
     }
 
-    /// <summary>Unknown second outcomes keep the remainder; only exact completed/aborted evidence or observed pre-admission rejection permits cleanup.</summary>
+    /// <summary>Неизвестный второй результат сохраняет остаток; очистку разрешают только точные подтверждения завершения, прерывания или наблюдаемого отказа до допуска.</summary>
     private async Task CheckReplacementDispositionAsync(Slot slot, CancellationToken token)
     {
         DocumentSaveRemainderSecondCapture? capture;

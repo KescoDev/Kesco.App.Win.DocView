@@ -2,40 +2,40 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Authorized, bounded rule reads used by the list/editor; snapshots are detached and grant no write rights.</summary>
+/// <summary>Разрешённое ограниченное чтение правил для списка и редактора; снимки отделены и не дают права записи.</summary>
 public interface IFolderRuleReader
 {
-    /// <summary>Null denotes unavailable destination; an empty page denotes a visible folder without rules.</summary>
+    /// <summary>Null означает недоступное назначение; пустая страница означает видимую папку без правил.</summary>
     Task<FolderRulePage?> ReadAsync(WorkFolderKey destination, PageRequest page, CancellationToken token);
 }
 
-/// <summary>CRUD boundary separate from execution; source writes follow read-only revision/rights checks without an atomic CAS promise.</summary>
+/// <summary>Граница создания, чтения, изменения и удаления отдельно от выполнения; исходная запись следует за проверкой версий и прав без обещания атомарного сравнения с заменой.</summary>
 public interface IFolderRuleWriter
 {
-    /// <summary>Saves without applying. Null original creates; otherwise read-only preflight compares every captured field.</summary>
+    /// <summary>Сохраняет без применения. Null в исходной записи означает создание; иначе предварительная проверка чтением сравнивает все зафиксированные поля.</summary>
     Task<FolderRuleWriteResult> SaveAsync(WorkFolderKey destination, FolderRuleDefinition definition,
         FolderRuleSnapshot? original, CancellationToken token);
-    /// <summary>Preflights the captured set, then deletes in source order; failures may preserve an independently verified prefix.</summary>
+    /// <summary>Предварительно проверяет зафиксированный набор, затем удаляет в исходном порядке; ошибка может сохранить независимо проверенную начальную часть.</summary>
     Task<FolderRuleDeleteResult> DeleteRulesAsync(IReadOnlyList<FolderRuleSnapshot> originals, CancellationToken token);
 }
 
-/// <summary>Manual sorting boundary; save and server-side message delivery are different workflows.</summary>
+/// <summary>Граница ручной сортировки; сохранение и серверная доставка сообщений — разные операции.</summary>
 public interface IFolderRuleApplication
 {
-    /// <summary>Reads counts without changing memberships; at most 100 sample identities escape the provider.</summary>
+    /// <summary>Читает количества без изменения принадлежности; поставщик выдаёт не более 100 пробных идентификаторов.</summary>
     Task<FolderRulePreview> PreviewAsync(FolderRuleApplyRequest request, CancellationToken token);
-    /// <summary>Applies once through the provider's original boundary; absence of exact transition evidence has a distinct outcome.</summary>
+    /// <summary>Применяет однократно через исходную границу поставщика; отсутствие точного подтверждения перехода имеет отдельный результат.</summary>
     Task<FolderRuleApplyResult> ApplyAsync(FolderRuleApplyRequest request, CancellationToken token);
 }
 
-/// <summary>Safe dependency failure with a correlation ID; never exposes SQL, connection strings or rule text.</summary>
+/// <summary>Безопасная ошибка зависимости со ссылкой связи; не раскрывает SQL, строки соединения и текст правила.</summary>
 public sealed class FolderRuleException : Exception
 {
-    /// <summary>Whether a source command may have changed rule state; never proof of rollback.</summary>
+    /// <summary>Признак возможного изменения состояния правил исходной командой; не доказательство отката.</summary>
     public bool MayHaveChangedRules { get; }
-    /// <summary>Number of normally acknowledged individual deletions independently verified before the failure.</summary>
+    /// <summary>Число нормально подтверждённых отдельных удалений, независимо проверенных до ошибки.</summary>
     public int VerifiedDeleted { get; }
-    /// <summary>Creates a safe outcome with no rule text, SQL or driver exception payload.</summary>
+    /// <summary>Создаёт безопасный результат без текста правила, SQL и данных исключения драйвера.</summary>
     public FolderRuleException(string operationId, bool mayHaveChangedRules = false, int verifiedDeleted = 0)
         : base($"Операция правил папки не подтверждена. Проверено удалений: {verifiedDeleted}. Обновите список. Код: {operationId}.")
     {

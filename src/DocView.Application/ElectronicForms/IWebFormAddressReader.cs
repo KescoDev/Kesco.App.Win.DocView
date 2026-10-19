@@ -1,11 +1,11 @@
 namespace DocView.Application;
 
-/// <summary>Original URLsDALC keys in the documents database.</summary>
+/// <summary>Исходные ключи URLsDALC в базе документов.</summary>
 public enum WebFormAddressKind { ElectronicForm = 11, PersonSelector = 21, EmployeeSelector = 22, EmployeeProfile = 60 }
 
-/// <summary>Reads the actual form URI from the original database table, without opening the page.</summary>
+/// <summary>Читает фактический URI формы из исходной таблицы БД, не открывая страницу.</summary>
 public interface IWebFormAddressReader
 {
-    /// <summary>Missing rows remain unavailable; no production address is invented.</summary>
+    /// <summary>Отсутствующие строки остаются недоступными; адрес рабочей среды не выдумывается.</summary>
     Task<Uri?> ReadAsync(WebFormAddressKind kind, CancellationToken token);
 }

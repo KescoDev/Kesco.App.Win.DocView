@@ -2,33 +2,32 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Private journal boundary, distinct from legacy mail/print business audit. Contains no draft/body/path.</summary>
+/// <summary>Граница закрытого журнала, отдельная от прежнего предметного аудита почты и печати. Не содержит черновика, тела и пути.</summary>
 /// <remarks>Atomic create and expected-state transitions must be durable before returning. The owner supplies
 /// finite cancellable I/O. A dispatched record permanently forbids another send under the same identity.
 /// Implementations must not add writes to legacy DB fields; local journal and business audit are separate.</remarks>
 public interface IDeliveryAttemptStore
 {
-    /// <summary>Reads a known identity; missing is different from an unavailable journal.</summary>
+    /// <summary>Читает известный идентификатор; отсутствие записи отличается от недоступности журнала.</summary>
     ValueTask<DeliveryAttempt?> ReadAsync(Guid id, CancellationToken token);
-    /// <summary>Atomically reserves an identity; false means another owner already reserved it.</summary>
+    /// <summary>Атомарно резервирует идентификатор; false означает резервирование другим владельцем.</summary>
     ValueTask<bool> CreateAsync(DeliveryAttempt attempt, CancellationToken token);
-    /// <summary>Durably transitions only the exact expected record; false is a conflict, never permission to send.</summary>
+    /// <summary>Устойчиво переводит только точную ожидаемую запись в новое состояние; false — конфликт, а не разрешение отправки.</summary>
     ValueTask<bool> ReplaceAsync(DeliveryAttempt expected, DeliveryAttempt updated, CancellationToken token);
 }
 
-/// <summary>Journal record bound to a SHA256 immutable request fingerprint; remote receipt remains private.</summary>
+/// <summary>Запись журнала, связанная с SHA256 неизменного запроса; внешняя квитанция остаётся закрытой.</summary>
 public sealed record DeliveryAttempt(Guid IntentId, string Fingerprint, bool Dispatched, DeliveryReceipt? Receipt)
 {
-    /// <summary>Original producer verified terminal no-effect evidence; old journals default to false.
-    /// CleanupFailed still requires querying the original owner; this flag never permits another dispatch.</summary>
+    /// <summary>Исходный исполнитель проверил окончательное отсутствие предметных последствий; старые журналы используют false. CleanupFailed всё ещё требует запроса исходному владельцу; этот признак не разрешает новую отправку.</summary>
     public bool VerifiedNotStarted { get; init; }
-    /// <summary>Producer's private backend/actor scope; absent historical evidence cannot authorize terminal recovery.</summary>
+    /// <summary>Закрытая область механизма и исполнителя отправителя; отсутствие исторических подтверждений не разрешает окончательное восстановление.</summary>
     public string? TerminalAuthority { get; init; }
-    /// <summary>Excludes private request fingerprints and external IDs from incidental diagnostics.</summary>
+    /// <summary>Исключает закрытые отпечатки запросов и внешние идентификаторы из случайной диагностики.</summary>
     public override string ToString() => nameof(DeliveryAttempt);
 }
 
-/// <summary>Trusted producer's original journal proof of terminal absence of business effects for the exact capture.</summary>
+/// <summary>Исходное журнальное подтверждение доверенного исполнителя об окончательном отсутствии предметных последствий точных исходных данных.</summary>
 /// <remarks>Created only after authoritative correlation and terminal abort. A missing record, rejected query,
 /// timeout, lost response or access refusal is not evidence. Contains no plaintext capture data.</remarks>
 public sealed record DeliveryTerminalEvidence(Guid IntentId, string Fingerprint, string Authority)
@@ -37,27 +36,27 @@ public sealed record DeliveryTerminalEvidence(Guid IntentId, string Fingerprint,
     public override string ToString() => nameof(DeliveryTerminalEvidence);
 }
 
-/// <summary>Reconciliation observation separating an ordinary receipt from opt-in authoritative terminal proof.</summary>
+/// <summary>Наблюдение сверки, отделяющее обычную квитанцию от необязательного достоверного окончательного подтверждения.</summary>
 public sealed record DeliveryReconciliation(DeliveryReceipt Receipt, DeliveryTerminalEvidence? TerminalEvidence = null)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(DeliveryReconciliation);
 }
 
-/// <summary>Completed consumer preparation, retaining its producer's exact source holds until release.</summary>
+/// <summary>Завершённая подготовка потребителя, сохраняющая точные удержания источников исполнителя до освобождения.</summary>
 /// <remarks>Release is idempotent and retries failed independent close steps. Never delete an original source,
 /// acknowledged output or published target. Native I/O and cleanup must honor finite tokens/deadlines.</remarks>
 public interface IPreparedDelivery
 {
-    /// <summary>Partial acquisition refusal transferred solely so the coordinator retains and releases every handle.</summary>
+    /// <summary>Частичный отказ получения, передаваемый только для удержания и освобождения координатором всех дескрипторов.</summary>
     DeliveryIssue PreparationIssue => DeliveryIssue.None;
-    /// <summary>Releases only transferred handles/holds after the awaited transport operation has ended.</summary>
+    /// <summary>Освобождает только переданные дескрипторы и удержания после завершения ожидаемой транспортной операции.</summary>
     ValueTask ReleaseAsync(CancellationToken token);
 }
 
-/// <summary>Safe preparation/authorization refusal before transport dispatch.</summary>
+/// <summary>Безопасный отказ подготовки или полномочий до транспортной отправки.</summary>
 public sealed class DeliveryRefusalException(DeliveryIssue issue) : Exception("Delivery preparation refused.")
 {
-    /// <summary>Typed reason; never a provider or document string.</summary>
+    /// <summary>Типизированная причина; не строка поставщика или документа.</summary>
     public DeliveryIssue Issue { get; } = issue == DeliveryIssue.None || !Enum.IsDefined(issue) ? DeliveryIssue.PreparationFailed : issue;
 }

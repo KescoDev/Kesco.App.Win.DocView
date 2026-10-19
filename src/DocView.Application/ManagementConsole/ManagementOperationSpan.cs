@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace DocView.Application;
 
-/// <summary>Borrowed monotonic operation scope; diagnostic failures never replace business results.</summary>
+/// <summary>Заимствованная монотонная область операции; ошибки диагностики не заменяют предметный результат.</summary>
 public sealed class ManagementOperationSpan : IDisposable
 {
     private static readonly AsyncLocal<Guid?> ambient = new();
@@ -12,23 +12,23 @@ public sealed class ManagementOperationSpan : IDisposable
     private readonly string operation, stage;
     private readonly long started = Stopwatch.GetTimestamp();
     private bool ended;
-    /// <summary>Correlation of the actual executing async flow.</summary>
+    /// <summary>Связь фактически выполняющегося асинхронного потока.</summary>
     public static Guid? CurrentId => ambient.Value;
-    /// <summary>Starts a measured span, optionally retaining an existing business operation identity.</summary>
+    /// <summary>Начинает измеряемый интервал, при необходимости сохраняя существующий идентификатор предметной операции.</summary>
     public ManagementOperationSpan(IManagementDiagnostics? diagnostics, string operation, string stage, Guid? operationId = null)
     {
         this.diagnostics = diagnostics; this.operation = operation; this.stage = stage;
         previous = ambient.Value; id = operationId ?? Guid.NewGuid(); ambient.Value = id;
         Publish(OperationOutcome.Active);
     }
-    /// <summary>Publishes a terminal outcome once, without summing parallel children.</summary>
+    /// <summary>Однократно выдаёт окончательный результат без суммирования параллельных дочерних работ.</summary>
     public void End(OperationOutcome outcome)
     { if (ended) return; ended = true; Publish(outcome); }
     private void Publish(OperationOutcome outcome)
     { try { diagnostics?.PublishOperation(new(id, previous, operation, stage, outcome, Stopwatch.GetElapsedTime(started))); } catch { } }
     /// <inheritdoc />
     public void Dispose() { End(OperationOutcome.Error); ambient.Value = previous; }
-    /// <summary>Measures an existing async boundary exactly once; never retries its action.</summary>
+    /// <summary>Ровно один раз измеряет существующую асинхронную границу; действие не повторяет.</summary>
     public static async Task<T> RunAsync<T>(IManagementDiagnostics? diagnostics, string operation, string stage,
         Func<Task<T>> action)
     {

@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>DBMS-neutral port for atomic own-folder moves; null means the current target, rights or hierarchy rejected the request.</summary>
+/// <summary>Независимый от СУБД интерфейс атомарного перемещения собственных папок; null означает отказ по текущей цели, правам или иерархии.</summary>
 public interface IFolderMover
 {
-    /// <summary>Moves the current subtree, preserving identities, work memberships and archive data; returns the committed source row.</summary>
+    /// <summary>Перемещает текущее поддерево, сохраняя идентификаторы, принадлежность рабочим спискам и архивные данные; возвращает зафиксированную строку источника.</summary>
     /// <remarks>
     /// Provider owns connection/transaction and serializes conflicting hierarchy writes. Recheck ancestry and authorization;
     /// never treat a missing destination as root. Cancellation before commit rolls back. Do not retry uncertain commits.
@@ -15,7 +15,7 @@ public interface IFolderMover
     Task<WorkFolder?> MoveAsync(FolderMove move, CancellationToken cancellationToken);
 }
 
-/// <summary>Application use case for ordinary/Ctrl folder drops and the accessible destination dialog.</summary>
+/// <summary>Операция приложения для обычного перетаскивания папок, перетаскивания с Ctrl и доступного диалога назначения.</summary>
 /// <remarks>
 /// FolderMoveViewModel owns/awaits each call on the presentation context; this service captures no UI context.
 /// A 30-second default deadline bounds the provider. Confirmed commits survive late cancellation; unknown outcomes require refresh.
@@ -23,7 +23,7 @@ public interface IFolderMover
 /// </remarks>
 public sealed class FolderMover(IFolderMover provider, ILogger<FolderMover> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Validates the move's identity contract and verifies the provider receipt before publishing success.</summary>
+    /// <summary>Проверяет контракт идентичности перемещения и квитанцию поставщика перед сообщением об успехе.</summary>
     public async Task<WorkFolder?> MoveAsync(FolderMove move, CancellationToken cancellationToken)
     {
         if (!move.HasValidIdentities) throw new ArgumentException("Invalid folder move identities.", nameof(move));

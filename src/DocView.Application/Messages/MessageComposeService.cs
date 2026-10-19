@@ -1,10 +1,10 @@
 namespace DocView.Application;
 
-/// <summary>Read-only Application boundary used by the composer controller to capture the real sender and document subscribers.</summary>
+/// <summary>Граница приложения только для чтения, используемая контроллером составления для фиксации реального отправителя и подписчиков документа.</summary>
 /// <remarks>Caller owns the task; no UI context, writes or retries. A 30-second linked deadline bounds provider I/O.</remarks>
 public sealed class MessageComposeService(IMessageComposeReader reader)
 {
-    /// <summary>Validates captured document IDs and a complete bounded context before it may populate a send draft.</summary>
+    /// <summary>Проверяет зафиксированные идентификаторы документов и полный ограниченный контекст до заполнения черновика отправки.</summary>
     public async Task<MessageComposeContext?> LoadAsync(IReadOnlyList<int> documents,CancellationToken token)
     {
         var ids=documents.ToArray();

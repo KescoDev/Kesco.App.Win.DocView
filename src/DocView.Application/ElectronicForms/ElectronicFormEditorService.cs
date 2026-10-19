@@ -4,24 +4,24 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Existing-document AddEForm action: select present data, launch its authorized server editor, or report unavailable authority.</summary>
+/// <summary>Действие AddEForm существующего документа: выбирает имеющиеся данные, запускает разрешённый серверный редактор или сообщает недоступность полномочий.</summary>
 public enum ElectronicFormEditorAction
 {
-    /// <summary>The form already exists; source behavior selects the electronic variant rather than creating another form.</summary>
+    /// <summary>Форма уже существует; исходное поведение выбирает электронный вариант, а не создаёт ещё одну форму.</summary>
     SelectExisting,
-    /// <summary>No data exists; the allowed external server editor owns actual validation/persistence.</summary>
+    /// <summary>Данных нет; разрешённый внешний серверный редактор отвечает за фактическую проверку и сохранение.</summary>
     LaunchEditor,
-    /// <summary>Captured read/write authority is unavailable.</summary>
+    /// <summary>Зафиксированные полномочия чтения или записи недоступны.</summary>
     Denied,
-    /// <summary>Independent property/form reads disagreed; no stale editor is launched.</summary>
+    /// <summary>Независимые чтения свойств и формы расходятся; устаревший редактор не запускается.</summary>
     Conflict
 }
 
-/// <summary>Frozen client-side editor handoff; an address/navigation completion is never evidence of saved electronic data.</summary>
+/// <summary>Зафиксированная клиентская передача редактору; адрес и завершение перехода не подтверждают сохранение электронных данных.</summary>
 public sealed record ElectronicFormEditorPlan(ElectronicFormEditorAction Action, ElectronicFormMetadata? Metadata = null,
     Uri? Address = null);
 
-/// <summary>B11 existing-document AddEForm entry point replacing external IE launching with the configured browser adapter.</summary>
+/// <summary>Вход AddEForm существующего документа, заменяющий внешний запуск IE настроенным адаптером браузера.</summary>
 /// <remarks>Source DocControl.CreateEForm(false, ID) selects existing data or opens type URL/settings fallback with id.
 /// DocDataDALC has no client form-save method: the external web application owns fields, transactions and validation.
 /// This service performs no fabricated data INSERT/HTML persistence. Each prepare/observe rechecks document origin;
@@ -31,7 +31,7 @@ public sealed record ElectronicFormEditorPlan(ElectronicFormEditorAction Action,
 public sealed class ElectronicFormEditorService(DocumentPropertyService properties, IElectronicFormReader forms,
     IElectronicFormNavigationPolicy policy, ILogger<ElectronicFormEditorService> logger, IWebFormAddressReader? databaseAddresses = null)
 {
-    /// <summary>Resolves the actual existing-form selection or allowed server-editor URL without creating data.</summary>
+    /// <summary>Определяет фактический выбор существующей формы или разрешённый URL серверного редактора без создания данных.</summary>
     public Task<ElectronicFormEditorPlan> PrepareAsync(DocumentReadContext context, int documentId, bool mainWindow,
         bool showWebPanel, Guid subscription, Uri? fallback, IReadOnlySet<string> origins, CancellationToken token) =>
         Run<ElectronicFormEditorPlan>("EForm.PrepareEditor", documentId, async ct =>
@@ -53,7 +53,7 @@ public sealed class ElectronicFormEditorService(DocumentPropertyService properti
             return new(ElectronicFormEditorAction.LaunchEditor, metadata, address);
         }, token);
 
-    /// <summary>Rechecks persisted data after an editor/notification event; a page-loaded event alone cannot produce success.</summary>
+    /// <summary>Повторно проверяет сохранённые данные после события редактора или уведомления; одной загрузки страницы недостаточно для успеха.</summary>
     /// <remarks>Existing document ID is fixed by the opener, never read from arbitrary navigation query text. Null means
     /// revocation; HasElectronicData=false means the server has not persisted a form. Caller refreshes its ordinary content
     /// workflow; no guessed history entry or work membership is created by this read.</remarks>

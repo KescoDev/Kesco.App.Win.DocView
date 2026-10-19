@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>The exact five source fn_ПечатныеФормы row fields, without invented version/language/image identity.</summary>
+/// <summary>Точные пять исходных полей строки fn_ПечатныеФормы без выдуманных версии, языка и идентификатора изображения.</summary>
 public sealed record ElectronicFormPrintTemplate(int FormId, string Name, string Url, byte PrintType, short PaperSize)
 {
-    /// <summary>Checks bounded source data; unsupported print type is a capability refusal, not a guessed renderer.</summary>
+    /// <summary>Проверяет ограниченные исходные данные; неподдерживаемый тип печати вызывает отказ возможности, а не угадывание средства отрисовки.</summary>
     public void Validate()
     {
         if (FormId <= 0 || Name is null || Name.Length > 100 || Url is not { Length: > 0 and <= 300 })
@@ -16,11 +16,11 @@ public sealed record ElectronicFormPrintTemplate(int FormId, string Name, string
     public override string ToString() => nameof(ElectronicFormPrintTemplate);
 }
 
-/// <summary>Actual visible document/electronic-data revision and returned source templates under the captured actor/origin.</summary>
+/// <summary>Фактическая видимая версия документа и электронных данных и возвращённые исходные шаблоны для зафиксированных исполнителя и источника.</summary>
 public sealed record ElectronicFormPrintFacts(DocumentReadContext Origin, DocumentPropertySnapshot Document,
     DateTime DataModifiedAt, int DataModifiedBy, ImmutableArray<ElectronicFormPrintTemplate> Templates)
 {
-    /// <summary>Checks native source shape. Template membership/read authority authorizes original eform print independently of Email.</summary>
+    /// <summary>Проверяет структуру реального источника. Принадлежность шаблона и полномочия чтения разрешают исходную печать электронной формы независимо от Email.</summary>
     public void Validate()
     {
         if (Origin is null or SimulatorDocumentContext || Document is null || Document.DocumentId <= 0 || Document.ActorId <= 0 ||
@@ -29,7 +29,7 @@ public sealed record ElectronicFormPrintFacts(DocumentReadContext Origin, Docume
             throw new ArgumentException("Invalid captured electronic-form print facts.");
         foreach (var template in Templates) template.Validate();
     }
-    /// <summary>Compares real document/data revision and only the selected actual row; catalog ordering is not a server version.</summary>
+    /// <summary>Сравнивает реальную версию документа и данных и только выбранную фактическую строку; порядок каталога не является серверной версией.</summary>
     public bool Matches(ElectronicFormPrintFacts current, ElectronicFormPrintTemplate selected) => current is not null &&
         Origin == current.Origin && Document.HasSameRevision(current.Document) && DataModifiedAt == current.DataModifiedAt &&
         DataModifiedBy == current.DataModifiedBy && current.Templates.SingleOrDefault(template => template.FormId == selected.FormId) == selected;
@@ -37,19 +37,19 @@ public sealed record ElectronicFormPrintFacts(DocumentReadContext Origin, Docume
     public override string ToString() => nameof(ElectronicFormPrintFacts);
 }
 
-/// <summary>Original current-user source reader; no printer, audit, file or external web side effect.</summary>
+/// <summary>Исходное чтение от текущего пользователя без принтера, аудита, файловых действий и внешних веб-эффектов.</summary>
 public interface IElectronicFormPrintFactsReader
 {
-    /// <summary>Null after disappearance/revocation or missing electronic data; empty catalog is a configured capability issue.</summary>
+    /// <summary>Null после исчезновения, отзыва доступа или отсутствия электронных данных; пустой каталог означает проблему настройки возможности.</summary>
     Task<ElectronicFormPrintFacts?> ReadAsync(DocumentReadContext origin, int documentId, int actorId, CancellationToken token);
 }
 
-/// <summary>Bounded original Report2005 renderer command, detached from SQL/read-origin and document financial data.</summary>
+/// <summary>Ограниченная исходная команда отрисовки Report2005, отделённая от SQL, источника чтения и финансовых данных документа.</summary>
 /// <remarks>VersionFingerprint binds actual parent source metadata; it is not an invented database version column.</remarks>
 public sealed record ElectronicFormReportCommand(Guid ScopeId, int DocumentId, int FormId, string VersionFingerprint,
     string ReportPath, string Endpoint, ImmutableArray<string> AllowedOrigins, string DateTimeParameter, short PaperSize)
 {
-    /// <summary>Validates the original logical report path and trusted explicit HTTP endpoint before any network/process work.</summary>
+    /// <summary>Проверяет исходный логический путь отчёта и доверенный явно заданный HTTP-адрес до сетевой работы и запуска процессов.</summary>
     public void Validate()
     {
         if (ScopeId == Guid.Empty || DocumentId <= 0 || FormId <= 0 || VersionFingerprint is not { Length: 64 } ||
@@ -66,22 +66,22 @@ public sealed record ElectronicFormReportCommand(Guid ScopeId, int DocumentId, i
     public override string ToString() => nameof(ElectronicFormReportCommand);
 }
 
-/// <summary>Actual owned renderer output, bound to source and held until all print borrows finish.</summary>
+/// <summary>Фактический результат отрисовки во владении, связанный с источником и удерживаемый до завершения всех заимствований печати.</summary>
 public interface IElectronicFormPrintArtifact : IAsyncDisposable
 {
-    /// <summary>Actual source template/document fingerprint echoed by the owned renderer.</summary>
+    /// <summary>Фактический отпечаток исходного шаблона и документа, возвращённый управляемым средством отрисовки.</summary>
     string VersionFingerprint { get; }
-    /// <summary>Real local import registration of the produced private rendition; never an archive image ID.</summary>
+    /// <summary>Реальная регистрация локального импорта созданного закрытого представления; не идентификатор архивного изображения.</summary>
     Guid RegistrationId { get; }
-    /// <summary>Inspected immutable rendition owned by the existing artifact provider.</summary>
+    /// <summary>Проверенное неизменное представление во владении существующего поставщика артефактов.</summary>
     IEditingArtifactLease Lease { get; }
-    /// <summary>Actual native renderer's paper/margin observations. Null only for explicitly composed controlled ports.</summary>
+    /// <summary>Фактические наблюдения бумаги и полей реального средства отрисовки. Null только для явно подключённых контролируемых интерфейсов.</summary>
     ElectronicFormRenderReceipt? RenderReceipt => null;
 }
 
-/// <summary>Typed real renderer adapter; unsupported HTML/absent report endpoint remains explicit before printing.</summary>
+/// <summary>Типизированный реальный адаптер отрисовки; неподдерживаемый HTML и отсутствующий адрес отчётов явно выявляются до печати.</summary>
 public interface IElectronicFormPrintRenderer
 {
-    /// <summary>Produces one actual owned rendition under the exact captured source; no printer/audit is touched.</summary>
+    /// <summary>Создаёт одно фактическое принадлежащее ему представление по точному зафиксированному источнику; принтер и аудит не затрагиваются.</summary>
     Task<IElectronicFormPrintArtifact> RenderAsync(ElectronicFormPrintFacts facts, ElectronicFormPrintTemplate template, CancellationToken token);
 }

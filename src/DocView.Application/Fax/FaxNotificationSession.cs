@@ -1,17 +1,17 @@
 namespace DocView.Application;
 
-/// <summary>Original UDP12 numeric-folder invalidation; no GUID is added to the wire.</summary>
+/// <summary>Исходное уведомление UDP12 об устаревании числовой папки; GUID в передаваемые данные не добавляется.</summary>
 public sealed class FaxNotificationSession : IDisposable
 {
     private readonly object sync = new();
     private readonly int folderId;
     private bool closed;
-    /// <summary>Captures one authorized folder. Invalidations convey no mutation authority.</summary>
+    /// <summary>Фиксирует одну разрешённую папку. Уведомления об устаревании не дают полномочий изменения.</summary>
     public FaxNotificationSession(int folderId)
     { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(folderId); this.folderId = folderId; }
-    /// <summary>Short observer schedules a bounded lazy reload on its own presentation context.</summary>
+    /// <summary>Короткий наблюдатель планирует ограниченное отложенное обновление в собственном контексте представления.</summary>
     public event Action? Invalidated;
-    /// <summary>Consumes the parsed numeric condition/folder; foreign/malformed and late packets are ignored.</summary>
+    /// <summary>Принимает разобранные числовые условие и папку; посторонние, неверные и запоздавшие пакеты игнорирует.</summary>
     public void Notify(int messageType, int folder)
     {
         lock (sync)
@@ -20,6 +20,6 @@ public sealed class FaxNotificationSession : IDisposable
             try { Invalidated?.Invoke(); } catch { /* A hint never initiates a write here. */ }
         }
     }
-    /// <summary>Closes admission and releases observer references; no external process or transport cleanup.</summary>
+    /// <summary>Закрывает допуск и освобождает ссылки наблюдателей; не завершает внешние процессы и транспорт.</summary>
     public void Dispose() { lock (sync) { closed = true; Invalidated = null; } }
 }

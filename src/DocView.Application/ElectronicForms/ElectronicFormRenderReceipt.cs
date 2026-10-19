@@ -2,16 +2,16 @@ using System.Collections.Immutable;
 
 namespace DocView.Application;
 
-/// <summary>Observed original report page settings; no default paper, margins or fabricated image ID.</summary>
+/// <summary>Наблюдаемые исходные настройки страницы отчёта; без бумаги и полей по умолчанию и выдуманного идентификатора изображения.</summary>
 public sealed record ElectronicFormRenderedPage(int Width, int Height, double WidthMm, double HeightMm,
     double? MarginLeftMm, double? MarginTopMm, double? MarginRightMm, double? MarginBottomMm,
     double? PaperWidthMm = null, double? PaperHeightMm = null);
 
-/// <summary>Small private worker receipt over the actual TIFF bytes and actual source report identities.</summary>
+/// <summary>Небольшая закрытая квитанция рабочего процесса по фактическим байтам TIFF и исходным идентификаторам отчёта.</summary>
 public sealed record ElectronicFormRenderReceipt(Guid ScopeId, int DocumentId, int FormId, int ActorId,
     string VersionFingerprint, long Bytes, string Sha256, ImmutableArray<ElectronicFormRenderedPage> Pages)
 {
-    /// <summary>Rejects mismatched, empty or unbounded responses before an import or any printer access.</summary>
+    /// <summary>Отклоняет несовпадающие, пустые и чрезмерные ответы до импорта и любого доступа к принтеру.</summary>
     public void Validate(ElectronicFormReportCommand command, int actor)
     {
         if (ScopeId != command.ScopeId || DocumentId != command.DocumentId || FormId != command.FormId || ActorId != actor ||

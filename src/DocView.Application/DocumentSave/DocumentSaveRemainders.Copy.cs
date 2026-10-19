@@ -5,7 +5,7 @@ namespace DocView.Application;
 
 public sealed partial class DocumentSaveRemainders
 {
-    /// <summary>Prepares a new independent native copy of the confirmed remainder and transfers its lazy-preview lifetime to the caller.</summary>
+    /// <summary>Подготавливает новую независимую копию подтверждённого остатка в поддерживаемом формате и передаёт вызывающей стороне срок жизни отложенного просмотра.</summary>
     /// <remarks>Caller closes the returned handle before the shared provider. Encoding borrows the immutable
     /// remainder while the decision gate excludes discard. Failed candidates stay registered for explicit
     /// cleanup; four failed candidates/eight open copies bound resources. This never repeats the first save,
