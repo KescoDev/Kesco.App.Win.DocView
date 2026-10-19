@@ -91,7 +91,7 @@ internal static class NativeOutputHost
                 _ => "PreparationFailed"
             };
             try { Write(output, prefix, new("Error", 0, 0, "", [], Error: code) { FileFailureHResult = WorkerFileFailure.Capture(error),
-                OutputRefusal = (error as UnsupportedDocumentFeaturesException)?.Reason }); } catch { /* Owner may already have closed the pipe. */ }
+                OutputRefusal = (error as UnsupportedDocumentFeaturesException)?.Reason }); } catch { /* Владелец уже мог закрыть канал. */ }
             return 4;
         }
     }

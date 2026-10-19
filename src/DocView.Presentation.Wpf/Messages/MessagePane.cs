@@ -58,7 +58,7 @@ internal sealed class MessagePane : DockPanel, IDisposable
         AutomationProperties.SetAutomationId(list, "Messages.List");
         list.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(nameof(controller.DisplayItems)));
         VirtualizingPanel.SetIsVirtualizing(list, true); VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
-        // Pixel scrolling makes the full body reachable even when a single wrapped message is taller than its viewport.
+        // Пиксельная прокрутка делает доступным всё содержимое, даже когда одно перенесённое сообщение выше области просмотра.
         VirtualizingPanel.SetScrollUnit(list, ScrollUnit.Pixel);
         ScrollViewer.SetCanContentScroll(list, true); ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         var style = new Style(typeof(ListBoxItem));
@@ -77,8 +77,8 @@ internal sealed class MessagePane : DockPanel, IDisposable
         inactive.Conditions.Add(new Condition(Selector.IsSelectionActiveProperty, false));
         inactive.Setters.Add(new Setter(Control.ForegroundProperty, InterfaceBrushes.ControlText)); style.Triggers.Add(inactive);
         list.ItemContainerStyle = style;
-        // InfoStyle uses 80 px employees and a stretching date/message column.
-        // Keep sender/date above recipients/body in those same two columns, without a new card toolbar.
+        // InfoStyle использует 80 пикселей для сотрудников и растягиваемый столбец даты и сообщения.
+        // Сохраняем отправителя и дату над получателями и текстом в тех же двух столбцах без новой панели команд карточки.
         var card = new FrameworkElementFactory(typeof(StackPanel));
         void Pair(string leftProperty, string rightProperty, bool header)
         {

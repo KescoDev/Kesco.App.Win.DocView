@@ -18,7 +18,7 @@ internal static class InterfaceBrushes
         internal Entry(Color color)
         {
             Color = color;
-            // A binding prevents Style/Template sealing from freezing this shared live palette brush.
+            // Привязка предотвращает замораживание этой общей изменяемой кисти палитры при фиксации Style/Template.
             System.Windows.Data.BindingOperations.SetBinding(Brush, SolidColorBrush.ColorProperty,
                 new System.Windows.Data.Binding(nameof(Color)) { Source = this, Mode = System.Windows.Data.BindingMode.OneWay });
         }

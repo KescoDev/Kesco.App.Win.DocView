@@ -49,7 +49,7 @@ public sealed class DocumentSaveNativeActions : IDocumentSavePostSaveActions
         if (current is null) return DocumentSaveIssue.Denied;
         token.ThrowIfCancellationRequested();
         var receipt = await work.AddAsync(identities.DocumentId, new(actorId, null), token).ConfigureAwait(false);
-        // A normal verified write receipt survives late caller cancellation; there is no automatic retry.
+        // Обычное проверенное подтверждение записи сохраняется при поздней отмене вызывающего; автоматического повтора нет.
         return receipt is null ? DocumentSaveIssue.Denied : DocumentSaveIssue.None;
     }
 

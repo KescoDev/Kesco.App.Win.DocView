@@ -75,7 +75,7 @@ public sealed partial class SqlDatabaseExecutor
                 {
                     if (rows.Count == maximumRows)
                     {
-                        // Stop oversized metadata without exposing partial rows; original catalog settings effects may remain.
+                        // Останавливаем чрезмерные метаданные без показа частичных строк; исходные изменения настроек каталога могут сохраниться.
                         try { command.Cancel(); } catch { }
                         if (archiveReplicationEffects) throw new DatabaseArchiveDiscoveryCapacityException(id);
                         throw new DatabaseResultCapacityException(id, catalogSettingsEffects);
@@ -114,7 +114,7 @@ public sealed partial class SqlDatabaseExecutor
         finally
         {
             observation?.End(outcome == "Cancelled" ? DocView.Application.OperationOutcome.Cancelled : outcome == "Timeout" ? DocView.Application.OperationOutcome.Timeout : DocView.Application.OperationOutcome.Error);
-            // Cleanup may not replace a completed response, capacity refusal or the original closed failure.
+            // Очистка не может заменить завершённый ответ, отказ по вместимости или исходную окончательную ошибку.
             foreach (IAsyncDisposable? resource in new IAsyncDisposable?[] { reader, command, connection })
             {
                 if (resource is null) continue;

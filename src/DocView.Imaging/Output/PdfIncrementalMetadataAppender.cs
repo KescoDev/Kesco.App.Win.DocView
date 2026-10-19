@@ -30,7 +30,7 @@ internal static class PdfIncrementalMetadataAppender
             var section = ReadSection(reader, next); sections.Add(section);
             next = section.Trailer.TryGetValue("Prev", out var previous) ? Number(previous) : -1;
         }
-        // Later trailer entries win; inherited entries remain available even in sparse incremental updates.
+        // Более поздние записи trailer имеют приоритет; унаследованные записи доступны даже в разреженных добавочных обновлениях.
         var trailer = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var section in sections) foreach (var pair in section.Trailer) trailer.TryAdd(pair.Key, pair.Value);
         if (trailer.ContainsKey("Encrypt")) Refuse();
@@ -65,7 +65,7 @@ internal static class PdfIncrementalMetadataAppender
         string update = objectText + $"xref\n{size} 1\n{objectOffset.ToString("D10", CultureInfo.InvariantCulture)} 00000 n \ntrailer\n{Serialize(trailer)}\nstartxref\n{xrefOffset}\n%%EOF\n";
         byte[] bytes = Raw.GetBytes(update);
         if (bytes.Length > DictionaryBytes * 3 || originalLength > maximumBytes - bytes.Length) Refuse();
-        // All parsing/validation finishes before mutation. Failure while appending restores the owned prepared prefix.
+        // Разбор и проверка завершаются до изменения. Ошибка добавления восстанавливает собственную подготовленную начальную часть.
         try { token.ThrowIfCancellationRequested(); file.Position = originalLength; file.Write(bytes); token.ThrowIfCancellationRequested(); file.Flush(true); }
         catch { file.SetLength(originalLength); file.Flush(true); throw; }
     }
@@ -128,7 +128,7 @@ internal static class PdfIncrementalMetadataAppender
                 {
                     var hybrid = ReadSection(reader, Number(supplement));
                     if (hybrid.StreamStart < 0) Refuse();
-                    // The supplemental stream takes precedence in a hybrid-reference file.
+                    // Дополнительный поток имеет приоритет в файле с гибридными ссылками.
                     result = ReadXrefStream(reader, hybrid, wanted) ?? result;
                 }
             }
@@ -210,7 +210,7 @@ internal static class PdfIncrementalMetadataAppender
         if (Predictor(dictionary, 1) != 1) Refuse();
         reader.ExpectStreamStart(); var section = new Section(container.Location, dictionary, reader.Position);
         using var decoded = OpenMetadataStream(reader, section);
-        // One bounded metadata spool handles seeking within a compressed information object, never the document.
+        // Один ограниченный временный буфер метаданных обеспечивает поиск внутри сжатого информационного объекта, но не документа.
         using var spool = new MemoryStream(); byte[] buffer = new byte[64 * 1024]; int read;
         while ((read = decoded.Read(buffer)) != 0)
         { reader.CheckCancellation(); if (spool.Length > MetadataStreamBytes - read) Refuse(); spool.Write(buffer, 0, read); }

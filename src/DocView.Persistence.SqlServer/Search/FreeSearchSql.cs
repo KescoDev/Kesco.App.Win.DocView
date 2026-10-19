@@ -48,7 +48,7 @@ internal static class FreeSearchSql
             string fallback;
             if (!markedNumber && FreeSearchDate.TryParse(token.Text, out var date))
             {
-                // Production stores datetime; a valid earlier calendar date cannot match it, but must not overflow a parameter.
+                // Производственная БД хранит datetime; допустимая более ранняя календарная дата не совпадёт с ним, но не должна переполнить параметр.
                 bool outside = date.Year < 1753;
                 parameters[word + "Date"] = outside ? new DateTime(1753, 1, 1) : date;
                 fallback = $$"""

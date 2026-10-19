@@ -23,7 +23,7 @@ public sealed class SkiaPngRasterDecoder : IPngRasterDecoder
             codec.FrameCount > 1 || codec.EncodedOrigin != SKEncodedOrigin.TopLeft)
             throw new NotSupportedException("Unsupported stamp encoding.");
         byte[] pixels = new byte[checked(width * height * 4)];
-        // Null destination color space keeps admitted sRGB sample values; no profile conversion or premultiplication.
+        // Null в целевом цветовом пространстве сохраняет разрешённые значения отсчётов sRGB без преобразования профиля и предварительного умножения.
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul);
         if (codec.GetPixels(info, pixels) != SKCodecResult.Success) throw new InvalidDataException("Incomplete stamp decode.");
         token.ThrowIfCancellationRequested();

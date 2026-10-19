@@ -51,7 +51,7 @@ public sealed class ManagementView
         IEnumerable<ManagementEvent> lifecycle = snapshot;
         if (state.Source == ManagementSource.Sql || state.State != ManagementExecutionState.All)
         {
-            // A terminal event supersedes its start, even if the terminal event would not match Active.
+            // Завершающее событие вытесняет начальное, даже если само не соответствует Active.
             var commands = new Dictionary<string, ManagementEvent>(StringComparer.OrdinalIgnoreCase);
             var operations = new Dictionary<Guid, ManagementEvent>(); var other = new List<ManagementEvent>();
             foreach (var row in snapshot)

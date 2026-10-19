@@ -20,7 +20,7 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
         {
             if (read is not null && owner != actor) throw new DeliveryRefusalException(DeliveryIssue.Denied);
             if (read is null) { owner = actor; return read = ReadCoreAsync(actor, token); }
-            // The initiating owner awaits cooperative SQL cancellation and resource drain, not a detached WaitAsync.
+            // Инициирующий владелец ожидает согласованной отмены SQL и освобождения ресурсов, а не отсоединённого WaitAsync.
             return read.IsCompleted ? read : read.WaitAsync(token);
         }
     }
@@ -37,7 +37,7 @@ public sealed class SqlExternalArchiveServerReader(IDatabaseExecutor database, I
         foreach (var row in rows)
         {
             if (row is not IDictionary<string, object> fields || fields.Count != 5) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
-            // DapperRow preserves reader field order, matching the five IDataRecord ordinals used in legacy.
+            // DapperRow сохраняет порядок полей чтения, соответствующий пяти позициям IDataRecord прежнего приложения.
             var values = fields.Values.ToArray();
             if (values[0] is not int id || id <= 0 || values.Skip(1).Any(value => value is not string))
                 throw new DeliveryRefusalException(DeliveryIssue.Unavailable);

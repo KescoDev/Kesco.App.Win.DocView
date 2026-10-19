@@ -49,7 +49,7 @@ internal sealed partial class PdfTiffSource : IDisposable
         using var samples = new TiffNativeSamples(source, intent.Page, directory);
         samples.ValidateBurn(intent.Color);
         samples.ValidatePdfRowWorkingBand(intent.Page, intent.Crop);
-        // This callback lends no decoded cache to PDFium: exactly one BGR row is filled in the caller's buffer.
+        // Этот обратный вызов не предоставляет PDFium декодированный кэш: в буфере вызывающего заполняется ровно одна строка BGR.
         void ReadRow(int left, int top, int width, Span<byte> row, CancellationToken ct)
         {
             if (row.Length != checked(width * 3)) throw new ArgumentException("Invalid TIFF PDF sample row.");
@@ -65,7 +65,7 @@ internal sealed partial class PdfTiffSource : IDisposable
         var created = PdfRasterSource.Create(resolved, ReadRow, token);
         try
         {
-            // Original TIFF ordinals were merged/removed before conversion; every retained layer is now a new native PDF note.
+            // Исходные номера слоёв TIFF объединены или удалены до преобразования; каждый сохранённый слой теперь является новой собственной аннотацией PDF.
             var converted = PdfRasterPageConversion.ConvertIntent(resolved, created.Page);
             return (created.Document, converted, created.Proof);
         }

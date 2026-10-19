@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
             if (item.Command is { } command) { if (command.CanExecute(item.CommandParameter)) command.Execute(item.CommandParameter); }
             else item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         }
-        // A captured external selection must never fall through to the archive Ctrl+W route.
+        // Зафиксированное внешнее выделение не должно переходить к архивному маршруту Ctrl+W.
         return true;
     }
 
@@ -82,7 +82,7 @@ internal sealed partial class MainWindow
         refresh.Click += async (_, _) => await RunAsync(() => Current() ? RefreshExternalDirectoryAsync() : Task.CompletedTask);
         bindings["Refresh"] = refresh;
         var kind = externalFolderKind == IncomingFolderKind.Scanner ? LegacyListMenuKind60.Scanner : LegacyListMenuKind60.DiskImages;
-        // A filesystem directory has navigation commands, not a document Save/Properties identity.
+        // Каталог файловой системы имеет команды навигации, но не идентификатор документа для сохранения и свойств.
         int count = selected.Any(row => row.IsDirectory) ? 0 : selected.Length;
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
         lastFileMenuMissing60 = LegacyListMenuBuilder60.Populate(menu, new(kind, count), key => bindings.GetValueOrDefault(key));

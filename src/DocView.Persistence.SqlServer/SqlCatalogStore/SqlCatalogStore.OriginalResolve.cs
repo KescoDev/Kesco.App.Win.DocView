@@ -43,7 +43,7 @@ public sealed partial class SqlCatalogStore : ICatalogOriginalPathResolver
             var valid = response.Outputs.Single(x => x.Name == "@ValidKod").Value;
             if (full is not string text || valid is not byte flag || flag > 1) throw new InvalidDataException("Invalid original path output types.");
             var route = DecodeOriginalRoute(text, preferences);
-            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            // Независимое подтверждение SQL использует срок исполнителя и сохраняется при поздней отмене вызывающего.
             var session = await ReadCurrentSessionAsync(CancellationToken.None).ConfigureAwait(false);
             if (session?.EmployeeId != actor || session.Preferences is not { } current) throw new InvalidDataException("Original path session unavailable.");
             var reset = new CatalogPreferences(preferences.CurrentOrganizationId, preferences.Grouping, preferences.IncludeSublevels, 0, preferences.ArchiveDateFilter);

@@ -82,7 +82,7 @@ public sealed partial class WorkHistoryViewModel(WorkHistory history, ILogger<Wo
         catch (Exception error)
         {
             Status = "Не удалось обновить отображение истории.";
-            try { logger?.LogWarning(error, "History view notification failed"); } catch { /* A failed observer/sink cannot orphan a queued task or lease. */ }
+            try { logger?.LogWarning(error, "History view notification failed"); } catch { /* Ошибка наблюдателя или приёмника не может оставить задачу очереди или аренду без владельца. */ }
         }
     }
     /// <summary>Ожидает единственный обработчик до освобождения журналов и состояния представления главным окном.</summary>

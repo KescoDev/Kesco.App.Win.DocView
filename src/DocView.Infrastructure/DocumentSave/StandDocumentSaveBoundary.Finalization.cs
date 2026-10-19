@@ -58,8 +58,8 @@ public sealed partial class StandDocumentSaveBoundary
             }
             catch (Exception error)
             {
-                // Keep the actual independently observed durable prefix on late cancellation/fault. Missing groups
-                // are never inferred or retried; recovery only probes this exact private operation.
+                // Сохраняем фактическую независимо наблюдаемую устойчивую начальную часть при поздней отмене или ошибке. Недостающие группы
+                // не предполагаются и не повторяются; восстановление только проверяет эту точную частную операцию.
                 throw new DocumentSaveFinalizationException(completed, error switch
                 {
                     DocumentSaveOperationException issue => issue.Issue,
@@ -87,8 +87,8 @@ public sealed partial class StandDocumentSaveBoundary
             if (operation.Intent.Mode == DocumentSaveMode.ReplaceImage && (draft.Values != actual.Properties.Values ||
                 !draft.EditablePersonIds.SequenceEqual(actual.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReviewRequired);
-            // Source reduced file replacement and an empty full-insert selection never invoke SetDocPersons.
-            // Persist only observation evidence; no simulated role/document audit mutation is performed here.
+            // Исходная сокращённая замена файла и пустое выделение полной вставки не вызывают SetDocPersons.
+            // Сохраняем только сведения наблюдения; изменения имитируемого аудита ролей и документов здесь не выполняются.
             return await PublishOperationAsync(current, operation with
             {
                 Completed = operation.Completed | DocumentSaveRequiredSteps.PropertiesAndPersons,

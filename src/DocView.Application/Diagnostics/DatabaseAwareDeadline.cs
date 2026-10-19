@@ -33,7 +33,7 @@ public sealed class DatabaseAwareDeadline : IDisposable
     private void Expire(object? _)
     {
         lock (sync) { if (disposed || expired || suspensions != 0) return; expired = true; }
-        try { source.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { /* Cancellation still reaches every subscriber; observer failure cannot escape a timer thread. */ }
+        try { source.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { /* Отмена по-прежнему достигает всех подписчиков; ошибка наблюдателя не может выйти в поток таймера. */ }
     }
     /// <summary>Активирует ранее зафиксированный срок очереди в текущем асинхронном потоке и восстанавливает предыдущий при выходе.</summary>
     public IDisposable Activate()

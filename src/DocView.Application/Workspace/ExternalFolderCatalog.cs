@@ -108,7 +108,7 @@ public sealed class ExternalFolderCatalog(IAuthorizedFaxFolderReader folders, IE
         if (roots.Length == 0) throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
         if (roots.Length > 32) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         if (roots.Any(root => !Path.IsPathFullyQualified(root))) throw new DeliveryRefusalException(DeliveryIssue.Invalid);
-        // Existence is reported by each bounded tree read; do not silently lose inaccessible configured sources.
+        // Наличие сообщается каждым ограниченным чтением дерева; недоступные настроенные источники нельзя молча терять.
         return roots.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 

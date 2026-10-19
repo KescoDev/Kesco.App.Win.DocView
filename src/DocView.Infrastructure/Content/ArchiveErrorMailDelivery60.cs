@@ -35,7 +35,7 @@ internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
     {
         try
         {
-            // Only unclaimed root records are replayed. Sending/failed records never retry automatically.
+            // Повторяются только незахваченные корневые записи. Отправляемые и неудачные записи автоматически не повторяются.
             if (Directory.Exists(directory))
                 foreach (string path in Directory.EnumerateFiles(directory, "*.json").Take(128).ToArray())
                     await DeliverAsync(path).ConfigureAwait(false);
@@ -80,7 +80,7 @@ internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
             var report = record["Report"]?.Deserialize<ErrorEmailReport>() ?? throw new InvalidDataException("Missing report.");
             Directory.CreateDirectory(Path.Combine(directory, "Sending"));
             string claimTarget = Path.Combine(directory, "Sending", Path.GetFileName(path));
-            File.Move(path, claimTarget); // Exactly one consumer can claim this item.
+            File.Move(path, claimTarget); // Только один потребитель может захватить этот элемент.
             claimed = claimTarget;
             record["Status"] = "Sending";
             await WriteAsync(claimed, record, lifetime.Token).ConfigureAwait(false);
@@ -98,7 +98,7 @@ internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
                     {
                         _ = attempt.ContinueWith(task => { _ = task.Exception; }, CancellationToken.None,
                             TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-                        lifetime.Cancel(); // An uncooperative adapter cannot cause parallel attempts.
+                        lifetime.Cancel(); // Адаптер, не реагирующий на отмену, не может вызвать параллельные попытки.
                     }
                     throw;
                 }
@@ -111,7 +111,7 @@ internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
             }
             catch (Exception error) when (!acknowledged)
             {
-                // SMTP failure/timeout may occur after server acceptance. Never automatically send this record again.
+                // Ошибка или превышение срока SMTP возможны после принятия сервером. Автоматическая повторная отправка этой записи запрещена.
                 record["Status"] = "DeliveryUnconfirmed"; record["FailureType"] = error.GetType().Name;
                 await WriteAsync(claimed, record, CancellationToken.None).ConfigureAwait(false);
                 Directory.CreateDirectory(Path.Combine(directory, "Failed"));
@@ -120,7 +120,7 @@ internal sealed class ArchiveErrorMailDelivery60 : IAsyncDisposable
                     "Archive mismatch mail delivery unconfirmed; no automatic retry: {ReportId}, {ExceptionType}", report.ReportId, error.GetType().Name);
             }
         }
-        catch (FileNotFoundException) when (claimed is null) { } // Another consumer already claimed it.
+        catch (FileNotFoundException) when (claimed is null) { } // Другой потребитель уже захватил запись.
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
         catch (Exception error)
         {

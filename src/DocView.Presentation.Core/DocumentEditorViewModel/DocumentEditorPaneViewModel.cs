@@ -99,7 +99,7 @@ public sealed class DocumentEditorPaneViewModel : INotifyPropertyChanged, IConte
 
     private async Task<bool> LeaveAsync(CancellationToken token)
     {
-        // Opening remains owned by its entry command. Cancel and join it before deciding which published view to leave.
+        // Открытие остаётся у команды входа. Отменяем и ожидаем её до решения, из какого опубликованного представления выходить.
         openingCancellation?.Cancel();
         if (opening is { } pending)
         {

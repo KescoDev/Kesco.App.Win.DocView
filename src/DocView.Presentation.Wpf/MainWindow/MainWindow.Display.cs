@@ -87,7 +87,7 @@ internal sealed partial class MainWindow
             {
                 if (current is TreeViewItem item)
                 {
-                    // Action nodes launch dialogs; restoring them would execute the action again.
+                    // Узлы действий открывают окна; их восстановление выполнило бы действие повторно.
                     if ((previous is not ExternalNavigationNode || previous is ExternalNavigationNode { ScannerPath: not null }) &&
                         ReferenceEquals(item.DataContext, previous)) old = item;
                     if (ReferenceEquals(item.DataContext, rejected)) next = item;
@@ -184,8 +184,8 @@ internal sealed partial class MainWindow
         var old = display.Current.Layout; bool visible = model.Messages?.IsVisible == true;
         double bodyWidth = legacyBody.ColumnDefinitions[0].ActualWidth + legacyBody.ColumnDefinitions[4].ActualWidth;
         var leftWidth = legacyBody.ColumnDefinitions[0].Width; var rightWidth = legacyBody.ColumnDefinitions[4].Width;
-        // A temporary small window can clamp a star track to MinWidth. Preserve the manual proportional intent,
-        // rather than overwriting it merely because the user restored or resized the outer window.
+        // Временно маленькое окно может ограничить полосу со звёздочной шириной значением MinWidth. Сохраняем заданные вручную пропорции,
+        // не перезаписывая их лишь из-за восстановления или изменения размера внешнего окна пользователем.
         double fraction = leftWidth.IsStar && rightWidth.IsStar && leftWidth.Value + rightWidth.Value > 0
             ? leftWidth.Value / (leftWidth.Value + rightWidth.Value)
             : bodyWidth > 0 ? legacyBody.ColumnDefinitions[0].ActualWidth / bodyWidth : old.LeftFraction;

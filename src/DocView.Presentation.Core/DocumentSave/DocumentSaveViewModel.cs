@@ -303,7 +303,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     /// <summary>После неожиданной ошибки отправленной задачи сохраняет только локальный идентификатор операции; вымышленный идентификатор сохранённого результата не создаётся.</summary>
     private void Unknown(Guid operation)
     {
-        // Accepted is the lowest local observation, not a fabricated durable DispatchIntent or server effect.
+        // Accepted — минимальное локальное наблюдение, не выдуманное устойчивое DispatchIntent и не серверное действие.
         Result = new(operation, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
             submittedRequired, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = backend };
@@ -330,7 +330,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null) return new(shutdown);
-        // Install the shared observation before cancellation/command notifications can reenter window close.
+        // Устанавливаем общее наблюдение до того, как уведомления отмены и команды смогут повторно войти в закрытие окна.
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         shutdown = completion.Task;
         _ = DrainObservedAsync(completion);

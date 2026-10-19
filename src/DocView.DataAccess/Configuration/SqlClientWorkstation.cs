@@ -28,7 +28,7 @@ internal static class SqlClientWorkstation
         {
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync(deadline.Token).ConfigureAwait(false);
-            // OS enumeration is synchronous; run it off the UI thread and await its owner to completion.
+            // Перечисление ОС синхронно; запускаем вне потока интерфейса и ожидаем владельца до завершения.
             var selection = await Task.Run(() => SelectInterfaces(ReadInterfaces()), deadline.Token).ConfigureAwait(false);
             address = selection.Address;
             if (!selection.Ambiguous) return new(true, address);

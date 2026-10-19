@@ -57,7 +57,7 @@ public sealed class SqlDocumentFaxSaveFactsReader(IDatabaseExecutor database) : 
             string address = row.SenderAddress ?? string.Empty;
             if (address.Length > 4096 || address.Contains('\0'))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
-            // Legacy stops before default queries if the LEFT JOIN already contains an image.
+            // Прежнее приложение останавливается до запросов значений по умолчанию, если LEFT JOIN уже содержит изображение.
             if (row.AssociatedImageId is not null)
                 return Create(origin, actorId, fax, row, address, null, null);
             PersonRow? sender = null;

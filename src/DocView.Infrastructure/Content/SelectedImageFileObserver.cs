@@ -103,7 +103,7 @@ public sealed class SelectedImageFileObserver:IAsyncDisposable
     }
     /// <summary>Выбор может сменить поиск одновременно с освобождением прежнего источника отмены его единственным обработчиком.</summary>
     private static void CancelLookup(CancellationTokenSource? source)
-    {try{source?.Cancel();}catch(ObjectDisposedException){/* The consumer already completed this obsolete lookup. */}}
+    {try{source?.Cancel();}catch(ObjectDisposedException){/* Потребитель уже завершил этот устаревший поиск. */}}
     /// <summary>Останавливает отправителей и дожидается освобождения метаданных и наблюдателя; наблюдатель не переживает представление документа.</summary>
     public ValueTask DisposeAsync(){lock(sync){closed=true;return new(disposal??=Task.Run(DisposeCoreAsync));}}
     private async Task DisposeCoreAsync(){await lifetime.CancelAsync().ConfigureAwait(false);changes.Writer.TryComplete();await consumer.ConfigureAwait(false);}

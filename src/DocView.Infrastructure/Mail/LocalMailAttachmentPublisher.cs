@@ -52,7 +52,7 @@ public sealed class LocalMailAttachmentPublisher : IMailAttachmentPublisher
         catch { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }
         finally
         {
-            // Only this attempt's CreateNew staging name is eligible; a published/previous destination is never removed.
+            // Допускается только промежуточное имя CreateNew этой попытки; опубликованное или прежнее назначение не удаляется.
             if (staging is not null && created)
             {
                 try { File.Delete(staging); }

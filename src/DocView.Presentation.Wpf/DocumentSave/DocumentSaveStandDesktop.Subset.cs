@@ -199,7 +199,7 @@ internal sealed partial class DocumentSaveStandDesktop : IDocumentSaveRemainderC
         {
             await OwnedWindowRequest.ObserveAsync(window, window.ReviewAsync(), request.Token);
             if (!window.Accepted) return false;
-            // Existing dirty/Cancel review is mandatory: a save receipt never checkpoints the shared editor.
+            // Существующая проверка изменений и отмены обязательна: подтверждение сохранения не создаёт контрольную точку общего редактора.
             if (savedEditor is not null) { await savedEditor.CloseOwnedAsync(); savedEditor = null; }
             request.Token.ThrowIfCancellationRequested(); subsetSecondActive = parent.IsVisible; return subsetSecondActive;
         }

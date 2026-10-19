@@ -86,7 +86,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
                 }
                 var session = opened.Session ?? throw new InvalidDataException("Acquisition opening omitted its owner.");
                 var owner = new DocumentAcquisitionEditingOwner(source, session);
-                // Transfer is recorded before any handle publication. Late cancellation cannot orphan this running session.
+                // Передача записывается до публикации любого дескриптора. Поздняя отмена не может оставить работающий сеанс без владельца.
                 owners.Add(source.SourceId, owner);
                 return new(DocumentEditingAvailability.Available, owner);
             }

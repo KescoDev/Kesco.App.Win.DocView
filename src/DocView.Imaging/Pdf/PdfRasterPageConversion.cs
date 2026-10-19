@@ -36,7 +36,7 @@ internal static class PdfRasterPageConversion
         if (intent.Edits.IsDefaultOrEmpty) return [];
         if (intent.Page.DpiX is not { } dpi || dpi <= 0 || intent.Page.DpiY != dpi) throw new UnsupportedDocumentFeaturesException();
         var edits = ImmutableArray.CreateBuilder<NativeAnnotationEdit>(intent.Edits.Length);
-        // Local raster preview follows Wang's stable numeric layer-index order; keep the same stacking in PDF.
+        // Локальный растровый просмотр следует устойчивому числовому порядку индексов слоёв Wang; сохраняем тот же порядок наложения в PDF.
         foreach (var edit in intent.Edits.OrderBy(edit => int.TryParse(edit.IndexLabel, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ? index : int.MaxValue))
         {
             edit.Validate(); var bounds = edit.Bounds;

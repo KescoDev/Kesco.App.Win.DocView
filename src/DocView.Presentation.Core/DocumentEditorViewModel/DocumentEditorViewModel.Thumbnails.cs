@@ -48,7 +48,7 @@ public sealed partial class DocumentEditorViewModel
             throw new ArgumentException("Invalid editor thumbnail viewport.", nameof(pages));
         if (IsClosed || State?.Availability != DocumentEditingAvailability.Available)
         { InvalidateThumbnails(); Changed(); return Task.CompletedTask; }
-        // Transient indexing/commands do not revoke physically current base pixels.
+        // Временная индексация и команды не отменяют физически актуальные базовые пиксели.
         if (resolving || projecting || projection is not { } captured) return Task.CompletedTask;
         if (pages.Any(id => !captured.Indices.ContainsKey(id))) throw new ArgumentException("Unknown editor thumbnail page.", nameof(pages));
         if (forceRefresh)
@@ -106,7 +106,7 @@ public sealed partial class DocumentEditorViewModel
             thumbnailFailures[page.Id] = (page, failure); thumbnailPixels.Remove(page.Id);
             visibleThumbnails.FirstOrDefault(row => row.Page == page.Id)?.Apply(null, "Не удалось загрузить базовую миниатюру. Обновите явно или смените источник.");
         }
-        // No source resources are retained. Oldest detached identities are evicted at finite bounds.
+        // Ресурсы источника не удерживаются. При достижении конечных пределов вытесняются старейшие отсоединённые идентификаторы.
         while (thumbnailFailures.Count > 256) thumbnailFailures.Remove(thumbnailFailures.First().Key);
         while (thumbnailArtifactFailures.Count > 128) thumbnailArtifactFailures.Remove(thumbnailArtifactFailures.First().Key);
         try { logger.LogWarning(new EventId(2158, "EditorThumbnailFailureAdmission"),
@@ -157,7 +157,7 @@ public sealed partial class DocumentEditorViewModel
             }
             foreach (var id in attempted.Keys.Where(id => !rows.Any(row => row.Page == id) ||
                 !BasePageEquals(attempted[id], owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == id))).ToArray()) attempted.Remove(id);
-            // Eligibility is sampled at demand admission: cooldown expiring during a neighbor read cannot reopen this pass.
+            // Допустимость проверяется при принятии потребности: истечение паузы при чтении соседней страницы не открывает этот проход заново.
             foreach (var row in rows)
             {
                 var page = owner.view.Subscription.Current.State.Graph.Pages.FirstOrDefault(page => page.Id == row.Page);

@@ -23,7 +23,7 @@ public static class LegacyCookieSelection
         if (documentCookie is { Length: > BrowserProtocol.MaxBytes })
             throw new InvalidDataException("Legacy cookie reply exceeds its bound.");
         string? result = null, values = null;
-        // CookieCollection.GetCookie selects the first exact-case name; values are trimmed but not URL-decoded here.
+        // CookieCollection.GetCookie выбирает первое имя с точным регистром; значения обрезаются по краям, но здесь не декодируются из URL.
         foreach (string part in (documentCookie ?? "").Split(';'))
         {
             int separator = part.IndexOf('=');
@@ -37,7 +37,7 @@ public static class LegacyCookieSelection
         {
             foreach (Match match in Records.Matches(values))
             {
-                // Legacy ignores individual invalid numeric records. Desktop selection admits only positive IDs.
+                // Прежнее приложение игнорирует отдельные неверные числовые записи. Выбор рабочего стола допускает только положительные идентификаторы.
                 if (int.TryParse(match.Groups["id"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)
                     && id > 0 && !ids.Contains(id)) ids.Add(id);
                 if (ids.Count > 100) throw new InvalidDataException("Legacy selection exceeds its bound.");

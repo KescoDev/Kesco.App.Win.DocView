@@ -51,7 +51,7 @@ public static class WangTiffTagReader
             if (directory < 8 || !seen.Add(directory)) throw new InvalidDataException("Invalid TIFF directory chain.");
             ReadAt(source, directory, buffer[..2]); int count = U16(buffer, little);
             long next = (long)directory + 2 + 12L * count;
-            // Check the complete directory range before seeking/skipping, without allocating its entry table.
+            // Проверяем весь диапазон каталога перед поиском или пропуском без выделения таблицы записей.
             if (next > source.Length - 4) throw new InvalidDataException("Truncated TIFF directory.");
             if (page != pageIndex) { ReadAt(source, next, buffer); directory = U32(buffer, little); continue; }
             return ReadDirectory(source, directory, little, token);

@@ -42,7 +42,7 @@ internal static class FeatureUi
     {
         var button = new Button { Content = caption, Margin = new Thickness(4), Padding = new Thickness(10, 4, 10, 4), MinWidth = 90 };
         AutomationProperties.SetAutomationId(button, id);
-        button.Click += async (_, _) => { try { await action(); } catch { /* Model owns safe user errors; no raw dependency text. */ } };
+        button.Click += async (_, _) => { try { await action(); } catch { /* Модель отвечает за безопасные ошибки пользователя без исходного текста зависимостей. */ } };
         return button;
     }
     internal static TextBox Input(string property, string id, bool multiline = false)

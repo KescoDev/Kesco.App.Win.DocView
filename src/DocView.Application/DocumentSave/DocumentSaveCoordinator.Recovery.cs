@@ -28,8 +28,8 @@ public sealed partial class DocumentSaveCoordinator
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
             if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe))
                 return FromEntry(entry, DocumentSaveIssue.InvalidReceipt, DocumentSaveOutcome.OutcomeUnknown);
-            // Exact probe observations survive late caller cancellation. This finite journal-only section
-            // never replays SQL/file/finalization actions or guesses private candidate values after restart.
+            // Точные наблюдения проверки сохраняются при поздней отмене вызывающего. Этот конечный участок только журналирования
+            // не повторяет SQL, файловые и завершающие действия и не угадывает частные значения кандидата после перезапуска.
             using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
             {
                 if (entry.Phase == DocumentSavePhase.ServerReturned ||

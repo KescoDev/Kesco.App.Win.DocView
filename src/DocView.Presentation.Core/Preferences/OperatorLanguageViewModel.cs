@@ -48,7 +48,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     }
     private async Task ReloadCoreAsync()
     {
-        await Task.Yield(); // Install ownership before synchronous ports/subscriptions can request close.
+        await Task.Yield(); // Устанавливаем владение до того, как синхронные порты и подписки смогут запросить закрытие.
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         Issue = "";
         try
@@ -81,7 +81,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         try
         {
             if (!await store.SaveAsync(code, deadline.Token)) { RequiresReload = true; Issue = "Language.MappingUnavailable"; return false; }
-            // Confirmed completion wins over a late cancellation. A closed owner does not publish UI state.
+            // Подтверждённое завершение важнее поздней отмены. Закрытый владелец не публикует состояние интерфейса.
             if (!closed) { Current = code; UiLanguage = code; PublishChanged(); }
             return true;
         }

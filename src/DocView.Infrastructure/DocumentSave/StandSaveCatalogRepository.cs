@@ -45,7 +45,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
                 var actual = await ReadAsync(observation.Token).ConfigureAwait(false);
                 if (actual is not null && actual.Sha256 == expected) return actual;
             }
-            catch { /* Original publication uncertainty is preserved, never translated into a retry. */ }
+            catch { /* Исходная неопределённость публикации сохраняется и не преобразуется в повтор. */ }
             throw;
         }
     }
@@ -98,7 +98,7 @@ internal sealed partial class StandSaveCatalogRepository(ProcessStandSaveCatalog
             if (Utf8.GetByteCount(record) > PrivateStandCatalogProtocol.MaximumPayloadBytes)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             await storage.WriteAsync(record, original?.Sha256, token).ConfigureAwait(false);
-            // The technical acknowledgement independently read/digested the normally published exact bytes under its lock.
+            // Техническое подтверждение независимо прочитало точные штатно опубликованные байты и вычислило их хеш под своей блокировкой.
             return new(next, Convert.ToHexString(SHA256.HashData(Utf8.GetBytes(record))));
         }
         catch (PrivateStandCatalogException error) { throw Map(error); }

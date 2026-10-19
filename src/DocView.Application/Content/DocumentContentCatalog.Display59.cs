@@ -26,9 +26,9 @@ public sealed partial class DocumentContentCatalog
                 entry = new(); displayLoads.Add(key, entry); create = true;
             }
         }
-        // Start outside the lock: providers may complete synchronously.
+        // Запускаем вне блокировки: поставщики могут завершиться синхронно.
         if(create) { entry.Preparation = PrepareDisplayCoreAsync(context, expected, entry); entry.Started.TrySetResult(); }
-        // WaitAsync returns an already completed task without checking cancellation.
+        // WaitAsync возвращает уже завершённую задачу без проверки отмены.
         token.ThrowIfCancellationRequested();
         return entry.Completion.Task.WaitAsync(token);
     }
@@ -36,7 +36,7 @@ public sealed partial class DocumentContentCatalog
     private async Task PrepareDisplayCoreAsync(DocumentReadContext context, DocumentImageMetadata image, DisplayLoad entry)
     {
         ThumbnailImageLoad? loaded = null;
-        // A page intent cancels only its own wait. The shared preparation belongs to the image session.
+        // Намерение страницы отменяет только собственное ожидание. Общая подготовка принадлежит сеансу изображения.
         var token = entry.Cancellation.Token;
         try {
             loaded = await LoadDisplaySourceAsync(context, image, token).ConfigureAwait(false);
@@ -51,7 +51,7 @@ public sealed partial class DocumentContentCatalog
             }
         } catch(OperationCanceledException) { loaded?.Invalidate(); entry.Completion.TrySetCanceled(token.IsCancellationRequested ? token : new CancellationToken(true)); }
         catch(Exception error) { loaded?.Invalidate(); entry.Completion.TrySetException(error); _ = entry.Completion.Task.Exception; }
-        // Faults are retained until an explicit reload. Page selection never retries IO.
+        // Ошибки сохраняются до явной перезагрузки. Выбор страницы не повторяет ввод-вывод.
     }
 
     public int DisplayPageCount(DocumentReadContext context, DocumentImageMetadata image)

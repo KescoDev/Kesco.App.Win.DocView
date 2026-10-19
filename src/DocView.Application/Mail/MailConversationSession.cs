@@ -96,7 +96,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
         using var budget = new DatabaseAwareDeadline(TimeSpan.FromSeconds(60));
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, budget.Token);
         long length = await source.CopyAttachmentAsync(actorId, imageId, selection, attachment.Id, destination, deadline.Token).ConfigureAwait(false);
-        // Bound decoded content independently; the publisher verifies the actual copied byte count before publication.
+        // Независимо ограничиваем декодированное содержимое; издатель проверяет фактически скопированное число байтов до публикации.
         if (length is < 0 or > 104857600) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
         deadline.Token.ThrowIfCancellationRequested();
         return length;
@@ -111,7 +111,7 @@ public sealed class MailConversationSession(IMailConversationSource source, int 
             order.Enqueue(value.EventId);
             if (order.Count > 256) events.Remove(order.Dequeue());
         }
-        try { Invalidated?.Invoke(); } catch { /* Observer failure cannot repeat EWS or database effects. */ }
+        try { Invalidated?.Invoke(); } catch { /* Ошибка наблюдателя не может повторить эффекты EWS или БД. */ }
     }
 
     /// <summary>Закрывает единственную подписку и ожидает освобождения владения обработчиками.</summary>

@@ -46,8 +46,8 @@ public sealed class DiagnosticEventBuffer(int capacity = 4096) : ILogEventSink
             if (value is ISpanFormattable deferred && value.GetType().FullName == "Microsoft.Extensions.Logging.JustInTimeRedactor")
             { Span<char> buffer = stackalloc char[8192]; return deferred.TryFormat(buffer, out int written, default, CultureInfo.InvariantCulture) ? Bound(buffer[..written].ToString()) : "[TECHNICAL_VALUE_LIMIT]"; }
             if (value is bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal or Guid or TimeSpan or DateTime or DateTimeOffset or Enum)
-                // Closed-size primitives must survive large SQL/parameter payloads. They
-                // consume at most a few KiB under the field cap, separate from text budget.
+                // Примитивные значения фиксированного размера должны сохраняться при больших SQL и параметрах.
+                // При пределе поля они занимают не более нескольких КиБ отдельно от текстового бюджета.
                 return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
             return "[OBJECT_NOT_INSTRUMENTED:" + value.GetType().Name + "]";
         }

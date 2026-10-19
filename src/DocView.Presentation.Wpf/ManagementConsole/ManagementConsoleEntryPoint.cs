@@ -78,7 +78,7 @@ public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IMa
         }
         catch (Exception error) when (error is IOException or OperationCanceledException or UnauthorizedAccessException or JsonException)
         { if (token.IsCancellationRequested) throw; online = false; providerBacklog = false; notice = "Основной экземпляр недоступен: офлайн. Его операции не отменены."; }
-        // Drain a backlog promptly in bounded pages; idle sampling remains once per second.
+        // Быстро разбираем накопившуюся очередь ограниченными порциями; в простое опрос остаётся раз в секунду.
         nextRefresh = DateTimeOffset.UtcNow.AddMilliseconds(online && resident is not null && providerBacklog ? 50 : 1000);
     }
     private void Draw()
@@ -167,7 +167,7 @@ public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IMa
     }
     private async Task HandleAsync(ConsoleKeyInfo key, CancellationToken token)
     {
-        // Optional bounded fixture observer contains navigation keys only, never draft/search input.
+        // Необязательный ограниченный наблюдатель тестового окружения содержит только клавиши навигации, без ввода черновика и поиска.
         try { interactionObserver?.Invoke($"Screen={screen};Key={key.Key};Preset={view.Preset};Source={view.Filters.Source};Importance={view.Filters.Importance};Quick={view.Filters.Quick};Visible={view.Rows().Length};Paused={view.Paused};Collected={view.Count}"); } catch { }
         if (screen == 8) { await HandleFiltersAsync(key, token); return; }
         if (key.Key >= ConsoleKey.F1 && key.Key <= ConsoleKey.F5) { view.Preset = (ManagementPreset)(key.Key - ConsoleKey.F1); SaveSettings(); return; }
@@ -320,7 +320,7 @@ public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IMa
     { while (!Console.KeyAvailable) { if (DateTimeOffset.UtcNow >= nextRefresh) await RefreshAsync(token); await Task.Delay(50, token); } return NavigationKey(Console.ReadKey(true)); }
     private static ConsoleKeyInfo NavigationKey(ConsoleKeyInfo key)
     {
-        // ConPTY can provide printable input with Key=None. Ordinary terminals also retain KeyChar.
+        // ConPTY может передавать печатный ввод с Key=None. Обычные терминалы также сохраняют KeyChar.
         char letter = char.ToUpperInvariant(key.KeyChar);
         return letter is >= 'A' and <= 'Z' && key.Modifiers == 0
             ? new(key.KeyChar, (ConsoleKey)letter, false, false, false) : key;
@@ -357,7 +357,7 @@ public sealed partial class ManagementConsoleEntryPoint(string logDirectory, IMa
     }
     private void Write(string text)
     {
-        text = ConsoleText.Escape(text); // Removes ANSI/control bytes before terminal rendering.
+        text = ConsoleText.Escape(text); // Удаляет ANSI-последовательности и управляющие байты перед выводом в терминал.
         int width; try { width = Console.IsOutputRedirected ? 240 : Math.Max(20, Console.WindowWidth - 1); } catch { width = 80; }
         text = text.Length > width ? text[..Math.Max(1, width - 1)] + "…" : text;
         if (drawing is not null) drawing.Add(text);

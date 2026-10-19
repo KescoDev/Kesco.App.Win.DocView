@@ -60,8 +60,8 @@ public sealed partial class SqlFolderRuleStore(IDatabaseExecutor database) :
             var fields = new Dictionary<string, object?>(); AddDefinition(fields, rule.Definition);
             fields["Id"] = rule.Id; fields["ModifiedBy"] = rule.ModifiedBy;
             fields["ModifiedUtc"] = rule.ModifiedUtc.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture);
-            // XML normalizes literal CR/LF. Encode only original text as UTF-16 bytes so CAS observes
-            // the exact stored revision; this is a private parameter contract, not persisted rule XML.
+            // XML нормализует буквальные CR/LF. Кодируем только исходный текст в байты UTF-16, чтобы CAS видел
+            // точную сохранённую версию; это частный контракт параметра, не сохраняемый XML правила.
             xml.Add(new XElement("rule", fields.Where(x => x.Value is not null).Select(x => new XElement(x.Key,
                 x.Key is "Name" or "MessageText" ? Convert.ToBase64String(Encoding.Unicode.GetBytes((string)x.Value!)) : x.Value))));
         }

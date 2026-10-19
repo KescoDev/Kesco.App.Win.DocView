@@ -96,7 +96,7 @@ internal sealed partial class MainWindow
         nativeSaveBusy = true; UpdateState();
         try
         {
-            // Other owned views may share this draft. Freeze their input as well as the main editor before any await.
+            // Другие собственные представления могут разделять этот черновик. Блокируем их ввод вместе с основным редактором до любого ожидания.
             foreach (Window window in System.Windows.Application.Current.Windows)
             {
                 if (window == this || !window.IsVisible) continue;
@@ -109,7 +109,7 @@ internal sealed partial class MainWindow
             workWindow = prompt; UpdateState();
             try { if (prompt.ShowDialog() != true || closing) return; }
             finally { if (ReferenceEquals(workWindow, prompt)) workWindow = null; }
-            // The UI and navigation remain frozen until the native port captures and consumes this exact editor.
+            // Интерфейс и навигация остаются заблокированными, пока порт внешнего кода не зафиксирует и не использует именно этот редактор.
             if (!ReferenceEquals(NativeCopyEditor, editor) || !editor.CanEdit || editor.State?.Graph.Revision != revision ||
                 !selectedPages.SetEquals(editor.SelectedPages))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);

@@ -91,7 +91,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 {
                     if (owners.Count >= MaximumOwners) throw new DocumentContentException("Закройте один из открытых редакторов изображений.");
                     entry = new(key, lifetime.Token); owners.Add(key.Image.ImageId, entry);
-                    // Stored bounded task owns source preparation even if every caller cancels while awaiting it.
+                    // Сохранённая ограниченная задача владеет подготовкой источника, даже если все ожидающие вызывающие отменили ожидание.
                     entry.Opening = Task.Run(() => factory.OpenAsync(key.Origin, key.Image, entry.Lifetime.Token));
                 }
                 if (retiring is null)
@@ -181,7 +181,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         try { await DisposeUnpublishedAsync(entry).ConfigureAwait(false); }
         catch (Exception error) { failure = error; logger.LogWarning("Unpublished editing owner cleanup failed with {ExceptionType}", error.GetType().Name); }
         finally { await FinishRetirementAsync(entry, remove: true, failure).ConfigureAwait(false); }
-        // Cleanup failure is reported by its safe log/provider ownership; it must not replace the caller's cancelled/open failure.
+        // Ошибка очистки сообщается через безопасный журнал и владельца поставщика; она не должна заменять исходную отмену или ошибку открытия вызывающего.
     }
 
     /// <summary>Отменяет подготовку, наблюдает результат или ошибку и освобождает чистого неопубликованного владельца, если подготовка успела завершиться.</summary>
@@ -194,7 +194,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         try { result = await entry.Opening!.ConfigureAwait(false); }
         catch
         {
-            // Factory observed/cleaned any untransferred artifact. Even failed cancellation must observe this task.
+            // Фабрика наблюдала и очистила все непереданные результаты. Даже при сбое отмены нужно дождаться этой задачи.
             if (cancellationFailure is not null) throw cancellationFailure;
             return;
         }
@@ -215,7 +215,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         }
         finally { gate.Release(); }
         if (remove) entry.Lifetime.Dispose();
-        // Waiting acquires retry after a failed close too; the closing caller observes its original failure.
+        // Ожидающие получения повторяют попытку и после неудачного закрытия; закрывающий вызов наблюдает свою исходную ошибку.
         completion.TrySetResult();
         if (failure is not null) logger.LogWarning("Editing owner retirement ended with {ExceptionType}", failure.GetType().Name);
     }
@@ -268,7 +268,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 await gate.WaitAsync().ConfigureAwait(false);
                 try
                 {
-                    // Another explicit close may retire the snapshot entry while the state request is waiting in its queue.
+                    // Другой явный вызов закрытия может удалить запись снимка, пока запрос состояния ожидает в своей очереди.
                     if (owners.GetValueOrDefault(entry.Key.Image.ImageId) != entry || entry.Retiring is not null) continue;
                 }
                 finally { gate.Release(); }

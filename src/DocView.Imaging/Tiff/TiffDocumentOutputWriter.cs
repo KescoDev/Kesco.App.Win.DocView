@@ -53,7 +53,7 @@ public static partial class TiffDocumentOutputWriter
             {
                 var firstTiff = plan.Pages.FirstOrDefault(page => page.Page.Tiff is not null);
                 bool little = firstTiff is null || Borrow(firstTiff.Source).LittleEndian;
-                // Admission validates every selected tag/chunk graph before private output creation. Guards keep this second-pass plan stable.
+                // Допуск проверяет граф каждого выбранного тега и блока до создания частного результата. Защита сохраняет план второго прохода неизменным.
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
                     token.ThrowIfCancellationRequested(); var page = plan.Pages[index];
@@ -147,7 +147,7 @@ public static partial class TiffDocumentOutputWriter
             if (page.Page.Pdf is not null)
             {
                 if (format != "PDF") throw new ArgumentException("PDF source format mismatch.");
-                // TIFF streams/disposes one PDF ROI per page; cumulative work is bounded by the enclosing deadline.
+                // TIFF последовательно обрабатывает и освобождает одну область PDF на страницу; суммарная работа ограничена внешним сроком выполнения.
                 _ = PdfTiffOutputSource.Validate(page);
             }
             else if (page.Page.Raster is not null)
@@ -251,7 +251,7 @@ public static partial class TiffDocumentOutputWriter
             if (rasterDigests[index] is { } digest) VerifyRasterTiles(file, actual, layouts[index]!, digest, token);
             if (tags[index] is { } tag)
             {
-                // Direct current-directory offset avoids quadratic tag scans for many edited pages.
+                // Прямое смещение текущего каталога исключает квадратичное сканирование тегов для множества изменённых страниц.
                 var actualTag = WangTiffTagReader.ReadDirectory(guard, file.CurrentDirOffset(), token);
                 if (actualTag is null || actualTag.Length != tag.Bytes || Convert.ToHexString(SHA256.HashData(actualTag)) != tag.Sha256)
                     throw new FileMetadataMismatchException();
@@ -380,7 +380,7 @@ public static partial class TiffDocumentOutputWriter
         /// <summary>Связывает полную упорядоченную IFD исходного TIFF или вставленного BMP; подтверждения данных и блоков принадлежат вызывающей стороне.</summary>
         private long FinishDirectory(List<Entry> entries, int page, int count, long previousPointer)
         {
-            entries.Add(new(254, 4, 1, Value(2))); // Source SetPageTiffTags sets NewSubfileType.PAGE for rewritten page containers.
+            entries.Add(new(254, 4, 1, Value(2))); // Исходный SetPageTiffTags устанавливает NewSubfileType.PAGE для переписанных контейнеров страниц.
             byte[] pageNumber = new byte[4]; Put16(pageNumber, checked((ushort)page)); Put16(pageNumber.AsSpan(2), checked((ushort)count));
             entries.Add(new(297, 3, 2, pageNumber));
             if (entries.Count > ClassicTiffOutputSource.MaximumEntries) throw new UnsupportedDocumentFeaturesException();

@@ -31,7 +31,7 @@ internal static class CancellableEditorFilePicker
         => Show(owner, token, () =>
         {
             var picker = new OpenFolderDialog { Title = "Выберите папку назначения", Multiselect = false };
-            // InitialDirectory is only a shell hint; validation remains in the output model.
+            // InitialDirectory — только подсказка оболочке; проверка остаётся в модели вывода.
             if (!string.IsNullOrWhiteSpace(currentPath)) picker.InitialDirectory = currentPath;
             return picker.ShowDialog(owner) == true ? picker.FolderName : null;
         });
@@ -56,7 +56,7 @@ internal static class CancellableEditorFilePicker
             if (Volatile.Read(ref finished) != 0 || !token.IsCancellationRequested) return;
             var current = dialog != IntPtr.Zero ? dialog : GetWindow(ownerHandle, 6);
             if (!IsDialog(current, ownerHandle)) return;
-            // Close a bounded native validation child before its owning picker; never traverse arbitrary windows.
+            // Закрываем ограниченное дочернее системное окно проверки до владеющего им окна выбора; произвольные окна не обходим.
             var chain = new List<IntPtr> { current };
             for (int depth = 0; depth < 4; depth++)
             {
@@ -73,7 +73,7 @@ internal static class CancellableEditorFilePicker
                 if (IsDialog(handle, ownerHandle)) dialog = handle;
                 Cancel();
             }
-            catch { /* An interop callback must not unwind through the OS; caller still observes the finite request. */ }
+            catch { /* Обратный вызов взаимодействия не должен раскручивать стек через ОС; вызывающий всё равно наблюдает конечный запрос. */ }
         };
         var callbackRoot = GCHandle.Alloc(callback); IntPtr hook = IntPtr.Zero;
         try

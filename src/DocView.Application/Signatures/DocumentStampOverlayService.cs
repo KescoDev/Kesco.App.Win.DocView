@@ -198,7 +198,7 @@ public sealed partial class DocumentStampOverlayService(IDocumentStampOverlayRea
             int depth = 0;
             for (Exception? cause = error; cause is not null && depth < 8; cause = cause.InnerException, depth++)
             {
-                // Method identities only: never exception messages, file paths, SQL text or parameter values.
+                // Только идентификаторы методов: без сообщений исключений, путей файлов, текста SQL и значений параметров.
                 var frames = new StackTrace(cause, false).GetFrames() ?? [];
                 string methods = string.Join(";", frames.Take(12).Select(f => f.GetMethod()).Where(m => m is not null)
                     .Select(m => m!.DeclaringType?.FullName + "." + m.Name));

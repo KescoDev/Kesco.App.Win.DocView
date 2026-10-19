@@ -44,7 +44,7 @@ internal sealed class EditorAnnotationWindow : Window
             var family = new ComboBox { Width = 220, Margin = new Thickness(0, 0, 6, 0), IsEditable = true, MaxDropDownHeight = 250 };
             family.SetBinding(ComboBox.TextProperty, new Binding(nameof(model.FontFamilyInput)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
             family.Loaded += (_, _) => { if (family.Template.FindName("PART_EditableTextBox", family) is TextBox input) input.MaxLength = 256; };
-            // Typed portable family input supports any name; do not enumerate native font files on the UI thread.
+            // Типизированный независимый ввод семейства поддерживает любое имя; файлы системных шрифтов не перечисляются в потоке интерфейса.
             family.ItemsSource = new[] { "Arial", "Times New Roman", "Courier New", model.Font!.Family }.Distinct(StringComparer.Ordinal).ToArray();
             AutomationProperties.SetAutomationId(family, "Editor.Annotation.FontFamily"); DialogCaptions.Name(family, "Шрифт"); font.Children.Add(family);
             var size = new ComboBox { Width = 72, IsEditable = true };

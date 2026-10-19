@@ -51,7 +51,7 @@ internal sealed class AnnotationBidiParagraph
         }
         if (scalars.Count != 0)
         {
-            // Default GDI StringFormat has no RTL paragraph flag: explicit controls can still introduce RTL runs.
+            // Стандартный GDI StringFormat не имеет флага абзаца RTL: явные управляющие символы всё равно могут вводить участки RTL.
             new Bidi().Process(new(scalarTypes), new(bracketTypes), new(bracketValues), 0,
                 hasBrackets: null, hasEmbeddings: null, hasIsolates: null, outLevels: new Slice<sbyte>(scalarLevels));
             if (scalarLevels.Any(level => level is < 0 or > 126))
@@ -60,7 +60,7 @@ internal sealed class AnnotationBidiParagraph
         token.ThrowIfCancellationRequested();
         scalarForGrapheme = new int[starts.Length + 1]; scripts = new Script[starts.Length];
         int scalarIndex = 0;
-        // Native UnicodeFunctions.Default is immutable and borrowed, not disposed by a paragraph.
+        // Внешний UnicodeFunctions.Default неизменяем и заимствуется; абзац его не освобождает.
         var unicode = UnicodeFunctions.Default;
         for (int index = 0; index < starts.Length; index++)
         {
@@ -98,7 +98,7 @@ internal sealed class AnnotationBidiParagraph
         }
         int maximum = runs.Max(run => run.Level);
         int lowestOdd = runs.Where(run => (run.Level & 1) != 0).Select(run => (int)run.Level).DefaultIfEmpty(127).Min();
-        // L2 reverses level sequences, not characters; HarfBuzz owns RTL glyph order and mirroring inside each run.
+        // L2 обращает последовательности уровней, не символы; порядком глифов RTL и отражением внутри участка управляет HarfBuzz.
         for (int level = maximum; level >= lowestOdd; level--)
         {
             token.ThrowIfCancellationRequested();

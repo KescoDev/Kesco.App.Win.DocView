@@ -44,6 +44,6 @@ internal sealed partial class DocumentContentSurface
         if (!ReferenceEquals(displayedEditor, model)) return;
         if (editorSurface is not null) await editorSurface.DisposeAsync();
         editorSurface = null; editingBody.Content = null;
-        // Keep the identity until pane publication clears/replaces it; disposal notifications must not recreate this View.
+        // Сохраняем идентификатор до очистки или замены при публикации панели; уведомления освобождения не должны пересоздавать это представление.
     }
 }

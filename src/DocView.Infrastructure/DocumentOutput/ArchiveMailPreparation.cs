@@ -141,7 +141,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
         try
         {
             var plan = await ReviewAsync(request.Draft, deadline.Token).ConfigureAwait(false);
-            // Plan is rebuilt from the exact immutable window capture; reject substituted prepared names/pages/annotations.
+            // План строится заново из точного неизменяемого снимка окна; подменённые подготовленные имена, страницы и аннотации отклоняются.
             if (System.Text.Json.JsonSerializer.Serialize(plan) != System.Text.Json.JsonSerializer.Serialize(request.Plan))
                 throw new DeliveryRefusalException(DeliveryIssue.Invalid);
             Stage(request.Draft.IntentId, NativeOutputDiagnosticStep.ReleaseAudit);
@@ -151,7 +151,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
             {
                 await ReviewAsync(request.Draft, deadline.Token).ConfigureAwait(false);
                 var captured = captures[item.ReviewedFacts.ItemId];
-                // Legacy overwrites attachment.LogId for each recipient: the final recipient's row marks that attachment.
+                // Прежнее приложение перезаписывает attachment.LogId для каждого получателя: строка последнего получателя помечает вложение.
                 int logId = rows.Where(row => row.ItemId == item.ReviewedFacts.ItemId).OrderBy(row => row.RecipientIndex).Last().LogEmailId;
                 try
                 {
@@ -195,7 +195,7 @@ public sealed class ArchiveMailPreparation : IMailPreparation, IAsyncDisposable
             bool failed = false;
             foreach (var hold in holds.ToArray())
                 try { await hold.ReleaseAsync(deadline.Token).ConfigureAwait(false); holds.Remove(hold); } catch (Exception error) { Failure(captureId, NativeOutputDiagnosticStep.Close, error); failed = true; }
-            // Do not delete finished bytes while any transport borrow still failed to drain.
+            // Не удаляем готовые байты, пока хотя бы один транспорт ещё не завершил их заимствованное использование.
             if (failed) throw new DeliveryRefusalException(DeliveryIssue.CleanupFailed);
             foreach (var lease in outputs.Concat(originals).ToArray())
                 try { await lease.DisposeAsync().ConfigureAwait(false); outputs.Remove(lease); originals.Remove(lease); }

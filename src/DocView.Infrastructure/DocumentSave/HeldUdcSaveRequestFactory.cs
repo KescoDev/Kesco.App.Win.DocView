@@ -132,7 +132,7 @@ public sealed class HeldUdcSaveRequestFactory : IUdcSaveRequestFactory, IAsyncDi
                 "UDC save source {Step} ended with {Outcome} and {IssueCode} in {ElapsedMs} ms",
                 step, outcome, error is DocumentSaveOperationException refusal ? refusal.Issue.ToString() : error is OperationCanceledException ? "Cancelled" : error is null ? "None" : "DependencyFailed", elapsed);
         }
-        catch { /* Logging cannot alter callback authority or ownership. */ }
+        catch { /* Журналирование не может изменить полномочия обратного вызова или владение. */ }
     }
 
     private sealed class HeldSnapshot(FileStream stream, Func<CancellationToken, ValueTask> release, Action<string, Exception> failure)

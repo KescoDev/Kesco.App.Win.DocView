@@ -24,7 +24,7 @@ public static partial class DocumentSaveGraphPolicy
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(selection); selection.Validate();
         if (selection.Fragment is not null || !selection.ClientPageIndices.IsEmpty || !Enum.IsDefined(source.Format))
             throw new ArgumentException("A page remainder requires an editing-page selection, without a fragment.");
-        // Capture validates the original graph and rejects missing/excluded selected identities first.
+        // Фиксация сначала проверяет исходный граф и отклоняет отсутствующие или исключённые выделенные идентификаторы.
         var validated = Capture(source, selection);
         var chosen = validated.Pages.Select(page => page.Id).ToHashSet();
         var included = source.Pages.Where(page => page.IsIncluded).ToImmutableArray();

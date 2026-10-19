@@ -113,7 +113,7 @@ public sealed partial class DiskOutputWorkflow
             closeTask = completion.Task;
             current = idle.Task;
         }
-        // Cancellation callbacks and cleanup never execute under ownerSync. The close task owns this async job.
+        // Обработчики отмены и очистка не выполняются под ownerSync. Этой асинхронной работой владеет задача закрытия.
         _ = CompleteCloseAsync(current, completion);
         return completion.Task;
     }

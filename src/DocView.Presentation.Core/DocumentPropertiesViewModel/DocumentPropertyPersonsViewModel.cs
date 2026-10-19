@@ -86,7 +86,7 @@ public sealed class DocumentPropertyPersonsViewModel(DocumentPropertyPersonsServ
     {
         if (closed) return;
         try { PropertyChanged?.Invoke(this, new(null)); }
-        catch (Exception error) { try { logger.LogWarning(error, "Property person view notification failed"); } catch { /* Preserve queue ownership even if diagnostics also fails. */ } }
+        catch (Exception error) { try { logger.LogWarning(error, "Property person view notification failed"); } catch { /* Сохраняем владение очередью, даже если диагностика тоже завершится ошибкой. */ } }
     }
     /// <summary>Отклоняет новых производителей, отменяет ввод-вывод, завершает ожидающих вызывающих и дожидается единственного потребителя.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());

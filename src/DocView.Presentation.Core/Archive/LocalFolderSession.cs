@@ -100,8 +100,8 @@ public sealed class LocalFolderSession : IAsyncDisposable
             }
             linked.Token.ThrowIfCancellationRequested();
             if (revision != generation) return;
-            // Providers apply the same global order before paging. An explicitly located file may
-            // sit beyond the current cursor; place it by that order without changing the cursor.
+            // Поставщики применяют тот же общий порядок до разбиения на порции. Явно найденный файл может
+            // находиться за текущим указателем; помещаем его согласно этому порядку без смены указателя.
             var nextEntries = rows.DistinctBy(row => row.FullPath, StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(row => row.IsDirectory)
                 .ThenBy(row => row, Comparer<LocalFileNavigationNode>.Create((left, right) =>
@@ -111,8 +111,8 @@ public sealed class LocalFolderSession : IAsyncDisposable
                 !string.Equals(row.FullPath, Entries[index].FullPath, StringComparison.OrdinalIgnoreCase) ||
                 row.File != Entries[index].File).Any();
             bool notify = entriesChanged || nextFiles != filesContinuation || nextDirectories != directoriesContinuation || Error.Length != 0;
-            // Watchers also report unrelated files. Keep the item source and selection stable
-            // when a complete metadata read finds no visible change.
+            // Наблюдатели сообщают и о посторонних файлах. Сохраняем источник элементов и выделение,
+            // если полное чтение метаданных не обнаружило видимых изменений.
             if (entriesChanged) Entries = nextEntries;
             filesContinuation = nextFiles; directoriesContinuation = nextDirectories; Error = "";
             if (readPages) { loadedFilePages = filePages; loadedDirectoryPages = directoryPages; }

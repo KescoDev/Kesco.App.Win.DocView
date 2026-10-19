@@ -93,7 +93,7 @@ public sealed class PrintedFormPickerViewModel(CatalogBrowser browser) : INotify
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        // Invalidate both directories before waiting: a slow type read must not leave forms publishing after close.
+        // Делаем оба справочника недействительными до ожидания: медленное чтение типа не должно оставлять формы публикуемыми после закрытия.
         var types = typeLoad.DisposeAsync().AsTask();
         var forms = formLoad.DisposeAsync().AsTask();
         await Task.WhenAll(types, forms);

@@ -84,7 +84,7 @@ internal static class PdfAnnotationAuthoring
                     rect.Right <= rect.Left || rect.Top <= rect.Bottom || fpdf_annot.FPDFAnnotSetRect(annotation, rect) == 0 ||
                     fpdf_annot.FPDFAnnotSetFlags(annotation, 4) == 0) throw new UnsupportedDocumentFeaturesException();
                 PdfEditableAnnotation.Write(annotation, edit, new(rect.Left, rect.Bottom, rect.Right, rect.Top), orientation);
-                // A fresh stream resets BBox/resources. Reopen the annotation to discard PDFium's old parsed-form cache.
+                // Новый поток сбрасывает BBox и ресурсы. Повторно открываем аннотацию, чтобы отбросить старый кэш разобранной формы PDFium.
                 ushort empty = 0;
                 if (fpdf_annot.FPDFAnnotSetAP(annotation, 0, ref empty) == 0) throw new InvalidDataException("PDF annotation appearance reset failed.");
             }

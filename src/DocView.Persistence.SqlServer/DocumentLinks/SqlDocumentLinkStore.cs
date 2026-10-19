@@ -69,7 +69,7 @@ public sealed class SqlDocumentLinkStore(INonTransactionalDatabaseExecutor datab
                     new("@ReturnValue", SqlDbType.Int, null, ParameterDirection.ReturnValue)], token).ConfigureAwait(false);
             int actualId = ReturnValue(result);
             if (actualId <= 0) throw new DocumentLinkException(result.OperationId.ToString("N"), true);
-            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            // Независимое подтверждение SQL использует срок исполнителя и сохраняется при поздней отмене вызывающего.
             var afterValues = ProposalValues(proposal); afterValues["ActualId"] = actualId;
             var rows = await database.QueryAsync<DocumentLinkRelation>("Links.Add.Receipt",
                 Header(proposal.Root, proposal.Target, afterValues) + $$"""

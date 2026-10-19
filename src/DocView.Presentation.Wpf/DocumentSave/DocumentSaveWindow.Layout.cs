@@ -41,7 +41,7 @@ internal sealed partial class DocumentSaveWindow
         var formats = new StackPanel { Orientation = Orientation.Horizontal }; tiff.Margin = new Thickness(0, 4, 12, 0); pdf.Margin = new Thickness(0, 4, 0, 0);
         formats.Children.Add(tiff); formats.Children.Add(pdf); source.Children.Add(formats); image.Children.Add(source);
         right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Изображение", Content = image, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
-        // Link target selection needs an explicitly composed current-target interaction; an empty click cannot grant it.
+        // Выбор цели связи требует явно включённого в композицию взаимодействия с текущей целью; пустой щелчок его не разрешает.
         var links = new ListBox { IsEnabled = false, MinHeight = 95 }; Virtualize(links); Id(links, "Links");
         right.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Связи", Content = links, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
         foreach (var check in new[] { protection, work, open, message, template, goTo }) { check.Margin = new Thickness(5, 3, 0, 0); options.Children.Add(check); }
@@ -58,7 +58,7 @@ internal sealed partial class DocumentSaveWindow
         Change(message, model.ChooseSendMessage);
         Change(template, model.ChooseRememberTemplate);
         Change(goTo, model.ChooseOpenSaved);
-        // Zero is the server's no-original sentinel, not a selectable paper-original identity.
+        // Ноль — серверный признак отсутствия оригинала, не доступный для выбора идентификатор бумажного оригинала.
         Change(original, value => { model.ChooseOriginalStorage(value && storage.SelectedValue is int id && id > 0 ? id : null); Render(); });
         storage.SelectionChanged += (_, _) => { if (!changing && original.IsChecked == true) model.ChooseOriginalStorage(storage.SelectedValue is int id && id > 0 ? id : null); };
         tiff.Checked += (_, _) => { if (!changing) model.ChooseFormat(EditingOutputFormat.Tiff); };

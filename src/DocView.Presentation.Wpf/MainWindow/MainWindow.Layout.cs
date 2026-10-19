@@ -53,7 +53,7 @@ internal sealed partial class MainWindow
         }
         Add(searchDocuments, "Найти документ в архиве (F3)");
         Borrow("Menu.NewWindow", "Toolbar.NewWindow", "Открыть в новом окне (Ctrl+W)"); Separate();
-        // scanButton/openFolder/navigation/profile controls were explicitly hidden in the legacy resource.
+        // Элементы scanButton/openFolder/navigation/profile были явно скрыты в ресурсе прежнего приложения.
         Borrow("Menu.Properties", "Toolbar.Properties", "Свойства документа");
         Borrow("Menu.Save", "Menu.Save", "Сохранить документ в архив (F2)");
         foreach (var (commandId, iconId, caption) in new[] {
@@ -89,7 +89,7 @@ internal sealed partial class MainWindow
         linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
-        // Image navigation belongs to its own band, not the legacy main command composition.
+        // Навигация изображения принадлежит отдельной полосе, а не составу прежних основных команд.
         if (contentSurface?.HostCommandBand is { } viewerCommands)
         { DockPanel.SetDock(viewerCommands, Dock.Top); root.Children.Add(viewerCommands); }
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
@@ -116,7 +116,7 @@ internal sealed partial class MainWindow
         AddSplitter(legacyBody, true, 1, "Layout.DocumentSplitter"); AddSplitter(legacyBody, true, 3, "Layout.MessageSideSplitter");
         AddSplitter(legacyLeft, false, 3, "Layout.MessageListSplitter");
         legacyRight = new Grid(); AutomationProperties.SetAutomationId(legacyRight, "Layout.Document");
-        // The same minimum reserved by viewport fitting also bounds live pointer/keyboard resizing.
+        // Тот же минимум, зарезервированный подгонкой области просмотра, ограничивает изменение размера указателем и клавиатурой.
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 160 });
         legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0) }); legacyRight.RowDefinitions.Add(new() { Height = new GridLength(0), MaxHeight = 2000 });
         var document = new DockPanel(); card.FontSize = 11; card.LineHeight = double.NaN; card.Margin = new Thickness(2); card.MaxHeight = 36;
@@ -145,8 +145,8 @@ internal sealed partial class MainWindow
         bool visible = model.Messages?.IsVisible == true;
         var layout = display.Current.Layout;
         if (displayReady && layout.MessagesVisible != visible) display.SetLayout(layout with { MessagesVisible = visible });
-        // The modern pane includes an 18-DIP pager. Its two header/body rows must remain scrollable and readable.
-        // This is a visual minimum only; hidden placements retain their separately captured local dimensions.
+        // Современная панель включает перелистывание высотой 18 DIP. Обе строки заголовка и содержимого должны оставаться прокручиваемыми и читаемыми.
+        // Это только визуальный минимум; скрытые размещения сохраняют отдельно зафиксированные локальные размеры.
         legacyLeft.RowDefinitions[2].MinHeight = visible && messagePlacement == 0 ? 64 : 0;
         legacyBody.ColumnDefinitions[2].MinWidth = visible && messagePlacement == 1 ? 100 : 0;
         legacyRight.RowDefinitions[2].MinHeight = visible && messagePlacement == 2 ? 64 : 0;

@@ -79,7 +79,7 @@ public sealed class FaxWindow : OwnedFeatureWindow
             if (!ReferenceEquals(shown, model.Page))
             {
                 shown = model.Page;
-                // Refresh clears the VM selection even when the new page contains value-equal immutable rows.
+                // Refresh очищает выделение модели представления, даже если новая порция содержит равные по значению неизменяемые строки.
                 list.UnselectAll(); list.ItemsSource = shown?.Items;
             }
         }

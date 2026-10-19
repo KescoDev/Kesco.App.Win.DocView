@@ -127,7 +127,7 @@ public static class EditorDisplayGeometry
             Math.Sqrt(PageProtocol.MaxPixels / (pixelsX * pixelsY))));
         int renderWidth = Math.Max(1, (int)Math.Floor(pixelsX * limit));
         int renderHeight = Math.Max(1, (int)Math.Floor(pixelsY * limit));
-        // Rounding a sub-pixel axis up to one must not invalidate the shared protocol pixel cap.
+        // Округление размера оси меньше пикселя вверх до единицы не должно нарушать общий предел пикселей протокола.
         if ((long)renderWidth * renderHeight > PageProtocol.MaxPixels) renderHeight = PageProtocol.MaxPixels / renderWidth;
         return new(geometry, width, height, renderWidth, renderHeight, width / referenceWidth, height / referenceHeight);
     }
