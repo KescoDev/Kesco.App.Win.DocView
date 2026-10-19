@@ -72,7 +72,7 @@ public sealed class NativeBrowserView : HwndHost, IAsyncDisposable
             intent.Multiple != selectionEndpoint.Session.Context.Multiple)) throw new ArgumentException("Selector intent does not match its captured session.", nameof(intent));
         if (!BrowserOrigins.AllowsNavigation(address.AbsoluteUri, origins)) throw new BrowserProcessException("Адрес веб-формы не разрешён настройками.");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        // One overall navigation budget includes bounded cold startup and its subsequent command, while close stays cancellable.
+        // Общий срок навигации включает ограниченный холодный запуск и последующую команду, сохраняя отменяемое закрытие.
         linked.CancelAfter(TimeSpan.FromSeconds(65));
         await navigationGate.WaitAsync(linked.Token);
         OwnedBrowserProcess? created = null;

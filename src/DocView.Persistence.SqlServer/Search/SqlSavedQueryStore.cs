@@ -96,7 +96,7 @@ public sealed class SqlSavedQueryStore(INonTransactionalDatabaseExecutor databas
                 if (deletion.Outcome != SavedQueryOutcome.Completed) throw Partial(operationId, completed, confirmedSource);
                 completed |= SavedQueryConfirmedSteps.ConflictDeleted;
             }
-            // Completion of independent commands survives cancellation that arrives after the final response.
+            // Завершение независимых команд переживает отмену, пришедшую после окончательного ответа.
             return new(SavedQueryOutcome.Completed, confirmedSource);
         }
         catch (SavedQueryException) { throw; }

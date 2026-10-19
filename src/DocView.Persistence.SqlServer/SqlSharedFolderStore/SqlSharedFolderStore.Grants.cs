@@ -103,14 +103,14 @@ public sealed partial class SqlSharedFolderStore
                     actualId = checked((int)id);
                 }
                 else if (rows[0].Responded != 1) throw new InvalidDataException("Incomplete original grant response.");
-                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
                 var after = await ReadIndividualAsync(folder, edit.RecipientId, "Shared.GrantReceipt", CancellationToken.None).ConfigureAwait(false);
                 if (edit.Access is null ? after is not null : after is null || after.Id != actualId || after.Access != edit.Access || after.ModifiedBy != folder.EmployeeId)
                     throw new InvalidDataException("Original grant receipt does not match its captured recipient.");
                 confirmed++;
             }
-            // Final snapshot is independently observed after all normal individual responses, including late cancellation.
-            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            // Итоговый снимок независимо наблюдается после всех штатных отдельных ответов, включая позднюю отмену.
+            // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
             var afterAll = await ReadGrantsAsync(folder, CancellationToken.None).ConfigureAwait(false);
             if (afterAll is null || edits.Any(edit => edit.Access is null ? afterAll.Any(grant => grant.RecipientId == edit.RecipientId) :
                 !afterAll.Any(grant => grant.RecipientId == edit.RecipientId && grant.Access == edit.Access)))

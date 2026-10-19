@@ -133,15 +133,15 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         requestedPage = page;
         RememberPageRotation(page, rotation);
         requestedRotation = rotation; requestedResolution = detail;
-        // The first busy notification must already carry the new target. Publishing
-        // busy with the old target could itself reconcile selection back a page.
+        // Первое уведомление занятости уже должно нести новую цель. Публикация
+        // занятости со старой целью сама может вернуть выбор на страницу назад.
         IsBusy = true;
         if (changedPage) PropertyChanged?.Invoke(this, new(nameof(NavigationPageIndex)));
         var key = folder; int id = documentId;
         var selectedImage = selectedMetadata; var catalog = content; var resource = resources;
         navigationLogger.LogDebug("Page requested: generation {RequestGeneration}, requested page {RequestedPage}, committed page {CommittedPage}, image {ImageId}",generation,page,PageIndex,selectedImage?.ImageId);
-        // Retain pixels only for navigation within the same authorized image. Source changes
-        // clear them immediately; busy command guards prevent acting on the previous page.
+        // Сохраняем пиксели только при навигации внутри того же разрешённого изображения. Смена источника
+        // очищает их немедленно; проверки занятости команд не позволяют действовать на прежней странице.
         if (renderedContext != key || renderedDocumentId != id || renderedMetadata != selectedImage) Frame = null;
         else InvalidatePreviewDetail();
         Status = "Загрузка страницы…";
@@ -177,8 +177,8 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             PageIndex = page; quarterTurns = rotation; resolution = detail;
             bool reusedFrame = result is not null && ReferenceEquals(Frame, result);
             renderedContext = key; renderedDocumentId = id; renderedMetadata = selectedImage; Frame = result;
-            // A renderer may reuse its frame instance. Publish the newly committed page
-            // even then, so page selectors observe coherent page/frame state.
+            // Модуль отрисовки может повторно использовать экземпляр кадра. Даже тогда публикуем новую зафиксированную
+            // страницу, чтобы селекторы наблюдали согласованное состояние страницы и кадра.
             if (reusedFrame) PropertyChanged?.Invoke(this, new(nameof(Frame)));
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
             if (result is not null) onPublished?.Invoke();

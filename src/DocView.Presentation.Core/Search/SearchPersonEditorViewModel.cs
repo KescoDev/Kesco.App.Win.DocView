@@ -169,7 +169,7 @@ public sealed class SearchPersonEditorViewModel : INotifyPropertyChanged, IAsync
     private async Task DisposeCoreAsync()
     {
         disposed = true; lifetime.Cancel(); choices.Writer.TryComplete();
-        // All read slots become closed immediately; a slow hint provider must not leave name resolution active.
+        // Все места чтения немедленно закрываются; медленный поставщик подсказок не должен оставлять определение имени активным.
         var hintShutdown = hints.DisposeAsync().AsTask();
         var nameShutdown = names.DisposeAsync().AsTask();
         await Task.WhenAll(hintShutdown, nameShutdown);

@@ -47,7 +47,7 @@ internal sealed class UnicodeBidiProperties
             if (fields.Length != 3 || !Enum.TryParse(fields[2], out PairedBracketType type) || type == PairedBracketType.n)
                 throw new InvalidDataException("Invalid embedded bidi bracket data.");
             int scalar = Scalar(fields[0]), pair = Scalar(fields[1]);
-            // RichTextKit matches opening pairs against closing scalar values, with Unicode canonical brackets.
+            // RichTextKit сопоставляет открывающие пары с закрывающими скалярными значениями по каноническим скобкам Unicode.
             int value = type == PairedBracketType.o ? pair : scalar;
             value = value switch { 0x3008 => 0x2329, 0x3009 => 0x232a, _ => value };
             if (!brackets.TryAdd(scalar, new(type, value)) || brackets.Count > 512)

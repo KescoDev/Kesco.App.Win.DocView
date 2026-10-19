@@ -98,7 +98,7 @@ public static partial class WangAnnotationValueWriter
         if (offset != output.Length) throw new InvalidDataException("Annotation output length mismatch.");
         token.ThrowIfCancellationRequested(); return output;
 
-        // A changed payload is small except verified rotation tails; account for cumulative size before owning each record.
+        // Изменённое содержимое мало, кроме проверенных окончаний поворота; учитываем суммарный размер до принятия каждой записи во владение.
         void Replace(WangAnnotationBlock block, Func<byte[]> createPayload)
         {
             if (changes.ContainsKey(block)) throw new UnsupportedDocumentFeaturesException();
@@ -112,8 +112,8 @@ public static partial class WangAnnotationValueWriter
             payload.CopyTo(record.AsSpan(prefix)); changes.Add(block, record); total = next;
         }
 
-        // Current-author style changes must work on supported marks whose source omitted a label.
-        // Insert only the explicitly changed known field; unknown records/resources are never synthesized.
+        // Изменения стиля текущего автора должны работать на поддерживаемых отметках, где источник не задал подпись.
+        // Вставляем только явно изменённое известное поле; неизвестные записи и ресурсы никогда не создаются искусственно.
         void ReplaceOrAddLabel(WangAnnotationMark mark, string name, string value)
         {
             var existing = mark.NamedRecords.Where(record => record.Name == name).Take(2).ToArray();

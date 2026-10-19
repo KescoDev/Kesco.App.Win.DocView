@@ -33,7 +33,7 @@ public sealed partial class DocumentSaveRemainders
         lock (sync)
         {
             if (slots.Keys.Union(ids).Count() > MaximumSlots) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-            // Validate the whole merge before publishing any newly recovered slot.
+            // Проверяем всё объединение до публикации любого заново восстановленного места.
             foreach (var record in pending)
                 if (slots.TryGetValue(record.Capture.First.OperationId, out var old) &&
                     (old.DurableCapture is null || !SameDurableCapture(old.DurableCapture, record.Capture) ||
@@ -134,7 +134,7 @@ public sealed partial class DocumentSaveRemainders
                 if (openCopies.Values.Any(copy => copy.Owns(lease)) || slots.Values.Any(x =>
                     ReferenceEquals(x.Lease, lease) || x.CopyCandidates.Any(candidate => ReferenceEquals(candidate, lease))))
                     throw new InvalidDataException("Recovered companion ownership alias.");
-                slot.Lease = lease; // Provider ownership is never lost to a following validation or cancellation.
+                slot.Lease = lease; // Владение поставщиком не теряется при последующей проверке или отмене.
             }
         }
         var renewed = new DocumentSaveArtifact(lease.Id, lease.PreferredOutput, lease.NativePages.Length, lease.Bytes, lease.Sha256);

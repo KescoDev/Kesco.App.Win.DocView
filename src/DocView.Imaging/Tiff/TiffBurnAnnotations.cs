@@ -37,8 +37,8 @@ internal sealed class TiffBurnAnnotations
         if ((page.Page.Tiff?.Orientation ?? page.Page.Raster?.Orientation) != 1 || page.HasModifiedLayers && page.Edits.IsDefaultOrEmpty)
             throw new UnsupportedDocumentFeaturesException();
         values = WangAnnotationValueReader.Read(WangAnnotationEnvelope.TakeOwnership(data), plan.SourceCodePage ?? 0, token);
-        // This private plan never crosses preview IPC and contains no viewer filter. The request holds
-        // only source facts; actual output permission was checked by the Application owner separately.
+        // Этот закрытый план не пересекает межпроцессное взаимодействие просмотра и не содержит его фильтра. Запрос хранит
+        // только исходные сведения; фактическое разрешение вывода отдельно проверил владелец Application.
         layers = new(new(sourcePath, page.Page.SourcePageIndex, 1, 1, SourceCodePage: plan.SourceCodePage),
             page.HasModifiedLayers, page.Edits, page.RemovedOrdinals);
         int width = (int)((page.QuarterTurns & 1) == 0 ? page.Crop.Width : page.Crop.Height);

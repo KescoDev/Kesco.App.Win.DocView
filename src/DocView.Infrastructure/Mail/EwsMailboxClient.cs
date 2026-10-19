@@ -152,8 +152,8 @@ public sealed partial class EwsMailboxClient : IMailTransport, IEwsConversationR
         }
         finally
         {
-            // A failed Unsubscribe keeps its stopped subscription and cleanup channel for an explicit close retry.
-            // Admission is already closed; existing finite requests are still awaited before returning the failure.
+            // Неудачный Unsubscribe сохраняет остановленную подписку и канал очистки для явного повтора закрытия.
+            // Допуск уже закрыт; перед возвратом ошибки всё равно ожидаем существующие конечные запросы.
             if (unsubscribed) await lifetime.CancelAsync().ConfigureAwait(false);
             await requests.WaitAsync().ConfigureAwait(false);
             await requests.WaitAsync().ConfigureAwait(false);

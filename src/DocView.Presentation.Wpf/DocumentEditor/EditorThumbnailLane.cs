@@ -69,8 +69,8 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
         try
         {
             var pages = editor.State?.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
-            // Immutable graph identity is O(1): full-page renders and command status notifications
-            // must not scan every page or rebind every realized thumbnail.
+            // Неизменяемая идентичность графа определяется за O(1): отрисовка полных страниц и уведомления состояния команд
+            // не должны обходить все страницы или перепривязывать каждую созданную миниатюру.
             bool graphChanged = indexed != pages;
             bool selectionChanged = !selectedIds.SetEquals(editor.SelectedPages);
             bool thumbnailsChanged = !ReferenceEquals(boundThumbnails, editor.VisibleThumbnails);
@@ -89,13 +89,13 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
             boundThumbnails = editor.VisibleThumbnails;
             availability = editor.State?.Availability; editorClosed = editor.IsClosed;
             if (activePage != current || reordered) { activePage = current; ScheduleReveal(); }
-            // SelectedItems retains metadata for offscreen rows; recycled containers must not truncate selection.
+            // SelectedItems сохраняет метаданные строк вне экрана; повторно используемые контейнеры не должны обрезать выбор.
             if (selectionChanged || reordered)
             {
                 foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
                     if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) is null) SelectedItems.Remove(page);
                 var selected = SelectedItems.Cast<EditingPage>().Select(page => page.Id).ToHashSet();
-                // ItemsSource retains its objects while order is unchanged; use those identities for WPF selection.
+                // ItemsSource сохраняет объекты при неизменном порядке; используем их идентичность для выбора WPF.
                 foreach (var id in editor.SelectedPages)
                     if (!selected.Contains(id) && itemsById.TryGetValue(id, out var page)) SelectedItems.Add(page);
                 selectedIds.Clear(); selectedIds.UnionWith(editor.SelectedPages);

@@ -72,7 +72,7 @@ internal static class AnnotationRenderHost
                 try { diagnostics = measurement.Snapshot(); } catch { }
                 Write(output, prefix, new(0, 0, 0, 0, code, 0) { Failure = detail, TiffDiagnostics = diagnostics }); output.Flush();
             }
-            catch { /* Parent pipe closure owns cancellation. */ }
+            catch { /* Закрытие родительского канала владеет отменой. */ }
             return 4;
         }
     }

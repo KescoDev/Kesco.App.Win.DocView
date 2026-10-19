@@ -68,7 +68,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
         if (target == desired && (consumer is not null || target is null))
         { if (target is null && Active is null) { Status = visible ? "Выберите сохранённый вариант документа." : "Раскройте панель подписей."; Changed(); } return; }
         desired = target;
-        // Revoke old visible rows immediately and cancel its owned read/write; the consumer observes this one drain.
+        // Немедленно отзываем прежние видимые строки и отменяем их чтение и запись с владельцем; потребитель наблюдает одно это завершение.
         if (installed != target && Active is { } obsolete)
         { Active = null; activeDrain = DrainAsync(obsolete); Changed(); }
         queue.Writer.TryWrite(true); consumer ??= ConsumeAsync();
@@ -115,7 +115,7 @@ public sealed class DocumentSignaturePanelViewModel : INotifyPropertyChanged, IA
     private void MutationCompleted(object? sender, EventArgs args)
     {
         if (closing || sender is not DocumentSignaturesViewModel current) return;
-        // A signal enters the already owned root notification queue; this callback performs no refresh I/O.
+        // Сигнал входит в уже принадлежащую корню очередь уведомлений; этот обратный вызов не выполняет ввод-вывод обновления.
         try
         {
             if (args is SignatureRefreshEventArgs57 { Committed: true, Scope.ImageId: not null } change && refreshOverlay is not null)

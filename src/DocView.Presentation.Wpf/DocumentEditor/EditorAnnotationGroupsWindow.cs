@@ -70,7 +70,7 @@ internal sealed class EditorAnnotationGroupsWindow : Window, IOwnedLookupWindow
         try { await model.DisposeAsync(); }
         finally
         {
-            // An already completed load may dispose synchronously. WPF forbids Close inside the original OnClosing stack.
+            // Уже завершённая загрузка может освободиться синхронно. WPF запрещает Close внутри исходного стека OnClosing.
             await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); });
         }
     }

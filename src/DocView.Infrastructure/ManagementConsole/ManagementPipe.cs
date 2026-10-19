@@ -91,7 +91,7 @@ public sealed class ManagementDiagnosticHost : IManagementHost
         {
             while (!lifetime.IsCancellationRequested)
             {
-                // Reserve the listening instance too: Windows counts it against the same eight-instance limit.
+                // Резервируем и слушающий экземпляр: Windows учитывает его в том же ограничении восьми экземпляров.
                 await slots.WaitAsync(lifetime.Token);
                 NamedPipeServerStream pipe;
                 try { pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, ManagementProtocol.MaximumObservers,

@@ -26,8 +26,8 @@ internal static class DistributionSearchSql
         {
             string escaped = criterion.Destination.Replace("~", "~~").Replace("%", "~%").Replace("_", "~_").Replace("[", "~[");
             string pattern = (criterion.ContainsText ? "%" : "") + escaped + "%";
-            // SQL LIKE permits only 8000 pattern bytes. Preserve a long literal using CHARINDEX
-            // instead of truncating it or rejecting a valid <=4000-character Domain value.
+            // SQL LIKE допускает только 8000 байтов шаблона. Сохраняем длинный буквальный текст через CHARINDEX
+            // вместо усечения или отклонения допустимого значения Domain длиной <=4000 символов.
             literalPosition = pattern.Length > 4000;
             parameters[key + "Where"] = literalPosition ? criterion.Destination : pattern;
         }

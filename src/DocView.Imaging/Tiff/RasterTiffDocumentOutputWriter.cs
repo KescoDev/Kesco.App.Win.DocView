@@ -196,6 +196,6 @@ public static partial class RasterTiffDocumentOutputWriter
             if (position < 0 || position > maximum) throw new UnsupportedDocumentFeaturesException();
             return stream.Seek(position, SeekOrigin.Begin);
         }
-        public override void Close(object clientData) { /* Caller owns final durable flush and disposal, including failure cleanup. */ }
+        public override void Close(object clientData) { /* Вызывающий владеет окончательными долговременной записью и освобождением, включая очистку при ошибке. */ }
     }
 }

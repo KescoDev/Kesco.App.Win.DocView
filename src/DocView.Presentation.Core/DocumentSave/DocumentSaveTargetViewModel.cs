@@ -143,9 +143,9 @@ public sealed class DocumentSaveTargetViewModel : INotifyPropertyChanged, IAsync
     {
         if (PropertyChanged is { } changed)
             foreach (PropertyChangedEventHandler subscriber in changed.GetInvocationList())
-                try { subscriber(this, new(null)); } catch { /* A view failure cannot orphan the read or erase acceptance. */ }
+                try { subscriber(this, new(null)); } catch { /* Ошибка представления не может оставить чтение без владельца или стереть принятие. */ }
         foreach (var command in new[] { LoadCommand, NextCommand, PreviousCommand, ReadDocumentCommand, AcceptCommand })
-            try { command?.NotifyCanExecuteChanged(); } catch { /* Admission remains model-owned. */ }
+            try { command?.NotifyCanExecuteChanged(); } catch { /* Допуск остаётся во владении модели. */ }
     }
     /// <summary>Отменяет и ожидает конечные задачи чтения и принятия; заимствованная среда и прежнее корневое выделение сохраняются.</summary>
     public ValueTask DisposeAsync()

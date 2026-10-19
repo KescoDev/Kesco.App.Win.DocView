@@ -68,8 +68,8 @@ public sealed partial class DocumentSaveCoordinator
                 }
             }
         }
-        // A late cancel must not erase an already committed private group. This finite observation section
-        // performs only existing exact recovery/journal work; no group, file or optional action is replayed.
+        // Поздняя отмена не должна стирать уже зафиксированную закрытую группу. Этот конечный участок наблюдения
+        // выполняет только существующее точное восстановление и работу журнала; группа, файл и необязательные действия не повторяются.
         using var observationDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
         var result = await RecoverCoreAsync(entry.OperationId, observationDeadline.Token).ConfigureAwait(false);
         if (observedCompleted is { } prefix && (prefix & ~result.Completed) != 0)

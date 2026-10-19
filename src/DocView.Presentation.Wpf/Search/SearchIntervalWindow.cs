@@ -33,7 +33,7 @@ internal sealed class SearchIntervalWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(this, "Found.Interval.Window");
         int height = draft.IsDate ? 256 : 207;
         var root = new Grid { Width = 330, Height = height, Background = InterfaceBrushes.Control }; Content = root;
-        // Fixed source client coordinates live only in this View; the draft owns every value and mode decision.
+        // Фиксированные исходные клиентские координаты существуют только в этом View; черновик владеет каждым значением и выбором режима.
         var body = new Canvas { Height = height - 40, VerticalAlignment = VerticalAlignment.Top }; root.Children.Add(body);
         int[] y = draft.IsDate ? [16, 61, 105, 146] : [16, 48, 80, 110];
         var modes = new[] { SearchIntervalMode.Equal, SearchIntervalMode.AtMost, SearchIntervalMode.AtLeast, SearchIntervalMode.Range };

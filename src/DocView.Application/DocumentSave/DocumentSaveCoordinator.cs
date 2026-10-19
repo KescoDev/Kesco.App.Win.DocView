@@ -108,7 +108,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             }
             if (closing || job.Token.IsCancellationRequested)
                 return Task.FromResult(Unobserved(job, DocumentSaveIssue.Cancelled));
-            // Capture the submitting owner's phase scopes before crossing the consumer's execution context.
+            // Фиксируем области фаз отправляющего владельца до перехода через контекст исполнения потребителя.
             job.Budget = new DatabaseAwareDeadline(timeout, activate: false);
             if (!queue.Writer.TryWrite(job))
             {
@@ -162,15 +162,15 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             catch (OperationCanceledException)
             {
                 var issue = deadline.IsCancellationRequested ? DocumentSaveIssue.TimedOut : DocumentSaveIssue.Cancelled;
-                // An unread journal may belong to an earlier dispatched operation. This invocation's
-                // lack of a dispatch is not proof that the operation has never had server effects.
+                // Непрочитанный журнал может относиться к ранее отправленной операции. Отсутствие отправки
+                // в этом вызове не доказывает, что операция никогда не изменяла сервер.
                 result = Unobserved(job, issue);
             }
             catch (Exception error)
             {
                 DiagnosticFailure(job.Id, DocumentSavePhase.Accepted, error);
-                // SaveAsync contains all failures after creation of an owned operation, including dispatch uncertainty.
-                // This outer failure is admission/recovery read failure and cannot authorize another write.
+                // SaveAsync охватывает все ошибки после создания операции с владельцем, включая неопределённость отправки.
+                // Эта внешняя ошибка относится к допуску или чтению восстановления и не разрешает следующую запись.
                 result = new(job.Id, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted, null,
                     job.Request?.Required ?? DocumentSaveRequiredSteps.None, DocumentSaveRequiredSteps.None,
                     DocumentSaveIssue.JournalUnavailable, []);
@@ -191,8 +191,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         if (existing is not null)
         {
             DocumentSaveJournalRules.Validate(existing);
-            // A reused ID with a fresh draft is not a checkpoint receipt, even when an older save completed.
-            // Only the original in-process task or explicit authorized recovery can return completion.
+            // Повторно использованный идентификатор со свежим черновиком не подтверждает контрольную точку, даже если старое сохранение завершено.
+            // Вернуть завершение может только исходная задача текущего процесса или явное разрешённое восстановление.
             return FromEntry(existing, DocumentSaveIssue.ReconciliationRequired, DocumentSaveOutcome.OutcomeUnknown);
         }
         var entry = new DocumentSaveJournalEntry(request.OperationId, 0, request.ActorId, request.Intent.Mode,
@@ -243,7 +243,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             }
             if (returned.Identities is null) return FromEntry(entry, DocumentSaveIssue.ReconciliationRequired);
             returned.Identities.Validate();
-            // Preserve actual IDs after a response even if the caller cancelled while it was delivered.
+            // Сохраняем фактические идентификаторы после ответа, даже если вызывающий отменил запрос во время доставки.
             using (var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10)))
                 entry = await AdvanceAsync(entry, entry with { Identities = returned.Identities, Phase = DocumentSavePhase.ServerReturned },
                     recordDeadline.Token).ConfigureAwait(false);
@@ -264,8 +264,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 throw new InvalidDataException("Finalization returned inconsistent completed steps.");
             if (completed != entry.Required || finalizationIssue != DocumentSaveIssue.None)
             {
-                // Original persons/link/fax operations can commit separately. Persist known progress without
-                // claiming rollback, checkpointing the draft or automatically replaying any server operation.
+                // Исходные операции лиц, связей и факсов могут фиксироваться отдельно. Сохраняем известный ход выполнения,
+                // не утверждая отката, не создавая контрольной точки черновика и не повторяя серверные операции автоматически.
                 if (completed != entry.Completed)
                 {
                     try
@@ -276,8 +276,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                     catch (Exception recordError)
                     {
                         DiagnosticFailure(entry.OperationId, entry.Phase, recordError);
-                        // This is in-memory observed evidence only: keep the durable revision unchanged and
-                        // report journal uncertainty rather than discarding confirmed server operations.
+                        // Это лишь наблюдаемое доказательство в памяти: сохраняем долговременную версию неизменной
+                        // и сообщаем неопределённость журнала вместо отбрасывания подтверждённых серверных операций.
                         return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
                             DocumentSaveOutcome.OutcomeUnknown);
                     }
@@ -317,8 +317,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             DiagnosticFailure(entry.OperationId, entry.Phase, error);
             if (dispatched && entry.Phase == DocumentSavePhase.DispatchIntent && error is DocumentSaveDispatchException failed)
             {
-                // Original RPC failure can follow committed metadata and still return positive IDs. Observe
-                // them without auto-finalization, success, cleanup or a second dispatch, even if recording fails.
+                // Ошибка исходного RPC возможна после фиксации метаданных с возвратом положительных идентификаторов. Наблюдаем
+                // их без автоматического завершения, успеха, очистки или повторной отправки, даже при ошибке записи наблюдения.
                 try
                 {
                     using var recordDeadline = new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
@@ -420,8 +420,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             job.Request?.Required ?? job.Continuation?.Review.Required ?? DocumentSaveRequiredSteps.None,
             DocumentSaveRequiredSteps.None, issue, [])
         {
-            // Scope hint for the uncertain caller observation only. It is never persisted as admission
-            // evidence or used to grant a complete/checkpoint receipt; the real provider pins journal provenance.
+            // Подсказка области только для неопределённого наблюдения вызывающего кода. Она никогда не сохраняется как доказательство
+            // допуска и не даёт полного подтверждения или контрольной точки; реальный поставщик закрепляет происхождение журнала.
             Backend = job.Continuation?.Review.Content.Backend ?? (job.Request?.DestinationOrigin is SimulatorDocumentContext ||
                 job.Request?.Source is EditingDocumentSaveSource { Baseline.Origin: SimulatorDocumentContext }
                 ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive)
@@ -432,7 +432,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     {
         bool cancel;
         lock (admissionSync) { cancel = !closing; if (cancel) { closing = true; queue.Writer.TryComplete(); } }
-        // External cancellation callbacks must not run under the admission invariant or on the caller's UI context.
+        // Внешние обработчики отмены не должны выполняться под защитой инварианта допуска или в контексте интерфейса вызывающего.
         if (cancel) await lifetime.CancelAsync().ConfigureAwait(false);
         await consumer.ConfigureAwait(false);
         lifetime.Dispose();

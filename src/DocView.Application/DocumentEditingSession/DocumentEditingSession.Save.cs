@@ -65,7 +65,7 @@ public sealed partial class DocumentEditingSession
         if (candidate is null || artifacts.Values.Any(lease => ReferenceEquals(lease, candidate)) ||
             preparedArtifacts.Any(lease => ReferenceEquals(lease, candidate)))
             throw new InvalidDataException("Save preparation returned no new transferable output.");
-        action.Receiver.Retain(candidate); // Ownership survives every later validation/recheck/cancellation failure.
+        action.Receiver.Retain(candidate); // Владение сохраняется при любой последующей ошибке проверки, повторной проверки или отмены.
         ValidateArtifact(candidate);
         if (candidate.Bytes > 1024L * 1024 * 1024 || candidate.PreferredOutput != captured.Format ||
             candidate.NativePages.Length != captured.Pages.Length || artifacts.ContainsKey(candidate.Id) ||

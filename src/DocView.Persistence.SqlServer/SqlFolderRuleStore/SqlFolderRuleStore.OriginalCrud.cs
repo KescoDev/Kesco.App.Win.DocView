@@ -30,7 +30,7 @@ public sealed partial class SqlFolderRuleStore
             """, null, token).ConfigureAwait(false); }
         catch (DatabaseFailureException error) { throw Failure(error.OperationId, false, 0); }
         if (actors.Count != 1 || actors[0] <= 0) return new(FolderRuleOutcome.Unavailable);
-        // Submit only the original writable fields, not the private revision XML or actor preflight values.
+        // Отправляем только исходные доступные записи поля, а не закрытый XML версии или значения предварительной проверки исполнителя.
         var input = new Dictionary<string, object?>(); AddDefinition(input, definition);
         if (original is null) input["FolderId"] = destination.FolderId; else input["Id"] = original.Id;
         bool dispatched = false;
@@ -41,7 +41,7 @@ public sealed partial class SqlFolderRuleStore
             if (response.Count != 1) throw new InvalidDataException("Original rule response unavailable.");
             int actualId = original?.Id ?? CandidateId(response[0].CandidateId);
             if (original is not null && response[0].Responded != 1) throw new InvalidDataException("Original rule response incomplete.");
-            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
             var after = await ReadRuleReceiptAsync(destination, actualId, CancellationToken.None).ConfigureAwait(false);
             if (after is null || after.Definition != definition || after.ModifiedBy != actors[0])
                 throw new InvalidDataException("Original rule state unavailable.");
@@ -80,12 +80,12 @@ public sealed partial class SqlFolderRuleStore
                 var response = await commands.ExecuteNonAtomicAsync<OriginalRuleResponse>("FolderRule.Delete", FolderRuleSql.DeleteOne,
                     new Dictionary<string, object?> { ["ID"] = original.Id }, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0].Responded != 1) throw new InvalidDataException("Original deletion response incomplete.");
-                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
                 if (await ReadRuleReceiptAsync(destination, original.Id, CancellationToken.None).ConfigureAwait(false) is not null)
                     throw new InvalidDataException("Original deletion state unavailable.");
                 confirmed++;
             }
-            // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+            // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
             var after = await ReadRowsAsync("Delete.Receipt", FolderRuleSql.DeleteReceipt, Parameters(destination, originals), CancellationToken.None).ConfigureAwait(false);
             if (after.Count != 1 || after[0].Deleted != 0) throw new InvalidDataException("Original deletion series unavailable.");
             return new(FolderRuleOutcome.Completed, confirmed);

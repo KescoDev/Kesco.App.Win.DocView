@@ -140,10 +140,10 @@ public sealed class SkiaPreviewRenderer : IPreviewPixelAccelerator, IDisposable
     private void Disable(PreviewAccelerationOutcome reason)
     {
         Outcome = reason;
-        // Initialization is attempted once; a device failure also prevents repeated driver calls per frame.
+        // Инициализация предпринимается один раз; ошибка устройства также предотвращает повторные вызовы драйвера для каждого кадра.
         if (reason == PreviewAccelerationOutcome.CpuDeviceFailure) disabled = true;
         var old = gpu; gpu = null;
-        try { old?.Dispose(); } catch { /* Worker teardown remains the native-resource boundary. */ }
+        try { old?.Dispose(); } catch { /* Завершение рабочего процесса остаётся границей собственных ресурсов. */ }
     }
     private void Verify()
     {

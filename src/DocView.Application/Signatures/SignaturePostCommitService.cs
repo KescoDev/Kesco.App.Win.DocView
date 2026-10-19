@@ -54,7 +54,7 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
         string? message = null; bool failed = false, completed = false; var watch = Stopwatch.StartNew();
         try
         {
-            // Resolve under the original origin before explicit end-work intentionally removes its membership.
+            // Определяем в исходном контексте до явного завершения работы, намеренно удаляющего его принадлежность.
             if (intent.SendMessage)
             {
                 var messageScope = original.Scope.Origin is CatalogDocumentContext or SearchResultsContext
@@ -70,7 +70,7 @@ public sealed class SignaturePostCommitService(DocumentSignatureService signatur
                 if (failed) yield return new(SignatureFollowupStep.MessageTemplate, Failed: true);
             }
 
-            // Legacy marks messages read only in the send-message branch; a bare signature must not silently read them.
+            // Прежняя система отмечает сообщения прочитанными только в ветви отправки; одна подпись не должна незаметно читать их.
             if (intent.SendMessage)
             {
                 bool readFailed = false;

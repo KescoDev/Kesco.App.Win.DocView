@@ -16,8 +16,8 @@ public static class SqlConnectionIdentity
         try
         {
             var builder = new SqlConnectionStringBuilder(actualConfiguration);
-            // All supported effective defaults as well as explicit values: aliases/order and
-            // absent-vs-explicit defaults normalize, different auth/options remain distinct.
+            // Все поддерживаемые действующие исходные и явные значения: псевдонимы, порядок
+            // и отсутствующие либо явные исходные значения нормализуются, разные способы подлинности и настройки различаются.
             var canonical = new StringBuilder(databaseKey).Append('\0');
             foreach (string key in builder.Keys.Cast<string>().Order(StringComparer.Ordinal))
             {

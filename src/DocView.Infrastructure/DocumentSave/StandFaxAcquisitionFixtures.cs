@@ -126,8 +126,8 @@ public sealed class StandFaxAcquisitionFixtures : IAsyncDisposable
                 try { await lease.DisposeAsync().ConfigureAwait(false); }
                 catch
                 {
-                    // Provider's existing bounded owned cleanup remains responsible. Never replace a durable
-                    // source acknowledgment/error with a temporary cleanup failure or delete persistent evidence.
+                    // Существующая ограниченная очистка поставщика с владельцем сохраняет ответственность. Не заменяем долговременное
+                    // подтверждение или ошибку источника временной ошибкой очистки и не удаляем постоянные доказательства.
                     try { logger.LogWarning("Standalone fax fixture temporary cleanup incomplete: {SourceId}", job.SourceId); } catch { }
                 }
         }

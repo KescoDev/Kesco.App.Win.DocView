@@ -164,7 +164,7 @@ public static class DocumentPropertyRules
             if (original.Persons.Count(x => derived.Contains(x.PersonId)) + draft.EditablePersonIds.Length > 1024)
                 errors.Add(DocumentPropertyIssue.InvalidPersons);
             if (personCount == 0) errors.Add(DocumentPropertyIssue.MissingPersons);
-            // Preserve the source passport exception only in the changed-property branch.
+            // Сохраняем исходное исключение паспорта только в ветви изменённого свойства.
             if (personCount == 1 && (candidate == before || candidate.TypeId != 2167)) confirmations.Add(DocumentPropertyIssue.SinglePerson);
         }
         if (Can(DocumentPropertyFields.Name) && facts.HasCustomName && candidate.Name.Length == 0 &&

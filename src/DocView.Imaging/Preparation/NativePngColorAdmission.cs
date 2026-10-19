@@ -66,18 +66,18 @@ internal static class NativePngColorAdmission
                 case Iend:
                     if (!data || dataBytes == 0 || count != 0 || source.Position != source.Length) throw new InvalidDataException("Invalid PNG native EOF.");
                     return geometry ?? throw new InvalidDataException("Missing PNG native geometry.");
-                case 0x70485973: // pHYs; actual density is separately read under the same guard.
+                case 0x70485973: // pHYs; фактическая плотность читается отдельно под той же защитой.
                     if (data || count != 9 || prefix[8] > 1) throw new UnsupportedDocumentFeaturesException();
-                    // An unequal unitless aspect has no representation in current native facts; never drop it as unknown DPI.
+                    // Неравное безразмерное соотношение сторон непредставимо в текущих собственных данных; не отбрасываем его как неизвестное DPI.
                     if (prefix[8] == 0 && Big(prefix) != Big(prefix[4..])) throw new UnsupportedDocumentFeaturesException();
                     break;
                 case 0x73524742: // sRGB
                     if (data || palette || count != 1 || prefix[0] > 3) throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x67414d41: // canonical gAMA
+                case 0x67414d41: // Каноническое gAMA.
                     if (data || palette || count != 4 || Big(prefix) != 45455) throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x6348524d: // canonical sRGB cHRM
+                case 0x6348524d: // Каноническое cHRM для sRGB.
                     ReadOnlySpan<uint> srgb = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
                     if (data || palette || count != 32) throw new UnsupportedDocumentFeaturesException();
                     for (int index = 0; index < srgb.Length; index++)
@@ -85,7 +85,7 @@ internal static class NativePngColorAdmission
                     break;
                 case 0x74455874: // tEXt
                 case 0x7a545874: // zTXt
-                case 0x69545874: // iTXt; metadata stays inert, no decompression/content logging.
+                case 0x69545874: // iTXt; метаданные не исполняются, не распаковываются, содержимое не журналируется.
                     break;
                 case 0x74494d45: // tIME
                     if (count != 7) throw new InvalidDataException("Invalid PNG native timestamp.");

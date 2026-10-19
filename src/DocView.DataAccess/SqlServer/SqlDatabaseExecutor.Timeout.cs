@@ -15,6 +15,6 @@ public sealed partial class SqlDatabaseExecutor
                 Guid.NewGuid(), operation, databaseKey, command.CommandType.ToString(), command.CommandTimeout,
                 command.CommandTimeout == DocView.Application.DatabaseAwareDeadline.CommandTimeoutSeconds ? "Default120" : "ExplicitOverride");
         }
-        catch { /* Diagnostics cannot change a command's execution/outcome. */ }
+        catch { /* Диагностика не может изменить выполнение или результат команды. */ }
     }
 }

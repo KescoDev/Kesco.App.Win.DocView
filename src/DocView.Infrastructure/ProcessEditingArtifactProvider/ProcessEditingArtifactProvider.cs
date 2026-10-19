@@ -206,7 +206,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetimeToken, artifact.ReaderLifetime, limit.Token);
         try
         {
-            // Lease gate comes first: a reader waiting on the global native budget is still cancellable/drainable by lease close.
+            // Сначала допуск аренды: чтение, ожидающее общего ограничения собственного механизма, всё ещё отменяется и завершается закрытием аренды.
             await artifact.EnterReaderAsync(linked.Token).ConfigureAwait(false); reading = true;
             await renderingGate.WaitAsync(linked.Token).ConfigureAwait(false); rendering = true;
             var crop = page.Crop;
@@ -451,7 +451,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
         await preparationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            // Stamp decodes have no artifact reader; still observe their process exit before disposing provider lifetime.
+            // Декодирование штампов не имеет читателя артефактов; всё равно наблюдаем выход их процесса до освобождения времени жизни поставщика.
             await renderingGate.WaitAsync().ConfigureAwait(false); renderingGate.Release();
             await worker.DisposeRenderSessionAsync().ConfigureAwait(false);
             ArtifactLease[] owned; lock (resourcesSync) { selections.Clear(); heldSelections.Clear(); owned = leases.Values.ToArray(); }
@@ -460,7 +460,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 try { await lease.DisposeAsync().ConfigureAwait(false); }
                 catch
                 {
-                    // Await the first owned release before one shutdown retry; never race two deletions of this artifact.
+                    // Ждём первого принадлежащего владельцу освобождения до одного повтора при остановке; два удаления артефакта не должны состязаться.
                     try { await lease.DisposeAsync().ConfigureAwait(false); }
                     catch (Exception error) { failures.Add(error); logger.LogWarning("Editing artifact close failed with {ExceptionType}", error.GetType().Name); }
                 }

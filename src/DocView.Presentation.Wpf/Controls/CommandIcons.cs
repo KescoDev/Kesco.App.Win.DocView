@@ -150,7 +150,7 @@ internal static class CommandIcons
     }
     private static Image Pencil59()
     {
-        // Vector geometry stays sharp at fractional/high DPI and uses system theme colors.
+        // Векторная геометрия остаётся чёткой при дробном или высоком DPI и использует системные цвета темы.
         var drawing = new DrawingGroup(); var outline = new Pen(SystemColors.ControlTextBrush, .8);
         drawing.Children.Add(new GeometryDrawing(SystemColors.HighlightBrush, outline, Geometry.Parse("M3,10 L10,3 L13,6 L6,13 Z")));
         drawing.Children.Add(new GeometryDrawing(SystemColors.ControlLightLightBrush, outline, Geometry.Parse("M3,10 L6,13 L2,14 Z")));

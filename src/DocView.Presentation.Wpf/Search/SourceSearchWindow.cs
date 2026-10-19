@@ -68,8 +68,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         categories.SelectionChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.Source, categories) || synchronizing || closing || childOpen || categories.SelectedItem is not TabItem { Tag: int id }) return;
-            // Finish the native/UIA selection callback before busy state disables its owning selector.
-            // A newer navigation supersedes this queued display-only request; no timer or polling is involved.
+            // Завершаем собственный обработчик выбора или обработчик UIA до отключения его селектора состоянием занятости.
+            // Новая навигация вытесняет этот ожидающий запрос одного отображения; таймеры и опрос не используются.
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
             if (closing || childOpen || controller.IsBusy || categories.SelectedItem is not TabItem { Tag: int current } || current != id) return;
             await controller.SelectCategoryAsync(id); Render(true);
@@ -84,8 +84,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
         checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
         options.ItemTemplate = new DataTemplate { VisualTree = checkbox };
-        // Observe state changes so keyboard, mouse and accessibility TogglePattern share the same workflow.
-        // Binding initialization is ignored; only a change from the detached row snapshot edits the query.
+        // Наблюдаем изменения состояния, чтобы клавиатура, мышь и доступный вспомогательным средствам TogglePattern использовали общий процесс.
+        // Инициализация привязки игнорируется; только отличие от отдельного снимка строки меняет запрос.
         RoutedEventHandler conditionChanged = async (_, args) =>
         {
             if (synchronizing || closing || childOpen || controller.IsBusy || args.OriginalSource is not CheckBox { DataContext: ConditionRow row } control) return;

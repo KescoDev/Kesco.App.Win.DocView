@@ -29,7 +29,7 @@ internal static class DetailPublicationDiagnostics
                 .FirstOrDefault(value => value.Key == "DocViewTiffBackend")?.Value ?? "UNKNOWN";
             string fingerprint = Convert.ToHexString(hash.GetHashAndReset());
             Guid operation = Guid.NewGuid();
-            // Only existing reviewed primitive fields cross the protected logger. JSON remains subject to redaction.
+            // Через защищённое журналирование проходят только существующие проверенные простые поля. JSON по-прежнему требует сокрытия закрытых данных.
             logger.LogDebug("Detail WPF receipt {OperationId}: {Operation}, {Stage}, {Mode}, generation {Generation}, image {ImageId}, page {PageIndex}, item {ItemId}, revision {State}, {Width}x{Height}, {DiagnosticFingerprint}, {Provider}, frozen {Enabled}, start {StartTick}, frequency {Frequency}",
                 operation, "DetailWpfPublicationV1", "Publication", surface, generation, imageId, pageIndex, pageId, revision,
                 bitmap.PixelWidth, bitmap.PixelHeight, fingerprint, backend, bitmap.IsFrozen, Stopwatch.GetTimestamp(), Stopwatch.Frequency);

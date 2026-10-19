@@ -56,7 +56,7 @@ internal sealed class DocumentLinksWindow : Window
         if (editor is not null)
         {
             create = DialogCaptions.Static(new Button { Content = "Создать связь…", Height = 23 }, ContentControl.ContentProperty); AutomationProperties.SetAutomationId(create, "Links.Create");
-            // View owns the workflow task as well as the command: deactivation by its chooser must not close the popup.
+            // View владеет задачей процесса вместе с командой: деактивация его формой выбора не должна закрывать всплывающее окно.
             create.Click += async (_, _) => await RunMutationAsync(() => editor.CreateCommand.ExecuteAsync());
             DockPanel.SetDock(create, Dock.Bottom); panel.Children.Add(create); editor.PropertyChanged += Changed; editor.CreateCommand.CanExecuteChanged += CommandAvailability;
         }
@@ -69,8 +69,8 @@ internal sealed class DocumentLinksWindow : Window
         DialogCaptions.Name(tree, "Связи документа");
         var style = new Style(typeof(TreeViewItem));
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderProperty, new Binding(nameof(DocumentLinkPopupNode.Caption))));
-        // The standard TreeViewItem measures its header Auto column with infinite width.
-        // Bound the existing wrapped caption inside this fixed-width popup; keep scrolling for deeper levels.
+        // Стандартный TreeViewItem измеряет столбец Auto заголовка с бесконечной шириной.
+        // Ограничиваем существующую переносимую подпись в этом всплывающем окне фиксированной ширины; сохраняем прокрутку глубоких уровней.
         var caption = LegacyParityVisuals.WrappedCaption();
         caption.VisualTree.SetValue(TextBlock.MaxWidthProperty, 230d);
         style.Setters.Add(new Setter(HeaderedItemsControl.HeaderTemplateProperty, caption));

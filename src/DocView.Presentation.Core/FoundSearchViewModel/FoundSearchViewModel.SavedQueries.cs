@@ -39,7 +39,7 @@ public sealed partial class FoundSearchViewModel
         var source = OpenedQuery is null ? null : await savedQueries.ReadAsync(OpenedQuery.Id, token);
         bool changed = OpenedQuery is not null && source != OpenedQuery;
         SavedItems = page.Items; SavedOffset = offset; SavedHasMore = page.HasMore;
-        // Do not silently rebase a stale editor onto another session's XML and thereby authorize overwriting it.
+        // Не переносим устаревший редактор незаметно на XML другого сеанса, разрешая тем самым его перезапись.
         if (changed) OpenedQuery = null;
         SavedRequiresReconciliation = false; pendingOverwrite = null; pendingDelete = null;
         SavedStatus = changed ? "Открытый запрос изменён или удалён. Откройте его заново; редактор сохранён." : "Список сохранённых запросов обновлён.";
@@ -83,7 +83,7 @@ public sealed partial class FoundSearchViewModel
             SavedStatus = "Запрос с таким именем уже существует. Подтвердите его перезапись или измените имя."; return;
         }
         if (receipt.Outcome != SavedQueryOutcome.Completed) { SavedStatus = DescribeSavedOutcome(receipt.Outcome); return; }
-        // A committed snapshot is retained even if the following list read is cancelled or fails.
+        // Зафиксированный снимок сохраняется даже при отмене или ошибке последующего чтения списка.
         OpenedQuery = new(receipt.Id!.Value, request.Name, request.Xml); SavedWriteVersion++; SavedRequiresReconciliation = true;
         await ReadSavedAsync(0, token); SavedStatus = "Запрос сохранён.";
     }

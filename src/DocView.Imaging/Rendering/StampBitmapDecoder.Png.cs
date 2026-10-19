@@ -31,7 +31,7 @@ public static partial class StampBitmapDecoder
             if (Crc32.HashToUInt32(bytes.Slice(offset + 4, length + 4)) != Big(bytes, offset + 8 + length) ||
                 (chunks == 1 && kind != 0x49484452)) throw new UnsupportedDocumentFeaturesException();
             if (data && kind != 0x49444154) dataEnded = true;
-            // Structural/appearance chunks are unique; only data and inert text chunks may repeat.
+            // Структурные блоки и блоки оформления уникальны; повторяться могут только данные и неисполняемые текстовые блоки.
             if (kind is not (0x49444154 or 0x74455874 or 0x7A545874 or 0x69545874) && !seen.Add(kind))
                 throw new UnsupportedDocumentFeaturesException();
             switch (kind)
@@ -62,7 +62,7 @@ public static partial class StampBitmapDecoder
                     }))
                         throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x70485973: // pHYs: units must be metres, never an inferred screen density.
+                case 0x70485973: // pHYs: единицы должны быть метрами, а не предполагаемой плотностью экрана.
                     if (data || length != 9 || payload[8] != 1) throw new UnsupportedDocumentFeaturesException();
                     horizontal = Big(payload, 0); vertical = Big(payload, 4);
                     if (horizontal == 0 || vertical == 0) throw new UnsupportedDocumentFeaturesException();
@@ -74,7 +74,7 @@ public static partial class StampBitmapDecoder
                     if (data || paletteEntries > 0 || length != 4 || Big(payload, 0) != 45455)
                         throw new UnsupportedDocumentFeaturesException();
                     break;
-                case 0x6348524D: // cHRM: canonical sRGB primaries and white point.
+                case 0x6348524D: // cHRM: канонические основные цвета sRGB и точка белого.
                     ReadOnlySpan<uint> srgb = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
                     if (data || paletteEntries > 0 || length != 32) throw new UnsupportedDocumentFeaturesException();
                     for (int i = 0; i < srgb.Length; i++)

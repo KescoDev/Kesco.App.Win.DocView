@@ -86,7 +86,7 @@ internal sealed partial class NativeFaxDesktop(Window parent, int actor, int fol
         public async ValueTask<FaxRights> ReadAsync(int currentActor, int faxId, FaxDirection currentDirection, CancellationToken token)
         {
             var ordinary = await existing.ReadAsync(currentActor, faxId, currentDirection, token).ConfigureAwait(false);
-            // Directory and send-provider failures must not disable the original independent save/mail/property envelope.
+            // Ошибки справочника и поставщика отправки не должны отключать исходный независимый контур сохранения, почты и свойств.
             if (!ordinary.Read) return ordinary;
             try
             {

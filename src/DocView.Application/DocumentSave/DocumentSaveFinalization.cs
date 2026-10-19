@@ -110,7 +110,7 @@ public sealed class DocumentSaveFinalization(IDocumentSaveFinalizationStore stor
                 current = Next(await store.AssociateFaxAsync(request, content.Identities, current, linked.Token).ConfigureAwait(false));
                 completed |= DocumentSaveRequiredSteps.FaxAssociation;
             }
-            // A verified final response survives late cancellation; it must not be turned into an unconfirmed mutation.
+            // Проверенный окончательный ответ переживает позднюю отмену; его нельзя превращать в неподтверждённое изменение.
             return completed;
         }
         catch (Exception error)

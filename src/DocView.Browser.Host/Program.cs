@@ -105,7 +105,7 @@ internal static class Program
         }
         finally
         {
-            // Native disposal may stall, but only the parent-owned process can be affected.
+            // Освобождение собственного механизма может зависнуть, но затронет только процесс, принадлежащий родителю.
             window?.DisposeBrowser(); window?.Close(); notices.Writer.TryComplete();
             try { await writer; } catch { state.ExitCode = 1; }
             if (droppedDiagnostics > 0) Console.Error.WriteLine("DroppedBrowserDiagnostics=" + droppedDiagnostics);

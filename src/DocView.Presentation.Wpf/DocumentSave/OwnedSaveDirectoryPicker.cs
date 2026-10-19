@@ -76,7 +76,7 @@ internal sealed class OwnedSaveDirectoryPicker(Window owner, PagedSaveDirectoryV
     {
         if (!stopping) { stopping = true; lifetime.Cancel(); }
         if (active is { } operation) await operation;
-        // A failed child cleanup retains ownership and is retried here; never claim parent closure over a live child.
+        // Ошибка очистки дочернего элемента сохраняет владение и повторяется здесь; не объявляем закрытие родителя при живом ребёнке.
         if (child is { } retained) { await retained.CloseOwnedAsync(); child = null; }
         lifetime.Dispose();
     }

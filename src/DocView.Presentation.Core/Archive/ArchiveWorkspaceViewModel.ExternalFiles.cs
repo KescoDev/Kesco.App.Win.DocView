@@ -107,7 +107,7 @@ public sealed partial class ArchiveWorkspaceViewModel
             if (!previous.TryGetValue(entry.FullPath, out var existing) || existing.IsDirectory != entry.IsDirectory) return entry;
             existing.File = entry.File; return existing;
         }).ToArray();
-        // Scanner directories are an eager tree, independent of the selected folder's bounded file page.
+        // Каталоги сканера образуют заранее загружаемое дерево независимо от ограниченной страницы файлов выбранной папки.
         bool scannerDirectory = externalRoots.Where(node => node.Kind == LegacyWorkspaceContext.Scaner)
             .Any(node => node.DirectoryNode is { } scanner &&
                 (string.Equals(path, scanner.FullPath, StringComparison.OrdinalIgnoreCase) ||

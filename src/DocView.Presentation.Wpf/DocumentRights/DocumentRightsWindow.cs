@@ -54,7 +54,7 @@ internal sealed class DocumentRightsWindow : Window, IOwnedLookupWindow
     protected override async void OnClosing(CancelEventArgs args)
     {
         base.OnClosing(args); if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        // Even an already completed drain must leave the current Closing event before the final Close.
+        // Даже уже завершённое ожидание должно выйти из текущего события Closing до окончательного Close.
         try { await viewModel.DisposeAsync(); } finally { await Dispatcher.InvokeAsync(() => { allowClose = true; Close(); }); }
     }
     private sealed class Offset(int delta) : IValueConverter

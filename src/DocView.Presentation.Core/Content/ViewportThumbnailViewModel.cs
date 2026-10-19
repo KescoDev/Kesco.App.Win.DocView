@@ -158,8 +158,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 if (row.Frame is { } ready && loadedImage is { } prepared && prepared.TryRotation(row.PageIndex, out int stored))
                 {
                     var key = new DocumentRenditionKey(context,image,row.PageIndex,ThumbnailProfile.Width,ThumbnailProfile.Height,(stored+offset)%4,DocumentRenderPurpose.Thumbnail);
-                    // A stored-orientation row is a canonical source even after LRU eviction.
-                    // A derived row may already have been downsampled: never rotate it again.
+                    // Строка с сохранённой ориентацией остаётся каноническим источником даже после вытеснения из LRU.
+                    // Производная строка уже могла быть уменьшена: не поворачиваем её повторно.
                     if (row.ViewQuarterTurns == 0) cache.Put(key with { QuarterTurns = stored }, ready);
                     row.Apply(TryCachedFrame(key,stored,out var rotated) ? rotated : null);
                 }
@@ -181,7 +181,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             "Thumbnail admission image {ImageId}, context {ContextKind}, source {SourceIdentity}, bytes {ExpectedBytes}, pages {ExpectedPages}, modified {SourceRevision}, purpose {Purpose}, generation {Generation}, visible {VisiblePages}, decision {RetryDecision}, failure {FailureClassification}, suppressed {SuppressedCount}",
             image.ImageId, context.GetType().Name, sourceIdentity, image.Bytes, image.Pages, image.ModifiedAt, "Thumbnail", generation,
             string.Join(',', pages), imageFailure is null && next.Any(row => row.Error.Length == 0 && row.Frame is null) ? "LoadMissing" : "RetainOrSuppress", imageFailure?.Classification ?? failures.Values.FirstOrDefault()?.Classification ?? "None", suppressed); } catch { }
-        // Cancel may resume the pump inline: publish the entire new demand first.
+        // Cancel может возобновить обработку прямо в вызове: сначала публикуем весь новый запрос.
         if (cancelRead) supersededRead?.Cancel();
         Changed();
         if (!busy) { busy = true; pump = PumpAsync(); }
@@ -192,7 +192,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     {
         using var registration = token.Register(() =>
         {
-            // Superseded callers no longer own a retained in-flight page.
+            // Вытесненные вызывающие больше не владеют сохранённой загружаемой страницей.
             if (ReferenceEquals(completion, requested)) { try { currentRead?.Cancel(); } catch (ObjectDisposedException) { } }
             requested.TrySetCanceled(token);
         });
@@ -273,15 +273,15 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         if (!TryCachedFrame(key, prepared.Rotation(page), out var frame))
         {
             DecodeCount++;
-            // Keep only the stored-orientation source in the existing bounded LRU. Derived
-            // view pixels belong to the row, so repeated turns cannot accumulate resampling.
+            // В существующем ограниченном LRU храним только источник с сохранённой ориентацией. Производные
+            // пиксели просмотра принадлежат строке, поэтому повторные повороты не накапливают изменения размера.
             var canonical = await content.RenderThumbnailAsync(prepared, page, 0, token);
             token.ThrowIfCancellationRequested();
             cache.Put(key with { QuarterTurns = prepared.Rotation(page) }, canonical);
             frame = rotation == 0 ? canonical : ThumbnailRasterRotation60.Rotate(canonical, rotation);
             if (rotation != 0) RasterRotationCount++;
         }
-        // The cache holds only file pixels: signatures/artwork can change without a new image revision.
+        // Кэш хранит только пиксели файла: подписи и оформление могут меняться без новой версии изображения.
         return frame!;
     }
     /// <summary>Обновляет намерение страницы одного текущего изображения, не выводя из обращения другие строки или их записи кэша.</summary>

@@ -54,7 +54,7 @@ internal sealed class StartupNewsWindow : Window
     internal Task CloseOwnedAsync() => closing ??= CloseCoreAsync();
     private async Task CloseCoreAsync()
     {
-        await Task.Yield(); // Install the owned close task before synchronous Closed handlers.
+        await Task.Yield(); // Устанавливаем принадлежащую владельцу задачу закрытия до синхронных обработчиков Closed.
         lifetime.Cancel(); IsEnabled = false; await initial;
         if (browser is not null) { await browser.DisposeAsync(); content.Content = null; browser = null; }
         lifetime.Dispose(); allowClose = true; Close();

@@ -69,7 +69,7 @@ public sealed partial class SkiaRasterPageDecoder : IRasterPageDecoder, INativeR
             {
                 using var pixmap = new SKPixmap(info, inputPin.AddrOfPinnedObject(), checked(decoded.Width * 4));
                 using var image = SKImage.FromPixels(pixmap) ?? throw new NotSupportedException("Raster image unavailable.");
-                // Raw decoder pixels → declared orientation → selected crop/flips → user rotation → fitted viewport.
+                // Исходные пиксели декодера → объявленная ориентация → выбранные обрезка и отражения → поворот пользователя → вписанная область просмотра.
                 (double X, double Y) Map(double x, double y)
                 {
                     x *= (double)source.Width / decoded.Width; y *= (double)source.Height / decoded.Height;

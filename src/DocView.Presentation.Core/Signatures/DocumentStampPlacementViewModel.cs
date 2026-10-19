@@ -44,7 +44,7 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
             frame.StampView is not { } geometry || geometry.PageIndex != page.Page - 1 || frame.PageCount < page.Page)
             throw new ArgumentException("Stamp placement requires matching source geometry and review.");
         geometry.Validate();
-        // Validate physical extent once before allowing pointer motion or exposing the borrowed pixels.
+        // Однократно проверяем физические размеры до разрешения движения указателя или предоставления заимствованных пикселей.
         _ = StampGeometry.BitmapToPage(geometry.Page, draft.Bitmap, new(0, 0, geometry.QuarterTurns * 90, 0));
         this.draft = draft; this.page = page; view = geometry;
         if (geometry.QuarterTurns * 90 != page.Rotation)

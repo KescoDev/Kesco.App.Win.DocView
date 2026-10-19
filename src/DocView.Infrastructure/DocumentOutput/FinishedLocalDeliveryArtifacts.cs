@@ -77,7 +77,7 @@ internal sealed class FinishedLocalDeliveryArtifacts : IArchiveMailFinishedHold
         }
         catch (OperationCanceledException) { result.Issue = DeliveryIssue.Cancelled; }
         catch (Exception) { result.Issue = DeliveryIssue.PreparationFailed; }
-        // Partial acquisition is transferred as a refused owner, so the coordinator retains every cleanup target.
+        // Частичное получение передаётся как владелец с отказом, чтобы координатор сохранил все цели очистки.
         result.Artifacts = artifacts.ToImmutable(); return result;
     }
 

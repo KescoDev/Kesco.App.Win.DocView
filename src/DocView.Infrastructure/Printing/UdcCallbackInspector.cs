@@ -43,7 +43,7 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
                 error is DocumentSaveOperationException refusal ? refusal.Issue.ToString() : error is DeliveryRefusalException dependency ? dependency.Issue.ToString() :
                 error is OperationCanceledException ? "Cancelled" : error is null ? "None" : "DependencyFailed");
         }
-        catch { /* Diagnostics cannot orphan an inspected original handle. */ }
+        catch { /* Диагностика не может оставить исследованный исходный дескриптор без владельца. */ }
     }
 
     private async ValueTask<InspectedUdcOutput> InspectCoreAsync(UdcPendingJob pending, string callbackPath, CancellationToken token, Action<string> phase)
@@ -84,7 +84,7 @@ public sealed class UdcCallbackInspector(NativePrintProcess worker, ProcessEditi
             await using var inspected = await provider.OpenImportAsync(registration.Selection, deadline.Token).ConfigureAwait(false);
             if (inspected.PreferredOutput != EditingOutputFormat.Tiff || inspected.NativePages.Length is <= 0 or > DocumentEditingState.MaximumPages)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
-            // Same original job/content gives the same callback version after restart; another intent remains separate.
+            // Те же исходные задание и содержимое дают ту же версию обратного вызова после перезапуска; другое намерение остаётся отдельным.
             phase("BindVersion");
             byte[] identity = SHA256.HashData(Encoding.UTF8.GetBytes(pending.IntentId.ToString("N") + ":" + inspected.Sha256));
             var request = new UdcReturnRequest(pending.IntentId, pending.ActorId, new Guid(identity.AsSpan(0, 16)),

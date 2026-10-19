@@ -68,7 +68,7 @@ internal sealed class PdfSourceGeometry
         matrix.E -= crop.X; matrix.F -= crop.Y;
         if (crop.FlipX) { matrix.A = -matrix.A; matrix.C = -matrix.C; matrix.E = crop.Width - matrix.E; }
         if (crop.FlipY) { matrix.B = -matrix.B; matrix.D = -matrix.D; matrix.F = crop.Height - matrix.F; }
-        // PDF output points up; normalized editor coordinates point down.
+        // Координаты вывода PDF направлены вверх, нормализованные координаты редактора — вниз.
         matrix.B = -matrix.B; matrix.D = -matrix.D; matrix.F = crop.Height - matrix.F;
         return matrix;
     }

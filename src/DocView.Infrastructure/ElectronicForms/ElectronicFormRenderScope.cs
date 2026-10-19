@@ -37,7 +37,7 @@ public sealed class ElectronicFormRenderScope : IDisposable
         }
         catch
         {
-            // This constructor created the unique empty ACL-protected directory; no worker was dispatched.
+            // Этот конструктор создал уникальный пустой каталог с защитой ACL; рабочий процесс не отправлялся.
             var owned = new DirectoryInfo(Directory);
             if ((owned.Attributes & FileAttributes.ReparsePoint) != 0 || owned.EnumerateFileSystemInfos().Any(file => file.Name != "scope.json" || (file.Attributes & FileAttributes.ReparsePoint) != 0))
                 throw new IOException("Renderer construction cleanup debt.");

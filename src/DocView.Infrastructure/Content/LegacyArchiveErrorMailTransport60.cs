@@ -35,7 +35,7 @@ public sealed class LegacyArchiveErrorMailTransport60 : IErrorEmailTransport
         using var client = new SmtpClient { Timeout = 10000 };
         await client.ConnectAsync(host, 25, SecureSocketOptions.None, token).ConfigureAwait(false);
         await client.SendAsync(message, token).ConfigureAwait(false);
-        // SendAsync acknowledgement is delivery success. Disconnect failure must not create an ambiguous retry.
+        // Подтверждение SendAsync означает успешную доставку. Ошибка отключения не должна создавать неоднозначный повтор.
         try { await client.DisconnectAsync(true, token).ConfigureAwait(false); }
         catch (Exception error) when (error is IOException or MailKit.ProtocolException or OperationCanceledException) { }
     }

@@ -36,7 +36,7 @@ public sealed partial class DocumentSaveRemainders
                 if (openCopies.Values.Any(copy => copy.Owns(candidate)) ||
                     slots.Values.Any(value => ReferenceEquals(value.Lease, candidate) || value.CopyCandidates.Any(lease => ReferenceEquals(lease, candidate))))
                     throw new InvalidDataException("Copy preparation returned an already owned lease.");
-                slot.CopyCandidates.Add(candidate); // Retain before validation/cancellation can lose ownership.
+                slot.CopyCandidates.Add(candidate); // Сохраняем до возможной потери владения при проверке или отмене.
             }
             var output = new DocumentSaveArtifact(candidate.Id, candidate.PreferredOutput, candidate.NativePages.Length,
                 candidate.Bytes, candidate.Sha256); output.Validate();

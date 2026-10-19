@@ -28,7 +28,7 @@ public static class PdfNativePageEditing
         try
         {
             var actual = PdfNativeGeometry.Read(page);
-            // Import may materialize inherited direct boxes; compare effective semantics against the inspected source.
+            // Импорт может материализовать унаследованные непосредственные рамки; сравниваем действующий смысл с исследованным источником.
             if (actual.QuarterTurns != prepared.Pdf.QuarterTurns || actual.EffectiveBox != prepared.Pdf.EffectiveBox ||
                 fpdfview.FPDF_GetPageWidthF(page) != prepared.Width || fpdfview.FPDF_GetPageHeightF(page) != prepared.Height)
                 throw new FileMetadataMismatchException();
@@ -75,7 +75,7 @@ public static class PdfNativePageEditing
         if (objects < 0) throw new InvalidDataException("Invalid native PDF content count.");
         if (objects != 0 && fpdf_transformpage.FPDFPageTransFormWithClip(page, matrix, clip) == 0)
             throw new UnsupportedDocumentFeaturesException();
-        // No-content/no-layer pages are blank; their geometry can change without fabricating a content stream.
+        // Страницы без содержимого и слоёв пусты; их геометрию можно менять без создания вымышленного потока содержимого.
         fpdf_edit.FPDFPageSetRotation(page, 0);
         fpdf_transformpage.FPDFPageSetMediaBox(page, 0, 0, clip.Right, clip.Top);
         fpdf_transformpage.FPDFPageSetCropBox(page, 0, 0, clip.Right, clip.Top);

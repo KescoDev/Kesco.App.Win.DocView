@@ -120,7 +120,7 @@ internal sealed partial class FoundSearchWindow
                     {
                         var pick = Button("Выбрать из справочника…", "Pick." + field.Attribute, async () =>
                         {
-                            // The picker edits a detached draft; cancel leaves the original field and criterion intact.
+                            // Форма выбора меняет отдельный черновик; отмена сохраняет исходное поле и критерий нетронутыми.
                             var chosen = await LookupWindow.PickAsync(this, lookupFactory(lookup.Kind, text.Text, lookup.Format, lookup.Multiple));
                             if (!closing && chosen is not null) text.Text = chosen;
                         });

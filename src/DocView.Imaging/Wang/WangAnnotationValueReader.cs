@@ -24,8 +24,8 @@ public static class WangAnnotationValueReader
     public static WangAnnotationValues Read(WangAnnotationEnvelope original, int sourceCodePage, CancellationToken token = default)
     {
         var values = ReadCore(original, sourceCodePage, token);
-        // User-selected compatibility policy: strict UTF-8 first, then Windows-1251 only on a text decoding failure.
-        // Re-read the entire tag with one encoding so rendering and subsequent targeted edits stay consistent.
+        // Правило совместимости пользователя: сначала строгий UTF-8, затем Windows-1251 только при ошибке декодирования текста.
+        // Повторно читаем весь тег в одной кодировке для согласованности отрисовки и последующих целевых изменений.
         if (sourceCodePage == 65001 && original.Issue == WangAnnotationEnvelopeIssue.None &&
             (values.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding) ||
              values.Marks.Any(mark => mark.Issues.Contains(WangAnnotationValueIssue.UnsupportedEncoding))))
@@ -75,11 +75,11 @@ public static class WangAnnotationValueReader
                     mark.Points = Points(bytes.Span, mark.Issues, token); break;
                 case "OiAnoDat" when mark.Attributes?.Kind is 1 or 2 or 7 or 10 or 12:
                     mark.Rotation = Rotation(bytes.Span, mark.Issues, token); break;
-                // Legacy ignores OiAnoDat for a rectangular marker. Preserve its bytes in Records;
-                // interpreting this payload as rotation would change the legacy marker geometry.
+                // Прежняя система игнорирует OiAnoDat прямоугольного маркера. Сохраняем его байты в Records;
+                // толкование этого содержимого как поворота изменило бы прежнюю геометрию маркера.
                 case "OiAnoDat" when mark.Attributes?.Kind is 6:
                     break;
-                // Resource bytes stay inert in their original record. A renderer must separately inspect capability.
+                // Байты ресурсов остаются неисполняемыми в исходной записи. Модуль отрисовки должен отдельно проверить поддержку.
                 case "OiDIB": case "OiFilNam": break;
                 default: mark.Issues.Add(WangAnnotationValueIssue.UnknownNamedBlock); break;
             }

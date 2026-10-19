@@ -115,7 +115,7 @@ internal sealed class LegacyCookieBrowser : WebBrowser
         public void WindowClosing(bool child, ref bool cancel)
         {
             owner.ScriptCloseRequested?.Invoke(child);
-            // The embedded host belongs to the desktop, not to a frame. Cookie close is read before teardown.
+            // Встроенный узел принадлежит рабочему столу, а не кадру. Признак закрытия в Cookie читается до завершения работы.
             owner.PageClosing?.Invoke(owner, EventArgs.Empty); cancel = true;
         }
         public void NewWindow3(ref object dispatch, ref bool cancel, uint flags, string context, string address)
@@ -137,8 +137,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
     }
     protected override void WndProc(ref Message message)
     {
-        // WebBrowser deliberately rejects Control.UseWaitCursor. Keep this cursor local
-        // to the embedded native view, without changing the application's DB cursor.
+        // WebBrowser намеренно отвергает Control.UseWaitCursor. Ограничиваем курсор встроенным
+        // собственным представлением без изменения курсора базы данных приложения.
         if (message.Msg == 0x20)
         {
             bool wait = IsLoading || IsDesktopWaiting;
@@ -147,8 +147,8 @@ internal sealed class LegacyCookieBrowser : WebBrowser
             ReportCursor(wait);
             return;
         }
-        // Exact ExtendedBrowserControl.WndProc/WBWantsToClose source path.
-        // Read Document.Cookie before forwarding the native destroy notification.
+        // Точный исходный путь ExtendedBrowserControl.WndProc/WBWantsToClose.
+        // Читаем Document.Cookie до передачи собственного уведомления об уничтожении.
         if (!Disposing && !IsDisposed && message.Msg == 0x210 && (message.WParam.ToInt64() & 0xffff) == 2)
             PageClosing?.Invoke(this, EventArgs.Empty);
         base.WndProc(ref message);

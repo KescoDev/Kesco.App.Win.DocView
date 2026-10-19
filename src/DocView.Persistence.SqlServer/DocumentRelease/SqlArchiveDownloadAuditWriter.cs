@@ -32,7 +32,7 @@ public sealed class SqlArchiveDownloadAuditWriter(INonTransactionalDatabaseExecu
         parameters.Add("@CompName", request.MachineName, DbType.String, size: DocumentReleaseAuditRequest.MaximumMachineLength);
         parameters.Add("@Path", request.DestinationDirectory, DbType.String, size: DocumentReleaseAuditRequest.MaximumDirectoryLength);
         parameters.Add("@Reason", request.Reason.AuditValue, DbType.String, size: DocumentReleaseAuditRequest.MaximumReasonLength);
-        // No reliable rollback inference is possible from an unclassified exception after executor entry.
+        // Неклассифицированное исключение после входа в исполнитель не позволяет надёжно сделать вывод об откате.
         try
         {
             var rows = await executor.ExecuteNonAtomicAsync<DocumentReleaseScalarRow>("Release.ArchiveAudit", Sql, parameters, token).ConfigureAwait(false);
