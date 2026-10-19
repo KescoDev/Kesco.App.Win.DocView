@@ -1,0 +1,250 @@
+{
+  "Status": "COMPLETE_WITHIN_AUTHORIZED_SCOPE",
+  "SourceCommit": "63a2a4b868c2269393589715440880b94f64a999",
+  "ComparisonBase": "e22072d9",
+  "CSharpFilesChecked": 1417,
+  "CSharpFilesChanged": 1363,
+  "Summaries": {
+    "Checked": 9383,
+    "Translated": 9380,
+    "Files": 1340,
+    "AlreadyRussianUnchanged": 3,
+    "PendingEnglish": 0,
+    "XmlValid": true,
+    "XmlTagsAndCrefPreserved": true,
+    "StageReferences": 0
+  },
+  "MethodComments": {
+    "Checked": 1186,
+    "Files": 436,
+    "Translated": 1166,
+    "TechnicalExceptions": [
+      {
+        "File": "src/DocView.Imaging.Rasterization/Annotations/Bidi/Vendor/Bidi.cs",
+        "Index": 49,
+        "Start": 22390,
+        "Length": 71,
+        "Line": 552,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "mapX9",
+        "Text": "//return index < _X9Map.Length ? _X9Map[index] : _originalTypes.Length;"
+      },
+      {
+        "File": "src/DocView.Imaging/Preparation/NativePngColorAdmission.cs",
+        "Index": 2,
+        "Start": 5554,
+        "Length": 7,
+        "Line": 74,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Inspect",
+        "Text": "// sRGB"
+      },
+      {
+        "File": "src/DocView.Imaging/Preparation/NativePngColorAdmission.cs",
+        "Index": 5,
+        "Start": 6446,
+        "Length": 7,
+        "Line": 86,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Inspect",
+        "Text": "// tEXt"
+      },
+      {
+        "File": "src/DocView.Imaging/Preparation/NativePngColorAdmission.cs",
+        "Index": 6,
+        "Start": 6487,
+        "Length": 7,
+        "Line": 87,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Inspect",
+        "Text": "// zTXt"
+      },
+      {
+        "File": "src/DocView.Imaging/Preparation/NativePngColorAdmission.cs",
+        "Index": 8,
+        "Start": 6673,
+        "Length": 7,
+        "Line": 90,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Inspect",
+        "Text": "// tIME"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 1,
+        "Start": 2322,
+        "Length": 7,
+        "Line": 39,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// IHDR"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 2,
+        "Start": 3166,
+        "Length": 7,
+        "Line": 49,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// PLTE"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 3,
+        "Start": 3597,
+        "Length": 7,
+        "Line": 55,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// tRNS"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 5,
+        "Start": 4598,
+        "Length": 7,
+        "Line": 70,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// sRGB"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 6,
+        "Start": 4801,
+        "Length": 7,
+        "Line": 73,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// gAMA"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 8,
+        "Start": 5545,
+        "Length": 7,
+        "Line": 83,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// IDAT"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 9,
+        "Start": 5768,
+        "Length": 7,
+        "Line": 87,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// IEND"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 10,
+        "Start": 6000,
+        "Length": 7,
+        "Line": 91,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// tEXt"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 11,
+        "Start": 6041,
+        "Length": 7,
+        "Line": 92,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// zTXt"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 12,
+        "Start": 6082,
+        "Length": 7,
+        "Line": 93,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// iTXt"
+      },
+      {
+        "File": "src/DocView.Imaging/Rendering/StampBitmapDecoder.Png.cs",
+        "Index": 13,
+        "Start": 6123,
+        "Length": 7,
+        "Line": 94,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "DecodePng",
+        "Text": "// tIME"
+      },
+      {
+        "File": "src/DocView.Presentation.Wpf/Acquisition/WiaScannerOperations.cs",
+        "Index": 0,
+        "Start": 1597,
+        "Length": 35,
+        "Line": 33,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Execute",
+        "Text": "// WiaDeviceType.ScannerDeviceType."
+      },
+      {
+        "File": "src/DocView.Presentation.Wpf/Acquisition/WiaScannerOperations.cs",
+        "Index": 1,
+        "Start": 1773,
+        "Length": 20,
+        "Line": 35,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Execute",
+        "Text": "// WIA_DIP_DEV_NAME."
+      },
+      {
+        "File": "src/DocView.Presentation.Wpf/Acquisition/WiaScannerOperations.cs",
+        "Index": 3,
+        "Start": 5295,
+        "Length": 25,
+        "Line": 82,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "Execute",
+        "Text": "// WIA_ERROR_PAPER_EMPTY."
+      },
+      {
+        "File": "src/DocView.Presentation.Wpf/VisualTheme/ExperimentalVisualTheme.cs",
+        "Index": 3,
+        "Start": 5547,
+        "Length": 20,
+        "Line": 78,
+        "Kind": "SingleLineCommentTrivia",
+        "Owner": "WindowLoaded",
+        "Text": "// DWMWCP_ROUNDSMALL"
+      }
+    ],
+    "PendingEnglishProse": 0,
+    "StageReferences": 0
+  },
+  "ExecutableTokensIncludingLiteralsUnchanged": true,
+  "TextOutsideSummaryAndMethodCommentsUnchanged": true,
+  "SourceLinksChecked": 41,
+  "Subagents": {
+    "Count": 3,
+    "Model": "gpt-6.1-sol",
+    "ReasoningEffort": "low",
+    "SummaryCommits": [
+      "e938de04546f16c3ebe63e50d9c09a8fe3533c3d",
+      "ac0de65bc0e42259c1e21fba02c3fc88fe07c69a",
+      "790ff9f3"
+    ],
+    "MethodCommentCommits": [
+      "86cae29bf0d4a5090b21689eed81d528261e90cf",
+      "a5977f08fae81c5d6cc9072a9adeeefffd13dba7",
+      "65a9abe2"
+    ],
+    "Integration": "ordinary merge, disjoint worktree file ownership"
+  },
+  "ExcludedProtectedBasenames": [
+    "DocumentEditingHostService.cs"
+  ],
+  "RuntimeTests": "NOT_RUN: comment-only changes; Roslyn token equality verified",
+  "GuiSqlMailActions": "NOT_RUN"
+}
