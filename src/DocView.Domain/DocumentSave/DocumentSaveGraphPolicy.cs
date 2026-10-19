@@ -2,13 +2,13 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Captures a save-only metadata recipe from an exact editing snapshot without mutating its graph or history.</summary>
+/// <summary>Фиксирует описание метаданных только для сохранения из точного снимка редактора без изменения графа и истории.</summary>
 /// <remarks>Called by the shared editing consumer for B13 preparation. Stable included page IDs determine output
 /// order; original annotation snapshots remain attached only to those pages. Output choices/crop are detached
 /// recipes, not dirty checkpoints, native-fidelity proof or server authority. No bitmap or file is allocated.</remarks>
 public static partial class DocumentSaveGraphPolicy
 {
-    /// <summary>Selects included pages and applies the captured native-coordinate fragment and output choices.</summary>
+    /// <summary>Выбирает включённые страницы и применяет зафиксированные фрагмент в исходных координатах и параметры вывода.</summary>
     public static DocumentEditingSnapshot Capture(DocumentEditingSnapshot source, DocumentSaveSelection selection)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(selection); selection.Validate();

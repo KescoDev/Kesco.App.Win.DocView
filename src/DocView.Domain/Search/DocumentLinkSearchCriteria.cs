@@ -1,19 +1,19 @@
 namespace DocView.Domain;
 
-/// <summary>Searches bases/results of one selected document, directly or through all authorized link levels.</summary>
+/// <summary>Ищет основания и результаты выбранного документа напрямую или по всем разрешённым уровням связей.</summary>
 public sealed class DocumentRelationCriterion : DocumentCriterion
 {
-    /// <summary>Positive selected document identity, preserved from the legacy ID attribute.</summary>
+    /// <summary>Положительный идентификатор выбранного документа из прежнего атрибута ID.</summary>
     public int DocumentId { get; }
-    /// <summary>Results may be bases of the selected document.</summary>
+    /// <summary>Результаты могут быть основаниями выбранного документа.</summary>
     public bool Bases { get; }
-    /// <summary>Use transitive bases rather than only direct bases.</summary>
+    /// <summary>Использовать все предшествующие основания, а не только прямые.</summary>
     public bool AllBases { get; }
-    /// <summary>Results may derive from the selected document.</summary>
+    /// <summary>Результаты могут происходить от выбранного документа.</summary>
     public bool Results { get; }
-    /// <summary>Use transitive results rather than only direct results.</summary>
+    /// <summary>Использовать все последующие результаты, а не только прямые.</summary>
     public bool AllResults { get; }
-    /// <summary>Captures at least one enabled direction; two directions combine with OR.</summary>
+    /// <summary>Фиксирует хотя бы одно включённое направление; два направления объединяются через OR.</summary>
     public DocumentRelationCriterion(int documentId, bool bases = true, bool allBases = false,
         bool results = true, bool allResults = false)
     {
@@ -23,17 +23,17 @@ public sealed class DocumentRelationCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Presence/absence of an authorized basis or result whose type belongs to the explicitly selected union.</summary>
+/// <summary>Наличие или отсутствие разрешённого основания или результата с типом из явно выбранного объединения.</summary>
 /// <remarks>DIV-025 distinguishes an initially empty selector (any linked type) from missing catalog selections (empty set).</remarks>
 public sealed class LinkedDocumentTypeCriterion : DocumentCriterion
 {
-    /// <summary>True filters basis documents; false filters resulting documents.</summary>
+    /// <summary>True фильтрует документы-основания, false — результирующие документы.</summary>
     public bool Basis { get; }
-    /// <summary>True requires an authorized linked document; false applies the exact negative predicate.</summary>
+    /// <summary>True требует разрешённый связанный документ; false применяет точное отрицательное условие.</summary>
     public bool Exists { get; }
-    /// <summary>Null means any linked type; a captured selection is resolved at execution time.</summary>
+    /// <summary>Null означает любой связанный тип; зафиксированный выбор определяется при выполнении.</summary>
     public DocumentTypeCriterion? Types { get; }
-    /// <summary>Captures direction and an optional immutable type-selection union.</summary>
+    /// <summary>Фиксирует направление и необязательное неизменное объединение выбранных типов.</summary>
     public LinkedDocumentTypeCriterion(bool basis, bool exists, DocumentTypeCriterion? types = null)
     { Basis = basis; Exists = exists; Types = types; }
 }

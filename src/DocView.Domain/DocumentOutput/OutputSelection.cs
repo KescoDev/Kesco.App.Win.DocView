@@ -2,22 +2,22 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>The selected release operation; none of these rights implies either of the others.</summary>
+/// <summary>Выбранная операция выдачи; ни одно из этих прав не подразумевает остальные.</summary>
 public enum OutputTransport
 {
-    /// <summary>Save a finished file to a user-selected destination.</summary>
+    /// <summary>Сохранить готовый файл в выбранное пользователем назначение.</summary>
     Download,
-    /// <summary>Attach output to a separately authorized mail request.</summary>
+    /// <summary>Приложить результат к отдельно разрешённому почтовому запросу.</summary>
     Email,
-    /// <summary>Prepare content for the separately configured print workflow.</summary>
+    /// <summary>Подготовить содержимое для отдельно настроенной операции печати.</summary>
     Print
 }
 
-/// <summary>Observed authorization or adapter support, evaluated separately for each transport.</summary>
+/// <summary>Наблюдаемое разрешение или поддержка адаптера, оцениваемые отдельно для каждого способа передачи.</summary>
 /// <remarks>These facts are supplied by Application; their presence is not a release receipt.</remarks>
 public readonly record struct OutputRights(bool Download, bool Email, bool Print)
 {
-    /// <summary>Evaluates only the requested operation, without aggregating unrelated permissions.</summary>
+    /// <summary>Оценивает только запрошенную операцию без объединения посторонних разрешений.</summary>
     public bool Allows(OutputTransport transport) => transport switch
     {
         OutputTransport.Download => Download,
@@ -27,29 +27,29 @@ public readonly record struct OutputRights(bool Download, bool Email, bool Print
     };
 }
 
-/// <summary>Provenance used by the local registration owner to obtain the appropriate rights.</summary>
+/// <summary>Происхождение, используемое владельцем локальной регистрации для получения соответствующих прав.</summary>
 public enum OutputLocalProvenance
 {
-    /// <summary>A file explicitly added to the selection, including mail attachments.</summary>
+    /// <summary>Файл, явно добавленный в выбор, включая почтовые вложения.</summary>
     FreeFile,
-    /// <summary>A disk-image folder source; legacy gives this route all file rights.</summary>
+    /// <summary>Источник папки дисковых изображений; прежняя реализация даёт этому маршруту все файловые права.</summary>
     ImageFolder,
-    /// <summary>A scanner source requiring unsaved-document rights.</summary>
+    /// <summary>Источник сканера, требующий прав несохранённого документа.</summary>
     ScanFolder,
-    /// <summary>A fax source requiring unsaved-document rights.</summary>
+    /// <summary>Источник факса, требующий прав несохранённого документа.</summary>
     FaxFolder
 }
 
-/// <summary>Path-free source identity; only the two sealed variants below are accepted by planning.</summary>
+/// <summary>Идентификатор источника без пути; планирование принимает только два закрытых для наследования варианта ниже.</summary>
 public abstract record OutputSource;
 
-/// <summary>Real archive document/image identity; creation time or an image index is not a revision token.</summary>
+/// <summary>Реальные архивные идентификаторы документа и изображения; время создания и индекс изображения не являются токеном версии.</summary>
 public sealed record ArchiveOutputSource(int DocumentId, int ImageId) : OutputSource;
 
-/// <summary>Client registration identity with no synthetic archive IDs; Application owns its artifact lease.</summary>
+/// <summary>Идентификатор клиентской регистрации без искусственных архивных идентификаторов; заимствованием артефакта владеет слой приложения.</summary>
 public sealed record LocalOutputSource(Guid RegistrationId, OutputLocalProvenance Provenance) : OutputSource;
 
-/// <summary>One source-owner observation used both at capture and at a later plan review.</summary>
+/// <summary>Одно наблюдение владельца источника для фиксации и последующей проверки плана.</summary>
 /// <param name="ItemId">Stable selection-slot identity, independent of UI index and logical filename.</param>
 /// <param name="Source">Exact archive or registered local source, never a path.</param>
 /// <param name="ContentVersion">Client-owned invalidation marker for the inspected source. Not a DB rowversion.</param>
@@ -60,33 +60,33 @@ public sealed record LocalOutputSource(Guid RegistrationId, OutputLocalProvenanc
 public sealed record OutputItemFacts(Guid ItemId, OutputSource Source, Guid ContentVersion, long EditingRevision,
     bool Available, OutputRights Rights, OutputRights SupportedTransports);
 
-/// <summary>Distinguishes paged PDF/TIFF intent from a registered local file copied without a fabricated page graph.</summary>
+/// <summary>Отличает намерение постраничного PDF/TIFF от копирования зарегистрированного локального файла без выдуманного графа страниц.</summary>
 public enum OutputContentKind
 {
-    /// <summary>Existing editor page metadata and chosen PDF/TIFF format.</summary>
+    /// <summary>Существующие метаданные страниц редактора и выбранный формат PDF/TIFF.</summary>
     Paged,
-    /// <summary>Exact original local file; no page conversion or overlay intent.</summary>
+    /// <summary>Точный исходный локальный файл без преобразования страниц и намерения наложений.</summary>
     OriginalFile
 }
 
-/// <summary>Page membership semantics; both All and Selected preserve the current editor order.</summary>
+/// <summary>Правила принадлежности страниц; All и Selected сохраняют текущий порядок редактора.</summary>
 public enum OutputPageChoice
 {
-    /// <summary>All included pages of the captured graph.</summary>
+    /// <summary>Все включённые страницы зафиксированного графа.</summary>
     All,
-    /// <summary>An explicit set of included page IDs in that graph, projected in graph order.</summary>
+    /// <summary>Явный набор идентификаторов включённых страниц графа в порядке графа.</summary>
     Selected,
-    /// <summary>One explicit print fragment in native source coordinates.</summary>
+    /// <summary>Один явный фрагмент печати в исходных координатах.</summary>
     Fragment
 }
 
-/// <summary>One bounded source-space fragment; the view owner performs viewport/rotation mapping before capture.</summary>
+/// <summary>Один ограниченный исходный фрагмент; владелец представления преобразует видимую область и поворот до фиксации.</summary>
 public sealed record OutputFragment(Guid PageId, EditingRectangle Rectangle);
 
-/// <summary>Inspected source page count used to reject out-of-range artifact references without opening a file.</summary>
+/// <summary>Проверенное число исходных страниц для отклонения выходящих за пределы ссылок артефакта без открытия файла.</summary>
 public sealed record OutputArtifactFacts(Guid ArtifactId, int PageCount);
 
-/// <summary>Raw user-facing strings and source-backed naming inputs, not an OS filename policy.</summary>
+/// <summary>Исходные пользовательские строки и подтверждённые исходником данные имени, а не правила имён файлов ОС.</summary>
 /// <param name="RawDisplayName">Exact source document display name, retained even when unsuitable as a filename.</param>
 /// <param name="RawRequestedName">Exact custom input, including spaces/extensions; null/empty falls back to automatic.</param>
 /// <param name="UseAutomaticName">Explicit automatic-name choice.</param>
@@ -97,14 +97,14 @@ public sealed record OutputArtifactFacts(Guid ArtifactId, int PageCount);
 public sealed record OutputNameSelection(string RawDisplayName, string? RawRequestedName, bool UseAutomaticName,
     string AutomaticBaseName, bool IsMainImage, int ImageIndex, string OriginalExtension);
 
-/// <summary>Detached immutable image/file draft; unchecked items remain explicit rather than being rights-filtered away.</summary>
+/// <summary>Отделённый неизменный черновик изображения или файла; неотмеченные элементы сохраняются явно, а не исключаются фильтром прав.</summary>
 /// <remarks>Paged requests borrow existing immutable editor metadata, not its mutable owner or native resources.
 /// Original-file requests have no graph/artifact declarations/selected IDs/fragment. All arrays must be initialized.</remarks>
 public sealed record OutputSelectionItem(OutputItemFacts CapturedFacts, bool IsSelected, OutputNameSelection Name,
     OutputContentKind ContentKind, DocumentEditingSnapshot? Editing, ImmutableArray<OutputArtifactFacts> Artifacts,
     OutputPageChoice PageChoice, ImmutableArray<Guid> SelectedPageIds, OutputFragment? Fragment = null);
 
-/// <summary>One immutable UI capture in actual attachment order; later UI edits must create another value.</summary>
+/// <summary>Одна неизменная фиксация интерфейса в фактическом порядке вложений; последующие правки должны создавать новое значение.</summary>
 /// <remarks>Reason is raw input. Download requires a nontrivial trimmed reason, but planning never rewrites it.
 /// Empty document output is refused; body-only email belongs to the separate mail workflow.</remarks>
 public sealed record OutputSelection(OutputTransport Transport, string RawReason, ImmutableArray<OutputSelectionItem> Items);

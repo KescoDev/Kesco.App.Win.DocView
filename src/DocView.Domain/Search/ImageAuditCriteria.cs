@@ -1,35 +1,35 @@
 namespace DocView.Domain;
 
-/// <summary>Recorded actor roles on one stored image, not a document's signature authors.</summary>
+/// <summary>Зарегистрированные роли исполнителей одного сохранённого изображения, а не авторы подписей документа.</summary>
 public enum ImageActorRole
 {
-    /// <summary>Employee who archived the image.</summary>
+    /// <summary>Сотрудник, поместивший изображение в архив.</summary>
     Creator,
-    /// <summary>Employee who last edited the image.</summary>
+    /// <summary>Сотрудник, последним изменивший изображение.</summary>
     Editor,
-    /// <summary>Employee who last changed its storage assignment.</summary>
+    /// <summary>Сотрудник, последним изменивший назначение хранения изображения.</summary>
     StorageEditor
 }
-/// <summary>Recorded image lifecycle dates; calendar bounds follow the legacy date-search contract.</summary>
+/// <summary>Зарегистрированные даты жизненного цикла изображения; календарные границы следуют прежнему контракту поиска дат.</summary>
 public enum ImageDateRole
 {
-    /// <summary>Recorded archival date.</summary>
+    /// <summary>Зарегистрированная дата архивирования.</summary>
     Archived,
-    /// <summary>Recorded last image edit.</summary>
+    /// <summary>Зарегистрированное последнее изменение изображения.</summary>
     Modified,
-    /// <summary>Recorded last storage assignment change.</summary>
+    /// <summary>Зарегистрированное последнее изменение назначения хранения.</summary>
     StorageModified
 }
 
-/// <summary>Matches any explicit actor in a recorded image role; legacy image actor lists always use OR.</summary>
+/// <summary>Совпадает с любым явным исполнителем зарегистрированной роли изображения; прежние списки исполнителей изображений всегда используют OR.</summary>
 /// <remarks>Participates in the same-image metadata group with dates, measurements, format and positive storage.</remarks>
 public sealed class ImageActorCriterion : DocumentCriterion
 {
-    /// <summary>Recorded role being filtered.</summary>
+    /// <summary>Фильтруемая зарегистрированная роль.</summary>
     public ImageActorRole Role { get; }
-    /// <summary>Immutable explicit actor identities.</summary>
+    /// <summary>Неизменные явные идентификаторы исполнителей.</summary>
     public IReadOnlyList<int> Employees { get; }
-    /// <summary>Captures nonempty identities; empty optional storage-actor XML is handled as image existence by the parser.</summary>
+    /// <summary>Фиксирует непустые идентификаторы; пустой необязательный XML исполнителя хранения трактуется разбором как наличие изображения.</summary>
     public ImageActorCriterion(ImageActorRole role,IReadOnlyList<int> employees)
     {
         if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role));
@@ -37,14 +37,14 @@ public sealed class ImageActorCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Filters one image's lifecycle date using an inclusive lower and exclusive next-day upper bound.</summary>
+/// <summary>Фильтрует дату жизненного цикла изображения с включительной нижней и исключительной верхней границей следующего дня.</summary>
 public sealed class ImageDateCriterion : DocumentCriterion
 {
-    /// <summary>Date role being filtered.</summary>
+    /// <summary>Фильтруемая роль даты.</summary>
     public ImageDateRole Role { get; }
-    /// <summary>Captured calendar bounds; both null means a missing recorded date.</summary>
+    /// <summary>Зафиксированные календарные границы; оба null означают отсутствие зарегистрированной даты.</summary>
     public DocumentDateCriterion Bounds { get; }
-    /// <summary>Retains validated calendar bounds without UI or provider dependencies.</summary>
+    /// <summary>Сохраняет проверенные календарные границы без зависимостей от интерфейса и поставщика.</summary>
     public ImageDateCriterion(ImageDateRole role,DocumentDateCriterion bounds)
     {
         if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role));

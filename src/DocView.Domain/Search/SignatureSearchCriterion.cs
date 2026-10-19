@@ -1,64 +1,64 @@
 namespace DocView.Domain;
 
-/// <summary>Legacy search meaning of a signature/stamp record, separate from content completion classification.</summary>
+/// <summary>Прежний поисковый смысл записи подписи или штампа, отдельный от классификации завершения содержимого.</summary>
 public enum SignatureSearchKind
 {
-    /// <summary>Any signature type, including stamps and restriction marks, as used by form-signature search.</summary>
+    /// <summary>Любой тип подписи, включая штампы и ограничивающие отметки, как в поиске подписей формы.</summary>
     Any,
-    /// <summary>Any type except the type-101 restriction mark.</summary>
+    /// <summary>Любой тип, кроме ограничивающей отметки 101.</summary>
     ExceptRestriction,
-    /// <summary>Document-level type-1 completion signature.</summary>
+    /// <summary>Подпись завершения типа 1 на уровне документа.</summary>
     Completion,
-    /// <summary>Image-level type-2 annulment, optionally combined with document completion.</summary>
+    /// <summary>Аннулирование изображения типа 2, при необходимости совместно с завершением документа.</summary>
     Annulment,
-    /// <summary>Type-100 record filtered by stamp identity rather than author.</summary>
+    /// <summary>Запись типа 100, фильтруемая по идентификатору штампа, а не автору.</summary>
     Stamp,
-    /// <summary>Type-101 restriction mark filtered by actual author only.</summary>
+    /// <summary>Ограничивающая отметка типа 101, фильтруемая только по фактическому автору.</summary>
     Restriction,
-    /// <summary>Legacy independent negative annulment rule, with optional form fallback.</summary>
+    /// <summary>Прежнее независимое отрицательное правило аннулирования с необязательной подстановкой формы.</summary>
     NotAnnulled,
-    /// <summary>At least one authorized image without its own type-101 mark (DIV-027).</summary>
+    /// <summary>Хотя бы одно разрешённое изображение без собственной отметки типа 101.</summary>
     UnrestrictedImage
 }
 
-/// <summary>Which image-reference scope a general signature predicate accepts.</summary>
+/// <summary>Область ссылок изображений, принимаемая общим условием подписи.</summary>
 public enum SignatureSearchScope
 {
-    /// <summary>Both document and image signatures.</summary>
+    /// <summary>Подписи и документов, и изображений.</summary>
     Any,
-    /// <summary>Only non-null image references.</summary>
+    /// <summary>Только ссылки изображений, отличные от null.</summary>
     Image,
-    /// <summary>Only null image references.</summary>
+    /// <summary>Только ссылки изображений со значением null.</summary>
     Document
 }
 
-/// <summary>Bounded B08 signature predicate preserving author/substitution, stamp identity and legacy quantification.</summary>
+/// <summary>Ограниченное условие подписи с сохранением авторства, замещения, идентичности штампа и прежних правил «каждый» и «любой».</summary>
 /// <remarks>Application search passes this to its neutral persistence port. Most employee AND searches allow
 /// different signatures; completion/annulment groups require all selected authors on one signature row.
 /// Negative list searches negate the positive aggregate, preserving legacy inverted list conjunction.
 /// Integrity violations remain visible and are reported independently by the found-set workflow.</remarks>
 public sealed class SignatureSearchCriterion : DocumentCriterion
 {
-    /// <summary>Business selection of records or independent negative rule.</summary>
+    /// <summary>Предметный выбор записей либо независимое отрицательное правило.</summary>
     public SignatureSearchKind Kind { get; }
-    /// <summary>Image/document reference scope for general signature searches.</summary>
+    /// <summary>Область ссылок изображения или документа для общего поиска подписей.</summary>
     public SignatureSearchScope Scope { get; }
-    /// <summary>True requires a matching aggregate; false negates it.</summary>
+    /// <summary>True требует совпадающую совокупность, false отрицает её.</summary>
     public bool Exists { get; }
-    /// <summary>Optional employee or stamp identities, copied and deduplicated.</summary>
+    /// <summary>Необязательные идентификаторы сотрудников или штампов, скопированные без дубликатов.</summary>
     public IReadOnlyList<int> Ids { get; }
-    /// <summary>Require every selected identity rather than any.</summary>
+    /// <summary>Требовать каждый выбранный идентификатор, а не любой.</summary>
     public bool RequireAll { get; }
-    /// <summary>Optional signature date; omission differs from a missing-date predicate.</summary>
+    /// <summary>Необязательная дата подписи; отсутствие условия отличается от поиска отсутствующей даты.</summary>
     public DocumentDateCriterion? Date { get; }
-    /// <summary>Preserves the legacy Image.NoSign main-image-pointer prerequisite.</summary>
+    /// <summary>Сохраняет прежнюю предпосылку указателя основного изображения Image.NoSign.</summary>
     public bool RequireMainImage { get; }
-    /// <summary>Includes the legacy electronic-form completion branch in annulment/not-annulled search.</summary>
+    /// <summary>Включает прежнюю ветвь завершения электронной формы в поиск аннулированного и неаннулированного.</summary>
     public bool IncludeFormCompletion { get; }
-    /// <summary>All selected actors must match the same actual/represented author row rather than separate signatures.</summary>
+    /// <summary>Все выбранные исполнители должны совпасть в одной строке фактического или представленного автора, а не в отдельных подписях.</summary>
     public bool OneSignature { get; }
 
-    /// <summary>Captures immutable bounded inputs without SQL, WPF or native signature resources.</summary>
+    /// <summary>Фиксирует неизменный ограниченный ввод без SQL, WPF и системных ресурсов подписи.</summary>
     public SignatureSearchCriterion(SignatureSearchKind kind, SignatureSearchScope scope = SignatureSearchScope.Any,
         bool exists = true, IReadOnlyList<int>? ids = null, bool requireAll = false, DocumentDateCriterion? date = null,
         bool requireMainImage = false, bool includeFormCompletion = false, bool oneSignature = false)

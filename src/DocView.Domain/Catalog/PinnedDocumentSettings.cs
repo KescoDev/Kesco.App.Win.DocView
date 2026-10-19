@@ -2,19 +2,19 @@ using System.Globalization;
 
 namespace DocView.Domain;
 
-/// <summary>Original owner-scoped pinned setting; canonical new values retain the existing 1000-byte ASCII contract.</summary>
+/// <summary>Исходная настройка закрепления в области владельца; канонические новые значения сохраняют существующий контракт ASCII на 1000 байт.</summary>
 /// <remarks>Legacy integer formatting is accepted on read. Malformed tokens remain in the original snapshot,
 /// produce an explicit diagnostic and block edits (DIV-037); valid visible IDs still load. Missing/inaccessible
 /// documents are retained until explicit removal. The raw source is preserved for compare-and-swap.</remarks>
 public sealed class PinnedDocumentSettings
 {
-    /// <summary>Exact persisted value, independent of display sorting or directory availability.</summary>
+    /// <summary>Точное сохранённое значение, независимое от сортировки отображения и доступности справочника.</summary>
     public string Original {get;}
-    /// <summary>Unique positive document identities in stored order; caller cannot mutate this collection.</summary>
+    /// <summary>Уникальные положительные идентификаторы документов в сохранённом порядке; вызывающая сторона не может менять набор.</summary>
     public IReadOnlyList<int> DocumentIds {get;}
-    /// <summary>The original contains invalid/nonpositive identities; writes must not silently discard them.</summary>
+    /// <summary>Оригинал содержит неверные или неположительные идентификаторы; запись не должна незаметно отбрасывать их.</summary>
     public bool HasMalformedTokens {get;}
-    /// <summary>Reads positive legacy-formatted identities while preserving any corrupt tokens for explicit diagnosis.</summary>
+    /// <summary>Читает положительные идентификаторы прежнего формата, сохраняя повреждённые элементы для явной диагностики.</summary>
     public PinnedDocumentSettings(string original)
     {
         if(original is null||original.Length>1000)throw new ArgumentException("Invalid pinned document setting.");
@@ -26,7 +26,7 @@ public sealed class PinnedDocumentSettings
         }
         Original=original;DocumentIds=ids.AsReadOnly();
     }
-    /// <summary>Produces an explicit edit; the storage bound is revalidated before any write.</summary>
+    /// <summary>Создаёт явную правку; ограничение хранения перепроверяется перед любой записью.</summary>
     public PinnedDocumentSettings With(int documentId,bool present)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
@@ -34,7 +34,7 @@ public sealed class PinnedDocumentSettings
         if(DocumentIds.Contains(documentId)==present)return this;
         var ids=DocumentIds.Where(x=>present||x!=documentId).ToList();if(present)ids.Add(documentId);return new(string.Join(',',ids));
     }
-    /// <summary>Protects Application and direct provider writes: corrupt originals require diagnosis, changed values must be canonical.</summary>
+    /// <summary>Защищает запись слоя приложения и прямую запись поставщика: повреждённый оригинал требует диагностики, изменённые значения должны быть каноническими.</summary>
     public static void ValidateEdit(PinnedDocumentSettings value,PinnedDocumentSettings expected)
     {
         ArgumentNullException.ThrowIfNull(value);ArgumentNullException.ThrowIfNull(expected);

@@ -2,13 +2,13 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Captured authorized metadata for source merge choice and immediate image-deletion guards.</summary>
+/// <summary>Зафиксированные разрешённые метаданные для выбора объединения источника и непосредственных проверок удаления изображения.</summary>
 /// <remarks>Neither this metadata nor its read origin is permission or a complete server transfer inventory.
 /// Application must recheck full baselines/current history and proven provider capability before mutation.</remarks>
 public sealed record DocumentMergeFacts(DocumentReadContext Origin, DocumentPropertySnapshot Properties,
     ImmutableArray<DocumentImageMetadata> Images, int? MainImageId)
 {
-    /// <summary>Checks bounded consistent identities without resolving files, messages or financial transfer semantics.</summary>
+    /// <summary>Проверяет ограниченные согласованные идентификаторы без поиска файлов, сообщений и смысла финансовой передачи.</summary>
     public void Validate()
     {
         if (Origin is null || Properties is not { Values: not null } properties || properties.DocumentId <= 0 || properties.ActorId <= 0 ||
@@ -24,64 +24,64 @@ public sealed record DocumentMergeFacts(DocumentReadContext Origin, DocumentProp
             throw new ArgumentException("Invalid captured archive mutation facts.");
     }
 
-    /// <summary>Excludes document requisites/signatures from accidental diagnostics.</summary>
+    /// <summary>Исключает реквизиты и подписи документа из случайной диагностики.</summary>
     public override string ToString() => nameof(DocumentMergeFacts);
 
-    /// <summary>Compares every captured property/capability, ordered image revision and main pointer without array-reference equality.</summary>
+    /// <summary>Сравнивает все зафиксированные свойства и возможности, упорядоченные версии изображений и основной указатель без ссылочного сравнения массивов.</summary>
     public bool HasSameRevision(DocumentMergeFacts other) => other is not null && Origin == other.Origin &&
         Properties.HasSameRevision(other.Properties) && MainImageId == other.MainImageId && Images.SequenceEqual(other.Images);
 }
 
-/// <summary>Closed client review outcomes; Ready is a valid choice intent, never server mutation authority.</summary>
+/// <summary>Замкнутый набор результатов клиентской проверки; Ready означает допустимое намерение выбора, но не серверные полномочия изменения.</summary>
 public enum DocumentArchiveMutationIssue
 {
-    /// <summary>The detached source choices satisfy immediate rules.</summary>
+    /// <summary>Отделённый выбор источников удовлетворяет непосредственным правилам.</summary>
     None,
-    /// <summary>At least one document lacks the required current write capability.</summary>
+    /// <summary>Хотя бы один документ не имеет требуемой текущей возможности записи.</summary>
     Denied,
-    /// <summary>Both documents have noninternal signatures and source Similar forbids merging them.</summary>
+    /// <summary>Оба документа имеют подписи не для внутреннего использования, и исходный Similar запрещает объединение.</summary>
     BothSigned,
-    /// <summary>The explicit choice conflicts with source's automatic surviving document.</summary>
+    /// <summary>Явный выбор противоречит автоматически сохраняемому документу источника.</summary>
     InvalidChoice,
-    /// <summary>Both descriptions are nonempty and an explicit description is still required.</summary>
+    /// <summary>Оба описания непусты, и явное описание всё ещё требуется.</summary>
     DescriptionRequired,
-    /// <summary>The chosen description exceeds its existing field limit.</summary>
+    /// <summary>Выбранное описание превышает существующий предел поля.</summary>
     DescriptionTooLong,
-    /// <summary>The exact captured image is absent.</summary>
+    /// <summary>Точное зафиксированное изображение отсутствует.</summary>
     ImageMissing,
-    /// <summary>An ordinary main image cannot be removed through the original procedure.</summary>
+    /// <summary>Обычное основное изображение нельзя удалить исходной процедурой.</summary>
     MainImage,
-    /// <summary>Any signature belongs to the exact image, including internal-use101.</summary>
+    /// <summary>Точному изображению принадлежит подпись любого вида, включая внутреннее использование 101.</summary>
     ImageSigned,
-    /// <summary>Removing the image would leave neither electronic data nor an image.</summary>
+    /// <summary>После удаления изображения не останется ни электронных данных, ни изображения.</summary>
     LastContent
 }
 
-/// <summary>Original explicit merge warnings for the selected removed document.</summary>
+/// <summary>Исходные явные предупреждения объединения для выбранного удаляемого документа.</summary>
 public enum DocumentMergeWarning
 {
-    /// <summary>Both removed and surviving documents contain electronic data.</summary>
+    /// <summary>Удаляемый и сохраняемый документы содержат электронные данные.</summary>
     BothElectronicForms,
-    /// <summary>Removed electronic data belongs to a different document type.</summary>
+    /// <summary>Удаляемые электронные данные относятся к другому типу документа.</summary>
     DifferentTypes
 }
 
-/// <summary>Private detached merge choice and source warnings; no transfer mapping or actual server result is implied.</summary>
+/// <summary>Закрытый отделённый выбор объединения и исходные предупреждения; не подразумевает схему передачи и фактический серверный результат.</summary>
 public sealed record DocumentMergePlan(int SurvivingDocumentId, int RemovedDocumentId, string? Description,
     bool RequiresRemovedChoice, bool RequiresDescriptionChoice, ImmutableArray<DocumentMergeWarning> Warnings,
     DocumentArchiveMutationIssue Issue)
 {
-    /// <summary>Excludes private description/identities from accidental interpolation.</summary>
+    /// <summary>Исключает закрытые описание и идентификаторы из случайной подстановки в строки.</summary>
     public override string ToString() => nameof(DocumentMergePlan);
 }
 
-/// <summary>Source Similar/MergeDocs preferences and immediate image-delete restrictions, independent of SQL/UI.</summary>
+/// <summary>Исходные предпочтения Similar/MergeDocs и непосредственные ограничения удаления изображения, независимые от SQL и интерфейса.</summary>
 /// <remarks>Used by B13 portable choice state. Preserves noninternal signed preference, one-EForm preference,
 /// default first-document removal and source EForm/type warnings. Actual master transfer/procedure/history
 /// rules remain provider-owned; these rules never execute or authorize a server/file operation.</remarks>
 public static class DocumentMergeRules
 {
-    /// <summary>Returns a captured choice plan; automatic signed/EForm preferences cannot be reversed by a delayed UI selection.</summary>
+    /// <summary>Возвращает зафиксированный план выбора; автоматические предпочтения подписанного документа и электронной формы не отменяются запоздавшим выбором интерфейса.</summary>
     public static DocumentMergePlan Review(DocumentMergeFacts first, DocumentMergeFacts second,
         int? removedDocumentId = null, string? chosenDescription = null, string? firstDescriptionInput = null)
     {
@@ -119,7 +119,7 @@ public static class DocumentMergeRules
             descriptionChoice, warnings.ToImmutable(), issue);
     }
 
-    /// <summary>Rejects source ordinary-main/signature and last-content deletion before asking for server/history authority.</summary>
+    /// <summary>Отклоняет удаление обычного основного изображения, подписанного изображения и последнего содержимого до запроса серверных полномочий и истории.</summary>
     public static DocumentArchiveMutationIssue ReviewImageDeletion(DocumentMergeFacts facts, int imageId)
     {
         ArgumentNullException.ThrowIfNull(facts); facts.Validate(); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(imageId);

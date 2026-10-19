@@ -2,114 +2,114 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Per-item external-effect classification; batch completion alone never proves file publication.</summary>
+/// <summary>Классификация внешних последствий каждого элемента; завершение набора само по себе не доказывает публикацию файла.</summary>
 public enum DiskOutputStatus
 {
-    /// <summary>A completed file was confirmed by the publisher.</summary>
+    /// <summary>Готовый файл подтверждён публикатором.</summary>
     Published,
-    /// <summary>No attempt was made, for example because the owner was busy or a preceding commit is unknown.</summary>
+    /// <summary>Попытка не выполнялась, например из-за занятости владельца или неизвестного результата предыдущей фиксации.</summary>
     Skipped,
-    /// <summary>Cancellation before the final effect; a confirmed file must never be classified this way.</summary>
+    /// <summary>Отмена до окончательного действия; подтверждённый файл никогда не относится к этой категории.</summary>
     Cancelled,
-    /// <summary>Known refusal/failure without a completed publication.</summary>
+    /// <summary>Известный отказ или ошибка без завершённой публикации.</summary>
     Failed,
-    /// <summary>Commit was entered but its effect could not be established; explicit reconciliation is required.</summary>
+    /// <summary>Фиксация началась, но последствия не установлены; требуется явная сверка.</summary>
     Unknown
 }
 
-/// <summary>Closed safe diagnostics; paths, provider exception messages and document names are not diagnostics.</summary>
+/// <summary>Безопасная диагностика из замкнутого набора; пути, сообщения исключений поставщика и имена документов не являются диагностикой.</summary>
 public enum DiskOutputIssue
 {
-    /// <summary>No diagnostic.</summary>
+    /// <summary>Диагностика отсутствует.</summary>
     None,
-    /// <summary>This workflow already owns a batch; no queue or duplicate concurrent release is created.</summary>
+    /// <summary>Операция уже владеет набором; очередь и повторное одновременное освобождение не создаются.</summary>
     Busy,
-    /// <summary>An earlier lease could not be released; explicit cleanup recovery is required.</summary>
+    /// <summary>Предыдущее заимствование не удалось освободить; требуется явное восстановление очистки.</summary>
     CleanupRequired,
-    /// <summary>The owner was closed; it cannot start another publication.</summary>
+    /// <summary>Владелец закрыт и не может начать новую публикацию.</summary>
     OwnerClosed,
-    /// <summary>The adapter's explicit registrations/leases/bytes/jobs/probe reservation limit was exceeded.</summary>
+    /// <summary>Превышен явный предел регистраций, заимствований, байтов, заданий или резервирований проверки адаптера.</summary>
     CapacityExceeded,
-    /// <summary>The exact logical name is unsupported by the destination platform; it was not silently repaired.</summary>
+    /// <summary>Точное логическое имя не поддерживается платформой назначения; скрытое исправление не выполнялось.</summary>
     UnsupportedName,
-    /// <summary>An earlier uncertain commit or broken publisher contract stopped later items.</summary>
+    /// <summary>Предыдущая неопределённая фиксация или нарушенный контракт публикатора остановили последующие элементы.</summary>
     NotAttempted,
-    /// <summary>Artifact was incomplete or bound to a different immutable request/item.</summary>
+    /// <summary>Артефакт неполон либо связан с другим неизменным запросом или элементом.</summary>
     InvalidPreparation,
-    /// <summary>Archive admission/mark preparation from the existing audit owner was not established.</summary>
+    /// <summary>Допуск архива или подготовка отметки существующим владельцем аудита не подтверждены.</summary>
     AuditAdmissionMissing,
-    /// <summary>The current source or editing revision no longer matches the capture.</summary>
+    /// <summary>Текущий источник или версия редактирования больше не совпадают с зафиксированными данными.</summary>
     SourceChanged,
-    /// <summary>Current exact observations could not be obtained.</summary>
+    /// <summary>Точные текущие наблюдения не получены.</summary>
     FactsUnavailable,
-    /// <summary>Current Download authorization is denied.</summary>
+    /// <summary>Текущее разрешение Download отклонено.</summary>
     RightsDenied,
-    /// <summary>The exact requested output cannot be handled by the adapter.</summary>
+    /// <summary>Адаптер не может обработать точно запрошенный вывод.</summary>
     UnsupportedCapability,
-    /// <summary>The destination registration is unavailable or invalid.</summary>
+    /// <summary>Регистрация назначения недоступна или неверна.</summary>
     DestinationUnavailable,
-    /// <summary>The adapter's bounded collision search did not establish an available target.</summary>
+    /// <summary>Ограниченный поиск совпадений адаптера не установил доступную цель.</summary>
     CollisionExhausted,
-    /// <summary>The adapter established a locked-target failure.</summary>
+    /// <summary>Адаптер установил блокировку целевого файла.</summary>
     Locked,
-    /// <summary>The adapter established a filesystem authorization failure.</summary>
+    /// <summary>Адаптер установил отказ доступа файловой системы.</summary>
     AccessDenied,
-    /// <summary>The adapter established insufficient destination space.</summary>
+    /// <summary>Адаптер установил недостаток места в назначении.</summary>
     DiskFull,
-    /// <summary>The finite operation deadline expired before a confirmed publication.</summary>
+    /// <summary>Конечный срок операции истёк до подтверждённой публикации.</summary>
     TimedOut,
-    /// <summary>The caller cancelled before a final effect.</summary>
+    /// <summary>Вызывающая сторона отменила действие до окончательного результата.</summary>
     Cancelled,
-    /// <summary>A dependency failed without disclosing its raw exception.</summary>
+    /// <summary>Ошибка зависимости без раскрытия исходного исключения.</summary>
     DependencyFailure,
-    /// <summary>A port violated its receipt, identity or final-review contract.</summary>
+    /// <summary>Интерфейс нарушил контракт квитанции, идентичности или окончательной проверки.</summary>
     ProtocolViolation,
-    /// <summary>The final filesystem effect has no reliable acknowledgement.</summary>
+    /// <summary>Окончательное действие файловой системы не имеет надёжного подтверждения.</summary>
     PublicationUnconfirmed,
-    /// <summary>The caller explicitly chose to keep an occupied destination file.</summary>
+    /// <summary>Вызывающая сторона явно выбрала сохранение занятого целевого файла.</summary>
     ExistingFileSkipped
 }
 
-/// <summary>Resource-release outcome, independent of whether a completed file was published.</summary>
+/// <summary>Результат освобождения ресурсов, независимый от публикации готового файла.</summary>
 public enum DiskOutputCleanupStatus
 {
-    /// <summary>No lease was acquired.</summary>
+    /// <summary>Заимствование не получено.</summary>
     NotRequired,
-    /// <summary>Every acquired lease was released.</summary>
+    /// <summary>Все полученные заимствования освобождены.</summary>
     Released,
-    /// <summary>At least one lease failed to release; its owner must reconcile temporary resources.</summary>
+    /// <summary>Хотя бы одно заимствование не освобождено; владелец обязан сверить временные ресурсы.</summary>
     Failed,
-    /// <summary>Release exceeded its independent finite deadline.</summary>
+    /// <summary>Освобождение превысило независимый конечный срок.</summary>
     TimedOut
 }
 
-/// <summary>Publisher confirmation of one finished file; contains no platform path or claim of SQL audit.</summary>
+/// <summary>Подтверждение публикатором одного готового файла без платформенного пути и утверждения об аудите SQL.</summary>
 /// <remarks>LogicalFileName is content, not telemetry. PublicationId must identify the actual completed effect
 /// for later platform reconciliation, not merely the authorization/preparation decision.</remarks>
 public sealed record DiskPublishedFile(Guid OperationId, Guid ItemId, DiskOutputDestination Destination,
     Guid PublicationId, string LogicalFileName, long Length);
 
-/// <summary>Mutually exclusive file receipt or typed nonpublication outcome supplied by a publisher.</summary>
+/// <summary>Взаимоисключающие квитанция файла и типизированный результат отсутствия публикации от публикатора.</summary>
 public sealed class DiskPublicationOutcome
 {
     private DiskPublicationOutcome(DiskOutputStatus status, DiskOutputIssue issue, DiskPublishedFile? file)
     { Status = status; Issue = issue; File = file; }
 
-    /// <summary>Actual effect classification, not inferred from target existence.</summary>
+    /// <summary>Классификация фактических последствий, не выведенная из существования цели.</summary>
     public DiskOutputStatus Status { get; }
-    /// <summary>Safe diagnostic; successful confirmation has None.</summary>
+    /// <summary>Безопасная диагностика; у успешного подтверждения None.</summary>
     public DiskOutputIssue Issue { get; }
-    /// <summary>Present only for Published; workflow additionally checks request identity, name and length.</summary>
+    /// <summary>Присутствует только для Published; операция дополнительно проверяет идентификатор запроса, имя и длину.</summary>
     public DiskPublishedFile? File { get; }
 
-    /// <summary>Captures a publisher confirmation; malformed metadata must still be rejected by the workflow.</summary>
+    /// <summary>Фиксирует подтверждение публикатора; неверные метаданные всё ещё должна отклонить операция.</summary>
     public static DiskPublicationOutcome Published(DiskPublishedFile file)
     {
         ArgumentNullException.ThrowIfNull(file);
         return new(DiskOutputStatus.Published, DiskOutputIssue.None, file);
     }
 
-    /// <summary>Creates a typed outcome without a fabricated file receipt.</summary>
+    /// <summary>Создаёт типизированный результат без выдуманной квитанции файла.</summary>
     public static DiskPublicationOutcome WithoutPublication(DiskOutputStatus status, DiskOutputIssue issue)
     {
         if (!Enum.IsDefined(status) || status == DiskOutputStatus.Published || !Enum.IsDefined(issue) ||
@@ -130,36 +130,36 @@ public sealed class DiskPublicationOutcome
     };
 }
 
-/// <summary>Observable bounded owner lifecycle; a failed close never silently discards unresolved leases.</summary>
+/// <summary>Наблюдаемый ограниченный жизненный цикл владельца; неуспешное закрытие не отбрасывает неосвобождённые источники скрыто.</summary>
 public enum DiskOutputOwnerState
 {
-    /// <summary>No owned operation/resources; a submission may begin.</summary>
+    /// <summary>Нет собственных операций и ресурсов; отправка может начаться.</summary>
     Ready,
-    /// <summary>One batch owns preparation/publication/cleanup.</summary>
+    /// <summary>Один набор владеет подготовкой, публикацией и очисткой.</summary>
     Running,
-    /// <summary>At most one item's unresolved leases block further submissions.</summary>
+    /// <summary>Неосвобождённые источники не более одного элемента блокируют дальнейшие отправки.</summary>
     Quarantined,
-    /// <summary>One explicit recovery owns idempotent cleanup; publication is forbidden.</summary>
+    /// <summary>Одно явное восстановление владеет идемпотентной очисткой; публикация запрещена.</summary>
     Recovering,
-    /// <summary>Close has cancelled the active job and is awaiting its owned completion.</summary>
+    /// <summary>Закрытие отменило активную задачу и ожидает её управляемого завершения.</summary>
     Closing,
-    /// <summary>Closed admission with unresolved resources; recovery remains available.</summary>
+    /// <summary>Допуск закрыт при неосвобождённых ресурсах; восстановление доступно.</summary>
     ClosedQuarantined,
-    /// <summary>Closed admission, all owned resources have been released.</summary>
+    /// <summary>Допуск закрыт, все собственные ресурсы освобождены.</summary>
     Closed
 }
 
-/// <summary>Explicit cleanup/close result without replaying a file or modifying an earlier publication receipt.</summary>
+/// <summary>Явный результат очистки или закрытия без повторения файла и изменения прежней квитанции публикации.</summary>
 public sealed record DiskOutputRecoveryResult(DiskOutputOwnerState State, DiskOutputCleanupStatus Cleanup, DiskOutputIssue Issue);
 
-/// <summary>Exact item outcome plus independent resource/port diagnostics; never rolls back a published receipt.</summary>
+/// <summary>Точный результат элемента с независимой диагностикой ресурсов и интерфейса; опубликованную квитанцию не откатывает.</summary>
 public sealed record DiskOutputItemResult(Guid ItemId, DiskPublicationOutcome Publication,
     DiskOutputCleanupStatus Cleanup, DiskOutputIssue WorkflowIssue = DiskOutputIssue.None);
 
-/// <summary>Ordered per-item results, including unattempted items; no successful empty/partial batch flag.</summary>
+/// <summary>Упорядоченные результаты элементов, включая неисполненные; нет признака успешного пустого или неполного набора.</summary>
 public sealed record DiskOutputBatchResult(Guid OperationId, ImmutableArray<DiskOutputItemResult> Items)
 {
-    /// <summary>Only confirmed publications; unknown commits and failed cleanup cannot fabricate files.</summary>
+    /// <summary>Только подтверждённые публикации; неизвестные фиксации и неуспешная очистка не создают выдуманные файлы.</summary>
     public IEnumerable<DiskPublishedFile> PublishedFiles => Items
         .Where(item => item.Publication.Status == DiskOutputStatus.Published)
         .Select(item => item.Publication.File!);

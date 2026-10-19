@@ -4,55 +4,55 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Domain;
 
-/// <summary>Legacy image print orientation, evaluated by the isolated native adapter.</summary>
+/// <summary>Прежняя ориентация печати изображения, определяемая изолированным системным адаптером.</summary>
 public enum PrintOrientation
 {
-    /// <summary>Choose orientation from the page/printer geometry.</summary>
+    /// <summary>Выбрать ориентацию по геометрии страницы и принтера.</summary>
     Auto,
-    /// <summary>Book orientation.</summary>
+    /// <summary>Книжная ориентация.</summary>
     Portrait,
-    /// <summary>Album orientation.</summary>
+    /// <summary>Альбомная ориентация.</summary>
     Landscape
 }
-/// <summary>Explicit physical-size intent; Fit and Original must not silently substitute for each other.</summary>
+/// <summary>Явное намерение физического размера; Fit и Original не подменяют друг друга скрыто.</summary>
 public enum PrintScale
 {
-    /// <summary>Fit page into the printer area.</summary>
+    /// <summary>Вписать страницу в область принтера.</summary>
     Fit,
-    /// <summary>Retain original physical page size.</summary>
+    /// <summary>Сохранить исходный физический размер страницы.</summary>
     Original
 }
-/// <summary>Captured margins in millimetres, distinct from a driver's actual hard margins.</summary>
+/// <summary>Зафиксированные поля в миллиметрах, отдельные от фактических непечатаемых полей драйвера.</summary>
 public sealed record PrintMargins(double Left, double Top, double Right, double Bottom)
 {
-    /// <summary>Rejects nonfinite, negative or unbounded input before driver interaction.</summary>
+    /// <summary>Отклоняет неконечный, отрицательный и чрезмерный ввод до взаимодействия с драйвером.</summary>
     public bool IsValid() => new[] { Left, Top, Right, Bottom }.All(x => double.IsFinite(x) && x is >= 0 and <= 1000);
 }
-/// <summary>Exact approved electronic template identity; not an arbitrary web address or rendering contract.</summary>
+/// <summary>Точный одобренный идентификатор электронного шаблона, а не произвольный веб-адрес и контракт отрисовки.</summary>
 public sealed record PrintFormSelection(int FormId, string Language, string Version);
 
-/// <summary>Immutable B16 submission: B14 page/crop/annotation capture plus copies, layout, group filter and form.</summary>
+/// <summary>Неизменная отправка печати: зафиксированные страницы, обрезка и аннотации с копиями, компоновкой, фильтром групп и формой.</summary>
 public sealed record PrintRequest(Guid IntentId, int ActorId, string Printer, short Copies,
     PrintOrientation Orientation, PrintScale Scale, PrintMargins Margins, bool ShowAnnotations,
     ImmutableArray<string> AnnotationGroups, OutputSelection Selection, PrintFormSelection? Form = null)
 {
-    /// <summary>Validates explicit print-only semantics; Domain output review separately validates source/page identities.</summary>
+    /// <summary>Проверяет явные правила только печати; проверка вывода Domain отдельно проверяет идентификаторы источника и страниц.</summary>
     public bool IsValid() => IntentId != Guid.Empty && ActorId > 0 && Printer is { Length: > 0 and <= 512 } &&
         !string.IsNullOrWhiteSpace(Printer) && Copies is > 0 and <= 999 && Enum.IsDefined(Orientation) && Enum.IsDefined(Scale) &&
         Margins is not null && Margins.IsValid() && !AnnotationGroups.IsDefault && AnnotationGroups.Length <= 64 &&
         AnnotationGroups.All(x => x is { Length: > 0 and <= 256 }) && AnnotationGroups.Distinct(StringComparer.Ordinal).Count() == AnnotationGroups.Length &&
         Selection is not null && Selection.Transport == OutputTransport.Print &&
         (Form is null || Form.FormId > 0 && Form.Language is { Length: > 0 and <= 16 } && Form.Version is { Length: > 0 and <= 128 });
-    /// <summary>Prevents printer, reason and source names appearing in incidental diagnostics.</summary>
+    /// <summary>Не допускает имена принтера и источника и причину в случайную диагностику.</summary>
     public override string ToString() => nameof(PrintRequest);
 }
 
-/// <summary>Source-backed UDC TIFF filename identity; the first number is document ID, despite the legacy group name.</summary>
+/// <summary>Исходная идентичность имени TIFF UDC; первое число — идентификатор документа, несмотря на прежнее имя группы.</summary>
 public sealed record UdcFileIdentity(int DocumentId, int TypeId)
 {
     private static readonly Regex Pattern = new(@"^#(?<doc>\d+)(\(\d+\))?(#(?<type>\d+))?(\(\d+\))?\.tif$",
         RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
-    /// <summary>Parses a basename only. Paths, wrong extension and overflow IDs are refused without touching files.</summary>
+    /// <summary>Разбирает только имя файла. Пути, неверное расширение и переполнение идентификаторов отклоняются без обращения к файлам.</summary>
     public static UdcFileIdentity? Parse(string name)
     {
         if (name is null || name.Length > 256 || name.Contains('/') || name.Contains('\\')) return null;

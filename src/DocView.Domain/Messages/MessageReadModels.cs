@@ -1,7 +1,7 @@
 namespace DocView.Domain;
 
-/// <summary>Confirmed legacy read/unread tuple. Min/Max retain the original range even when initial unread changes only Max.</summary>
+/// <summary>Подтверждённое прежнее сочетание прочтения или непрочтения. Min и Max сохраняют исходный диапазон, даже если начальное непрочтение меняет только Max.</summary>
 public sealed record MessageReadReceipt(int EmployeeId, int DocumentId, int MinMessageId, int MaxMessageId, bool WasRead);
 
-/// <summary>Current actor's automatic-reading delay. Nonpositive disables; no UI or clock dependency belongs in Domain.</summary>
+/// <summary>Задержка автоматического прочтения текущего исполнителя. Неположительное значение отключает; зависимости от интерфейса и часов не относятся к Domain.</summary>
 public sealed record MessageReadOptions(int DelayMilliseconds = 5000);

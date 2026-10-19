@@ -1,19 +1,19 @@
 namespace DocView.Domain;
 
-/// <summary>Closed set of database-neutral document predicates; a query combines predicates with AND.</summary>
+/// <summary>Замкнутый набор независимых от БД условий документа; запрос объединяет условия через AND.</summary>
 public abstract class DocumentCriterion
 {
     private protected DocumentCriterion() { }
 }
 
-/// <summary>Matches any listed ID, or all IDs when legacy list mode is AND (distinct IDs then match nothing).</summary>
+/// <summary>Совпадает с любым идентификатором списка либо со всеми при прежнем режиме AND; различные идентификаторы тогда не дают совпадения.</summary>
 public sealed class DocumentIdsCriterion : DocumentCriterion
 {
-    /// <summary>Immutable, positive, distinct document identities.</summary>
+    /// <summary>Неизменные положительные различные идентификаторы документов.</summary>
     public IReadOnlyList<int> Ids { get; }
-    /// <summary>Legacy list conjunction; never reinterpret different IDs as OR.</summary>
+    /// <summary>Прежнее объединение списка; различные идентификаторы не переосмысливаются как OR.</summary>
     public bool RequireAll { get; }
-    /// <summary>Captures bounded identities before a search can be dispatched.</summary>
+    /// <summary>Фиксирует ограниченные идентификаторы до отправки поиска.</summary>
     public DocumentIdsCriterion(IReadOnlyList<int> ids, bool requireAll = false)
     {
         Ids = new FoundIdSearch(ids, FoundSearchMode.Replace).DocumentIds;
@@ -21,18 +21,18 @@ public sealed class DocumentIdsCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Document date predicate with inclusive lower and exclusive upper day boundary, or missing-date matching.</summary>
+/// <summary>Условие даты документа с включительной нижней и исключительной верхней границами дня либо поиском отсутствующей даты.</summary>
 /// <remarks>Bounds are local calendar values without timezone conversion. Reversed intervals match nothing,
 /// as in legacy DateOption; null dates match only the explicit missing-date predicate.</remarks>
 public sealed class DocumentDateCriterion : DocumentCriterion
 {
-    /// <summary>Inclusive midnight lower bound; null means no lower bound.</summary>
+    /// <summary>Включительная нижняя граница в полночь; null означает отсутствие нижней границы.</summary>
     public DateTime? From { get; }
-    /// <summary>Exclusive midnight upper bound; null means no upper bound.</summary>
+    /// <summary>Исключительная верхняя граница в полночь; null означает отсутствие верхней границы.</summary>
     public DateTime? Until { get; }
-    /// <summary>When both bounds are absent, match only documents with no date.</summary>
+    /// <summary>При отсутствии обеих границ совпадают только документы без даты.</summary>
     public bool Missing => From is null && Until is null;
-    /// <summary>Captures calendar bounds without accepting non-midnight timestamps.</summary>
+    /// <summary>Фиксирует календарные границы, не принимая время, отличное от полуночи.</summary>
     public DocumentDateCriterion(DateTime? from, DateTime? until)
     {
         if (from?.TimeOfDay > TimeSpan.Zero || until?.TimeOfDay > TimeSpan.Zero)
@@ -42,14 +42,14 @@ public sealed class DocumentDateCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Document must have an authorized work membership for the explicit employee or current operator.</summary>
+/// <summary>Документ должен иметь разрешённую рабочую принадлежность для явно заданного сотрудника или текущего оператора.</summary>
 /// <remarks>DIV-009 gives old and current XML names the same employee semantics. This predicate never grants
 /// work/document access; providers retain their existing authorization and resolve null to the executing operator.</remarks>
 public sealed class DocumentWorkCriterion : DocumentCriterion
 {
-    /// <summary>Explicit positive employee identity, or null for the current executing operator.</summary>
+    /// <summary>Явный положительный идентификатор сотрудника либо null для текущего выполняющего оператора.</summary>
     public int? EmployeeId { get; }
-    /// <summary>Rejects invalid identities rather than silently widening the search to another employee.</summary>
+    /// <summary>Отклоняет неверные идентификаторы вместо скрытого расширения поиска на другого сотрудника.</summary>
     public DocumentWorkCriterion(int? employeeId = null)
     {
         if (employeeId is <= 0) throw new ArgumentOutOfRangeException(nameof(employeeId));
@@ -57,14 +57,14 @@ public sealed class DocumentWorkCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Captured AND query for current-principal found-set operations; contains no XML, SQL or UI objects.</summary>
+/// <summary>Зафиксированный запрос AND для найденного текущего пользователя; без XML, SQL и объектов интерфейса.</summary>
 public sealed class FoundCriteriaSearch
 {
-    /// <summary>Immutable ordered predicates. Empty means an explicitly acknowledged unrestricted query.</summary>
+    /// <summary>Неизменные упорядоченные условия. Пустой набор означает явно подтверждённый неограниченный запрос.</summary>
     public IReadOnlyList<DocumentCriterion> Criteria { get; }
-    /// <summary>Atomic operation on the current principal's found set.</summary>
+    /// <summary>Атомарная операция над найденным текущего пользователя.</summary>
     public FoundSearchMode Mode { get; }
-    /// <summary>Bounds query complexity and requires explicit opt-in for a query with no predicates.</summary>
+    /// <summary>Ограничивает сложность запроса и требует явного согласия для запроса без условий.</summary>
     public FoundCriteriaSearch(IReadOnlyList<DocumentCriterion> criteria, FoundSearchMode mode, bool allowUnrestricted = false)
     {
         ArgumentNullException.ThrowIfNull(criteria);

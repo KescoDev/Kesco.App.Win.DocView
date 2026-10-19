@@ -2,50 +2,50 @@ using System.Globalization;
 
 namespace DocView.Domain;
 
-/// <summary>Recognizable archive grouping, independent of operator identity and work-folder ownership.</summary>
+/// <summary>Распознаваемая группировка архива, независимая от личности оператора и владения рабочей папкой.</summary>
 public enum CatalogGrouping
 {
-    /// <summary>Ungrouped archive root.</summary>
+    /// <summary>Несгруппированный корень архива.</summary>
     None,
-    /// <summary>Person followed by type hierarchy.</summary>
+    /// <summary>Лицо, затем иерархия типов.</summary>
     PersonType,
-    /// <summary>Type hierarchy followed by person.</summary>
+    /// <summary>Иерархия типов, затем лицо.</summary>
     TypePerson,
-    /// <summary>Person only.</summary>
+    /// <summary>Только лицо.</summary>
     Person,
-    /// <summary>Type hierarchy only.</summary>
+    /// <summary>Только иерархия типов.</summary>
     Type
 }
-/// <summary>Legacy catalog segment meaning; person zero represents absent/sole-current-organization links.</summary>
+/// <summary>Смысл прежнего сегмента каталога; нулевое лицо означает отсутствие связей либо связь только с текущей организацией.</summary>
 public enum CatalogAxis
 {
-    /// <summary>Counterparty or context-dependent zero person.</summary>
+    /// <summary>Контрагент либо нулевое лицо со смыслом, зависящим от контекста.</summary>
     Person,
-    /// <summary>Document type, replaced when moving down its hierarchy.</summary>
+    /// <summary>Тип документа, заменяемый при спуске по иерархии.</summary>
     Type
 }
-/// <summary>A validated path component; it does not confer visibility or permission.</summary>
+/// <summary>Проверенный компонент пути; не предоставляет видимость и разрешение.</summary>
 public sealed record CatalogSegment(CatalogAxis Axis, int Id);
 
-/// <summary>Strict legacy catalog path codec, used by navigation, persistence and share confirmations.</summary>
+/// <summary>Строгий кодек прежнего пути каталога для навигации, хранения и подтверждения общего доступа.</summary>
 /// <remarks>At most one L and one T, varchar(50) compatible. A type child replaces T;
 /// it does not append another T. Malformed/unknown paths never silently become root.</remarks>
 public sealed record CatalogPath
 {
-    /// <summary>Original canonical ASCII contract sent to legacy-compatible provider operations.</summary>
+    /// <summary>Исходный канонический контракт ASCII для операций совместимого с прежней реализацией поставщика.</summary>
     public string Value { get; }
-    /// <summary>Immutable grouped components, excluding the root marker.</summary>
+    /// <summary>Неизменные компоненты группировки без признака корня.</summary>
     public IReadOnlyList<CatalogSegment> Segments { get; }
-    /// <summary>Root archive context, not a work folder.</summary>
+    /// <summary>Корневой архивный контекст, а не рабочая папка.</summary>
     public static CatalogPath Root { get; } = Parse("|");
-    /// <summary>Optional selected person; zero has a context-dependent internal/no-person meaning.</summary>
+    /// <summary>Необязательное выбранное лицо; ноль означает внутреннее лицо или его отсутствие в зависимости от контекста.</summary>
     public int? PersonId => Segments.FirstOrDefault(x => x.Axis == CatalogAxis.Person)?.Id;
-    /// <summary>Selected type at the current nested-set level.</summary>
+    /// <summary>Выбранный тип на текущем уровне вложенного множества.</summary>
     public int? TypeId => Segments.FirstOrDefault(x => x.Axis == CatalogAxis.Type)?.Id;
-    /// <summary>Which grouping components this path has consumed.</summary>
+    /// <summary>Компоненты группировки, уже использованные этим путём.</summary>
     public string Order => string.Concat(Segments.Select(x => x.Axis == CatalogAxis.Person ? "L" : "T"));
     private CatalogPath(string value, CatalogSegment[] segments) { Value = value; Segments = Array.AsReadOnly(segments); }
-    /// <summary>Rejects unsupported kinds, duplicate axes, overlong values and nonnumeric identities before adapter calls.</summary>
+    /// <summary>Отклоняет неподдерживаемые виды, повторные оси, чрезмерные значения и нечисловые идентификаторы до вызовов адаптера.</summary>
     public static CatalogPath Parse(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -68,7 +68,7 @@ public sealed record CatalogPath
         string canonical = "|" + string.Concat(segments.Select(x => $"\\{(x.Axis == CatalogAxis.Person ? 'L' : 'T')}:{x.Id}"));
         return new(canonical, segments.ToArray());
     }
-    /// <summary>Adds the next grouping or replaces an existing type component for a nested type.</summary>
+    /// <summary>Добавляет следующую группировку либо заменяет существующий компонент типа вложенным типом.</summary>
     public CatalogPath With(CatalogAxis axis, int id)
     {
         if (!Enum.IsDefined(axis) || id < 0 || axis == CatalogAxis.Type && id == 0) throw new ArgumentOutOfRangeException(nameof(id));
@@ -78,30 +78,30 @@ public sealed record CatalogPath
     }
     /// <inheritdoc />
     public override string ToString() => Value;
-    /// <summary>Canonical path identity, independent of the materialized segment collection.</summary>
+    /// <summary>Каноническая идентичность пути, независимая от созданного набора сегментов.</summary>
     public bool Equals(CatalogPath? other) => other?.Value == Value;
     /// <inheritdoc />
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Value);
 }
 
-/// <summary>Only catalog preferences; other settings must survive a catalog write unchanged.</summary>
+/// <summary>Только настройки каталога; остальные настройки должны сохраняться при записи каталога без изменений.</summary>
 /// <remarks>Null organization requires an explicit all-organizations permission. Date codes retain
 /// the database Filter2Date contract (zero disables; 1..6 select calendar periods).</remarks>
 public sealed record CatalogPreferences
 {
-    /// <summary>Current archive organization, distinct from path person and executing employee.</summary>
+    /// <summary>Текущая организация архива, отдельная от лица пути и выполняющего сотрудника.</summary>
     public int? CurrentOrganizationId { get; }
-    /// <summary>First/second catalog grouping; None displays the ungrouped root.</summary>
+    /// <summary>Первая и вторая группировки каталога; None отображает несгруппированный корень.</summary>
     public CatalogGrouping Grouping { get; }
-    /// <summary>Include nested types and intermediate grouping documents.</summary>
+    /// <summary>Включать вложенные типы и документы промежуточной группировки.</summary>
     public bool IncludeSublevels { get; }
-    /// <summary>Legacy document-date calendar period.</summary>
+    /// <summary>Прежний календарный период даты документа.</summary>
     public int DocumentDateFilter { get; }
-    /// <summary>Legacy image-archive-date calendar period.</summary>
+    /// <summary>Прежний календарный период архивирования изображения.</summary>
     public int ArchiveDateFilter { get; }
-    /// <summary>Legacy serialized grouping, shared by path validation and provider mapping.</summary>
+    /// <summary>Прежняя сериализованная группировка, общая для проверки пути и сопоставления поставщика.</summary>
     public string Order => Grouping switch { CatalogGrouping.PersonType => "LT", CatalogGrouping.TypePerson => "TL", CatalogGrouping.Person => "L", CatalogGrouping.Type => "T", _ => "" };
-    /// <summary>Captures immutable validated preferences without a clock or database connection.</summary>
+    /// <summary>Фиксирует неизменные проверенные настройки без часов и соединения БД.</summary>
     public CatalogPreferences(int? currentOrganizationId, CatalogGrouping grouping = CatalogGrouping.PersonType,
         bool includeSublevels = false, int documentDateFilter = 0, int archiveDateFilter = 0)
     {
@@ -110,118 +110,118 @@ public sealed record CatalogPreferences
         CurrentOrganizationId = currentOrganizationId; Grouping = grouping; IncludeSublevels = includeSublevels;
         DocumentDateFilter = documentDateFilter; ArchiveDateFilter = archiveDateFilter;
     }
-    /// <summary>Tests grouping compatibility independently of whether a referenced catalog entry still exists.</summary>
+    /// <summary>Проверяет совместимость группировки независимо от существования соответствующей записи каталога.</summary>
     public bool Accepts(CatalogPath path) => Order.StartsWith(path.Order, StringComparison.Ordinal);
-    /// <summary>Controls list eligibility, preserving leaf-only vs descendant display rules.</summary>
+    /// <summary>Управляет допустимостью списка с сохранением правил показа только листьев либо потомков.</summary>
     public bool ShowsDocuments(CatalogPath path) => Accepts(path) && (IncludeSublevels || path.Order == Order);
-    /// <summary>Strict conversion of a persisted grouping, without silently replacing corrupt settings.</summary>
+    /// <summary>Строго преобразует сохранённую группировку без скрытой замены повреждённых настроек.</summary>
     public static CatalogGrouping ParseGrouping(string value) => value switch
     { "LT" => CatalogGrouping.PersonType, "TL" => CatalogGrouping.TypePerson, "L" => CatalogGrouping.Person, "T" => CatalogGrouping.Type, "" => CatalogGrouping.None, _ => throw new ArgumentException("Unsupported catalog grouping.") };
 }
 
-/// <summary>Visible catalog node roles; obsolete WinForms controls do not enter this contract.</summary>
+/// <summary>Роли видимых узлов каталога; устаревшие элементы WinForms в контракт не входят.</summary>
 public enum CatalogNodeKind
 {
-    /// <summary>Named document type.</summary>
+    /// <summary>Именованный тип документа.</summary>
     Type,
-    /// <summary>Unnamed grouping represented by its type synonyms.</summary>
+    /// <summary>Безымянная группировка, представленная синонимами типа.</summary>
     SynonymGroup,
-    /// <summary>Legal entity linked to an authorized document.</summary>
+    /// <summary>Юридическое лицо, связанное с разрешённым документом.</summary>
     Organization,
-    /// <summary>Physical person linked to an authorized document.</summary>
+    /// <summary>Физическое лицо, связанное с разрешённым документом.</summary>
     Person,
-    /// <summary>No linked person in the all-organizations context.</summary>
+    /// <summary>Нет связанного лица в контексте всех организаций.</summary>
     NoPerson,
-    /// <summary>Only the current organization is linked.</summary>
+    /// <summary>Связана только текущая организация.</summary>
     Internal
 }
-/// <summary>One authorized lazily expandable catalog item; replacing type paths differs from adding group components.</summary>
+/// <summary>Один разрешённый элемент каталога с отложенным раскрытием; замена пути типа отличается от добавления компонента группировки.</summary>
 public sealed record CatalogNode(CatalogPath Path, string Caption, CatalogNodeKind Kind, bool HasChildren);
-/// <summary>Bounded ordered child page with an explicit look-ahead indicator.</summary>
+/// <summary>Ограниченная упорядоченная страница потомков с явным признаком продолжения.</summary>
 public sealed record CatalogNodePage(IReadOnlyList<CatalogNode> Items, bool HasMore);
-/// <summary>Authorized catalog row with legacy read/accounting observations, without work-membership assumptions.</summary>
+/// <summary>Разрешённая строка каталога с прежними наблюдениями прочтения и бухгалтерии без предположения о принадлежности рабочему списку.</summary>
 public sealed record CatalogDocument(int DocumentId, int TypeId, string TypeName, string Title, string Number, DateTime? DocumentDate,
     string Description, bool IsRead, int? MainImageId, string AccountingMarks);
-/// <summary>A document page never contains the whole archive merely to render the first viewport.</summary>
+/// <summary>Страница документов не содержит весь архив ради отрисовки первой видимой области.</summary>
 public sealed record CatalogDocumentPage(IReadOnlyList<CatalogDocument> Items, bool HasMore)
 {
-    /// <summary>The original server display limit was reached; visual pages cover only that returned set.</summary>
+    /// <summary>Достигнут исходный серверный предел отображения; визуальные страницы охватывают только возвращённый набор.</summary>
     public bool ReachedOriginalLimit { get; init; }
 }
-/// <summary>Registered operator and existing preferences; missing preferences require an explicit initialization workflow.</summary>
+/// <summary>Зарегистрированный оператор и существующие настройки; отсутствие настроек требует явной операции инициализации.</summary>
 public sealed record CatalogSession(int EmployeeId, CatalogPreferences? Preferences)
 {
-    /// <summary>Authorized name of the existing current organization; absence never selects a replacement organization.</summary>
+    /// <summary>Разрешённое название существующей текущей организации; отсутствие не выбирает организацию-замену.</summary>
     public string? CurrentOrganizationCaption { get; init; }
 }
-/// <summary>Resolved valid context or explicit reason for failure; absence never broadens authorization.</summary>
+/// <summary>Определённый допустимый контекст или явная причина ошибки; отсутствие не расширяет полномочия.</summary>
 public sealed record CatalogResolution(CatalogPath? Path, string? Reason, IReadOnlyList<CatalogPath>? Route = null)
 {
-    /// <summary>Independently observed session after original server-owned filter change; never a client settings write.</summary>
+    /// <summary>Независимо наблюдаемый сеанс после исходного серверного изменения фильтра; не клиентская запись настроек.</summary>
     public CatalogSession? ReconciledSession { get; init; }
 }
 
-/// <summary>Catalogs used by search/property pickers; each provider supplies its own authorized source.</summary>
+/// <summary>Каталоги диалогов поиска и свойств; каждый поставщик предоставляет свой разрешённый источник.</summary>
 public enum LookupKind
 {
-    /// <summary>Organizations available for the current operator's archive settings.</summary>
+    /// <summary>Организации, доступные для архивных настроек текущего оператора.</summary>
     CurrentOrganization,
-    /// <summary>Document types, including hierarchy/synonym selectors.</summary>
+    /// <summary>Типы документов, включая выбор иерархии и синонимов.</summary>
     DocumentType,
-    /// <summary>Authorized legal/physical persons.</summary>
+    /// <summary>Разрешённые юридические и физические лица.</summary>
     Person,
-    /// <summary>Current selectable employee directory.</summary>
+    /// <summary>Текущий справочник сотрудников, доступных для выбора.</summary>
     Employee,
-    /// <summary>Recorded image storage catalog.</summary>
+    /// <summary>Зарегистрированный каталог хранения изображений.</summary>
     Storage,
-    /// <summary>Printed-form identities and original names.</summary>
+    /// <summary>Идентификаторы печатных форм и исходные названия.</summary>
     PrintedForm,
-    /// <summary>Active stamp identities; selection does not confer stamping rights.</summary>
+    /// <summary>Идентификаторы действующих штампов; выбор не даёт права установки.</summary>
     Stamp,
-    /// <summary>Person territory directory.</summary>
+    /// <summary>Справочник территорий лиц.</summary>
     Territory,
-    /// <summary>Legal organization forms.</summary>
+    /// <summary>Организационно-правовые формы.</summary>
     OrganizationForm,
-    /// <summary>Nested person themes.</summary>
+    /// <summary>Вложенные темы лиц.</summary>
     PersonTheme,
-    /// <summary>Open business-project hierarchy.</summary>
+    /// <summary>Иерархия открытых деловых проектов.</summary>
     BusinessProject,
-    /// <summary>Financial transaction types.</summary>
+    /// <summary>Типы финансовых операций.</summary>
     FinancialType,
-    /// <summary>Accounting identities; absent external names remain explicit IDs.</summary>
+    /// <summary>Бухгалтерские идентификаторы; отсутствующие внешние названия остаются явными идентификаторами.</summary>
     Accounting
 }
-/// <summary>One stable catalog identity; zero is allowed only for the explicitly authorized all-organizations entry.</summary>
+/// <summary>Один постоянный идентификатор каталога; ноль допустим только для явно разрешённого элемента всех организаций.</summary>
 public sealed record LookupEntry(int Id, string Caption);
-/// <summary>Bounded lookup result, which may retain missing selected identities outside its current page.</summary>
+/// <summary>Ограниченный результат поиска, способный сохранять отсутствующие выбранные идентификаторы вне текущей страницы.</summary>
 public sealed record LookupPage(IReadOnlyList<LookupEntry> Items, bool HasMore);
-/// <summary>Neutral outcome of settings/share mutation; read reconciliation is required after unknown failures.</summary>
+/// <summary>Независимый результат изменения настроек или общего доступа; после неизвестных ошибок требуется сверка чтением.</summary>
 public enum CatalogWriteOutcome
 {
-    /// <summary>Confirmed settings/grant operation; not a promise of a common client transaction.</summary>
+    /// <summary>Подтверждённая операция настроек или разрешений; не обещание общей клиентской транзакции.</summary>
     Completed,
-    /// <summary>The captured settings no longer match authoritative state.</summary>
+    /// <summary>Зафиксированные настройки больше не совпадают с достоверным состоянием.</summary>
     ContextChanged,
-    /// <summary>The principal has no unique registered employee.</summary>
+    /// <summary>У пользователя нет единственного зарегистрированного сотрудника.</summary>
     NoOperator,
-    /// <summary>The selected organization/all-organizations context is unavailable.</summary>
+    /// <summary>Выбранная организация или контекст всех организаций недоступны.</summary>
     OrganizationDenied,
-    /// <summary>The confirmed recipient no longer exists.</summary>
+    /// <summary>Подтверждённый получатель больше не существует.</summary>
     RecipientMissing,
-    /// <summary>A selected type or person has disappeared.</summary>
+    /// <summary>Выбранный тип или лицо исчезли.</summary>
     PathMissing
 }
-/// <summary>Confirmed write with count; share never changes ownership or work placements.</summary>
+/// <summary>Подтверждённая запись с количеством; общий доступ не меняет владение и рабочие размещения.</summary>
 public sealed record CatalogWriteReceipt(CatalogWriteOutcome Outcome, int ChangedCount = 0);
-/// <summary>Exact confirmed share intent; the original server operation owns selection and grants after a non-atomic preflight.</summary>
+/// <summary>Точное подтверждённое намерение общего доступа; исходная серверная операция управляет выбором и разрешениями после неатомарной предварительной проверки.</summary>
 public sealed record CatalogShareRequest(CatalogPath Path, CatalogPreferences Preferences, int RecipientId);
-/// <summary>Authorized related-document direction for DocumentNode navigation.</summary>
+/// <summary>Разрешённое направление связанных документов для навигации DocumentNode.</summary>
 public enum CatalogLinkDirection
 {
-    /// <summary>Documents from which the selected document derives.</summary>
+    /// <summary>Документы, от которых происходит выбранный документ.</summary>
     Bases,
-    /// <summary>Documents derived from the selected document.</summary>
+    /// <summary>Документы, происходящие от выбранного документа.</summary>
     Results,
-    /// <summary>Pinned document root lists the union of its direct bases and results.</summary>
+    /// <summary>Корень закреплённого документа перечисляет объединение непосредственных оснований и результатов.</summary>
     Both
 }

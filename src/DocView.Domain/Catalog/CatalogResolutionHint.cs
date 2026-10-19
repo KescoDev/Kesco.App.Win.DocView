@@ -1,15 +1,15 @@
 namespace DocView.Domain;
 
-/// <summary>Captured original navigation context, preserving the source path passed to full-path resolution.</summary>
+/// <summary>Зафиксированный исходный контекст навигации с сохранением пути, переданного определению полного пути.</summary>
 /// <remarks>Catalog hints are validated through the neutral path codec. Noncatalog hints are opaque context
 /// input, not filesystem authority or a fabricated catalog root. Raw values must not be logged or formatted.</remarks>
 public sealed class CatalogResolutionHint
 {
-    /// <summary>Unchanged original context string, consumed only by resolution adapters.</summary>
+    /// <summary>Неизменная исходная строка контекста, используемая только адаптерами определения пути.</summary>
     public string Value { get; }
-    /// <summary>Catalog origin when the captured context uses the original archive marker.</summary>
+    /// <summary>Источник каталога, если зафиксированный контекст использует исходный архивный признак.</summary>
     public CatalogPath? CatalogPath { get; }
-    /// <summary>Captures at most fifty source characters without trimming, normalizing or replacing the hint.</summary>
+    /// <summary>Фиксирует не более пятидесяти исходных символов без удаления пробелов, нормализации и замены подсказки.</summary>
     public CatalogResolutionHint(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
@@ -17,6 +17,6 @@ public sealed class CatalogResolutionHint
         Value = value;
         CatalogPath = value.StartsWith('|') ? global::DocView.Domain.CatalogPath.Parse(value) : null;
     }
-    /// <summary>Default formatting excludes the private captured context.</summary>
+    /// <summary>Стандартное форматирование исключает закрытый зафиксированный контекст.</summary>
     public override string ToString() => nameof(CatalogResolutionHint);
 }

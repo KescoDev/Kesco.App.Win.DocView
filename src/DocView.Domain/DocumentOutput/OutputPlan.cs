@@ -2,59 +2,59 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Typed planning outcome; no failure is represented by a successful empty plan.</summary>
+/// <summary>Типизированный результат планирования; ошибка не представляется успешным пустым планом.</summary>
 public enum OutputPlanStatus
 {
-    /// <summary>A metadata plan was produced; release must still recheck source and rights.</summary>
+    /// <summary>План метаданных построен; выдача всё ещё перепроверяет источник и права.</summary>
     Valid,
-    /// <summary>Malformed, contradictory, duplicate, empty or unbounded draft.</summary>
+    /// <summary>Неверный, противоречивый, повторный, пустой или чрезмерный черновик.</summary>
     InvalidSelection,
-    /// <summary>Source/name/facts or a mixed-rights selection needs explicit review.</summary>
+    /// <summary>Источник, имя, сведения или выбор со смешанными правами требуют явной проверки.</summary>
     ReviewRequired,
-    /// <summary>The chosen transport is denied for the complete selected set.</summary>
+    /// <summary>Выбранный способ передачи запрещён для всего выбранного набора.</summary>
     RightsDenied,
-    /// <summary>Exact request capability is unavailable or outside this slice's proven semantics.</summary>
+    /// <summary>Точная возможность запроса недоступна или выходит за проверенные правила данного компонента.</summary>
     UnsupportedCapability
 }
 
-/// <summary>Safe refusal details, independent of document strings, OS exceptions or provider messages.</summary>
+/// <summary>Безопасные подробности отказа, независимые от строк документа, исключений ОС и сообщений поставщика.</summary>
 public enum OutputPlanIssue
 {
-    /// <summary>Success; there is no refusal diagnostic.</summary>
+    /// <summary>Успех; диагностики отказа нет.</summary>
     None,
-    /// <summary>Missing/default/unknown values or contradictory input.</summary>
+    /// <summary>Отсутствующие, неинициализированные, неизвестные значения либо противоречивый ввод.</summary>
     InvalidShape,
-    /// <summary>A bounded metadata reservation was exceeded; nothing is silently truncated.</summary>
+    /// <summary>Превышено ограниченное резервирование метаданных; скрытое усечение не выполняется.</summary>
     CapacityExceeded,
-    /// <summary>No selected file or no eligible page in a paged item.</summary>
+    /// <summary>Не выбран файл либо в многостраничном элементе нет допустимой страницы.</summary>
     EmptyOutput,
-    /// <summary>Repeated slot, source image, artifact, page or annotation identity.</summary>
+    /// <summary>Повторное место, исходное изображение, артефакт, страница или идентификатор аннотации.</summary>
     DuplicateIdentity,
-    /// <summary>Unknown/excluded/out-of-range page or inconsistent graph.</summary>
+    /// <summary>Неизвестная, исключённая, выходящая за пределы страница либо несогласованный граф.</summary>
     InvalidPage,
-    /// <summary>Empty, nonfinite, off-page or multi-page fragment.</summary>
+    /// <summary>Пустой, неконечный, выходящий за страницу или многостраничный фрагмент.</summary>
     InvalidFragment,
-    /// <summary>Source changed, is unavailable or no longer matches the capture.</summary>
+    /// <summary>Источник изменился, недоступен или больше не совпадает с зафиксированными данными.</summary>
     SourceChanged,
-    /// <summary>Current observations were absent, mismatched, unavailable or timed out.</summary>
+    /// <summary>Текущие наблюдения отсутствуют, не совпадают, недоступны или превысили срок.</summary>
     FactsUnavailable,
-    /// <summary>Logical basename would encode a path or an empty/dot component.</summary>
+    /// <summary>Логическое имя файла закодировало бы путь, пустой компонент или компонент из точки.</summary>
     UnsafeLogicalName,
-    /// <summary>Download has no reason of at least two nonpadding characters.</summary>
+    /// <summary>Для Download нет причины хотя бы из двух значащих символов.</summary>
     ReasonRequired,
-    /// <summary>One or more selected items has no chosen-transport authorization.</summary>
+    /// <summary>Один или несколько выбранных элементов не имеют разрешения выбранного способа передачи.</summary>
     TransportDenied,
-    /// <summary>Allowed and denied items need explicit subset selection; none were silently removed.</summary>
+    /// <summary>Разрешённые и запрещённые элементы требуют явного выбора подмножества; скрыто ничего не исключалось.</summary>
     MixedRights,
-    /// <summary>Adapter cannot handle the exact captured request.</summary>
+    /// <summary>Адаптер не обрабатывает точный зафиксированный запрос.</summary>
     TransportUnsupported,
-    /// <summary>A direct Email/Download fragment command is not yet source-backed.</summary>
+    /// <summary>Прямая команда фрагмента Email/Download ещё не подтверждена исходной реализацией.</summary>
     DirectFragmentUnsupported,
-    /// <summary>Print rights were checked, but group filtering, copies and layout need the future B16 contract.</summary>
+    /// <summary>Права Print проверены, но фильтр групп, копии и компоновка требуют отдельного контракта печати.</summary>
     PrintContractRequired
 }
 
-/// <summary>Validated output metadata for one selected image/file, preserving names and page order.</summary>
+/// <summary>Проверенные метаданные вывода одного выбранного изображения или файла с сохранением имён и порядка страниц.</summary>
 /// <remarks>Source resources/leases remain owned by Application. Original files have no format/pages;
 /// paged items retain selected immutable page/annotation metadata. No renderer or release receipt is held.</remarks>
 public sealed class OutputPlanItem
@@ -68,33 +68,33 @@ public sealed class OutputPlanItem
         Artifacts = selection.Artifacts;
     }
 
-    /// <summary>Exact observation used during review, including source/version and independent rights.</summary>
+    /// <summary>Точное наблюдение проверки, включая источник, версию и независимые права.</summary>
     public OutputItemFacts ReviewedFacts { get; }
-    /// <summary>Unmodified raw naming inputs; callers must not log these content strings.</summary>
+    /// <summary>Неизменные исходные данные имени; эти строки содержимого нельзя журналировать.</summary>
     public OutputNameSelection Name { get; }
-    /// <summary>Path-free logical basename; OS validity and collisions still belong to the destination adapter.</summary>
+    /// <summary>Логическое имя без пути; допустимость в ОС и совпадения имён проверяет адаптер назначения.</summary>
     public string LogicalBaseName { get; }
-    /// <summary>Chosen enum spelling or exact original extension, without a leading dot.</summary>
+    /// <summary>Выбранное написание перечисления или точное исходное расширение без начальной точки.</summary>
     public string Extension { get; }
-    /// <summary>Legacy concatenation, including an earlier extension already present in the raw basename.</summary>
+    /// <summary>Прежнее объединение строк, включая расширение, уже присутствующее в исходном имени.</summary>
     public string LogicalFileName => $"{LogicalBaseName}.{Extension}";
-    /// <summary>Original local file versus paged encoding intent.</summary>
+    /// <summary>Исходный локальный файл либо намерение постраничного кодирования.</summary>
     public OutputContentKind ContentKind { get; }
-    /// <summary>Explicit PDF/TIFF choice for paged output; null means original file.</summary>
+    /// <summary>Явный выбор PDF/TIFF для постраничного вывода; null означает исходный файл.</summary>
     public EditingOutputFormat? Format { get; }
-    /// <summary>Captured membership intent, retained even if All and Selected happen to yield the same pages.</summary>
+    /// <summary>Зафиксированное намерение выбора страниц, сохраняемое даже при совпадении страниц All и Selected.</summary>
     public OutputPageChoice PageChoice { get; }
-    /// <summary>Explicit print fragment, separate from each page's existing persistent crop.</summary>
+    /// <summary>Явный фрагмент печати, отдельный от существующей сохраняемой обрезки каждой страницы.</summary>
     public OutputFragment? Fragment { get; }
-    /// <summary>Exact included pages in current edit order, with source indices and all output options preserved.</summary>
+    /// <summary>Точные включённые страницы в текущем порядке правок с сохранением исходных индексов и всех параметров вывода.</summary>
     public ImmutableArray<EditingPage> Pages { get; }
-    /// <summary>Captured hydrated layer metadata for selected pages; absent rows retain lazy source ownership.</summary>
+    /// <summary>Зафиксированные загруженные метаданные слоёв выбранных страниц; отсутствующие строки сохраняют отложенное владение источником.</summary>
     public ImmutableDictionary<Guid, EditingPageAnnotations> Annotations { get; }
-    /// <summary>Captured bounded artifact inspections used to validate source page indices; owns no artifact leases.</summary>
+    /// <summary>Зафиксированные ограниченные проверки артефактов для проверки исходных индексов страниц; заимствованиями артефактов не владеет.</summary>
     public ImmutableArray<OutputArtifactFacts> Artifacts { get; }
 }
 
-/// <summary>Validated exact composition for future preparation; only OutputPlanBuilder can create it.</summary>
+/// <summary>Проверенный точный состав будущей подготовки; создаётся только OutputPlanBuilder.</summary>
 /// <remarks>Immutable and free of output effects. A valid plan is not an authorization receipt:
 /// the future release owner must recheck source visibility, rights, options and resource leases.</remarks>
 public sealed class OutputPlan
@@ -102,32 +102,32 @@ public sealed class OutputPlan
     internal OutputPlan(OutputTransport transport, string rawReason, ImmutableArray<OutputPlanItem> items)
     { Transport = transport; RawReason = rawReason; Items = items; }
 
-    /// <summary>The operation whose rights were reviewed; not permission for another transport.</summary>
+    /// <summary>Операция, для которой проверены права; не разрешение другого способа передачи.</summary>
     public OutputTransport Transport { get; }
-    /// <summary>Exact reason capture; later audit projection is a separate side effect.</summary>
+    /// <summary>Точно зафиксированная причина; последующее преобразование для аудита является отдельным действием.</summary>
     public string RawReason { get; }
-    /// <summary>Exact selected composition in captured attachment order.</summary>
+    /// <summary>Точный выбранный состав в зафиксированном порядке вложений.</summary>
     public ImmutableArray<OutputPlanItem> Items { get; }
 }
 
-/// <summary>Mutually exclusive plan or typed refusal; constructors prevent success with a null/empty plan.</summary>
+/// <summary>Взаимоисключающие план и типизированный отказ; конструкторы исключают успех с null и пустым планом.</summary>
 public sealed class OutputPlanResult
 {
     private OutputPlanResult(OutputPlanStatus status, OutputPlanIssue issue, Guid? itemId, OutputPlan? plan)
     { Status = status; Issue = issue; ItemId = itemId; Plan = plan; }
 
-    /// <summary>The category needed to decide whether to fix input, review, or report a denial/capability gap.</summary>
+    /// <summary>Категория для решения: исправить ввод, проверить сведения или сообщить отказ либо отсутствие возможности.</summary>
     public OutputPlanStatus Status { get; }
-    /// <summary>Safe machine-readable detail, containing no raw content.</summary>
+    /// <summary>Безопасная машиночитаемая подробность без исходного содержимого.</summary>
     public OutputPlanIssue Issue { get; }
-    /// <summary>Optional stable selection slot that needs attention, never a filename.</summary>
+    /// <summary>Необязательное постоянное место выбора, требующее внимания, а не имя файла.</summary>
     public Guid? ItemId { get; }
-    /// <summary>Present only for Valid; caller still owns release checks and resource lifetime.</summary>
+    /// <summary>Присутствует только для Valid; вызывающая сторона всё ещё отвечает за проверки выдачи и срок ресурсов.</summary>
     public OutputPlan? Plan { get; }
 
     internal static OutputPlanResult Success(OutputPlan plan) => new(OutputPlanStatus.Valid, OutputPlanIssue.None, null, plan);
 
-    /// <summary>Creates a typed failure without fabricated plan metadata; used also by Application facts-read classification.</summary>
+    /// <summary>Создаёт типизированную ошибку без выдуманных метаданных плана; также используется классификацией чтения сведений слоя приложения.</summary>
     public static OutputPlanResult Refuse(OutputPlanStatus status, OutputPlanIssue issue, Guid? itemId = null)
     {
         if (!Enum.IsDefined(status) || status == OutputPlanStatus.Valid || !Enum.IsDefined(issue) ||

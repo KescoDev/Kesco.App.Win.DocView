@@ -1,27 +1,27 @@
 namespace DocView.Domain;
 
-/// <summary>Message direction relative to the employee owning the destination work folder.</summary>
+/// <summary>Направление сообщения относительно сотрудника-владельца целевой рабочей папки.</summary>
 public enum FolderRuleMode : byte
 {
-    /// <summary>The folder's owner sent a document message.</summary>
+    /// <summary>Владелец папки отправил сообщение документа.</summary>
     Sent = 1,
-    /// <summary>The folder's owner received a document message.</summary>
+    /// <summary>Владелец папки получил сообщение документа.</summary>
     Received = 2
 }
 
-/// <summary>Independent legacy document-type expansion choices; exact matching is always included.</summary>
+/// <summary>Независимые прежние варианты расширения типа документа; точное совпадение всегда включено.</summary>
 [Flags]
 public enum FolderRuleTypeExpansion : byte
 {
-    /// <summary>Only the selected type.</summary>
+    /// <summary>Только выбранный тип.</summary>
     Exact = 0,
-    /// <summary>Also strict descendants of the selected type.</summary>
+    /// <summary>Также строгие потомки выбранного типа.</summary>
     Descendants = 1,
-    /// <summary>Also siblings under an unnamed synonym parent.</summary>
+    /// <summary>Также соседние типы под безымянным родителем синонимов.</summary>
     Synonyms = 2
 }
 
-/// <summary>Persisted sorting conditions, with absence represented by null rather than hidden enabled flags.</summary>
+/// <summary>Сохранённые условия сортировки; отсутствие обозначается null, а не скрытым признаком включения.</summary>
 /// <remarks>Used by the folder rule editor and manual/automatic matchers. Name is trimmed on save;
 /// message text is preserved verbatim. Opposite participant fields of existing records are retained until
 /// the editor explicitly changes direction. The unavailable NotMessageText option has no persistence contract.</remarks>
@@ -31,7 +31,7 @@ public sealed record FolderRuleDefinition(string Name, FolderRuleMode Mode = Fol
     int? PersonId = null, int? RelatedDocumentId = null, string? MessageText = null,
     int? NotSignerId = null, int? NotPersonId = null, int? UnrelatedDocumentId = null)
 {
-    /// <summary>Checks bounded text, positive identities and supported flags before calling a provider.</summary>
+    /// <summary>Проверяет ограниченный текст, положительные идентификаторы и поддерживаемые признаки до вызова поставщика.</summary>
     /// <remarks>Provider separately verifies reference visibility and lossless encoding in its original storage.</remarks>
     public void Validate()
     {
@@ -50,18 +50,18 @@ public sealed record FolderRuleDefinition(string Name, FolderRuleMode Mode = Fol
     }
 }
 
-/// <summary>Complete detached rule revision; audit and all conditions participate in optimistic concurrency.</summary>
+/// <summary>Полная отделённая версия правила; аудит и все условия участвуют в проверке одновременных изменений.</summary>
 public sealed record FolderRuleSnapshot(int Id, WorkFolderKey Destination, FolderRuleDefinition Definition,
     int ModifiedBy, DateTime ModifiedUtc);
 
-/// <summary>One ordered bounded rule page for an authorized non-root destination.</summary>
+/// <summary>Одна упорядоченная ограниченная страница правил разрешённого некорневого назначения.</summary>
 public sealed record FolderRulePage(IReadOnlyList<FolderRuleSnapshot> Items, bool HasMore);
 
-/// <summary>Captured manual application scope; root means null and the owner must match the rule destination.</summary>
+/// <summary>Зафиксированная область ручного применения; корень обозначается null, владелец должен совпадать с назначением правила.</summary>
 /// <remarks>Preview is advisory. Native execution preserves its original server scope after a non-atomic preflight.</remarks>
 public sealed record FolderRuleApplyRequest(FolderRuleSnapshot Rule, WorkFolderKey Source, bool IncludeSubfolders)
 {
-    /// <summary>Rejects malformed identities or cross-owner scope without trusting loaded UI permissions.</summary>
+    /// <summary>Отклоняет неверные идентификаторы и область другого владельца без доверия загруженным правам интерфейса.</summary>
     public void Validate()
     {
         if (Rule.Id <= 0 || Rule.Destination.FolderId is null || Source.EmployeeId != Rule.Destination.EmployeeId)
@@ -70,44 +70,44 @@ public sealed record FolderRuleApplyRequest(FolderRuleSnapshot Rule, WorkFolderK
     }
 }
 
-/// <summary>Explicit outcomes for safe editor recovery; a denied/missing result never grants a permission.</summary>
+/// <summary>Явные результаты безопасного восстановления редактора; отказ и отсутствие не дают разрешения.</summary>
 public enum FolderRuleOutcome
 {
-    /// <summary>A write or read completed with a confirmed receipt.</summary>
+    /// <summary>Запись или чтение завершены с подтверждённой квитанцией.</summary>
     Completed,
-    /// <summary>The unchanged editor required no write or audit update.</summary>
+    /// <summary>Неизменённому редактору не требуются запись и обновление аудита.</summary>
     Unchanged,
-    /// <summary>The captured folder/rule is no longer available to this principal.</summary>
+    /// <summary>Зафиксированные папка или правило больше недоступны пользователю.</summary>
     Unavailable,
-    /// <summary>Someone changed the captured rule revision.</summary>
+    /// <summary>Кто-то изменил зафиксированную версию правила.</summary>
     Stale,
-    /// <summary>Another rule in the destination already has this name.</summary>
+    /// <summary>Другое правило назначения уже имеет это имя.</summary>
     DuplicateName,
-    /// <summary>Another rule in the destination already has these conditions.</summary>
+    /// <summary>Другое правило назначения уже имеет эти условия.</summary>
     DuplicateConditions,
-    /// <summary>Text cannot be stored without loss in the original column encoding.</summary>
+    /// <summary>Текст нельзя сохранить без потерь в исходной кодировке столбца.</summary>
     InvalidEncoding,
-    /// <summary>A selected condition identity is missing or unauthorized.</summary>
+    /// <summary>Выбранный идентификатор условия отсутствует или не разрешён.</summary>
     InvalidReference,
-    /// <summary>The action exceeds a declared bounded match/history capacity.</summary>
+    /// <summary>Действие превышает объявленный предел совпадений или истории.</summary>
     CapacityExceeded,
-    /// <summary>The operation returned normally without exact causally attributed transitions; refresh, never invent undo entries.</summary>
+    /// <summary>Операция вернулась нормально без точных причинно связанных переходов; требуется обновление, записи отмены не выдумываются.</summary>
     AppliedWithoutTransitionReceipt
 }
 
-/// <summary>Confirmed post-trigger rule state, or a conflict with no mutation.</summary>
+/// <summary>Подтверждённое состояние правила после триггеров либо конфликт без изменения.</summary>
 public sealed record FolderRuleWriteResult(FolderRuleOutcome Outcome, FolderRuleSnapshot? Rule = null);
 
-/// <summary>Complete verified deletion series; partial/unknown source effects are surfaced as a typed failure.</summary>
+/// <summary>Полная проверенная последовательность удалений; частичные и неизвестные исходные последствия выдаются типизированной ошибкой.</summary>
 public sealed record FolderRuleDeleteResult(FolderRuleOutcome Outcome, int Deleted = 0);
 
-/// <summary>Read-only match counts and a bounded identity sample; never retains document contents or visual objects.</summary>
+/// <summary>Чтение количества совпадений и ограниченной выборки идентификаторов; не удерживает содержимое документов и визуальные объекты.</summary>
 public sealed record FolderRulePreview(FolderRuleOutcome Outcome, int Matched = 0, int WouldAdd = 0,
     int WouldRemoveRoot = 0, IReadOnlyList<int>? Sample = null)
 {
-    /// <summary>The underlying operation uses the legacy authorized-view scope; root/subtree may include other visible workspaces.</summary>
+    /// <summary>Базовая операция использует прежнюю область разрешённого представления; корень и поддерево могут включать другие видимые рабочие области.</summary>
     public bool UsesAuthorizedViewScope { get; init; }
 }
 
-/// <summary>Exact transitions only when supplied by the owning operation; acknowledged-without-receipt cannot enter undo history.</summary>
+/// <summary>Точные переходы только от владеющей операции; подтверждение без квитанции не входит в историю отмены.</summary>
 public sealed record FolderRuleApplyResult(FolderRuleOutcome Outcome, int Matched = 0, WorkBatchReceipt? Receipt = null);

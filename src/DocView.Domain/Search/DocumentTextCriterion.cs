@@ -1,41 +1,41 @@
 namespace DocView.Domain;
 
-/// <summary>Business metadata searched with the approved title/number character equivalence.</summary>
+/// <summary>Предметные метаданные с согласованной равнозначностью символов названия и номера при поиске.</summary>
 public enum DocumentTextField
 {
-    /// <summary>Explicit title, with type-name fallback when the title is empty.</summary>
+    /// <summary>Явное название с подстановкой имени типа при пустом названии.</summary>
     Title,
-    /// <summary>Document number, including an explicit missing-number criterion.</summary>
+    /// <summary>Номер документа, включая явное условие отсутствия номера.</summary>
     Number
 }
 
-/// <summary>Position of a literal fragment; XML number searches retain their legacy two-edge rule.</summary>
+/// <summary>Позиция буквального фрагмента; поиск номера через XML сохраняет прежнее правило двух краёв.</summary>
 public enum DocumentTextPosition
 {
-    /// <summary>Fragment anywhere; default for newly constructed conditions.</summary>
+    /// <summary>Фрагмент в любом месте; значение по умолчанию для новых условий.</summary>
     Contains,
-    /// <summary>Fragment at the start of the complete value.</summary>
+    /// <summary>Фрагмент в начале полного значения.</summary>
     Prefix,
-    /// <summary>Fragment at either edge, as legacy document-number XML specifies.</summary>
+    /// <summary>Фрагмент с любого края, как задаёт прежний XML номера документа.</summary>
     PrefixOrSuffix
 }
 
-/// <summary>Immutable literal title/number condition; preserves input independently of provider search copies.</summary>
+/// <summary>Неизменное буквальное условие названия или номера; ввод сохраняется независимо от поисковых копий поставщика.</summary>
 /// <remarks>Empty title requests an explicit nonempty title, without type fallback. Empty number is valid
 /// only with missingNumber; it matches an empty stored number. DIV-011/012 govern literal matching and
 /// character equivalence. Application never receives SQL fragments or database functions.</remarks>
 public sealed class DocumentTextCriterion : DocumentCriterion
 {
-    /// <summary>Metadata field whose business matching rules apply.</summary>
+    /// <summary>Поле метаданных, чьи предметные правила сопоставления применяются.</summary>
     public DocumentTextField Field { get; }
-    /// <summary>Exact decoded input; neither trimming nor character substitution changes this value.</summary>
+    /// <summary>Точный декодированный ввод; удаление пробелов и замена символов не меняют это значение.</summary>
     public string Value { get; }
-    /// <summary>Literal fragment position; does not permit user wildcard syntax.</summary>
+    /// <summary>Позиция буквального фрагмента; пользовательские подстановочные символы не разрешаются.</summary>
     public DocumentTextPosition Position { get; }
-    /// <summary>Explicit request for a document without a number.</summary>
+    /// <summary>Явный запрос документа без номера.</summary>
     public bool MissingNumber { get; }
 
-    /// <summary>Rejects ambiguous empty-number and unsupported field/mode combinations before execution.</summary>
+    /// <summary>Отклоняет неоднозначный пустой номер и неподдерживаемые сочетания поля и режима до выполнения.</summary>
     public DocumentTextCriterion(DocumentTextField field, string value,
         DocumentTextPosition position = DocumentTextPosition.Contains, bool missingNumber = false)
     {
@@ -48,12 +48,12 @@ public sealed class DocumentTextCriterion : DocumentCriterion
     }
 }
 
-/// <summary>Approved title/number equivalence for non-SQL adapters; not a general transliteration or destination normalization.</summary>
+/// <summary>Согласованная равнозначность названий и номеров для адаптеров вне SQL; не общее преобразование алфавита и не нормализация назначения.</summary>
 /// <remarks>Matches the current database search-copy replacements (DIV-012). SQL uses its existing function;
 /// contract tests compare this pure implementation with that function. Neither whitespace nor punctuation changes.</remarks>
 public static class DocumentSearchEquivalence
 {
-    /// <summary>Returns a search copy; callers keep the original value for display/storage.</summary>
+    /// <summary>Возвращает поисковую копию; вызывающая сторона сохраняет оригинал для отображения и хранения.</summary>
     public static string Normalize(string value)
     {
         ArgumentNullException.ThrowIfNull(value);

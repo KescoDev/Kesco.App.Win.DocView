@@ -2,34 +2,34 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Persisted signature meanings; values are the original server contract, not UI button order.</summary>
+/// <summary>Смысл сохранённых подписей; значения являются исходным серверным контрактом, а не порядком кнопок интерфейса.</summary>
 public enum DocumentSignatureKind : byte
 {
-    /// <summary>Ordinary approval, valid for an image or electronic form.</summary>
+    /// <summary>Обычное согласование, допустимое для изображения и электронной формы.</summary>
     Primary = 0,
-    /// <summary>Completed work on an electronic form; never an image signature.</summary>
+    /// <summary>Завершённая работа с электронной формой; не подпись изображения.</summary>
     Final = 1,
-    /// <summary>Annulment of a specific image; never a document-wide form operation.</summary>
+    /// <summary>Аннулирование конкретного изображения; не операция формы всего документа.</summary>
     Annul = 2,
-    /// <summary>Image stamp with an authorized stamp definition and page geometry.</summary>
+    /// <summary>Штамп изображения с разрешённым определением штампа и геометрией страницы.</summary>
     Stamp = 100,
-    /// <summary>Image mark for internal use with its original actor-only removal policy.</summary>
+    /// <summary>Отметка изображения для внутреннего использования с исходным правилом удаления только фактическим исполнителем.</summary>
     Internal = 101
 }
 
-/// <summary>Captured signing target; image ID null means the actual electronic form, never an invented image.</summary>
+/// <summary>Зафиксированная цель подписания; null в идентификаторе изображения означает фактическую электронную форму, а не выдуманное изображение.</summary>
 public sealed record DocumentSignatureScope(DocumentReadContext Origin, int DocumentId, int? ImageId);
 
-/// <summary>Persisted approval or creator/editor display row returned by the original signature presentation contract.</summary>
+/// <summary>Сохранённое согласование либо строка отображения создателя и редактора из исходного контракта представления подписей.</summary>
 /// <remarks>IDs -1/0 are audit rows, Kind null, never removable or history entries. Personal captions are display-only
 /// and must not enter operational logs. Actual revision/geometry is in the property baseline.</remarks>
 public sealed record DocumentSignatureRow(int Id, int ActorId, int EmployeeForId, DateTime At,
     DocumentSignatureKind? Kind, string Caption, string ActorCaption, string EmployeeForCaption, bool CanRemove);
 
-/// <summary>Authorized signer/substitute choice; identity never replaces the authenticated actual actor.</summary>
+/// <summary>Разрешённый выбор подписанта или замещаемого сотрудника; идентификатор не заменяет подтверждённого фактического исполнителя.</summary>
 public sealed record DocumentSignatureEmployee(int Id, string Caption);
 
-/// <summary>One immutable exact-origin signing review, including provider-owned opaque content/transaction revisions.</summary>
+/// <summary>Одна неизменная проверка подписания точного источника, включая непрозрачные версии содержимого и транзакции поставщика.</summary>
 /// <remarks>Opaque revisions are concurrency tokens only; never display, deserialize in UI or log them. Provider
 /// compares full content/confirmation-transaction values before dispatch, not only timestamps; it does not promise atomic CAS. Electronic content
 /// and image metadata remain distinct. Financial count includes only rows that this form confirms (DIV-073).</remarks>
@@ -37,7 +37,7 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
     string ContentRevision, string FinancialRevision, int ConfirmationTransactionCount,
     ImmutableArray<DocumentSignatureRow> Rows, ImmutableArray<DocumentSignatureEmployee> Employees, short AddCapability)
 {
-    /// <summary>Determines whether the original procedure permits this semantic action on this exact content scope.</summary>
+    /// <summary>Определяет, разрешает ли исходная процедура смысловое действие в точной области содержимого.</summary>
     public bool CanAdd(DocumentSignatureKind kind) => Properties.AllowedFields == DocumentPropertyFields.All &&
         !Properties.Signatures.IsDefault && Properties.Signatures.Length < 4096 && kind switch
         {
@@ -49,7 +49,7 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
             _ => false
         };
 
-    /// <summary>Compares business/capability revisions while excluding translated employee/display captions.</summary>
+    /// <summary>Сравнивает предметные версии и возможности без переведённых имён сотрудников и названий отображения.</summary>
     public bool HasSameRevision(DocumentSignatureSnapshot other) => Scope == other.Scope && Properties.HasSameRevision(other.Properties) &&
         ContentRevision == other.ContentRevision && FinancialRevision == other.FinancialRevision &&
         ConfirmationTransactionCount == other.ConfirmationTransactionCount && AddCapability == other.AddCapability &&
@@ -58,17 +58,17 @@ public sealed record DocumentSignatureSnapshot(DocumentSignatureScope Scope, Doc
         !Employees.IsDefault && !other.Employees.IsDefault && Employees.Select(x => x.Id).SequenceEqual(other.Employees.Select(x => x.Id));
 }
 
-/// <summary>Geometry for an image stamp/internal mark; coordinates follow original image page/zoom semantics, not WPF pixels.</summary>
+/// <summary>Геометрия штампа изображения или внутренней отметки; координаты следуют исходным правилам страницы и масштаба, а не пикселям WPF.</summary>
 public sealed record DocumentSignatureGeometry(int? StampId, int Page, int X, int Y, int Zoom, int Rotation);
 
-/// <summary>Captured signer/options; no trusted server timestamp or actual-actor override is accepted.</summary>
+/// <summary>Зафиксированные подписант и параметры; доверенная серверная дата и подмена фактического исполнителя не принимаются.</summary>
 public sealed record DocumentSignatureIntent(DocumentSignatureKind Kind, int EmployeeForId, bool SendMessage,
     bool RemoveFromWork, DocumentSignatureGeometry? Geometry = null);
 
-/// <summary>Pure input checks used before calling the guarded signature port; final restrictions remain server-owned.</summary>
+/// <summary>Чистые проверки ввода до защищённого интерфейса подписей; окончательные ограничения остаются у сервера.</summary>
 public static class DocumentSignatureRules
 {
-    /// <summary>Validates ordinary/form/image kinds, current substitute membership and optional original stamp geometry.</summary>
+    /// <summary>Проверяет обычные подписи, подписи формы и изображения, текущую принадлежность замещению и необязательную исходную геометрию штампа.</summary>
     public static bool CanAdd(DocumentSignatureSnapshot snapshot, DocumentSignatureIntent intent)
     {
         if (!Enum.IsDefined(intent.Kind) || !snapshot.CanAdd(intent.Kind) || snapshot.Employees.IsDefault ||
@@ -82,7 +82,7 @@ public static class DocumentSignatureRules
             (intent.Kind == DocumentSignatureKind.Stamp ? g.StampId is > 0 : g.StampId is null);
     }
 
-    /// <summary>Allows a captured real removable row; financial removal is explicit and valid only for a final form signature.</summary>
+    /// <summary>Разрешает зафиксированную реальную удаляемую строку; удаление финансовых данных явно и допустимо только для окончательной подписи формы.</summary>
     public static bool CanRemove(DocumentSignatureSnapshot snapshot, int signatureId, bool removeConfirmationTransactions)
     {
         var row = snapshot.Rows.IsDefault ? null : snapshot.Rows.SingleOrDefault(x => x.Id == signatureId);

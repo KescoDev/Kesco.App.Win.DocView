@@ -1,11 +1,11 @@
 namespace DocView.Domain;
 
-/// <summary>Pure existing-form replacement review; this is not a sequence of ordinary last-content deletions.</summary>
+/// <summary>Чистая проверка замены существующей формы; не последовательность обычных удалений последнего содержимого.</summary>
 /// <remarks>Application/provider must separately recheck actual output history, editor ownership and
 /// original server/file capability. Native insertion itself owns removal of all matching renditions.</remarks>
 public static class DocumentPrintedFormReplacementRules
 {
-    /// <summary>Checks current full target authority and every image signature, including DSP, on this form.</summary>
+    /// <summary>Проверяет текущие полные полномочия цели и все подписи изображений данной формы, включая ДСП.</summary>
     public static DocumentArchiveMutationIssue Review(DocumentMergeFacts before, int formId)
     {
         ArgumentNullException.ThrowIfNull(before); before.Validate(); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(formId);
@@ -17,14 +17,14 @@ public static class DocumentPrintedFormReplacementRules
     }
 }
 
-/// <summary>Exact historical replacement proof: all prior same-form images removed and one new rendition retained.</summary>
+/// <summary>Точное историческое подтверждение замены: все прежние изображения той же формы удалены, новое представление сохранено.</summary>
 /// <remarks>Distinct from a single-image deletion receipt because After contains new content. It grants
 /// no cleanup, undo, current permission or native transaction/CAS guarantee. Provider retains original
 /// content owners and files; current rights/source/output history need independent checks.</remarks>
 public sealed record DocumentPrintedFormReplacementReceipt(Guid OperationId, int FormId, DocumentMergeFacts Before,
     DocumentMergeFacts After, int NewImageId, bool MakeMain, DateTime ReplacedAt)
 {
-    /// <summary>Checks exact image-set, unchanged metadata and provider main/audit outcomes without opening files.</summary>
+    /// <summary>Проверяет точный набор изображений, неизменность метаданных и результаты основного указателя и аудита поставщика без открытия файлов.</summary>
     public void Validate()
     {
         if (OperationId == Guid.Empty || Before is null || After is null || NewImageId <= 0 || ReplacedAt.Kind != DateTimeKind.Utc)
@@ -48,6 +48,6 @@ public sealed record DocumentPrintedFormReplacementReceipt(Guid OperationId, int
         if (After.MainImageId != expectedMain) throw new ArgumentException("Printed replacement main pointer differs from the captured choice.");
     }
 
-    /// <summary>Excludes private document/image metadata from incidental diagnostics.</summary>
+    /// <summary>Исключает закрытые метаданные документа и изображения из случайной диагностики.</summary>
     public override string ToString() => nameof(DocumentPrintedFormReplacementReceipt);
 }

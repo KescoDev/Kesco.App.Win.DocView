@@ -1,55 +1,55 @@
 namespace DocView.Domain;
 
-/// <summary>Effective permission inherited from an explicit shared-folder ancestor, never a document-content permission.</summary>
+/// <summary>Действующее разрешение, наследуемое от явно общей папки-предка, а не разрешение содержимого документа.</summary>
 public enum SharedFolderAccess : byte
 {
-    /// <summary>Allows authorized document browsing only.</summary>
+    /// <summary>Разрешает только разрешённый просмотр документов.</summary>
     ReadOnly = 0,
-    /// <summary>Also allows changing memberships of this shared folder, without controlling the owner's other work.</summary>
+    /// <summary>Также разрешает менять принадлежность этой общей папке без управления остальной работой владельца.</summary>
     FullAccess = 1
 }
 
-/// <summary>Actual owner and non-root folder identity captured by shared navigation; does not impersonate that owner.</summary>
+/// <summary>Фактические владелец и некорневая папка, зафиксированные общей навигацией; не подмена личности владельца.</summary>
 public sealed record SharedFolderKey
 {
-    /// <summary>Owner recorded by the existing folder/work records.</summary>
+    /// <summary>Владелец, записанный в существующих строках папок и работы.</summary>
     public int OwnerId { get; }
-    /// <summary>Non-root database folder identity.</summary>
+    /// <summary>Некорневой идентификатор папки БД.</summary>
     public int FolderId { get; }
-    /// <summary>Rejects roots and invalid identities before calling an adapter.</summary>
+    /// <summary>Отклоняет корни и неверные идентификаторы до вызова адаптера.</summary>
     public SharedFolderKey(int ownerId, int folderId)
     { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ownerId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(folderId); OwnerId = ownerId; FolderId = folderId; }
-    /// <summary>Logical membership identity used in committed receipts, not an authorization grant.</summary>
+    /// <summary>Логический идентификатор принадлежности для квитанций фиксации, а не разрешение доступа.</summary>
     public WorkFolderKey Membership => new(OwnerId, FolderId);
 }
 
-/// <summary>One deduplicated visible shared folder; ParentId is null when its real parent is not shared.</summary>
+/// <summary>Одна уникальная видимая общая папка; ParentId равен null, если реальный родитель не является общим.</summary>
 public sealed record SharedFolder(SharedFolderKey Key, int? ParentId, string Name, string OwnerName, int SortOrder, SharedFolderAccess Access);
 
-/// <summary>Explicit shared origin for viewer/messages/lookups; adapters recheck current grant, membership and document rights.</summary>
+/// <summary>Явный общий источник для просмотра, сообщений и поиска; адаптеры перепроверяют текущее разрешение, принадлежность и права документа.</summary>
 public sealed record SharedDocumentContext(SharedFolderKey Folder) : DocumentReadContext;
 
-/// <summary>Direct grant with complete server audit revision, used only by actual-owner grant management.</summary>
+/// <summary>Прямое разрешение с полной серверной версией аудита только для управления фактическим владельцем.</summary>
 public sealed record SharedFolderGrant(int Id, WorkFolderKey Folder, int RecipientId, string RecipientName,
     SharedFolderAccess Access, int ModifiedBy, DateTime ModifiedUtc);
 
-/// <summary>One immediate grant intent; a null access removes a captured original, a null original creates a grant.</summary>
+/// <summary>Одно намерение непосредственного разрешения; null в доступе удаляет зафиксированное исходное разрешение, null в оригинале создаёт новое.</summary>
 public sealed record SharedGrantEdit(int RecipientId, SharedFolderAccess? Access, SharedFolderGrant? Original);
 
-/// <summary>Confirmed complete grant-series outcome; failures after dispatch carry separate partial evidence.</summary>
+/// <summary>Подтверждённый полный результат последовательности разрешений; ошибки после отправки содержат отдельные частичные подтверждения.</summary>
 public enum SharedGrantOutcome
 {
-    /// <summary>Requested changes committed.</summary>
+    /// <summary>Запрошенные изменения зафиксированы.</summary>
     Completed,
-    /// <summary>All requested values already matched.</summary>
+    /// <summary>Все запрошенные значения уже совпадали.</summary>
     Unchanged,
-    /// <summary>Initial captured originals no longer matched; no writes occurred.</summary>
+    /// <summary>Исходные зафиксированные значения перестали совпадать; запись не выполнялась.</summary>
     Stale,
-    /// <summary>A new recipient already has a direct grant; refresh before editing.</summary>
+    /// <summary>У нового получателя уже есть прямое разрешение; до правки требуется обновление.</summary>
     Duplicate,
-    /// <summary>Owner/folder/recipient is not currently available.</summary>
+    /// <summary>Владелец, папка или получатель сейчас недоступны.</summary>
     Unavailable
 }
 
-/// <summary>Post-trigger direct grant snapshot for confirmed owner management; deleted rows are absent.</summary>
+/// <summary>Снимок прямых разрешений после триггеров для подтверждённого управления владельцем; удалённые строки отсутствуют.</summary>
 public sealed record SharedGrantReceipt(SharedGrantOutcome Outcome, IReadOnlyList<SharedFolderGrant> Grants);

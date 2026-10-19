@@ -1,19 +1,19 @@
 namespace DocView.Domain;
 
-/// <summary>Legacy folder-drop intent: ordinary drop enters a parent, Ctrl-drop inserts before another folder.</summary>
+/// <summary>Прежнее намерение перетаскивания папки: обычное помещает под родителя, с Ctrl — перед другой папкой.</summary>
 public enum FolderMoveKind
 {
-    /// <summary>Becomes the destination's last child; an unchanged non-root parent preserves order, but root drops append.</summary>
+    /// <summary>Становится последним потомком назначения; неизменный некорневой родитель сохраняет порядок, перетаскивание в корень добавляет в конец.</summary>
     Into,
-    /// <summary>Becomes the preceding sibling of the destination, possibly under a different parent.</summary>
+    /// <summary>Становится предыдущим соседом назначения, при необходимости под другим родителем.</summary>
     Before
 }
 
-/// <summary>Immutable own-folder move intent used by the controller, use case and persistence providers.</summary>
+/// <summary>Неизменное намерение перемещения собственной папки для контроллера, операции и поставщиков хранения.</summary>
 /// <remarks>Identity rules are independent of storage. Providers additionally recheck rights, existence and ancestry under a transaction.</remarks>
 public sealed record FolderMove(WorkFolderKey Source, WorkFolderKey Destination, FolderMoveKind Kind)
 {
-    /// <summary>Rejects roots, self-targets, cross-owner moves and placing a folder before an employee root.</summary>
+    /// <summary>Отклоняет корни, собственную цель, перенос другому владельцу и размещение папки перед корнем сотрудника.</summary>
     public bool HasValidIdentities => Source.FolderId.HasValue && Source != Destination &&
         Source.EmployeeId == Destination.EmployeeId && Enum.IsDefined(Kind) &&
         (Kind != FolderMoveKind.Before || Destination.FolderId.HasValue);

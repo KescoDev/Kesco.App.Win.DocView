@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>One immediate, non-reparse child directory; never an arbitrary absolute navigation target.</summary>
+/// <summary>Один непосредственный дочерний каталог без точки повторного анализа; не произвольная абсолютная цель навигации.</summary>
 public sealed record IncomingDirectory(string Name);
-/// <summary>Bounded directory page with a source-bound name cursor.</summary>
+/// <summary>Ограниченная страница каталогов с курсором имени, привязанным к источнику.</summary>
 public sealed record IncomingDirectoryPage(ImmutableArray<IncomingDirectory> Items, string? Continuation);

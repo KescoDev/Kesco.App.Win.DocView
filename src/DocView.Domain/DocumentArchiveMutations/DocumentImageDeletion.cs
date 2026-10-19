@@ -1,28 +1,28 @@
 namespace DocView.Domain;
 
-/// <summary>Captured confirmed image-deletion intent, distinct from document/form deletion and file saving.</summary>
+/// <summary>Зафиксированное подтверждённое намерение удаления изображения, отдельное от удаления документа, формы и сохранения файла.</summary>
 /// <remarks>Operation identity is retained after submission. Source main/signature/last-content guards are
 /// immediate review only; provider rechecks current authority/history and owns durable outcome evidence.</remarks>
 public sealed record DocumentImageDeletionRequest(Guid OperationId, DocumentMergeFacts Original, int ImageId)
 {
-    /// <summary>Checks bounded same-document identity; this does not authorize deletion or inspect archive files.</summary>
+    /// <summary>Проверяет ограниченную идентичность одного документа; не разрешает удаление и не проверяет архивные файлы.</summary>
     public void Validate()
     {
         if (OperationId == Guid.Empty || Original is null) throw new ArgumentException("Invalid image-deletion capture.");
         Original.Validate(); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ImageId);
         if (!Original.Images.Any(x => x.ImageId == ImageId)) throw new ArgumentException("Deleted image is outside the capture.");
     }
-    /// <summary>Excludes document requisites and image captions from accidental diagnostic formatting.</summary>
+    /// <summary>Исключает реквизиты документа и названия изображений из случайного диагностического форматирования.</summary>
     public override string ToString() => nameof(DocumentImageDeletionRequest);
 }
 
-/// <summary>Historical exact deletion evidence; After is not a current document baseline or file-deletion proof.</summary>
+/// <summary>Историческое точное подтверждение удаления; After не является текущим исходным состоянием документа и доказательством удаления файла.</summary>
 /// <remarks>Provider retains this evidence after later document changes. The canonical file remains owned
 /// by its original save operation; this receipt grants neither cleanup nor undo/reinsertion permission.</remarks>
 public sealed record DocumentImageDeletionReceipt(Guid OperationId, DocumentMergeFacts Before, int ImageId,
     DocumentMergeFacts After, DateTime DeletedAt)
 {
-    /// <summary>Checks exact removed identity and unchanged other images; server/provider owns main/audit updates.</summary>
+    /// <summary>Проверяет точный удалённый идентификатор и неизменность остальных изображений; обновления основного указателя и аудита принадлежат серверу или поставщику.</summary>
     public void Validate()
     {
         if (OperationId == Guid.Empty || Before is null || After is null || DeletedAt.Kind != DateTimeKind.Utc)
@@ -44,27 +44,27 @@ public sealed record DocumentImageDeletionReceipt(Guid OperationId, DocumentMerg
                 After.MainImageId is null || After.Images.Single(x => x.ImageId == After.MainImageId).SavedAt != After.Images.Min(x => x.SavedAt)))
             throw new ArgumentException("Deletion main pointer differs from the source earliest-saved rule.");
     }
-    /// <summary>Keeps full private before/after metadata out of accidental logs.</summary>
+    /// <summary>Не допускает полные закрытые метаданные до и после операции в случайный журнал.</summary>
     public override string ToString() => nameof(DocumentImageDeletionReceipt);
 }
 
-/// <summary>Closed deletion outcomes; only Completed includes independently retained exact evidence.</summary>
+/// <summary>Замкнутый набор результатов удаления; только Completed включает независимо сохранённое точное подтверждение.</summary>
 public enum DocumentImageDeletionOutcome
 {
-    /// <summary>The current invocation was refused; it does not prove absence of a historical operation.</summary>
+    /// <summary>Текущий вызов отклонён; это не доказывает отсутствие исторической операции.</summary>
     Rejected,
-    /// <summary>Exact historical evidence confirms removal from current metadata, without physical file deletion.</summary>
+    /// <summary>Точное историческое подтверждение удаления из текущих метаданных без физического удаления файла.</summary>
     Completed,
-    /// <summary>Response/evidence is incomplete; only exact-ID read-only recovery is allowed.</summary>
+    /// <summary>Ответ или подтверждение неполны; разрешено только восстановление точного идентификатора чтением.</summary>
     OutcomeUnknown
 }
 
-/// <summary>One deletion observation; no outcome permits automatic replay of the submitted request.</summary>
+/// <summary>Одно наблюдение удаления; ни один результат не разрешает автоматическое повторение отправленного запроса.</summary>
 public sealed record DocumentImageDeletionResult(Guid OperationId, DocumentSaveBackend Backend,
     DocumentImageDeletionOutcome Outcome, DocumentSaveIssue Issue, DocumentImageDeletionReceipt? Receipt = null)
 {
-    /// <summary>True only for internally consistent positive exact evidence, never a displayed confirmation.</summary>
+    /// <summary>True только для внутренне согласованного положительного точного подтверждения, а не отображённого согласия.</summary>
     public bool IsComplete => Outcome == DocumentImageDeletionOutcome.Completed && Issue == DocumentSaveIssue.None && Receipt is not null;
-    /// <summary>A safe diagnostic representation; full private receipts are not expanded.</summary>
+    /// <summary>Безопасное диагностическое представление; полные закрытые квитанции не раскрываются.</summary>
     public override string ToString() => nameof(DocumentImageDeletionResult);
 }

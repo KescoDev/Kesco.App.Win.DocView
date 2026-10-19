@@ -2,20 +2,20 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Lazy annotation metadata and whole-action deltas owned by the same single-consumer page graph.</summary>
+/// <summary>Отложенные метаданные аннотаций и изменения целых действий во владении того же графа страниц с единственным обработчиком.</summary>
 public sealed partial class DocumentEditingState
 {
-    /// <summary>Per-page typed layer budget; the original native tag remains separately owned by its artifact.</summary>
+    /// <summary>Типизированный предел слоёв страницы; исходный тег формата отдельно принадлежит артефакту.</summary>
     public const int MaximumAnnotationsPerPage = 4096;
-    /// <summary>Distinct layer identities retained across current metadata and both history branches.</summary>
+    /// <summary>Различные идентификаторы слоёв, удерживаемые текущими метаданными и обеими ветвями истории.</summary>
     public const int MaximumRetainedAnnotations = 65536;
-    /// <summary>Authoring text limit in UTF-16 characters; native codecs additionally validate encoded bytes.</summary>
+    /// <summary>Предел создаваемого текста в символах UTF-16; кодеки формата дополнительно проверяют закодированные байты.</summary>
     public const int MaximumAnnotationTextCharacters = 64000;
-    /// <summary>Group/index label budget, not an authorization rule or guessed source encoding.</summary>
+    /// <summary>Предел подписи группы или индекса, а не правило доступа и не предполагаемая кодировка источника.</summary>
     public const int MaximumAnnotationLabelCharacters = 4096;
-    /// <summary>Maximum reserved string characters across each identity's largest current/history value.</summary>
+    /// <summary>Максимум зарезервированных символов строк по наибольшему значению каждого идентификатора в текущем состоянии и истории.</summary>
     public const int MaximumAnnotationCharacters = 8 * 1024 * 1024;
-    /// <summary>Conservative before/after string charge of retained annotation history; oldest actions are evicted.</summary>
+    /// <summary>Осторожный учёт строк до и после изменения в удерживаемой истории аннотаций; вытесняются старейшие действия.</summary>
     public const int MaximumAnnotationHistoryCharacters = 16 * 1024 * 1024;
 
     private sealed record AnnotationChange(Guid Page, int Index, EditingAnnotation? Before, EditingAnnotation After);
@@ -23,7 +23,7 @@ public sealed partial class DocumentEditingState
     private ImmutableDictionary<Guid, EditingPageAnnotations> annotationSnapshot = ImmutableDictionary<Guid, EditingPageAnnotations>.Empty;
     private long retainedAnnotationCharacters;
 
-    /// <summary>Installs source metadata once without dirty/undo mutation, retaining native bytes outside Domain.</summary>
+    /// <summary>Однократно устанавливает метаданные источника без изменения признака правок и истории отмены, удерживая байты формата вне Domain.</summary>
     /// <remarks>Application calls this only after current authorization and complete selected-page inspection.
     /// Repeated hydration cannot replace an already edited page. Previous page history remains valid because
     /// it never owns this separate source store. Revision advances to invalidate pre-inspection frames.</remarks>
@@ -50,10 +50,10 @@ public sealed partial class DocumentEditingState
         return true;
     }
 
-    /// <summary>Whether complete selected-page metadata is already retained; false is unloaded, never an empty result.</summary>
+    /// <summary>Признак удержания полных метаданных выбранной страницы; false означает отсутствие загрузки, а не пустой результат.</summary>
     public bool HasLoadedAnnotations(Guid pageId) => annotationPages.ContainsKey(pageId);
 
-    /// <summary>Adds one explicitly authored marker/frame/text/note as one shared undo action.</summary>
+    /// <summary>Добавляет один явно созданный маркер, рамку, текст или заметку как одно общее действие отмены.</summary>
     /// <remarks>Application supplies current-user group and rechecks current image/signatures before this call.
     /// Null SourceOrdinal means new content; callers cannot impersonate an original opaque/resource layer.</remarks>
     public bool AddAnnotation(Guid pageId, EditingAnnotation mark)
@@ -70,7 +70,7 @@ public sealed partial class DocumentEditingState
         return Record([], format, [new(pageId, state.Marks.Count, null, mark)]);
     }
 
-    /// <summary>Replaces a known layer's complete metadata atomically, including line width in undo/redo.</summary>
+    /// <summary>Атомарно заменяет полные метаданные известного слоя, включая ширину линии в отмене и повторе.</summary>
     /// <remarks>Stable source identity/kind/capability/removal state cannot be replaced by UI input. Unchanged
     /// off-page original bounds remain representable; moved/resized geometry must fit the source page.</remarks>
     public bool EditAnnotation(Guid pageId, EditingAnnotation replacement)
@@ -86,7 +86,7 @@ public sealed partial class DocumentEditingState
         return Record([], format, [new(pageId, index, previous, replacement)]);
     }
 
-    /// <summary>Explicitly soft-removes a captured batch as one action; view visibility is intentionally absent.</summary>
+    /// <summary>Явно мягко удаляет зафиксированный набор единым действием; видимость представления намеренно не учитывается.</summary>
     /// <remarks>Opaque layers may only be removed through this explicit current-authorized intent, not through
     /// unsupported decoding, clipping or hidden groups. An opaque whole-page suffix is not a known mark ID.</remarks>
     public bool RemoveAnnotations(Guid pageId, IEnumerable<Guid> targets)
@@ -106,25 +106,25 @@ public sealed partial class DocumentEditingState
         return Record([], format, changes.ToImmutable());
     }
 
-    /// <summary>Sets explicit annotation output for selected included pages as one undoable action.</summary>
+    /// <summary>Задаёт явный вывод аннотаций выбранных включённых страниц одним отменяемым действием.</summary>
     public bool SetAnnotationOutput(IEnumerable<Guid> targets, EditingAnnotationOutput output)
     {
         if (!Enum.IsDefined(output)) throw new ArgumentOutOfRangeException(nameof(output));
         return ChangePages(targets, page => page with { AnnotationOutput = output }, includedOnly: true);
     }
-    /// <summary>Sets explicit DB-stamp output intent; no row/signature is created or deleted by this metadata operation.</summary>
+    /// <summary>Задаёт явное намерение вывода штампов БД; операция метаданных не создаёт и не удаляет строки и подписи.</summary>
     public bool SetStampOutput(IEnumerable<Guid> targets, EditingStampOutput output)
     {
         if (!Enum.IsDefined(output)) throw new ArgumentOutOfRangeException(nameof(output));
         return ChangePages(targets, page => page with { StampOutput = output }, includedOnly: true);
     }
 
-    /// <summary>Retains both branch identities/text reservations, so later undo/redo cannot exceed a newly hydrated graph's budget.</summary>
+    /// <summary>Сохраняет идентификаторы обеих ветвей и резерв строк, чтобы последующие отмена и повтор не превысили предел вновь загруженного графа.</summary>
     private IEnumerable<EditingAnnotation> ReferencedAnnotations() => annotationPages.Values.SelectMany(state => state.Marks)
         .Concat(undo.Concat(redo).SelectMany(action => action.AnnotationChanges).SelectMany(change =>
             change.Before is null ? new[] { change.After } : new[] { change.Before, change.After }));
 
-    /// <summary>Reserves each identity's largest reachable string state; shared strings are not repeatedly copied into history.</summary>
+    /// <summary>Резервирует наибольшее достижимое строковое состояние каждого идентификатора; общие строки не копируются в историю многократно.</summary>
     private static void ValidateAnnotationReservation(IEnumerable<EditingAnnotation> source)
     {
         var maximum = new Dictionary<Guid, int>(); long characters = 0;
@@ -137,7 +137,7 @@ public sealed partial class DocumentEditingState
             if (characters > MaximumAnnotationCharacters) throw new ArgumentException("Annotation text capacity exceeded.");
         }
     }
-    /// <summary>Checks source units once; unchanged original off-page geometry is retained, never silently clipped.</summary>
+    /// <summary>Однократно проверяет исходные единицы; неизменная исходная геометрия вне страницы сохраняется без скрытой обрезки.</summary>
     private static void ValidateNativeCoordinates(EditingPage page, EditingAnnotation mark, bool requireInside)
     {
         if (mark.Bounds is not { } bounds) return;
@@ -146,27 +146,27 @@ public sealed partial class DocumentEditingState
              bounds.Width != Math.Truncate(bounds.Width) || bounds.Height != Math.Truncate(bounds.Height)) ||
             requireInside && !page.Geometry.AllowsCrop(bounds)) throw new ArgumentException("Invalid source annotation bounds.");
     }
-    /// <summary>Rejects editing a soft-deleted page before creating a delta.</summary>
+    /// <summary>Отклоняет редактирование мягко удалённой страницы до создания изменения.</summary>
     private EditingPage IncludedPage(Guid id) => pages[Find(id)] is { IsIncluded: true } page ? page :
         throw new ArgumentException("Excluded editing page.", nameof(id));
-    /// <summary>Unloaded is a required inspection step, never an inferred empty annotation collection.</summary>
+    /// <summary>Отсутствие загрузки требует проверки, а не предположения о пустом наборе аннотаций.</summary>
     private AnnotationPage LoadedPage(Guid id) => annotationPages.TryGetValue(id, out var page) ? page :
         throw new ArgumentException("Annotation page is not inspected.", nameof(id));
-    /// <summary>Resolves one stable mark identity within a previously inspected page.</summary>
+    /// <summary>Находит постоянный идентификатор отметки внутри ранее проверенной страницы.</summary>
     private static int FindAnnotation(AnnotationPage state, Guid id)
     {
         int index = state.Marks.FindIndex(mark => mark.Id == id);
         return index >= 0 ? index : throw new ArgumentException("Unknown annotation.", nameof(id));
     }
-    /// <summary>After clearing redo, releases only undone-import metadata absent from the current page snapshot.</summary>
+    /// <summary>После очистки повторов освобождает только метаданные отменённого импорта, отсутствующие в текущем снимке страниц.</summary>
     private void PruneAnnotationPages()
     {
         if (annotationPages.Count == 0) return;
         foreach (var id in annotationPages.Keys.Where(id => !annotationSnapshot.ContainsKey(id)).ToArray()) annotationPages.Remove(id);
     }
-    /// <summary>Exposes only current pages; metadata of undone imports remains private for possible redo.</summary>
+    /// <summary>Предоставляет только текущие страницы; метаданные отменённых импортов остаются закрытыми для возможного повтора.</summary>
     private ImmutableDictionary<Guid, EditingPageAnnotations> AnnotationSnapshots() => annotationSnapshot;
-    /// <summary>Single-consumer live metadata; immutable per-page snapshots are reused until its own mutation.</summary>
+    /// <summary>Действующие метаданные единственного обработчика; неизменные снимки страниц повторно используются до собственного изменения.</summary>
     private sealed class AnnotationPage(ImmutableArray<EditingAnnotation> source, bool opaque)
     {
         internal readonly List<EditingAnnotation> Marks = source.ToList();

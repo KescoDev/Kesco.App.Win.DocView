@@ -1,51 +1,51 @@
 namespace DocView.Domain;
 
-/// <summary>Optional business-project condition on a linked counterparty.</summary>
+/// <summary>Необязательное условие делового проекта связанного контрагента.</summary>
 public enum PersonProjectFilter
 {
-    /// <summary>No business-project restriction.</summary>
+    /// <summary>Без ограничения делового проекта.</summary>
     None,
-    /// <summary>Any non-null recorded business project.</summary>
+    /// <summary>Любой зарегистрированный деловой проект, отличный от null.</summary>
     Assigned,
-    /// <summary>No recorded business project.</summary>
+    /// <summary>Без зарегистрированного делового проекта.</summary>
     Unassigned,
-    /// <summary>Explicit project or its inclusive descendants.</summary>
+    /// <summary>Явный проект либо его потомки с самим проектом.</summary>
     Selected
 }
 
-/// <summary>All attribute filters apply to one authorized linked person, not to different counterparties.</summary>
+/// <summary>Все фильтры атрибутов применяются к одному разрешённому связанному лицу, а не разным контрагентам.</summary>
 /// <remarks>Used only in the advanced ЛицаКонтрагенты search mode. Organization/physical/bank selections
 /// combine with OR; the remaining selected attributes combine with AND. No display names or SQL are stored.</remarks>
 public sealed class PersonAttributeFilters
 {
-    /// <summary>Accept organizations (legacy person type 1).</summary>
+    /// <summary>Принимать организации, прежний тип лица 1.</summary>
     public bool Organization { get; }
-    /// <summary>Accept individuals (legacy person type 2).</summary>
+    /// <summary>Принимать физических лиц, прежний тип лица 2.</summary>
     public bool Physical { get; }
-    /// <summary>Accept persons with a nonempty bank identifier.</summary>
+    /// <summary>Принимать лиц с непустым банковским идентификатором.</summary>
     public bool Bank { get; }
-    /// <summary>Accounting verification; null means either state, including legacy both flags.</summary>
+    /// <summary>Бухгалтерская проверка; null означает любое состояние, включая прежнее одновременное включение обоих признаков.</summary>
     public bool? Checked { get; }
-    /// <summary>Optional explicit registration territory.</summary>
+    /// <summary>Необязательная явная территория регистрации.</summary>
     public int? TerritoryId { get; }
-    /// <summary>Optional explicit legal organization form.</summary>
+    /// <summary>Необязательная явная организационно-правовая форма.</summary>
     public int? OrganizationFormId { get; }
-    /// <summary>Any selected responsible employee may match.</summary>
+    /// <summary>Подходит любой выбранный ответственный сотрудник.</summary>
     public IReadOnlyList<int> ResponsibleEmployees { get; }
-    /// <summary>True applies the theme condition; an empty list means absence of all non-employee person types.</summary>
+    /// <summary>True применяет условие темы; пустой список означает отсутствие всех типов лиц, не являющихся сотрудниками.</summary>
     public bool FilterThemes { get; }
-    /// <summary>Explicit person-theme selectors, unioned.</summary>
+    /// <summary>Объединённые явные выбранные темы лиц.</summary>
     public IReadOnlyList<int> Themes { get; }
-    /// <summary>Include inclusive descendants of each theme.</summary>
+    /// <summary>Включить каждую тему и её потомков.</summary>
     public bool ThemeDescendants { get; }
-    /// <summary>Selected business-project condition.</summary>
+    /// <summary>Выбранное условие делового проекта.</summary>
     public PersonProjectFilter ProjectFilter { get; }
-    /// <summary>Explicit selected project, present only for Selected.</summary>
+    /// <summary>Явный выбранный проект, присутствующий только для Selected.</summary>
     public int? ProjectId { get; }
-    /// <summary>Include inclusive descendants of the selected project.</summary>
+    /// <summary>Включить выбранный проект и его потомков.</summary>
     public bool ProjectDescendants { get; }
 
-    /// <summary>Captures bounded immutable filters and rejects a condition that would otherwise silently vanish.</summary>
+    /// <summary>Фиксирует ограниченные неизменные фильтры и отклоняет условие, которое иначе незаметно исчезло бы.</summary>
     public PersonAttributeFilters(bool organization = false, bool physical = false, bool bank = false,
         bool? @checked = null, int? territoryId = null, int? organizationFormId = null,
         IReadOnlyList<int>? responsibleEmployees = null, bool filterThemes = false, IReadOnlyList<int>? themes = null,
@@ -67,19 +67,19 @@ public sealed class PersonAttributeFilters
     }
 }
 
-/// <summary>Counterparty search either by linked identities or by one linked person's attribute group.</summary>
+/// <summary>Поиск контрагента по связанным идентификаторам либо группе атрибутов одного связанного лица.</summary>
 public sealed class PersonSearchCriterion : DocumentCriterion
 {
-    /// <summary>Explicit linked-person identities for simple mode.</summary>
+    /// <summary>Явные идентификаторы связанных лиц для простого режима.</summary>
     public IReadOnlyList<int> Ids { get; }
-    /// <summary>Simple mode requires each selected person, allowing different link rows.</summary>
+    /// <summary>Простой режим требует каждое выбранное лицо, допуская разные строки связей.</summary>
     public bool RequireAll { get; }
-    /// <summary>Advanced same-person attributes, or null for the simple identity mode.</summary>
+    /// <summary>Расширенные атрибуты одного лица либо null для простого режима идентификаторов.</summary>
     public PersonAttributeFilters? Attributes { get; }
-    /// <summary>Captures a nonempty simple identity condition.</summary>
+    /// <summary>Фиксирует непустое простое условие идентификаторов.</summary>
     public PersonSearchCriterion(IReadOnlyList<int> ids, bool requireAll = false)
     { Ids = new DocumentIdsCriterion(ids).Ids; RequireAll = requireAll; }
-    /// <summary>Captures an advanced condition; legacy value identities are intentionally unused in this mode.</summary>
+    /// <summary>Фиксирует расширенное условие; прежние идентификаторы значений намеренно не используются в этом режиме.</summary>
     public PersonSearchCriterion(PersonAttributeFilters attributes)
     { ArgumentNullException.ThrowIfNull(attributes); Attributes = attributes; Ids = Array.Empty<int>(); }
 }

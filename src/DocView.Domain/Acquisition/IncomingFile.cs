@@ -4,45 +4,45 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Domain;
 
-/// <summary>Folder semantics: ordinary file creation UTC differs from scanner metadata/local fallback date.</summary>
+/// <summary>Правила папки: время создания обычного файла UTC отличается от метаданных сканера и местной резервной даты.</summary>
 public enum IncomingFolderKind
 {
-    /// <summary>Ordinary local image files use creation UTC and the broader raster format set.</summary>
+    /// <summary>Обычные локальные изображения используют время создания UTC и расширенный набор растровых форматов.</summary>
     SystemFolder,
-    /// <summary>Scanner folder uses parsed scan time/local creation fallback and PDF/TIF only.</summary>
+    /// <summary>Папка сканера использует разобранное время сканирования либо местное время создания и принимает только PDF/TIF.</summary>
     Scanner
 }
-/// <summary>Identity/version capture; relative name is private display data, never a path authorization.</summary>
+/// <summary>Зафиксированные идентификатор и версия; относительное имя — закрытые данные отображения, не разрешение пути.</summary>
 public sealed record IncomingFile(Guid SourceId, string RelativeName, long Length, DateTime CreationUtc,
     DateTime LastWriteUtc, DateTime DisplayDate, string Description, string Version)
 {
-    /// <summary>Excludes private file labels from incidental diagnostics.</summary>
+    /// <summary>Исключает закрытые названия файлов из случайной диагностики.</summary>
     public override string ToString() => nameof(IncomingFile);
 }
-/// <summary>Keyset page preserving legacy descending date with a stable name tie-break; no full UI directory buffer.</summary>
+/// <summary>Страница по ключу с прежним убыванием даты и постоянным разрешением равенства по имени; без полного буфера каталога в интерфейсе.</summary>
 public sealed record IncomingFilePage(ImmutableArray<IncomingFile> Items, string? Continuation);
-/// <summary>Watcher notification is invalidation only, never evidence that a file is complete.</summary>
+/// <summary>Уведомление наблюдателя означает только устаревание, а не готовность файла.</summary>
 public enum IncomingChangeKind
 {
-    /// <summary>Metadata or content may have changed; probe readiness again.</summary>
+    /// <summary>Метаданные или содержимое могли измениться; готовность нужно проверить повторно.</summary>
     Changed,
-    /// <summary>Captured name disappeared.</summary>
+    /// <summary>Зафиксированное имя исчезло.</summary>
     Removed,
-    /// <summary>A new name appeared through rename.</summary>
+    /// <summary>После переименования появилось новое имя.</summary>
     Renamed,
-    /// <summary>Watcher/queue overflow requires a bounded directory reconciliation.</summary>
+    /// <summary>Переполнение наблюдателя или очереди требует ограниченной сверки каталога.</summary>
     RescanRequired
 }
-/// <summary>One bounded relative-name notification; duplicate events do not initiate imports.</summary>
+/// <summary>Одно ограниченное уведомление относительного имени; повторные события не запускают импорт.</summary>
 public sealed record IncomingFileChange(IncomingChangeKind Kind, string? RelativeName);
 
-/// <summary>Source-backed ParseScanInfo filename rules, isolated from filesystem I/O and UI.</summary>
+/// <summary>Исходные правила имени ParseScanInfo, изолированные от файлового ввода-вывода и интерфейса.</summary>
 public static class ScanFileMetadata
 {
     private static readonly Regex Short = new(@"^_(?<stamp>\d{10})", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
     private static readonly Regex Numeric = new(@"^\d{17}.(tif|pdf)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
     private static readonly Regex Described = new(@"^(?<descr>.+)_(?<stamp>\d{14})\.(tif|pdf)$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50));
-    /// <summary>Returns scan metadata as unspecified local time, or null so the scanner uses CreationTime/name.</summary>
+    /// <summary>Возвращает метаданные сканирования как местное время без заданного часового пояса либо null для использования CreationTime и имени сканером.</summary>
     public static (DateTime Date, string Description)? Parse(string name, int creationUtcYear)
     {
         if (name is null || name.Length > 1024 || creationUtcYear is < 1 or > 9999) return null;
@@ -61,7 +61,7 @@ public static class ScanFileMetadata
         return stamp is not null && DateTime.TryParseExact(stamp, "yyyyMMddHHmmss", CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var parsed) ? (DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified), description) : null;
     }
-    /// <summary>Retains source format sets; scanner accepts PDF/TIF, ordinary folders also TIFF and raster formats.</summary>
+    /// <summary>Сохраняет исходные наборы форматов; сканер принимает PDF/TIF, обычные папки — также TIFF и растровые форматы.</summary>
     public static bool Supports(string name, IncomingFolderKind kind)
     {
         var extension = Path.GetExtension(name).ToLowerInvariant();

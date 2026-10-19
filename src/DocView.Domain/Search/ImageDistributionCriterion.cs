@@ -1,45 +1,45 @@
 namespace DocView.Domain;
 
-/// <summary>Recorded image-distribution channels; several selections mean any selected channel.</summary>
+/// <summary>Зарегистрированные каналы распространения изображения; несколько вариантов означают любой выбранный канал.</summary>
 [Flags]
 public enum ImageDistributionChannel
 {
-    /// <summary>Recorded outgoing email for an image.</summary>
+    /// <summary>Зарегистрированная исходящая почта изображения.</summary>
     Email = 1,
-    /// <summary>Recorded saving of an image to a file.</summary>
+    /// <summary>Зарегистрированное сохранение изображения в файл.</summary>
     Download = 2,
-    /// <summary>Recorded image printing.</summary>
+    /// <summary>Зарегистрированная печать изображения.</summary>
     Print = 4,
-    /// <summary>Successful outgoing fax; excludes email under DIV-010.</summary>
+    /// <summary>Успешный исходящий факс; электронная почта исключена.</summary>
     Fax = 8,
-    /// <summary>Match any supported distribution channel.</summary>
+    /// <summary>Совпадение с любым поддерживаемым каналом распространения.</summary>
     All = Email | Download | Print | Fax
 }
 
-/// <summary>Existence, or absence, of an authorized image with matching distribution events.</summary>
+/// <summary>Наличие или отсутствие разрешённого изображения с подходящими событиями распространения.</summary>
 /// <remarks>All employee matches, when requested, must occur for the same image and same channel;
 /// independent events may satisfy different employees. Negation applies to the whole positive predicate.
 /// DIV-010 excludes email from the fax channel and uses identical filters under negation.</remarks>
 public sealed class ImageDistributionCriterion : DocumentCriterion
 {
-    /// <summary>At least one selected channel must satisfy all subfilters.</summary>
+    /// <summary>Хотя бы один выбранный канал должен удовлетворять всем подфильтрам.</summary>
     public ImageDistributionChannel Channels { get; }
-    /// <summary>Invert the complete positive existence predicate, preserving identical subfilters.</summary>
+    /// <summary>Обратить полное положительное условие наличия с сохранением тех же подфильтров.</summary>
     public bool Negated { get; }
-    /// <summary>Captured actor IDs; empty means no employee restriction.</summary>
+    /// <summary>Зафиксированные идентификаторы исполнителей; пустой набор не ограничивает сотрудников.</summary>
     public IReadOnlyList<int> Employees { get; }
-    /// <summary>Require matching events for every listed employee within one image/channel.</summary>
+    /// <summary>Требовать подходящие события каждого перечисленного сотрудника в одном изображении и канале.</summary>
     public bool EveryEmployee { get; }
-    /// <summary>Inclusive event-date lower bound; absent means unbounded.</summary>
+    /// <summary>Включительная нижняя граница даты события; отсутствие не ограничивает.</summary>
     public DateTime? From { get; }
-    /// <summary>Exclusive event-date upper bound; absent means unbounded.</summary>
+    /// <summary>Исключительная верхняя граница даты события; отсутствие не ограничивает.</summary>
     public DateTime? Until { get; }
-    /// <summary>Unmodified literal destination text (DIV-011); empty means no destination restriction.</summary>
+    /// <summary>Неизменный буквальный текст назначения; пустое значение не ограничивает назначение.</summary>
     public string Destination { get; }
-    /// <summary>True (new-condition default) means literal substring; false means prefix. XML loading supplies its stored mode explicitly.</summary>
+    /// <summary>True, используемое для новых условий по умолчанию, означает буквальную подстроку; false — начало строки. XML явно задаёт сохранённый режим.</summary>
     public bool ContainsText { get; }
 
-    /// <summary>Captures a bounded immutable distribution predicate; no current-employee substitution is implied.</summary>
+    /// <summary>Фиксирует ограниченное неизменное условие распространения; подстановка текущего сотрудника не подразумевается.</summary>
     public ImageDistributionCriterion(ImageDistributionChannel channels, bool negated, IReadOnlyList<int>? employees = null,
         bool everyEmployee = false, DateTime? from = null, DateTime? until = null, string destination = "", bool containsText = true)
     {

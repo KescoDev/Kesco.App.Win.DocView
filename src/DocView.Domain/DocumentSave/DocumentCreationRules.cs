@@ -2,28 +2,28 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Current creation-only facts; there is no persisted document identity or optimistic edit baseline yet.</summary>
+/// <summary>Текущие сведения только для создания; сохранённого идентификатора документа и исходного состояния одновременных правок ещё нет.</summary>
 /// <remarks>AnySelectedPersonVisible preserves the original existence check, not an all-person authorization
 /// predicate. CountryConfirmationRequired comes from the original type/country query result. Neither is a
 /// replacement for server restrictions or proof of native save capability.</remarks>
 public sealed record DocumentCreationFacts(int TypeId, bool HasCustomName, bool AnySelectedPersonVisible,
     bool CountryConfirmationRequired);
 
-/// <summary>Separate normalized candidate and explicit decisions; the original user input remains unchanged.</summary>
+/// <summary>Отдельные нормализованный кандидат и явные решения; исходный пользовательский ввод неизменен.</summary>
 public sealed record DocumentCreationValidation(DocumentPropertyDraft Candidate,
     ImmutableArray<DocumentPropertyIssue> Errors, ImmutableArray<DocumentPropertyIssue> Confirmations)
 {
-    /// <summary>Structural/domain validity only; confirmations, current rights and server capability still apply.</summary>
+    /// <summary>Только структурная и предметная допустимость; подтверждения, текущие права и серверные возможности остаются обязательными.</summary>
     public bool IsValid => Errors.IsEmpty;
 }
 
-/// <summary>Pure AddDBDoc creation review without inventing a persisted document or applying B11 edit restrictions.</summary>
+/// <summary>Чистая проверка создания AddDBDoc без выдуманного сохранённого документа и применения ограничений редактирования существующих свойств.</summary>
 /// <remarks>Application supplies current facts and local business day. Original SQL normalization/triggers and
 /// type/template defaults remain separate. DIV-121 requires explicit acceptance and blocks absent visible persons;
 /// it does not change the original person query's any-match meaning. MissingNumber requires a renewed NoNumber draft.</remarks>
 public static class DocumentCreationRules
 {
-    /// <summary>Captures legacy trimmed requisites, field limits and each new-document confirmation without IO or mutation.</summary>
+    /// <summary>Фиксирует прежние реквизиты с удалёнными краевыми пробелами, пределы полей и каждое подтверждение нового документа без ввода-вывода и изменений.</summary>
     public static DocumentCreationValidation Review(DocumentPropertyDraft input, DocumentCreationFacts facts, DateOnly localToday)
     {
         ArgumentNullException.ThrowIfNull(input); ArgumentNullException.ThrowIfNull(input.Values); ArgumentNullException.ThrowIfNull(facts);

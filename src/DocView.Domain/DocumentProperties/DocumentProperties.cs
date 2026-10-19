@@ -2,41 +2,41 @@ using System.Collections.Immutable;
 
 namespace DocView.Domain;
 
-/// <summary>Independent document-property permissions; a readable origin does not by itself grant editing.</summary>
+/// <summary>Независимые разрешения свойств документа; доступность чтения источника сама по себе не даёт редактирования.</summary>
 [Flags]
 public enum DocumentPropertyFields
 {
-    /// <summary>No property mutation is allowed.</summary>
+    /// <summary>Изменение свойств запрещено.</summary>
     None = 0,
-    /// <summary>Document classification.</summary>
+    /// <summary>Классификация документа.</summary>
     Type = 1,
-    /// <summary>Optional custom name distinct from the type caption.</summary>
+    /// <summary>Необязательное собственное имя, отдельное от названия типа.</summary>
     Name = 2,
-    /// <summary>Document number and its presentation-only no-number choice.</summary>
+    /// <summary>Номер документа и относящийся только к представлению выбор отсутствия номера.</summary>
     Number = 4,
-    /// <summary>Nullable business date.</summary>
+    /// <summary>Предметная дата с допустимым null.</summary>
     Date = 8,
-    /// <summary>Protection against inherited access through document links.</summary>
+    /// <summary>Защита от наследуемого доступа через связи документов.</summary>
     Protection = 16,
-    /// <summary>Free document description.</summary>
+    /// <summary>Свободное описание документа.</summary>
     Description = 32,
-    /// <summary>Explicit position-zero person selections, preserving derived roles.</summary>
+    /// <summary>Явный выбор лиц позиции ноль с сохранением производных ролей.</summary>
     Persons = 64,
-    /// <summary>All fields, subsequently restricted by signature/data/type policy.</summary>
+    /// <summary>Все поля с последующим ограничением правилами подписей, данных и типа.</summary>
     All = Type | Name | Number | Date | Protection | Description | Persons
 }
 
-/// <summary>Persisted requisites used by property review/CAS; no UI checkbox or computed caption is stored here.</summary>
+/// <summary>Сохранённые реквизиты для проверки свойств и условной замены; флажки интерфейса и вычисляемые названия здесь не хранятся.</summary>
 public sealed record DocumentPropertyValues(int TypeId, string Name, string Number, DateOnly? Date, bool Protected, string Description);
 
-/// <summary>Original person-role revision; position-zero rows are editable while derived/signed facts remain provider protected.</summary>
+/// <summary>Исходная версия ролей лиц; строки позиции ноль редактируемы, производные и подписанные сведения защищены поставщиком.</summary>
 public sealed record DocumentPropertyPerson(int Id, int PersonId, byte Position, int ModifiedBy, DateTime ModifiedAt, bool SignatureProtected);
 
-/// <summary>Complete signature revision relevant to edit/person protection; geometry is retained for optimistic comparison only.</summary>
+/// <summary>Полная версия подписи, важная для защиты правок и лиц; геометрия удерживается только для сравнения одновременных изменений.</summary>
 public sealed record DocumentPropertySignature(int Id, int? ImageId, int ActorId, int EmployeeForId, DateTime SignedAt,
     byte Kind, int? StampId, int? Page, int? X, int? Y, int? Zoom, int? Rotation);
 
-/// <summary>Bounded immutable authorized edit baseline, including facts that can invalidate permission during review.</summary>
+/// <summary>Ограниченное неизменное разрешённое исходное состояние редактирования, включая сведения, способные аннулировать право во время проверки.</summary>
 /// <remarks>Provider materializes this for the captured read origin. All arrays are immutable; full equality, not only
 /// ModifiedAt, participates in concurrency control. Stores independently recheck it within their owning original
 /// provider workflow; a separate read-only preflight does not promise atomic write authority.</remarks>
@@ -46,11 +46,11 @@ public sealed record DocumentPropertySnapshot(int DocumentId, int ActorId, Docum
     bool HasElectronicData, bool HasCustomName, int AutoNumberMode,
     DocumentPropertyFields AllowedFields)
 {
-    /// <summary>Any signature, including internal-use 101, invokes original server type/number/date restrictions.</summary>
+    /// <summary>Любая подпись, включая внутреннее использование 101, включает исходные серверные ограничения типа, номера и даты.</summary>
     public bool HasAnySignature => !Signatures.IsDefaultOrEmpty;
-    /// <summary>Legacy visual restrictions exclude internal-use 101 but include stamp 100.</summary>
+    /// <summary>Прежние визуальные ограничения исключают внутреннее использование 101, но включают штамп 100.</summary>
     public bool HasNonInternalSignature => !Signatures.IsDefault && Signatures.Any(x => x.Kind != 101);
-    /// <summary>Compares captured property, person and capability facts without relying on array-reference equality.</summary>
+    /// <summary>Сравнивает зафиксированные свойства, лица и возможности без ссылочного сравнения массивов.</summary>
     public bool HasSameRevision(DocumentPropertySnapshot other) => DocumentId == other.DocumentId && ActorId == other.ActorId &&
         Values == other.Values && PersistedDate == other.PersistedDate && SavedBy == other.SavedBy &&
         ModifiedBy == other.ModifiedBy && ModifiedAt == other.ModifiedAt && SavedAt == other.SavedAt &&
@@ -60,61 +60,61 @@ public sealed record DocumentPropertySnapshot(int DocumentId, int ActorId, Docum
         !Signatures.IsDefault && !other.Signatures.IsDefault && Signatures.SequenceEqual(other.Signatures);
 }
 
-/// <summary>Detached property input captured before asynchronous review; changes require a new review and new confirmations.</summary>
+/// <summary>Отделённый ввод свойств, зафиксированный до асинхронной проверки; изменения требуют новой проверки и новых подтверждений.</summary>
 public sealed record DocumentPropertyDraft(DocumentPropertyValues Values, bool UseCustomName, bool NoNumber,
     ImmutableArray<int> EditablePersonIds);
 
-/// <summary>Current type/country facts required by legacy confirmation policy, read for exactly this draft.</summary>
+/// <summary>Текущие сведения типа и страны для прежних правил подтверждения, прочитанные точно для этого черновика.</summary>
 /// <remarks>Country confirmation preserves the source current-directory check rather than inferring residence from
 /// translated captions or historical person labels. The provider must resolve these facts again before writing.</remarks>
 public sealed record DocumentPropertyFacts(int TypeId, bool HasCustomName, bool CountryConfirmationRequired, bool PersonsAuthorized);
 
-/// <summary>Named blocking errors and explicit confirmations from the property workflow.</summary>
+/// <summary>Именованные блокирующие ошибки и явные подтверждения операции свойств.</summary>
 public enum DocumentPropertyIssue
 {
-    /// <summary>Selected document type is absent or invalid.</summary>
+    /// <summary>Выбранный тип документа отсутствует или неверен.</summary>
     InvalidType,
-    /// <summary>Name, number or description exceeds the persisted field limit.</summary>
+    /// <summary>Имя, номер или описание превышают предел сохраняемого поля.</summary>
     FieldTooLong,
-    /// <summary>The date cannot be represented by the existing persistence contract.</summary>
+    /// <summary>Дата не представима существующим контрактом хранения.</summary>
     InvalidDate,
-    /// <summary>A readonly field differs from its original value.</summary>
+    /// <summary>Поле только для чтения отличается от исходного значения.</summary>
     ReadOnlyChanged,
-    /// <summary>At least one person is required.</summary>
+    /// <summary>Требуется хотя бы одно лицо.</summary>
     MissingPersons,
-    /// <summary>Person selections are malformed or contain a derived role.</summary>
+    /// <summary>Выбранные лица неверны или содержат производную роль.</summary>
     InvalidPersons,
-    /// <summary>Explicitly confirm an omitted optional custom name.</summary>
+    /// <summary>Явно подтвердить отсутствие необязательного собственного имени.</summary>
     MissingCustomName,
-    /// <summary>Explicitly confirm a future date.</summary>
+    /// <summary>Явно подтвердить будущую дату.</summary>
     FutureDate,
-    /// <summary>Choose no-number or return to editing; no implicit save follows cancellation.</summary>
+    /// <summary>Выбрать отсутствие номера либо вернуться к редактированию; отмена не запускает неявное сохранение.</summary>
     MissingNumber,
-    /// <summary>Choose to keep a letter-only number, use no-number, or cancel.</summary>
+    /// <summary>Выбрать сохранение номера только из букв, отсутствие номера либо отмену.</summary>
     NumberWithoutDigits,
-    /// <summary>Explicitly confirm the source single-person warning.</summary>
+    /// <summary>Явно подтвердить исходное предупреждение об одном лице.</summary>
     SinglePerson,
-    /// <summary>Explicitly confirm type/country mismatch.</summary>
+    /// <summary>Явно подтвердить несовпадение типа и страны.</summary>
     CountryMismatch,
-    /// <summary>Explicitly confirm a missing business date in the new-document workflow.</summary>
+    /// <summary>Явно подтвердить отсутствие предметной даты при создании документа.</summary>
     MissingDate
 }
 
-/// <summary>Pure review result; errors block all writes and confirmations authorize only its captured candidate.</summary>
+/// <summary>Чистый результат проверки; ошибки блокируют все записи, подтверждения разрешают только зафиксированного кандидата.</summary>
 public sealed record DocumentPropertyValidation(DocumentPropertyValues Candidate, ImmutableArray<DocumentPropertyIssue> Errors,
     ImmutableArray<DocumentPropertyIssue> Confirmations, DocumentPropertyFields EditableFields)
 {
-    /// <summary>True only when the draft satisfies all blocking rules; confirmations still need explicit acceptance.</summary>
+    /// <summary>True, только если черновик удовлетворяет всем блокирующим правилам; подтверждения всё ещё требуют явного принятия.</summary>
     public bool IsValid => Errors.IsEmpty;
 }
 
-/// <summary>Legacy property preflight isolated from controls, SQL, external lookups and the system clock.</summary>
+/// <summary>Прежняя предварительная проверка свойств, изолированная от элементов интерфейса, SQL, внешнего поиска и системных часов.</summary>
 /// <remarks>Used by DocumentPropertyService review/save. Caller supplies current facts and local business day.
 /// Original server triggers retain special number/stock/accounting rules and final authority. DIV-068/069 ensure
 /// Cancel cannot write and readonly fields never become cleared values during visual reconstruction.</remarks>
 public static class DocumentPropertyRules
 {
-    /// <summary>Restricts editable fields by persisted signature/data facts, independently of WPF control availability.</summary>
+    /// <summary>Ограничивает редактируемые поля по сохранённым подписям и данным независимо от доступности элементов WPF.</summary>
     public static DocumentPropertyFields EditableFields(DocumentPropertySnapshot snapshot, DocumentPropertyFacts facts)
     {
         var fields = snapshot.AllowedFields;
@@ -126,7 +126,7 @@ public static class DocumentPropertyRules
         return fields;
     }
 
-    /// <summary>Evaluates one captured draft without mutating it or consulting external state.</summary>
+    /// <summary>Оценивает зафиксированный черновик без изменения и обращения к внешнему состоянию.</summary>
     public static DocumentPropertyValidation Review(DocumentPropertySnapshot original, DocumentPropertyDraft draft,
         DocumentPropertyFacts facts, DateOnly localToday)
     {

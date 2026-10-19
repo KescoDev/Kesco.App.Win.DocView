@@ -1,42 +1,42 @@
 namespace DocView.Domain;
 
-/// <summary>Original condition identity and protected state borrowed by the pure selection policy.</summary>
+/// <summary>Исходные идентичность условия и защищённое состояние, заимствованные чистыми правилами выбора.</summary>
 /// <param name="Index">Position in the exact draft snapshot; not valid after publication of another revision.</param>
 /// <param name="Name">Exact contract name retained by the original XML option.</param>
 /// <param name="Fixed">Whether explicit or dependent mutation of this node is prohibited.</param>
 /// <param name="Separate">Original effective value; absence has the legacy default true.</param>
 public sealed record SearchConditionSnapshot(int Index, string Name, bool Fixed, bool Separate);
-/// <summary>One effective Separate change on an existing option, applied only with the whole accepted transition.</summary>
+/// <summary>Одно итоговое изменение Separate существующего параметра, применяемое только с полным принятым переходом.</summary>
 public sealed record SearchSeparateChange(int Index, bool Value);
-/// <summary>Reason a selection transition cannot change the original draft.</summary>
+/// <summary>Причина невозможности изменить исходный черновик переходом выбора.</summary>
 public enum SearchSelectionProblem
 {
-    /// <summary>Accepted change or exact no-op.</summary>
+    /// <summary>Принятое изменение либо точное отсутствие изменений.</summary>
     None,
-    /// <summary>A whole-condition negative conflicts with an added condition.</summary>
+    /// <summary>Отрицание целого условия конфликтует с добавляемым условием.</summary>
     Conflict,
-    /// <summary>The action would remove or alter a protected node.</summary>
+    /// <summary>Действие удалило бы или изменило защищённый узел.</summary>
     Fixed,
-    /// <summary>The complete candidate exceeds the editor's bounded option count.</summary>
+    /// <summary>Полный кандидат превышает ограниченное число параметров редактора.</summary>
     Capacity
 }
-/// <summary>Immutable instructions for an atomic draft change; rejected transitions contain no mutations.</summary>
+/// <summary>Неизменные инструкции атомарной правки черновика; отклонённые переходы не содержат изменений.</summary>
 /// <remarks>The XML adapter owns tree mutation/serialization. The controller owns revision checks and publication.
 /// A problem identifies a contract name, never SQL or condition values. Empty instructions preserve exact source text.</remarks>
 public sealed record SearchSelectionTransition(IReadOnlyList<string> Add, IReadOnlyList<int> Remove,
     IReadOnlyList<SearchSeparateChange> Separate, SearchSelectionProblem Problem, string? ProblemCondition)
 {
-    /// <summary>Whether this accepted transition changes any node or effective flag.</summary>
+    /// <summary>Признак изменения любого узла или действующего признака этим принятым переходом.</summary>
     public bool Changes => Problem == SearchSelectionProblem.None && (Add.Count + Remove.Count + Separate.Count > 0);
 }
 
-/// <summary>Preserves legacy checkbox dependencies and content scope without partial or fixed-node mutations (DIV-040).</summary>
+/// <summary>Сохраняет прежние зависимости флажков и область содержимого без частичных изменений и изменения постоянных узлов.</summary>
 /// <remarks>Called only for an explicit selection action, not query import. No XML, provider or UI dependency.
 /// Operations are bounded to 128 source nodes and the explicit 93-rule graph; callers own scheduling/cancellation.
 /// NegativeValue metadata is intentionally not a veto: distinct employees/forms may satisfy both conditions.</remarks>
 public static class SearchConditionSelectionPolicy
 {
-    /// <summary>Plans activation/removal and all dependent Separate changes, or rejects the whole action.</summary>
+    /// <summary>Планирует включение или удаление и все зависимые изменения Separate либо отклоняет действие целиком.</summary>
     /// <param name="source">Borrowed original immutable option states; unknown nodes are never removed implicitly.</param>
     /// <param name="name">Exact audited contract to toggle, including summary-only dependent fields.</param>
     /// <param name="selected">Requested checkbox state, independent of the View's current control state.</param>

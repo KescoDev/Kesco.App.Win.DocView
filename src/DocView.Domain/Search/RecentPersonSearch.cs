@@ -1,13 +1,13 @@
 namespace DocView.Domain;
 
-/// <summary>Source PersonBlock word-prefix matching within recently used persons, independent of the full person directory.</summary>
+/// <summary>Исходное сопоставление PersonBlock по началу слов среди недавних лиц, независимое от полного справочника.</summary>
 /// <remarks>First word may begin the name or follow a space; every later word must follow a space. The source's
 /// visual Cyrillic/Latin folding is shared with EmployeeSearch.Fold. Raw input remains unchanged outside this copy.</remarks>
 public sealed class RecentPersonSearch
 {
-    /// <summary>Folded word fragments; empty input matches no recent person and leaves the full-directory action explicit.</summary>
+    /// <summary>Приведённые к одному регистру фрагменты слов; пустой ввод не совпадает с недавними лицами и оставляет действие полного справочника явным.</summary>
     public IReadOnlyList<string> Words { get; }
-    /// <summary>Captures at most 32 literal word fragments without discarding SQL-special characters.</summary>
+    /// <summary>Фиксирует не более 32 буквальных фрагментов слов без отбрасывания специальных символов SQL.</summary>
     public RecentPersonSearch(string text)
     {
         ArgumentNullException.ThrowIfNull(text);

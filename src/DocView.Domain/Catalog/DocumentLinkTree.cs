@@ -1,35 +1,35 @@
 namespace DocView.Domain;
 
-/// <summary>Legacy link-popup child identity: document field, document type, or one exact link.</summary>
+/// <summary>Идентичность дочернего элемента прежнего списка связей: поле документа, тип документа или точная связь.</summary>
 public enum DocumentLinkNodeKind
 {
-    /// <summary>Named document field; its linked documents load only when expanded.</summary>
+    /// <summary>Именованное поле документа; связанные документы загружаются только при раскрытии.</summary>
     Field,
-    /// <summary>Type grouping of unfield links when the configured threshold is reached.</summary>
+    /// <summary>Группировка связей без поля по типам при достижении настроенного порога.</summary>
     Type,
-    /// <summary>One exact direct relation, not a recursively expandable document graph.</summary>
+    /// <summary>Одна точная прямая связь, а не рекурсивно раскрываемый граф документов.</summary>
     Document
 }
-/// <summary>Provider-neutral stable identity within one captured root/direction; document nodes use link IDs.</summary>
+/// <summary>Независимый от поставщика постоянный идентификатор внутри зафиксированных корня и направления; узлы документов используют идентификаторы связей.</summary>
 public sealed record DocumentLinkNodeKey(DocumentLinkNodeKind Kind,int Id);
-/// <summary>One authorized popup item; only Document nodes carry a target document identity.</summary>
+/// <summary>Один разрешённый элемент всплывающего списка; только узлы Document содержат идентификатор целевого документа.</summary>
 public sealed record DocumentLinkTreeItem(DocumentLinkNodeKey Key,string Caption,int? DocumentId,bool HasChildren)
 {
-    /// <summary>Unformatted source metadata for a leaf; presentation owns localized caption formatting.</summary>
+    /// <summary>Неформатированные исходные метаданные листа; локализованное форматирование названия выполняет представление.</summary>
     public DocumentCaptionData? Document {get;init;}
 }
-/// <summary>Detached document naming fields used by tree/popups; no image bytes or live dependency ownership.</summary>
+/// <summary>Отделённые поля названия документа для дерева и всплывающих списков; без байтов изображения и владения действующими зависимостями.</summary>
 public sealed record DocumentCaptionData(int DocumentId,string Title,string TypeName,string Number,DateTime? DocumentDate,string Description);
-/// <summary>Bounded direct child viewport; HasMore does not imply a snapshot across requests.</summary>
+/// <summary>Ограниченная область непосредственных потомков; HasMore не означает единый снимок между запросами.</summary>
 public sealed record DocumentLinkTreePage(IReadOnlyList<DocumentLinkTreeItem> Items,bool HasMore);
-/// <summary>Immutable source MenuList display settings, separate from permissions and catalog filters.</summary>
+/// <summary>Неизменные исходные настройки отображения MenuList, отдельные от прав и фильтров каталога.</summary>
 public sealed record DocumentLinkViewPreferences
 {
-    /// <summary>Unfield link count at which type groups replace direct leaves; source default is 15.</summary>
+    /// <summary>Число связей без поля, при котором прямые листья заменяются группами типов; исходное значение по умолчанию 15.</summary>
     public int TypeGroupingThreshold {get;}
-    /// <summary>Within a type group: 0 link order, 1 date ascending, 2 date descending.</summary>
+    /// <summary>Внутри группы типа: 0 — порядок связи, 1 — дата по возрастанию, 2 — дата по убыванию.</summary>
     public int Sort {get;}
-    /// <summary>Captures validated preferences; the owning presentation settings workflow supplies overrides.</summary>
+    /// <summary>Фиксирует проверенные настройки; переопределения предоставляет владеющая операция настроек представления.</summary>
     public DocumentLinkViewPreferences(int typeGroupingThreshold=15,int sort=2)
     {if(typeGroupingThreshold<0||sort is <0 or >2)throw new ArgumentOutOfRangeException(nameof(typeGroupingThreshold));TypeGroupingThreshold=typeGroupingThreshold;Sort=sort;}
 }
