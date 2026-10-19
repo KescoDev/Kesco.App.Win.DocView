@@ -1,0 +1,20 @@
+{
+  "SourceCommit": "80182156f999e73b47882e0b76dcfc061c5f3ab0",
+  "Directory": "C:\\docView_migration\\publish\\DocView-Native-LegacyHost-x86-20261019-132934",
+  "ZipSha256": "E08C31635944EED4869F943CCC91943DC7C0446E735FB9A0857AEFDC965C5941",
+  "ManifestFiles": 830,
+  "PackagedWorker": {
+    "Files": 2,
+    "Pages": 442,
+    "Checks": 1326,
+    "Errors": 0,
+    "SourceHashesUnchanged": true
+  },
+  "LegacyHost": "win-x86, startup exit 2 PASS",
+  "Runtime": "10.0.12; shared x64 Runtime for DocView and ImagingWorker; self-contained x86 LegacyBrowserHost",
+  "Excluded": [
+    "BrowserHost",
+    "DeploymentProbe",
+    "deployment"
+  ]
+}
