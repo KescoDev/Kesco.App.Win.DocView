@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Immutable navigation context retained while the independently owned message editor is open.</summary>
+/// <summary>Неизменяемый контекст навигации, сохраняемый на время открытия редактора сообщений с независимым владельцем.</summary>
 public sealed record ArchiveSendContext(WorkFolderKey Source, IReadOnlyList<int> Documents, int? NextDocumentId);
 
-/// <summary>Coordinates archive actions that span a child editor or the shared undo/redo history.</summary>
+/// <summary>Координирует архивные действия, охватывающие дочерний редактор или общую историю отмены и повтора.</summary>
 /// <remarks>
 /// The archive View forwards captured row identities and owns child-window lifetime. This controller owns
 /// pre-compose reading and post-action navigation, so another UI reuses the same workflow. Call and await
@@ -15,7 +15,7 @@ public sealed record ArchiveSendContext(WorkFolderKey Source, IReadOnlyList<int>
 /// </remarks>
 public sealed class ArchiveInteractionService(ArchiveViewModel archive)
 {
-    /// <summary>Captures source and successor before the legacy pre-compose read action can replace list rows.</summary>
+    /// <summary>Фиксирует источник и преемника до того, как исходное чтение перед составлением письма сможет заменить строки списка.</summary>
     /// <remarks>Only current-page rows are accepted. Read errors retain the existing controller status;
     /// as in the original workflow, a completed read attempt does not prevent opening the composer.</remarks>
     public Task<ArchiveSendContext> PrepareSendAsync(IReadOnlyList<WorkDocument> selection)
@@ -25,7 +25,7 @@ public sealed class ArchiveInteractionService(ArchiveViewModel archive)
         return PrepareCapturedSendAsync(source, selected);
     }
 
-    /// <summary>Prepares a workspace-verified cross-page selection from one captured Work source.</summary>
+    /// <summary>Подготавливает проверенное рабочим пространством выделение между порциями из одного зафиксированного рабочего источника.</summary>
     /// <remarks>Only WorkspaceSelection may supply retained snapshots. They are not permissions: message/read
     /// services recheck access to every ID. The current folder must still match before the read is enqueued.
     /// A successor is captured only for a single document on the visible page. Caller owns/awaits this Task.</remarks>
@@ -42,7 +42,7 @@ public sealed class ArchiveInteractionService(ArchiveViewModel archive)
         return context;
     }
 
-    /// <summary>Reconciles attempted sends; advances only after confirmed delivery without removing work.</summary>
+    /// <summary>Сверяет попытки отправки; переходит дальше только после подтверждённой доставки без удаления из работы.</summary>
     /// <remarks>The View calls this after draining the editor, while the archive is still open.
     /// The archive read controller protects user navigation against delayed reconciliation results.</remarks>
     public Task CompleteSendAsync(ArchiveSendContext context, MessageSendViewModel editor) =>
@@ -51,11 +51,11 @@ public sealed class ArchiveInteractionService(ArchiveViewModel archive)
                 context.NextDocumentId, ShouldAdvance(editor.Result, editor.GoToNext))
             : Task.CompletedTask;
 
-    /// <summary>Shared navigation rule: partial, failed and work-removing sends never advance to the successor.</summary>
+    /// <summary>Общее правило навигации: частичные, неудачные и удаляющие из работы отправки не переводят к преемнику.</summary>
     public static bool ShouldAdvance(MessageSendResult? result, bool goToNext) =>
         result is { Status: MessageSendStatus.Completed, WorkRemoval: null } && goToNext;
 
-    /// <summary>Replays selected history and chooses the smallest authoritative refresh for its side effects.</summary>
+    /// <summary>Повторяет выбранную историю и выбирает минимальное достоверное обновление её побочных эффектов.</summary>
     /// <remarks>The View supplies its still-open predicate solely to prevent UI refresh during shutdown;
     /// classification of message versus placement effects remains independent of the concrete UI.</remarks>
     public async Task ReplayHistoryAsync(WorkHistoryViewModel history, bool forward, int count, Func<bool> isOpen)

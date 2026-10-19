@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Applies source one-based page/default-or-explicit image selection through the existing preview guard.</summary>
+/// <summary>Применяет исходную страницу от единицы и выбор изображения по умолчанию или явно через существующую защиту просмотра.</summary>
 public static class LegacyPreviewLaunchSelection
 {
-    /// <summary>No document/context substitution or dirty checkpoint; actual read/transition failures remain refusals.</summary>
+    /// <summary>Без подмены документа и контекста или контрольной точки изменённого черновика; фактические ошибки чтения и перехода остаются отказами.</summary>
     public static async Task ApplyAsync(PreviewViewModel preview, int? imageId, int page, CancellationToken token)
     {
         if (page <= 0 || imageId is <= 0 and not -2) throw new LegacyLaunchException("LaunchSelectionInvalid");

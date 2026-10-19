@@ -2,7 +2,7 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached TextListSearchForm list with source Add/replace, Delete and AND/OR semantics.</summary>
+/// <summary>Отдельный список TextListSearchForm с исходными правилами добавления, замены, удаления и И/ИЛИ.</summary>
 /// <remarks>DIV-011 preserves whitespace/punctuation instead of the source Trim/comma-to-space/regex rewriting.
 /// Commas remain the existing list delimiter and are displayed as separate entries. Imported empty/invalid
 /// entries remain visible until explicitly removed or reviewed. Pending edits affect an existing list only
@@ -13,15 +13,15 @@ public sealed class SearchDescriptionListDraft
     private readonly bool originalEvery;
     private readonly List<string> items;
     private bool changed;
-    /// <summary>Read-only token snapshot; no invalid imported token is hidden by this model.</summary>
+    /// <summary>Снимок маркеров только для чтения; модель не скрывает неверные импортированные маркеры.</summary>
     public IReadOnlyList<string> Items => items.AsReadOnly();
-    /// <summary>Selected original list position, or -1 for a new entry.</summary>
+    /// <summary>Выбранная позиция исходного списка либо -1 для новой записи.</summary>
     public int SelectedIndex { get; private set; } = -1;
-    /// <summary>Detached text box, including meaningful whitespace.</summary>
+    /// <summary>Отдельное текстовое поле, включая значимые пробелы.</summary>
     public string Pending { get; set; } = "";
-    /// <summary>True is AND, false is the legacy OR default.</summary>
+    /// <summary>True означает И, false — прежнее значение ИЛИ по умолчанию.</summary>
     public bool Every { get; set; }
-    /// <summary>Captures the description's original comma list without compatibility rewriting.</summary>
+    /// <summary>Фиксирует исходный список описания через запятую без переписывания ради совместимости.</summary>
     public SearchDescriptionListDraft(SearchEditorOption option)
     {
         if (option.Name != "Описание") throw new ArgumentException("Expected the document description condition.");
@@ -31,13 +31,13 @@ public sealed class SearchDescriptionListDraft
         if (items.Count > 10000) throw new ArgumentException("Список текста слишком большой.");
         originalEvery = Every = string.Equals(option.Attributes.GetValueOrDefault("mode"), "and", StringComparison.OrdinalIgnoreCase);
     }
-    /// <summary>Copies the selected term to the source input field; selection itself never edits the list.</summary>
+    /// <summary>Копирует выбранный элемент в исходное поле ввода; само выделение не меняет список.</summary>
     public void Select(int index)
     {
         if (index < -1 || index >= items.Count) throw new ArgumentOutOfRangeException(nameof(index));
         SelectedIndex = index; Pending = index < 0 ? "" : items[index];
     }
-    /// <summary>Builds a complete candidate before publishing an explicit replacement/addition; duplicates are exact string identities.</summary>
+    /// <summary>Строит полный кандидат до публикации явной замены или добавления; повторы определяются точным совпадением строк.</summary>
     public void AddOrReplace()
     {
         if (Pending.Length == 0) throw new ArgumentException("Введите текст.");
@@ -50,13 +50,13 @@ public sealed class SearchDescriptionListDraft
         if (!next.SequenceEqual(items, StringComparer.Ordinal)) { items.Clear(); items.AddRange(next); changed = true; }
         SelectedIndex = -1; Pending = "";
     }
-    /// <summary>Deletes one selected position, including a malformed imported token, only on explicit user action.</summary>
+    /// <summary>Удаляет одну выделенную позицию, включая неверный импортированный маркер, только по явному действию пользователя.</summary>
     public void Remove()
     {
         if (SelectedIndex < 0) return;
         items.RemoveAt(SelectedIndex); SelectedIndex = -1; Pending = ""; changed = true;
     }
-    /// <summary>Returns exact list text on a no-op and patches the mode only when its radio selection changed.</summary>
+    /// <summary>Возвращает точный текст списка при отсутствии изменений и правит режим только при смене переключателя.</summary>
     public IReadOnlyDictionary<string, string> Attributes()
     {
         string value = items.Count == 0 ? Pending : changed ? string.Join(',', items) : original;

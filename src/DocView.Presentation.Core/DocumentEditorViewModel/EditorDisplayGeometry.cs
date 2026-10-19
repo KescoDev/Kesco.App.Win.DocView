@@ -3,28 +3,28 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Legacy editor display choices, independent of physical content transforms and saved output.</summary>
+/// <summary>Варианты отображения прежнего редактора, независимые от физических преобразований содержимого и сохранённого вывода.</summary>
 public enum EditorDisplayMode
 {
-    /// <summary>Percentage of the original source pixel grid.</summary>
+    /// <summary>Процент исходной пиксельной сетки.</summary>
     PixelPercent,
-    /// <summary>Fill available logical width with source pixel aspect.</summary>
+    /// <summary>Заполнение доступной логической ширины с исходным соотношением сторон пикселей.</summary>
     FitWidth,
-    /// <summary>Fill available logical height with source pixel aspect.</summary>
+    /// <summary>Заполнение доступной логической высоты с исходным соотношением сторон пикселей.</summary>
     FitHeight,
-    /// <summary>Fit the complete page inside the available viewport.</summary>
+    /// <summary>Вписывание целой страницы в доступную область просмотра.</summary>
     FitPage,
-    /// <summary>Use source physical density and explicitly supplied current-monitor physical density.</summary>
+    /// <summary>Использование исходной физической плотности и явно переданной физической плотности текущего монитора.</summary>
     PhysicalSize
 }
 
-/// <summary>Measured platform view metrics; physical monitor density is optional and never inferred from logical UI scaling.</summary>
+/// <summary>Измеренные параметры платформенного представления; физическая плотность монитора необязательна и не выводится из логического масштаба интерфейса.</summary>
 /// <remarks>WPF/Avalonia adapters supply logical viewport size and device pixels per logical unit.
 /// A Windows metadata adapter may supply OS-reported monitor pixels/inch; this does not prove physical calibration.</remarks>
 public readonly record struct EditorViewportMetrics(double Width, double Height, double PixelsPerUnitX = 1,
     double PixelsPerUnitY = 1, double? PhysicalPixelsPerInchX = null, double? PhysicalPixelsPerInchY = null)
 {
-    /// <summary>Rejects invalid/unknown-as-zero measurements before computing layout or native render caps.</summary>
+    /// <summary>Отклоняет неверные измерения и неизвестные значения, заданные нулём, до расчёта раскладки или пределов исходного отображения.</summary>
     public void Validate()
     {
         if (!double.IsFinite(Width) || !double.IsFinite(Height) || Width <= 0 || Height <= 0 ||
@@ -35,20 +35,20 @@ public readonly record struct EditorViewportMetrics(double Width, double Height,
     }
 }
 
-/// <summary>One pure post-crop/post-transform layout, with separately bounded rendition caps and full native coordinate mapping.</summary>
+/// <summary>Одна чистая раскладка после обрезки и преобразований с отдельно ограниченными размерами отображения и полным отображением исходных координат.</summary>
 /// <remarks>No pixels are owned. Logical size can exceed the viewport, while render caps remain at most 4M pixels.
 /// The View subtracts image origin/scroll once, then passes image-relative points here. Source inverse crop/D4
 /// mapping belongs to the existing selection/annotation models, not this layout. Outside drag points are not clipped.</remarks>
 public sealed record EditorDisplayLayout(EditingPageGeometry Geometry, double Width, double Height,
     int RenderWidth, int RenderHeight, double PixelScaleX, double PixelScaleY)
 {
-    /// <summary>Maps logical image-relative pointer coordinates independently on both axes without source transform or clipping.</summary>
+    /// <summary>Преобразует логические координаты указателя относительно изображения независимо по обеим осям без исходного преобразования и обрезки.</summary>
     public EditingPoint ToDisplayedNative(EditingPoint point)
     {
         Finite(point); var result = new EditingPoint(point.X * Geometry.Width / Width, point.Y * Geometry.Height / Height);
         Finite(result); return result;
     }
-    /// <summary>Maps an existing displayed-native overlay to logical image-relative coordinates, including off-page retained geometry.</summary>
+    /// <summary>Преобразует существующее наложение в показанных исходных координатах в логические координаты изображения, включая сохранённую геометрию за страницей.</summary>
     public EditingPoint ToView(EditingPoint point)
     {
         Finite(point); var result = new EditingPoint(point.X * Width / Geometry.Width, point.Y * Height / Geometry.Height);
@@ -58,10 +58,10 @@ public sealed record EditorDisplayLayout(EditingPageGeometry Geometry, double Wi
     { if (!double.IsFinite(point.X) || !double.IsFinite(point.Y)) throw new ArgumentException("Invalid display point."); }
 }
 
-/// <summary>Portable legacy source-grid sizing and XY mapping; no renderer, OS API or physical-DPI fallback.</summary>
+/// <summary>Независимый расчёт размеров исходной сетки и преобразование XY прежнего приложения без отрисовщика, API ОС и подстановки физического DPI.</summary>
 public static class EditorDisplayGeometry
 {
-    /// <summary>Fits a current source rectangle after crop/D4 mapping, without reading pixels or editing the graph.</summary>
+    /// <summary>Вписывает текущий исходный прямоугольник после обрезки и преобразования D4 без чтения пикселей и изменения графа.</summary>
     public static (double Scale, double ScrollX, double ScrollY) FitSelection(EditingPage page, EditingRectangle source,
         EditorViewportMetrics metrics)
     {
@@ -78,12 +78,12 @@ public static class EditorDisplayGeometry
         return (scale, Math.Clamp(displayed.X * next.Width / next.Geometry.Width, 0, Math.Max(0, next.Width - metrics.Width)),
             Math.Clamp(displayed.Y * next.Height / next.Geometry.Height, 0, Math.Max(0, next.Height - metrics.Height)));
     }
-    /// <summary>Lower safe custom scale (1%); legacy unbounded ZoomOut could eventually produce a zero-size drawing.</summary>
+    /// <summary>Нижний безопасный собственный масштаб (1%); прежний неограниченный ZoomOut мог привести к нулевому размеру рисунка.</summary>
     public const double MinimumScale = 0.01;
-    /// <summary>Legacy upper scale, 10000%, independent of the bounded native rendition allocation.</summary>
+    /// <summary>Верхний прежний масштаб 10000%, независимый от ограниченного выделения памяти для исходного отображения.</summary>
     public const double MaximumScale = 100;
 
-    /// <summary>Calculates display size and render demand from captured native metadata and explicit view metrics.</summary>
+    /// <summary>Вычисляет размер отображения и потребность отрисовки по зафиксированным исходным метаданным и явным параметрам вида.</summary>
     /// <exception cref="ArgumentException">Page/metrics/mode/custom scale are invalid.</exception>
     /// <exception cref="NotSupportedException">Physical density is unknown or calculated layout cannot be represented safely.</exception>
     public static EditorDisplayLayout For(EditingPage page, EditorDisplayMode mode, double scale, EditorViewportMetrics metrics)

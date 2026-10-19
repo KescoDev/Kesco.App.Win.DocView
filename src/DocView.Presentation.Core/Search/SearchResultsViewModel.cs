@@ -5,7 +5,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable Found root or saved-query child in the legacy shared navigation tree.</summary>
+/// <summary>Независимый корень «Найденные» или дочерний сохранённый запрос в общем дереве навигации прежнего приложения.</summary>
 public sealed class SearchNavigationNode : INotifyPropertyChanged
 {
     private bool expanded, selected;
@@ -14,29 +14,29 @@ public sealed class SearchNavigationNode : INotifyPropertyChanged
         EmployeeId = employeeId; Caption = caption; QueryId = queryId; IsPlaceholder = placeholder;
         if (queryId is null && !placeholder) Children.Add(new(employeeId, "Раскрыть ветку…", placeholder: true));
     }
-    /// <summary>Node owner; providers independently verify authorization.</summary>
+    /// <summary>Владелец узла; поставщики независимо проверяют права.</summary>
     public int EmployeeId { get; }
-    /// <summary>Null is the persisted Found root, otherwise a lazy original-XML query.</summary>
+    /// <summary>Null обозначает сохранённый корень «Найденные», иначе это отложенно читаемый запрос в исходном XML.</summary>
     public int? QueryId { get; }
-    /// <summary>Source caption or stored query name; never log its text.</summary>
+    /// <summary>Название источника или сохранённого запроса; его текст запрещено записывать в журнал.</summary>
     public string Caption { get; }
-    /// <summary>Expansion hint, never an executable query.</summary>
+    /// <summary>Подсказка раскрытия, не исполняемый запрос.</summary>
     public bool IsPlaceholder { get; }
-    /// <summary>Found roots do not have Work unread counters.</summary>
+    /// <summary>Корни «Найденные» не имеют счётчиков непрочитанного рабочих папок.</summary>
     public bool HasUnread => false;
-    /// <summary>Names only, bounded to one direct-child page.</summary>
+    /// <summary>Только названия, ограниченные одной порцией непосредственных потомков.</summary>
     public ObservableCollection<SearchNavigationNode> Children { get; } = [];
-    /// <summary>Whether direct query names have been loaded successfully.</summary>
+    /// <summary>Признак успешной загрузки названий непосредственных запросов.</summary>
     public bool Loaded { get; private set; }
-    /// <summary>Current direct-child page offset.</summary>
+    /// <summary>Текущее смещение порции непосредственных потомков.</summary>
     public int Offset { get; private set; }
-    /// <summary>Another direct-child page exists.</summary>
+    /// <summary>Наличие следующей порции непосредственных потомков.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Stable tree selector, independent of a stored name.</summary>
+    /// <summary>Устойчивый селектор дерева, независимый от сохранённого названия.</summary>
     public string AutomationId => IsPlaceholder ? "Found.Placeholder" : $"Found.{EmployeeId}." + (QueryId?.ToString() ?? "Root");
-    /// <summary>Presentation-owned expansion, without eager XML reads.</summary>
+    /// <summary>Раскрытие под управлением представления без предварительного чтения XML.</summary>
     public bool IsExpanded { get => expanded; set { expanded = value; Changed(); } }
-    /// <summary>Controller-restored navigation selection.</summary>
+    /// <summary>Выделение навигации, восстановленное контроллером.</summary>
     public bool IsSelected { get => selected; internal set { selected = value; Changed(); } }
     internal void Apply(SavedQueryPage page, int offset)
     {
@@ -48,7 +48,7 @@ public sealed class SearchNavigationNode : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-/// <summary>Portable read-only controller for shared-grid Found and reviewed saved-query execution.</summary>
+/// <summary>Независимый контроллер чтения раздела «Найденные» в общей таблице и выполнения проверенных сохранённых запросов.</summary>
 /// <remarks>View calls on its presentation context and awaits tasks. Independent latest-operation slots serialize
 /// navigation/analysis, metadata and lazy tree reads; superseded completion cannot publish. Pure bounded XML analysis
 /// runs off that context. No timer, found-set write, implicit omission, unrestricted query or Work mutation occurs.
@@ -66,41 +66,41 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
     private sealed record ReviewRequest(SearchNavigationNode Node, SavedQuerySnapshot Snapshot, SearchXmlAnalysis Analysis, int? Organization);
     private sealed record NavigationResult(SearchNavigationNode Node, SearchResultsContext? Context, FoundDocumentPage? Page,
         ReviewRequest? Review, string? Problem);
-    /// <summary>Authorized owner roots supplied by the workspace; creation itself grants no read access.</summary>
+    /// <summary>Разрешённые корни владельцев передаются рабочим пространством; само создание не даёт права чтения.</summary>
     public IReadOnlyList<SearchNavigationNode> Roots { get; private set; } = [];
-    /// <summary>Confirmed source of the current bounded document page.</summary>
+    /// <summary>Подтверждённый источник текущей ограниченной порции документов.</summary>
     public SearchResultsContext? ReadContext { get; private set; }
-    /// <summary>Confirmed selected root/query; a pending review does not replace it.</summary>
+    /// <summary>Подтверждённый выделенный корень или запрос; ожидающая проверка не заменяет его.</summary>
     public SearchNavigationNode? Selected { get; private set; }
-    /// <summary>Only one page of document metadata, never visual containers.</summary>
+    /// <summary>Только одна порция метаданных документов, без визуальных контейнеров.</summary>
     public IReadOnlyList<FoundDocument> Documents { get; private set; } = [];
-    /// <summary>Card rechecked against the current source.</summary>
+    /// <summary>Карточка, повторно проверенная относительно текущего источника.</summary>
     public DocumentDetails? Details { get; private set; }
-    /// <summary>Current result offset.</summary>
+    /// <summary>Текущее смещение результатов.</summary>
     public int Offset { get; private set; }
-    /// <summary>Look-ahead availability.</summary>
+    /// <summary>Доступность следующей порции по опережающей проверке.</summary>
     public bool HasMore { get; private set; }
-    /// <summary>Navigation owns an asynchronous request slot.</summary>
+    /// <summary>Навигация владеет местом асинхронного запроса.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Metadata owns its separate request slot.</summary>
+    /// <summary>Метаданные владеют отдельным местом запроса.</summary>
     public bool IsCardBusy { get; private set; }
-    /// <summary>Accepted Found membership mutation; workspace navigation cannot supersede or retry it.</summary>
+    /// <summary>Принятое изменение состава «Найденные»; навигация рабочего пространства не может вытеснить или повторить его.</summary>
     public bool IsWriting => writing;
-    /// <summary>Only an own persisted Found root has removal capability; saved-query matches have no removable membership.</summary>
+    /// <summary>Удаление доступно только в собственном сохранённом корне «Найденные»; совпадения сохранённых запросов не имеют удаляемой принадлежности.</summary>
     public bool CanRemove => !closed && !IsBusy && !writing && mutations?.CanSearch == true && mutations.SupportsRemoval &&
         ReadContext is FoundDocumentContext own && own.EmployeeId == operatorId;
-    /// <summary>Safe navigation/error status.</summary>
+    /// <summary>Безопасное состояние навигации или ошибки.</summary>
     public string Status { get; private set; } = "Выберите Найденные или сохранённый запрос.";
-    /// <summary>Integrity errors do not hide matching legacy rows.</summary>
+    /// <summary>Ошибки целостности не скрывают подходящие строки прежнего приложения.</summary>
     public string IntegrityError { get; private set; } = "";
-    /// <summary>Explicit omission/unrestricted-search confirmation is pending for the exact reviewed snapshot.</summary>
+    /// <summary>Ожидается явное подтверждение пропуска условий или поиска без ограничений для точного проверенного снимка.</summary>
     public bool NeedsConfirmation => pending is not null;
-    /// <summary>Bounded condition diagnostics for an owned confirmation View; contains user text, never operational logs.</summary>
+    /// <summary>Ограниченная диагностика условий для собственного окна подтверждения; содержит пользовательский текст и не предназначена для рабочих журналов.</summary>
     public string ReviewText { get; private set; } = "";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Reconciles explicit visible owners, retaining stable roots and dropping revoked selections.</summary>
+    /// <summary>Согласует явно видимых владельцев, сохраняя устойчивые корни и сбрасывая отозванное выделение.</summary>
     public void SetOwners(IReadOnlyList<FolderNode> workRoots)
     {
         if (closed) return;
@@ -115,7 +115,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         Changed();
     }
 
-    /// <summary>Loads only a requested query-name page; stored XML remains lazy.</summary>
+    /// <summary>Загружает только запрошенную порцию названий запросов; сохранённый XML читается отложенно.</summary>
     public Task ChildrenAsync(SearchNavigationNode root, int offset = 0)
     {
         if (closed || root.QueryId is not null || !Roots.Contains(root)) return Task.CompletedTask;
@@ -123,7 +123,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
             page => { if (Roots.Contains(root)) root.Apply(page, offset); Changed(); },
             _ => { Status = "Не удалось прочитать сохранённые запросы."; Changed(); }, _ => { });
     }
-    /// <summary>Restores one saved node by ID after a confirmed save; only its located name page is retained.</summary>
+    /// <summary>Восстанавливает сохранённый узел по идентификатору после подтверждённого сохранения; хранится только найденная порция названий.</summary>
     public async Task<SearchNavigationNode?> LocateSavedNodeAsync(int employeeId, int id)
     {
         if (closed || Roots.FirstOrDefault(x => x.EmployeeId == employeeId) is not { } root) return null;
@@ -141,7 +141,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         return found;
     }
 
-    /// <summary>Captures original XML, reviews it once with today's date, and reads without replacing persisted Found.</summary>
+    /// <summary>Фиксирует исходный XML, однократно проверяет его с сегодняшней датой и читает без замены сохранённого раздела «Найденные».</summary>
     public Task SelectAsync(SearchNavigationNode node, int? organizationId = null)
     {
         if (closed || writing || node.IsPlaceholder || !Roots.Any(x => x.EmployeeId == node.EmployeeId)) return Task.CompletedTask;
@@ -166,7 +166,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         }, ApplyNavigation, Failed, Busy);
     }
 
-    /// <summary>Only this explicit action may skip reviewed invalid criteria or execute an unrestricted saved query.</summary>
+    /// <summary>Только это явное действие может пропустить проверенные неверные условия или выполнить сохранённый запрос без ограничений.</summary>
     public Task ConfirmAsync()
     {
         if (closed || pending is not { } request) return Task.CompletedTask;
@@ -181,17 +181,17 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         }, ApplyNavigation, Failed, Busy);
     }
 
-    /// <summary>Dismisses the exact pending review without changing results.</summary>
+    /// <summary>Отклоняет конкретную ожидающую проверку без изменения результатов.</summary>
     public void RejectReview() { pending = null; ReviewText = ""; Changed(); }
 
-    /// <summary>Refreshes current membership/card without reinterpreting confirmed XML or resetting the result offset.</summary>
+    /// <summary>Обновляет текущий состав и карточку без повторного толкования подтверждённого XML и сброса смещения результатов.</summary>
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
         if (closed || writing) return;
         if (mutations?.RequiresReconciliation == true) await mutations.RefreshAsync();
         if (!closed && !cancellationToken.IsCancellationRequested) await LoadPageAsync(Offset, true, cancellationToken);
     }
-    /// <summary>Forwards one current-row removal to the existing bounded mutation queue, then reads the actual source order.</summary>
+    /// <summary>Передаёт удаление текущей строки существующей ограниченной очереди изменений, затем читает фактический порядок источника.</summary>
     public async Task RemoveAsync(int documentId)
     {
         if (!CanRemove || ReadContext is not FoundDocumentContext context || Documents.All(x => x.DocumentId != documentId)) return;
@@ -207,7 +207,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         }
         finally { writing = false; Changed(); }
     }
-    /// <summary>Pages only the captured source, clearing the former card.</summary>
+    /// <summary>Листает только зафиксированный источник, очищая прежнюю карточку.</summary>
     public Task PageAsync(int direction)
     {
         if (closed || writing) return Task.CompletedTask;
@@ -216,11 +216,11 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         return LoadPageAsync(direction < 0 ? Math.Max(0, Offset - 100) : checked(Offset + 100), false, default);
     }
 
-    /// <summary>Whole-source ordering used for Found and direct/saved queries before provider paging.</summary>
+    /// <summary>Порядок всего источника для «Найденные», прямых и сохранённых запросов до разбиения поставщиком на порции.</summary>
     public DocumentSort Sort { get; private set; } = DocumentSort.Default;
-    /// <summary>Prepares the captured target style before selecting its Found/query source; caller cancels former reads.</summary>
+    /// <summary>Подготавливает зафиксированный целевой стиль до выбора источника «Найденные» или запроса; вызывающий отменяет прежние чтения.</summary>
     public void ConfigureSort(DocumentSort sort) { ArgumentNullException.ThrowIfNull(sort); Sort = sort; }
-    /// <summary>Cancels stale navigation/card through the existing slot and reloads offset zero.</summary>
+    /// <summary>Отменяет устаревшие навигацию и карточку через существующее место запроса и загружает со смещения ноль.</summary>
     public Task SetSortAsync(DocumentSort sort)
     {
         ArgumentNullException.ThrowIfNull(sort);
@@ -228,7 +228,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         Sort = sort; return LoadPageAsync(0, false, default);
     }
 
-    /// <summary>Appends ordered results while retaining the current card and query authority.</summary>
+    /// <summary>Добавляет упорядоченные результаты, сохраняя текущую карточку и полномочия запроса.</summary>
     public Task LoadMoreAsync()
     {
         if (closed || writing || IsBusy || !HasMore || ReadContext is not { } context) return Task.CompletedTask;
@@ -257,7 +257,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         }, _ => { Status = "Не удалось дочитать результаты. Повторите загрузку."; Changed(); },
             busy => { if (!busy) IsAppending = false; Busy(busy); });
     }
-    /// <summary>Appending does not prevent selection of an already visible document.</summary>
+    /// <summary>Добавление не препятствует выделению уже видимого документа.</summary>
     public bool IsAppending { get; private set; }
 
     private Task LoadPageAsync(int offset, bool preserveCard, CancellationToken cancellationToken)
@@ -284,7 +284,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         }, Failed, Busy, cancellationToken);
     }
 
-    /// <summary>Loads one current-page card; recycled selections and late completions cannot open another document.</summary>
+    /// <summary>Загружает одну карточку текущей порции; повторно используемые выделения и поздние завершения не могут открыть другой документ.</summary>
     public Task SelectDocumentAsync(int id)
     {
         if (closed || writing || IsBusy && !IsAppending || ReadContext is not { } context || Documents.All(x => x.DocumentId != id)) return Task.CompletedTask;
@@ -293,9 +293,9 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
             result => { if (version == revision) { Details = result; Changed(); } }, Failed,
             busy => { IsCardBusy = busy; Changed(); });
     }
-    /// <summary>Invalidates a multi/empty selection without cancelling navigation.</summary>
+    /// <summary>Сбрасывает множественное или пустое выделение без отмены навигации.</summary>
     public void ClearDocumentSelection() { card.Cancel(); Details = null; Changed(); }
-    /// <summary>Cancels all source reads and pending confirmation before leaving this workspace.</summary>
+    /// <summary>Отменяет все чтения источника и ожидающее подтверждение перед выходом из рабочего пространства.</summary>
     public void Cancel() { revision++; navigation.Cancel(); tree.Cancel(); mutations?.Cancel(); ClearDocumentSelection(); RejectReview(); }
     private void BeginNavigation() { IsAppending = false; revision++; card.Cancel(); Details = null; pending = null; ReviewText = ""; }
     private void ApplyNavigation(NavigationResult result)
@@ -327,7 +327,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
     private void Busy(bool value) { IsBusy = value; Changed(); }
     private void Failed(Exception error) { Details = null; Status = error is TimeoutException ? "Превышено время чтения результатов." : "Не удалось прочитать результаты. Обновите список."; Changed(); }
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Drains every owned slot, invalidating late provider completion first.</summary>
+    /// <summary>Дожидается всех принадлежащих ему запросов, предварительно делая позднее завершение поставщика недействительным.</summary>
     public async ValueTask DisposeAsync()
     { if (closed) return; closed = true; Cancel(); if (mutations is not null) await mutations.DisposeAsync(); await navigation.DisposeAsync(); await card.DisposeAsync(); await tree.DisposeAsync(); }
 }

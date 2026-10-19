@@ -2,7 +2,7 @@ using System.Runtime.ExceptionServices;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Closes an existing child after its pending finish, without missing a Closed event during that finish.</summary>
+/// <summary>Закрывает существующее дочернее окно после его ожидающего завершения, не пропуская событие Closed в ходе завершения.</summary>
 /// <remarks>The adapter subscribes to Closed at child creation, before invoking FinishAndCloseAsync.
 /// Presentation-context calls share one finish. A child already closed is never closed again.
 /// Optional reconciliation releases the caller's editor state once after actual Closed, even when finish failed.</remarks>
@@ -11,13 +11,13 @@ public sealed class OwnedChildWindowClosure(Func<Task> finish, Action close, Fun
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task? finishing;
 
-    /// <summary>Actual framework Closed; this is independent of the child's pending finish.</summary>
+    /// <summary>Фактическое событие Closed среды, независимое от ожидающего завершения дочернего окна.</summary>
     public Task Closed => closed.Task;
 
-    /// <summary>Called by the adapter's early, synchronous Closed subscription.</summary>
+    /// <summary>Вызывается ранней синхронной подпиской адаптера на Closed.</summary>
     public void NotifyClosed() => closed.TrySetResult();
 
-    /// <summary>One finish followed by actual close when needed, including the finish's failure outcome.</summary>
+    /// <summary>Одно завершение с последующим фактическим закрытием при необходимости, включая ошибочный исход завершения.</summary>
     public Task FinishAndCloseAsync() => finishing ??= FinishCoreAsync();
 
     private async Task FinishCoreAsync()

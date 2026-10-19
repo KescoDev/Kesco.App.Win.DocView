@@ -5,29 +5,29 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>One source storage tree node with a lazily loaded bounded sibling page.</summary>
+/// <summary>Один исходный узел дерева хранилищ с отложенно загружаемой ограниченной порцией узлов того же уровня.</summary>
 public sealed class StoragePickerNode : INotifyPropertyChanged
 {
     private bool expanded, selected;
-    /// <summary>Directory observation; null belongs only to the invisible root or a loading placeholder.</summary>
+    /// <summary>Наблюдение справочника; null допустим только для невидимого корня или заполнителя загрузки.</summary>
     public StorageDirectoryEntry? Entry { get; }
-    /// <summary>Owning parent, used to reject detached selections after paging.</summary>
+    /// <summary>Родитель-владелец для отклонения отсоединённого выделения после перелистывания.</summary>
     public StoragePickerNode? Parent { get; }
-    /// <summary>Nonselectable lazy-expansion marker.</summary>
+    /// <summary>Недоступный для выбора маркер отложенного раскрытия.</summary>
     public bool IsPlaceholder { get; }
-    /// <summary>Visible caption; placeholder text never becomes a criterion value.</summary>
+    /// <summary>Видимое название; текст заполнителя не становится значением условия.</summary>
     public string Caption => Entry?.Caption ?? (IsPlaceholder ? "Загрузка…" : "Хранилища");
-    /// <summary>One direct-child page, populated only after expansion or explicit route restoration.</summary>
+    /// <summary>Одна порция непосредственных потомков, заполняемая только при раскрытии или явном восстановлении маршрута.</summary>
     public ObservableCollection<StoragePickerNode> Children { get; } = [];
-    /// <summary>True after a successful child-page read.</summary>
+    /// <summary>Истина после успешного чтения порции потомков.</summary>
     public bool Loaded { get; internal set; }
-    /// <summary>Current child-page offset.</summary>
+    /// <summary>Текущее смещение порции потомков.</summary>
     public int Offset { get; internal set; }
-    /// <summary>Whether the directory reported more direct children.</summary>
+    /// <summary>Признак дополнительных непосредственных потомков по данным справочника.</summary>
     public bool HasMore { get; internal set; }
-    /// <summary>Expansion state bound by the View; changing it alone does not access the directory.</summary>
+    /// <summary>Состояние раскрытия с привязкой представления; само изменение не обращается к справочнику.</summary>
     public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; Changed(); } }
-    /// <summary>Programmatic route restoration uses the same selection binding as a mouse action.</summary>
+    /// <summary>Программное восстановление маршрута использует ту же привязку выделения, что и действие мышью.</summary>
     public bool IsSelected { get => selected; set { if (selected == value) return; selected = value; Changed(); } }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -39,25 +39,25 @@ public sealed class StoragePickerNode : INotifyPropertyChanged
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
 }
 
-/// <summary>UI-neutral lazy SelectArchiveDialog with exact-ID restoration and bounded directory reads.</summary>
+/// <summary>Независимый от интерфейса SelectArchiveDialog с отложенной загрузкой, восстановлением точного идентификатора и ограниченными чтениями справочника.</summary>
 /// <remarks>One latest-operation slot serializes all reads and invalidates superseded outcomes. Caller owns/awaits
 /// each task; callbacks capture its context. Restoration reads only route sibling pages under one 30-second
 /// overall deadline. Close cancels and drains the slot. No XML, database writes or WPF resources are owned.</remarks>
 public sealed class StoragePickerViewModel(CatalogBrowser browser) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly LatestOperation load = new();
-    /// <summary>Invisible root whose children form the visible directory.</summary>
+    /// <summary>Невидимый корень, потомки которого образуют видимый справочник.</summary>
     public StoragePickerNode Root { get; } = new(null, null);
-    /// <summary>Currently attached selected node; never an automatically chosen fallback.</summary>
+    /// <summary>Текущий присоединённый выделенный узел без автоматической подстановки другого.</summary>
     public StoragePickerNode? Selected { get; private set; }
-    /// <summary>One directory read/restoration is active.</summary>
+    /// <summary>Выполняется одно чтение или восстановление справочника.</summary>
     public bool IsBusy { get; private set; }
-    /// <summary>Safe status for unavailable/corrupt directories.</summary>
+    /// <summary>Безопасное состояние недоступного или повреждённого справочника.</summary>
     public string Status { get; private set; } = "Выберите хранилище.";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Loads roots and optionally only the pages required to reveal an existing storage identity.</summary>
+    /// <summary>Загружает корни и при необходимости только порции для показа существующего идентификатора хранилища.</summary>
     public Task InitializeAsync(int? id) => load.RunAsync(async token =>
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
@@ -87,17 +87,17 @@ public sealed class StoragePickerViewModel(CatalogBrowser browser) : INotifyProp
         Changed();
     }, Failed, Busy);
 
-    /// <summary>Loads only a newly expanded node's direct children, rejecting detached or cyclic ancestors.</summary>
+    /// <summary>Загружает только непосредственных потомков только что раскрытого узла, отклоняя отсоединённых или циклических предков.</summary>
     public Task ExpandAsync(StoragePickerNode node) => node.Loaded || node.IsPlaceholder || !Attached(node)
         ? Task.CompletedTask : ReadAsync(node, 0);
-    /// <summary>Replaces a captured parent's bounded child page; removed nodes lose selection, never change the parent XML.</summary>
+    /// <summary>Заменяет ограниченную порцию потомков зафиксированного родителя; удалённые узлы теряют выделение и не меняют родительский XML.</summary>
     public Task PageAsync(StoragePickerNode parent, int direction)
     {
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
         if (!Attached(parent) || parent.IsPlaceholder || direction < 0 && parent.Offset == 0 || direction > 0 && !parent.HasMore) return Task.CompletedTask;
         return ReadAsync(parent, Math.Max(0, parent.Offset + direction * 100));
     }
-    /// <summary>Records only a still-visible storage; selection is allowed during a load but confirmation waits for it.</summary>
+    /// <summary>Запоминает только всё ещё видимое хранилище; выделение допускается при загрузке, но подтверждение ожидает её.</summary>
     public void Select(StoragePickerNode? node)
     {
         if (node is not null && (node.Entry is null || !Attached(node))) return;
@@ -105,7 +105,7 @@ public sealed class StoragePickerViewModel(CatalogBrowser browser) : INotifyProp
         if (Selected is { } old) old.IsSelected = false;
         Selected = node; if (node is not null) node.IsSelected = true; Changed();
     }
-    /// <summary>Returns the actual selected observation and its server-reported child flag; parent nodes are valid choices.</summary>
+    /// <summary>Возвращает фактическое выбранное наблюдение и серверный признак потомков; родительские узлы допустимы для выбора.</summary>
     public StorageDirectoryEntry Accept() => !IsBusy && Selected is { Entry: { } entry } node && Attached(node)
         ? entry : throw new InvalidOperationException("Выберите доступное хранилище.");
     private Task ReadAsync(StoragePickerNode parent, int offset)

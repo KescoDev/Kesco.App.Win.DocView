@@ -1,18 +1,18 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Legacy row-menu families; a disk/scanner row never acquires archive commands.</summary>
+/// <summary>Семейства прежних меню строк; строка диска или сканера не получает архивные команды.</summary>
 public enum LegacyListMenuKind60 { Archive, DiskImages, Scanner, OuterScanner }
 
-/// <summary>Already observed selection state. This policy performs no reads or mutations.</summary>
+/// <summary>Уже наблюдаемое состояние выделения. Эта политика не выполняет чтений и изменений.</summary>
 public sealed record LegacyListMenuContext60(LegacyListMenuKind60 Kind, int SelectedCount, bool InWork = false, bool ReadMarks = false);
 
-/// <summary>One legacy row-menu entry. Null keys delimit groups, normalized by the WPF renderer.</summary>
+/// <summary>Один пункт прежнего меню строки. Ключи null разделяют группы и нормализуются отрисовщиком WPF.</summary>
 public sealed record LegacyListMenuEntry60(string? Key, string Caption = "", string Gesture = "");
 
-/// <summary>Source order from DBDocsStyle, DiskImagesStyle, ScanerStyle and OuterScanerStyle.</summary>
+/// <summary>Исходный порядок из DBDocsStyle, DiskImagesStyle, ScanerStyle и OuterScanerStyle.</summary>
 public static class LegacyListMenu60
 {
-    /// <summary>Returns descriptions only; the owning surface resolves real command ports separately.</summary>
+    /// <summary>Возвращает только описания; поверхность-владелец отдельно определяет действительные порты команд.</summary>
     public static IReadOnlyList<LegacyListMenuEntry60> Describe(LegacyListMenuContext60 context)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(context.SelectedCount);

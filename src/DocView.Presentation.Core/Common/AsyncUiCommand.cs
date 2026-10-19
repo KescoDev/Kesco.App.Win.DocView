@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>A portable, single-execution MVVM command with observable failure and an owned asynchronous lifetime.</summary>
+/// <summary>Независимая однократно исполняемая команда MVVM с наблюдаемой ошибкой и собственным асинхронным временем жизни.</summary>
 /// <remarks>Created by a ViewModel and invoked on its presentation context. ICommand is the BCL contract
 /// shared by WPF and Avalonia; no CommandManager/Dispatcher is used. A repeated invocation joins the current
 /// task instead of issuing a second write. The owner invalidates CanExecute when its state changes, cancels
@@ -22,7 +22,7 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     private Task runner = Task.CompletedTask;
     private Task? disposal;
     private bool stopping;
-    /// <summary>Creates a command; the failure callback may update owning state but must not retry the action.</summary>
+    /// <summary>Создаёт команду; обработчик ошибки может обновить состояние владельца, но не должен повторять действие.</summary>
     public AsyncUiCommand(Func<object?, CancellationToken, Task> execute, ILogger logger,
         Predicate<object?>? canExecute = null, Action? failed = null)
     {
@@ -30,11 +30,11 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.canExecute = canExecute ?? (_ => true); this.failed = failed;
     }
-    /// <summary>True from accepted intent through observed completion; duplicate input cannot overlap this action.</summary>
+    /// <summary>Истина от принятия намерения до наблюдаемого завершения; повторный ввод не перекрывает это действие.</summary>
     public bool IsRunning { get; private set; }
-    /// <summary>Safe generic error text; raw exceptions and document contents never become bound UI text.</summary>
+    /// <summary>Безопасный общий текст ошибки; исходные исключения и содержимое документа не становятся текстом привязки интерфейса.</summary>
     public string Error { get; private set; } = "";
-    /// <summary>The owned, observed task, including execution started through ICommand.Execute.</summary>
+    /// <summary>Собственная наблюдаемая задача, включая выполнение через ICommand.Execute.</summary>
     public Task ExecutionTask => active;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -42,9 +42,9 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
     public event EventHandler? CanExecuteChanged;
     /// <inheritdoc />
     public bool CanExecute(object? parameter) => !stopping && !IsRunning && canExecute(parameter);
-    /// <summary>Framework entry point; failures are represented by Error and logging, never an unobserved async-void exception.</summary>
+    /// <summary>Входная точка среды; ошибки отражаются в Error и журнале без ненаблюдаемого исключения async-void.</summary>
     public void Execute(object? parameter) => ExecuteAsync(parameter);
-    /// <summary>Headless/test entry point; disabled intent is a no-op and duplicate intent joins the current execution.</summary>
+    /// <summary>Вход для работы без интерфейса и тестов; недоступное намерение ничего не делает, повторное ожидает текущее выполнение.</summary>
     public Task ExecuteAsync(object? parameter = null)
     {
         if (IsRunning) return active;
@@ -80,13 +80,13 @@ public sealed class AsyncUiCommand : ICommand, INotifyPropertyChanged, IAsyncDis
             completion.TrySetResult();
         }
     }
-    /// <summary>Notifies bound controls immediately after an owning ViewModel state change; no global requery timer.</summary>
+    /// <summary>Немедленно уведомляет привязанные элементы после смены состояния модели владельца без глобального таймера повторного опроса.</summary>
     public void NotifyCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     private void Changed()
     {
         PropertyChanged?.Invoke(this, new(null)); NotifyCanExecuteChanged();
     }
-    /// <summary>Publishes one reentrant close observation, cancels input and joins the owned operation before releasing its token source.</summary>
+    /// <summary>Публикует одно наблюдение закрытия с поддержкой повторного входа, отменяет ввод и ожидает собственную операцию до освобождения источника маркера.</summary>
     /// <remarks>Cancellation and bound-view callbacks may reenter DisposeAsync; they must see the installed
     /// task. Callback failure is observed without bypassing the command drain or masking its actual result.</remarks>
     public ValueTask DisposeAsync()

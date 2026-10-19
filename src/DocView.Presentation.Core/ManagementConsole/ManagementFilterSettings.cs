@@ -6,7 +6,7 @@ namespace DocView.Presentation.Core;
 
 public sealed record NamedManagementFilter(string Name, ManagementFilters Conditions);
 
-/// <summary>Versioned per-user, secret-free selectors. Free-form input has no automatic persistence permission.</summary>
+/// <summary>Версионируемые пользовательские селекторы без секретных данных. Произвольный ввод не получает автоматического разрешения сохранения.</summary>
 public sealed record ManagementFilterSettings
 {
     public const int CurrentVersion = 2;
