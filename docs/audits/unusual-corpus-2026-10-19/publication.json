@@ -1,0 +1,19 @@
+﻿{
+    "Directory":  "C:\\docView_migration\\publish\\DocView-Native-LegacyHost-x86-20261019-123144",
+    "Executable":  "C:\\docView_migration\\publish\\DocView-Native-LegacyHost-x86-20261019-123144\\DocView.exe",
+    "Zip":  "C:\\docView_migration\\publish\\DocView-Native-LegacyHost-x86-20261019-123144.zip",
+    "ZipSha256":  "0F68B67F42DB8CCBDFF1DA74E5BBF024AE552EA4B7D702FFFB655B37138595E8",
+    "SourceCommit":  "d7e61a5b515437ec8c48779821e78424ec57bc53",
+    "SourceTree":  "8ee1d6b912881e4ceda5997578a84e917e3e3da3",
+    "Files":  830,
+    "NativeTiff":  true,
+    "LegacyBrowserHostRid":  "win-x86",
+    "Runtime":  "10.0.12: shared x64 Runtime for DocView/ImagingWorker; x86 self-contained LegacyBrowserHost",
+    "PackageIntegrity":  true,
+    "CorpusFiles":  47,
+    "CorpusPages":  95,
+    "CorpusChecks":  285,
+    "CorpusErrors":  0,
+    "OriginalsUnchanged":  true,
+    "OwnWorkersDrained":  true
+}
