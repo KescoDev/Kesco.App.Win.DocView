@@ -1,26 +1,26 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Choice label/value used by framework-neutral search editor fields; values preserve legacy XML contracts.</summary>
+/// <summary>Подпись и значение варианта для независимых от среды полей поиска; значения сохраняют исходные договорённости XML.</summary>
 public sealed record SearchEditorChoice(string Value, string Caption);
-/// <summary>One lazily rendered field; flag fields remove their attribute when unchecked.</summary>
+/// <summary>Одно отложенно отображаемое поле; поля-флаги удаляют атрибут при снятии флажка.</summary>
 public sealed record SearchEditorField(string Attribute, string Caption, string Default = "", bool Flag = false,
     IReadOnlyList<SearchEditorChoice>? Choices = null, bool CurrentOperator = false, string? LegacyDefault = null);
-/// <summary>User-facing search condition metadata; no SQL, database access, UI controls or execution logic.</summary>
+/// <summary>Пользовательские метаданные условия поиска без SQL, доступа к базе, элементов управления и логики выполнения.</summary>
 public sealed record SearchCriterionDescriptor(string Name, string Caption, string Group, IReadOnlyList<SearchEditorField> Fields)
 {
-    /// <summary>Disambiguates identical legacy labels from different option groups in a compact selector.</summary>
+    /// <summary>Различает одинаковые прежние подписи разных групп параметров в компактном выборе.</summary>
     public string DisplayCaption => Group + " — " + Caption;
 }
 
-/// <summary>Audited legacy SearchOptionsDialog.EditNode field catalog, shared by WPF and a future replacement UI.</summary>
+/// <summary>Проверенный каталог полей исходного SearchOptionsDialog.EditNode, общий для WPF и будущего интерфейса замены.</summary>
 /// <remarks>Lists ordinary conditions and family members, not generated/internal FolderRules containers.
 /// Type/person catalog pickers are part of B09; ID fields remain explicit and never imply permission grants.
 /// Fresh literal conditions default to contains (DIV-011); opening XML retains its stored or legacy default.</remarks>
 public static class SearchCriterionCatalog
 {
-    /// <summary>Immutable supported editor descriptors, grouped by user workflow.</summary>
+    /// <summary>Неизменяемые поддерживаемые описания редактора, сгруппированные по пользовательским процессам.</summary>
     public static IReadOnlyList<SearchCriterionDescriptor> All { get; } = Create();
-    /// <summary>Exact contract-name lookup; unknown XML remains visible and explicitly removable.</summary>
+    /// <summary>Поиск по точному договорному имени; неизвестный XML остаётся видимым и допускает явное удаление.</summary>
     public static SearchCriterionDescriptor? Find(string name) => All.FirstOrDefault(x => x.Name == name);
     private static IReadOnlyList<SearchCriterionDescriptor> Create()
     {

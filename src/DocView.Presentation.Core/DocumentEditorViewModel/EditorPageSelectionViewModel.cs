@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable fragment-selection state for a borrowed editor, preserving native source units across viewport adapters.</summary>
+/// <summary>Независимое от среды состояние выбора фрагмента заимствованного редактора с сохранением исходных единиц между адаптерами области просмотра.</summary>
 /// <remarks>WPF/Avalonia removes its own DIP/zoom/scroll/letterbox mapping before calling this on the
 /// serialized presentation context. One captured page/frame/revision owns no pixels and creates no tasks,
 /// timers, IO or graph mutations. Source changes invalidate selection; dispatch still checks DIV-105.
@@ -17,7 +17,7 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
     private EditingPoint endpoint;
     private bool dragging, disposed;
 
-    /// <summary>Registers one borrowed-editor listener; construction performs no metadata or pixel load.</summary>
+    /// <summary>Регистрирует один обработчик заимствованного редактора; создание не загружает метаданные и пиксели.</summary>
     public EditorPageSelectionViewModel(DocumentEditorViewModel editor)
     {
         this.editor = editor ?? throw new ArgumentNullException(nameof(editor)); editor.PropertyChanged += EditorChanged;
@@ -25,10 +25,10 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
 
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Whether the current captured frame is still receiving one drag; graph state is untouched.</summary>
+    /// <summary>Продолжается ли одно перетаскивание текущего зафиксированного кадра; состояние графа не меняется.</summary>
     public bool IsSelecting => dragging && CurrentCapture is not null;
 
-    /// <summary>Actual transient source selection, including explicit raster edge snap and fractional PDF units.</summary>
+    /// <summary>Фактический временный выбор источника, включая явную привязку к растровым границам и дробные единицы PDF.</summary>
     /// <remarks>Zero-area drags produce no selection even if snapping their single point could cover a pixel.</remarks>
     public EditingRectangle? SourceSelection
     {
@@ -48,7 +48,7 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
         }
     }
 
-    /// <summary>Overlay bounds in displayed native units, mapped from the actual snapped source rectangle.</summary>
+    /// <summary>Границы наложения в отображаемых исходных единицах, полученные из фактически привязанного исходного прямоугольника.</summary>
     public EditingRectangle? DisplaySelection
     {
         get
@@ -59,13 +59,13 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
         }
     }
 
-    /// <summary>Completed stable crop parameter; delayed menu/dialog invocation cannot retarget another graph/page.</summary>
+    /// <summary>Завершённый постоянный параметр обрезки; отложенный вызов меню или диалога не может выбрать другой граф или страницу.</summary>
     public EditorCropIntent? CropIntent => !dragging && CurrentCapture is { } current && SourceSelection is { } bounds && current.Page.Geometry.AllowsCrop(bounds)
         ? new(current.Page.Id, current.Frame.GraphRevision, bounds) : null;
-    /// <summary>Current command availability only; the Application queue remains the final revision/authority gate.</summary>
+    /// <summary>Только текущая доступность команды; очередь Application остаётся окончательной проверкой версии и полномочий.</summary>
     public bool CanCrop => CropIntent is { } intent && editor.CropCommand.CanExecute(intent);
 
-    /// <summary>Begins one native-coordinate selection only inside the current authorized displayed page.</summary>
+    /// <summary>Начинает один выбор в исходных координатах только внутри текущей разрешённой отображаемой страницы.</summary>
     /// <returns>False for unavailable, nonfinite, outside or overlapping input; previous completed selection is not erased on refused input.</returns>
     public bool Begin(EditingPoint point)
     {
@@ -75,7 +75,7 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
         capture = new(page, frame, point); endpoint = point; dragging = true; Changed(); return true;
     }
 
-    /// <summary>Updates one bounded transient endpoint; outside dragging extends only to the page edge, without background work.</summary>
+    /// <summary>Обновляет одну ограниченную временную конечную точку; перетаскивание снаружи доходит только до края страницы без фоновой работы.</summary>
     public bool Update(EditingPoint point)
     {
         if (!dragging || disposed) return false;
@@ -84,14 +84,14 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
         Changed(); return true;
     }
 
-    /// <summary>Ends the drag and retains source selection for a later crop/note action; never applies a graph command.</summary>
+    /// <summary>Завершает перетаскивание и сохраняет исходный выбор для последующей обрезки или заметки; не применяет команду графа.</summary>
     public bool End(EditingPoint point)
     {
         if (!Update(point)) return false;
         dragging = false; Changed(); return SourceSelection is not null;
     }
 
-    /// <summary>Releases selection on Esc/cancel or unexpected capture loss during a drag; normal release after End retains the selection.</summary>
+    /// <summary>Освобождает выбор по Esc, отмене или неожиданной потере захвата при перетаскивании; штатное освобождение после End сохраняет выбор.</summary>
     /// <remarks>No undo, file or dirty state is altered. The viewport adapter distinguishes its normal release
     /// from unexpected capture loss and calls this only for the latter while IsSelecting is true.</remarks>
     public void Clear()
@@ -100,23 +100,23 @@ public sealed class EditorPageSelectionViewModel : INotifyPropertyChanged, IDisp
         capture = null; endpoint = default; dragging = false; Changed();
     }
 
-    /// <summary>Checks source lifetime/publication rather than accepting a frame whose GUI notification has not yet arrived.</summary>
+    /// <summary>Проверяет время жизни и публикацию источника, не принимая кадр, уведомление интерфейса о котором ещё не поступило.</summary>
     private Capture? CurrentCapture => !disposed && !editor.IsClosed && capture is { } current &&
         editor.ActivePage?.Id == current.Page.Id && ReferenceEquals(editor.CurrentRenderedPage, current.Frame) ? current : null;
 
-    /// <summary>Observes editor invalidation without feeding changes back into the editor or creating a reload loop.</summary>
+    /// <summary>Наблюдает сброс редактора без обратной передачи изменений и создания цикла перезагрузки.</summary>
     private void EditorChanged(object? sender, PropertyChangedEventArgs args)
     { if (capture is not null && (CurrentCapture is null || dragging && !editor.CanEdit)) Clear(); }
 
     private static bool Finite(EditingPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
 
-    /// <summary>Detaches only this model's listener/capture; borrowed editor and rendered pixel owner keep their own lifetime.</summary>
+    /// <summary>Отсоединяет только обработчик и захват этой модели; заимствованный редактор и владелец отрисованных пикселей сохраняют своё время жизни.</summary>
     public void Dispose()
     {
         if (disposed) return; disposed = true; editor.PropertyChanged -= EditorChanged; Clear();
     }
 
-    /// <summary>One immutable source context plus a borrowed bounded display-frame identity; no source or pixel ownership transfers.</summary>
+    /// <summary>Один неизменяемый контекст источника и заимствованный идентификатор ограниченного кадра отображения; владение источником и пикселями не передаётся.</summary>
     private sealed record Capture(EditingPage Page, EditingRenderedPage Frame, EditingPoint Anchor);
 }

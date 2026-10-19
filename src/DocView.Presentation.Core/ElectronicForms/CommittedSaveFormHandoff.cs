@@ -2,18 +2,18 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Captured form continuation for an already committed native document; no current selection or save input.</summary>
+/// <summary>Зафиксированное продолжение формы уже записанного документа собственного механизма; не содержит текущего выбора или ввода сохранения.</summary>
 /// <remarks>The native optional-action owner validates its completion receipt and actor before constructing this
 /// handoff. The existing form services independently recheck current document/type/contract authority. Ownership
 /// transfer and browser navigation are not evidence that the server persisted electronic data.</remarks>
 public sealed record CommittedSaveFormHandoff
 {
-    /// <summary>Exact committed document, independent of later workspace navigation.</summary>
+    /// <summary>Точный записанный документ, независимый от последующей навигации рабочей области.</summary>
     public DocumentLinkScope Scope { get; }
-    /// <summary>Requests the existing child-contract workflow rather than the document form editor.</summary>
+    /// <summary>Запрашивает существующий процесс дочернего договора вместо редактора формы документа.</summary>
     public bool IsChild { get; }
 
-    /// <summary>Accepts actual validated native identities; exposes no save, replacement or artifact replay port.</summary>
+    /// <summary>Принимает фактические проверенные идентификаторы собственного механизма; не предоставляет порт сохранения, замены или повтора артефакта.</summary>
     public CommittedSaveFormHandoff(DocumentSaveIdentities identities, bool isChild)
     {
         ArgumentNullException.ThrowIfNull(identities); identities.Validate();

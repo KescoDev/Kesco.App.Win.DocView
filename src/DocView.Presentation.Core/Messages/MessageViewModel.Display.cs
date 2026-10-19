@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Display-only message facts supplied by the owning main/child workflow, separately from read/write authorization.</summary>
+/// <summary>Сведения сообщения только для отображения от процесса главного или дочернего окна владельца, отдельно от разрешения чтения и записи.</summary>
 public sealed partial class MessageViewModel
 {
     private int? displayActor, observedOffset;
@@ -10,10 +10,10 @@ public sealed partial class MessageViewModel
     private DocumentImageMetadata? displayImage;
     private IReadOnlyList<DocumentMessage>? displayedRowsSource;
 
-    /// <summary>Current bounded readonly rows with platform-neutral tones; original Items and paging contracts remain unchanged.</summary>
+    /// <summary>Текущие ограниченные строки только для чтения с независимыми цветовыми состояниями; исходные договорённости Items и перелистывания сохраняются.</summary>
     public IReadOnlyList<DocumentMessageDisplayRow> DisplayItems { get; private set; } = [];
 
-    /// <summary>Publishes already-authorized actor/current-image facts; it performs no I/O and cannot manufacture selection authority.</summary>
+    /// <summary>Публикует уже разрешённые сведения о действующем лице и текущем изображении; не выполняет ввод-вывод и не создаёт полномочий выбора.</summary>
     /// <remarks>Called on the owning presentation context by ArchiveShell/DocumentWindowViewModel.
     /// Exact context and document equality are checked again when formatting. Missing image/electronic facts stay neutral.
     /// Callers do not substitute a selected workspace owner for the actual principal.</remarks>
@@ -24,7 +24,7 @@ public sealed partial class MessageViewModel
         displayedRowsSource = null; Changed();
     }
 
-    /// <summary>Rebuilds at most the bounded page after row/context changes; merely repeats notifications without allocations otherwise.</summary>
+    /// <summary>Перестраивает не более ограниченной страницы после смены строк или контекста; иначе лишь повторяет уведомления без выделений памяти.</summary>
     private void UpdateDisplayRows()
     {
         if (ReferenceEquals(displayedRowsSource, Items)) return;

@@ -2,21 +2,21 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Window-local per-page zoom/scroll state; it stores no pixels and never changes content/history.</summary>
+/// <summary>Локальное для окна состояние масштаба и прокрутки страниц; не хранит пиксели и не меняет содержимое или историю.</summary>
 public sealed partial class DocumentEditorViewModel
 {
     private readonly Dictionary<Guid, DisplayState> pageDisplays = [];
     private EditorViewportMetrics? displayMetrics;
     private DisplayState displayState = new(EditorDisplayMode.FitWidth, 1, 0, 0);
-    /// <summary>Legacy initial fit-width mode or the selected page's remembered choice.</summary>
+    /// <summary>Исходный начальный режим по ширине либо запомненный выбор страницы.</summary>
     public EditorDisplayMode DisplayMode => displayState.Mode;
-    /// <summary>Explicit percentage scale; fit modes calculate their current scale from viewport/native metadata.</summary>
+    /// <summary>Явный процентный масштаб; режимы вписывания вычисляют текущий масштаб по области просмотра и метаданным источника.</summary>
     public double DisplayScale => displayState.Scale;
-    /// <summary>Recorded logical scroll offset; actual View offsets may be clamped by its viewport on resize.</summary>
+    /// <summary>Записанное логическое смещение прокрутки; представление может ограничить фактическое смещение своей областью при изменении размера.</summary>
     public double DisplayScrollX => displayState.X;
-    /// <summary>Recorded vertical logical scroll offset, without a native/pixel cache or Domain mutation.</summary>
+    /// <summary>Записанное вертикальное логическое смещение без собственного пиксельного кэша и изменения Domain.</summary>
     public double DisplayScrollY => displayState.Y;
-    /// <summary>Current-authorized pure layout, or null until measured/available; no native decode occurs in the getter.</summary>
+    /// <summary>Чистая компоновка с действующим доступом либо null до измерения или доступности; метод получения не декодирует изображение.</summary>
     public EditorDisplayLayout? DisplayLayout
     {
         get
@@ -27,31 +27,31 @@ public sealed partial class DocumentEditorViewModel
             catch (Exception error) when (error is ArgumentException or NotSupportedException) { return null; }
         }
     }
-    /// <summary>Safe layout refusal; the View offers another fit mode rather than exposing platform/native exception text.</summary>
+    /// <summary>Безопасный отказ компоновки; представление предлагает другой режим вписывания без раскрытия текста исключения платформы или собственного кода.</summary>
     public string DisplayError => displayMetrics is not null && ActivePage is { IsIncluded: true } page && State is { } state &&
         IsCurrentPageIntent(page.Id, state.Graph.Revision) && DisplayLayout is null
         ? "Не удалось рассчитать масштаб страницы. Выберите другой режим отображения." : "";
-    /// <summary>Physical sizing requires independent source and measured monitor densities; logical DPI never substitutes for them.</summary>
+    /// <summary>Физический размер требует независимой плотности источника и измеренной плотности монитора; логический DPI их не заменяет.</summary>
     public bool CanDisplayPhysicalSize => ActivePage is { Geometry.DpiX: not null, Geometry.DpiY: not null } &&
         displayMetrics is { PhysicalPixelsPerInchX: not null, PhysicalPixelsPerInchY: not null };
-    /// <summary>Observed mode choice, carrying EditorDisplayMode as parameter; unavailable physical mode stays disabled.</summary>
+    /// <summary>Наблюдаемый выбор режима с параметром EditorDisplayMode; недоступный физический режим остаётся отключённым.</summary>
     public AsyncUiCommand DisplayModeCommand { get; private set; } = null!;
-    /// <summary>Observed explicit custom scale choice, carrying a double factor in the safe legacy range.</summary>
+    /// <summary>Наблюдаемый явный выбор произвольного масштаба с коэффициентом double в безопасных пределах исходной системы.</summary>
     public AsyncUiCommand DisplayScaleCommand { get; private set; } = null!;
-    /// <summary>Legacy 1.1 zoom-in step centred on the currently visible page area.</summary>
+    /// <summary>Исходный шаг увеличения 1.1 с центром в текущей видимой области страницы.</summary>
     public AsyncUiCommand ZoomInCommand { get; private set; } = null!;
-    /// <summary>Legacy /1.1 zoom-out step with safe lower bound, centred without changing document geometry.</summary>
+    /// <summary>Исходный шаг уменьшения /1.1 с безопасной нижней границей и центрированием без изменения геометрии документа.</summary>
     public AsyncUiCommand ZoomOutCommand { get; private set; } = null!;
-    /// <summary>Source FitToSelection with a captured source/page/revision intent; changes only this window's display.</summary>
+    /// <summary>Исходный FitToSelection с зафиксированным намерением источника, страницы и версии; меняет только отображение этого окна.</summary>
     public AsyncUiCommand FitSelectionCommand { get; private set; } = null!;
 
-    /// <summary>Accepts measured platform metrics only; same measurements do not cause PropertyChanged/render loops.</summary>
+    /// <summary>Принимает только измеренные параметры платформы; одинаковые измерения не вызывают циклы PropertyChanged и отрисовки.</summary>
     public void SetDisplayMetrics(EditorViewportMetrics metrics)
     {
         metrics.Validate(); if (IsClosed || displayMetrics == metrics) return;
         displayMetrics = metrics; Changed();
     }
-    /// <summary>Records actual finite logical View offsets; no scroll handler runs image processing or saves content.</summary>
+    /// <summary>Записывает фактические конечные логические смещения представления; обработчик прокрутки не обрабатывает изображение и не сохраняет содержимое.</summary>
     public void RecordDisplayScroll(double x, double y)
     {
         if (!double.IsFinite(x) || !double.IsFinite(y) || x < 0 || y < 0) throw new ArgumentException("Invalid display scroll.");
@@ -79,7 +79,7 @@ public sealed partial class DocumentEditorViewModel
         ZoomOutCommand = LocalCommand(_ => CanNavigate, _ => DisplayLayout is not null,
             _ => ZoomTo(Math.Clamp(DisplayLayout!.PixelScaleX / 1.1, EditorDisplayGeometry.MinimumScale, EditorDisplayGeometry.MaximumScale)));
     }
-    /// <summary>Keeps the viewport centre's relative page location when switching from a fit/physical mode to an explicit scale.</summary>
+    /// <summary>Сохраняет относительное положение центра области просмотра на странице при переходе от вписывания или физического режима к явному масштабу.</summary>
     private void ZoomTo(double scale)
     {
         var old = DisplayLayout; var metrics = displayMetrics;
@@ -96,7 +96,7 @@ public sealed partial class DocumentEditorViewModel
         }
         Changed();
     }
-    /// <summary>Remembers only visited current-graph IDs; removed import identities do not accumulate beyond the graph page cap.</summary>
+    /// <summary>Запоминает только посещённые идентификаторы текущего графа; удалённые идентификаторы импорта не накапливаются сверх ограничения страниц графа.</summary>
     private void DisplaySelectionChanged(Guid? previous, Guid? next, bool graphChanged = false)
     {
         if (graphChanged && projection is { } graph)
@@ -106,6 +106,6 @@ public sealed partial class DocumentEditorViewModel
         displayState = next is { } current && pageDisplays.TryGetValue(current, out var remembered)
             ? remembered : new(EditorDisplayMode.FitWidth, 1, 0, 0);
     }
-    /// <summary>Small portable view metadata; the current page graph bounds retained identities, and disposal owns all references.</summary>
+    /// <summary>Небольшие независимые от среды метаданные просмотра; текущий граф страниц ограничивает сохранённые идентификаторы, освобождение управляет всеми ссылками.</summary>
     private sealed record DisplayState(EditorDisplayMode Mode, double Scale, double X, double Y);
 }

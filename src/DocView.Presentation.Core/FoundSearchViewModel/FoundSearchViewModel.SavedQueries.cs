@@ -3,36 +3,36 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Saved-query lifecycle on the same owned command queue as search; portable MVVM state without WPF.</summary>
+/// <summary>Жизненный цикл сохранённого запроса в собственной очереди команд поиска; состояние MVVM без зависимости от WPF.</summary>
 public sealed partial class FoundSearchViewModel
 {
     private SavedQueryWrite? pendingOverwrite;
     private SavedQuerySnapshot? pendingDelete;
-    /// <summary>Composition capability; unsupported visuals are never constructed.</summary>
+    /// <summary>Возможность сборки зависимостей; неподдерживаемые визуальные элементы не создаются.</summary>
     public bool SupportsSavedQueries => savedQueries is not null;
-    /// <summary>Only the current bounded name page, with XML fetched separately on opening.</summary>
+    /// <summary>Только текущая ограниченная страница имён; XML читается отдельно при открытии.</summary>
     public IReadOnlyList<SavedQuerySummary> SavedItems { get; private set; } = [];
-    /// <summary>Original opened query, also the optimistic source snapshot for save/rename.</summary>
+    /// <summary>Исходный открытый запрос, также снимок для оптимистической проверки сохранения и переименования.</summary>
     public SavedQuerySnapshot? OpenedQuery { get; private set; }
-    /// <summary>Monotonic count of confirmed saves in this controller; lets an owned View distinguish a new commit from an already opened snapshot.</summary>
+    /// <summary>Монотонное число подтверждённых сохранений контроллера; позволяет собственному представлению отличать новую запись от уже открытого снимка.</summary>
     public long SavedWriteVersion { get; private set; }
-    /// <summary>Offset into the name list; independent of document paging.</summary>
+    /// <summary>Смещение списка имён, независимое от страниц документов.</summary>
     public int SavedOffset { get; private set; }
-    /// <summary>Look-ahead indicator for saved names.</summary>
+    /// <summary>Признак следующей порции сохранённых имён.</summary>
     public bool SavedHasMore { get; private set; }
-    /// <summary>Failed/uncertain mutations require an explicit refresh before another saved-query write.</summary>
+    /// <summary>Ошибка или неизвестный исход изменения требуют явного обновления перед следующей записью сохранённого запроса.</summary>
     public bool SavedRequiresReconciliation { get; private set; }
-    /// <summary>Captured overwrite/delete requires an explicit subsequent GUI action, never an automatic retry.</summary>
+    /// <summary>Зафиксированная перезапись или удаление требуют последующего явного действия интерфейса, а не автоматического повтора.</summary>
     public bool CanConfirmSavedChange => !IsBusy && !disposed && !SavedRequiresReconciliation &&
         (pendingOverwrite is not null || pendingDelete is not null);
-    /// <summary>Safe visible state; names/XML are displayed by the editor rather than operational logs.</summary>
+    /// <summary>Безопасное видимое состояние; имена и XML показываются редактором, а не рабочими журналами.</summary>
     public string SavedStatus { get; private set; } = "Откройте список сохранённых запросов.";
-    /// <summary>Any name/XML edit invalidates the captured overwrite/delete decision.</summary>
+    /// <summary>Любая правка имени или XML отменяет зафиксированное решение о перезаписи или удалении.</summary>
     public void InvalidateSavedConfirmation()
     { pendingOverwrite = null; pendingDelete = null; Changed(); }
-    /// <summary>Loads names lazily and reconciles an opened optimistic snapshot after uncertain writes.</summary>
+    /// <summary>Отложенно загружает имена и сверяет открытый оптимистический снимок после записи с неизвестным исходом.</summary>
     public Task RefreshSavedAsync(int offset = 0) => Submit(token => ReadSavedAsync(offset, token));
-    /// <summary>Publishes a bounded authoritative name page without rebasing a stale editor onto changed database content.</summary>
+    /// <summary>Публикует ограниченную достоверную страницу имён без переноса устаревшего редактора на изменённые данные базы.</summary>
     private async Task ReadSavedAsync(int offset, CancellationToken token)
     {
         var page = await savedQueries!.ListAsync(new(offset), token);
@@ -44,14 +44,14 @@ public sealed partial class FoundSearchViewModel
         SavedRequiresReconciliation = false; pendingOverwrite = null; pendingDelete = null;
         SavedStatus = changed ? "Открытый запрос изменён или удалён. Откройте его заново; редактор сохранён." : "Список сохранённых запросов обновлён.";
     }
-    /// <summary>Reads original XML only for a selected name; it does not execute a search or replace found documents.</summary>
+    /// <summary>Читает исходный XML только выбранного имени; не выполняет поиск и не заменяет найденные документы.</summary>
     public Task OpenSavedAsync(int id) => Submit(async token =>
     {
         OpenedQuery = await savedQueries!.ReadAsync(id, token);
         InvalidateSavedConfirmation(); InvalidateXmlReview();
         SavedStatus = OpenedQuery is null ? "Запрос недоступен или удалён." : "Запрос открыт. Выберите действие поиска.";
     });
-    /// <summary>Captures editor data once; save-as ignores the source, rename keeps its original XML.</summary>
+    /// <summary>Однократно фиксирует данные редактора; сохранение под новым именем игнорирует источник, переименование сохраняет исходный XML.</summary>
     public Task SaveQueryAsync(string name, string xml, bool saveAs = false, bool renameOnly = false)
     {
         if (IsBusy || disposed || SavedRequiresReconciliation || savedQueries is null) return Task.CompletedTask;
@@ -65,7 +65,7 @@ public sealed partial class FoundSearchViewModel
         InvalidateSavedConfirmation();
         return Submit(token => WriteSavedAsync(request, token));
     }
-    /// <summary>Owns mutation quarantine, captures conflicts for explicit confirmation, and reconciles a confirmed commit.</summary>
+    /// <summary>Управляет блокировкой изменений с неизвестным исходом, фиксирует конфликты для явного подтверждения и сверяет подтверждённую запись.</summary>
     private async Task WriteSavedAsync(SavedQueryWrite request, CancellationToken token)
     {
         SavedRequiresReconciliation = true;
@@ -87,7 +87,7 @@ public sealed partial class FoundSearchViewModel
         OpenedQuery = new(receipt.Id!.Value, request.Name, request.Xml); SavedWriteVersion++; SavedRequiresReconciliation = true;
         await ReadSavedAsync(0, token); SavedStatus = "Запрос сохранён.";
     }
-    /// <summary>Retains actual separately completed source writes and explains partial effects without authorizing replay.</summary>
+    /// <summary>Сохраняет фактические отдельно завершённые записи источника и объясняет частичные последствия без разрешения повтора.</summary>
     private void RetainSavedPartial(SavedQueryWrite request, SavedQueryConfirmedSteps steps, int? sourceId)
     {
         SavedRequiresReconciliation = true;
@@ -99,14 +99,14 @@ public sealed partial class FoundSearchViewModel
                 ? "Прежний запрос с выбранным именем удалён, сохранение не подтверждено. Обновите список; текст редактора сохранён."
                 : "Результат записи не подтверждён. Обновите список перед следующим действием.";
     }
-    /// <summary>Stages deletion of the opened unchanged query; no document/results are removed.</summary>
+    /// <summary>Готовит удаление открытого неизменённого запроса; документы и результаты не удаляются.</summary>
     public void RequestDeleteSaved()
     {
         if (IsBusy || disposed || SavedRequiresReconciliation || OpenedQuery is null) return;
         pendingOverwrite = null; pendingDelete = OpenedQuery;
         SavedStatus = "Подтвердите удаление открытого сохранённого запроса. Документы останутся."; Changed();
     }
-    /// <summary>Executes only the exact staged decision, invalidated by any editor change.</summary>
+    /// <summary>Выполняет только точное подготовленное решение, отменяемое любой правкой редактора.</summary>
     public Task ConfirmSavedChangeAsync()
     {
         if (!CanConfirmSavedChange) return Task.CompletedTask;
@@ -121,7 +121,7 @@ public sealed partial class FoundSearchViewModel
             OpenedQuery = null; SavedRequiresReconciliation = true; await ReadSavedAsync(0, token); SavedStatus = "Запрос удалён.";
         });
     }
-    /// <summary>Translates provider-neutral outcomes into recovery actions without leaking persistence details.</summary>
+    /// <summary>Преобразует независимые от поставщика исходы в действия восстановления без раскрытия деталей хранения.</summary>
     private static string DescribeSavedOutcome(SavedQueryOutcome outcome) => outcome switch
     {
         SavedQueryOutcome.Changed => "Запрос изменён другим сеансом. Обновите список и откройте его заново.",

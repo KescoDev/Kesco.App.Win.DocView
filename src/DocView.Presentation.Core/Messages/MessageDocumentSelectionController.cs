@@ -3,11 +3,11 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Rechecks actual source and current operator without synthesizing WorkDocument rows.</summary>
+/// <summary>Повторно проверяет фактический источник и текущего оператора без создания вымышленных строк WorkDocument.</summary>
 public sealed class MessageDocumentSelectionController(MessageComposeService compose,
     Func<DocumentReadContext, int, CancellationToken, Task<DocumentDetails?>> read)
 {
-    /// <summary>Finite source admission; message store still rechecks SID/document/recipients at its original write boundary.</summary>
+    /// <summary>Ограниченный допуск источника; хранилище сообщений повторно проверяет SID, документ и получателей на исходной границе записи.</summary>
     public async Task<bool> AuthorizeAsync(CapturedMessageDocumentSelection capture, CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));

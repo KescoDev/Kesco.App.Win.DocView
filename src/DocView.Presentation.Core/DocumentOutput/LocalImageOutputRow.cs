@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached local output choices; capture never changes the imported source or publishes bytes.</summary>
+/// <summary>Независимый локальный выбор вывода; фиксация не меняет импортированный источник и не публикует байты.</summary>
 public sealed class LocalImageOutputRow(OutputSelectionItem source) : INotifyPropertyChanged
 {
     private bool selected = true;
@@ -13,30 +13,30 @@ public sealed class LocalImageOutputRow(OutputSelectionItem source) : INotifyPro
     private EditingOutputFormat format = source.Editing!.Format;
     private EditingColorMode color;
     private EditingAnnotationOutput annotations;
-    /// <summary>Imported stable identity, not an archive ID.</summary>
+    /// <summary>Постоянный идентификатор импорта, а не архивный идентификатор.</summary>
     public Guid Id => source.CapturedFacts.ItemId;
-    /// <summary>Source caption shown locally, never logged.</summary>
+    /// <summary>Локально отображаемая подпись источника, не попадающая в журналы.</summary>
     public string DisplayName => source.Name.RawDisplayName;
-    /// <summary>Inspected page count.</summary>
+    /// <summary>Исследованное число страниц.</summary>
     public int PageCount => source.Editing!.Pages.Length;
-    /// <summary>Explicit selection; refused entries are never silently removed.</summary>
+    /// <summary>Явный выбор; отклонённые записи не удаляются неявно.</summary>
     public bool Selected { get => selected; set { selected = value; Changed(); } }
-    /// <summary>Requested output basename; platform validates it and appends the selected extension.</summary>
+    /// <summary>Запрошенная основа имени вывода; платформа проверяет её и добавляет выбранное расширение.</summary>
     public string Name { get => name; set { name = value; Changed(); } }
-    /// <summary>First page of the explicit inclusive range, numbered from one.</summary>
+    /// <summary>Первая страница явного включительного диапазона с отсчётом от единицы.</summary>
     public string FirstPage { get => first; set { first = value; Changed(); } }
-    /// <summary>Last page of the explicit inclusive range.</summary>
+    /// <summary>Последняя страница явного включительного диапазона.</summary>
     public string LastPage { get => last; set { last = value; Changed(); } }
-    /// <summary>Independent output format.</summary>
+    /// <summary>Независимый формат вывода.</summary>
     public EditingOutputFormat Format { get => format; set { format = value; Changed(); } }
-    /// <summary>Native colour conversion intent.</summary>
+    /// <summary>Намерение преобразования цвета собственным средством обработки.</summary>
     public EditingColorMode Color { get => color; set { color = value; Changed(); } }
-    /// <summary>Explicit source annotation layer choice; unsupported fidelity is refused by preparation.</summary>
+    /// <summary>Явный выбор исходного слоя аннотаций; неподдерживаемая точность воспроизведения отклоняется при подготовке.</summary>
     public EditingAnnotationOutput Annotations { get => annotations; set { annotations = value; Changed(); } }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
     private void Changed() => PropertyChanged?.Invoke(this, new(null));
-    /// <summary>Captures a new immutable graph without mutating the source owner.</summary>
+    /// <summary>Фиксирует новый неизменяемый граф без изменения владельца источника.</summary>
     public OutputSelectionItem Capture()
     {
         bool validFirst = int.TryParse(first, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int start);

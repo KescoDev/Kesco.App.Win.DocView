@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owns DIV-005 activation/recovery scheduling for one archive window.</summary>
+/// <summary>Владеет планированием активации и восстановления одного архивного окна.</summary>
 /// <remarks>
 /// UDP producers and the sole 60-second timer only enqueue hints. One NotificationQueue consumer
 /// awaits the injected refresh; the WPF composition must marshal that delegate asynchronously.
@@ -16,7 +16,7 @@ namespace DocView.Presentation.Core;
 /// </remarks>
 public sealed class NotificationCoordinator : IAsyncDisposable
 {
-    /// <summary>Approved control-check interval; tests advance an injected TimeProvider instead of shortening production time.</summary>
+    /// <summary>Утверждённый интервал контрольной проверки; тесты продвигают внедрённый TimeProvider вместо сокращения рабочего времени.</summary>
     public static readonly TimeSpan ReconciliationInterval = TimeSpan.FromSeconds(60);
     // Protects activation generations, token lifetime and publication/shutdown as one invariant.
     private readonly object gate = new();
@@ -27,7 +27,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
     private bool enabled, stopped, refreshing, busy, dirty;
     private Task? disposal;
 
-    /// <summary>Creates a disabled owner; the view enables it after initial loading and pauses it during editing.</summary>
+    /// <summary>Создаёт отключённого владельца; представление включает его после начальной загрузки и приостанавливает при правке.</summary>
     public NotificationCoordinator(Func<NotificationBatch, CancellationToken, Task> refresh,
         ILogger<NotificationQueue> logger, TimeProvider? clock = null)
     {
@@ -37,7 +37,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
             Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Enables only an active, ready window without a mutable child dialog; repeated state reports do nothing.</summary>
+    /// <summary>Включает только активное готовое окно без изменяемого дочернего диалога; повторные сообщения состояния ничего не меняют.</summary>
     public void SetEnabled(bool value)
     {
         lock (gate)
@@ -59,7 +59,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
         }
     }
 
-    /// <summary>Separates activation/editor suspension from transient loading caused by this controller's own refresh.</summary>
+    /// <summary>Отделяет приостановку активации и редактора от временной загрузки, вызванной собственным обновлением контроллера.</summary>
     /// <remarks>Called by a View's state publication. An owned refresh may set its workspace busy;
     /// treating that as deactivation cancels itself and reactivation creates an endless reconciliation loop.
     /// Real deactivation or an editor still cancels the phase. Other navigation invalidates stale reads
@@ -76,7 +76,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
         }
     }
 
-    /// <summary>Publishes a parsed UDP hint; while disabled its effect is covered by the full refresh on resume.</summary>
+    /// <summary>Публикует разобранную подсказку UDP; в отключённом состоянии её действие покрывается полным обновлением при возобновлении.</summary>
     public bool Publish(DatabaseNotification hint)
     {
         ArgumentNullException.ThrowIfNull(hint);
@@ -89,7 +89,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
         }
     }
 
-    /// <summary>Used by timer/manual/reconnect events; no work is started while the view is unavailable.</summary>
+    /// <summary>Используется событиями таймера, ручного запуска и переподключения; при недоступном представлении работа не начинается.</summary>
     public bool RequestReconciliation()
     {
         lock (gate)
@@ -114,7 +114,7 @@ public sealed class NotificationCoordinator : IAsyncDisposable
         }
     }
 
-    /// <summary>Stops timer producers first, cancels and drains refresh work, then releases all cancellation sources.</summary>
+    /// <summary>Сначала останавливает источники таймера, отменяет и ожидает обновление, затем освобождает все источники отмены.</summary>
     public ValueTask DisposeAsync() { lock (gate) return new(disposal ??= DisposeCoreAsync()); }
     private async Task DisposeCoreAsync()
     {

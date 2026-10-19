@@ -4,57 +4,57 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Captured print settings/preview owner; Submitted is displayed separately from physical printing.</summary>
+/// <summary>Владелец зафиксированных настроек печати и предпросмотра; Submitted отображается отдельно от физической печати.</summary>
 public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
     Func<DeliveryReceipt, CancellationToken, Task<DocumentSaveResult>>? returnToDocument = null,
     IPrinterCatalog? printers = null) : OwnedFeatureViewModel
 {
     private PrintRequest? captured;
-    /// <summary>Actual lazy queue enumeration; no synthetic printer is inserted when native configuration is unavailable.</summary>
+    /// <summary>Фактическое отложенное перечисление очередей; при отсутствии собственной конфигурации принтер не выдумывается.</summary>
     public System.Collections.Immutable.ImmutableArray<string> PrinterChoices { get; private set; } = [];
-    /// <summary>True only when composition supplies the isolated native catalog.</summary>
+    /// <summary>Истина только при предоставлении изолированного собственного каталога сборкой зависимостей.</summary>
     public bool CanListPrinters => printers is not null && CanSubmit;
-    /// <summary>Explicit driver read; bounded process ownership is provided by the catalog.</summary>
+    /// <summary>Явное чтение драйвера; каталог обеспечивает ограниченное владение процессом.</summary>
     public Task LoadPrintersAsync() => printers is null ? Task.CompletedTask : RunAsync(async token =>
     { PrinterChoices = await printers.ListAsync(token); Status = "Список принтеров загружен."; });
-    /// <summary>A draft may submit after a known refusal with completed cleanup; uncertain jobs retain their capture.</summary>
+    /// <summary>Черновик допускает отправку после известного отказа с завершённой очисткой; задания с неизвестным исходом сохраняют снимок.</summary>
     public bool CanSubmit => !IsBusy && captured is null;
-    /// <summary>Only a captured unknown job can be reconciled.</summary>
+    /// <summary>Сверять можно только зафиксированное задание с неизвестным исходом.</summary>
     public bool CanReconcile => !IsBusy && captured is not null && Receipt?.State == DeliveryState.Unknown;
-    /// <summary>Confirmed submission and completed cleanup permit an explicit Reprint action.</summary>
+    /// <summary>Подтверждённая отправка и завершённая очистка допускают явное действие повторной печати.</summary>
     public bool CanReprint => !IsBusy && Receipt is { State: DeliveryState.Accepted } receipt && receipt.Issue != DeliveryIssue.CleanupFailed;
     private PrintRequest draft = initial;
-    /// <summary>Immutable settings draft replaced by the view before submit; every change invalidates the old preview.</summary>
+    /// <summary>Неизменяемый черновик настроек, заменяемый представлением перед отправкой; любое изменение сбрасывает прежний предпросмотр.</summary>
     public PrintRequest Draft
     {
         get => draft;
         set { if (draft == value) return; draft = value; Preview = null; Changed(); }
     }
-    /// <summary>Local printer choice; actual available-device validation remains at preparation.</summary>
+    /// <summary>Локальный выбор принтера; фактическая проверка доступных устройств выполняется при подготовке.</summary>
     public string Printer { get => Draft.Printer; set => Draft = Draft with { Printer = value }; }
-    /// <summary>Local copies draft, validated by the print request before any driver call.</summary>
+    /// <summary>Локальный черновик числа копий, проверяемый запросом печати до любого вызова драйвера.</summary>
     public short Copies { get => Draft.Copies; set => Draft = Draft with { Copies = value }; }
-    /// <summary>Local physical scale choice, retained exactly through captured submission.</summary>
+    /// <summary>Локальный выбор физического масштаба, точно сохраняемый в зафиксированной отправке.</summary>
     public PrintScale Scale { get => Draft.Scale; set => Draft = Draft with { Scale = value }; }
-    /// <summary>Local orientation choice, independent of automatic driver defaults.</summary>
+    /// <summary>Локальный выбор ориентации, независимый от автоматических значений драйвера.</summary>
     public PrintOrientation Orientation { get => Draft.Orientation; set => Draft = Draft with { Orientation = value }; }
-    /// <summary>Explicit annotation visibility; captured group filtering remains in the immutable request.</summary>
+    /// <summary>Явная видимость аннотаций; зафиксированный отбор групп остаётся в неизменяемом запросе.</summary>
     public bool ShowAnnotations { get => Draft.ShowAnnotations; set => Draft = Draft with { ShowAnnotations = value }; }
-    /// <summary>Explicit left margin in millimetres; validation remains at submission.</summary>
+    /// <summary>Явное левое поле в миллиметрах; проверяется при отправке.</summary>
     public double LeftMargin { get => Draft.Margins.Left; set => Draft = Draft with { Margins = Draft.Margins with { Left = value } }; }
-    /// <summary>Explicit top margin in millimetres.</summary>
+    /// <summary>Явное верхнее поле в миллиметрах.</summary>
     public double TopMargin { get => Draft.Margins.Top; set => Draft = Draft with { Margins = Draft.Margins with { Top = value } }; }
-    /// <summary>Explicit right margin in millimetres.</summary>
+    /// <summary>Явное правое поле в миллиметрах.</summary>
     public double RightMargin { get => Draft.Margins.Right; set => Draft = Draft with { Margins = Draft.Margins with { Right = value } }; }
-    /// <summary>Explicit bottom margin in millimetres.</summary>
+    /// <summary>Явное нижнее поле в миллиметрах.</summary>
     public double BottomMargin { get => Draft.Margins.Bottom; set => Draft = Draft with { Margins = Draft.Margins with { Bottom = value } }; }
-    /// <summary>Owns exactly one bounded lazy preview frame until replacement or window close.</summary>
+    /// <summary>Владеет ровно одним ограниченным кадром отложенного предпросмотра до замены или закрытия окна.</summary>
     public PageFrame? Preview { get; private set; }
-    /// <summary>Only an explicitly configured inspected UDC-to-B13 bridge enables Return.</summary>
+    /// <summary>Возврат разрешает только явно настроенный проверенный переход из UDC в сохранение документа.</summary>
     public bool CanReturn => returnToDocument is not null;
-    /// <summary>Actual B13 receipt; unconfirmed image IDs cannot authorize a document refresh.</summary>
+    /// <summary>Фактическое подтверждение сохранения; неподтверждённые идентификаторы изображений не разрешают обновление документа.</summary>
     public DocumentSaveResult? ReturnResult { get; private set; }
-    /// <summary>Uses the captured accepted job and B's inspected callback bridge, never the active document or filename alone.</summary>
+    /// <summary>Использует зафиксированное принятое задание и проверенный переход обратного вызова, а не только активный документ или имя файла.</summary>
     public Task ReturnAsync()
     {
         var receipt = Receipt;
@@ -66,7 +66,7 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
                 ReturnResult.IsComplete && ReturnResult.Backend == DocumentSaveBackend.SimulatorArchive ? "Результат сохранён в симуляторе." : "Сохранение возврата не подтверждено.";
         });
     }
-    /// <summary>Loads one selected page only, replacing the old bounded frame after successful rendering.</summary>
+    /// <summary>Загружает только одну выбранную страницу, заменяя прежний ограниченный кадр после успешной отрисовки.</summary>
     public Task PreviewAsync(Guid pageId)
     {
         var request = Draft;
@@ -78,7 +78,7 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
             Preview = next; Status = "Предпросмотр подготовлен.";
         });
     }
-    /// <summary>Creates one explicit print intent; repeat buttons cannot submit a second spooler job.</summary>
+    /// <summary>Создаёт одно явное намерение печати; повторные нажатия не отправляют второе задание диспетчеру печати.</summary>
     public Task SubmitAsync()
     {
         if (!CanSubmit) return Task.CompletedTask;
@@ -91,10 +91,10 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
             Display(result, "Задание передано принтеру. Физическая печать не подтверждена.");
         });
     }
-    /// <summary>Queries only the existing intent/job after an uncertain submission.</summary>
+    /// <summary>Запрашивает только существующее намерение или задание после отправки с неизвестным исходом.</summary>
     public Task ReconcileAsync() => !CanReconcile || captured is null ? Task.CompletedTask : RunAsync(async token =>
         Display(await workflow.ReconcileAsync(captured.IntentId, captured.ActorId, token), "Задание передано принтеру. Физическая печать не подтверждена."));
-    /// <summary>Explicit cancel of an observed spooler job; acknowledgement is not proof that no sheet was printed.</summary>
+    /// <summary>Явная отмена наблюдаемого задания диспетчера печати; подтверждение не доказывает, что ни один лист не напечатан.</summary>
     public Task CancelJobAsync()
     {
         var receipt = Receipt;
@@ -103,7 +103,7 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
             ? "Запрос отмены передан принтеру. Часть страниц могла быть напечатана."
             : "Отмена задания не подтверждена.");
     }
-    /// <summary>Explicit resource-only recovery preserves the actual job receipt and never invokes submit.</summary>
+    /// <summary>Явное восстановление только ресурсов сохраняет фактическое подтверждение задания и никогда не вызывает отправку.</summary>
     public Task RetryCleanupAsync()
     {
         var receipt = Receipt;
@@ -120,10 +120,10 @@ public sealed class PrintViewModel(PrintWorkflow workflow, PrintRequest initial,
             Status = "Ресурсы освобождены. Исход задания не изменён.";
         });
     }
-    /// <summary>Explicit Reprint creates a new action only after a confirmed previous submission, never an unknown one.</summary>
+    /// <summary>Явная повторная печать создаёт новое действие только после подтверждённой прежней отправки, а не после неизвестного исхода.</summary>
     public void BeginReprint()
     { if (!CanReprint) return; captured = null; Receipt = null; ReturnResult = null; Status = "Новое задание повторной печати."; Changed(); }
-    /// <summary>Drains action work and releases the frame reference before the owning window closes.</summary>
+    /// <summary>Ожидает завершения действий и освобождает ссылку на кадр перед закрытием окна владельца.</summary>
     public override async ValueTask DisposeAsync()
     { await base.DisposeAsync(); Preview = null; }
 }

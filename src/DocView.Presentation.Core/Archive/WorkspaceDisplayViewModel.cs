@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable MVVM owner of local display state and one bounded, coalescing asynchronous save queue.</summary>
+/// <summary>Независимый от среды владелец MVVM локального состояния отображения и одной ограниченной асинхронной очереди сохранения с объединением запросов.</summary>
 /// <remarks>The View owns/awaits Initialize and Dispose, calls updates on its UI context, and never performs file I/O.
 /// Latest immutable snapshots replace intermediate layout events. One consumer owns saves; exceptions are logged
 /// by type without profile contents. Shutdown completes the queue and drains the last snapshot with a deadline.
@@ -18,12 +18,12 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
     private Task? initialization, disposal;
     private CancellationTokenSource? loading;
     private bool closed;
-    /// <summary>False after an unreadable/future profile; window-local edits must not overwrite unknown stored state.</summary>
+    /// <summary>Ложь после нечитаемого профиля или профиля будущей версии; локальные правки окна не должны затирать неизвестное сохранённое состояние.</summary>
     public bool CanPersist { get; private set; } = store is null;
     private readonly Dictionary<DocumentListStyle, DocumentListProfile> defaults = [];
-    /// <summary>Current validated immutable local snapshot, independent of catalog DB settings.</summary>
+    /// <summary>Текущий проверенный неизменяемый локальный снимок, независимый от настроек базы каталога.</summary>
     public WorkspaceDisplayPreferences Current { get; private set; } = WorkspaceDisplayPreferences.Default;
-    /// <summary>Loads once before initial navigation; repeated calls share the first owner's observed Task.</summary>
+    /// <summary>Загружает один раз до начальной навигации; повторные вызовы разделяют наблюдаемую задачу первого владельца.</summary>
     /// <remarks>Initial owner cancellation propagates; shutdown cancels/drains this read separately from final saves.
     /// Invalid/unavailable local preferences retain defaults with a warning. No Dispatcher is required by storage.</remarks>
     public Task InitializeAsync(CancellationToken token = default) => closed ? Task.CompletedTask : initialization ??= InitializeCoreAsync(token);
@@ -46,7 +46,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         }
         finally { loading = null; }
     }
-    /// <summary>Returns the saved source style or a detached default profile.</summary>
+    /// <summary>Возвращает сохранённый стиль источника либо независимый профиль по умолчанию.</summary>
     public DocumentListProfile Profile(DocumentListStyle style)
     {
         if (IsMainList(style))
@@ -58,7 +58,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         if (!defaults.TryGetValue(style, out var value)) { value = WorkspaceDisplayPreferences.DefaultProfile(style); defaults.Add(style, value); }
         return value;
     }
-    /// <summary>Copies a confirmed column/sort profile and enqueues the latest complete snapshot.</summary>
+    /// <summary>Копирует подтверждённый профиль колонок и сортировки, ставит последний полный снимок в очередь.</summary>
     public void SetProfile(DocumentListProfile profile)
     {
         var copy = profile with { Columns = Array.AsReadOnly(profile.Columns.ToArray()) };
@@ -66,7 +66,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         { Profiles = Array.AsReadOnly(Current.Profiles.Where(x => x.Style != profile.Style).Append(copy).ToArray()) });
     }
     private static bool IsMainList(DocumentListStyle style) => style is not (DocumentListStyle.IncomingFax or DocumentListStyle.OutgoingFax or DocumentListStyle.Mail);
-    /// <summary>Original ResetColumns removes saved styles in the explicit caller scope, retaining unrelated settings.</summary>
+    /// <summary>Исходный ResetColumns удаляет сохранённые стили в явной области вызывающего, сохраняя посторонние настройки.</summary>
     /// <remarks>One immutable snapshot uses the existing bounded persistence owner. Unknown/future stored data
     /// cannot be overwritten by reset; a closed owner cannot accept it. Styles outside the scope remain unchanged.</remarks>
     public bool ResetDocumentProfiles(IReadOnlyCollection<DocumentListStyle> styles)
@@ -82,11 +82,11 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
             UnifiedProfile = reset.Any(IsMainList) ? WorkspaceDisplayPreferences.DefaultProfile(DocumentListStyle.Work) : Current.UnifiedProfile });
         return true;
     }
-    /// <summary>Updates explicit message/splitter layout, preserving independent list styles.</summary>
+    /// <summary>Обновляет явную компоновку сообщений и разделителей, сохраняя независимые стили списков.</summary>
     public void SetLayout(WorkspaceLayoutPreference layout) => Update(Current with { Layout = layout });
-    /// <summary>Confirms local link defaults for future popup owners, preserving layout and list profiles.</summary>
+    /// <summary>Подтверждает локальные значения связей по умолчанию для будущих всплывающих окон, сохраняя компоновку и профили списков.</summary>
     public void SetLinkPreferences(DocumentLinkDisplayPreference preferences) => Update(Current with { Links = preferences });
-    /// <summary>Captures only an already displayed authorized viewport, retaining other local profile fields.</summary>
+    /// <summary>Фиксирует только уже показанную разрешённую область просмотра, сохраняя другие поля локального профиля.</summary>
     public void SetLastViewport(LastImageViewport value)
     { if (Current.LastViewport != value) Update(Current with { LastViewport = value }); }
     private void Update(WorkspaceDisplayPreferences value)
@@ -108,7 +108,7 @@ public sealed class WorkspaceDisplayViewModel(IWorkspaceDisplayStore? store, ILo
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
-    /// <summary>Observes the last save; shutdown deadline cancels cooperative file I/O without leaving a detached worker.</summary>
+    /// <summary>Наблюдает последнее сохранение; срок завершения отменяет согласованный файловый ввод-вывод, не оставляя отдельный фоновый обработчик.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

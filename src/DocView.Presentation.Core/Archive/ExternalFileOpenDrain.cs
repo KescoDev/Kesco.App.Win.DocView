@@ -1,9 +1,9 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Drains accepted opening work; an already reported terminal failure must not poison later window close.</summary>
+/// <summary>Ожидает принятую работу открытия; уже сообщённая окончательная ошибка не должна нарушать последующее закрытие окна.</summary>
 public static class ExternalFileOpenDrain
 {
-    /// <summary>Completion includes preparation cleanup; caller cancellation cannot stand in for unfinished cleanup.</summary>
+    /// <summary>Завершение включает очистку подготовки; отмена вызывающего не заменяет незавершённую очистку.</summary>
     public static async Task WaitAsync(Task acceptedOpen, CancellationToken token)
     {
         try { await acceptedOpen.WaitAsync(token).ConfigureAwait(false); }

@@ -5,9 +5,9 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class CatalogViewModel
 {
-    /// <summary>Only future link popups capture this default; an existing popup owns its detached settings.</summary>
+    /// <summary>Только будущие всплывающие окна связей фиксируют это значение по умолчанию; существующее окно владеет независимыми настройками.</summary>
     public DocumentLinkViewPreferences LinkDisplayPreferences { get; private set; } = new();
-    /// <summary>Accepts local B19 display defaults without navigation, reads, writes or cancellation.</summary>
+    /// <summary>Принимает локальные значения отображения по умолчанию без навигации, чтения, записи и отмены.</summary>
     public void ConfigureLinkDisplayPreferences(DocumentLinkDisplayPreference preferences)
     {
         if (closed) return;

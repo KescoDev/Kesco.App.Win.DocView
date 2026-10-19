@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Lazy independent-copy preview; owns its sealed copy only after the desktop acknowledges transfer.</summary>
+/// <summary>Отложенный предпросмотр независимой копии; владеет закрытой для изменений копией только после подтверждения передачи рабочим столом.</summary>
 /// <remarks>The remainder host constructs this on its presentation context and awaits the first real
 /// rendered page before accepting ownership. One command renders one bounded current page; no thumbnail
 /// prefetch/full-page cache. Close cancels and joins every request before releasing an accepted copy.
@@ -18,7 +18,7 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
     private Task? shutdown;
     private bool closing, ownsCopy, disposed;
 
-    /// <summary>Borrows one newly prepared copy; constructing state does not render or transfer its lifetime.</summary>
+    /// <summary>Заимствует новую подготовленную копию; создание состояния не отрисовывает её и не передаёт время жизни.</summary>
     public DocumentDetachedCopyViewModel(DocumentDetachedCopy copy, ILogger<DocumentDetachedCopyViewModel> logger)
     {
         this.copy = copy ?? throw new ArgumentNullException(nameof(copy));
@@ -30,30 +30,30 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Inspected metadata count; no pixels are loaded by enumeration.</summary>
+    /// <summary>Число исследованных метаданных; перечисление не загружает пиксели.</summary>
     public int PageCount => copy.PageCount;
-    /// <summary>One-based successfully displayed page, zero before the initial rendition.</summary>
+    /// <summary>Номер успешно показанной страницы с единицы, ноль до первой отрисовки.</summary>
     public int PageNumber { get; private set; }
-    /// <summary>Current immutable bounded display buffer, released on close; never source bytes or a file lease.</summary>
+    /// <summary>Текущий неизменяемый ограниченный буфер отображения, освобождаемый при закрытии; не является исходными байтами или правом удержания файла.</summary>
     public PageFrame? Frame { get; private set; }
-    /// <summary>Real first render readiness required by the platform transfer handshake.</summary>
+    /// <summary>Фактическая готовность первой отрисовки, необходимая согласованию передачи платформе.</summary>
     public bool IsReady => Frame is not null && !closing;
-    /// <summary>Observed render work freezes page admission.</summary>
+    /// <summary>Наблюдаемая отрисовка запрещает приём страниц.</summary>
     public bool IsBusy => LoadCommand.IsRunning || SelectCommand.IsRunning;
-    /// <summary>Concise rendition/error state without source paths or dependency exception text.</summary>
+    /// <summary>Краткое состояние отрисовки или ошибки без путей источника и текста исключений зависимостей.</summary>
     public string Status { get; private set; } = "Загрузка копии…";
-    /// <summary>Owned first-page readiness task; host must await its actual completion.</summary>
+    /// <summary>Собственная задача готовности первой страницы; узел размещения должен дождаться фактического завершения.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Loads only the selected one-based page through the existing isolated native renderer.</summary>
+    /// <summary>Загружает только выбранную страницу с отсчётом от единицы через существующее изолированное собственное средство отрисовки.</summary>
     public AsyncUiCommand SelectCommand { get; }
 
-    /// <summary>Commits ownership synchronously after actual visible-window and rendition readiness.</summary>
+    /// <summary>Синхронно закрепляет владение после фактической готовности видимого окна и отрисовки.</summary>
     public void AcceptOwnership()
     {
         if (!IsReady || ownsCopy || disposed) throw new InvalidOperationException("Copy transfer is not ready.");
         ownsCopy = true;
     }
-    /// <summary>Renders one bounded page while borrowing the sealed lease; command cancellation is observed before publishing pixels.</summary>
+    /// <summary>Отрисовывает одну ограниченную страницу с заимствованием права удержания неизменяемой копии; отмена команды учитывается до публикации пикселей.</summary>
     private async Task RenderAsync(int page, CancellationToken token)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token); active = request;
@@ -74,14 +74,14 @@ public sealed class DocumentDetachedCopyViewModel : INotifyPropertyChanged, IAsy
     private void Failure(Exception error)
     { try { logger.LogWarning(new EventId(2447, "SavePresentationFailure"), error, "Independent copy preview failed with {ExceptionType}", error.GetType().Name); } catch { } }
 
-    /// <summary>Stops admission, joins renditions, then disposes only an actually transferred sealed-copy lease.</summary>
+    /// <summary>Прекращает приём, ожидает отрисовки и освобождает только фактически переданное право удержания неизменяемой копии.</summary>
     public ValueTask DisposeAsync()
     {
         if (shutdown is not null && !shutdown.IsFaulted) return new(shutdown);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         shutdown = completion.Task; _ = DrainAsync(completion); return new(shutdown);
     }
-    /// <summary>Publishes one retryable shutdown receipt after render consumers stop; failed native disposal keeps the accepted owner.</summary>
+    /// <summary>Публикует одно допускающее повтор подтверждение завершения после остановки обработчиков отрисовки; ошибка собственного освобождения сохраняет принятого владельца.</summary>
     private async Task DrainAsync(TaskCompletionSource completion)
     {
         try
