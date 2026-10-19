@@ -32,7 +32,7 @@ internal sealed class DocumentLinkRoleWindow : Window, IOwnedLookupWindow
                 IsEnabled = root.DocumentId != target.DocumentId && DocumentLinkRules.CanChooseDirection(root, target, direction),
                 ToolTip = "Основание не может быть датировано позже вытекающего документа."
             };
-            // Источник размещает основания слева, а результаты справа; порядок дочерних элементов и обхода Tab сохраняется.
+            // Исходная компоновка: «вытекает из» слева, «основание для» справа; порядок дочерних элементов и обхода Tab сохраняется.
             Grid.SetColumn(button, direction == CatalogLinkDirection.Bases ? 0 : 1);
             AutomationProperties.SetAutomationId(button, id); button.Click += (_, _) => { selected = direction; Close(); }; roles.Children.Add(button);
         }

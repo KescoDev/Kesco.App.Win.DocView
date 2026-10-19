@@ -112,7 +112,7 @@ public sealed class SqlDocumentPropertyStore(INonTransactionalDatabaseExecutor d
                 dispatched = true;
                 RequireResponse(await database.ExecuteNonAtomicAsync<WriteResponse>("Properties.Metadata", sql, values, token).ConfigureAwait(false));
                 var after = await ObserveAsync(receiptOrigin, original.DocumentId, original.ActorId, "Properties.Metadata.Receipt").ConfigureAwait(false);
-                // Исходная процедура вставки и обновления нормализует только пробелы SQL в сохраняемом номере.
+                // Исходный tДокументы_InsUpd нормализует только пробелы SQL в сохраняемом номере.
                 string number = candidate.TypeId is 2140 or 2144 ? candidate.Number.Replace(" ", "", StringComparison.Ordinal) : candidate.Number;
                 var normalized = candidate with { Number = number.Trim(' ') };
                 if (after.Values != normalized || after.PersistedDate != newDate ||
