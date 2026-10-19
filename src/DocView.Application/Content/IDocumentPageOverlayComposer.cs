@@ -3,33 +3,33 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Immutable lightweight image overlays; composition performs no database work.</summary>
+/// <summary>Неизменные лёгкие наложения изображения; композиция не обращается к БД.</summary>
 public interface IDocumentImageDisplayOverlays
 {
     long EncodedBytes { get; }
     Task<PageFrame> ComposeAsync(int pageIndex, int viewQuarterTurns, int storedQuarterTurns, PageFrame frame, CancellationToken token);
 }
-/// <summary>Reads all encoded artwork and geometry once during explicit image preparation.</summary>
+/// <summary>Однократно читает всё закодированное оформление и геометрию при явной подготовке изображения.</summary>
 public interface IDocumentImageDisplayOverlayLoader
 {
     Task<IDocumentImageDisplayOverlays> LoadDisplayOverlaysAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token);
 }
 
-/// <summary>Authorized volatile overlays applied after reuse/decoding of an immutable file-only base rendition.</summary>
+/// <summary>Разрешённые изменяемые наложения, применяемые после повторного использования или декодирования неизменной основы файла.</summary>
 /// <remarks>Content catalog owns the awaited request/deadline. Inputs remain immutable, result belongs to caller.
 /// Do not cache the returned frame using only TIFF/PDF source metadata; DB layers have independent revisions.</remarks>
 public interface IDocumentPageOverlayComposer
 {
-    /// <summary>Rechecks the exact image/page and captured base rotation before/after composition; failure never returns a silently incomplete page.</summary>
+    /// <summary>Повторно проверяет точное изображение, страницу и зафиксированный поворот основы до и после композиции; при ошибке неполная страница не возвращается незаметно.</summary>
     Task<PageFrame> ComposeAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int viewQuarterTurns, int expectedStoredQuarterTurns, PageFrame baseFrame, CancellationToken token);
 }
 
-/// <summary>Shares the catalog's operation-local pre-render source review and owns the final source check.</summary>
+/// <summary>Использует общую проверку источника перед отрисовкой в пределах операции каталога и отвечает за завершающую проверку.</summary>
 /// <remarks>Final exact-origin metadata/rotation validation must occur after all overlay work, before returning pixels.</remarks>
 public interface IValidatedSourcePageOverlayComposer : IDocumentPageOverlayComposer
 {
-    /// <summary>Uses the already validated pre-render source facts; never retains them for another request.</summary>
+    /// <summary>Использует уже проверенные перед отрисовкой сведения источника; не сохраняет их для другого запроса.</summary>
     Task<PageFrame> ComposeValidatedSourceAsync(DocumentReadContext context, DocumentImagePage source, int pageIndex,
         int viewQuarterTurns, PageFrame baseFrame, CancellationToken token);
 }

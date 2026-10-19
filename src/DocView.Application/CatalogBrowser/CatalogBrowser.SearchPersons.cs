@@ -2,10 +2,10 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>PersonBlock workflow ports with bounded reads and an explicit separately observable recent-use mutation.</summary>
+/// <summary>Интерфейсы операций PersonBlock с ограниченным чтением и отдельным явно наблюдаемым изменением списка недавнего использования.</summary>
 public sealed partial class CatalogBrowser
 {
-    /// <summary>Loads source recent-person suggestions; empty input does not become a full-directory scan.</summary>
+    /// <summary>Загружает предлагаемые недавно использованные лица; пустой ввод не приводит к полному перебору справочника.</summary>
     public Task<LookupPage> RecentPersonsAsync(string text, PageRequest page, CancellationToken token) => Run("Catalog.RecentPersons", async ct =>
     {
         var search = new RecentPersonSearch(text);
@@ -13,7 +13,7 @@ public sealed partial class CatalogBrowser
         var result = await SearchPersons.ReadRecentPersonsAsync(search, page, ct).ConfigureAwait(false);
         ValidateTypeNames(result.Items, page.Size); return result;
     }, token);
-    /// <summary>Resolves only captured visible IDs; omitted entries remain the original caller-owned tokens.</summary>
+    /// <summary>Разрешает только зафиксированные видимые идентификаторы; пропуски сохраняются как исходные элементы вызывающей стороны.</summary>
     public Task<IReadOnlyList<LookupEntry>> SearchPersonNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Run("Catalog.SearchPersonNames", async ct =>
     {
         var captured = ids.ToArray();
@@ -24,7 +24,7 @@ public sealed partial class CatalogBrowser
         if (result.Any(x => !captured.Contains(x.Id))) throw new InvalidDataException("Unexpected person identity.");
         return result;
     }, token);
-    /// <summary>Remembers one deliberate choice using original trigger semantics; cancellation/commit uncertainty propagates without retries.</summary>
+    /// <summary>Запоминает один осознанный выбор по исходным правилам запуска; отмена и неопределённость фиксации передаются без повторных попыток.</summary>
     public Task<bool> RememberSearchPersonAsync(int id, CancellationToken token) => Run("Catalog.RememberSearchPerson", ct =>
     { ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); return SearchPersons.RememberSearchPersonAsync(id, ct); }, token);
     private ISearchPersonDirectory SearchPersons => lookups as ISearchPersonDirectory ?? throw new NotSupportedException("Person search directory unavailable.");

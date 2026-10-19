@@ -13,7 +13,7 @@ public sealed partial class DocumentContentCatalog
     public const long MaximumDisplayArtworkBytes = 128L * 1024 * 1024;
     public const int MaximumDisplayRotationRows = DocumentEditingState.MaximumPages * 4;
 
-    /// <summary>Explicit image-load admission. Concurrent consumers await one complete metadata/artwork snapshot.</summary>
+    /// <summary>Явный допуск к загрузке изображения. Одновременные потребители ожидают единый полный снимок метаданных и оформления.</summary>
     public Task<ThumbnailImageLoad> PrepareThumbnailsAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -71,7 +71,7 @@ public sealed partial class DocumentContentCatalog
         throw new DocumentContentException("Изображение ещё не подготовлено. Дождитесь загрузки или явно обновите документ.");
     }
 
-    /// <summary>Only actual refresh/notification/mutation/revocation calls this; never ordinary focus or page selection.</summary>
+    /// <summary>Вызывается только при фактическом обновлении, уведомлении, изменении или отзыве доступа; обычный фокус и выбор страницы не вызывают его.</summary>
     public void InvalidateDisplay(DocumentReadContext context, int documentId, string reason, int? imageId = null)
     {
         if(string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Explicit invalidation reason required.",nameof(reason));

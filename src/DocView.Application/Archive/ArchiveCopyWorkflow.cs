@@ -4,20 +4,20 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Explicit copy request completion; Available means reauthorized destination membership, not verified file pixels.</summary>
+/// <summary>Результат явного копирования; Available означает повторно разрешённое присутствие в месте назначения, а не проверенные пиксели файла.</summary>
 public enum ArchiveCopyWaitOutcome
 {
-    /// <summary>Destination membership exists; the next decoder call must still validate the physical file.</summary>
+    /// <summary>Наличие в месте назначения подтверждено; следующий вызов декодера всё ещё обязан проверить физический файл.</summary>
     Available,
-    /// <summary>The stand/production replication capability is disabled or unavailable.</summary>
+    /// <summary>Возможность репликации на стенде или в рабочей среде отключена либо недоступна.</summary>
     Unsupported,
-    /// <summary>Source/image/destination permission was refused.</summary>
+    /// <summary>Отказано в разрешении на источник, изображение или место назначения.</summary>
     Denied,
-    /// <summary>No authoritative completion arrived before the finite deadline; never automatically resubmit.</summary>
+    /// <summary>До истечения срока достоверное завершение не получено; автоматическая повторная отправка запрещена.</summary>
     TimedOut
 }
 
-/// <summary>Requests one archive copy and awaits notifications plus authoritative reads, without polling or implicit replication on open.</summary>
+/// <summary>Запрашивает одну архивную копию и ожидает уведомлений с проверкой достоверных данных, без периодического опроса и неявной репликации при открытии.</summary>
 /// <remarks>Portable preview invokes this with a trusted configured destination and captured exact image revision.
 /// Borrowed ports own provider transactions. Subscription begins before requesting to retain racing events; one
 /// request is issued, including after an uncertain failure. Capacity sixteen, default thirty-second cooperative
@@ -28,7 +28,7 @@ public sealed class ArchiveCopyWorkflow(IDocumentContentReader reader,IArchiveLo
 {
     private readonly TimeSpan deadline=Valid(timeout??TimeSpan.FromSeconds(30));
     private static TimeSpan Valid(TimeSpan value)=>value>TimeSpan.Zero&&value<=TimeSpan.FromMinutes(2)?value:throw new ArgumentOutOfRangeException(nameof(value));
-    /// <summary>Revalidates source, issues at most one request and reports a guarded membership result; never writes schema or changes selected content.</summary>
+    /// <summary>Повторно проверяет источник, отправляет не более одного запроса и сообщает проверенное наличие копии; схему и выбранное содержимое не меняет.</summary>
     public async Task<ArchiveCopyWaitOutcome> RequestAsync(DocumentReadContext context,DocumentImageMetadata expected,int destinationArchiveId,CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(context);ArgumentNullException.ThrowIfNull(expected);

@@ -4,66 +4,66 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>B09 catalog boundary. Initial session load preserves provider-owned legacy initialization; other reads enforce visibility.</summary>
+/// <summary>Граница каталога. Начальная загрузка сеанса сохраняет прежнюю инициализацию поставщика; остальные чтения проверяют видимость.</summary>
 public interface ICatalogReader
 {
-    /// <summary>Loads registered identity/settings; the provider's first load may preserve original default/fallback/activity effects.</summary>
+    /// <summary>Загружает зарегистрированную личность и настройки; первая загрузка поставщика может сохранять прежние эффекты значений по умолчанию, резервного выбора и активности.</summary>
     Task<CatalogSession?> ReadSessionAsync(CancellationToken token);
-    /// <summary>Reads one direct child page for the captured context, including nested type replacements.</summary>
+    /// <summary>Читает одну страницу непосредственных потомков в зафиксированном контексте, включая вложенные замены типов.</summary>
     Task<CatalogNodePage> ReadChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
-    /// <summary>Finds one visual page offset in the provider's bounded original child result.</summary>
+    /// <summary>Находит смещение одной отображаемой страницы в ограниченном исходном результате дочерних элементов поставщика.</summary>
     Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Restores a saved path through the original full-path operation; it never authorizes document access.</summary>
+    /// <summary>Восстанавливает сохранённый путь исходной операцией полного пути; не предоставляет доступ к документам.</summary>
     Task<IReadOnlyList<CatalogPath>> ReadRouteAsync(CatalogPath path, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Reads one visual page of the original server-selected bounded display metadata.</summary>
+    /// <summary>Читает одну страницу ограниченных метаданных отображения, выбранных сервером по исходным правилам.</summary>
     Task<CatalogDocumentPage> ReadDocumentsAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token);
-    /// <summary>Uses original full-path matching for the supplied catalog hint, with independently observed settings effects.</summary>
+    /// <summary>Применяет исходное сопоставление полного пути к подсказке каталога, отдельно наблюдая изменения настроек.</summary>
     Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Reads an authorized metadata card without marking messages read or assuming work membership.</summary>
+    /// <summary>Читает разрешённую карточку метаданных, не отмечая сообщения прочитанными и не предполагая наличие в рабочем списке.</summary>
     Task<DocumentDetails?> ReadDetailsAsync(int documentId, CatalogPath path, CatalogPreferences preferences, CancellationToken token);
-    /// <summary>Returns one direct-link page; callers own cycle protection and do not recursively load a graph.</summary>
+    /// <summary>Возвращает одну страницу прямых связей; вызывающая сторона защищается от циклов и не загружает граф рекурсивно.</summary>
     Task<CatalogDocumentPage> ReadLinkedAsync(int documentId, CatalogLinkDirection direction, PageRequest page, CancellationToken token);
 }
-/// <summary>Original full-path operation for captured noncatalog return/save navigation, without inventing a replacement hint.</summary>
+/// <summary>Исходная операция полного пути для зафиксированного возврата или сохранения вне каталога, без выдуманной замены подсказки.</summary>
 public interface ICatalogOriginalPathResolver
 {
-    /// <summary>Preserves the original hint and server-owned date-reset behavior; failed response may require settings reconciliation.</summary>
+    /// <summary>Сохраняет исходную подсказку и серверные правила сброса даты; при ошибке ответа может потребоваться сверка настроек.</summary>
     Task<CatalogResolution> ResolveOriginalAsync(int documentId, CatalogResolutionHint hint, CatalogPreferences preferences, CancellationToken token);
 }
-/// <summary>Provider-neutral lazy catalog lookup; original literal text is preserved by the caller.</summary>
+/// <summary>Независимый от поставщика отложенный поиск в каталоге; вызывающая сторона сохраняет исходный буквальный текст.</summary>
 public interface ILookupReader
 {
-    /// <summary>Searches one authorized catalog with bounded literal substring matching; no implicit selection.</summary>
+    /// <summary>Ищет в одном разрешённом каталоге по буквальной подстроке с ограничением результата; выбор автоматически не меняется.</summary>
     Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token);
 }
-/// <summary>Catalog-only settings writes preserve every unrelated setting and recheck operator/organization/CAS.</summary>
+/// <summary>Запись настроек каталога сохраняет остальные настройки и повторно проверяет оператора, организацию и условие сравнения перед заменой.</summary>
 public interface ICatalogSettingsStore
 {
-    /// <summary>Ensures original settings initialization, then updates only catalog fields against the captured or cold-load baseline.</summary>
+    /// <summary>Выполняет исходную инициализацию настроек, затем меняет только поля каталога относительно зафиксированного или первоначально загруженного состояния.</summary>
     Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token);
 }
-/// <summary>Separate authorization mutation for sharing a catalog folder's current composition.</summary>
+/// <summary>Отдельное изменение полномочий для совместного доступа к текущему составу папки каталога.</summary>
 public interface ICatalogShareStore
 {
-    /// <summary>Checks known context conflicts before the original server-owned grant operation; no atomic preflight-to-commit guarantee.</summary>
+    /// <summary>Проверяет известные конфликты контекста до исходной серверной выдачи доступа; не гарантирует атомарность проверки и фиксации.</summary>
     Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request, CancellationToken token);
 }
-/// <summary>Safe persistence failure; writes may require authoritative reconciliation before any retry.</summary>
+/// <summary>Безопасная ошибка сохранения; перед повторной записью может потребоваться сверка с достоверным состоянием.</summary>
 public sealed class CatalogAccessException(Guid operationId, bool commitOutcomeUnknown) : Exception("Не удалось выполнить операцию каталога. Обновите данные перед повтором.")
 {
-    /// <summary>Links a safe UI error to centralized provider diagnostics.</summary>
+    /// <summary>Связывает безопасную ошибку интерфейса с централизованной диагностикой поставщика.</summary>
     public Guid OperationId { get; } = operationId;
-    /// <summary>The caller cannot infer whether a failed write response followed commit.</summary>
+    /// <summary>При ошибке ответа на запись вызывающая сторона не может определить, была ли фиксация.</summary>
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
 }
-/// <summary>Closed original metadata capacity warning; the current tree/page remains intact until explicit refresh.</summary>
+/// <summary>Предупреждение о превышении исходной ёмкости метаданных; текущее дерево и страница сохраняются до явного обновления.</summary>
 public sealed class CatalogCapacityException(bool mayHaveChangedSettings) : Exception("Ветка каталога слишком велика. Уточните группировку или фильтры и обновите каталог.")
 {
-    /// <summary>The original procedure may have initialized settings before the oversized response.</summary>
+    /// <summary>Исходная процедура могла инициализировать настройки до возврата слишком большого ответа.</summary>
     public bool MayHaveChangedSettings { get; } = mayHaveChangedSettings;
 }
 
-/// <summary>Orchestrates B09 archive navigation, catalog preferences, lookups and explicit folder grants.</summary>
+/// <summary>Управляет навигацией архива, настройками каталога, поиском и явной выдачей доступа к папкам.</summary>
 /// <remarks>Presentation owns/awaits tasks; no UI dispatcher is captured. Operations propagate cancellation
 /// and a deadline, never retry automatically. Share preserves its original procedure boundary; preferences use guarded writes.
 /// Read pages are independently consistent; context changes are reported rather than rebasing writes.</remarks>
@@ -72,24 +72,24 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
 {
     private readonly TimeSpan deadline = timeout ?? TimeSpan.FromSeconds(30);
     private IPinnedDocumentStore Pins => reader as IPinnedDocumentStore ?? throw new NotSupportedException("Pinned document adapter unavailable.");
-    /// <summary>Loads existing DocumentNode settings without creating or repairing them.</summary>
+    /// <summary>Загружает существующие настройки DocumentNode, не создавая и не восстанавливая их.</summary>
     public Task<PinnedDocumentSettings?> PinnedAsync(CancellationToken token) => Run("Catalog.Pins", Pins.ReadPinnedAsync, token);
-    /// <summary>Resolves bounded pinned captions under the current principal's authorization.</summary>
+    /// <summary>Разрешает ограниченный набор закреплённых названий с проверкой полномочий текущего пользователя.</summary>
     public Task<IReadOnlyList<CatalogDocument>> PinnedRowsAsync(PinnedDocumentSettings settings, CancellationToken token) => Run("Catalog.PinRows", ct => Pins.ReadPinnedRowsAsync(settings, ct), token);
-    /// <summary>Reads a direct-link row in its independent pinned-document context.</summary>
+    /// <summary>Читает строку прямой связи в её независимом контексте закреплённого документа.</summary>
     public Task<DocumentDetails?> NodeDetailsAsync(DocumentNodeContext context, int id, CancellationToken token) => Run("Catalog.NodeDetails", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(context.RootDocumentId);
         if (!Enum.IsDefined(context.Direction)) throw new ArgumentException("Unknown relation direction.");
         var details = await Pins.ReadNodeDetailsAsync(context, id, ct); if (details is not null && details.DocumentId != id) throw new InvalidDataException("Wrong linked document."); return details;
     }, token);
-    /// <summary>Updates only the original pinned setting and requires reconciliation after uncertain outcomes.</summary>
+    /// <summary>Меняет только исходную настройку закрепления; при неопределённом результате требует сверки.</summary>
     public Task<CatalogWriteReceipt> SavePinnedAsync(PinnedDocumentSettings value, PinnedDocumentSettings expected, CancellationToken token) => Run("Catalog.SavePins", ct =>
     { PinnedDocumentSettings.ValidateEdit(value, expected); return Pins.SavePinnedAsync(value, expected, ct); }, token);
-    /// <summary>Loads existing settings; initialization remains an explicit user workflow.</summary>
+    /// <summary>Загружает существующие настройки; инициализация остаётся явной пользовательской операцией.</summary>
     public Task<CatalogSession?> SessionAsync(CancellationToken token) => Run("Catalog.Session", async ct =>
     { var session = await reader.ReadSessionAsync(ct).ConfigureAwait(false); if (session?.EmployeeId is <= 0) throw new InvalidDataException("Invalid catalog principal."); return session; }, token);
-    /// <summary>Loads only the requested direct children; validates stable identities before publishing them.</summary>
+    /// <summary>Загружает только запрошенных непосредственных потомков; проверяет постоянные идентификаторы до выдачи результата.</summary>
     public Task<CatalogNodePage> ChildrenAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token) => Run("Catalog.Children", async ct =>
     {
         ValidateContext(path, preferences);
@@ -98,22 +98,22 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
             throw new InvalidDataException("Invalid catalog node page.");
         return result;
     }, token);
-    /// <summary>Locates a saved selection in one bounded original child result, without creating all visual nodes.</summary>
+    /// <summary>Находит сохранённый выбор в одном ограниченном исходном наборе потомков, не создавая все узлы отображения.</summary>
     public Task<int?> LocateChildAsync(CatalogPath parent, CatalogPath child, CatalogPreferences prefs, CancellationToken token) => Run("Catalog.Locate", async ct =>
     { ValidateContext(parent, prefs); ValidateContext(child, prefs); var offset = await reader.LocateChildAsync(parent, child, prefs, ct); if (offset is { } position && (position < 0 || position % 100 != 0)) throw new InvalidDataException("Invalid child offset."); return offset; }, token);
-    /// <summary>Reads a saved path's ancestry; actual child existence/visibility is rechecked during lazy restoration.</summary>
+    /// <summary>Читает предков сохранённого пути; при отложенном восстановлении повторно проверяет существование и видимость потомков.</summary>
     public Task<IReadOnlyList<CatalogPath>> RouteAsync(CatalogPath path, CatalogPreferences prefs, CancellationToken token) => Run("Catalog.Route", async ct =>
     {
         ValidateContext(path, prefs); var route = await reader.ReadRouteAsync(path, prefs, ct);
         if (route.Count == 0 || route.Count > 131 || route[0] != CatalogPath.Root || route[^1] != path || route.Any(x => !prefs.Accepts(x))) throw new InvalidDataException("Invalid route."); return route;
     }, token);
-    /// <summary>Loads one document viewport; intermediate paths can intentionally display no documents.</summary>
+    /// <summary>Загружает одну видимую область документов; промежуточные пути могут намеренно не показывать документы.</summary>
     public Task<CatalogDocumentPage> DocumentsAsync(CatalogPath path, CatalogPreferences preferences, PageRequest page, CancellationToken token) => Run("Catalog.Documents", async ct =>
     {
         ValidateContext(path, preferences);
         var result = await reader.ReadDocumentsAsync(path, preferences, page, ct).ConfigureAwait(false); ValidatePage(result, page); return result;
     }, token);
-    /// <summary>Resolves through original catalog-hint matching; reconciles only verified original server settings effects.</summary>
+    /// <summary>Использует исходное сопоставление подсказки каталога; сверяет только подтверждённые изменения серверных настроек.</summary>
     public Task<CatalogResolution> ResolveAsync(int id, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.Resolve", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ArgumentNullException.ThrowIfNull(preferred); ArgumentNullException.ThrowIfNull(preferences);
@@ -121,7 +121,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         ValidateResolution(result, preferences);
         return result;
     }, token);
-    /// <summary>Runs the source full-path operation for an explicitly captured original return context; no implicit source fabrication.</summary>
+    /// <summary>Выполняет исходную операцию полного пути для явно зафиксированного контекста возврата, не создавая источник неявно.</summary>
     public Task<CatalogResolution> ResolveOriginalAsync(int id, CatalogResolutionHint hint, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.ResolveOriginal", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ArgumentNullException.ThrowIfNull(hint);
@@ -130,7 +130,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         var result = await port.ResolveOriginalAsync(id, hint, preferences, ct).ConfigureAwait(false);
         ValidateResolution(result, preferences); return result;
     }, token);
-    /// <summary>Validates a bounded neutral route against the original or explicitly reconciled session, never save authority.</summary>
+    /// <summary>Проверяет ограниченный независимый маршрут по исходному или явно согласованному сеансу, но не предоставляет полномочий сохранения.</summary>
     private static void ValidateResolution(CatalogResolution result, CatalogPreferences preferences)
     {
         if (result.ReconciledSession is { } session)
@@ -145,14 +145,14 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
                 throw new InvalidDataException("Invalid catalog route.");
         }
     }
-    /// <summary>Loads only the selected document's metadata under the captured catalog filters.</summary>
+    /// <summary>Загружает метаданные только выбранного документа с зафиксированными фильтрами каталога.</summary>
     public Task<DocumentDetails?> DetailsAsync(int id, CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Run("Catalog.Details", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); ValidateContext(path, preferences);
         var result = await reader.ReadDetailsAsync(id, path, preferences, ct).ConfigureAwait(false);
         if (result is not null && result.DocumentId != id) throw new InvalidDataException("Wrong catalog document."); return result;
     }, token);
-    /// <summary>Reads a bounded document-person submenu; provider rechecks the exact source context before revealing names.</summary>
+    /// <summary>Читает ограниченное подменю лиц документа; поставщик повторно проверяет точный контекст источника перед раскрытием имён.</summary>
     public Task<LookupPage> DocumentPeopleAsync(DocumentReadContext context, int id, PageRequest page, CancellationToken token) => Run("Catalog.DocumentPeople", async ct =>
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
@@ -162,7 +162,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
             throw new InvalidDataException("Invalid document people page.");
         return result;
     }, token);
-    /// <summary>Loads one source-link popup viewport with deadlines and validation, without navigating or writing settings.</summary>
+    /// <summary>Загружает одну видимую область всплывающего списка связей с проверкой и сроком, не выполняя переходов и записи настроек.</summary>
     public Task<DocumentLinkTreePage> LinkTreeAsync(DocumentReadContext context, int id, CatalogLinkDirection direction,
         DocumentLinkNodeKey? parent, DocumentLinkViewPreferences preferences, PageRequest page, CancellationToken token) => Run("Catalog.LinkTree", async ct =>
     {
@@ -177,19 +177,19 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
             || parent is not null && result.Items.Any(x => x.Key.Kind != DocumentLinkNodeKind.Document)) throw new InvalidDataException("Invalid link tree page.");
         return result;
     }, token);
-    /// <summary>Determines the source Links toolbar capability with an authorized presence read, not an eager tree load.</summary>
+    /// <summary>Определяет доступность кнопки связей разрешённой проверкой наличия, без предварительной загрузки дерева.</summary>
     public Task<bool> HasDirectLinksAsync(DocumentReadContext context, int id, CancellationToken token) => Run("Catalog.HasLinks", ct =>
     {
         ArgumentNullException.ThrowIfNull(context); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
         return (reader as IDocumentLinkTreeReader ?? throw new NotSupportedException("Links are unavailable.")).HasDirectLinksAsync(context, id, ct);
     }, token);
-    /// <summary>Loads one direct relation page; a view must explicitly request subsequent levels.</summary>
+    /// <summary>Загружает одну страницу прямых связей; представление должно явно запросить следующие уровни.</summary>
     public Task<CatalogDocumentPage> LinkedAsync(int id, CatalogLinkDirection direction, PageRequest page, CancellationToken token) => Run("Catalog.Linked", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); if (!Enum.IsDefined(direction)) throw new ArgumentOutOfRangeException(nameof(direction));
         var result = await reader.ReadLinkedAsync(id, direction, page, ct).ConfigureAwait(false); ValidatePage(result, page); return result;
     }, token);
-    /// <summary>Loads bounded literal catalog names without modifying an existing editor value.</summary>
+    /// <summary>Загружает ограниченный набор буквальных названий каталогов, не меняя существующее значение редактора.</summary>
     public Task<LookupPage> LookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token) => Run("Catalog.Lookup", async ct =>
     {
         if (!Enum.IsDefined(kind) || text is null || text.Length > 300) throw new ArgumentException("Invalid catalog lookup.");
@@ -197,10 +197,10 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         if (result.Items.Count > page.Size || result.Items.Select(x => x.Id).Distinct().Count() != result.Items.Count || result.Items.Any(x => x.Id < 0 || x.Id == 0 && kind != LookupKind.CurrentOrganization)) throw new InvalidDataException("Invalid lookup page.");
         return result;
     }, token);
-    /// <summary>Explicit owner-scoped initialization/update; a stale snapshot must be refreshed before another attempt.</summary>
+    /// <summary>Явная инициализация или обновление в области владельца; перед повторной попыткой устаревший снимок нужно обновить.</summary>
     public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Run("Catalog.Preferences", ct => settings.SavePreferencesAsync(value, expected, ct), token);
 
-    /// <summary>Reads a bounded source type-chooser section without applying archive organization/date filters.</summary>
+    /// <summary>Читает ограниченный раздел выбора типов без фильтров архива по организации и дате.</summary>
     public Task<LookupPage> TypeLookupAsync(DocumentTypeLookupSection section, int? parentId, string text, PageRequest page, CancellationToken token) => Run("Catalog.TypeLookup", async ct =>
     {
         if (!Enum.IsDefined(section) || text is null || text.Length > 300 ||
@@ -208,13 +208,13 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         var result = await TypeLookups.ReadTypeLookupAsync(section, parentId, text, page, ct).ConfigureAwait(false);
         ValidateTypeNames(result.Items, page.Size); return result;
     }, token);
-    /// <summary>Restores a related type in the unfiltered main directory without iterating every name page.</summary>
+    /// <summary>Восстанавливает связанный тип в основном справочнике без фильтра, не перебирая все страницы названий.</summary>
     public Task<int?> LocateTypeLookupAsync(int id, CancellationToken token) => Run("Catalog.LocateType", async ct =>
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id); var offset = await TypeLookups.LocateTypeLookupAsync(id, ct).ConfigureAwait(false);
         if (offset is { } value && (value < 0 || value % 100 != 0)) throw new InvalidDataException("Invalid type page offset."); return offset;
     }, token);
-    /// <summary>Resolves only a visible selected-name page; no unknown ID is automatically removed from its draft.</summary>
+    /// <summary>Разрешает только видимую страницу выбранных имён; неизвестные идентификаторы не удаляются из черновика автоматически.</summary>
     public Task<IReadOnlyList<LookupEntry>> TypeNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Run("Catalog.TypeNames", async ct =>
     {
         if (ids is null || ids.Count > 100 || ids.Any(x => x <= 0) || ids.Distinct().Count() != ids.Count) throw new ArgumentException("Invalid type identity page.");
@@ -223,7 +223,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         if (result.Any(x => !captured.Contains(x.Id))) throw new InvalidDataException("Unexpected type identity."); return result;
     }, token);
     private ITypeLookupReader TypeLookups => lookups as ITypeLookupReader ?? throw new NotSupportedException("Type directory unavailable.");
-    /// <summary>Publishes direct children and synonyms for one captured parent under a single dependency deadline.</summary>
+    /// <summary>Выдаёт непосредственных потомков и синонимы одного зафиксированного родителя в пределах единого срока обращения к зависимости.</summary>
     /// <remarks>Reads are sequential for adapters owning one connection; the caller sees both pages only after validation.
     /// This is an independently consistent directory observation, not a database transaction snapshot.</remarks>
     public Task<(LookupPage Children, LookupPage Similar, bool HasChildren)> TypeRelatedAsync(int id, PageRequest children, PageRequest similar, CancellationToken token) => Run("Catalog.TypeRelated", async ct =>
@@ -235,10 +235,10 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
         ValidateTypeNames(synonyms.Items, similar.Size);
         bool hasChildren = await TypeLookups.HasTypeChildrenAsync(id, ct).ConfigureAwait(false); return (child, synonyms, hasChildren);
     }, token);
-    /// <summary>Rejects malformed provider names before they can become a selectable UI identity.</summary>
+    /// <summary>Отклоняет некорректные имена поставщика до их превращения в доступные для выбора элементы интерфейса.</summary>
     private static void ValidateTypeNames(IReadOnlyList<LookupEntry> items, int limit)
     { if (items.Count > limit || items.Select(x => x.Id).Distinct().Count() != items.Count || items.Any(x => x.Id <= 0 || string.IsNullOrEmpty(x.Caption))) throw new InvalidDataException("Invalid type directory page."); }
-    /// <summary>Executes a separately confirmed immutable share request, never a work or ownership transfer.</summary>
+    /// <summary>Выполняет отдельно подтверждённый неизменный запрос совместного доступа, не передавая работу или владение.</summary>
     public Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request, CancellationToken token) => Run("Catalog.Share", ct =>
     {
         ValidateContext(request.Path, request.Preferences);
@@ -250,7 +250,7 @@ public sealed partial class CatalogBrowser(ICatalogReader reader, ILookupReader 
     { ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(preferences); if (!preferences.Accepts(path)) throw new ArgumentException("Путь не соответствует текущей группировке каталога."); }
     private static void ValidatePage(CatalogDocumentPage result, PageRequest page)
     { if (result.Items.Count > page.Size || result.Items.Any(x => x.DocumentId <= 0) || result.Items.Select(x => x.DocumentId).Distinct().Count() != result.Items.Count) throw new InvalidDataException("Invalid catalog document page."); }
-    /// <summary>Owns only the dependency deadline; caller lifetime and provider errors remain observable.</summary>
+    /// <summary>Управляет только сроком обращения к зависимости; срок жизни вызывающей стороны и ошибки поставщика остаются наблюдаемыми.</summary>
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var timer = new CancellationTokenSource(deadline); using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, timer.Token);

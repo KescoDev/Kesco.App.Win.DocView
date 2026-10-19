@@ -6,28 +6,28 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Borrowed common editor owner for an actual unarchived fax; no archive OwnerKey/DocId/ImageId exists.</summary>
+/// <summary>Заимствованный общий владелец редактора реального неархивированного факса; архивных OwnerKey, DocId и ImageId нет.</summary>
 public sealed class DocumentAcquisitionEditingOwner : IDocumentEditingDraftOwner
 {
     internal DocumentEditingSession Session { get; }
-    /// <summary>Original immutable source facts/descriptor, distinct from later prepared edited output.</summary>
+    /// <summary>Исходные неизменные сведения и описание источника, отдельные от позднее подготовленного отредактированного результата.</summary>
     public AcquiredFaxDocumentSaveSource Source { get; }
-    /// <summary>Exact private draft identity shared by main/separate acquisition views.</summary>
+    /// <summary>Точный закрытый идентификатор черновика, общий для основного и отдельного представлений получения.</summary>
     public Guid DraftId => Session.DraftId;
-    /// <summary>Owner lifetime; views link it but never cancel or dispose the shared session themselves.</summary>
+    /// <summary>Срок жизни владельца; представления связывают его со своей работой, но не отменяют и не освобождают общий сеанс самостоятельно.</summary>
     public CancellationToken Lifetime => Session.Lifetime;
     internal DocumentAcquisitionEditingOwner(AcquiredFaxDocumentSaveSource source, DocumentEditingSession session)
     { Source = source; Session = session; }
-    /// <summary>Runs a typed page action in the established source-authority checked editing queue.</summary>
+    /// <summary>Выполняет типизированное действие страницы в существующей очереди редактирования с проверкой полномочий источника.</summary>
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => Session.ExecuteAsync(request, token);
-    /// <summary>Lends a coalesced snapshot subscription; caller owns only its registration.</summary>
+    /// <summary>Предоставляет подписку с объединением снимков; вызывающая сторона владеет только своей регистрацией.</summary>
     public DocumentEditingSubscription Subscribe() => Session.Subscribe();
 }
 
-/// <summary>Only Available returns a borrowed registered acquisition owner; denial grants no private source lease.</summary>
+/// <summary>Только Available возвращает заимствованного зарегистрированного владельца получения; отказ не предоставляет закрытого источника.</summary>
 public sealed record DocumentAcquisitionEditingOpenResult(DocumentEditingAvailability Availability, DocumentAcquisitionEditingOwner? Owner = null);
 
-/// <summary>Shared source-GUID acquisition drafts under the root editing lifetime, independent of archived image keys.</summary>
+/// <summary>Общие черновики получения по GUID источника под корневым сроком редактирования, независимые от ключей архивных изображений.</summary>
 /// <remarks>One consumer/sixteen waiting jobs, at most eight drafts. Open/conditional close includes wait in a
 /// five-minute deadline; page work remains on each existing session queue. Parent close admission fences new
 /// opens, then requests clean group closure before marking the combined registry disposed. A refused close
@@ -49,7 +49,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
     private bool stopping, disposed;
     private Task? shutdown;
 
-    /// <summary>Starts one observed consumer; root must bind this group once before exposing acquisition views.</summary>
+    /// <summary>Запускает одного наблюдаемого потребителя; корень должен однократно связать эту группу до открытия представлений получения.</summary>
     public DocumentAcquisitionEditingOwners(DocumentEditingOwnerRegistry parent, DocumentAcquisitionEditingSessionFactory factory,
         ILogger<DocumentAcquisitionEditingOwners> logger)
     {
@@ -57,13 +57,13 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger)); consumer = Task.Run(ConsumeAsync);
     }
 
-    /// <summary>Composition-only identity check for the actual root; this grants no archive/database permission.</summary>
+    /// <summary>Проверка идентичности фактического корня только при сборке зависимостей; не предоставляет прав на архив или БД.</summary>
     public bool BelongsTo(DocumentEditingOwnerRegistry parent) => ReferenceEquals(Parent, parent);
-    /// <summary>Bounded local opening/published/closing hint; read without awaiting this queue from a boundary gate.</summary>
+    /// <summary>Ограниченная локальная подсказка открытия, публикации или закрытия; читается на границе допуска без ожидания этой очереди.</summary>
     /// <remarks>Only denies a conflicting unmodified source save. It is not authority or a cross-process claim.</remarks>
     public bool IsSourceOccupied(Guid sourceId) => Volatile.Read(ref occupiedSources).Contains(sourceId);
 
-    /// <summary>Gets one exact shared source draft or opens its independently inspected working copy once.</summary>
+    /// <summary>Получает один точный общий черновик источника либо однократно открывает его независимо проверенную рабочую копию.</summary>
     public Task<DocumentAcquisitionEditingOpenResult> GetOrOpenAsync(AcquiredFaxDocumentSaveSource source, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(source); source.Validate();
@@ -94,7 +94,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         }, token, allowParentClose: false);
     }
 
-    /// <summary>Conditionally closes exact current revision; dirty/stale/unknown state requires an explicit new decision.</summary>
+    /// <summary>Условно закрывает точную текущую версию; изменённое, устаревшее или неизвестное состояние требует нового явного решения.</summary>
     public Task<EditingRequestResult> CloseAsync(AcquiredFaxDocumentSaveSource source, long expectedRevision,
         bool discardDraft, CancellationToken token)
     {
@@ -102,7 +102,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         return Enqueue("Close", source.SourceId, ct => CloseCoreAsync(source, expectedRevision, discardDraft, ct), token, allowParentClose: true);
     }
 
-    /// <summary>Registry-only exact draft transfer serialized with open/close; receiver owns new output before validation.</summary>
+    /// <summary>Передаёт точный черновик только через реестр последовательно с открытием и закрытием; получатель владеет новым результатом до проверки.</summary>
     /// <remarks>Called by B13 preparation. The session's page queue serializes actual graph/revision and owns source
     /// borrowing through codec exit. This registry queue keeps close behind transfer; no draft reopen or checkpoint.</remarks>
     internal Task<IEditingArtifactLease> PrepareSaveOutputAsync(DocumentSaveRequest request, IDocumentSaveArtifactReceiver receiver, CancellationToken token)
@@ -127,14 +127,14 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         }, token, allowParentClose: false);
     }
 
-    /// <summary>Parent-only clean closure behind accepted openings; queue stays alive after refusal or successful group closure.</summary>
+    /// <summary>Закрытие чистого состояния только родителем после принятых открытий; очередь остаётся работоспособной после отказа и успешного закрытия группы.</summary>
     internal Task CloseCleanDraftsAsync(CancellationToken token)
     {
         lock (admissionSync) if (disposed) return Task.CompletedTask;
         return PublishControlAsync(token);
     }
 
-    /// <summary>Root control waits for a bounded queue slot while normal producer admission uses immediate Busy.</summary>
+    /// <summary>Корневое управление ожидает место в ограниченной очереди, тогда как обычный исполнитель немедленно получает Busy.</summary>
     private async Task PublishControlAsync(CancellationToken token)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
@@ -144,7 +144,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         await job.Completion.Task.ConfigureAwait(false);
     }
 
-    /// <summary>All accepted callers observe completion; no dependency or cancellation callback runs under admission lock.</summary>
+    /// <summary>Все принятые вызовы наблюдают завершение; зависимости и обработчики отмены не выполняются под блокировкой допуска.</summary>
     private Task<T> Enqueue<T>(string operation, Guid sourceId, Func<CancellationToken, Task<T>> action,
         CancellationToken token, bool allowParentClose)
     {
@@ -158,7 +158,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         }
     }
 
-    /// <summary>Single consumer owns finite queue work/error/logging; no private source data is emitted.</summary>
+    /// <summary>Единственный потребитель управляет ограниченной работой очереди, ошибками и журналом; закрытые данные источника не выводятся.</summary>
     private async Task ConsumeAsync()
     {
         await foreach (var job in queue.Reader.ReadAllAsync().ConfigureAwait(false))
@@ -192,7 +192,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         }
     }
 
-    /// <summary>Session close comparison is serialized with edits; removal follows actual session/resource drain.</summary>
+    /// <summary>Сравнение при закрытии сеанса выполняется последовательно с правками; удаление следует за фактическим завершением сеанса и освобождением ресурсов.</summary>
     private async Task<EditingRequestResult> CloseCoreAsync(AcquiredFaxDocumentSaveSource source, long revision, bool discard, CancellationToken token)
     {
         if (!owners.TryGetValue(source.SourceId, out var owner)) return new(EditingRequestOutcome.Closed);
@@ -206,7 +206,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         Volatile.Write(ref occupiedSources, occupiedSources.Remove(source.SourceId)); return result;
     }
 
-    /// <summary>Never silently discards dirty/unknown state; changed revision refuses the compound root close.</summary>
+    /// <summary>Не отбрасывает изменённое или неизвестное состояние незаметно; смена версии отклоняет составное закрытие корня.</summary>
     private async Task CloseCleanCoreAsync(CancellationToken token)
     {
         foreach (var owner in owners.Values.ToArray())
@@ -220,11 +220,11 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         }
     }
 
-    /// <summary>Compares stable business capture; incidental reread correlation GUID does not fork an existing draft.</summary>
+    /// <summary>Сравнивает устойчивые предметные данные; случайный GUID связи повторного чтения не создаёт новый черновик.</summary>
     internal static bool SameSource(AcquiredFaxDocumentSaveSource first, AcquiredFaxDocumentSaveSource second) =>
         first.SourceId == second.SourceId && first.Artifact == second.Artifact && first.Capture.Facts == second.Capture.Facts;
 
-    /// <summary>Closes admission/drains clean owners then stops consumer; dirty refusal keeps queue usable for explicit decisions.</summary>
+    /// <summary>Закрывает допуск, дожидается чистых владельцев и останавливает потребителя; отказ из-за правок сохраняет очередь для явных решений.</summary>
     public ValueTask DisposeAsync()
     {
         TaskCompletionSource completion;
@@ -248,7 +248,7 @@ public sealed class DocumentAcquisitionEditingOwners : IAsyncDisposable
         catch (Exception error) { lock (admissionSync) stopping = false; completion.TrySetException(error); }
     }
 
-    /// <summary>Private typed task ownership; captured source data stays in closures, not diagnostics.</summary>
+    /// <summary>Закрытое типизированное владение задачей; зафиксированные данные источника остаются в замыканиях, а не диагностике.</summary>
     private abstract class Job(string operation, Guid sourceId, CancellationToken token)
     {
         internal string Operation { get; } = operation;

@@ -1,12 +1,12 @@
 namespace DocView.Application;
 
-/// <summary>Finite non-database budget; actual SQL phases retain their independent command and connection timeouts.</summary>
+/// <summary>Ограничивает время вне БД; фактические фазы SQL сохраняют самостоятельные сроки команд и соединения.</summary>
 /// <remarks>SQL admission suspends only registered automatic timers, never caller/lifetime cancellation.
 /// Remaining non-SQL time resumes after resource cleanup. Ordinary codec/browser/IPC timers are unchanged.
 /// This additive scope lets nested application budgets exclude the same SQL phase without changing database APIs.</remarks>
 public sealed class DatabaseAwareDeadline : IDisposable
 {
-    /// <summary>Default SQL execution timeout, independent of connection establishment.</summary>
+    /// <summary>Время ожидания выполнения SQL по умолчанию, независимое от установления соединения.</summary>
     public const int CommandTimeoutSeconds = 120;
     private static readonly AsyncLocal<DatabaseAwareDeadline?> Ambient = new();
     private readonly DatabaseAwareDeadline? parent;
@@ -18,11 +18,11 @@ public sealed class DatabaseAwareDeadline : IDisposable
     private long started;
     private int suspensions;
     private bool disposed, expired;
-    /// <summary>Automatic non-SQL deadline token; caller tokens are linked independently by the owning operation.</summary>
+    /// <summary>Автоматический токен срока вне SQL; владелец операции отдельно связывает токены вызывающей стороны.</summary>
     public CancellationToken Token => source.Token;
-    /// <summary>True after the non-SQL budget expired.</summary>
+    /// <summary>Признак истечения срока вне SQL.</summary>
     public bool IsCancellationRequested => source.IsCancellationRequested;
-    /// <summary>Starts a bounded local budget. Queued owners can activate the captured context in their consumer.</summary>
+    /// <summary>Запускает ограниченный локальный отсчёт; владелец очереди может активировать зафиксированный контекст в обработчике.</summary>
     public DatabaseAwareDeadline(TimeSpan timeout, TimeProvider? timeProvider = null, bool activate = true)
     {
         if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromMilliseconds(uint.MaxValue - 1d)) throw new ArgumentOutOfRangeException(nameof(timeout));
@@ -35,10 +35,10 @@ public sealed class DatabaseAwareDeadline : IDisposable
         lock (sync) { if (disposed || expired || suspensions != 0) return; expired = true; }
         try { source.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { /* Cancellation still reaches every subscriber; observer failure cannot escape a timer thread. */ }
     }
-    /// <summary>Activates a previously captured queue budget for this async flow and restores its predecessor on exit.</summary>
+    /// <summary>Активирует ранее зафиксированный срок очереди в текущем асинхронном потоке и восстанавливает предыдущий при выходе.</summary>
     public IDisposable Activate()
     { var previous = Ambient.Value; Ambient.Value = this; return new Restore(previous); }
-    /// <summary>Called by the executor before SQL admission; all registered parent timers resume after actual SQL cleanup.</summary>
+    /// <summary>Вызывается исполнителем до допуска SQL; все зарегистрированные родительские таймеры возобновляются после фактического освобождения SQL-ресурсов.</summary>
     public static IDisposable SuspendForDatabase()
     {
         var scopes = new List<DatabaseAwareDeadline>();
@@ -68,7 +68,7 @@ public sealed class DatabaseAwareDeadline : IDisposable
         }
         if (cancel) try { source.Cancel(); } catch (ObjectDisposedException) { } catch (AggregateException) { }
     }
-    /// <summary>Stops this timer; does not cancel the user's separate lifetime or any other operation.</summary>
+    /// <summary>Останавливает этот таймер; не отменяет отдельный срок жизни пользователя и другие операции.</summary>
     public void Dispose()
     {
         lock (sync) { if (disposed) return; disposed = true; timer.Dispose(); }

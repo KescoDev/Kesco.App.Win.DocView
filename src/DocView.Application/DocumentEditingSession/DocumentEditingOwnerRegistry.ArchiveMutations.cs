@@ -7,7 +7,7 @@ public sealed partial class DocumentEditingOwnerRegistry
     // Protects absence of the exact image's draft while deletion is awaited; admissions use the same registry gate.
     private readonly Dictionary<int, TaskCompletionSource> archiveMutationReservations = [];
 
-    /// <summary>Protects only the exact published source draft during standalone full-image replacement dispatch.</summary>
+    /// <summary>Защищает только точный опубликованный исходный черновик при самостоятельной отправке полной замены изображения.</summary>
     /// <remarks>The immutable output has already transferred to save preparation. The stand boundary owns
     /// this finite lease until its actual dispatch outcome; source dirty/history state is retained, never
     /// checkpointed. No missing/different/retiring source may be reopened or substituted. Stamp/preparation,
@@ -36,7 +36,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         return new ImageDeletionReservation(this, imageId, completion);
     }
 
-    /// <summary>Reserves an owner-free image for B13 deletion; an active/opening/retiring draft requires explicit user closure first.</summary>
+    /// <summary>Резервирует изображение без владельца для удаления; действующий, открывающийся или завершающийся черновик сначала требует явного закрытия пользователем.</summary>
     /// <remarks>Used by the root's DocumentImageDeletionService(DIV-127). No source read, implicit discard or
     /// dependency await holds the gate. At most eight reservations; shutdown observes release before disposing
     /// the registry. Caller owns/disposes the returned lease only after the provider has observed its outcome.</remarks>
@@ -45,11 +45,11 @@ public sealed partial class DocumentEditingOwnerRegistry
         request.Validate(); return await ReserveArchiveImageWriteAsync(request.ImageId, token).ConfigureAwait(false);
     }
 
-    /// <summary>Protects owner-free original-image replacement for the separate remainder workflow(DIV-130).</summary>
+    /// <summary>Защищает замену исходного изображения без владельца для отдельной операции с остатком.</summary>
     internal Task<IAsyncDisposable> ReserveRemainderReplacementAsync(DocumentEditingAccess current, CancellationToken token) =>
         ReserveArchiveImageWriteAsync(current.Image.ImageId, token);
 
-    /// <summary>Reserves all captured native mutation images together; open drafts are refused without implicit discard.</summary>
+    /// <summary>Совместно резервирует все зафиксированные изображения реального изменения; открытые черновики отклоняются без неявного отбрасывания.</summary>
     public async Task<IAsyncDisposable> ReserveNativeArchiveMutationAsync(NativeArchiveMutationRequest request, CancellationToken token)
     {
         request.Validate(); var images = request.First.Images.Concat(request.Second?.Images ?? []).Select(image => image.ImageId).Distinct().ToArray();
@@ -67,7 +67,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         return new PrintedReplacementReservation(this, images, marker);
     }
 
-    /// <summary>Reserves absence of all affected printed-form editors atomically before the stand's one file dispatch.</summary>
+    /// <summary>Атомарно резервирует отсутствие всех затрагиваемых редакторов печатных форм перед единственной отправкой файла на стенде.</summary>
     /// <remarks>DIV-131. Root save boundary supplies actual full facts from its own namespace. Busy never
     /// discards drafts or waits for a hidden user choice. At most8 image markers; caller holds/disposes
     /// the lease after actual dispatch outcome. Shutdown observes the group only after every marker releases.</remarks>
@@ -90,7 +90,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         return new PrintedReplacementReservation(this, images, completion);
     }
 
-    /// <summary>Releases one exact group under the shared gate before completing its single shutdown observation.</summary>
+    /// <summary>Освобождает одну точную группу под общей блокировкой до завершения её единственного наблюдения закрытия.</summary>
     private async Task ReleasePrintedReplacementAsync(int[] images, TaskCompletionSource marker)
     {
         await gate.WaitAsync().ConfigureAwait(false);
@@ -105,7 +105,7 @@ public sealed partial class DocumentEditingOwnerRegistry
         marker.TrySetResult();
     }
 
-    /// <summary>One idempotent asynchronous group release, published before callbacks can reenter disposal.</summary>
+    /// <summary>Одно идемпотентное асинхронное освобождение группы, опубликованное до возможного повторного входа из обработчиков.</summary>
     private sealed class PrintedReplacementReservation(DocumentEditingOwnerRegistry owner, int[] images, TaskCompletionSource marker) : IAsyncDisposable
     {
         // Protects the shared release task; no registry callbacks execute under this lock.

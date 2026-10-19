@@ -2,24 +2,24 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Original distinct document, electronic-data and master transfer workflows.</summary>
+/// <summary>Исходные отдельные операции с документом, электронными данными и передачей через master.</summary>
 public enum NativeArchiveMutationKind
 {
-    /// <summary>Original master whole-document deletion with replacement -1.</summary>
+    /// <summary>Исходное удаление документа целиком через master с заменой -1.</summary>
     DocumentDelete,
-    /// <summary>Original electronic-data delete, or explicitly confirmed whole-document branch.</summary>
+    /// <summary>Исходное удаление электронных данных либо явно подтверждённая ветвь удаления документа целиком.</summary>
     ElectronicFormDelete,
-    /// <summary>Original properties-dialog merge and master transfer.</summary>
+    /// <summary>Исходное объединение из окна свойств и передача через master.</summary>
     Merge
 }
 
-/// <summary>Full immutable confirmed native targets; never a current UI selection or physical-file cleanup permission.</summary>
+/// <summary>Полные неизменные подтверждённые реальные цели; не текущий выбор интерфейса и не разрешение очистки физических файлов.</summary>
 public sealed record NativeArchiveMutationRequest(Guid OperationId, NativeArchiveMutationKind Kind, DocumentMergeFacts First,
     DocumentMergeFacts? Second = null, DocumentMergePlan? Merge = null, bool WholeDocumentConfirmed = false)
 {
-    /// <summary>Actual source whole-document branch; mixed ordinary/printed images do not become client deletions.</summary>
+    /// <summary>Фактическая исходная ветвь работы с целым документом; смешанные обычные и печатные изображения не превращаются в клиентское удаление.</summary>
     public bool DeletesWholeDocument => Kind == NativeArchiveMutationKind.DocumentDelete || Kind == NativeArchiveMutationKind.ElectronicFormDelete && First.Images.All(image => image.IsPrinted);
-    /// <summary>Checks identity and exact source merge choices before reads or effects.</summary>
+    /// <summary>Проверяет идентификаторы и точный исходный выбор объединения до чтения и изменений.</summary>
     public void Validate()
     {
         if (OperationId == Guid.Empty || !Enum.IsDefined(Kind) || First is null || First.Origin is SimulatorDocumentContext)
@@ -37,14 +37,14 @@ public sealed record NativeArchiveMutationRequest(Guid OperationId, NativeArchiv
                 throw new ArgumentException("Uncaptured merge choice.");
         }
     }
-    /// <summary>Private document descriptions and metadata never enter accidental logs.</summary>
+    /// <summary>Закрытые описания документов и метаданные не должны случайно попадать в журнал.</summary>
     public override string ToString() => nameof(NativeArchiveMutationRequest);
 }
 
-/// <summary>Original provider response plus independently read postconditions; no physical cleanup or full external inventory claim.</summary>
+/// <summary>Исходный ответ поставщика и независимо прочитанные итоговые условия; не подтверждает физическую очистку и полный перечень внешних передач.</summary>
 public sealed record NativeArchiveMutationReceipt(NativeArchiveMutationRequest Request, DocumentMergeFacts? Remaining)
 {
-    /// <summary>Checks the source branch, exact surviving identity and observed content without inventing server-owned transfer rows.</summary>
+    /// <summary>Проверяет исходную ветвь, точный оставшийся идентификатор и наблюдаемое содержимое, не выдумывая серверные строки передачи.</summary>
     public void Validate()
     {
         Request.Validate(); Remaining?.Validate();
@@ -70,37 +70,37 @@ public sealed record NativeArchiveMutationReceipt(NativeArchiveMutationRequest R
     public override string ToString() => nameof(NativeArchiveMutationReceipt);
 }
 
-/// <summary>Closed original-boundary observations; Unknown never permits automatic mutation replay.</summary>
+/// <summary>Замкнутый набор наблюдений исходной границы; Unknown никогда не разрешает автоматическое повторение изменений.</summary>
 public enum NativeArchiveMutationOutcome
 {
-    /// <summary>Refused before any mutation dispatch.</summary>
+    /// <summary>Отказ до отправки любого изменения.</summary>
     Rejected,
-    /// <summary>Original server normal response and retained observable postconditions; external transfer inventory is server-owned.</summary>
+    /// <summary>Нормальный исходный ответ сервера и сохранённые наблюдаемые итоговые условия; перечень внешних передач принадлежит серверу.</summary>
     ServerConfirmed,
-    /// <summary>At least one original effect may have committed; only exact historical recovery is allowed.</summary>
+    /// <summary>Хотя бы одно исходное действие могло зафиксироваться; разрешено только точное историческое восстановление.</summary>
     Unknown
 }
 
-/// <summary>One observation of the captured operation, distinct from electronic-form navigation or Save receipts.</summary>
+/// <summary>Одно наблюдение зафиксированной операции, отдельное от навигации электронной формы и квитанций Save.</summary>
 public sealed record NativeArchiveMutationResult(Guid OperationId, NativeArchiveMutationOutcome Outcome,
     DocumentSaveIssue Issue, NativeArchiveMutationReceipt? Receipt = null);
 
-/// <summary>Source-compatible bounded SQL adapter; owns no physical files or retry.</summary>
+/// <summary>Ограниченный SQL-адаптер, совместимый с источником; не владеет физическими файлами и повторными попытками.</summary>
 public interface INativeArchiveMutationRepository
 {
-    /// <summary>Full authorized captured-scope facts, null after disappearance or revocation.</summary>
+    /// <summary>Полные разрешённые сведения зафиксированной области; null при исчезновении или отзыве доступа.</summary>
     Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token);
-    /// <summary>Read-only full-baseline and original dependency/history guards; not atomic SQL CAS.</summary>
+    /// <summary>Чтение полного исходного состояния и исходные проверки зависимостей и истории; не атомарное сравнение с заменой в SQL.</summary>
     Task<DocumentSaveIssue> CheckAsync(NativeArchiveMutationRequest request, CancellationToken token);
-    /// <summary>Runs the original selected branch once; failures may follow partial commits.</summary>
+    /// <summary>Однократно выполняет исходную выбранную ветвь; ошибки возможны после частичной фиксации.</summary>
     Task ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token);
 }
 
-/// <summary>Opaque current-user protected intent/receipt in the existing filesystem journal.</summary>
+/// <summary>Непрозрачное намерение или квитанция в существующем файловом журнале, защищённые для текущего пользователя.</summary>
 public sealed record NativeArchiveMutationEntry(Guid OperationId, long Revision, int ActorId, int DocumentId,
     NativeArchiveMutationKind Kind, string Fingerprint, string ProtectedState, string Phase, string RecordKind = "NativeArchiveMutation.v1")
 {
-    /// <summary>Validates bounded private record shape; application validates encrypted identity separately.</summary>
+    /// <summary>Проверяет ограниченную структуру закрытой записи; приложение отдельно проверяет зашифрованную идентичность.</summary>
     public void Validate()
     {
         if (OperationId == Guid.Empty || Revision < 0 || ActorId <= 0 || DocumentId <= 0 || !Enum.IsDefined(Kind) ||
@@ -113,24 +113,24 @@ public sealed record NativeArchiveMutationEntry(Guid OperationId, long Revision,
     public override string ToString() => nameof(NativeArchiveMutationEntry);
 }
 
-/// <summary>Additional typed records over the existing private worker journal; no new directory/protocol/lease.</summary>
+/// <summary>Дополнительные типизированные записи существующего закрытого журнала рабочего процесса; без нового каталога, протокола и заимствования.</summary>
 public interface INativeArchiveMutationJournal
 {
-    /// <summary>Reads the exact original mutation record.</summary>
+    /// <summary>Читает точную исходную запись изменения.</summary>
     Task<NativeArchiveMutationEntry?> ReadMutationAsync(Guid operationId, CancellationToken token);
-    /// <summary>Conditionally persists one monotonic phase before dispatch or after independently observed response.</summary>
+    /// <summary>Условно сохраняет одну поступательную фазу до отправки или после независимо наблюдаемого ответа.</summary>
     Task WriteMutationAsync(NativeArchiveMutationEntry entry, long? expectedRevision, CancellationToken token);
 }
 
-/// <summary>Finite native mutation and exact historical recovery contract, independent of shared shell composition.</summary>
+/// <summary>Контракт реального изменения с ограниченным сроком и точного исторического восстановления, независимый от общей сборки оболочки.</summary>
 public interface INativeArchiveMutationWorkflow
 {
-    /// <summary>Reads the actor-bound encrypted original capture after restart; grants historical recovery only, never new write authority.</summary>
+    /// <summary>После перезапуска читает исходные зашифрованные данные, привязанные к исполнителю; разрешает только историческое восстановление, не новую запись.</summary>
     Task<NativeArchiveMutationRequest?> ReadRetainedRequestAsync(Guid operationId, CancellationToken token);
-    /// <summary>Reads full current authority through the captured document scope.</summary>
+    /// <summary>Читает полные текущие полномочия через зафиксированную область документа.</summary>
     Task<DocumentMergeFacts?> ReadAsync(DocumentReadContext origin, int documentId, CancellationToken token);
-    /// <summary>Submits a confirmed immutable target once; uncertain history is never replayed.</summary>
+    /// <summary>Однократно отправляет подтверждённую неизменную цель; неопределённая история не воспроизводится повторно.</summary>
     Task<NativeArchiveMutationResult> ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token);
-    /// <summary>Reads the exact retained historical request/result without effects.</summary>
+    /// <summary>Читает точные сохранённые исторические запрос и результат без побочных эффектов.</summary>
     Task<NativeArchiveMutationResult?> RecoverAsync(Guid operationId, CancellationToken token);
 }

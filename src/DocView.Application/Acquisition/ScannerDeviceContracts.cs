@@ -1,30 +1,30 @@
 namespace DocView.Application;
 
-/// <summary>Explicit scanner feed selection; Default retains the observed device configuration.</summary>
+/// <summary>Явный выбор подачи сканера; Default сохраняет обнаруженную настройку устройства.</summary>
 public enum ScannerFeedMode
 {
-    /// <summary>Do not change the device's selected source or ordering.</summary>
+    /// <summary>Не меняет выбранный источник устройства и порядок страниц.</summary>
     Default,
-    /// <summary>Acquire one flatbed image.</summary>
+    /// <summary>Получает одно изображение с планшета.</summary>
     Flatbed,
-    /// <summary>Acquire feeder pages in device order.</summary>
+    /// <summary>Получает страницы из податчика в порядке устройства.</summary>
     Feeder,
-    /// <summary>Acquire feeder front/back pages in front-first order, only if supported.</summary>
+    /// <summary>Получает лицевую и оборотную стороны из податчика, начиная с лицевой, только при поддержке устройства.</summary>
     DuplexFrontFirst
 }
 
-/// <summary>Private device identity displayed only in the scanner chooser.</summary>
+/// <summary>Закрытый идентификатор устройства, отображаемый только при выборе сканера.</summary>
 public sealed record ScannerDevice(string Id, string Name)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(ScannerDevice);
 }
 
-/// <summary>Explicit bounded scan capture. Null DPI preserves driver resolution; no legacy DPI is invented.</summary>
+/// <summary>Явный запрос сканирования с ограничениями. При null в DPI сохраняется разрешение драйвера; значение исходной реализации не выдумывается.</summary>
 public sealed record ScannerCapture(string DeviceId, string ItemId, int MaximumPages,
     ScannerFeedMode Feed = ScannerFeedMode.Default, int? DpiX = null, int? DpiY = null)
 {
-    /// <summary>Rejects malformed or unbounded requests before device interaction.</summary>
+    /// <summary>Отклоняет неверные запросы и превышение ограничений до обращения к устройству.</summary>
     public bool IsValid() => DeviceId is { Length: > 0 and <= 1024 } && ItemId is { Length: > 0 and <= 1024 }
         && MaximumPages is > 0 and <= 100 && Enum.IsDefined(Feed)
         && (DpiX is null || DpiX is >= 50 and <= 2400) && (DpiY is null || DpiY is >= 50 and <= 2400)
@@ -34,36 +34,36 @@ public sealed record ScannerCapture(string DeviceId, string ItemId, int MaximumP
     public override string ToString() => nameof(ScannerCapture);
 }
 
-/// <summary>A transfer item's actual device identity and current device settings.</summary>
+/// <summary>Фактический идентификатор и текущие настройки устройства для элемента передачи.</summary>
 public sealed record ScannerItem(string Id, string Name, int? DpiX, int? DpiY, bool CanSelectFeed)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(ScannerItem);
 }
 
-/// <summary>Safe result metadata for one private TIFF transfer; pages preserve driver order.</summary>
+/// <summary>Безопасные метаданные результата одной закрытой передачи TIFF; страницы сохраняют порядок драйвера.</summary>
 public sealed record ScannerTransferFile(string Name, int FirstPage, int PageCount, long Bytes)
 {
     /// <inheritdoc />
     public override string ToString() => nameof(ScannerTransferFile);
 }
 
-/// <summary>Explicit device boundary; acquisition is separate from device discovery and archive import.</summary>
+/// <summary>Явная граница устройства; получение страниц отделено от обнаружения устройств и импорта в архив.</summary>
 public interface IScannerDeviceAdapter
 {
-    /// <summary>Enumerates scanners without starting a capture.</summary>
+    /// <summary>Перечисляет сканеры, не начиная сканирование.</summary>
     ValueTask<IReadOnlyList<ScannerDevice>> ListAsync(CancellationToken token);
-    /// <summary>Reads the selected device's transfer items and defaults.</summary>
+    /// <summary>Читает элементы передачи и настройки выбранного устройства по умолчанию.</summary>
     ValueTask<IReadOnlyList<ScannerItem>> ReadItemsAsync(string deviceId, CancellationToken token);
-    /// <summary>Captures one complete ordered batch; cancellation/error never returns implicit partial success.</summary>
+    /// <summary>Получает полный упорядоченный набор; отмена или ошибка не превращаются в неявный частичный успех.</summary>
     ValueTask<IScannerCaptureBatch> CaptureAsync(ScannerCapture request, CancellationToken token);
 }
 
-/// <summary>Acquired output owner retained through explicit review/import; no automatic archive mutation.</summary>
+/// <summary>Владеет полученным результатом до явного просмотра или импорта; архив автоматически не изменяет.</summary>
 public interface IScannerCaptureBatch : IAsyncDisposable
 {
-    /// <summary>Device transfer order, independent of the directory's display sorting.</summary>
+    /// <summary>Порядок передачи устройства, независимый от сортировки отображаемого каталога.</summary>
     IReadOnlyList<ScannerTransferFile> Files { get; }
-    /// <summary>Read holds borrowed by existing incoming/save workflows.</summary>
+    /// <summary>Удерживаемые для чтения источники, заимствуемые существующими операциями приёма и сохранения.</summary>
     IIncomingFileSource Source { get; }
 }

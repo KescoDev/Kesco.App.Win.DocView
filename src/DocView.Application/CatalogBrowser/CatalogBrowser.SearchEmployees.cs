@@ -2,17 +2,17 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Historical employee criteria reads, isolated from B06 send eligibility and external HTML selection.</summary>
+/// <summary>Читает исторические критерии сотрудников отдельно от проверки возможности отправки и внешнего выбора через HTML.</summary>
 public sealed partial class CatalogBrowser
 {
-    /// <summary>Reads one bounded name-expression page; the caller retains the original input separately.</summary>
+    /// <summary>Читает одну ограниченную страницу по выражению имени; вызывающая сторона отдельно сохраняет исходный ввод.</summary>
     public Task<LookupPage> SearchEmployeesAsync(string text, PageRequest page, CancellationToken token) => Run("Catalog.SearchEmployees", async ct =>
     {
         var expression = new EmployeeSearch(text, preserveLiterals: true);
         var result = await SearchEmployees.ReadSearchEmployeesAsync(expression, page, ct).ConfigureAwait(false);
         ValidateTypeNames(result.Items, page.Size); return result;
     }, token);
-    /// <summary>Resolves only captured viewport IDs under a single read deadline; unknown IDs remain in the caller's draft.</summary>
+    /// <summary>Разрешает только зафиксированные видимые идентификаторы в пределах одного срока чтения; неизвестные остаются в черновике вызывающей стороны.</summary>
     public Task<IReadOnlyList<LookupEntry>> SearchEmployeeNamesAsync(IReadOnlyList<int> ids, CancellationToken token) => Run("Catalog.SearchEmployeeNames", async ct =>
     {
         var captured = ids.ToArray();

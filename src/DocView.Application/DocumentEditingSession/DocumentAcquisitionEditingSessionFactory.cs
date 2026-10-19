@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Creates the existing private editor from an actual unarchived fax source, without any archive metadata placeholders.</summary>
+/// <summary>Создаёт существующий закрытый редактор по реальному источнику неархивированного факса, без подставных архивных метаданных.</summary>
 /// <remarks>Caller/registered owner must await and own any returned session. Two-minute preparation deadline;
 /// authority → fresh source lease → exact inspection → authority → transfer. Graph construction is CPU work
 /// offloaded from UI. No SQL/write, source deletion, private-copy replay, dirty checkpoint or save is performed.
@@ -21,7 +21,7 @@ public sealed class DocumentAcquisitionEditingSessionFactory
     private readonly ILogger<DocumentEditingSession> sessionLogger;
     private readonly EditingRenditionCache renditionCache = new(new DocumentFullPageCacheOptions(Enabled: false));
 
-    /// <summary>Borrows exact acquisition authority and existing worker-backed editing ports; construction performs no IO.</summary>
+    /// <summary>Заимствует точные полномочия получения и существующие интерфейсы редактирования через рабочий процесс; создание объекта не выполняет ввод-вывод.</summary>
     public DocumentAcquisitionEditingSessionFactory(IFaxAcquisitionEditingAuthorityReader authority, IDocumentSaveFaxSourceReader sources,
         IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
         IEditingAnnotationAuthorReader authors, ILogger<DocumentAcquisitionEditingSessionFactory> logger, ILogger<DocumentEditingSession> sessionLogger)
@@ -36,7 +36,7 @@ public sealed class DocumentAcquisitionEditingSessionFactory
         this.sessionLogger = sessionLogger ?? throw new ArgumentNullException(nameof(sessionLogger));
     }
 
-    /// <summary>Transfers a clean exact-source session only after independent working inspection and current authority recheck.</summary>
+    /// <summary>Передаёт чистый сеанс точного источника только после независимой проверки рабочей копии и повторной проверки текущих полномочий.</summary>
     /// <remarks>Cancellation/error before transfer disposes only the newly owned working lease. Once constructed,
     /// the caller owns the session even if cancellation arrives later. Full-page caching remains disabled.</remarks>
     public async Task<DocumentEditingOpenResult> OpenAsync(AcquiredFaxDocumentSaveSource source, CancellationToken token)

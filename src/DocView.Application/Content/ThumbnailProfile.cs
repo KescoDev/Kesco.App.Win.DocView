@@ -1,6 +1,6 @@
 namespace DocView.Application;
 
-/// <summary>Legacy-sized base thumbnails; the pixel budget retains a complete 1000-page document.</summary>
+/// <summary>Базовые миниатюры прежнего размера; лимит пикселей вмещает весь документ на 1000 страниц.</summary>
 public static class ThumbnailProfile
 {
     public const int Width = 110;

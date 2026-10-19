@@ -3,24 +3,24 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Bounded worker refusal facts used for thumbnail retry admission, without raw paths or native messages.</summary>
+/// <summary>Ограниченные сведения об отказе рабочего процесса для решения о повторе миниатюры, без исходных путей и сообщений нативного кода.</summary>
 public sealed class ThumbnailRenderException(string code, PageFailureDiagnostic? diagnostic, string message) : Exception(message)
 {
-    /// <summary>Validated protocol outcome, separate from user-facing text.</summary>
+    /// <summary>Проверенный результат протокола, отделённый от пользовательского текста.</summary>
     public string Code { get; } = code;
-    /// <summary>Validated scalar source/page refusal; never original content.</summary>
+    /// <summary>Проверенные скалярные сведения об отказе источника или страницы; не содержат исходных данных.</summary>
     public PageFailureDiagnostic? Diagnostic { get; } = diagnostic;
 }
 
-/// <summary>Explicit base-only renderer; absence must not silently call the full layered renderer.</summary>
+/// <summary>Явная отрисовка только основы; при её отсутствии нельзя незаметно вызывать полную отрисовку со слоями.</summary>
 public interface IThumbnailImagePageRenderer
 {
-    /// <summary>Reads the authorized base source with the same geometry/integrity checks and no separate overlays.</summary>
+    /// <summary>Читает разрешённую основу с теми же проверками геометрии и целостности, без отдельных наложений.</summary>
     Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token);
 }
-/// <summary>Additive editor port; the shared session owner forwards RenderEditingPage.Purpose here.</summary>
+/// <summary>Дополнительный интерфейс редактора; владелец общего сеанса передаёт сюда RenderEditingPage.Purpose.</summary>
 public interface IEditingThumbnailArtifactRenderer
 {
-    /// <summary>Renders only base-page physical edits; separate source/draft annotations are excluded.</summary>
+    /// <summary>Отрисовывает только физические изменения основы страницы; отдельные исходные и черновые аннотации исключены.</summary>
     Task<PageFrame> RenderThumbnailAsync(IEditingArtifactLease source, EditingPage page, int maxWidth, int maxHeight, CancellationToken token);
 }

@@ -4,10 +4,10 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Shared content-session identity includes the captured origin; document ID alone never merges different authorities.</summary>
+/// <summary>Ключ общего сеанса содержимого включает зафиксированный источник; одного идентификатора документа недостаточно для объединения разных полномочий.</summary>
 public sealed record DocumentSessionKey(DocumentReadContext Context, int DocumentId);
 
-/// <summary>Window lease borrowing one session's content services; the caller owns and asynchronously releases it.</summary>
+/// <summary>Заимствует службы содержимого одного сеанса для окна; вызывающая сторона владеет заимствованием и освобождает его асинхронно.</summary>
 /// <remarks>Viewport state belongs to each presentation controller, not this shared lease. Lifetime cancels on owner release
 /// or registry shutdown. Services/renderer must never be disposed directly by a single window.</remarks>
 public sealed class DocumentViewLease : IAsyncDisposable
@@ -16,18 +16,18 @@ public sealed class DocumentViewLease : IAsyncDisposable
     private readonly CancellationTokenSource lifetime;
     private readonly CancellationToken lifetimeToken;
     private int released;
-    /// <summary>Captured authorized origin and document identity, independent of WPF.</summary>
+    /// <summary>Зафиксированные разрешённый источник и идентификатор документа, независимые от WPF.</summary>
     public DocumentSessionKey Key { get; }
-    /// <summary>Borrowed exact-image catalog shared by the session's consumers.</summary>
+    /// <summary>Заимствованный каталог точных изображений, общий для потребителей сеанса.</summary>
     public DocumentContentCatalog Content { get; }
-    /// <summary>Cancellation propagated by the View to its session requests.</summary>
+    /// <summary>Отмена, передаваемая представлением запросам своего сеанса.</summary>
     public CancellationToken Lifetime => lifetimeToken;
-    /// <summary>Stops this view's current requests immediately; release remains an owned asynchronous operation.</summary>
+    /// <summary>Немедленно останавливает текущие запросы представления; освобождение остаётся отдельной управляемой асинхронной операцией.</summary>
     /// <remarks>Presentation calls on unselection before enqueueing lease teardown. A canceled lease cannot be reused.</remarks>
     public void CancelRequests() { if (Volatile.Read(ref released) == 0) try { lifetime.Cancel(); } catch (ObjectDisposedException) {/* Concurrent release completed. */} }
     internal DocumentViewLease(DocumentSessionRegistry registry, DocumentSessionKey key, DocumentContentCatalog content, CancellationToken token)
     { this.registry = registry; Key = key; Content = content; lifetime = CancellationTokenSource.CreateLinkedTokenSource(token); lifetimeToken = lifetime.Token; }
-    /// <summary>Cancels this View and releases one consumer; the last release drains its session renderer.</summary>
+    /// <summary>Отменяет работу представления и освобождает одного потребителя; последний потребитель дожидается завершения отрисовки сеанса.</summary>
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref released, 1) != 0) return;
@@ -36,7 +36,7 @@ public sealed class DocumentViewLease : IAsyncDisposable
     }
 }
 
-/// <summary>Owns bounded multiwindow document resources and the global active-decoder budget.</summary>
+/// <summary>Владеет ограниченными ресурсами документов нескольких окон и общим лимитом активных декодеров.</summary>
 /// <remarks>Composition owns the registry. Acquire creates one session per exact origin/document and one consumer lease
 /// per window. Last release disposes the renderer, never another window's viewport. Maximum eight live sessions,
 /// sixteen leases per session and two active decodes by default. Factory must allocate a lazy owned adapter;
@@ -63,7 +63,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     // Ensures concurrent shutdown callers await the same complete cleanup, not just the closed flag.
     private readonly object shutdownSync = new();
     private Task? shutdown;
-    /// <summary>Creates a registry with explicit resource budgets and borrowed metadata/location adapters.</summary>
+    /// <summary>Создаёт реестр с явными ограничениями ресурсов и заимствованными адаптерами метаданных и размещения.</summary>
     public DocumentSessionRegistry(IDocumentContentReader reader, IArchiveLocationProvider locations, Func<IImagePageRenderer> factory,
         ILogger<DocumentContentCatalog> logger, int maximumSessions = 8, int maximumLeases = 16, int maximumActiveDecoders = 2,
         DocumentFullPageCacheOptions? fullPageCacheOptions = null, IDocumentPageOverlayComposer? overlays = null, IManagementDiagnostics? management = null)
@@ -76,7 +76,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
         this.overlays = overlays; this.management = management;
     }
 
-    /// <summary>Acquires an owned view lease without loading metadata, pages, browser content or file bytes.</summary>
+    /// <summary>Получает заимствование для представления без загрузки метаданных, страниц, содержимого браузера и байтов файлов.</summary>
     public async Task<DocumentViewLease> AcquireAsync(DocumentSessionKey key, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(key.Context); if (key.DocumentId <= 0) throw new ArgumentOutOfRangeException(nameof(key));
@@ -133,7 +133,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
         await retiring.Retiring!.Task.ConfigureAwait(false);
     }
 
-    /// <summary>Refuses new leases, cancels all consumers and observes renderer cleanup; repeat disposal is harmless.</summary>
+    /// <summary>Отклоняет новые заимствования, отменяет всех потребителей и ожидает освобождения отрисовки; повторное освобождение безопасно.</summary>
     public ValueTask DisposeAsync() { lock (shutdownSync) return new(shutdown ??= ShutdownAsync()); }
     private async Task ShutdownAsync()
     {
@@ -163,7 +163,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
         internal HashSet<DocumentViewLease> Leases { get; } = []; internal TaskCompletionSource? Retiring { get; set; }
     }
 
-    /// <summary>Owns one renderer while borrowing the registry-wide allocation budget and lifetime token.</summary>
+    /// <summary>Владеет одним средством отрисовки, заимствуя общий лимит выделения памяти и токен срока жизни реестра.</summary>
     private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
     {
         public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
