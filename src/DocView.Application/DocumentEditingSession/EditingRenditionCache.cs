@@ -79,8 +79,8 @@ internal sealed class EditingRenditionCache
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid draft cache frame.");
             lock (sync)
             {
-                // Keep one current base rendition per page, as legacy PageModel does.
-                // Repeated edits must not consume the document's retention budget with obsolete transforms.
+                // Сохраняем одно текущее базовое отображение на страницу, как прежний PageModel.
+                // Повторные правки не должны расходовать запас хранения документа на устаревшие преобразования.
                 if (key.Purpose == DocumentRenderPurpose.Thumbnail)
                     foreach (var obsolete in entries.Keys.Where(candidate => candidate.Owner == key.Owner && candidate.Page == key.Page && candidate != key).ToArray())
                         RemoveLocked(obsolete);

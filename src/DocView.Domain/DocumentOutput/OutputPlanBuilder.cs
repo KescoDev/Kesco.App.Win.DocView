@@ -107,13 +107,13 @@ public static class OutputPlanBuilder
             if (!current.Rights.Allows(selection.Transport)) { denied++; firstDenied ??= captured.ItemId; }
             if (!current.SupportedTransports.Allows(selection.Transport)) firstUnsupported ??= captured.ItemId;
         }
-        // Rights refusal takes precedence over adapter support, but never silently edits composition.
+        // Отказ прав имеет приоритет над поддержкой адаптера, но не меняет состав композиции молча.
         if (denied > 0)
             return OutputPlanResult.Refuse(denied == selected.Count ? OutputPlanStatus.RightsDenied : OutputPlanStatus.ReviewRequired,
                 denied == selected.Count ? OutputPlanIssue.TransportDenied : OutputPlanIssue.MixedRights, firstDenied);
         if (firstUnsupported is { } unsupported)
             return OutputPlanResult.Refuse(OutputPlanStatus.UnsupportedCapability, OutputPlanIssue.TransportUnsupported, unsupported);
-        // Print also needs the captured view-group filter, copies and layout; this slice has no such contract.
+        // Печати также нужны зафиксированные фильтр группы представлений, копии и раскладка; у этого участка нет такого контракта.
         if (selection.Transport == OutputTransport.Print)
             return OutputPlanResult.Refuse(OutputPlanStatus.UnsupportedCapability, OutputPlanIssue.PrintContractRequired);
 

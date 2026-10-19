@@ -75,7 +75,7 @@ public sealed partial class SqlSharedFolderStore
                 token.ThrowIfCancellationRequested(); dispatched = true;
                 var response = await grantDatabase.ExecuteNonAtomicAsync<int>("Shared.Membership", sql, input, token).ConfigureAwait(false);
                 if (response.Count != 1 || response[0] != 1) throw new InvalidDataException("Original membership response unavailable.");
-                // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+                // Независимое подтверждение SQL использует срок исполнителя и сохраняется при поздней отмене вызывающего.
                 var after = await ReadMembershipAsync(values, CancellationToken.None).ConfigureAwait(false);
                 if (after is null || after.Present != change.Present) throw new InvalidDataException("Original view did not confirm membership.");
                 actual.Add(change); confirmed++;

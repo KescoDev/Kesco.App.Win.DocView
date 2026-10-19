@@ -20,7 +20,7 @@ internal static class DocumentTextSearchSql
             "@" + key + "Folded", key + "Own", criterion.Position, criterion.Value, declarations,
             criterion.Field == DocumentTextField.Number ? "d.НомерДокументаRLReverse" : null);
         if (criterion.Field == DocumentTextField.Number) return own;
-        // Legacy type fallback compares the type's native/English names without RL conversion.
+        // Прежний резервный выбор типа сравнивает собственное и английское имена типа без преобразования RL.
         string native = Match("t.ТипДокумента", "@" + key + "Text", key + "Type", criterion.Position, criterion.Value, declarations);
         string english = native.Replace("t.ТипДокумента", "t.TypeDoc", StringComparison.Ordinal);
         return $"({own} OR (d.НазваниеДокументаRL=N'' AND EXISTS(SELECT 1 FROM dbo.ТипыДокументов t WHERE t.КодТипаДокумента=d.КодТипаДокумента AND ({native} OR {english}))))";
@@ -43,7 +43,7 @@ internal static class DocumentTextSearchSql
         declarations.Add($$"""
             DECLARE @{{key}}Esc nvarchar (max) = {{Escape(input)}};
             """);
-        // Reverse the literal before escaping, preserving the legacy indexed reverse-number path.
+        // Обращаем литерал до экранирования, сохраняя прежний индексированный поиск по обратному номеру.
         if (position == DocumentTextPosition.PrefixOrSuffix)
             declarations.Add($$"""
                 DECLARE @{{key}}ReverseEsc nvarchar (max) = {{Escape("REVERSE(" + input + ")")}};

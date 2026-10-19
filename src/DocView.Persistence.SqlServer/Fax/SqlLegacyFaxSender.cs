@@ -33,7 +33,7 @@ public sealed class SqlLegacyFaxSender(INonQueryDatabaseExecutor database, int a
         try
         {
             _ = await database.ExecuteProcedureAsync("Fax.Native.Submit", "master.dbo.sp_SendFax", parameters.ToImmutable(), token).ConfigureAwait(false);
-            // Neither a successful status observation nor failure proves a correlated current fax job.
+            // Ни успешное наблюдение состояния, ни ошибка не доказывают наличие связанного текущего факсового задания.
         }
         catch (Exception error) when (error is not OutOfMemoryException) { }
         return new(request.IntentId, DeliveryState.Unknown, DeliveryIssue.Unconfirmed);

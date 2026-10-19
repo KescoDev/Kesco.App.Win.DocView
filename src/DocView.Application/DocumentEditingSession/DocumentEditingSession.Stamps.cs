@@ -28,7 +28,7 @@ public sealed partial class DocumentEditingSession
                 _ => DocumentEditingAvailability.Conflict
             };
             renditionCache.RemoveOwner(renditionOwner);
-            // Cleanup failures are already observed by the provider; they cannot erase the actual mutation receipt.
+            // Ошибки очистки уже наблюдаются поставщиком; они не могут стереть фактическое подтверждение изменения.
             try { await InvalidatePreparedOutputAsync().ConfigureAwait(false); } catch { }
         }
         return new(EditingRequestOutcome.Unchanged, Capture()) { StampCommit = result };

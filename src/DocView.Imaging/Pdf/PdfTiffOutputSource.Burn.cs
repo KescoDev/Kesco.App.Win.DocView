@@ -16,7 +16,7 @@ internal sealed partial class PdfTiffOutputSource
         if (originalCount is < 0 or > AnnotationInspectionProtocol.MaximumMarks) throw new UnsupportedDocumentFeaturesException();
         var removed = intent.RemovedOrdinals.IsDefaultOrEmpty ? [] : intent.RemovedOrdinals.ToHashSet();
         if (removed.Any(ordinal => ordinal < 0 || ordinal >= originalCount)) throw new FileMetadataMismatchException();
-        // No edit is ignored here: any target/new mark must pass the ordinary native authoring path.
+        // Ни одна правка не игнорируется: любая целевая или новая отметка должна пройти обычный путь редактирования внешним кодом.
         if (originalCount == removed.Count && intent.Edits.IsDefaultOrEmpty) return false;
         var copy = CreateBurnCopy(intent, budget, monochromeBase: false, token, out int count);
         try

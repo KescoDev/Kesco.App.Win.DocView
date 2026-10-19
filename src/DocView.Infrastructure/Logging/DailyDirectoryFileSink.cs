@@ -56,7 +56,7 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
             current?.Dispose(); current = next; currentDay = day; repair = false; estimatedBytes = 0; CleanExpired();
         }
         current!.Write(value);
-        estimatedBytes += 65536; // Conservative bounded scan trigger; never delays a producer (single async consumer).
+        estimatedBytes += 65536; // Консервативное ограниченное условие запуска сканирования не задерживает производителя; асинхронный потребитель единственный.
         if (options.FileSizeLimitBytes is { } limit && estimatedBytes >= limit) { estimatedBytes = 0; CleanExpired(); }
     }
     internal void CleanExpired()
@@ -79,7 +79,7 @@ internal sealed class DailyDirectoryFileSink : ILogEventSink, IDisposable
                     bool active = currentDay == day && Path.GetFileName(run) == options.ApplicationInstanceId.ToString("N");
                     RemoveParts(run, day < oldest); if (!active) RemoveEmpty(run, RunMarkerName);
                 }
-                // Migration cleanup of marker-owned legacy shared day files; no unknown files or recursion.
+                // Очистка прежних общих суточных файлов, принадлежащих маркеру, при миграции; без неизвестных файлов и рекурсии.
                 RemoveParts(date, day < oldest); RemoveEmpty(date, MarkerName);
             }
         }

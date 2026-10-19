@@ -26,9 +26,9 @@ internal sealed class DocumentSaveStandWindow : Window
         IDocumentSaveStandInteraction? nonFaxFixture = null)
     {
         this.logs = logs; logger = logging.CreateLogger<DocumentSaveStandWindow>();
-        // An explicitly supplied controlled fixture lends its own private roots/recording
-        // ports. Construction and Show do not initialize the fixed shared SaveGui stand.
-        // Production/demo callers without this seam retain their original composition.
+        // Явно переданное управляемое тестовое окружение предоставляет свои частные корни и порты
+        // регистрации. Создание и Show не инициализируют фиксированный общий стенд SaveGui.
+        // Производственные и демонстрационные вызовы без этой границы сохраняют исходную композицию.
         model = new(nonFaxFixture ?? new DocumentSaveStandDesktop(this, unc, logging, recoveryDemo), logging.CreateLogger<DocumentSaveStandViewModel>());
         DataContext = model;
         Title = "DocView — тестовый стенд сохранения"; WindowState = WindowState.Maximized;

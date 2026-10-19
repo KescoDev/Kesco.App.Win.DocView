@@ -50,7 +50,7 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     {
         dispatcher.VerifyAccess(); if (terminal) throw new ObjectDisposedException(nameof(StartupSplashPresenter));
         if (started) return; started = true;
-        // The exact GIF payload is an embedded WPF Resource: no legacy folder/GDI/stream lifetime dependency.
+        // Точные данные GIF являются встроенным ресурсом WPF: без зависимости от прежней папки, GDI и времени жизни потока.
         var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/DocView.Presentation.Wpf;component/Assets/Startup/LegacyCabinet.gif"))
             ?? throw new InvalidDataException("Startup cabinet resource unavailable.");
         BitmapSource bitmap;
@@ -114,7 +114,7 @@ public sealed class StartupSplashPresenter : IStartupSplashLifecycle
     }
     private void Release() { if (cabinet is not null) cabinet.Source = null; if (window is not null) window.Content = null; cabinet = null; caption = null; window = null; }
     private void DispatcherShutdown(object? sender, EventArgs args) => Close(StartupSplashCompletion.Shutdown);
-    private void Observe(string stage) { try { observe?.Invoke(stage); } catch { /* Observation cannot replace startup outcome. */ } }
+    private void Observe(string stage) { try { observe?.Invoke(stage); } catch { /* Наблюдение не может заменить результат запуска. */ } }
     private static string Normalize(string? value) => value?.ToLowerInvariant() is "en" or "et" ? value.ToLowerInvariant() : "ru";
     private static string Caption(string value) => value switch { "en" => "Archive of documents", "et" => "Dokumentide arhiiv", _ => "Архив документов" };
     /// <inheritdoc />

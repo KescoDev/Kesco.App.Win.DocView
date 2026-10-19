@@ -55,7 +55,7 @@ internal static class TiffStructureReader
                 if (tags.Count == 16) { truncated = true; continue; }
                 int width = type switch { 1 or 7 => 1, 3 => 2, 4 => 4, 16 or 18 => 8, _ => 0 };
                 var values = new List<long>();
-                // Never read annotation data or strip/tile arrays. Only small technical scalar fields.
+                // Не читаем данные аннотаций и массивы полос или плиток. Только небольшие технические скалярные поля.
                 if (width > 0 && id is not (273 or 279 or 324 or 325 or 32932) && items is > 0 and <= 4)
                 {
                     int size = checked((int)items * width);

@@ -133,7 +133,7 @@ public sealed partial class ArchiveWorkspaceViewModel : INotifyPropertyChanged, 
         if (!await PrepareNavigationAsync()) return;
         selectionRevision++; ClearSurface(); var style = ListStyle;
         selection.Clear(); selectionError = "";
-        // Persist confirmed user intent in request order; a superseded load must not restore an older preference.
+        // Сохраняем подтверждённое намерение пользователя в порядке запросов; вытесненная загрузка не должна восстанавливать старую настройку.
         if (display is not null) display.SetProfile(display.Profile(style) with { Sort = sort });
         if (IsShared) await Shared!.SetSortAsync(sort); else if (IsSearch) await Search!.SetSortAsync(sort); else if (IsCatalog) await Catalog.SetSortAsync(sort); else await work.SetSortAsync(sort);
         Publish();

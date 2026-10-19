@@ -139,6 +139,6 @@ public sealed class DurableUdcPrintAdapter(FileUdcJobStore store, IPrinterCatalo
                 new EventId(error is null ? 2430 : 2431, error is null ? "UdcJobPhase" : "UdcJobFailure"), error,
                 "UDC original job {Step} ended with {Outcome}", step, outcome);
         }
-        catch { /* Diagnostic output cannot change job authority. */ }
+        catch { /* Диагностический вывод не может изменить полномочия задания. */ }
     }
 }

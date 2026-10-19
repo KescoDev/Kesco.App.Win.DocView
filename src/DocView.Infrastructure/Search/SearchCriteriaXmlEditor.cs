@@ -63,7 +63,7 @@ public sealed class SearchCriteriaXmlEditor(ILegacySearchXmlAdapter adapter) : I
             if (attribute.Key.Length is < 1 or > 128 || attribute.Value.Length > 110000)
                 throw new ArgumentException("Criterion attribute exceeds capacity.");
             XmlConvert.VerifyNCName(attribute.Key);
-            // Empty flags mean removal; the analyzer uses presence/nonempty strings for the legacy person flags.
+            // Пустые флаги означают удаление; анализатор использует наличие и непустые строки для прежних флагов лиц.
             option.SetAttributeValue(attribute.Key, attribute.Value.Length == 0 ? null : attribute.Value);
         }
         return Edited(tree);

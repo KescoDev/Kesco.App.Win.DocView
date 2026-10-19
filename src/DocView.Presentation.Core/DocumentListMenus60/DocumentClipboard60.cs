@@ -20,8 +20,8 @@ public static class DocumentClipboard60
         const string header = "Version:0.9\r\nStartHTML:{0:D10}\r\nEndHTML:{1:D10}\r\nStartFragment:{2:D10}\r\nEndFragment:{3:D10}\r\n";
         const string prefix = "<html><body><!--StartFragment-->";
         const string suffix = "<!--EndFragment--></body></html>";
-        // Framework WinForms reads CF_HTML using the system ANSI encoding. ASCII
-        // entities retain Unicode text there as well as in UTF-8-aware consumers.
+        // WinForms среды читает CF_HTML в системной кодировке ANSI. Сущности ASCII
+        // сохраняют там текст Unicode, как и у потребителей с поддержкой UTF-8.
         string fragment = "<a href=\"" + EncodeHtmlAscii(address) + "\">" + EncodeHtmlAscii(caption) + "</a>";
         int start = Encoding.UTF8.GetByteCount(string.Format(CultureInfo.InvariantCulture, header, 0, 0, 0, 0));
         int from = start + Encoding.UTF8.GetByteCount(prefix), to = from + Encoding.UTF8.GetByteCount(fragment);

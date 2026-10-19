@@ -38,7 +38,7 @@ internal sealed class DiagnosticConsoleSink : ILogEventSink, IDisposable
             }
             IntPtr output = GetStdHandle(-11);
             if (output == IntPtr.Zero || output == new IntPtr(-1)) throw new Win32Exception();
-            // ownsHandle:false preserves the Windows standard handle; disposing the writer owns only the stream wrapper.
+            // ownsHandle:false сохраняет стандартный дескриптор Windows; освобождение средства записи затрагивает только оболочку потока.
             var stream = new FileStream(new SafeFileHandle(output, ownsHandle: false), FileAccess.Write, 4096, isAsync: false);
             return new(new StreamWriter(stream, allocated ? new UTF8Encoding(false) : Console.OutputEncoding, 4096) { AutoFlush = true }, allocated);
         }

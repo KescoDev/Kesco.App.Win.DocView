@@ -88,7 +88,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
         if (changed)
         {
             if (desired?.Detail != next?.Detail) attemptedDetail = null;
-            // A refusal settles only this uninterrupted intent. Returning to a page creates new demand.
+            // Отказ завершает только это непрерывное намерение. Возврат к странице создаёт новую потребность.
             if (desired?.Page != next?.Page) refusedPage = null;
             desired = next; Status = ""; Changed();
         }
@@ -96,7 +96,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
             phase == Phase.Detail && processing?.Detail != next.Detail)) active.Cancel();
         if (next is not null && Ready && (HasPublishedFrame(next.Page) || refusedPage == next.Page) && !Same(attemptedThumbnails, next.Thumbnails))
             QueueThumbnails(next.Thumbnails);
-        // Excluded active rows have no full-page demand, but their metadata and the remaining base thumbnails still update.
+        // Исключённые активные строки не требуют полной страницы, но их метаданные и остальные базовые миниатюры продолжают обновляться.
         if (next is null && Ready && editor.State is { Availability: DocView.Application.DocumentEditingAvailability.Available } state &&
             visible.All(id => state.Graph.Pages.Any(page => page.Id == id)))
         {
@@ -125,7 +125,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
     /// <summary>Отдельный ограниченный базовый запрос; отмена основной страницы не отменяет сохранённые страницы миниатюр.</summary>
     private void QueueThumbnails(ThumbnailKey target)
     {
-        if (!editor.IsThumbnailProjectionReady) return; // A transient index must not settle demand before its real publication.
+        if (!editor.IsThumbnailProjectionReady) return; // Временный индекс не должен закрывать потребность до фактической публикации.
         bool force = attemptedThumbnails is { } previous && previous.Refresh != target.Refresh;
         bool external = admittedExternalThumbnailIntent != target.ExternalIntent;
         admittedExternalThumbnailIntent = target.ExternalIntent;
@@ -177,8 +177,8 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                         if (editor.CurrentRenderedPage is { } frame && frame.Page == target.Page.Page && frame.GraphRevision == target.Page.Revision)
                             publishedPage = target.Page;
                         else if (editor.RenderError.Length > 0)
-                            refusedPage = target.Page; // A real codec/authority refusal waits for new intent or Refresh.
-                        else continue; // Preempted publication is unsettled; never remember it as a refusal.
+                            refusedPage = target.Page; // Действительный отказ кодека или проверки прав ожидает нового намерения либо Refresh.
+                        else continue; // Вытесненная публикация не завершена; её нельзя запоминать как отказ.
                     }
                     if (desired is not { } latest || latest.Page != target.Page || !Ready) continue;
                     if (NeedsDetail(latest) && latest.Detail is { } region)
@@ -196,7 +196,7 @@ public sealed class EditorViewportLoadCoordinator : INotifyPropertyChanged, IAsy
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
                 catch (Exception error)
                 {
-                    // Record the failed demand to prevent PropertyChanged/error callbacks from causing retry spin.
+                    // Запоминаем неудачную потребность, чтобы PropertyChanged и обработчики ошибок не вызывали бесконечные повторы.
                     if (!cancellation.IsCancellationRequested && desired?.Page == target.Page) refusedPage = target.Page;
                     Status = "Не удалось обновить область редактора. Повторите загрузку.";
                     try { logger.LogWarning("Editor viewport {Phase} failed with {ExceptionType}", phase, error.GetType().Name); } catch { }

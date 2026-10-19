@@ -30,8 +30,8 @@ public sealed partial class CatalogViewModel
         if (snapshot is not null && (rows.Count > snapshot.DocumentIds.Count || rows.Any(x => !snapshot.DocumentIds.Contains(x.DocumentId)) || rows.Select(x => x.DocumentId).Distinct().Count() != rows.Count))
             throw new InvalidDataException("Invalid pinned document rows.");
         pins = snapshot; PinnedSettingsWarning = snapshot?.HasMalformedTokens == true ? "Список закреплений содержит недопустимые коды. Доступные узлы показаны; изменение списка заблокировано." : "";
-        // Keep unchanged root identities so an authoritative notification cannot
-        // detach a user's expansion or a recycled tree container mid-command.
+        // Сохраняем неизменённые идентификаторы корней, чтобы достоверное уведомление не могло
+        // отсоединить раскрытие пользователя или повторно используемый контейнер дерева посреди команды.
         var previous = PinnedNodes.ToDictionary(x => x.DocumentId);
         PinnedNodes = rows.Select(x =>
         {

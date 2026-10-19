@@ -30,7 +30,7 @@ internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)
     {
         workspace = new(1, [row], new SimulatedDeliveryEndpoint());
         delivery = new(new SimulatedDeliveryAttemptStore());
-        // Same A-owned view/model as its factory; the B composition additionally owns the B13 runtime.
+        // Те же представление и модель, что у фабрики; дополнительная композиция также владеет средой сохранения.
         var model = new FaxViewModel(new(workspace, workspace, delivery), new(1, 1, FaxDirection.Incoming, false), save: SaveAsync);
         window = new(model, ReleaseAsync) { Owner = parent, Title = "Тестовый режим — факс и сохранение в частный архив" };
         return window;
@@ -83,8 +83,8 @@ internal sealed class DemoFaxDesktop(Window parent, ILoggerFactory logging)
             else await model.DisposeAsync();
         }
         if (request is null) return Cancelled();
-        // Pin identity before entering any awaited admission/dispatch. Even a thrown/lost result cannot
-        // make a second click allocate another operation or invoke a second save.
+        // Закрепляем идентификатор перед любым ожидаемым допуском и отправкой. Даже исключение или потеря результата не могут
+        // позволить второму щелчку создать другую операцию или вызвать второе сохранение.
         observation = new(operation, DocumentSaveOutcome.OutcomeUnknown, DocumentSavePhase.Accepted,
             null, request.Required, DocumentSaveRequiredSteps.None, DocumentSaveIssue.ReconciliationRequired, [])
         { Backend = DocumentSaveBackend.SimulatorArchive };

@@ -63,7 +63,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
             if (retainedFiles is not null) return new(request.IntentId, DeliveryState.NotStarted, DeliveryIssue.CleanupFailed);
             DeliveryReceipt receipt;
             try { receipt = await SubmitCoreAsync().ConfigureAwait(false); }
-            // SubmitCore contains the entire uncertain dispatch section. These failures precede a submit command.
+            // SubmitCore содержит весь участок отправки с неопределённым исходом. Эти ошибки предшествуют команде отправки.
             catch (DeliveryRefusalException refusal)
             { receipt = new(request.IntentId, DeliveryState.NotStarted, refusal.Issue); }
             catch (OperationCanceledException)
@@ -180,7 +180,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
 
     private void Remember(int job, Guid intent)
     {
-        // Only cancellation convenience is bounded here; durable reconciliation always uses the captured intent title.
+        // Здесь ограничено только удобство отмены; устойчивая сверка всегда использует зафиксированный заголовок намерения.
         if (observed.Count < 256 || observed.ContainsKey(job)) observed[job] = intent;
     }
     private static NativePrintCommand Command(string operation, PrintRequest request, PrintSurface surface, string directory, int pages) =>
@@ -255,7 +255,7 @@ public sealed class IsolatedWindowsPrintAdapter(NativePrintProcess process, int 
         public ValueTask DisposeAsync()
         {
             foreach (var hold in holds) hold.Dispose(); holds.Clear();
-            // No recursive cleanup: only this private, bounded set of raster/XPS files can be removed.
+            // Без рекурсивной очистки: удалять можно только этот частный ограниченный набор растровых файлов и XPS.
             foreach (string file in System.IO.Directory.EnumerateFiles(Directory))
             {
                 if (Path.GetFileName(file) != "output.xps" && (Path.GetExtension(file) != ".raster" ||

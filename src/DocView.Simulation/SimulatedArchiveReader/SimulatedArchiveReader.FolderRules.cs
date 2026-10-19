@@ -205,7 +205,7 @@ public sealed partial class SimulatedArchiveReader : IFolderRuleReader, IFolderR
             MessageRows(id).Where(x => x.SenderId == 2).Select(x => new FolderRuleMessage(2, [1], x.Body)).ToArray(),
             id % 3 == 0 ? new HashSet<int> { 1 } : new HashSet<int>(), new HashSet<int> { id % 4 + 1 });
         if (!ruleSentMessages.ContainsKey(id) && !ruleReceivedMessages.ContainsKey(id)) return facts;
-        // The routing facts retain typed recipients separately; display captions are never parsed as identities.
+        // Данные маршрутизации отдельно сохраняют типизированных получателей; отображаемые названия не разбираются как идентификаторы.
         return facts with { Messages = facts.Messages.Concat(ruleSentMessages.GetValueOrDefault(id) ?? []).Concat(ruleReceivedMessages.GetValueOrDefault(id) ?? []).ToArray() };
     }
     private readonly Dictionary<int, List<FolderRuleMessage>> ruleSentMessages = [];

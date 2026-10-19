@@ -151,7 +151,7 @@ public sealed partial class StandDocumentSaveBoundary
             var current = await CurrentAsync(ct).ConfigureAwait(false);
             RequireRemainderBinding(current.State, capture);
             var value = current.State.Remainders.SingleOrDefault(x => x.First.OperationId == capture.First.OperationId);
-            // No mapping means this ordered protocol never obtained permission to copy. Do not delete a guessed file.
+            // Отсутствие отображения означает, что этот упорядоченный протокол не получил права копировать. Предполагаемый файл не удаляем.
             if (value is null) return true;
             RequireExactRemainder(value, capture);
             if (value.State == DocumentSaveRemainderPersistenceState.Released) return true;

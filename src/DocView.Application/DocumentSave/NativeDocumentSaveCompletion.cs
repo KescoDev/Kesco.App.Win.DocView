@@ -58,7 +58,7 @@ public sealed class NativeDocumentSaveCompletion(IDocumentSaveFinalization origi
             var target = await properties.ReadAsync(link.Target.Origin, link.Target.DocumentId, token).ConfigureAwait(false);
             if (target is null || target.ActorId != entry.ActorId || target.AllowedFields != DocumentPropertyFields.All)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            // Existing SQL EnsureLink independently distinguishes a confirmed existing original relation from a write.
+            // Существующий SQL EnsureLink независимо отличает подтверждённую существующую исходную связь от записи.
             links.Add(new(target, link.Direction, link.FieldId, false));
         }
         var validation = await creation.ReviewAsync(entry.OperationId, entry.ActorId, request.Intent.Properties, token).ConfigureAwait(false);
@@ -107,7 +107,7 @@ public sealed class NativeDocumentSaveCompletion(IDocumentSaveFinalization origi
         }
         catch (DocumentSaveFinalizationException partial) when (partial.Issue is DocumentSaveIssue.Denied or DocumentSaveIssue.Conflict or DocumentSaveIssue.ReviewRequired or DocumentSaveIssue.CapabilityUnavailable)
         {
-            // Original provider returns these closed codes before the refused group's write; earlier confirmed bits survive.
+            // Исходный поставщик возвращает эти фиксированные коды до записи отклонённой группы; ранее подтверждённые признаки сохраняются.
             await CloseAsync(fenced, partial.Completed).ConfigureAwait(false); throw;
         }
         catch (DocumentSaveFinalizationException) { throw; }

@@ -51,8 +51,8 @@ internal static class PdfAnnotationBurn
             before = RenditionHash(page, size, includeAnnotations: true, token);
             token.ThrowIfCancellationRequested();
             if (fpdf_flatten.FPDFPageFlatten(page, 0) != 1) throw new UnsupportedDocumentFeaturesException();
-            // Flatten can replace MediaBox with CropBox. Restore source page semantics before subsequent
-            // editor transforms; absent crop may become explicit, never an invented letter/A4 default.
+            // Flatten может заменить MediaBox на CropBox. Восстанавливаем исходную семантику страницы перед дальнейшими
+            // преобразованиями редактора; отсутствующая обрезка может стать явной, но не выдуманным форматом letter/A4 по умолчанию.
             var media = original.MediaBox!; var crop = original.CropBox ?? original.EffectiveBox;
             fpdf_transformpage.FPDFPageSetMediaBox(page, (float)media.Left, (float)media.Bottom, (float)media.Right, (float)media.Top);
             fpdf_transformpage.FPDFPageSetCropBox(page, (float)crop.Left, (float)crop.Bottom, (float)crop.Right, (float)crop.Top);
@@ -60,7 +60,7 @@ internal static class PdfAnnotationBurn
         finally { fpdfview.FPDF_ClosePage(page); }
 
         token.ThrowIfCancellationRequested();
-        // Reload instead of trusting a parsed page object's stale pre-flatten contents/annotation list.
+        // Перезагружаем вместо доверия устаревшим содержимому и списку аннотаций разобранной страницы до Flatten.
         page = fpdfview.FPDF_LoadPage(onePage, 0) ?? throw new FileMetadataMismatchException();
         try
         {
@@ -96,8 +96,8 @@ internal static class PdfAnnotationBurn
                 if (fpdf_annot.FPDFAnnotGetRect(annotation, rectangle) == 0) throw new UnsupportedDocumentFeaturesException();
                 ValidateBox(new(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top));
                 ushort ignored = 0;
-                // A zero-length destination prevents a managed AP allocation. Native decoding is still
-                // protected by the worker's process memory limit; the API probe is not a pre-decode bound.
+                // Назначение нулевой длины предотвращает выделение AP в управляемой памяти. Декодирование внешним кодом по-прежнему
+                // защищено пределом памяти процесса обработчика; проверка API не является ограничением до декодирования.
                 ulong bytes = fpdf_annot.FPDFAnnotGetAP(annotation, 0, ref ignored, 0);
                 if (bytes <= 2 || bytes % 2 != 0 || bytes > MaximumAppearanceBytes ||
                     (totalBytes += bytes) > MaximumPageAppearanceBytes) throw new UnsupportedDocumentFeaturesException();

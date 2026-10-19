@@ -134,7 +134,7 @@ public sealed class DocumentStampWorkflowViewModel : INotifyPropertyChanged, IAs
             token.ThrowIfCancellationRequested();
             if (draft is null) { Set(DocumentStampWorkflowState.Cancelled, "Установка штампа отменена."); return; }
             if (draft.Kind != kind || !baseline.HasSameRevision(draft.Baseline)) throw new InvalidDataException("Stamp choice changed target.");
-            // The pre-chooser frame may contain stale DB layers even when its file revision is unchanged.
+            // Изображение до выбора может содержать устаревшие слои БД даже при неизменной версии файла.
             var currentFrame = await content.RenderAsync(captured.Context, captured.Image, captured.PageIndex,
                 captured.Frame.Width, captured.Frame.Height, captured.ViewQuarterTurns, token);
             if (currentFrame.StampView is not { } currentView || currentView.PageIndex != captured.PageIndex ||

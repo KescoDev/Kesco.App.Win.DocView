@@ -15,7 +15,7 @@ internal sealed partial class MainWindow
         if (closing || !ownedWorkRefreshRequired) return;
         long refusal = workspace.NavigationRefusalVersion;
         await workspace.RefreshAsync();
-        // Workspace reads may report an inline error or refuse navigation without throwing.
+        // Чтения рабочего пространства могут сообщать встроенную ошибку или отказывать в переходе без исключения.
         ownedWorkRefreshRequired = workspace.Error.Length != 0 || workspace.NavigationRefusalVersion != refusal;
     }
 

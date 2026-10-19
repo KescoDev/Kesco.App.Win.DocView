@@ -114,8 +114,8 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
             { outcome = "Conflict"; return new(DocumentEditingAvailability.Conflict); }
             if (!confirmProperties)
             { outcome = "Available"; return new(DocumentEditingAvailability.Available, new(origin, expected, current)); }
-            // A second independent facts read closes the inspection window for an already completed mutation.
-            // B13 still needs its own atomic replacement capability for races after this check returns.
+            // Второе независимое чтение сведений закрывает окно проверки уже завершённого изменения.
+            // Сохранению всё равно нужна собственная возможность атомарной замены для гонок после возврата этой проверки.
             var confirmed = await properties.ReadAsync(origin, expected.DocumentId, linked.Token).ConfigureAwait(false);
             if (confirmed is null || confirmed.AllowedFields != DocumentPropertyFields.All)
             { outcome = "Denied"; return new(DocumentEditingAvailability.Denied); }

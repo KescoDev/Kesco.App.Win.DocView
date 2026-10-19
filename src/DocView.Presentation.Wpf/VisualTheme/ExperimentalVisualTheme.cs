@@ -41,7 +41,7 @@ internal static class ExperimentalVisualTheme
         application.Dispatcher.VerifyAccess();
         if (settingsPath is not null) SettingsPath = System.IO.Path.GetFullPath(settingsPath);
         Current = Configured = DocView.Infrastructure.InterfaceAppearanceSettings.Load(SettingsPath);
-        // Kept for isolated visual previews; ordinary launches use only the local file.
+        // Сохранено для изолированных визуальных просмотров; обычные запуски используют только локальный файл.
         if (Environment.GetEnvironmentVariable("DOCVIEW_VISUAL_THEME") is { Length: > 0 } preview)
             Current = DocView.Infrastructure.InterfaceAppearanceSettings.Parse(preview);
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(WindowLoaded));
@@ -70,8 +70,8 @@ internal static class ExperimentalVisualTheme
             window.Closed += WindowClosed;
         }
         ApplyWindow(window);
-        // Let DWM round the native frame, including the title bar, without replacing WPF chrome
-        // or clipping the client area. Small corners are available on Windows 11 and later.
+        // Позволяем DWM скруглить системную рамку, включая заголовок, без замены оформления WPF
+        // и обрезки клиентской области. Малые скругления доступны начиная с Windows 11.
         if (window is not MainWindow && GetEnabled(window) && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
         {
             var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;

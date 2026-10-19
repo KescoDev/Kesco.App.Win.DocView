@@ -30,7 +30,7 @@ public static class PdfDocumentOutputWriter
         {
             var streamed = PdfTiffStreamingWriter.TryPrepare(plan, token);
             if (streamed is not null) return streamed;
-            // Retained Wang layers still use the existing physical/vector authoring path and its bounds.
+            // Сохранённые слои Wang по-прежнему используют существующий путь физического и векторного редактирования с его пределами.
             Validate(plan);
         }
         bool passthrough = OriginalPassthrough(plan);

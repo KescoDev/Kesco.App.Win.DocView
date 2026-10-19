@@ -65,7 +65,7 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         request.Validate();
         if (request.Kind == NativeArchiveMutationKind.ElectronicFormDelete && !request.DeletesWholeDocument)
         {
-            // Generic source DocDataData.Delete(docID), one-row view delete. Triggers own all relation/person/notification effects.
+            // Общий исходный DocDataData.Delete(docID): удаление одной строки представления. Триггеры отвечают за все последствия для связей, лиц и уведомлений.
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.ElectronicData", """
                 DELETE
                 FROM vwДокументыДанные
@@ -77,8 +77,8 @@ public sealed class SqlNativeArchiveMutationRepository(INonTransactionalDatabase
         }
         if (request.Kind == NativeArchiveMutationKind.Merge && request.Merge!.SurvivingDocumentId == request.First.Properties.DocumentId)
         {
-            // PropertiesDBDocDialog.SaveDoc applies the first dialog's requisites before master transfer only when it survives.
-            // These are original property columns. No client-maintained audit fields or fake permission-unlocking update.
+            // PropertiesDBDocDialog.SaveDoc применяет реквизиты первого окна перед передачей главного документа, только если тот сохраняется.
+            // Это исходные столбцы свойств. Полей аудита, поддерживаемых клиентом, и фиктивного обновления для снятия запрета прав нет.
             var values = request.First.Properties.Values;
             var rows = await database.ExecuteNonAtomicAsync<Responded>("Save.Mutation.MergeProperties", """
                 UPDATE vwДокументы SET КодТипаДокумента = @TypeID,

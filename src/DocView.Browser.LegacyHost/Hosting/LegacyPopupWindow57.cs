@@ -53,7 +53,7 @@ internal sealed class LegacyPopupWindow57 : Form
     }
     private void Navigating(object? sender, WebBrowserNavigatingEventArgs args)
     {
-        // Only the initial non-navigated ppDisp may initialize about:blank. HTTP targets remain exact captured origins.
+        // Только начальный ppDisp без выполненного перехода может инициализировать about:blank. Цели HTTP сохраняют точное зафиксированное происхождение.
         bool blank = args.Url?.AbsoluteUri == "about:blank" && browser.Url is null;
         args.Cancel = !blank && (args.Url is null || !BrowserOrigins.IsHttp(args.Url) || !origins.Contains(BrowserOrigins.Origin(args.Url)));
         observe("PopupNavigation", args.Url?.AbsoluteUri, args.Cancel ? "Denied" : "Allowed");

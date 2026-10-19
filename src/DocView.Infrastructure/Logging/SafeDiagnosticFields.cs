@@ -42,7 +42,7 @@ internal static class SafeDiagnosticFields
         if (name is "AvailableCodecs" or "MissingStages") return value is string codes && codes.Length <= 1024 && codes.All(c => char.IsAsciiLetterOrDigit(c) || c is ',' or '.' or '_');
         if (name is "TiffBackend" or "Backend" or "ByteOrder" or "Reason" or "Feature" or "Rule" or "CodePageSource" or "EncodingField" or "Previous" or "ActualCursor" or "SourceObjectKind")
             return value is string identifier && Code.IsMatch(identifier);
-        // Worker capability is a closed, payload-free reason; arbitrary strings under this key are denied.
+        // Возможность обработчика — фиксированная причина без полезных данных; произвольные строки под этим ключом запрещены.
         if (name.Equals("OutputRefusal", StringComparison.OrdinalIgnoreCase))
             return value is DocView.Imaging.Contracts.NativeOutputRefusal reason && Enum.IsDefined(reason);
         if (Numbers.Contains(name)) return value is byte or sbyte or short or ushort or int or uint or long or ulong or float or double;

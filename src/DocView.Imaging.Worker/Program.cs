@@ -43,7 +43,7 @@ internal static class Program
         bool oneShot = args is ["--render-once-stdio"] or ["--render-color-v2-stdio"];
         if (!oneShot && args is not ["--stdio"]) return 2;
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
-        // Native TIFF warnings can contain filenames; keep them out of the transport and application logs.
+        // Предупреждения внешнего TIFF могут содержать имена файлов; не передаём их через транспорт и не включаем в журналы приложения.
         Console.SetError(TextWriter.Null);
         using var renderer = PreviewRenderingHost.Create();
         using var decoder = new PageDecoder(new SkiaAnnotationRasterizer(), new SkiaRasterPageDecoder(renderer), new SkiaPdfAnnotationAppearance(), renderer);
@@ -98,9 +98,9 @@ internal static class Program
                 detail.Validate();
                 reply = new(0, 0, 0, 0, code, 0) { Failure = detail };
             }
-            // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
+            // Идентичность проверяется отдельно при ошибке самой загрузки DLL; нельзя скрывать конечный ответ DecodeFailed.
             try { reply = reply with { TiffDiagnostics = measurement.Snapshot() }; }
-            catch when (reply.Error is not null) { /* A missing codec must not mask the original refusal. */ }
+            catch when (reply.Error is not null) { /* Отсутствующий кодек не должен скрывать исходный отказ. */ }
             json = JsonSerializer.SerializeToUtf8Bytes(reply);
             BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length); output.Write(prefix); output.Write(json);
             if (frame is not null) output.Write(frame.Pixels);

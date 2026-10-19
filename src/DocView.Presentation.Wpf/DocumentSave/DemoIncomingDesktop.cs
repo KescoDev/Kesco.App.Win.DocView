@@ -196,7 +196,7 @@ internal sealed class DemoIncomingDesktop(Window parent, ILoggerFactory logging)
     {
         Task? started; lock (sync) { closing = true; started = opening; }
         await lifetime.CancelAsync().ConfigureAwait(false);
-        if (started is not null) try { await started.ConfigureAwait(false); } catch { /* Partial owners below must still drain. */ }
+        if (started is not null) try { await started.ConfigureAwait(false); } catch { /* Частично созданные владельцы ниже всё равно должны дождаться завершения. */ }
         if (captureWindow is { } capture)
         {
             await parent.Dispatcher.InvokeAsync(capture.CloseOwnedAsync).Task.Unwrap().ConfigureAwait(false);

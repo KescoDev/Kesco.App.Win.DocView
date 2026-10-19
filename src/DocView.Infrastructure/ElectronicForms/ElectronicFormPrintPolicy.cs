@@ -46,7 +46,7 @@ public static class ElectronicFormPrintPolicy
         facts.Validate(); template.Validate();
         if (!facts.Templates.Contains(template)) throw new DeliveryRefusalException(DeliveryIssue.Denied);
         if (template.PrintType != 1 || template.Url.StartsWith("http", StringComparison.Ordinal))
-            throw new DeliveryRefusalException(DeliveryIssue.Unavailable); // Original HTML/IE print-template contract is deferred.
+            throw new DeliveryRefusalException(DeliveryIssue.Unavailable); // Исходный контракт шаблона печати HTML/IE отложен.
         var command = new ElectronicFormReportCommand(scopeId, facts.Document.DocumentId, template.FormId,
             Fingerprint(facts, template), template.Url, endpoint ?? "", [.. allowedOrigins], capturedNow.ToString(CultureInfo.CurrentCulture), template.PaperSize);
         try { command.Validate(); } catch (ArgumentException) { throw new DeliveryRefusalException(DeliveryIssue.Unavailable); }

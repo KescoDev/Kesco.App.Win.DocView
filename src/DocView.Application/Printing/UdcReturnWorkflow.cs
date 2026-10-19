@@ -76,6 +76,6 @@ public sealed class UdcReturnWorkflow(IUdcSaveRequestFactory factory, DocumentSa
         lock (sync) { closing = true; tasks = [.. known.Values.Select(x => (Task)x.Task)]; }
         await lifetime.CancelAsync().ConfigureAwait(false);
         try { await Task.WhenAll(tasks).ConfigureAwait(false); }
-        catch { /* Callers retain their typed completions; shutdown observes all admitted tasks. */ }
+        catch { /* Вызывающие сохраняют типизированные результаты; завершение наблюдает все допущенные задачи. */ }
     }
 }

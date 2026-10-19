@@ -124,8 +124,8 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
     private void OnClosing(object? sender, CancelEventArgs args)
     {
         if (allowClose) return; args.Cancel = true; if (closing) return; closing = true; IsEnabled = false;
-        // Queue the entire drain outside Closing, including the synchronously completed case.
-        // One task owns all errors; completion is published only by actual Closed.
+        // Ставим всё ожидание завершения в очередь вне Closing, включая случай синхронного завершения.
+        // Одна задача владеет всеми ошибками; завершение публикуется только по фактическому Closed.
         shutdown = ObserveCloseAsync(Dispatcher.InvokeAsync(CloseCoreAsync).Task.Unwrap());
     }
     private async Task ObserveCloseAsync(Task drain)
@@ -163,7 +163,7 @@ internal sealed class WebSelectionWindow : Window, IAsyncDisposable
             try { allowClose = true; Close(); }
             catch (Exception error)
             {
-                // A Dispatcher/close failure must be observed by DisposeAsync, never async-void.
+                // Ошибка Dispatcher или закрытия должна наблюдаться DisposeAsync, не async-void.
                 completion.TrySetException(cleanupFailure is null ? error : new AggregateException(cleanupFailure, error));
             }
         }

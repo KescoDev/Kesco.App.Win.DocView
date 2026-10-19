@@ -224,7 +224,7 @@ public sealed class DocumentSaveRemainderViewModel : INotifyPropertyChanged, IAs
         try
         {
             await replacementInteraction!.CompleteSecondAsync(SecondResult!, request.Token);
-            // A view receipt alone is insufficient: only the original pinned Application capture can authorize cleanup.
+            // Одного подтверждения представления недостаточно: очистку может разрешить только исходная закреплённая фиксация Application.
             SecondResult = await replacement!.RecoverAsync(FirstOperationId, request.Token);
             await FinishSecondAsync(request.Token);
         }

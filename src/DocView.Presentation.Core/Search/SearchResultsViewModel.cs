@@ -267,7 +267,7 @@ public sealed class SearchResultsViewModel(SearchResultsBrowser browser, ISearch
         BeginNavigation();
         return navigation.RunAsync(async token =>
         {
-            // A changed stored query needs a new explicit review, never execution of stale confirmed omissions.
+            // Изменившийся сохранённый запрос требует новой явной проверки без исполнения устаревших подтверждённых пропусков.
             if (context is SavedQueryDocumentContext saved)
             {
                 var current = await browser.QueryAsync(saved.EmployeeId, saved.Snapshot.Id, token);

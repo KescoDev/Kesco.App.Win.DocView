@@ -66,7 +66,7 @@ internal sealed partial class MainWindow
     }
     private async Task OpenMessageNoticeAsync(Window notice,int id)
     {
-        // Publish the owned task before any synchronous completion can admit a new notice.
+        // Публикуем собственную задачу до того, как синхронное завершение сможет допустить новое уведомление.
         await Task.Yield();
         await RunAsync(async()=>
         {trayIcon?.Restore();await OpenDocumentAsync(new DocumentNodeContext(id),id,startupLifetime.Token);if(!closing)notice.Close();});

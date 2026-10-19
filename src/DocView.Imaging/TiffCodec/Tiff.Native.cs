@@ -44,8 +44,8 @@ internal sealed unsafe class Tiff : IDisposable
         Native.EnsureLoaded();
         var state = new State(data, stream);
         var root = GCHandle.Alloc(state);
-        // The duplicated synchronous read handle keeps Unicode/share-read admission and avoids
-        // a managed callback for every tiny directory read. Bounded writers still use rooted callbacks.
+        // Дублированный синхронный дескриптор чтения сохраняет допуск Unicode и совместного чтения и позволяет избежать
+        // управляемого обратного вызова для каждого мелкого чтения каталога. Ограниченные средства записи по-прежнему удерживают обратные вызовы от сборки мусора.
         IntPtr pointer;
         try
         {

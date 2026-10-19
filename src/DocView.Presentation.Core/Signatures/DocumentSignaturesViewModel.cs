@@ -135,7 +135,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
         commandCommitted = false; commandRemoval = false; State = DocumentSignatureEditorState.Preparing; Changed();
-        // The real dirty/save workflow reserves/registers its own history action; do not hold the signature lease around it.
+        // Фактический процесс изменений и сохранения резервирует и регистрирует собственное действие истории; аренда подписи не должна охватывать его.
         try
         {
             if (!await preparation.PrepareAsync(Scope, token)) { State = DocumentSignatureEditorState.Viewing; Status = "Подписание отменено."; Changed(); return; }
@@ -173,7 +173,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
                 if (item.Uncertain) reservation.MarkUncertain(); degraded |= item.Failed;
                 if (item.Step == SignatureFollowupStep.MessageReady)
                 {
-                    // Message editor owns its normal history registrations; every preceding signature/read/work receipt is already recorded.
+                    // Редактор сообщений владеет обычными регистрациями истории; все предшествующие подтверждения подписи, чтения и работы уже записаны.
                     following = false; reservation.Dispose(); token.ThrowIfCancellationRequested();
                     await interaction.OpenMessageAsync(Scope.DocumentId, item.MessageText!, token);
                 }
@@ -248,7 +248,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private void HistoryChanged(object? sender, PropertyChangedEventArgs args) { if (!stopping) { AddCommand.NotifyCanExecuteChanged(); RemoveCommand.NotifyCanExecuteChanged(); } }
     private void RequestRefresh()
     {
-        // Invalidation must never obscure an actual database receipt or change a write into an apparent failure.
+        // Сброс актуальности не должен скрывать действительное подтверждение БД или превращать запись в кажущуюся ошибку.
         try { RefreshRequested?.Invoke(this, new SignatureRefreshEventArgs57(Scope, commandCommitted, commandRemoval)); } catch { }
     }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }

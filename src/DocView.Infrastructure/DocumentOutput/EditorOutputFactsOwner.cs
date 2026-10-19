@@ -79,7 +79,7 @@ public sealed class EditorOutputFactsOwner : IAsyncDisposable
             if (error is DeliveryRefusalException refusal)
             {
                 try { (logger ?? NullLogger.Instance).LogWarning("Editor transport capture refused: {IssueCode}, step {Step}", refusal.Issue, "EditorCapture"); }
-                catch { /* Preserve the refusal and cleanup even if diagnostic collection fails. */ }
+                catch { /* Сохраняем отказ и очистку даже при ошибке сбора диагностики. */ }
             }
             await capture.DisposeAsync().ConfigureAwait(false); throw;
         }

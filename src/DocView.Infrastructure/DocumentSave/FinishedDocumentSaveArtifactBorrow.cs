@@ -66,7 +66,7 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
                 T consumer;
                 try { consumer = construct(stream, Length, ReleaseTransferredHoldAsync) ?? throw new InvalidOperationException(); }
                 catch (Exception error) { Trace("ConstructConsumer", "Failed", error); throw new InvalidOperationException("Finished artifact consumer construction did not complete."); }
-                // Cancellation/dispose cannot interleave while this short constructor commits ownership.
+                // Отмена и освобождение не могут вмешаться, пока этот короткий конструктор закрепляет владение.
                 transferred = true; ForgetRegistrationsUnderLock(); Trace("Transfer", "Transferred"); return consumer;
             }
             finally
@@ -164,6 +164,6 @@ internal sealed class FinishedDocumentSaveArtifactBorrow : IAsyncDisposable
                 new EventId(error is null ? 2422 : 2423, error is null ? "FinishedArtifactHoldPhase" : "FinishedArtifactHoldFailure"), error,
                 "Finished artifact hold {RequestId} item {ItemId} {Step} ended with {Outcome}", diagnosticRequest, diagnosticItem, step, outcome);
         }
-        catch { /* The common sink cannot affect one-shot transfer or cleanup retry. */ }
+        catch { /* Общий приёмник не может повлиять на однократную передачу и повтор очистки. */ }
     }
 }

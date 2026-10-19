@@ -38,8 +38,8 @@ internal static class TiffDiagnosticLogging
             }
         }
         if (!logger.IsEnabled(LogLevel.Debug)) return;
-        // Primitive bounded projections survive the existing protected file policy. The
-        // worker CommandId joins these stages to the parent's inherited RequestId/OperationId.
+        // Ограниченные проекции примитивных значений сохраняются при существующей политике защищённых файлов.
+        // CommandId обработчика связывает эти стадии с унаследованными от родителя RequestId/OperationId.
         foreach (var stage in diagnostics.Stages)
             logger.LogDebug(new EventId(2105, "TiffStageTiming"),
                 "Worker timing {CommandId}: {Provider}, {Stage}, start {StartTick}, duration {DurationTicks}, frequency {Frequency}, calls {Count}, aggregation {Mode}",

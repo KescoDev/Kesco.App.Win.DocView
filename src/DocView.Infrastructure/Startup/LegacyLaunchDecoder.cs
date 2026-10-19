@@ -52,7 +52,7 @@ public static class LegacyLaunchDecoder
 
     private static LegacyLaunchCommand DecodeText(string text)
     {
-        // Never probe File.Exists/Directory.Exists in a parser; a consumer authorizes the captured name.
+        // Не проверяем File.Exists/Directory.Exists при разборе; разрешение зафиксированного имени проверяет потребитель.
         if (Path.IsPathFullyQualified(text)) return new OpenFileLaunch(text);
         if (text.StartsWith("docview:", StringComparison.OrdinalIgnoreCase)) text = text[8..];
         try { text = Uri.UnescapeDataString(text.Replace('+', ' ')); } catch (UriFormatException) { throw Bad("LaunchTextInvalid"); }
@@ -72,7 +72,7 @@ public static class LegacyLaunchDecoder
         {
             var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
                 MaxCharactersInDocument = LegacyLaunchRequest.MaximumCharacters + 13, MaxCharactersFromEntities = 0 };
-            // Legacy accepts a sequence of top-level commands, not only one document element.
+            // Прежнее приложение принимает последовательность команд верхнего уровня, а не только один элемент документа.
             using var reader = XmlReader.Create(new StringReader("<root>" + xml.Replace("\\\"", "\"").Replace("\"\"\"", "&quot;") + "</root>"), settings);
             while (reader.Read()) if (reader.Depth > 32) throw Bad("LaunchXmlDepthLimit");
             using var second = XmlReader.Create(new StringReader("<root>" + xml.Replace("\\\"", "\"").Replace("\"\"\"", "&quot;") + "</root>"), settings);

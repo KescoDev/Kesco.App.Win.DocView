@@ -20,7 +20,7 @@ internal static class PdfFontEmbedding
         int version = BinaryPrimitives.ReadUInt16BigEndian(table);
         int flags = BinaryPrimitives.ReadUInt16BigEndian(table.AsSpan(8));
         if (version > 5) throw new NotSupportedException("PDF font embedding profile is unsupported.");
-        // Versions 0/1 assign only bits 0..3; later versions also prohibit outline subsetting/embedding.
+        // Версии 0/1 задают только биты 0..3; последующие версии также запрещают подмножества контуров и встраивание.
         if (version <= 1) flags &= 0x0f;
         if ((flags & ~0x000e) != 0) throw new NotSupportedException("PDF font outline subsetting is not permitted.");
         int permission = flags & 0x000e;

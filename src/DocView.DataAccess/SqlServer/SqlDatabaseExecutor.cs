@@ -84,7 +84,7 @@ public sealed partial class SqlDatabaseExecutor : ITransactionalDatabaseExecutor
             observation = ObserveCommand(operationName, sql, commandType, parameters, deferred: true, rawConnection: actualConfiguration);
             var command = new CommandDefinition(sql, new ObservedDapperParameters(parameters, observation, actual => ApplyCommandBudget(actual, operationName)), transaction, commandTimeout: commandTimeoutSeconds,
                 commandType: commandType, cancellationToken: cancellationToken);
-            if (nonAtomicWrite) committing = true; // Any statement may commit; later failure cannot establish rollback.
+            if (nonAtomicWrite) committing = true; // Любой оператор может зафиксировать изменения; последующая ошибка не доказывает откат.
 
             var rows = await connection.QueryAsync<T>(command).ConfigureAwait(false);
             var result = rows.AsList().AsReadOnly();

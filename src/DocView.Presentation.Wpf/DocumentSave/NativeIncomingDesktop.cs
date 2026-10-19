@@ -105,7 +105,7 @@ internal sealed class NativeIncomingDesktop(string root, int actor, NativeDocume
         lock (sync) { closing = true; pending = initialization; }
         await lifetime.CancelAsync().ConfigureAwait(false);
         if (pending is not null)
-            try { await pending.ConfigureAwait(false); } catch { /* Retained partial source is still disposed below. */ }
+            try { await pending.ConfigureAwait(false); } catch { /* Сохранённый частичный источник всё равно освобождается ниже. */ }
         foreach (var preview in previews.ToArray()) { await preview.DisposeAsync().ConfigureAwait(false); previews.Remove(preview); }
         if (source is not null) { await source.DisposeAsync().ConfigureAwait(false); source = null; }
     }

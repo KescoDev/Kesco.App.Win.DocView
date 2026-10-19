@@ -52,7 +52,7 @@ internal static class PdfAnnotationMetadataReader
                     if (fpdf_annot.FPDFAnnotGetRect(annotation, rectangle) != 0)
                         bounds = geometry.Normalize(rectangle.Left, rectangle.Bottom, rectangle.Right, rectangle.Top);
                 }
-                // Only our complete versioned profile permits authoring; a generic /Rect and /Contents do not.
+                // Только наш полный версионируемый профиль допускает редактирование; общих /Rect и /Contents недостаточно.
                 marks[index] = bounds is not null &&
                     PdfEditableAnnotation.TryRead(annotation, index, bounds, group, text) is { } editable
                     ? editable.Mark : new(index, kind, bounds, group, Text: text);
@@ -79,7 +79,7 @@ internal static class PdfAnnotationMetadataReader
     {
         if (fpdf_annot.FPDFAnnotHasKey(annotation, key) == 0) return null;
         int valueType = fpdf_annot.FPDFAnnotGetValueType(annotation, key);
-        if (valueType is not (3 or 4) || strict && valueType != 3) return Invalid(); // Filtering requires an actual PDF_OBJECT_STRING.
+        if (valueType is not (3 or 4) || strict && valueType != 3) return Invalid(); // Фильтрация требует фактического PDF_OBJECT_STRING.
         ushort ignored = 0;
         ulong bytes = fpdf_annot.FPDFAnnotGetStringValue(annotation, key, ref ignored, 0);
         if (bytes < 2 || bytes % 2 != 0) return Invalid();

@@ -30,7 +30,7 @@ public static partial class StampBitmapDecoder
             throw new UnsupportedDocumentFeaturesException();
         int horizontal = I32(dib, 24), vertical = I32(dib, 28);
         if (horizontal <= 0 || vertical <= 0) throw new UnsupportedDocumentFeaturesException();
-        // GDI's ordinary MakeTransparent uses bottom-left RGB; GetDSP explicitly chooses white first.
+        // Обычный MakeTransparent в GDI использует RGB нижнего левого угла; GetDSP сначала явно выбирает белый.
         var image = WangDibDecoder.Decode(encoded[14..], token, internalMark ? 0xFFFFFFu : null);
         return new(image, horizontal * 0.0254, vertical * 0.0254);
     }

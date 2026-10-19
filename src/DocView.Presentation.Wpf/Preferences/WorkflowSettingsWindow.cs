@@ -130,7 +130,7 @@ internal sealed class WorkflowSettingsWindow : Window
                 if (!await model.SaveAsync(current with { FolderRefreshMinutes = cadence, PersonalMailingListsFirst = personal.IsChecked == true,
                     BarcodeMultipleDocuments = barcode.IsChecked == true, ShowNews = news.IsChecked == true, PersonPrinter = PrinterName })) return;
             }
-            // The local preference is independent of the presence/availability of operator SQL settings.
+            // Локальная настройка независима от наличия и доступности настроек оператора в SQL.
             if (variant != ExperimentalVisualTheme.Configured) await ExperimentalVisualTheme.SaveAsync(variant);
             saving = null; Close();
         }

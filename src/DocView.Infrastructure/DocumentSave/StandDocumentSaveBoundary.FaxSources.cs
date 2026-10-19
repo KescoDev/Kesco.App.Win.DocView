@@ -39,7 +39,7 @@ public sealed partial class StandDocumentSaveBoundary
                     Revision = checked(current.State.Revision + 1),
                     FaxSources = current.State.FaxSources.Add(prior)
                 }, ct).ConfigureAwait(false);
-                // Only this independently acknowledged new intent owns the first copy attempt.
+                // Только это независимо подтверждённое новое намерение владеет первой попыткой копирования.
                 await artifacts.RetainAsync(sourceId, artifact, ct).ConfigureAwait(false);
             }
             else if (prior!.SourceId != sourceId || prior.Artifact != artifact)
@@ -91,7 +91,7 @@ public sealed partial class StandDocumentSaveBoundary
             if (!Volatile.Read(ref directory).ActorEnabled) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             if (ReadFaxFacts(current.State, source.Capture.Facts.Fax)?.AssociatedImageId is not null)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-            // Success transfers the new lease directly; no cancellation/validation after transfer may lose it.
+            // Успех передаёт новую аренду напрямую; отмена и проверка после передачи не должны её потерять.
             return await artifacts.OpenCompanionAsync(actual.SourceId, actual.Artifact, ct).ConfigureAwait(false);
         }, token);
     }

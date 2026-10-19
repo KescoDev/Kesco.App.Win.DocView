@@ -27,7 +27,7 @@ public sealed class SqlArchiveReader(IDatabaseExecutor database, IDatabaseExecut
     /// <inheritdoc />
     public Task<DocumentPage> GetDocumentsAsync(WorkFolderKey folder, PageRequest page, CancellationToken cancellationToken) => TranslateAsync(async () =>
     {
-        // Preserves legacy LocalObject.GetTimeDiff().Hours, including its current-offset semantics.
+        // Сохраняет прежний LocalObject.GetTimeDiff().Hours, включая смысл текущего смещения времени.
         int offset = TimeZoneInfo.Local.GetUtcOffset(DateTime.Now).Hours;
         var rows = await database.QueryAsync<WorkDocument>("Workspace.Documents", ArchiveSql.DocumentsFor(page.Sort),
             new { folder.EmployeeId, folder.FolderId, page.Offset, EndRow = page.Offset + page.Size + 1, TimeOffsetHours = offset }, cancellationToken).ConfigureAwait(false);

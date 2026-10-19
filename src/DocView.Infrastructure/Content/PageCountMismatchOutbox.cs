@@ -42,14 +42,14 @@ public sealed class FilePageCountMismatchOutbox(string directory, TimeProvider? 
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            // Legacy LogModule: host/user/function/subject, case-insensitive, 20 minutes from first report.
-            // Its user field actually reads Computer; retain that behavior. Image ID is body data, not the key.
+            // Прежний LogModule: узел, пользователь, функция, тема; без учёта регистра, 20 минут с первого сообщения.
+            // Поле пользователя на самом деле читает Computer; сохраняем поведение. Идентификатор изображения — данные тела, не ключ.
             string reason = notice.Bytes != notice.ActualBytes && notice.ActualBytes is not null ? "ArchiveMetadataMismatch" : "PageCountMismatch";
             string identity = Environment.MachineName + "\n" + Environment.MachineName + "\nProcessPageRenderer.RenderArchiveCompatibleAsync\nError [DocView]DocView.Archive:" + reason;
             var now = clock.GetUtcNow();
             foreach (var old in recent.Where(item => item.Value <= now.AddMinutes(-20)).Select(item => item.Key).ToArray()) recent.Remove(old);
             if (recent.ContainsKey(identity)) return;
-            // All disk access is off the caller's Dispatcher; atomic rename publishes a complete JSON record.
+            // Все обращения к диску выполняются вне Dispatcher вызывающего; атомарное переименование публикует полную запись JSON.
             string? published = null;
             await Task.Run(async () =>
             {

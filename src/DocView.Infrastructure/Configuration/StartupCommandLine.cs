@@ -37,7 +37,7 @@ public sealed record StartupCommandLine
                 !name.Equals("--debug-console", StringComparison.OrdinalIgnoreCase) && !name.Equals("--synthetic-invocation", StringComparison.OrdinalIgnoreCase))
             {
                 remaining.Add(argument);
-                // This existing stand option consumes a path; do not mistake its value for a new launch flag.
+                // Этот существующий параметр стенда принимает путь; не считаем его значение новым флагом запуска.
                 if (name.Equals("--demo-display-profile", StringComparison.OrdinalIgnoreCase) && separator < 0 && index + 1 < arguments.Count)
                     remaining.Add(arguments[++index]);
                 continue;

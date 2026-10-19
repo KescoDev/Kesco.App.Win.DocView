@@ -242,7 +242,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         catch (OperationCanceledException) when (entryCancellation?.IsCancellationRequested == true) { }
         catch (Exception error)
         {
-            // Entry errors are already presented by its root action; teardown failures must still retain the parent.
+            // Ошибки входа уже показаны его корневым действием; ошибки освобождения всё равно должны сохранять родителя.
             if (error is not (DocumentSaveOperationException or DatabaseFailureException or DatabaseArchiveDiscoveryCapacityException)) throw;
         }
     }

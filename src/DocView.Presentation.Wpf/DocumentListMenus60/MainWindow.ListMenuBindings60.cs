@@ -63,8 +63,8 @@ internal sealed partial class MainWindow
         }
         Borrow("ScannerAdd", "Сканировать изображение текущего документа…", "Menu.ScannerAdd");
         Borrow("AddImage", "Добавить новое изображение текущего документа…", "Menu.NativeRendition");
-        // Menu.ChildForm is the existing contract/fragment workflow. Legacy's
-        // typed child/field menu has different semantics and needs its own port.
+        // Menu.ChildForm — существующий процесс договоров и фрагментов. Прежнее
+        // типизированное меню дочерних элементов и полей имеет другой смысл и требует отдельного порта.
         Borrow("AddForm", "Добавить эл. форму текущему документу…", "Menu.AddForm");
         Borrow("SendMessage", "Отправить сообщение…", "Archive.SendMessage");
         Borrow("WorkPlaces", "Размещение в рабочих папках…", rows.Length == 1 ? "Archive.WorkPlaces" : "Archive.EditWork");
@@ -80,8 +80,8 @@ internal sealed partial class MainWindow
         Borrow("DeleteDocument", "Удалить из архива", "Menu.NativeDocumentDelete");
         Borrow("Properties", "Свойства…", "Menu.Properties");
         Borrow("Refresh", "Обновить", "Menu.Refresh");
-        // Existing placement dialog supports one exact archive identity. Multi-document
-        // non-Work placement needs an additional Application port; never redirect it to one row.
+        // Существующее окно размещения поддерживает один точный архивный идентификатор. Размещение нескольких документов
+        // вне рабочих папок требует дополнительного порта Application; его нельзя перенаправлять на одну строку.
         if (rows.Length == 1) Borrow("AddToWork", "Добавить в работу…", "Archive.WorkPlaces");
         if (rows.Length > 0 && ports.PlaceInWork is { } placement)
         {

@@ -43,7 +43,7 @@ internal sealed class ProcessStandSaveCatalog
             !PrivateStandCatalogProtocol.IsDigest(expectedSha256, allowNull: true)) throw new ArgumentException("Invalid private catalog publication.");
         return RunAsync(async ct =>
         {
-            // Allocate encoded bytes only after bounded admission; queued jobs retain the caller's immutable string.
+            // Выделяем закодированные байты только после ограниченного допуска; задания очереди сохраняют неизменяемую строку вызывающего.
             string payload = Convert.ToBase64String(Utf8.GetBytes(record));
             _ = await transport.StandCatalogAsync(new(root, "Write", Guid.NewGuid(), payload, expectedSha256), ct).ConfigureAwait(false);
             return true;

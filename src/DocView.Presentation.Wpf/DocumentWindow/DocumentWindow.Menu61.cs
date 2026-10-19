@@ -141,12 +141,12 @@ internal sealed partial class DocumentWindow
         var editor = surface.ActiveEditorSurface?.CaptureListMenuCommands60();
         foreach (var (id, caption) in DocumentMenu61.DocumentActions)
         {
-            if (id is "Menu.Save") continue; // Source SubForm hides Save for a persisted DB document.
+            if (id is "Menu.Save") continue; // Исходный SubForm скрывает Save для сохранённого документа БД.
             if (id == "Menu.RemoveFound" && controller.Context is not FoundDocumentContext) continue;
             if (id is "Editor.Menu.SavePart" or "Editor.Menu.Delete" or "Archive.AddToWork") Separate61(root);
             if (id.StartsWith("Editor.", StringComparison.Ordinal))
             {
-                // The editor owns revision/page/selection guards. Never substitute another window's editor.
+                // Редактор владеет проверками версии, страницы и выделения. Подстановка редактора другого окна запрещена.
                 if (editor?.GetValueOrDefault(id) is { } command) DocumentMenu61.Add(root, id, caption, command);
                 else if (controller.Preview.SelectedImage is not null && id is "Editor.Menu.SavePart" or "Editor.Menu.Delete")
                 {

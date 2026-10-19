@@ -17,7 +17,7 @@ internal sealed partial class MainWindow
         {
             var result = await window.ShowOwnedAsync();
             if (closing) return;
-            // Refresh is performed only after releasing the owned-dialog state, through the ordinary workspace queue.
+            // Обновление выполняется только после освобождения состояния собственного окна через обычную очередь рабочего пространства.
             workWindow = null; UpdateState();
             if (result.NeedsRefresh) await workspace.RefreshAsync();
             if (result.Merge is not null && activeStatus is { } status) status.Text = "Объединение пока недоступно. Реквизиты не сохранены.";

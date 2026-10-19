@@ -18,7 +18,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         var normalized = adapter.Normalize(xml);
         if (!normalized.ParsedOptions)
             return new(normalized, false, [], [], "XML невалиден или превышает допустимый размер/структуру. Исправьте исходный текст; условия не удалены.");
-        // The adapter has already rejected DTD and bounded the exact candidate being parsed.
+        // Адаптер уже отклонил DTD и ограничил точный разбираемый кандидат.
         var options = XDocument.Parse(normalized.Xml).Root!.Elements().ToArray();
         if (options.Length > 128)
             return new(normalized, false, [], [], "Поддерживается не более 128 условий в одном запросе. Исходный XML сохранён.");
@@ -75,7 +75,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
                     "КодДокумента" => ParseIds(option),
                     "Дата" => ParseDate(option, today.Date),
                     "ВРаботе" => ParseWork(option),
-                    // The audited title override produces contains for both legacy modes, unlike generic TextOption.
+                    // Проверенное переопределение заголовка формирует contains для обоих прежних режимов, в отличие от общего TextOption.
                     "Название" => ParseTitle(option),
                     "Номер" => ParseNumber(option),
                     "Описание" => new DocumentDescriptionCriterion((string?)option.Attribute("value") ?? "",
@@ -180,7 +180,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             var parts = value.Split(';');
             if (parts.Length % 2 != 0 || parts.Length > 20000) throw new FormatException();
             var ids = parts.Where((_, index) => index % 2 == 0).ToArray();
-            // Names may contain commas; only ID positions are parsed. Source attributes are never rewritten.
+            // Имена могут содержать запятые; разбираются только позиции идентификаторов. Исходные атрибуты не переписываются.
             return ParseIds(new XElement("Option", new XAttribute("value", string.Join(',', ids)))).Ids;
         }
         var users = Pairs("PersonUsers");
@@ -241,7 +241,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
             : string.IsNullOrEmpty((string?)option.Attribute("value")) ? null : ParseIds(option);
         var scope = stamp || restriction ? SignatureSearchScope.Any : image
             ? separate ? SignatureSearchScope.Image : SignatureSearchScope.Any
-            // Negative form lists ignore Separate: nonempty selects document signatures, empty selects all.
+            // Отрицательные списки форм игнорируют Separate: непустой выбирает подписи документа, пустой — все.
             : negative ? ids is null ? SignatureSearchScope.Any : SignatureSearchScope.Document
             : separate ? SignatureSearchScope.Document : SignatureSearchScope.Any;
         return new(stamp ? SignatureSearchKind.Stamp : restriction ? SignatureSearchKind.Restriction
@@ -301,7 +301,7 @@ public sealed class SearchXmlAnalyzer(ILegacySearchXmlAdapter adapter) : ISearch
         }
         var when = Part(".Date");
         var bounds = when is null ? null : family == "Message.FromTo" ? ParseDate(when, today) : ParseRequiredDate(when, today);
-        // Unlike incoming/outgoing, legacy FromTo deliberately ignores an unspecified date range.
+        // В отличие от входящих и исходящих, прежний FromTo намеренно игнорирует незаданный диапазон дат.
         if (family == "Message.FromTo" && bounds?.Missing == true) bounds = null;
         var textOption = Part(".Text");
         string text = (string?)textOption?.Attribute("value") ?? "";

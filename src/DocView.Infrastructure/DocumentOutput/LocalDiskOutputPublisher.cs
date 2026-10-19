@@ -206,6 +206,6 @@ public sealed partial class LocalDiskOutputPublisher : IDiskOutputPublisher, IAs
                 "Disk publication {OperationId} item {ItemId} failed at {Step} with {IssueCode}",
                 preparation.Request.OperationId, preparation.Item.ReviewedFacts.ItemId, step, Classify(error));
         }
-        catch { /* Diagnostics never change publication evidence or cleanup ownership. */ }
+        catch { /* Диагностика не меняет подтверждение публикации и владение очисткой. */ }
     }
 }
