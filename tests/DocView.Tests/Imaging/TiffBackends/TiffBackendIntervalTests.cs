@@ -35,7 +35,9 @@ public sealed class TiffBackendIntervalTests
             for (int i = 0; i < 5; i++) frame = decoder.Render(new(source, 1, 128, 128));
             var snapshot = capture.Snapshot(); long after = Stopwatch.GetTimestamp();
             var calls = Assert.IsType<TiffLibraryCapture>(snapshot.LibraryCalls);
-            Assert.Equal(32, calls.Intervals.Length); Assert.True(calls.DroppedEvents > 0); Assert.False(calls.Complete);
+            // The event-count cap is 32; the independent 4096-byte diagnostic budget may trim more.
+            Assert.InRange(calls.Intervals.Length, 1, 32); Assert.True(calls.DroppedEvents > 0); Assert.False(calls.Complete);
+            Assert.InRange(JsonSerializer.SerializeToUtf8Bytes(snapshot).Length, 1, 4096);
             Assert.Equal(calls.Calls, calls.Intervals.Length + calls.DroppedEvents);
             Assert.Equal(Stopwatch.Frequency, snapshot.Frequency);
             var union = Assert.Single(snapshot.Stages, stage => stage.Stage == "SelectedLibraryApiUnion");

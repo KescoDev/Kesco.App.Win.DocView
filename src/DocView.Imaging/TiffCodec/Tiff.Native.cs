@@ -79,6 +79,12 @@ internal sealed unsafe class Tiff : IDisposable
     internal int ScanlineSize() => SizeResult(Native.dv_scanline(handle));
     internal int TileRowSize() => SizeResult(Native.dv_tile_row(handle));
     internal int NumberOfTiles() => SizeResult(Native.dv_tiles(handle));
+    internal bool IsMissingRasterBlock(int index)
+    {
+        using var timing = TiffDiagnostics.Measure("MetadataDirectory");
+        int result = Result(Native.dv_missing_block(handle, index));
+        return result >= 0 ? result != 0 : throw new InvalidDataException("Invalid TIFF block table.");
+    }
     internal bool ReadRGBAStrip(int row, int[] pixels) { using var timing = TiffDiagnostics.Measure("ReadDecodeCombined"); fixed (int* p = pixels) return Result(Native.dv_rgba_strip(handle, row, p, pixels.Length)) != 0; }
     internal bool ReadRGBATile(int x, int y, int[] pixels) { using var timing = TiffDiagnostics.Measure("ReadDecodeCombined"); fixed (int* p = pixels) return Result(Native.dv_rgba_tile(handle, x, y, p, pixels.Length)) != 0; }
  internal int ReadEncodedStrip(int index, byte[] bytes, int offset, int count) => Timed("ReadDecodeCombined",()=>ReadEncoded(0, index, bytes, offset, count));
@@ -137,7 +143,7 @@ internal sealed unsafe class Tiff : IDisposable
         using var timing = TiffDiagnostics.Measure("MetadataDirectory");
         if (tag is TiffTag.XRESOLUTION or TiffTag.YRESOLUTION)
             return Result(Native.dv_set_float(handle, (uint)tag, Convert.ToDouble(values[0]))) != 0;
-        if (tag == TiffTag.PAGENUMBER)
+        if (tag == TiffTag.PAGENUMBER || (uint)tag == 530)
             return Result(Native.dv_set_pair(handle, (uint)tag, Convert.ToUInt16(values[0]), Convert.ToUInt16(values[1]))) != 0;
         if ((uint)tag == 32932 && values.Length == 2 && values[1] is byte[] bytes)
         {
@@ -544,6 +550,13 @@ internal sealed unsafe class Tiff : IDisposable
         {
             using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
             try { return Call_dv_zip_quality(handle, quality); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_missing_block")] private static extern int Call_dv_missing_block(Handle handle, int index);
+        internal static int dv_missing_block(Handle handle, int index)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_missing_block(handle, index); }
             catch { interval?.Failed(); throw; }
         }
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_tile_range")] private static extern int Call_dv_tile_range(Handle handle, out ulong offset, out ulong count);

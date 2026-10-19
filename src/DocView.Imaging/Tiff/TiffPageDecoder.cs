@@ -13,7 +13,7 @@ internal static class TiffPageDecoder
 {
     /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
-        IPreviewPixelAccelerator? accelerator = null)
+        IPreviewPixelAccelerator? accelerator = null, INativeRasterPixelDecoder? rasterPixels = null)
     {
         using var timing = TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true);
         using var file = Tiff.Open(request.FilePath, "r") ?? throw PageReadFailure.Invalid("TiffOpen", "CodecOpenRejected");
@@ -44,6 +44,16 @@ internal static class TiffPageDecoder
         if (orientation is < 1 or > 8) throw new NotSupportedException("Unsupported TIFF orientation.");
         if (annotations is not null && orientation != 1) throw new UnsupportedDocumentFeaturesException()
             { Diagnostic = new("TiffAnnotations", "AnnotatedOrientationUnsupported", Orientation: orientation) };
+        var compatibility = TiffPreviewCompatibility.Inspect(file, tagSource, width, height);
+        // Some legacy exporters label a single-channel JPEG as RGB. The channel count is
+        // unambiguously grayscale; normalize only this ephemeral decoder directory. The JPEG
+        // codec still validates its actual components/length, and source/output tags stay intact.
+        if (file.GetFieldDefaulted(TiffTag.COMPRESSION)[0].ToInt() == 7 &&
+            file.GetFieldDefaulted(TiffTag.SAMPLESPERPIXEL)[0].ToInt() == 1 &&
+            file.GetFieldDefaulted(TiffTag.BITSPERSAMPLE)[0].ToInt() == 8 &&
+            file.GetField(TiffTag.PHOTOMETRIC)?[0].ToInt() == 2 &&
+            file.GetFieldDefaulted(TiffTag.PLANARCONFIG)[0].ToInt() == 1)
+            file.SetField(TiffTag.PHOTOMETRIC, Photometric.MINISBLACK);
         // Explicit colour conversions sample the same unsigned values as the writer before interpolation.
         // Borrowed codec stays owned by this outer request; per-page sample cache dies before that handle.
         using var monochrome = NativePixelColorConversion.IsMonochrome(request.Color) ? TiffNativeSamples.BorrowForMonochrome(file) : null;
@@ -65,7 +75,7 @@ internal static class TiffPageDecoder
         using var coverage = request.Color is NativePixelColor.Preserve or NativePixelColor.Color &&
             rawWidth <= sourceWidth && rawHeight <= sourceHeight && (rawWidth < sourceWidth || rawHeight < sourceHeight)
             ? TiffNativeSamples.BorrowForCoverage(file) : null;
-        var blocks = monochrome is null ? new Blocks(file, width, height) : null;
+        var blocks = monochrome is null ? new Blocks(file, width, height, compatibility, rasterPixels) : null;
         int Pixel(int x, int y)
         {
             if (monochrome is null) return blocks!.Pixel(x, y);
@@ -170,7 +180,8 @@ internal static class TiffPageDecoder
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
             annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
-        return frame with { StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame),
+        return frame with { HasMissingRasterBlocks = monochrome?.HasMissingRasterBlocks == true || coverage?.HasMissingRasterBlocks == true || blocks?.HasMissingRasterBlocks == true,
+            StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame),
             SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
     }
 
@@ -193,12 +204,17 @@ internal static class TiffPageDecoder
         private readonly Tiff file;
         private readonly int width, height, blockWidth, blockHeight;
         private readonly bool tiled;
+        private readonly TiffPreviewCompatibility? compatibility;
+        private readonly INativeRasterPixelDecoder? rasterPixels;
         private readonly Dictionary<(int X, int Y), (int[] Pixels, long Access)> cache = [];
         private long clock, bytes;
         private int lastX = -1, lastY = -1;
         private int[]? lastPixels;
-        internal Blocks(Tiff file, int width, int height)
+        internal bool HasMissingRasterBlocks { get; private set; }
+        internal Blocks(Tiff file, int width, int height, TiffPreviewCompatibility? compatibility, INativeRasterPixelDecoder? rasterPixels)
         {
+            this.compatibility = compatibility;
+            this.rasterPixels = rasterPixels;
             this.file = file; this.width = width; this.height = height; tiled = file.IsTiled();
             blockWidth = tiled ? file.GetField(TiffTag.TILEWIDTH)[0].ToInt() : width;
             blockHeight = tiled ? file.GetField(TiffTag.TILELENGTH)[0].ToInt() : Math.Min(height, file.GetFieldDefaulted(TiffTag.ROWSPERSTRIP)[0].ToInt());
@@ -224,7 +240,14 @@ internal static class TiffPageDecoder
                     if (oldest.Value.Pixels.LongLength * 4 == required) recycled = oldest.Value.Pixels;
                 }
                 int[] data = recycled ?? new int[blockWidth * blockHeight];
-                bool ok = tiled ? file.ReadRGBATile(key.X * blockWidth, key.Y * blockHeight, data) : file.ReadRGBAStrip(key.Y * blockHeight, data);
+                int indexOfBlock = tiled ? checked(key.Y * ((width + blockWidth - 1) / blockWidth) + key.X) : key.Y;
+                bool missing = file.IsMissingRasterBlock(indexOfBlock);
+                bool ok;
+                if (missing) { Array.Fill(data, -1); HasMissingRasterBlocks = true; ok = true; }
+                else if (!tiled && compatibility?.DecodeJpegStrip(key.Y, data, actualHeight, rasterPixels) == true) ok = true;
+                else ok = tiled ? file.ReadRGBATile(key.X * blockWidth, key.Y * blockHeight, data) : file.ReadRGBAStrip(key.Y * blockHeight, data);
+                if (!ok && !tiled && compatibility?.RecoverShortRgbStrip(key.Y, data, actualHeight) == true)
+                { ok = true; HasMissingRasterBlocks = true; }
                 if (!ok) throw PageReadFailure.Invalid("TiffRaster", "BlockDecodeRejected");
                 block = (data, 0); bytes += required;
             }

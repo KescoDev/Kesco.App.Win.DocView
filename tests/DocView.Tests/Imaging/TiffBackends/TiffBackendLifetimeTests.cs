@@ -7,6 +7,7 @@ using Xunit.Abstractions;
 
 namespace DocView.Tests.Imaging.TiffBackends;
 
+[Collection("Decoder processes")]
 public sealed class TiffBackendLifetimeTests(ITestOutputHelper output)
 {
     [Fact]

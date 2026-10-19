@@ -102,6 +102,17 @@ API int dv_is_msb(dv_tiff* s) { return TIFFIsMSB2LSB(s->tif); }
 API int64_t dv_scanline(dv_tiff* s) { uint64_t n=TIFFScanlineSize64(s->tif);return n<=INT64_MAX?(int64_t)n:-1; }
 API int64_t dv_tile_row(dv_tiff* s) { uint64_t n=TIFFTileRowSize64(s->tif);return n<=INT64_MAX?(int64_t)n:-1; }
 API int64_t dv_tiles(dv_tiff* s) { return TIFFNumberOfTiles(s->tif); }
+/* Preview recovery only: a zero offset cannot point to TIFF image data. libtiff may
+   have already repaired a zero byte-count, so retain the missing-offset distinction. */
+API int dv_missing_block(dv_tiff* s,int index) {
+ uint32_t count=TIFFIsTiled(s->tif)?TIFFNumberOfTiles(s->tif):TIFFNumberOfStrips(s->tif);
+ int error=0;
+ uint64_t offset,bytes;
+ if(index<0||(uint32_t)index>=count)return -1;
+ offset=TIFFGetStrileOffsetWithErr(s->tif,(uint32_t)index,&error);if(error)return -1;
+ bytes=TIFFGetStrileByteCountWithErr(s->tif,(uint32_t)index,&error);if(error)return -1;
+ return offset==0||bytes==0;
+}
 API int dv_rgba_strip(dv_tiff* s,int row,uint32_t* pixels,int capacity) {
  uint32_t width=0,height=0,rows=0,n;
  TIFFGetField(s->tif,TIFFTAG_IMAGEWIDTH,&width);TIFFGetField(s->tif,TIFFTAG_IMAGELENGTH,&height);
@@ -109,13 +120,13 @@ API int dv_rgba_strip(dv_tiff* s,int row,uint32_t* pixels,int capacity) {
  if(row<0||(uint32_t)row>=height||!rows||!width)return 0;
  n=rows<height-(uint32_t)row?rows:height-(uint32_t)row;
  if((uint64_t)n*width*4>LIMIT||(uint64_t)n*width>(uint64_t)capacity)return 0;
- return TIFFReadRGBAStrip(s->tif,(uint32_t)row,pixels);
+ return TIFFReadRGBAStripExt(s->tif,(uint32_t)row,pixels,1);
 }
 API int dv_rgba_tile(dv_tiff* s,int x,int y,uint32_t* pixels,int capacity) {
  uint32_t width=0,height=0;
  TIFFGetField(s->tif,TIFFTAG_TILEWIDTH,&width);TIFFGetField(s->tif,TIFFTAG_TILELENGTH,&height);
  if(x<0||y<0||!width||!height||(uint64_t)width*height*4>LIMIT||(uint64_t)width*height>(uint64_t)capacity)return 0;
- return TIFFReadRGBATile(s->tif,(uint32_t)x,(uint32_t)y,pixels);
+ return TIFFReadRGBATileExt(s->tif,(uint32_t)x,(uint32_t)y,pixels,1);
 }
 API int64_t dv_read_encoded(dv_tiff* s,int tiled,int index,void* bytes,int count) {
  if(index<0||count<0||(uint64_t)count>LIMIT)return -1;
@@ -185,7 +196,7 @@ API int dv_set_integer(dv_tiff* s,uint32_t tag,uint32_t value) {
  return 0;
 }
 API int dv_set_float(dv_tiff* s,uint32_t tag,double value) { return (tag==282||tag==283)&&TIFFSetField(s->tif,tag,value); }
-API int dv_set_pair(dv_tiff* s,uint32_t tag,uint16_t a,uint16_t b) { return tag==297&&TIFFSetField(s->tif,tag,(int)a,(int)b); }
+API int dv_set_pair(dv_tiff* s,uint32_t tag,uint16_t a,uint16_t b) { return (tag==297||tag==530)&&TIFFSetField(s->tif,tag,(int)a,(int)b); }
 API int dv_register_wang(dv_tiff* s) {
  static const TIFFFieldInfo field={32932,TIFF_VARIABLE2,TIFF_VARIABLE2,TIFF_BYTE,FIELD_CUSTOM,1,1,"OIAN_MARK_ATTRIBUTES"};
  return TIFFMergeFieldInfo(s->tif,&field,1)==0;

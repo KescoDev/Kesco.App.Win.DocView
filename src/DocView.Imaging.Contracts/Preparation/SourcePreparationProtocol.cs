@@ -10,7 +10,8 @@ public sealed record SourcePreparationRequest(string SourcePath, string Prepared
 public sealed record NativePdfBox(double Left, double Bottom, double Right, double Top);
 
 /// <summary>Original raster tags needed to preserve source orientation/density instead of guessing it.</summary>
-/// <remarks>Unit is TIFF ResolutionUnit, including its default; null X/Y means the source omitted the tag.
+/// <remarks>Unit is TIFF ResolutionUnit, including its default; null X/Y means absent or zero (unknown) density.
+/// The immutable source retains its exact original tags; null never authorizes inventing physical DPI.
 /// This is an inspection summary, not a complete tag/annotation rewrite contract.</remarks>
 public sealed record NativeTiffPage(int RawWidth, int RawHeight, int Orientation, double? XResolution, double? YResolution, int Unit);
 

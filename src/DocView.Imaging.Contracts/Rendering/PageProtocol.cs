@@ -38,6 +38,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
     PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted,
     TiffRequestDiagnostics? TiffDiagnostics = null)
 {
+    /// <summary>Display recovery replaced absent TIFF blocks with white; this is not source/save fidelity.</summary>
+    public bool HasMissingRasterBlocks { get; init; }
     /// <summary>Worker acknowledgement prevents an older layered frame entering thumbnail cache.</summary>
     public PageRenderPurpose Purpose { get; init; }
     /// <summary>Actual source dimensions from this render; never inferred from the stamp raster grid.</summary>
@@ -53,6 +55,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
 public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds,
     PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null)
 {
+    /// <summary>Persistent display warning, including cached/derived frames; never grants native save authority.</summary>
+    public bool HasMissingRasterBlocks { get; init; }
     /// <summary>Display-only image annulment, assigned after source rendering; never persisted into base pixels or thumbnails.</summary>
     public bool IsAnnulled { get; init; }
     /// <summary>Actual layer policy, retained across transport and display caches.</summary>

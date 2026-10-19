@@ -270,6 +270,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             imageArea.ColumnDefinitions[1].Width = new(showThumbnails ? 5 : 0);
             thumbnails.Visibility = thumbnailSplitter.Visibility = showThumbnails ? Visibility.Visible : Visibility.Collapsed;
             status.Text = string.Join(" · ", new[] { overlayStatus, preview.ContentStatus, preview.CopyStatus, preview.CommandError, preview.DetailStatus, editingEntry?.Status, inlineEditor?.Status, stamps?.Status, isWeb ? (electronic?.Status ?? "Браузерный адаптер недоступен.") : preview.Status }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            if (!isWeb && RasterReadWarning.For(preview.Frame) is { Length: > 0 } warning) status.Text += " · " + warning;
             var frame = preview.Frame;
             if (!ReferenceEquals(displayed, frame))
             {

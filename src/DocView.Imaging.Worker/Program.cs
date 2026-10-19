@@ -70,7 +70,7 @@ internal static class Program
                     renderer.BeginRequest();
                     frame = decoder.Render(request);
                     reply = new(frame.PageCount, frame.Width, frame.Height, frame.Pixels.Length, null, frame.DecodeMilliseconds, frame.SourceEvidence?.Stamp, frame.StampView, renderer.Outcome)
-                    { SourceGeometry = frame.SourceGeometry, Purpose = frame.Purpose, PdfDiagnostics = frame.PdfDiagnostics };
+                    { SourceGeometry = frame.SourceGeometry, Purpose = frame.Purpose, PdfDiagnostics = frame.PdfDiagnostics, HasMissingRasterBlocks = frame.HasMissingRasterBlocks };
                 }
             }
             catch (Exception error)

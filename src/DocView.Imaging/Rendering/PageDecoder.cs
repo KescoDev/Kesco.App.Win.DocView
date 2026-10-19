@@ -44,7 +44,7 @@ public sealed class PageDecoder : IDisposable
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
             ".PDF" => RenderPdf(request, annotations),
-            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations, previewAccelerator),
+            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations, previewAccelerator, rasterDecoder as INativeRasterPixelDecoder),
             ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations, sourceLease),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
@@ -149,8 +149,10 @@ public sealed class PageDecoder : IDisposable
         try
         {
             int formType = fpdf_formfill.FPDF_GetFormType(document);
-            if (formType != 0) throw new UnsupportedDocumentFeaturesException()
-                { Diagnostic = new("PdfFeatures", "InteractiveFormUnsupported", Actual: formType) };
+            // AcroForm/signature widgets have static appearances and are readable without enabling
+            // form input or document actions. XFA still needs a separate, unsupported layout engine.
+            if (formType is not (0 or 1)) throw new UnsupportedDocumentFeaturesException()
+                { Diagnostic = new("PdfFeatures", "XfaFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
             if (request.PageIndex >= count) throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
             var pageWatch = Stopwatch.StartNew();
@@ -178,6 +180,8 @@ public sealed class PageDecoder : IDisposable
                     PdfAnnotationPreview.Apply(page, annotations);
                 }
                 double width = region?.Width ?? sourceWidth, height = region?.Height ?? sourceHeight;
+                bool showLayers = request.Purpose != PageRenderPurpose.Thumbnail && annotations?.Mode != "Hidden";
+                using var form = formType == 1 && showLayers ? new PdfReadOnlyForm(document, page, request.PageIndex) : null;
                 if (request.QuarterTurns % 2 != 0) (width, height) = (height, width);
                 var size = PageProtocol.Fit(width, height, request.MaxWidth, request.MaxHeight);
                 int bitmapWidth = region is not null && request.QuarterTurns % 2 != 0 ? size.Height : size.Width;
@@ -204,9 +208,10 @@ public sealed class PageDecoder : IDisposable
                     try
                     {
                         fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
-                        // Render printable annotations. Interactive forms/XFA and editing are outside this read-only preview.
+                        // Widgets require the separate static form appearance pass. No form actions execute.
                         fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0,
-                            request.Purpose == PageRenderPurpose.Thumbnail || annotations?.Mode == "Hidden" ? 0 : 1);
+                            showLayers ? 1 : 0);
+                        form?.Draw(bitmap, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0);
                     }
                     finally { fpdfview.FPDFBitmapDestroy(bitmap); }
                 }

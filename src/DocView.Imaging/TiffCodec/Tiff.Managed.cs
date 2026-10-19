@@ -34,6 +34,15 @@ internal sealed class Tiff : IDisposable
  internal int ScanlineSize()=>Library(file.ScanlineSize);
  internal int TileRowSize()=>Library(file.TileRowSize);
  internal int NumberOfTiles()=>Library(file.NumberOfTiles);
+ internal bool IsMissingRasterBlock(int index) => Library(() =>
+ {
+  bool tiled=file.IsTiled();
+  var offsets=file.GetField(tiled?M.TiffTag.TILEOFFSETS:M.TiffTag.STRIPOFFSETS)?[0].TolongArray();
+  var counts=file.GetField(tiled?M.TiffTag.TILEBYTECOUNTS:M.TiffTag.STRIPBYTECOUNTS)?[0].TolongArray();
+  if(offsets is null||counts is null||index<0||index>=offsets.Length||index>=counts.Length)
+   throw new InvalidDataException("Invalid TIFF block table.");
+  return offsets[index]==0||counts[index]==0;
+ });
  internal bool ReadRGBAStrip(int row,int[] pixels) => Timed("ReadDecodeCombined",()=>file.ReadRGBAStrip(row,pixels));
  internal bool ReadRGBATile(int x,int y,int[] pixels) => Timed("ReadDecodeCombined",()=>file.ReadRGBATile(x,y,pixels));
  internal int ReadEncodedStrip(int strip,byte[] bytes,int offset,int count) => Timed("ReadDecodeCombined",()=>file.ReadEncodedStrip(strip,bytes,offset,count));

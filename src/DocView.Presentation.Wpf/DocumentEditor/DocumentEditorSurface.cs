@@ -231,6 +231,10 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
             // Show one current issue/action, with failures taking precedence over ordinary progress.
             status.Text = new[] { error, editor.RenderError, editor.DetailError, editor.DisplayError, viewport.Status, editor.Status }
                 .FirstOrDefault(value => !string.IsNullOrEmpty(value)) ?? "";
+            string warning = RasterReadWarning.For(editor.Frame);
+            status.TextWrapping = warning.Length > 0 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            status.TextTrimming = warning.Length > 0 ? TextTrimming.None : TextTrimming.CharacterEllipsis;
+            if (warning.Length > 0) status.Text = string.Join(" · ", new[] { status.Text, warning }.Where(value => value.Length > 0));
             foreach (var command in localCommands) command.NotifyCanExecuteChanged();
             RestoreScroll();
             if (scrollBarPage != editor.ActivePage || scrollBarMode != editor.DisplayMode) MeasureViewport();

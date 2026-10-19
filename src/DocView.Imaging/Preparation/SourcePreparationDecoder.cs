@@ -172,11 +172,12 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         return count;
     }
-    /// <summary>Records absence separately from invalid values; no default physical DPI is invented.</summary>
+    /// <summary>Missing/zero source density is unknown, not a reason to reject valid pixels; no DPI is invented.</summary>
     private static double? Resolution(Tiff file, TiffTag tag)
     {
         var values = file.GetField(tag); if (values is null) return null;
         double value = values[0].ToDouble();
+        if (value == 0) return null;
         if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Invalid TIFF resolution.");
         return value;
     }

@@ -12,7 +12,9 @@ internal sealed class TiffNativeSamples : IDisposable
 {
     private const long MaximumBlockBytes = 32 * 1024 * 1024, MaximumCacheBytes = 64 * 1024 * 1024;
     private const int MaximumBlocks = 128;
-    private sealed record Block(byte[] Bytes, int ValidBytes, long Access);
+    private sealed record Block(byte[] Bytes, int ValidBytes, long Access, bool Missing = false);
+    private readonly bool recoverMissingPreviewBlocks;
+    internal bool HasMissingRasterBlocks { get; private set; }
     private readonly Tiff file;
     private readonly int width, height, blockWidth, blockHeight, stride, across;
     private readonly bool tiled, msb, ownsFile;
@@ -36,7 +38,7 @@ internal sealed class TiffNativeSamples : IDisposable
     /// <summary>Borrows the selected read-only preview directory; caller retains and disposes its TIFF after this cache is released.</summary>
     internal static TiffNativeSamples BorrowForMonochrome(Tiff file)
     {
-        var samples = new TiffNativeSamples(file, ownsFile: false);
+        var samples = new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true);
         try { samples.ValidateMonochrome(); return samples; }
         catch { samples.Dispose(); throw; }
     }
@@ -48,7 +50,7 @@ internal sealed class TiffNativeSamples : IDisposable
         if (layout.Bits is not (1 or 8) || layout.Channels != 1 || layout.Photometric is not (0 or 1) ||
             layout.SampleFormat != 1 || layout.Planes != 1 || file.GetField(TiffTag.EXTRASAMPLES) is not null ||
             new[] { 290, 291, 301, 318, 319, 342, 34675 }.Any(tag => file.GetField((TiffTag)tag) is not null)) return null;
-        return new TiffNativeSamples(file, ownsFile: false);
+        return new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true);
     }
 
     /// <summary>Visits each touched raw block once in source order; borrowed bytes live only during the callback.</summary>
@@ -86,9 +88,9 @@ internal sealed class TiffNativeSamples : IDisposable
         catch { file.Dispose(); throw; }
     }
 
-    private TiffNativeSamples(Tiff file, bool ownsFile)
+    private TiffNativeSamples(Tiff file, bool ownsFile, bool recoverMissingPreviewBlocks = false)
     {
-        this.file = file; this.ownsFile = ownsFile;
+        this.file = file; this.ownsFile = ownsFile; this.recoverMissingPreviewBlocks = recoverMissingPreviewBlocks;
         try
         {
             width = Value(TiffTag.IMAGEWIDTH); height = Value(TiffTag.IMAGELENGTH);
@@ -233,6 +235,7 @@ internal sealed class TiffNativeSamples : IDisposable
     {
         if (!colorValidated) throw new InvalidOperationException("Monochrome samples were not admitted.");
         var block = PixelBlock(x, y, token); int row = (y % blockHeight) * stride;
+        if (block.Missing) return 0xffffff;
         int offset = row + (x % blockWidth) * Bits / 8 * Channels;
         byte red, green, blue;
         if (Layout.Photometric == 3)
@@ -301,10 +304,18 @@ internal sealed class TiffNativeSamples : IDisposable
             if (oldest.Value.Bytes.Length == required) recycled = oldest.Value.Bytes;
         }
         var data = recycled ?? new byte[required];
-        int read = tiled ? file.ReadEncodedTile(key, data, 0, required) : file.ReadEncodedStrip(key, data, 0, required);
+        bool missing = recoverMissingPreviewBlocks && file.IsMissingRasterBlock(key);
+        int read;
+        if (missing)
+        {
+            // Only preview borrows opt into this path. Native output/physical edits still decode strictly.
+            Array.Fill(data, Layout.Photometric == 0 ? (byte)0 : (byte)255);
+            HasMissingRasterBlocks = true; read = required;
+        }
+        else read = tiled ? file.ReadEncodedTile(key, data, 0, required) : file.ReadEncodedStrip(key, data, 0, required);
         token.ThrowIfCancellationRequested();
         if (read < required) throw new InvalidDataException("Native TIFF block decoding failed.");
-        var block = new Block(data, read, 0); cache.Add(key, block); bytes += data.Length; return block;
+        var block = new Block(data, read, 0, missing); cache.Add(key, block); bytes += data.Length; return block;
     }
 
     /// <summary>Releases native codec resources and all per-page cached sample references; caller retains the sealed source guard.</summary>
