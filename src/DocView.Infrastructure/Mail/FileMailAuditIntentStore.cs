@@ -57,7 +57,7 @@ public sealed class FileMailAuditIntentStore
             if (Directory.EnumerateFiles(root, "*.audit").Take(4097).Count() >= 4096) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
             Write(pending, replace: false);
         }, deadline.Token).ConfigureAwait(false);
-        // No retry after entering this original autocommit matrix, including a partial/lost SQL reply.
+        // После входа в эту исходную матрицу автоматической фиксации повторы запрещены, включая частичный или потерянный ответ SQL.
         var rows = await audit.CreateAsync(request, deadline.Token).ConfigureAwait(false);
         var complete = pending with { Rows = rows, Complete = true };
         Validate(complete);

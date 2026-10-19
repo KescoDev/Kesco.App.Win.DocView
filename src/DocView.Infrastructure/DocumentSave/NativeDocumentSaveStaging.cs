@@ -87,7 +87,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         var entry = await OriginalEntryAsync(operationId, ct).ConfigureAwait(false);
         if (entry.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted))
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
-        if (entry.Artifact is null) return true; // Journal proves preparation never reached stage admission.
+        if (entry.Artifact is null) return true; // Журнал доказывает, что подготовка не достигла допуска этапа.
         int archiveId = entry.ArchiveId;
         var archive = await ReadArchiveAsync(archiveId, ct).ConfigureAwait(false);
         await transport.NativeArchiveStageAsync(new(artifacts.PrivateRoot, Root(archive), archiveId, "Delete", operationId), ct).ConfigureAwait(false);

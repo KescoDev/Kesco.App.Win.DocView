@@ -126,7 +126,7 @@ internal sealed partial class MainWindow
         if (featureWindows.TryGetValue(key, out var current)) { current.View.Activate(); return Task.CompletedTask; }
         if (featureConstructions.TryGetValue(key, out var pending) && !pending.IsCompleted) return pending;
         if (featureWindows.Count + featureConstructions.Count(entry => !entry.Value.IsCompleted) >= 6) return Task.CompletedTask;
-        // Activate only inside the construction task: no ambient scope leaks into unrelated UI commands.
+        // Активируем только внутри задачи создания: окружающая область не проникает в посторонние команды интерфейса.
         bool deferredFax = key.StartsWith("Fax", StringComparison.Ordinal) || key.StartsWith("ExternalFax", StringComparison.Ordinal);
         var budget = deferredFax ? null : new DocView.Application.DatabaseAwareDeadline(TimeSpan.FromMinutes(1), activate: false);
         var deadline = budget is null ? CancellationTokenSource.CreateLinkedTokenSource(startupLifetime.Token) :
@@ -142,7 +142,7 @@ internal sealed partial class MainWindow
             {
                 deadline.Token.ThrowIfCancellationRequested();
                 var window = await factory(deadline.Token);
-                // Construction only reads capture facts. Register ownership before yielding or showing.
+                // Создание только читает зафиксированные сведения. Регистрируем владение до уступки управления или показа.
                 var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 featureWindows.Add(key, (window, closed.Task));
                 window.Closed += (_, _) => { if (featureWindows.TryGetValue(key, out var owner) && ReferenceEquals(owner.View, window)) featureWindows.Remove(key); closed.TrySetResult(); };
@@ -176,7 +176,7 @@ internal sealed partial class MainWindow
         foreach (var pending in featureConstructions.ToArray())
             try { await pending.Value; }
             catch (OperationCanceledException) { }
-            catch (Exception) when (!featureWindows.ContainsKey(pending.Key)) { /* Failed read-only capture owns no window. */ }
+            catch (Exception) when (!featureWindows.ContainsKey(pending.Key)) { /* Неудачная фиксация только для чтения не владеет окном. */ }
         foreach (var owned in featureWindows.Values.ToArray())
         {
             owned.View.Close();

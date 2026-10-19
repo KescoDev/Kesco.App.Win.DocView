@@ -101,8 +101,8 @@ internal sealed partial class DocumentWindow : Window
         { try { if (!closing) await action(); } catch (Exception error) { logger.LogWarning("Document message action failed: {ExceptionType}", error.GetType().Name); } });
         int position = controller.MessagePosition;
         if ((int?)body.Tag == position) return; body.Tag = position;
-        // HwndHost owns a single native attachment for its lifetime. Removing the content surface
-        // would destroy that HWND and abort the browser, even during a harmless InfoGrid rearrangement.
+        // HwndHost владеет одним собственным подключением всё время жизни. Удаление поверхности содержимого
+        // уничтожило бы HWND и прервало браузер даже при безвредной перестановке InfoGrid.
         if (messagePane is not null) body.Children.Remove(messagePane);
         if (messageSplitter is not null) body.Children.Remove(messageSplitter);
         messageSplitter = null;
@@ -167,8 +167,8 @@ internal sealed partial class DocumentWindow : Window
             { logger.LogWarning("Document window cleanup failed in {Count} owned operations", failures.Count); shutdownFailure = new AggregateException(failures); }
             allowClose = true;
             TraceClose("FinalCloseQueued");
-            // Every cleanup await may complete synchronously. Queue the final framework Close
-            // so the initial cancellable Closing has returned before WPF verifies reentrancy.
+            // Каждое ожидание очистки может завершиться синхронно. Ставим окончательный Close библиотеки
+            // в очередь, чтобы начальный отменяемый Closing вернулся до проверки повторного входа WPF.
             try { await Dispatcher.InvokeAsync(Close); }
             catch (Exception error)
             {

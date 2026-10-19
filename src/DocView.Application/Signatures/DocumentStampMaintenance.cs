@@ -60,7 +60,7 @@ public sealed class DocumentStampMaintenanceService(IDocumentStampMaintenanceSto
         try
         {
             await gate.WaitAsync(deadline.Token).ConfigureAwait(false); entered = true;
-            // Any already crossed write fence returns its observation, never recreates or overwrites a stamp.
+            // Любой уже пройденный барьер записи возвращает наблюдение, никогда не создавая и не перезаписывая штамп.
             if (attempts.TryGetValue(intent, out var known))
             { if (identities[intent] != identity) throw new ArgumentException("Administrative intent was changed."); return known; }
             if (attempts.Count >= 16) throw new InvalidOperationException("Review unresolved administrative operations before continuing.");
@@ -82,7 +82,7 @@ public sealed class DocumentStampMaintenanceService(IDocumentStampMaintenanceSto
                 await store.AddCreatorRuleAsync(id, actorId, deadline.Token).ConfigureAwait(false);
                 result = result with { Confirmed = StampMaintenanceStage.CreatorRule };
             }
-            // StampEditDialog.btnOK writes the edited RU and EN fields as two separate original commands.
+            // StampEditDialog.btnOK записывает изменённые поля RU и EN двумя отдельными исходными командами.
             if (!await freshAuthority(deadline.Token).ConfigureAwait(false)) return attempts[intent] = result with { Outcome = StampMaintenanceOutcome.Partial };
             await store.SetNameAsync(id, name, false, deadline.Token).ConfigureAwait(false);
             result = result with { Confirmed = StampMaintenanceStage.RussianName };
@@ -93,7 +93,7 @@ public sealed class DocumentStampMaintenanceService(IDocumentStampMaintenanceSto
         }
         catch when (dispatch)
         {
-            // Cancel/transport failure after any write is an observation, not permission to repeat.
+            // Отмена или ошибка транспорта после любой записи является наблюдением, а не разрешением повтора.
             return attempts[intent] = result with { Outcome = StampMaintenanceOutcome.Unknown };
         }
         finally { if (entered) gate.Release(); Interlocked.Decrement(ref waiting); }

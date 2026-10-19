@@ -71,7 +71,7 @@ public sealed class ArchiveBrowser(IArchiveReader reader, ILogger<ArchiveBrowser
         }
         catch (Exception error)
         {
-            // Exception messages may contain SQL or external data; record the chain's types only.
+            // Сообщения исключений могут содержать SQL или внешние данные; записываем только типы цепочки.
             var types = new List<string>();
             for (Exception? current = error; current is not null; current = current.InnerException) types.Add(current.GetType().Name);
             logger.LogError(error,"Archive operation failed: {ExceptionTypes}", string.Join(" -> ", types));

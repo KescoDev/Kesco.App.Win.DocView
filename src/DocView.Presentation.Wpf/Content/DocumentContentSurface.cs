@@ -81,7 +81,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         this.preview = preview; this.logger = logger; this.editingEntry = editingEntry; this.hostCommands = hostCommands;
         DataContext = toolbar.DataContext = preview; Background = InterfaceBrushes.Control; Margin = new Thickness(2);
         AutomationProperties.SetAutomationId(toolbar, "Preview.CommandBand");
-        // Explicit source typography also applies in the independent viewer, whose owner uses a different window font.
+        // Явное исходное оформление текста применяется и в отдельном просмотре, владелец которого использует другой шрифт окна.
         SetResourceReference(TextElement.FontFamilyProperty, ExperimentalVisualTheme.FontResource);
         SetResourceReference(TextElement.FontSizeProperty, ExperimentalVisualTheme.FontSizeResource);
         this.embeddedRuntime = embeddedRuntime;
@@ -106,20 +106,20 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         {
             if (updating || closing || variants.SelectedItem is not DocumentVariantChoice selected) return;
             using var route = viewerWait.Route(); CaptureScroll();
-            // Selection is latest intent, not a mutually-exclusive button command that drops repeat input.
+            // Выбор означает последнее намерение, а не взаимоисключающую команду кнопки, теряющую повторный ввод.
             try { await preview.SelectVariantAsync(selected.Variant.Key); }
             catch (OperationCanceledException) { }
             catch (Exception error) { logger.LogWarning(error, "Variant selection failed for {VariantKey}", selected.Variant.Key); }
         };
-        // DocControl's fixed upper section places variants beside signatures, independently of the image body.
+        // Фиксированная верхняя часть DocControl размещает варианты рядом с подписями независимо от тела изображения.
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         contentHeader.ColumnDefinitions.Add(new() { Width = new GridLength(0) });
         contentHeader.Children.Add(variants);
         AutomationProperties.SetAutomationId(contentHeader, "Preview.ContentHeader");
-        // Legacy DocControl: a 50-pixel upper band, a horizontal splitter, and the
-        // document below. The right signature panel keeps its content width;
-        // the variants list fills the space on its left, even with one version.
+        // DocControl прежней системы: верхняя полоса 50 пикселей, горизонтальный разделитель
+        // и документ ниже. Правая панель подписей сохраняет ширину своего содержимого;
+        // список вариантов заполняет место слева от неё даже при одной версии.
         contentLayout.RowDefinitions.Add(new() { Height = new GridLength(50), MinHeight = 32 });
         contentLayout.RowDefinitions.Add(new() { Height = new GridLength(4) });
         contentLayout.RowDefinitions.Add(new() { Height = new GridLength(1, GridUnitType.Star), MinHeight = 40 });
@@ -139,7 +139,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 MinWidth = 25,
                 Height = 23,
                 Padding = new Thickness(3, 1, 3, 1),
-                // Group spacing changes only measurement; child order, focus and command ownership stay intact.
+                // Интервалы групп меняют только измерение; порядок детей, фокус и владение командами сохраняются.
                 Margin = new Thickness(id is "Preview.First" or "Preview.Rotate" or "Preview.Edit" or "Preview.Stamp" ? 6 : 0, 0, 2, 0),
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent
@@ -280,7 +280,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 {
                     var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
                     bitmap.Freeze(); page.Source = AnnulledPageImage.Apply(frame, bitmap); UpdateWidth(); var target = preview.ScrollPosition;
-                    // One owned deferred layout action per displayed frame; superseded frames abort it before applying.
+                    // Одно принадлежащее владельцу отложенное действие компоновки на отображаемый кадр; вытесненные кадры прерывают его до применения.
                     restoreScroll = Dispatcher.InvokeAsync(() =>
                     {
                         if (closing || !ReferenceEquals(displayed, frame)) return;

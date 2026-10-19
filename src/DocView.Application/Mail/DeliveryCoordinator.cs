@@ -117,8 +117,8 @@ public sealed class DeliveryCoordinator(IDeliveryAttemptStore store, TimeSpan? t
             var attempt = await store.ReadAsync(id, linked.Token).ConfigureAwait(false);
             if (attempt is null || attempt.Fingerprint != fingerprint) return Unknown();
             if (attempt.VerifiedNotStarted && (authority is null || attempt.TerminalAuthority != authority)) return Unknown();
-            // Source holds are independent of business uncertainty. This explicit action owns cleanup even
-            // when the original producer can only return Unknown; cleanup never changes that business result.
+            // Удержание источников независимо от неопределённости рабочего результата. Это явное действие владеет очисткой даже
+            // при возможности исходного производителя вернуть только Unknown; очистка никогда не меняет рабочий результат.
             await ReleaseRetainedAsync().ConfigureAwait(false);
             if (!attempt.Dispatched) return WithCleanup(Previous(attempt));
             if (attempt.Receipt is { } terminal && (terminal.State == DeliveryState.Accepted ||

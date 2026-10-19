@@ -39,7 +39,7 @@ public sealed class SourcePreparationDecoder : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this); request.Validate();
         if (!original.CanRead || !original.CanSeek || original.CanWrite) throw new ArgumentException("Read-only held source required.");
-        // SourcePath is unused by the shared core; no original pathname exists in this protocol.
+        // Общая основа не использует SourcePath; исходного пути в этом протоколе нет.
         var metadata = new SourcePreparationRequest(string.Empty, request.PreparedPath, request.Bytes, request.Format);
         original.Position = 0;
         PrepareCore(metadata, original, publish, checkSourceExtension: false);
@@ -71,7 +71,7 @@ public sealed class SourcePreparationDecoder : IDisposable
                 if (copied != bytes) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true); hash = Convert.ToHexString(fingerprint.GetHashAndReset());
             }
-            // Native libraries borrow this immutable file while one read lease excludes concurrent Windows writers/deleters.
+            // Собственные библиотеки заимствуют неизменяемый файл, пока одна аренда чтения исключает параллельные запись и удаление Windows.
             using var prepared = File.Open(request.PreparedPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             int count = format switch
             {
@@ -83,7 +83,7 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         catch
         {
-            if (created) try { File.Delete(request.PreparedPath); } catch { /* Parent retains cleanup ownership after a worker failure. */ }
+            if (created) try { File.Delete(request.PreparedPath); } catch { /* Родитель сохраняет обязанность очистки после ошибки рабочего процесса. */ }
             throw;
         }
     }
@@ -114,7 +114,7 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         string hash = Convert.ToHexString(fingerprint.GetHashAndReset());
         if (observed != expectedBytes || !string.Equals(hash, expectedSha256, StringComparison.OrdinalIgnoreCase)) throw new FileMetadataMismatchException();
-        // Private inspection methods borrow PreparedPath only; this alias never enters the copy/CreateNew API.
+        // Закрытые методы исследования заимствуют только PreparedPath; этот псевдоним никогда не входит в API копирования или CreateNew.
         var request = new SourcePreparationRequest(path, path, expectedBytes, expectedFormat, expectedPages);
         int pages = format == "PDF" ? InspectPdf(request, expectedBytes, static _ => { }) : InspectTiff(request, expectedBytes, static _ => { });
         if (pages != expectedPages) throw new FileMetadataMismatchException();

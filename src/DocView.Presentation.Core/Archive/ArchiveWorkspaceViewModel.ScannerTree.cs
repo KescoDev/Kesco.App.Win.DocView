@@ -16,8 +16,8 @@ public sealed partial class ArchiveWorkspaceViewModel
         for (int index = 0; index < nodes.Length; index++)
         {
             nodes[index].Rename(ScannerCaption(normalized[index], index, nodes.Length));
-            // The configured root is a folder before its directory read completes. Selecting
-            // it must not create a second UNC root or rebind IsSelected during file admission.
+            // Настроенный корень является папкой ещё до завершения чтения каталога. Его выбор
+            // не должен создавать второй корень UNC или перепривязывать IsSelected при допуске файла.
             if (nodes[index].DirectoryNode is null)
                 nodes[index].InstallDirectory(new(normalized[index], true) { DisplayCaption = "Сканер" }, false);
         }

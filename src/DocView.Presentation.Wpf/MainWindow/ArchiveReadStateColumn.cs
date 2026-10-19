@@ -12,9 +12,9 @@ internal static class ArchiveReadStateColumn
 {
     internal static DataGridColumn Create()
     {
-        // A read-only status does not use ToggleButton.IsChecked. WPF raises its
-        // toggle event synchronously during disconnected/recycled binding transfer,
-        // reentering the row generator before it has finished a page reset.
+        // Состояние только для чтения не использует ToggleButton.IsChecked. WPF синхронно вызывает
+        // событие переключения при передаче отсоединённой или повторно используемой привязки,
+        // повторно входя в генератор строк до окончания сброса страницы.
         var status = new FrameworkElementFactory(typeof(TextBlock));
         status.SetValue(TextBlock.FontFamilyProperty, new System.Windows.Media.FontFamily("Segoe UI Symbol"));
         status.SetValue(TextBlock.FontSizeProperty, 16d);

@@ -47,8 +47,8 @@ internal sealed partial class NativeDocumentSaveDesktop
             var prompt = new DocumentImageWorkflowConfirmationWindow(request.Original, request.ImageId, true) { Owner = parent() };
             try { await OwnedWindowRequest.ObserveAsync(prompt, prompt.ReviewAsync(), token); return prompt.Accepted; }
             finally { await prompt.CloseOwnedAsync(); }
-            // An open editor is preserved. The actual shared editing registry refuses its write reservation;
-            // this view never discards a draft or closes another owner's window implicitly.
+            // Открытый редактор сохраняется. Фактический общий реестр редактирования отказывает в резервировании записи;
+            // это представление никогда не отбрасывает черновик и не закрывает окно другого владельца неявно.
         }
     }
 }

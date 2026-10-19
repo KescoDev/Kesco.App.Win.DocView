@@ -49,7 +49,7 @@ public abstract class OwnedFeatureViewModel : INotifyPropertyChanged, IAsyncDisp
     public void Cancel() => current?.Cancel();
     /// <summary>Уведомляет пассивные представления после атомарного обновления состояния представления.</summary>
     protected void Changed()
-    { try { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); } catch { /* A passive observer cannot lose operation/close completion. */ } }
+    { try { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); } catch { /* Пассивный наблюдатель не может потерять завершение операции или закрытия. */ } }
     /// <summary>Показывает только безопасные категории результата; Accepted имеет название, зависящее от функции.</summary>
     protected void Display(DeliveryReceipt value, string accepted)
     {

@@ -136,7 +136,7 @@ public sealed partial class DocumentStampCommitService(DocumentEditingOwnerRegis
                 receipt.Snapshot!.Properties.Signatures.SingleOrDefault(x => x.Id == row.Id) != row ||
                 !receipt.Snapshot.Properties.Signatures.Where(x => x.Id != row.Id).SequenceEqual(expected.Properties.Signatures))
                 throw new InvalidDataException("Invalid stamp receipt.");
-            // The server owns the actual stamp angle. Do not require it to equal the requested initial zero.
+            // Сервер владеет фактическим углом штампа. Не требуем равенства запрошенному начальному нулю.
             return new(DocumentStampCommitOutcome.Committed, receipt);
         }
         catch (DocumentSignatureException error)

@@ -71,7 +71,7 @@ internal sealed partial class PdfTiffOutputSource : IRasterTiffOutputSource
                 Edits = notes,
                 RemovedOrdinals = [],
                 HasModifiedLayers = !notes.IsDefaultOrEmpty,
-                // Empty Burn has no layers to flatten; keep original mono mode and sample the base once.
+                // Пустой Burn не имеет слоёв для сведения; сохраняем исходный монохромный режим и выбираем основу один раз.
                 Annotations = intent.Annotations == NativeAnnotationOutput.Burn && !nativeBurn ? NativeAnnotationOutput.Remove : intent.Annotations,
                 Color = nativeBurn ? NativePixelColor.Color : intent.Color
             };

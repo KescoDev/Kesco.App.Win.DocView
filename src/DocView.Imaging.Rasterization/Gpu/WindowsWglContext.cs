@@ -31,7 +31,7 @@ public sealed class WindowsWglContext : ISkiaGpuContext
         var result = new WindowsWglContext();
         try
         {
-            // Fixed OS path prevents working-directory DLL lookup. No third-party native package is loaded.
+            // Фиксированный путь ОС исключает поиск DLL в рабочем каталоге. Сторонние собственные пакеты не загружаются.
             result.module = NativeLibrary.Load(Path.Combine(Environment.SystemDirectory, "opengl32.dll"));
             var descriptor = new WindowClass { Style = 0x20, Procedure = Marshal.GetFunctionPointerForDelegate(result.procedure), ClassName = result.className, Instance = result.instance };
             result.windowClass = RegisterClass(ref descriptor);

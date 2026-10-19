@@ -9,7 +9,7 @@ public sealed partial class StandDocumentSaveBoundary : IDocumentPageRotationRea
     /// <inheritdoc />
     public Task<IReadOnlyDictionary<int, int>> ReadRotationsAsync(int imageId, IReadOnlyList<int> pages, CancellationToken token)
     {
-        // Stand images have physical baked rotations only; this fixture has no separate stored view rotation.
+        // Изображения стенда имеют только физически применённые повороты; у образца нет отдельного сохранённого поворота просмотра.
         token.ThrowIfCancellationRequested();
         if (imageId <= 0 || pages.Count > ThumbnailImageLoad.MaximumBatch || pages.Any(x => x < 0)) throw new ArgumentException("Invalid rotation batch.");
         return Task.FromResult<IReadOnlyDictionary<int, int>>(pages.Distinct().ToDictionary(x => x, _ => 0));

@@ -61,7 +61,7 @@ public sealed class DocumentEditingSessionFactory(DocumentEditingAccessService a
                 linked.Token).ConfigureAwait(false);
             try { owner.InstallDisplayRotations(rotations); }
             catch { prepared = null; await owner.DisposeAsync().ConfigureAwait(false); throw; }
-            // Ownership transfers at construction completion. Late cancellation cannot abandon the running owner.
+            // Владение передаётся при завершении создания. Поздняя отмена не может бросить работающего владельца.
             prepared = null; outcome = "Available"; return new(DocumentEditingAvailability.Available, owner);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }

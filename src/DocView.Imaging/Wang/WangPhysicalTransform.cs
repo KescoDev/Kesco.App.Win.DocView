@@ -50,8 +50,8 @@ internal static class WangPhysicalTransform
         bool textKind = attributes.Kind is 7 or 10;
         if (textKind && (text?.Value is null || attributes.Font.Height <= 0 || string.IsNullOrEmpty(attributes.Font.Face)))
             throw new UnsupportedDocumentFeaturesException();
-        // A quarter turn interchanges TIFF resolution axes. Do not compensate by silently changing the
-        // integer point font or pretending unknown/asymmetric physical resolution has proven fidelity.
+        // Четверть оборота меняет местами оси разрешения TIFF. Не компенсируем это незаметным изменением
+        // целочисленного шрифта в пунктах или объявлением недоказанной точности при неизвестном либо несимметричном физическом разрешении.
         if (textKind && !string.IsNullOrEmpty(text!.Value) && page.QuarterTurns % 2 != 0 &&
             (page.Page.DpiX is not > 0 || page.Page.DpiY is not > 0 || page.Page.DpiX != page.Page.DpiY))
             throw new UnsupportedDocumentFeaturesException();
@@ -64,8 +64,8 @@ internal static class WangPhysicalTransform
         int combined = Compose(old, bounds, rotation?.Rotation ?? 1, page);
         if (attributes.Kind is 5 or 6)
         {
-            // Plain rectangles are orientation symmetric. A source DIB attached to them would require
-            // its own representable local rotation; this record kind has no verified rotation payload.
+            // Обычные прямоугольники симметричны по ориентации. Прикреплённый исходный DIB потребовал бы
+            // собственного представимого локального поворота; у этого вида записи нет проверенного содержимого поворота.
             if (hasDib && combined != 1) throw new UnsupportedDocumentFeaturesException();
             if (rotation is not null) throw new UnsupportedDocumentFeaturesException();
         }

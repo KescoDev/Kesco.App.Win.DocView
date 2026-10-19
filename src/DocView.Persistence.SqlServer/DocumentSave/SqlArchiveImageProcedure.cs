@@ -34,7 +34,7 @@ internal static partial class SqlArchiveImageProcedure
         parameters.Add(new("@FileName", SqlDbType.VarChar, basename));
         if (intent.Mode == DocumentSaveMode.ReplaceImage)
         {
-            // DocImageFileUpdate has no metadata arguments. Sending full insert defaults would silently change it.
+            // DocImageFileUpdate не имеет аргументов метаданных. Передача всех исходных значений вставки незаметно изменила бы его смысл.
             if (intent.MakeMain || intent.PrintedFormId is not null || intent.OriginalStorageId is not null)
                 throw new ArgumentException("Original file replacement does not carry main/storage/printed changes.");
             parameters.Add(new("@ТипИзображения", SqlDbType.Char, format));
@@ -54,7 +54,7 @@ internal static partial class SqlArchiveImageProcedure
         parameters.Add(new("@КодТипаДокумента", SqlDbType.Int, values.TypeId));
         parameters.Add(new("@НазваниеДокумента", SqlDbType.NVarChar, values.Name));
         if (values.Date is { } date) parameters.Add(new("@ДатаДокумента", SqlDbType.DateTime, date.ToDateTime(TimeOnly.MinValue)));
-        // The wrapper sends NVarChar even though the SP declares varchar(50). Preserve that original conversion.
+        // Оболочка передаёт NVarChar, хотя процедура объявляет varchar(50). Сохраняем исходное преобразование.
         parameters.Add(new("@НомерДокумента", SqlDbType.NVarChar, values.Number));
         parameters.Add(new("@Описание", SqlDbType.NVarChar, values.Description));
         parameters.Add(new("@Защищен", SqlDbType.TinyInt, values.Protected ? (byte)1 : (byte)0));

@@ -39,7 +39,7 @@ public sealed class SourceDocumentSelectionViewModel(SearchEntryDrafts drafts, S
     {
         if (IsBusy) throw new InvalidOperationException("Selection workflow already active.");
         IsBusy = true; SelectedContext = null; IDisposable? scope = null; var elapsed = Stopwatch.StartNew();
-        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "SourceDocumentSelection" }, { "EmployeeId", employeeId } }); } catch {/* Logging cannot prevent navigation or leave the workflow busy. */}
+        try { scope = logger.BeginScope(new Dictionary<string, object?> { { "OperationId", Guid.NewGuid() }, { "Operation", "SourceDocumentSelection" }, { "EmployeeId", employeeId } }); } catch {/* Журналирование не может препятствовать навигации или оставлять процесс занятым. */}
         try
         {
             PropertyChanged?.Invoke(this, new(null));

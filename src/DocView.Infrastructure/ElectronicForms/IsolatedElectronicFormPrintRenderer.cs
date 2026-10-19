@@ -28,7 +28,7 @@ public sealed class IsolatedElectronicFormPrintRenderer(NativePrintProcess proce
             if (response.Issue != DeliveryIssue.None || response.ElectronicForm is not { } receipt) throw new DeliveryRefusalException(response.Issue == DeliveryIssue.None ? DeliveryIssue.Invalid : response.Issue);
             receipt.Validate(command, facts.Document.ActorId); ElectronicFormRenderScope.Validate(scope.Directory, command, facts.Document.ActorId);
             stage = "ImmutableImport";
-            // Held handle: no pathname race between receipt validation and the existing owned artifact worker.
+            // Удерживаемый дескриптор исключает гонку пути между проверкой подтверждения и существующим рабочим процессом артефактов с владельцем.
             await using var input = new FileStream(scope.OutputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (input.Length != receipt.Bytes) throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
             using var registration = artifacts.RegisterHeldImport(input, "TIF");
@@ -39,7 +39,7 @@ public sealed class IsolatedElectronicFormPrintRenderer(NativePrintProcess proce
                     page.DpiX is { } x && Math.Abs(x - 300) < 0.01 && page.DpiY is { } y && Math.Abs(y - 300) < 0.01).Any(valid => !valid))
                 throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
             await RequireAsync(deadline.Token).ConfigureAwait(false);
-            // Import already owns an immutable copy. Release the source handle before exact staging cleanup.
+            // Импорт уже владеет неизменяемой копией. Освобождаем дескриптор источника до точной очистки подготовленных данных.
             await input.DisposeAsync().ConfigureAwait(false); scope.Dispose(); scope = null;
             Trace("Ready", null); var result = new Artifact(lease, registration.Selection.Id, command.VersionFingerprint, receipt); lease = null; return result;
         }

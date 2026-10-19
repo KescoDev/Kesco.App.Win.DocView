@@ -30,7 +30,7 @@ public sealed partial class EwsMailboxClient
         bool creationDispatched = false;
         try
         {
-            // Prime Windows authentication using a read; the subscription-creation request itself is single-use.
+            // Подготавливаем проверку подлинности Windows чтением; сам запрос создания подписки одноразовый.
             _ = await CallAsync("GetFolder", new XElement(M + "GetFolder",
                 new XElement(M + "FolderShape", new XElement(T + "BaseShape", "IdOnly")),
                 new XElement(M + "FolderIds", new XElement(T + "FolderId", new XAttribute("Id", options.SentFolderId)))), token).ConfigureAwait(false);
@@ -55,7 +55,7 @@ public sealed partial class EwsMailboxClient
         {
             lock (subscriptionSync)
             {
-                // Lost creation reply has no ID to unsubscribe. Keep admission closed instead of creating another server owner.
+                // Потерянный ответ создания не даёт идентификатора отписки. Сохраняем допуск закрытым вместо создания другого владельца на сервере.
                 subscriptionOutcomeUnknown |= creationDispatched;
                 if (created is not null) subscription ??= created;
             }
@@ -119,13 +119,13 @@ public sealed partial class EwsMailboxClient
                             if ((string?)notification.Element(T + "SubscriptionId") != id) throw new DeliveryRefusalException(DeliveryIssue.Denied);
                             foreach (var item in notification.Elements().Where(x => x.Name.LocalName.EndsWith("Event", StringComparison.Ordinal) && x.Name != T + "StatusEvent"))
                             {
-                                // Notifications only invalidate reads. Item metadata/rights are rechecked on each subsequent read.
+                                // Уведомления только делают чтения недействительными. Метаданные и права элемента повторно проверяются при каждом последующем чтении.
                                 string eventId = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(item.ToString(SaveOptions.DisableFormatting))));
                                 invalidate(new(eventId, "*"));
                             }
                         }
                     }
-                    // Prevent a malformed server immediately closing empty streams from creating an unbounded hot reconnect loop.
+                    // Не даём некорректному серверу, немедленно закрывающему пустые потоки, создать неограниченный напряжённый цикл переподключений.
                     if (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(1))
                         await Task.Delay(TimeSpan.FromSeconds(1), stop.Token).ConfigureAwait(false);
                 }

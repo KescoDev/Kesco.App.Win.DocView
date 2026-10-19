@@ -85,7 +85,7 @@ internal static class PrivateStandCatalogHost
         }
         finally
         {
-            // Only this invocation's exclusive CreateNew grants temporary ownership; interrupted other files remain untouched.
+            // Только исключительный CreateNew этого вызова даёт временное владение; другие прерванные файлы остаются нетронутыми.
             if (created && File.Exists(temporary)) { PrivateOwnedFileScope.RejectReparse(temporary); File.Delete(temporary); }
         }
     }

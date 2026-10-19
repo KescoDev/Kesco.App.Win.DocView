@@ -28,15 +28,15 @@ public sealed class SearchWindowShutdown(Func<Task> cleanup, Action<Action> enqu
         catch (Exception error) { failure = error; }
         drained = true;
         if (actuallyClosed) { Complete(); return; }
-        // Queue even when cleanup finished synchronously: Close inside OnClosing is rejected by WPF.
+        // Ставим в очередь даже при синхронной очистке: WPF отклоняет Close внутри OnClosing.
         enqueue(() => { allowClose = true; if (!actuallyClosed) close(); });
     }
     /// <summary>Вызывается только фактическим событием Closed среды после разрешения окончательного закрытия из очереди.</summary>
     public void NotifyClosed()
     {
         actuallyClosed = true;
-        // Some frameworks close owned windows without a cancellable Closing callback.
-        // Still drain once and keep the owner's completion pending until that cleanup has finished.
+        // Некоторые библиотеки закрывают принадлежащие окна без отменяемого вызова Closing.
+        // Всё равно дожидаемся завершения один раз и оставляем завершение владельца ожидающим до конца очистки.
         if (!IsClosing) { IsClosing = true; Drain = DrainAsync(); }
         if (drained) Complete();
     }

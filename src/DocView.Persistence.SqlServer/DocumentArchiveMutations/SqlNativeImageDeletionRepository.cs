@@ -33,7 +33,7 @@ public sealed class SqlNativeImageDeletionRepository(INonTransactionalDatabaseEx
             return DocumentSaveIssue.Denied;
         if (!request.Original.HasSameRevision(current)) return DocumentSaveIssue.Conflict;
         if (DocumentMergeRules.ReviewImageDeletion(current, request.ImageId) != DocumentArchiveMutationIssue.None) return DocumentSaveIssue.Denied;
-        // Preserve the original fax history join exactly, including its historical columns. Do not 'repair' server semantics.
+        // Точно сохраняем исходное соединение истории факсов, включая исторические столбцы. Не «исправляем» серверную семантику.
         var history = await database.QueryAsync<int>("Save.DeleteImage.History", """
             SELECT CASE WHEN EXISTS (
                 SELECT 1

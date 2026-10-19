@@ -95,7 +95,7 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             return Refuse(DocumentSaveIssue.Denied);
         if (request.Source.CapturedEditingBaseline() is { } source)
         {
-            // Prepared graph authority cannot outlive its original source/document revision.
+            // Полномочия подготовленного графа не могут пережить исходную версию источника или документа.
             var before = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
             var images = await content.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
             var after = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
@@ -107,13 +107,13 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         }
         if (request.Intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             return Refuse(DocumentSaveIssue.CapabilityUnavailable);
-        // ADR0007: original file-update has no expected revision argument; client reads do not establish CAS.
-        // Native copy is a distinct new-rendition insert, never an in-place replacement or replication request.
+        // ADR0007: исходное обновление файла не принимает ожидаемую версию; клиентские чтения не обеспечивают CAS.
+        // Собственное копирование — отдельная вставка нового представления, а не замена на месте или запрос репликации.
         if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) return Refuse(DocumentSaveIssue.CapabilityUnavailable);
         if (request.Source.CapturedAcquisition() is { } acquisition)
         {
-            // Same original row/default query as capture: association can change during the review or codec work.
-            // A separate fresh read is not a server claim/CAS; finalization still checks the actual association.
+            // Тот же исходный запрос строки и значения по умолчанию, что при фиксации: связь может измениться при проверке или работе кодека.
+            // Отдельное свежее чтение не является серверным захватом или CAS; завершение всё равно проверяет фактическую связь.
             var captured = acquisition.Capture.Facts;
             var current = await new SqlDocumentFaxSaveFactsReader(database).ReadAsync(captured.Origin,
                 request.ActorId, captured.Fax, token).ConfigureAwait(false);
@@ -131,8 +131,8 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             if (!current.HasSameRevision(request.DestinationBaseline!)) return Refuse(DocumentSaveIssue.Conflict);
             if (request.Intent.Mode == DocumentSaveMode.PrintedForm)
             {
-                // The original RPC can delete previous printed images before the non-atomic file phase.
-                // Existing printed replacement needs its own captured inventory, not new-image authority.
+                // Исходный RPC может удалить прежние печатные изображения до неатомарного файлового этапа.
+                // Замена существующей печатной формы требует собственного зафиксированного состава, а не полномочий нового изображения.
                 var imageSet = await content.ReadAsync(request.DestinationOrigin!, documentId, token).ConfigureAwait(false);
                 if (imageSet is null) return Refuse(DocumentSaveIssue.Denied);
                 if (imageSet.Images.Any(image => image.PrintedFormId == request.Intent.PrintedFormId))
@@ -157,7 +157,7 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         try
         {
             var result = await procedures.ExecuteProcedureAsync("Save.Native.Image", SqlArchiveImageProcedure.Name, parameters, token).ConfigureAwait(false);
-            // A normal RPC still requires independent current metadata and physical confirmation.
+            // Штатный RPC всё равно требует независимых текущих метаданных и физического подтверждения.
             return new(SqlArchiveImageProcedure.ObserveIdentities(result.Outputs), false);
         }
         catch (DatabaseNonQueryException failure)

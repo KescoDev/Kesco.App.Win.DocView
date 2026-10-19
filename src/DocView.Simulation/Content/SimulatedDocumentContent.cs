@@ -59,7 +59,7 @@ public sealed class SimulatedDocumentContent(Func<DocumentReadContext, int, Canc
         {
             if (!documents.TryGetValue(documentId, out var snapshot))
             {
-                // Stable explicit demo versions; actual file/codec fidelity is validated separately with the renderer corpus.
+                // Постоянные явные демонстрационные версии; фактическая точность файлов и кодека проверяется отдельно на наборе примеров отрисовки.
                 int first = checked(documentId * 10); var date = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
                 DocumentImageMetadata Image(int id, int days, int? printed = null) => new(id, documentId, date.AddDays(days), 1, date, 1,
                     printed is null ? 1 : 0, date, 1, "PDF", 3, 1000, printed, printed is null ? "" : "Тестовая печатная форма");

@@ -29,8 +29,8 @@ internal sealed partial class DocumentSaveStandDesktop
     {
         if (!actual.IsComplete || actual.Backend != DocumentSaveBackend.SimulatorArchive || actual.Identities is null)
             throw new InvalidOperationException("A complete standalone receipt is required.");
-        // An already completed publication remains observable even if the dialog's close cancelled its input.
-        // This separately bounded readonly request is still awaited by the root before dependency teardown.
+        // Уже завершённая публикация остаётся наблюдаемой, даже если закрытие диалога отменило его ввод.
+        // Этот отдельно ограниченный запрос только для чтения всё равно ожидается корнем до завершения зависимостей.
         using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         await RefreshChosenContentAsync(actual.Identities.DocumentId, observation.Token);
     }
@@ -96,7 +96,7 @@ internal sealed partial class DocumentSaveStandDesktop
         finally
         {
             renditionOperation = null;
-            // A failed close must not erase an actual publication/unknown response or its exact root recovery handle.
+            // Ошибка закрытия не должна стирать фактическую публикацию, неизвестный ответ или точный дескриптор восстановления корневого владельца.
             if (model?.Result is { } actual) saveObservation = actual;
             if (window is not null) { await window.CloseOwnedAsync(); renditionWindow = null; }
             else if (model is not null) await model.DisposeAsync();

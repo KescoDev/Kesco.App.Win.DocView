@@ -92,7 +92,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         { return model.Result; }
         finally
         {
-            // Capture the actual observation before a failed HWND/VM drain can prevent the caller's return.
+            // Фиксируем фактическое наблюдение до возможной ошибки завершения HWND или модели представления, препятствующей возврату вызывающему.
             try { if (model.Result is { } actual) saveObservation = actual; observeResult?.Invoke(model.Result); }
             catch (Exception error) { try { logging.CreateLogger<DocumentSaveStandDesktop>().LogWarning("Save result notification failed with {ExceptionType}", error.GetType().Name); } catch { } }
             if (window is not null)
@@ -142,7 +142,7 @@ internal sealed partial class DocumentSaveStandDesktop(Window owner, bool unc, I
         }
         catch
         {
-            // A constructed window retains its actual model/surface for root's observed close, even if Show failed.
+            // Созданное окно сохраняет фактические модель и поверхность для наблюдаемого корнем закрытия, даже если Show завершился ошибкой.
             if (faxEditor?.ViewModel == model) pendingEditors.Remove(model);
             else { await model.DisposeAsync(); pendingEditors.Remove(model); }
             throw;

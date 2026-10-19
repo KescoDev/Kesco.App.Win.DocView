@@ -97,7 +97,7 @@ public sealed partial class MessageViewModel(MessageBrowser browser, Func<int>? 
                 int offsetBefore = utcOffsetHours();
                 var page = await browser.LoadInContextAsync(job.Folder, job.DocumentId, job.Page, job.Cancellation.Token);
                 if (job.Revision != revision || disposed || job.Cancellation.IsCancellationRequested) continue;
-                // A clock-basis change during the dependency call is not enough evidence for a color comparison.
+                // Изменения основы часов во время вызова зависимости недостаточно для сравнения цвета.
                 observedOffset = offsetBefore == utcOffsetHours() ? offsetBefore : null;
                 Items = page?.Items ?? []; HasMore = page?.HasMore ?? false;
                 Status = page is null ? "Документ больше недоступен. Обновите архив."

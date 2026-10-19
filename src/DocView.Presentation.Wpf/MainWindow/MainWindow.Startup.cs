@@ -48,7 +48,7 @@ internal sealed partial class MainWindow
                 if (closing) return;
                 await OpenUdcCallbackAsync();
                 if (closing) return;
-                // Eager directory discovery has its own joined lifetime and does not hold workspace readiness.
+                // Заблаговременное обнаружение каталогов имеет собственное ожидаемое время жизни и не удерживает готовность рабочей области.
                 scannerStartupTask = InitializeScannerFolders60Async();
             });
         }

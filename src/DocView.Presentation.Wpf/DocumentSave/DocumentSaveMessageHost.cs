@@ -46,7 +46,7 @@ internal sealed class DocumentSaveMessageHost(Window owner, Func<WorkFolderKey, 
         owner.Closed += OwnerClosed; window.Closed += Closed; operation.PropertyChanged += Changed;
         try
         {
-            // Forced is a continuation rule in Application; the window itself never adds Work or sends implicitly.
+            // Forced — правило продолжения в Application; само окно никогда не добавляет задания и не отправляет неявно.
             window.Show();
             await Task.WhenAny(closed.Task, cancelled.Task, closeStarted.Task);
             await (observedClose ?? window.CloseOwnedAsync());

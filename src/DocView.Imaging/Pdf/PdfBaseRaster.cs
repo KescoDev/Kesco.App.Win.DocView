@@ -55,7 +55,7 @@ internal sealed class PdfBaseRaster : IDisposable
                 F = -window.Top
             };
             using var clip = new FS_RECTF_ { Left = 0, Top = 0, Right = window.Width, Bottom = window.Height };
-            // Flags zero omit annotation appearances; note policy is applied separately by the owning writer.
+            // Нулевые признаки исключают оформление аннотаций; правила заметок отдельно применяет владеющий модуль записи.
             fpdfview.FPDF_RenderPageBitmapWithMatrix(bitmap, page, matrix, clip, 0);
             token.ThrowIfCancellationRequested(); return new(bitmap, window);
         }

@@ -33,7 +33,7 @@ public sealed class NativeFaxMailTransport(IMailTransport mail, FileMailAuditInt
         try
         {
             var capture = await intents.ReadFaxAsync(intent, actor, token).ConfigureAwait(false) ?? throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
-            // Only outgoing failed fax is eligible for the original Status=-1 conditional update.
+            // Только неудачный исходящий факс допускает исходное условное обновление Status=-1.
             var outcome = await marker.MarkAsync(capture, receipt, token).ConfigureAwait(false);
             logger.Log(outcome is FaxMailMarkState.Marked or FaxMailMarkState.AlreadyMarked ? LogLevel.Information : LogLevel.Warning,
                 new EventId(2440, "FaxMailMarkOutcome"), "Fax mail {FaxId} {Step} ended with {Outcome}", capture.FaxId, "MarkResend", outcome);

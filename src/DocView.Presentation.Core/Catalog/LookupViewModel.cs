@@ -167,7 +167,7 @@ public sealed class LookupViewModel : INotifyPropertyChanged, IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        // Cancel both observations before waiting so a slow directory cannot leave viewport-name publication alive.
+        // Отменяем оба наблюдения до ожидания, чтобы медленный каталог не оставил публикацию имён области просмотра активной.
         var directory = load.DisposeAsync().AsTask();
         var captions = names.DisposeAsync().AsTask();
         await Task.WhenAll(directory, captions);

@@ -57,8 +57,8 @@ internal static class ImageResizeGesture
         };
         thumb.DragCompleted += (_, args) =>
         {
-            // Thumb.CancelDrag can reenter through LostMouseCapture before clearing IsDragging.
-            // Consume only one completed outcome for this owned gesture.
+            // Thumb.CancelDrag может вызвать повторный вход через LostMouseCapture до очистки IsDragging.
+            // Принимаем только один завершённый результат этого принадлежащего владельцу жеста.
             if (!active) return;
             active = false;
             try { End(owner); }
@@ -71,11 +71,11 @@ internal static class ImageResizeGesture
             End(owner);
         }
         owner.Unloaded += (_, _) => { Cancel(); DetachWindow(); };
-        // Visibility changes synchronously when a subtree is detached, before WPF's
-        // later Unloaded/layout pass can remove its preview adorner from the layer.
+        // Видимость меняется синхронно при отсоединении поддерева, прежде чем последующий
+        // проход Unloaded или компоновки WPF удалит его оформление предварительного просмотра из слоя.
         owner.IsVisibleChanged += (_, args) => { if (args.NewValue is false) Cancel(); };
-        // A focused GridSplitter gets its normal KeyDown first; the bubbling owner fallback
-        // handles Escape when focus is on a different child without consuming preview input.
+        // GridSplitter с фокусом сначала получает обычный KeyDown; резервный обработчик владельца при всплытии
+        // обрабатывает Escape при фокусе на другом дочернем элементе, не поглощая предварительный ввод.
         owner.KeyDown += (_, args) =>
         {
             if (args.Key != Key.Escape || !thumb.IsDragging) return;
@@ -95,7 +95,7 @@ internal static class ImageResizeGesture
         void Log(string outcome)
         {
             try { logger.LogDebug("Image resize {Outcome}: {OperationId}, generation {Generation}, action {Action}", outcome, operation, generation, action); }
-            catch { /* Diagnostics cannot retain a resize suspension. */ }
+            catch { /* Диагностика не должна удерживать приостановку изменения размеров. */ }
         }
     }
 
@@ -122,13 +122,13 @@ internal static class ImageResizeGesture
         }
         private IntPtr Message(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (message == 0x0231 && !active) // WM_ENTERSIZEMOVE; no debounce can commit while held.
+            if (message == 0x0231 && !active) // WM_ENTERSIZEMOVE; пока удерживается, отложенная обработка не может выполнить фиксацию.
             {
                 completion?.Abort(); completion = null; active = true;
                 initial = new(window.ActualWidth, window.ActualHeight);
                 Begin(window); operation = Operation(window); generation = Generation(window); Log("Begin");
             }
-            else if (message == 0x0232 && active) // WM_EXITSIZEMOVE after mouse release or native Escape restore.
+            else if (message == 0x0232 && active) // WM_EXITSIZEMOVE после отпускания мыши или восстановления собственным Escape.
             {
                 completion?.Abort();
                 completion = window.Dispatcher.InvokeAsync(() =>
@@ -147,7 +147,7 @@ internal static class ImageResizeGesture
         private void Log(string outcome)
         {
             try { logger.LogDebug("Image resize {Outcome}: {OperationId}, generation {Generation}, action {Action}", outcome, operation, generation, "WindowFrame"); }
-            catch { /* Diagnostics cannot retain a resize suspension. */ }
+            catch { /* Диагностика не должна удерживать приостановку изменения размеров. */ }
         }
         private void Closed(object? sender, EventArgs args)
         {

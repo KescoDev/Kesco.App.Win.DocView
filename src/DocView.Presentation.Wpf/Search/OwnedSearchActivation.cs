@@ -40,7 +40,7 @@ internal sealed class OwnedSearchActivation(Window child)
         focus = FocusManager.GetFocusedElement(owner);
         inputTick = LastInput(); foregroundWasOwned = OwnsForeground(child, GetForegroundWindow());
         owner.Closing += OwnerClosing;
-        // A canceled close is not a lifetime handoff. Re-arm after all Closing handlers have decided.
+        // Отменённое закрытие не передаёт время жизни. Повторно включаем после решения всех обработчиков Closing.
         _ = child.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
             if (!child.IsLoaded || !child.IsVisible) return;
@@ -54,8 +54,8 @@ internal sealed class OwnedSearchActivation(Window child)
         if (owner is null) return;
         var returningOwner = owner;
         if (returningOwner.Dispatcher.HasShutdownStarted) { returningOwner.Closing -= OwnerClosing; return; }
-        // Allow the awaiting workflow to release its busy state first. One queued
-        // action, no retry/timer, no Topmost/AttachThreadInput/SendKeys.
+        // Сначала даём ожидающему процессу снять занятость. Одно действие
+        // очереди, без повторов, таймера и Topmost/AttachThreadInput/SendKeys.
         _ = returningOwner.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
         {
             returningOwner.Closing -= OwnerClosing;
@@ -63,8 +63,8 @@ internal sealed class OwnedSearchActivation(Window child)
                 returningOwner.Dispatcher.HasShutdownStarted || returningOwner.WindowState == WindowState.Minimized) return;
             if (!returningOwner.IsEnabled)
             {
-                // An async Closed handler may still own the owner's busy state.
-                // One lifetime-bound notification replaces activation retries/timers.
+                // Асинхронный обработчик Closed ещё может владеть занятостью владельца.
+                // Одно уведомление, связанное со временем жизни, заменяет повторы активации и таймеры.
                 returningOwner.IsEnabledChanged += Enabled;
                 returningOwner.Closed += Finished;
                 returningOwner.Closing += OwnerClosing;

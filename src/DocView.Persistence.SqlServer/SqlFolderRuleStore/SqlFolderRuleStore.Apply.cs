@@ -37,7 +37,7 @@ public sealed partial class SqlFolderRuleStore
         try
         {
             _ = await commands.ExecuteProcedureAsync("FolderRule.Apply", "sp_ПрименитьПравилоПапкиДокументов", parameters.ToImmutable(), token).ConfigureAwait(false);
-            // The original RPC returns no causally attributable membership receipt. Never infer one from independent reads.
+            // Исходный RPC не возвращает причинно связанного подтверждения принадлежности. Не выводим его из независимых чтений.
             return new(FolderRuleOutcome.AppliedWithoutTransitionReceipt);
         }
         catch (DatabaseNonQueryException error) { throw new FolderRuleException(error.Failure.OperationId.ToString("N")); }

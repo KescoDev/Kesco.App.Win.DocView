@@ -14,7 +14,7 @@ public sealed class SqlMessageSendStore(ITransactionalDatabaseExecutor database,
     /// <inheritdoc />
     public async Task<MessageQueuedReceipt?> PrepareAsync(MessageSubmission message,CancellationToken token)
     {
-        // Protect the persistence port even if an adapter is called outside the validated Application send plan.
+        // Защищаем порт хранения, даже если адаптер вызван вне проверенного плана отправки Application.
         var validated=MessageSendPlan.Create([message.DocumentId],message.Personal?"":message.Body,
             message.RecipientIds.Select(id=>new MessageRecipientDraft(id,!message.Personal,message.Personal?message.Body:"")).ToArray());
         if(validated.Messages.Count!=1 || validated.Messages[0].Body!=message.Body)throw new ArgumentException("Invalid normalized message.");

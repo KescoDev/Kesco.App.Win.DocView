@@ -104,7 +104,7 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
             var item = reviewed.Items.Single();
             var graph = new DocumentEditingSnapshot(item.ReviewedFacts.EditingRevision, item.Pages, item.Format!.Value,
                 false, false, false, false, item.Annotations);
-            // Local fax is IsNotFromDB: no fabricated archive LogEmail/#E mark.
+            // Локальный факс имеет IsNotFromDB: без вымышленной архивной отметки LogEmail/#E.
             var output = await provider.PrepareNativeOutputAsync(graph, [snapshot!], deadline.Token).ConfigureAwait(false);
             outputs.Add(output);
             await RequireCurrentAsync(deadline.Token).ConfigureAwait(false);
@@ -133,7 +133,7 @@ public sealed class NativeFaxMailPreparation(ProcessEditingArtifactProvider prov
                 new EventId(error is null ? 2438 : 2439, error is null ? "FaxMailSourcePhase" : "FaxMailSourceFailure"), error,
                 "Fax mail {RequestId} {FaxId} {Step} ended with {Outcome}", intent, captured.Id, step, outcome);
         }
-        catch { /* Diagnostics cannot release or retarget a fax source. */ }
+        catch { /* Диагностика не может освободить или переназначить источник факса. */ }
     }
 
     /// <summary>Сначала завершается доставка; ошибки освобождения сохраняют точных владельцев и не повторяют отправку и аудит.</summary>

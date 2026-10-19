@@ -35,7 +35,7 @@ public sealed class PageDecoder : IDisposable
             if (annotations.Request != request) throw new ArgumentException("Annotation viewport request mismatch.");
         }
         if (request.Purpose == PageRenderPurpose.Thumbnail) annotations = null;
-        // File access stays inside the disposable worker and reports missing/access-denied separately.
+        // Доступ к файлам остаётся в освобождаемом рабочем процессе и отдельно сообщает отсутствие файла или отказ доступа.
         using var sourceLease = OpenSource(request.FilePath);
         if (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF")
             TiffDiagnostics.CaptureStructure(sourceLease, request.PageIndex);
@@ -140,7 +140,7 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Владеет вложенными дескрипторами PDF и закрепляет только ограниченный выходной кадр; любой выход освобождает ресурсы в обратном порядке.</summary>
     private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
     {
-        // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
+        // Сеансы только TIFF не тратятся на загрузку и инициализацию собственного PDF и не удерживают его рабочую память.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var documentWatch = Stopwatch.StartNew();
         var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
@@ -149,8 +149,8 @@ public sealed class PageDecoder : IDisposable
         try
         {
             int formType = fpdf_formfill.FPDF_GetFormType(document);
-            // AcroForm/signature widgets have static appearances and are readable without enabling
-            // form input or document actions. XFA still needs a separate, unsupported layout engine.
+            // Элементы AcroForm и подписи имеют статическое оформление и читаются без включения
+            // ввода форм или действий документа. XFA по-прежнему требует отдельного неподдерживаемого механизма компоновки.
             if (formType is not (0 or 1)) throw new UnsupportedDocumentFeaturesException()
                 { Diagnostic = new("PdfFeatures", "XfaFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
@@ -190,7 +190,7 @@ public sealed class PageDecoder : IDisposable
                 if (region is not null)
                 {
                     double scaleX = bitmapWidth / region.Width, scaleY = bitmapHeight / region.Height;
-                    // Device viewport integers bound native math; only preview sampling is rounded, not the stored point crop.
+                    // Целочисленная область устройства ограничивает собственные вычисления; округляется только выборка просмотра, а не сохранённая обрезка в пунктах.
                     double deviceWidth = Math.Round(sourceWidth * scaleX), deviceHeight = Math.Round(sourceHeight * scaleY);
                     if (!double.IsFinite(deviceWidth) || !double.IsFinite(deviceHeight) || deviceWidth is < 1 or > 100_000_000 || deviceHeight is < 1 or > 100_000_000)
                         throw new NotSupportedException("PDF crop exceeds bounded device coordinates.");
@@ -199,7 +199,7 @@ public sealed class PageDecoder : IDisposable
                 }
                 byte[] pixels = new byte[checked(bitmapWidth * bitmapHeight * 4)];
                 var rasterWatch = Stopwatch.StartNew();
-                // PDFium borrows this pinned output buffer; no native-to-managed full-frame copy is needed.
+                // PDFium заимствует закреплённый выходной буфер; полное копирование кадра из собственной памяти в управляемую не нужно.
                 var pin = GCHandle.Alloc(pixels, GCHandleType.Pinned);
                 try
                 {
@@ -208,7 +208,7 @@ public sealed class PageDecoder : IDisposable
                     try
                     {
                         fpdfview.FPDFBitmapFillRect(bitmap, 0, 0, bitmapWidth, bitmapHeight, 0xFFFFFFFF);
-                        // Widgets require the separate static form appearance pass. No form actions execute.
+                        // Элементы форм требуют отдельного прохода статического оформления. Действия форм не выполняются.
                         fpdfview.FPDF_RenderPageBitmap(bitmap, page, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0,
                             showLayers ? 1 : 0);
                         form?.Draw(bitmap, left, top, fullWidth, fullHeight, region is null ? request.QuarterTurns : 0);
@@ -219,7 +219,7 @@ public sealed class PageDecoder : IDisposable
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
                 return frame with { PdfDiagnostics = new(1, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
-                    // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
+                    // Необязательные подробные метаданные имеют ограничение геометрии; не превращаем его в новый отказ обзорного просмотра.
                     SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
                         ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
             }

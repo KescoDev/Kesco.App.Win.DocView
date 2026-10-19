@@ -68,9 +68,9 @@ public static class DatabaseActivity
         Func<bool, Task>[] snapshot; Func<DatabaseActivityChange, Task>[] detailed;
         lock (sync) { snapshot = observers.ToArray(); detailed = detailedObservers.ToArray(); }
         foreach (var observer in snapshot)
-            try { await observer(change.Entering).ConfigureAwait(false); } catch { /* UI observation must not change dispatch or effects. */ }
+            try { await observer(change.Entering).ConfigureAwait(false); } catch { /* Наблюдение интерфейса не должно менять отправку или последствия. */ }
         foreach (var observer in detailed)
-            try { await observer(change).ConfigureAwait(false); } catch { /* Diagnostics never change SQL effects. */ }
+            try { await observer(change).ConfigureAwait(false); } catch { /* Диагностика никогда не меняет последствия SQL. */ }
     }
     private sealed class Lease(Guid id, Guid? owner) : IDisposable
     {

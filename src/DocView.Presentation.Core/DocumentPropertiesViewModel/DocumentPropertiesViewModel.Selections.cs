@@ -81,7 +81,7 @@ public sealed partial class DocumentPropertiesViewModel
         ChooseTypeCommand = new((_, token) => Select(async ct =>
         {
             var choice = await selection!.ChooseTypeAsync(TypeId, ct); ct.ThrowIfCancellationRequested();
-            // Input is frozen while this chooser is active; apply through the ordinary guarded setters.
+            // Ввод заблокирован, пока эта форма выбора активна; применяем обычными защищёнными методами установки.
             if (choice is not null)
             { Change(DocumentPropertyFields.Type, x => x with { Values = x.Values with { TypeId = choice.Id } }, selectionCommit: true); TypeCaption = choice.Caption; }
         }, token), logger, _ => selection is not null && CanEditType);

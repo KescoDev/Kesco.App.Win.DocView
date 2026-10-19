@@ -132,8 +132,8 @@ public sealed partial class DirectoryIncomingFileSource : IIncomingFileSource, I
                 IncomingFileChange? item;
                 lock (changesGate)
                 {
-                    // Overflow during an active drain must be consumed before returning to an empty-channel wait.
-                    // Once empty is observed under this lock, a producer must enqueue successfully and wake the reader.
+                    // Переполнение при активном опустошении должно быть обработано до возврата к ожиданию пустого канала.
+                    // После обнаружения пустоты под этой блокировкой производитель должен успешно поставить элемент в очередь и разбудить читателя.
                     if (rescan != 0) { rescan = 0; item = new(IncomingChangeKind.RescanRequired, null); }
                     else if (!changes.Reader.TryRead(out item)) break;
                 }

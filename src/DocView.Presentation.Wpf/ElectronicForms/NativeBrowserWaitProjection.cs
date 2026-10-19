@@ -30,7 +30,7 @@ internal sealed class NativeBrowserWaitProjection : IDisposable
     private Task RefreshAsync()
     {
         if (browser.Dispatcher.HasShutdownStarted || browser.Dispatcher.HasShutdownFinished) return Task.CompletedTask;
-        // PageEnd is queued by the borrowed B lease before this diagnostic scope leaves.
+        // PageEnd ставится в очередь заимствованной арендой до выхода из этой диагностической области.
         return browser.Dispatcher.InvokeAsync(() =>
         {
             if (disposed || pending is { Status: DispatcherOperationStatus.Pending }) return;

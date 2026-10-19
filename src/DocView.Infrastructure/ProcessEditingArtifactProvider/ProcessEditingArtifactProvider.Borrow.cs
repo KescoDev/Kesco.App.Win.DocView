@@ -122,7 +122,7 @@ public sealed partial class ProcessEditingArtifactProvider
                 return ValueTask.CompletedTask;
             }
 
-            // A failed/delayed stream close must not allow a second finished borrow merely because its hold released.
+            // Ошибка или задержка закрытия потока не должна разрешать второе завершённое заимствование лишь из-за снятого удержания.
             void HandleClosed() { lock (resourcesSync) ReleaseReservationUnderLock(); }
             void ReleaseReservationUnderLock()
             {

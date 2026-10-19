@@ -49,7 +49,7 @@ public sealed class ExternalDirectoryTreeReader(Func<string, IncomingFolderKind,
                     var page = await browser.ReadDirectoriesAsync(continuation, token).ConfigureAwait(false);
                     foreach (var child in page.Items)
                     {
-                        // Existing providers exclude reparse directories. Also refuse an escaping or malformed provider result.
+                        // Существующие поставщики исключают каталоги с точками повторного анализа. Также отклоняем выходящий за границы или неверный результат поставщика.
                         if (string.IsNullOrWhiteSpace(child.Name) || child.Name is "." or ".." || Path.GetFileName(child.Name) != child.Name)
                             throw new InvalidDataException("Invalid immediate directory.");
                         string resolved = Path.GetFullPath(Path.Combine(current, child.Name));

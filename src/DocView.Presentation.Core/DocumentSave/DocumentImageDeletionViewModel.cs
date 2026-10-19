@@ -124,7 +124,7 @@ public sealed class DocumentImageDeletionViewModel : INotifyPropertyChanged, IAs
             result.OperationId != Request.OperationId || result.Backend != service.Backend ||
             result.Receipt is { } proof && (proof.ImageId != Request.ImageId || !proof.Before.HasSameRevision(Request.Original)))
             result = new(Request.OperationId, service.Backend, DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.InvalidReceipt);
-        // A later failed/cancelled historical observation cannot revoke the exact proof already retained.
+        // Последующее неудачное или отменённое историческое наблюдение не может отозвать уже сохранённое точное доказательство.
         if (Result is { IsComplete: true } previous)
         {
             if (!result.IsComplete || previous.Receipt!.DeletedAt != result.Receipt!.DeletedAt ||

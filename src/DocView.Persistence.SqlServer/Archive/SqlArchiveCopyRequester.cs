@@ -63,7 +63,7 @@ public sealed class SqlArchiveCopyRequester(IDatabaseExecutor database, bool ena
             var waits = response.Outputs.Where(value => value.Name == "@Wait").ToArray();
             if (waits.Length != 1 || waits[0].Value is not int wait || wait is not (0 or 1))
                 throw new DocumentContentException("Результат копирования не подтверждён. Проверьте архив перед повтором.");
-            // Original @Wait controls server behavior, but an unchanged input is not a physical file receipt.
+            // Исходный @Wait управляет сервером, но неизменившийся ввод не является подтверждением физического файла.
             var rows = await database.QueryAsync<CopyReceipt>("Content.RequestCopy.Receipt", """
                 IF EXISTS (
                     SELECT 1

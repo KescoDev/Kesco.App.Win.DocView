@@ -31,7 +31,7 @@ public static class LocalImageFileProperties60
             if (string.Equals(captured.Path, target, StringComparison.OrdinalIgnoreCase)) return captured.Path;
             token.ThrowIfCancellationRequested();
             File.Move(captured.Path, target, overwrite: false);
-            // A confirmed rename survives cancellation after the filesystem operation.
+            // Подтверждённое переименование переживает отмену после операции файловой системы.
             return target;
         }, token);
     }

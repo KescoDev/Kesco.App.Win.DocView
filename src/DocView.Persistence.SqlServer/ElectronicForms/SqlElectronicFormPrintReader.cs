@@ -27,7 +27,7 @@ public sealed class SqlElectronicFormPrintReader(INonTransactionalDatabaseExecut
             """, values, token).ConfigureAwait(false);
         if (revisions.Count == 0) return null;
         if (revisions.Count != 1) throw new InvalidDataException("Ambiguous electronic-data revision.");
-        // docTypeID was unused by the active legacy wrapper. Preserve exactly the five function fields and DocID.
+        // Действующая оболочка прежней системы не использовала docTypeID. Сохраняем точно пять полей функции и DocID.
         var templates = await database.QueryAsync<ElectronicFormPrintTemplate>("ElectronicForm.Print.Templates", """
             SELECT TOP (65) КодПечатнойФормы AS FormId,
             ПечатнаяФорма AS Name,

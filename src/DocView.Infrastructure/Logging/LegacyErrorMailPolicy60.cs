@@ -28,7 +28,7 @@ internal static class LegacyErrorMailPolicy60
     internal static bool Allows(LogLevel level, EventId eventId, SafeLogState state, Exception? error, bool domainPresent)
     {
         if (level is not (LogLevel.Error or LogLevel.Critical)) return false;
-        // Central SQL publication has no exception object; retain the original severity exclusion.
+        // Общая публикация SQL не имеет объекта исключения; сохраняем исходное исключение по серьёзности.
         if (eventId.Name == "SqlDiagnostic" && state.Any(x => x.Key == "Severity" && x.Value is byte or int && Convert.ToInt32(x.Value) == 12)) return false;
         bool send = error is null, external = false;
         Exception? deepest = null;

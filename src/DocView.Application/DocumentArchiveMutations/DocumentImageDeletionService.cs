@@ -90,7 +90,7 @@ public sealed class DocumentImageDeletionService : IAsyncDisposable
                 if (!boundary.CanDeleteImages) return Rejected(request.OperationId, DocumentSaveIssue.CapabilityUnavailable);
                 if (DocumentMergeRules.ReviewImageDeletion(request.Original, request.ImageId) != DocumentArchiveMutationIssue.None)
                     return Rejected(request.OperationId, DocumentSaveIssue.Denied);
-                // Join retained exact evidence before acquiring a write reservation; later editor activity cannot turn a completed duplicate into another mutation.
+                // Присоединяем сохранённое точное доказательство до резервирования записи; позднейшая работа редактора не может превратить завершённый дубликат в новое изменение.
                 var prior = await boundary.RecoverImageDeletionAsync(request.Original.Origin, request.OperationId, ct).ConfigureAwait(false);
                 if (prior is not null) return Validate(new(request.OperationId, Backend, DocumentImageDeletionOutcome.Completed, DocumentSaveIssue.None, prior),
                     request.OperationId, request.Original.Origin, request.ImageId, request.Original);

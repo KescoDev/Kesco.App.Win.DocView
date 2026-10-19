@@ -54,7 +54,7 @@ internal static class AnnotationTextLayout
             int angle = layer.TextOrientation / 10;
             canvas.Translate(angle is 0 or 90 ? 0 : width, angle is 0 or 270 ? 0 : height); canvas.RotateDegrees(-angle);
             float baseline = -metrics.Ascent;
-            // Split only the detached layout view. CRLF is one break; Unicode separators also end layout lines.
+            // Разделяем только отдельное представление компоновки. CRLF — один перенос; разделители Unicode также завершают строки компоновки.
             foreach (string sourceParagraph in layer.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n')
                 .Replace('\u2028', '\n').Replace('\u2029', '\n').Split('\n'))
             {
@@ -66,7 +66,7 @@ internal static class AnnotationTextLayout
                 {
                     token.ThrowIfCancellationRequested();
                     int end = Fit(paragraph, position, width, tabInterval, font, shaper, budget, token);
-                    // Prefer the last whitespace within the fitted grapheme span, without dropping source characters.
+                    // Предпочитаем последний пробельный символ внутри поместившегося диапазона графем без потери исходных символов.
                     if (end < paragraph.Count)
                         for (int index = end - 1; index > position; index--)
                             if (paragraph.IsWhitespace(index)) { end = index + 1; break; }
@@ -109,7 +109,7 @@ internal static class AnnotationTextLayout
             int mid = lower + (upper - lower) / 2;
             if (Shape(paragraph, position, position + mid, tabInterval, font, shaper, budget, token).Width <= width) lower = mid; else upper = mid;
         }
-        // A single overwide grapheme is clipped by the mark rectangle, never split or dropped.
+        // Одна слишком широкая графема обрезается прямоугольником отметки, а не разделяется или отбрасывается.
         return position + Math.Max(1, lower);
     }
     /// <summary>Визуальные смещения одной строки; измерение сразу освобождает каждый системный результат вместо копирования объединённого буфера глифов.</summary>

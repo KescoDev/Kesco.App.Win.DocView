@@ -31,7 +31,7 @@ public sealed class DocumentWorkViewModel(int employeeId, DocumentWorkService se
         get
         {
             if (State is null) return [];
-            // Index once per snapshot; scanning every destination for every placement grows quadratically.
+            // Индексируем один раз на снимок; обход всех назначений для каждого размещения даёт квадратичный рост.
             var captions = Destinations.ToDictionary(x => x.Key, x => x.Caption);
             return State.Placements.Select(x => captions.TryGetValue(x.Folder, out string? caption) ? caption : $"Папка #{x.Folder.FolderId}").ToArray();
         }

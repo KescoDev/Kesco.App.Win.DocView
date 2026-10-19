@@ -35,7 +35,7 @@ internal sealed partial class MainWindow
         }
         if (command is ExitLaunch)
         {
-            // Original OnClosing still owns the Save/Discard/Cancel decision; this does not claim physical exit.
+            // Исходный OnClosing по-прежнему владеет решением о сохранении, отбрасывании или отмене; физический выход не утверждается.
             RequestExit(); return Result(LegacyLaunchOutcome.Queued, "LaunchCloseRequested");
         }
         if (initializingWorkspace || !archiveLoaded) return Result(LegacyLaunchOutcome.Refused, "LaunchWorkspaceNotReady");
@@ -45,9 +45,9 @@ internal sealed partial class MainWindow
         {
             case OpenDocumentLaunch request:
                 if (launchTargets is null) return Result(LegacyLaunchOutcome.Refused, "LaunchNativeTargetAdapterUnavailable");
-                // Source HideForm.OpenDocWithCheckedIdAndImageId parses force and assigns
-                // returnForce for main navigation, but the active legacy tree never reads it.
-                // Do not invent a replication write/request for this historical no-op flag.
+                // Исходный HideForm.OpenDocWithCheckedIdAndImageId разбирает force и задаёт
+                // returnForce для основной навигации, но действующее дерево прежней системы никогда его не читает.
+                // Не создаём вымышленную запись или запрос репликации для этого исторически бездействующего признака.
                 var target = await launchTargets.ResolveAsync(request, token);
                 token.ThrowIfCancellationRequested(); if (closing) return Result(LegacyLaunchOutcome.ShuttingDown, "LaunchWindowClosing");
                 if (request.NewWindow)

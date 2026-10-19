@@ -89,7 +89,7 @@ internal static class WangNativeOutput
                     bool textKind = kind is 7 or 10;
                     Inside(attributes.Bounds, page.Page);
                     if (!textKind && edit.Text is not null) throw new UnsupportedDocumentFeaturesException();
-                    // Retain verified legacy authoring constructor values. Missing page DPI is never invented from these mark-local defaults.
+                    // Сохраняем проверенные значения конструктора создания прежней системы. Отсутствующее DPI страницы не выводится из локальных исходных настроек отметки.
                     added.Add(new(attributes, edit.Group ?? "[Без имени]", edit.IndexLabel ?? "1",
                         textKind ? new(0, 0, 0, edit.Text, ReadOnlyMemory<byte>.Empty) : null,
                         textKind ? new(1, 1000, 96, 96, 96, 96, 0, 0, []) : null));

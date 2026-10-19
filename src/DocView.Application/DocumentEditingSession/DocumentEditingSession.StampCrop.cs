@@ -44,8 +44,8 @@ public sealed partial class DocumentEditingSession
         {
             if (geometry.Space == EditingCoordinateSpace.PdfPoints)
             {
-                // Preview Fit keeps aspect ratio and can change one edge after rounding. Reuse the original
-                // PDF→TIFF covering ROI/grid policy, including rotation/density and original annotation burn.
+                // Fit просмотра сохраняет соотношение сторон и может изменить край после округления. Используем прежние
+                // правила покрывающей области ROI и сетки PDF→TIFF, включая поворот, плотность и исходное впечатывание аннотаций.
                 if (provider is not IEditingArtifactOutputPreparer outputs || preparedArtifacts.Count >= MaximumPreparedArtifacts)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
                 var exportPage = cropped with { AnnotationOutput = EditingAnnotationOutput.Burn };

@@ -80,8 +80,8 @@ internal static class PrivateSaveArtifactHost
             return new(request.OperationId, current.Artifact.ArtifactId, Sealed: true);
         }
         if (request.Action == "Read") throw new ArtifactIncompleteException();
-        // Interrupted record publication can leave small own temp files. Bound new admission, while still
-        // allowing exact reads and owned cleanup to free capacity; never sweep unknown entries automatically.
+        // Прерванная публикация записи может оставить небольшие собственные временные файлы. Ограничиваем новый допуск, сохраняя
+        // точное чтение и очистку владельцем для освобождения места; неизвестные записи не удаляем автоматически.
         if (Directory.EnumerateFileSystemEntries(records).Take(2 * PrivateSaveArtifactProtocol.MaximumOperations + 1).Count() >
             2 * PrivateSaveArtifactProtocol.MaximumOperations ||
             Directory.EnumerateFileSystemEntries(files).Take(PrivateSaveArtifactProtocol.MaximumOperations + 1).Count() >
@@ -103,7 +103,7 @@ internal static class PrivateSaveArtifactHost
             StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) throw new InvalidDataException("Source aliases private target.");
         VerifiedArtifactFiles.Copy(source, destination, descriptor, () =>
         {
-            // Exclusive creation is known, but must become durable before copying or authorizing later cleanup.
+            // Исключительное создание известно, но должно стать долговременным до копирования или разрешения дальнейшей очистки.
             current = current with { FileCreated = true };
             WriteRecord(recordPath, current, overwrite: true);
         });

@@ -219,8 +219,8 @@ public sealed class SqlFoundSearchStore(ITransactionalDatabaseExecutor database)
                     predicates.Add(ImageStorageSearchSql.Compile(storage, key, parameters));
                     break;
                 case IncomingFaxCriterion:
-                    // DIV-021 restores the disabled legacy criterion without the missing vwlogFax dependency.
-                    // Authorized image correlation subsumes that view's access filter. Status was unrestricted.
+                    // Восстанавливаем отключённый критерий прежней системы без отсутствующей зависимости vwlogFax.
+                    // Сопоставление разрешённых изображений включает фильтр доступа этого представления. Статус не ограничивался.
                     predicates.Add("""
                         EXISTS(SELECT 1 FROM dbo.vwИзображенияДокументов image
                         INNER JOIN dbo.Факсы_ИзображенияДокументов link ON link.КодИзображенияДокумента=image.КодИзображенияДокумента

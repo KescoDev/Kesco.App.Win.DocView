@@ -24,7 +24,7 @@ public sealed class DocumentViewLease : IAsyncDisposable
     public CancellationToken Lifetime => lifetimeToken;
     /// <summary>Немедленно останавливает текущие запросы представления; освобождение остаётся отдельной управляемой асинхронной операцией.</summary>
     /// <remarks>Presentation calls on unselection before enqueueing lease teardown. A canceled lease cannot be reused.</remarks>
-    public void CancelRequests() { if (Volatile.Read(ref released) == 0) try { lifetime.Cancel(); } catch (ObjectDisposedException) {/* Concurrent release completed. */} }
+    public void CancelRequests() { if (Volatile.Read(ref released) == 0) try { lifetime.Cancel(); } catch (ObjectDisposedException) {/* Параллельное освобождение завершено. */} }
     internal DocumentViewLease(DocumentSessionRegistry registry, DocumentSessionKey key, DocumentContentCatalog content, CancellationToken token)
     { this.registry = registry; Key = key; Content = content; lifetime = CancellationTokenSource.CreateLinkedTokenSource(token); lifetimeToken = lifetime.Token; }
     /// <summary>Отменяет работу представления и освобождает одного потребителя; последний потребитель дожидается завершения отрисовки сеанса.</summary>
@@ -101,7 +101,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
                 }
             }
             finally { gate.Release(); }
-            // Retiring entries still count toward the session bound. Same-key acquire waits without blocking unrelated windows.
+            // Выводимые из обращения записи учитываются в ограничении сеанса. Получение того же ключа ждёт, не блокируя другие окна.
             await retiring!.WaitAsync(token).ConfigureAwait(false);
         }
     }
@@ -129,7 +129,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             finally { gate.Release(); }
             if (failure is null) retiring.Retiring!.SetResult(); else retiring.Retiring!.SetException(failure);
         }
-        // Observe failures through the published task also awaited by concurrent acquire/shutdown.
+        // Наблюдаем ошибки через опубликованную задачу, которую также ждут параллельные получение и завершение работы.
         await retiring.Retiring!.Task.ConfigureAwait(false);
     }
 
@@ -144,7 +144,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             closed = true; owned = sessions.Values.ToArray(); sessions.Clear(); fullPages.Clear();
         }
         finally { gate.Release(); }
-        // Cancellation callbacks may release a lease; never await them while holding session registration.
+        // Обработчики отмены могут освободить аренду; не ждём их, удерживая регистрацию сеанса.
         var failures = new List<Exception>();
         try { await lifetime.CancelAsync().ConfigureAwait(false); } catch (Exception error) { failures.Add(error); }
         foreach (var session in owned)
@@ -186,7 +186,7 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
             await capacity.WaitAsync(linked.Token).ConfigureAwait(false);
             try
             {
-                // A cancelled active decoder can release capacity before a queued cancellation callback runs.
+                // Отменённый активный декодер может освободить место до выполнения ожидающего обработчика отмены.
                 linked.Token.ThrowIfCancellationRequested();
                 return await inner.RenderAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, linked.Token).ConfigureAwait(false);
             }

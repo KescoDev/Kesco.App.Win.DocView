@@ -40,8 +40,8 @@ public sealed partial class EwsMailboxClient
             catch (Exception error) when (error is not OutOfMemoryException)
             { return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable); }
         }
-        // Establish Windows authentication with a read-only request before touching a draft. Auth challenges
-        // may repeat this read; neither mutation's content can be serialized a second time.
+        // Устанавливаем проверку подлинности Windows запросом только для чтения до работы с черновиком. Запросы подлинности
+        // могут повторить это чтение; содержимое ни одного из изменений нельзя сериализовать второй раз.
         try
         {
             var folder = await CallAsync("GetFolder", new XElement(M + "GetFolder",
@@ -69,7 +69,7 @@ public sealed partial class EwsMailboxClient
                     new XAttribute("ChangeKey", Identifier(id, "ChangeKey")))),
                 new XElement(M + "SavedItemFolderId", new XElement(T + "FolderId", new XAttribute("Id", options.SentFolderId))));
             _ = await CallAsync("SendItem", send, token).ConfigureAwait(false);
-            // SendItem does not return the sent copy's ID. Only exact UID evidence can finish business correlation.
+            // SendItem не возвращает идентификатор отправленной копии. Только точное доказательство UID завершает сопоставление рабочего результата.
             return await ReconcileAsync(draft.IntentId, draft.ActorId, token).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OutOfMemoryException) { return Unknown(draft.IntentId); }

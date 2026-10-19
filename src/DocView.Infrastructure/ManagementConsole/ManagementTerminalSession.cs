@@ -15,15 +15,15 @@ public sealed class ManagementTerminalSession : IDisposable
     {
         if (dedicatedWindow)
         {
-            // The observer owns a terminal even when its GUI inherited redirected handles.
-            // Detaching this child never detaches or cancels the resident process.
-            // A CREATE_NO_WINDOW console can still be attached while its HWND is
-            // zero. FreeConsole detaches this process only, also in that case.
+            // Наблюдатель владеет терминалом, даже если его графический интерфейс унаследовал перенаправленные дескрипторы.
+            // Отсоединение дочернего процесса не отсоединяет и не отменяет постоянно работающий процесс.
+            // Консоль CREATE_NO_WINDOW может оставаться подключённой при нулевом HWND.
+            // FreeConsole и в этом случае отсоединяет только этот процесс.
             FreeConsole();
             attached = AllocConsole();
             if (!attached) throw new IOException("ManagementTerminalAllocationFailed");
-            // STARTF_USESTDHANDLES can preserve inherited pipes/invalid handles even
-            // after AllocConsole. Bind this observer to its actual owned terminal.
+            // STARTF_USESTDHANDLES может сохранить унаследованные каналы или неверные дескрипторы даже
+            // после AllocConsole. Привязываем наблюдатель к фактическому принадлежащему ему терминалу.
             ownedInput = CreateFile("CONIN$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             ownedOutput = CreateFile("CONOUT$", 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (ownedInput.IsInvalid || ownedOutput.IsInvalid || !SetStdHandle(-10, ownedInput.DangerousGetHandle())

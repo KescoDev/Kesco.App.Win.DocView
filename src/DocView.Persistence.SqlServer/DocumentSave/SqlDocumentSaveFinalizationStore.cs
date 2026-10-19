@@ -27,17 +27,17 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         ImmutableArray<int> selected = request.Intent.Properties.EditablePersonIds;
         if (request.Intent.Mode == DocumentSaveMode.ReplaceImage)
         {
-            // Source SaveImgFile/DocImageFileUpdate has no SetDocPersons continuation or metadata arguments.
+            // Исходный SaveImgFile/DocImageFileUpdate не имеет продолжения SetDocPersons или аргументов метаданных.
             return request.Intent.Properties.Values == current!.Values &&
                 selected.SequenceEqual(current.Persons.Where(person => person.Position == 0).Select(person => person.PersonId))
                 ? new(DocumentSaveIssue.None, current) : new(DocumentSaveIssue.ReviewRequired);
         }
-        // Full AddDBDoc calls SetDocPersons only when its personCount is positive; empty selection never clears roles.
+        // Полный AddDBDoc вызывает SetDocPersons только при положительном personCount; пустой выбор никогда не очищает роли.
         if (selected.IsEmpty) return new(DocumentSaveIssue.None, current);
         var command = DocumentPersonSql.Build(identities.DocumentId, selected);
         var rows = await database.ExecuteNonAtomicAsync<Receipt>("Save.Finalize.Persons", command.Sql, command.Values, token).ConfigureAwait(false);
         RequireResponse(rows);
-        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
         var after = await ReadCurrentAsync(scope, identities.DocumentId, CancellationToken.None).ConfigureAwait(false);
         if (after is null || after.ActorId != request.ActorId || after.AllowedFields != DocumentPropertyFields.All ||
             !SameMetadata(current!, after) || !current!.Signatures.SequenceEqual(after.Signatures) ||
@@ -66,16 +66,16 @@ public sealed class SqlDocumentSaveFinalizationStore(INonTransactionalDatabaseEx
         if (parentId == childId) return new(DocumentSaveIssue.ReviewRequired);
         if (await HasLinkAsync(parentId, childId, token).ConfigureAwait(false))
         {
-            // Preserve the original NOLOCK skip decision, but never turn a dirty observation into completion.
+            // Сохраняем исходное решение пропуска NOLOCK, но не превращаем чтение незафиксированных данных в завершение.
             return await HasLinkAsync(parentId, childId, token, confirmedRead: true).ConfigureAwait(false) ?
                 new(DocumentSaveIssue.None, current) : new(DocumentSaveIssue.Conflict);
         }
-        // The active save wrapper supplies exactly these three inputs, including explicit NULL for the field.
-        // sp_MakeDocsLink owns graph checks, its transaction, rights/audit and post-commit autodate effects.
+        // Активная оболочка сохранения передаёт именно эти три значения, включая явный NULL поля.
+        // sp_MakeDocsLink владеет проверками графа, своей транзакцией, правами, аудитом и автоматическим изменением даты после фиксации.
         await procedures.ExecuteProcedureAsync("Save.Finalize.Link", "sp_MakeDocsLink",
             [new("@ParentDocID", SqlDbType.Int, parentId), new("@ChildDocID", SqlDbType.Int, childId),
                 new("@FildID", SqlDbType.Int, DBNull.Value)], token).ConfigureAwait(false);
-        // Independent SQL confirmation uses the executor timeout, surviving late caller cancellation.
+        // Независимое подтверждение SQL использует срок ожидания исполнителя и переживает позднюю отмену вызывающего.
         if (!await HasLinkAsync(parentId, childId, CancellationToken.None, confirmedRead: true).ConfigureAwait(false))
             return new(DocumentSaveIssue.InvalidReceipt);
         var after = await ReadCurrentAsync(scope, identities.DocumentId, CancellationToken.None).ConfigureAwait(false);

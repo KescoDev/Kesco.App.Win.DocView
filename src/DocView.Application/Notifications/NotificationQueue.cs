@@ -88,7 +88,7 @@ public sealed class NotificationQueue : IAsyncDisposable
                 catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { break; }
                 catch (Exception error)
                 {
-                    // Keep only the recovery requirement; no retry is generated until a real next event.
+                    // Оставляем только требование восстановления; повтор не создаётся до реального следующего события.
                     lock (gate) { pending.Clear(); reconcile = true; }
                     logger.LogWarning("Notification refresh {OperationId} failed after {ElapsedMs} ms ({ErrorType}); next event must reconcile",
                         operation, started.ElapsedMilliseconds, error.GetType().Name);

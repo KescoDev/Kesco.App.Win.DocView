@@ -30,7 +30,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
     public async Task<NativeArchiveMutationResult> ExecuteAsync(NativeArchiveMutationRequest request, CancellationToken token)
     {
         request.Validate();
-        bool effectsPossible = true; // A historical entry has not yet been read; never demote its uncertainty.
+        bool effectsPossible = true; // Историческая запись ещё не прочитана; не понижаем её неопределённость.
         try { return await OwnedAsync(ct => ExecuteCoreAsync(request, ct, possible => effectsPossible = possible), token).ConfigureAwait(false); }
         catch (Exception error)
         {
@@ -70,10 +70,10 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
             return Result(NativeArchiveMutationOutcome.Rejected, issue);
         }
         entry = entry with { Revision = 1, Phase = "DispatchIntent" };
-        markEffects(true); // An uncertain durable dispatch fence must remain non-replayable.
+        markEffects(true); // Неопределённый долговременный барьер отправки должен оставаться неповторяемым.
         await journal.WriteMutationAsync(entry, 0, token).ConfigureAwait(false); Trace(request, "DispatchIntent");
         await repository.ExecuteAsync(request, token).ConfigureAwait(false);
-        // SQL confirmation survives late caller/owner cancellation and uses the central command timeout.
+        // Подтверждение SQL переживает позднюю отмену вызывающего или владельца и использует общий срок ожидания команды.
         DocumentMergeFacts? remaining;
         if (request.Kind == NativeArchiveMutationKind.Merge)
         {
@@ -85,7 +85,7 @@ public sealed class NativeArchiveMutationBoundary(INativeArchiveMutationReposito
         }
         else remaining = await repository.ReadAsync(request.First.Origin, request.First.Properties.DocumentId, CancellationToken.None).ConfigureAwait(false);
         var receipt = new NativeArchiveMutationReceipt(request, remaining); receipt.Validate();
-        // Journal persistence is local worker IO: retain a separate finite budget, starting after SQL.
+        // Сохранение журнала — локальный ввод-вывод рабочего процесса: оставляем отдельный конечный срок, начинающийся после SQL.
         using var receiptDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         await journal.WriteMutationAsync(entry with { Revision = 2, Phase = "Confirmed", ProtectedState = ProtectedNativeMutationCapture.Protect(capture with { Receipt = receipt }) },
             entry.Revision, receiptDeadline.Token).ConfigureAwait(false);

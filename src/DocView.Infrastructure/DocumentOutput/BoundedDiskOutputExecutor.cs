@@ -79,7 +79,7 @@ internal sealed class BoundedDiskOutputExecutor : IAsyncDisposable
     private void Observe(LocalDiskOutputWorkerState state, int workerId)
     {
         try { workerObserver?.Invoke(new(state, workerId)); }
-        catch (Exception) { /* A diagnostic observer cannot fault or orphan its owned pump. */ }
+        catch (Exception) { /* Диагностический наблюдатель не может нарушить работу принадлежащего ему обработчика или оставить его без владельца. */ }
     }
 
     public async ValueTask DisposeAsync()

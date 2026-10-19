@@ -14,9 +14,9 @@ internal sealed partial class MainWindow
         Show();
         Window target = this;
         nint root = new WindowInteropHelper(this).Handle;
-        // IFileDialog disables the native owner without changing WPF IsEnabled or
-        // OwnedWindows. Admit only an enabled visible popup in our real HWND owner
-        // chain and process; native dialogs must remain above the disabled owner.
+        // IFileDialog отключает собственного владельца без изменения IsEnabled WPF или
+        // OwnedWindows. Допускаем только включённое видимое всплывающее окно в реальной цепочке владельцев HWND
+        // нашего процесса; собственные диалоги должны оставаться над отключённым владельцем.
         if (root != 0 && !IsLaunchWindowEnabled(root))
         {
             nint popup = GetLaunchLastActivePopup(root);
@@ -33,8 +33,8 @@ internal sealed partial class MainWindow
                 popup = next;
             }
         }
-        // A disabled owner belongs behind its modal dialog. Follow only our actual
-        // WPF ownership chain; titles and process names are not identity evidence.
+        // Отключённый владелец находится позади своего модального диалога. Следуем только фактической
+        // цепочке владения WPF; заголовки и имена процессов не доказывают идентичность.
         while (!target.IsEnabled)
         {
             var child = target.OwnedWindows.Cast<Window>().LastOrDefault(window => window.IsVisible);

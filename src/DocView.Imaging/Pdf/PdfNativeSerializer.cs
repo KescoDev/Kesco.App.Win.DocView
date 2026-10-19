@@ -27,7 +27,7 @@ public static class PdfNativeSerializer
         writer.Version = 1;
         var callback = writer.WriteBlock = receiver.WriteBlock;
         int result;
-        // The ABI stores a function pointer only; keep the managed delegate rooted until native serialization returns.
+        // ABI хранит только указатель функции; удерживаем управляемый делегат до возврата собственной сериализации.
         try { result = fpdf_save.FPDF_SaveAsCopy(document, writer, 2); }
         finally { GC.KeepAlive(callback); }
         receiver.ThrowIfFailed(); token.ThrowIfCancellationRequested();

@@ -73,13 +73,13 @@ public sealed class NativeImageDeletionBoundary(INativeImageDeletionRepository r
             try
             {
                 await repository.DeleteAsync(request.ImageId, token).ConfigureAwait(false);
-                // The independent SQL receipt uses the central command timeout, not the cancelled caller.
+                // Независимое подтверждение SQL использует общий срок ожидания команды, а не отменённого вызывающего.
                 var after = await repository.ReadAsync(request.Original.Origin, entry.DocumentId, CancellationToken.None).ConfigureAwait(false);
                 if (after is null || after.Properties.ActorId != actorId) return Result(DocumentImageDeletionOutcome.OutcomeUnknown, DocumentSaveIssue.Denied);
                 var proof = new DocumentImageDeletionReceipt(request.OperationId, request.Original, request.ImageId, after,
                     DateTime.SpecifyKind(after.Properties.ModifiedAt, DateTimeKind.Utc));
                 proof.Validate();
-                // The confirmed journal is local worker IO; its finite timer starts only after SQL verification.
+                // Подтверждённый журнал — локальный ввод-вывод рабочего процесса; конечный таймер начинается только после проверки SQL.
                 using var observation = new CancellationTokenSource(TimeSpan.FromSeconds(15));
                 await journal.WriteImageDeletionAsync(entry with { Revision = 2, Phase = "Confirmed", ProtectedState = Protect(original with { Receipt = proof }) },
                     entry.Revision, observation.Token).ConfigureAwait(false);

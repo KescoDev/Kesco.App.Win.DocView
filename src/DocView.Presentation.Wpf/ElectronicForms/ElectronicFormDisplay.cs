@@ -52,7 +52,7 @@ internal sealed class ElectronicFormDisplay(ContentControl surface, string execu
     public async Task ClearAsync(CancellationToken token)
     {
         surface.Dispatcher.VerifyAccess();
-        // Shutdown observes owned native resources even if the superseding navigation token is already canceled.
+        // Завершение наблюдает собственные ресурсы владельца, даже если признак вытеснившей навигации уже отменён.
         var browser = current;
         if (browser is null) return;
         logger.LogInformation("Electronic form surface clear requested; surface {FormSurfaceId}, attached {FormBrowserAttached}, token cancelled {FormTokenCancelled}, reason {BrowserReason}",

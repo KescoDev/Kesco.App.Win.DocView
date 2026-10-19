@@ -40,7 +40,7 @@ public sealed class ElectronicFormCreationPolicy : IElectronicFormCreationPolicy
         foreach (var part in source.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var pair = part.Split('=', 2); string key = Decode(pair[0]);
-            // Reserved keys are compared after decoding, so encoded aliases cannot smuggle a second document identity.
+            // Зарезервированные ключи сравниваются после декодирования, чтобы кодированные псевдонимы не пронесли второй идентификатор документа.
             if (reserved.Contains(key, StringComparer.OrdinalIgnoreCase)) continue;
             query.Add(new(key, pair.Length == 2 ? Decode(pair[1]) : ""));
         }

@@ -72,8 +72,8 @@ internal sealed class MailingListWindow : Window
     {
         if (!ReferenceEquals(lists.ItemsSource, controller.Lists))
         {
-            // WPF can retain an equal record across ItemsSource replacement while the model cleared Details.
-            // Clear the passive selection too, so selecting the same row after editor close triggers a fresh read.
+            // WPF может сохранить равную запись при замене ItemsSource, хотя модель очистила Details.
+            // Также очищаем пассивный выбор, чтобы повторный выбор той же строки после закрытия редактора вызвал свежее чтение.
             lists.SelectedItem = null; lists.ItemsSource = controller.Lists;
         }
         bool available = !closing && !controller.IsBusy && editor is null;
