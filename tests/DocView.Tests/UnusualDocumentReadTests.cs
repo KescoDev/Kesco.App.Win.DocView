@@ -203,6 +203,8 @@ public sealed class UnusualDocumentReadTests : IDisposable
         Assert.True(frame.HasMissingRasterBlocks);
         Assert.Equal(new byte[] { 80, 80, 80, 255 }, frame.Pixels.AsSpan(2 * 16 * 4, 4).ToArray());
         Assert.Equal(new byte[] { 255, 255, 255, 255 }, frame.Pixels.AsSpan(3 * 16 * 4, 4).ToArray());
+        var thumbnail = decoder.Render(new(path, 0, 8, 4, Purpose: PageRenderPurpose.Thumbnail));
+        Assert.True(thumbnail.HasMissingRasterBlocks);
         Assert.Equal(source, File.ReadAllBytes(path));
     }
 

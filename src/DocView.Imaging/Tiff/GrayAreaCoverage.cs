@@ -1,10 +1,13 @@
 namespace DocView.Imaging;
 
-/// <summary>CoverageGrayV1: exact integer pixel-area overlaps, bounded output accumulators, no source BGRA.</summary>
+/// <summary>Exact pixel-area overlaps for gray/RGB samples, bounded output accumulators, no source BGRA.</summary>
 internal sealed class GrayAreaCoverage
 {
     private readonly int sourceX, sourceY, sourceWidth, sourceHeight, width, height;
     private readonly long[] sums;
+    // RGB document scans are commonly neutral gray. Keep their common ink in one accumulator;
+    // allocate chromatic residuals only when an actual coloured source sample is encountered.
+    private long[]? redDifference, greenDifference;
     private readonly (int Index, int First, int Second)[] columns;
     internal GrayAreaCoverage(int sourceX, int sourceY, int sourceWidth, int sourceHeight, int width, int height)
     {
@@ -56,9 +59,54 @@ internal sealed class GrayAreaCoverage
         long divisor = (long)sourceWidth * sourceHeight;
         for (int i = 0; i < sums.Length; i++)
         {
-            long value = Math.DivRem(255 * divisor - sums[i], divisor, out long remainder);
-            if (remainder * 2 > divisor || remainder * 2 == divisor && (value & 1) != 0) value++;
-            pixels[i * 4] = pixels[i * 4 + 1] = pixels[i * 4 + 2] = checked((byte)value); pixels[i * 4 + 3] = 255;
+            byte gray = Mean(sums[i], divisor);
+            pixels[i * 4] = gray;
+            pixels[i * 4 + 1] = greenDifference is null ? gray : Mean(sums[i] + greenDifference[i], divisor);
+            pixels[i * 4 + 2] = redDifference is null ? gray : Mean(sums[i] + redDifference[i], divisor);
+            pixels[i * 4 + 3] = 255;
         }
+    }
+    private static byte Mean(long ink, long divisor)
+    {
+        long value = Math.DivRem(255 * divisor - ink, divisor, out long remainder);
+        if (remainder * 2 > divisor || remainder * 2 == divisor && (value & 1) != 0) value++;
+        return checked((byte)value);
+    }
+
+    internal void AddRgbBlock(byte[] bytes, int x, int y, int blockWidth, int blockHeight, int stride, int bits, bool msb, bool invert)
+    {
+        if (bits != 8 || invert || stride < (long)blockWidth * 3 || bytes.LongLength < (long)stride * blockHeight)
+            throw new InvalidDataException("Invalid RGB coverage sample block.");
+        int endY = Math.Min(y + blockHeight, sourceY + sourceHeight), endX = Math.Min(x + blockWidth, sourceX + sourceWidth);
+        for (int sy = Math.Max(y, sourceY); sy < endY; sy++)
+        {
+            var row = Weights(sy - sourceY, sourceHeight, height); int offset = (sy - y) * stride;
+            for (int sx = Math.Max(x, sourceX); sx < endX; sx++)
+            {
+                int sample = offset + (sx - x) * 3;
+                int red = bytes[sample], green = bytes[sample + 1], blue = bytes[sample + 2];
+                if ((red & green & blue) == 255) continue;
+                var col = columns[sx - sourceX]; int destination = row.Index * width + col.Index;
+                if (blue != 255) Add(sums, 255 - blue, destination, col.First, col.Second, row.First, row.Second);
+                if (red != blue)
+                {
+                    redDifference ??= new long[sums.Length];
+                    Add(redDifference, blue - red, destination, col.First, col.Second, row.First, row.Second);
+                }
+                if (green != blue)
+                {
+                    greenDifference ??= new long[sums.Length];
+                    Add(greenDifference, blue - green, destination, col.First, col.Second, row.First, row.Second);
+                }
+            }
+        }
+    }
+    private void Add(long[] target, int ink, int destination, int x1, int x2, int y1, int y2)
+    {
+        target[destination] += (long)ink * x1 * y1;
+        if (x2 != 0) target[destination + 1] += (long)ink * x2 * y1;
+        if (y2 == 0) return;
+        target[destination + width] += (long)ink * x1 * y2;
+        if (x2 != 0) target[destination + width + 1] += (long)ink * x2 * y2;
     }
 }

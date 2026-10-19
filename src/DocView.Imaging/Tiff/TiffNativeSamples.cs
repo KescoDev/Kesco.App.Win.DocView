@@ -44,17 +44,20 @@ internal sealed class TiffNativeSamples : IDisposable
     }
 
     /// <summary>Actual unsigned packed/Gray8 samples eligible for coverage display, without colour-management loss.</summary>
-    internal static TiffNativeSamples? BorrowForCoverage(Tiff file)
+    internal static TiffNativeSamples? BorrowForCoverage(Tiff file, bool allowRgb = false)
     {
         var layout = TiffSampleLayout.Read(file);
-        if (layout.Bits is not (1 or 8) || layout.Channels != 1 || layout.Photometric is not (0 or 1) ||
+        bool gray = layout.Bits is 1 or 8 && layout.Channels == 1 && layout.Photometric is 0 or 1;
+        bool rgb = allowRgb && layout.Bits == 8 && layout.Channels == 3 && layout.Photometric == 2;
+        if ((!gray && !rgb) ||
             layout.SampleFormat != 1 || layout.Planes != 1 || file.GetField(TiffTag.EXTRASAMPLES) is not null ||
             new[] { 290, 291, 301, 318, 319, 342, 34675 }.Any(tag => file.GetField((TiffTag)tag) is not null)) return null;
-        return new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true);
+        try { return new TiffNativeSamples(file, ownsFile: false, recoverMissingPreviewBlocks: true); }
+        catch (NotSupportedException) when (rgb) { return null; } // Retain the existing RGBA block capability/budget.
     }
 
     /// <summary>Visits each touched raw block once in source order; borrowed bytes live only during the callback.</summary>
-    internal void VisitGrayBlocks(int x, int y, int w, int h, Action<byte[], int, int, int, int, int, int, bool, bool> visit,
+    internal void VisitBlocks(int x, int y, int w, int h, Action<byte[], int, int, int, int, int, int, bool, bool> visit,
         CancellationToken token)
     {
         if (x < 0 || y < 0 || w < 1 || h < 1 || (long)x + w > width || (long)y + h > height)

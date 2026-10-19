@@ -74,7 +74,7 @@ internal static class TiffPageDecoder
         byte[] pixels = new byte[checked(rawWidth * rawHeight * 4)];
         using var coverage = request.Color is NativePixelColor.Preserve or NativePixelColor.Color &&
             rawWidth <= sourceWidth && rawHeight <= sourceHeight && (rawWidth < sourceWidth || rawHeight < sourceHeight)
-            ? TiffNativeSamples.BorrowForCoverage(file) : null;
+            ? TiffNativeSamples.BorrowForCoverage(file, allowRgb: request.Purpose == PageRenderPurpose.Thumbnail) : null;
         var blocks = monochrome is null ? new Blocks(file, width, height, compatibility, rasterPixels) : null;
         int Pixel(int x, int y)
         {
@@ -83,14 +83,24 @@ internal static class TiffPageDecoder
             return unchecked((int)(0xff000000u | (uint)gray * 0x010101u));
         }
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
+        bool areaRendered = false;
         if (coverage is not null)
         {
             using var areaTiming = TiffDiagnostics.Measure("AreaCoverage", inclusive: true);
             var area = new GrayAreaCoverage(sourceX, sourceY, sourceWidth, sourceHeight, rawWidth, rawHeight);
-            coverage.VisitGrayBlocks(sourceX, sourceY, sourceWidth, sourceHeight, area.AddBlock, CancellationToken.None);
-            area.CopyTo(pixels);
+            try
+            {
+                coverage.VisitBlocks(sourceX, sourceY, sourceWidth, sourceHeight,
+                    coverage.Channels == 3 ? area.AddRgbBlock : area.AddBlock, CancellationToken.None);
+                area.CopyTo(pixels); areaRendered = true;
+            }
+            catch (InvalidDataException) when (coverage.Channels == 3)
+            {
+                // Short legacy RGB strips still use the existing checked recovery below. Never publish
+                // a partial area accumulator; an unrecoverable block also fails in the RGBA path.
+            }
         }
-        else if (rawWidth == sourceWidth && rawHeight == sourceHeight)
+        if (!areaRendered && rawWidth == sourceWidth && rawHeight == sourceHeight)
         {
             // A 1:1 view needs no interpolation. Read each source sample once instead of four
             // identical taps and twelve floating-point channel combinations per output pixel.
@@ -104,7 +114,7 @@ internal static class TiffPageDecoder
                     pixels[dest + 3] = 255;
                 }
         }
-        else
+        else if (!areaRendered)
         {
             // Horizontal taps are invariant across rows, and vertical taps across a row.
             // Precomputing them keeps the bilinear result unchanged while removing repeated division/clamping.
