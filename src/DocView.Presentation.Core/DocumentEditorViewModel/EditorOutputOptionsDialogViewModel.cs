@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached checked-value and target-scope selection for one already captured output-options action.</summary>
+/// <summary>Отдельный выбор отмеченных значений и целевой области для уже зафиксированного действия параметров вывода.</summary>
 /// <remarks>The editor surface captures targets/revision before opening its dialog. Checkboxes change
 /// only this local mask; acceptance never recaptures pages. No requests/history/files are created here.
 /// The View owns disposal; a stale revision disables OK and the owner command still rechecks authority.</remarks>
@@ -13,7 +13,7 @@ public sealed class EditorOutputOptionsDialogViewModel : INotifyPropertyChanged,
     private readonly EditorOutputOptionsIntent? allPages;
     private bool applyToAll;
     private bool color = true, annotations = true, stamps = true, format = true, completed, disposed;
-    /// <summary>Registers one borrowed-editor listener and optional all-page capture from the same revision/options, without changing the graph.</summary>
+    /// <summary>Регистрирует одного слушателя заимствованного редактора и необязательную фиксацию всех страниц той же версии и параметров без изменения графа.</summary>
     public EditorOutputOptionsDialogViewModel(DocumentEditorViewModel editor, EditorOutputOptionsIntent capture, EditorOutputOptionsIntent? allPages = null)
     {
         this.editor = editor ?? throw new ArgumentNullException(nameof(editor)); this.capture = capture ?? throw new ArgumentNullException(nameof(capture));
@@ -26,35 +26,35 @@ public sealed class EditorOutputOptionsDialogViewModel : INotifyPropertyChanged,
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Include the captured colour value, without replacing original/source colour metadata.</summary>
+    /// <summary>Включение зафиксированного значения цвета без замены исходных цветовых метаданных.</summary>
     public bool Color { get => color; set { color = value; Changed(); } }
-    /// <summary>Include the captured annotation output policy, unrelated to visibility.</summary>
+    /// <summary>Включение зафиксированной политики вывода аннотаций, не связанной с видимостью.</summary>
     public bool Annotations { get => annotations; set { annotations = value; Changed(); } }
-    /// <summary>Include the captured stamp output policy, without granting DB-stamp authority.</summary>
+    /// <summary>Включение зафиксированной политики вывода штампа без предоставления полномочий штампа БД.</summary>
     public bool Stamps { get => stamps; set { stamps = value; Changed(); } }
-    /// <summary>Include the captured document format as part of the same history action.</summary>
+    /// <summary>Включение зафиксированного формата документа в то же действие истории.</summary>
     public bool Format { get => format; set { format = value; Changed(); } }
-    /// <summary>Whether the owner supplied an immutable all-page alternative before opening the dialog.</summary>
+    /// <summary>Признак передачи владельцем неизменяемого варианта всех страниц до открытия окна.</summary>
     public bool CanChooseAllPages => allPages is not null;
-    /// <summary>Switches only between the two original captures, never recapturing pages after UI waits.</summary>
+    /// <summary>Переключается только между двумя исходными снимками без повторной фиксации страниц после ожидания интерфейса.</summary>
     public bool ApplyToAll { get => applyToAll; set { applyToAll = value && CanChooseAllPages; Changed(); } }
     private EditorOutputOptionsIntent Intent => (applyToAll ? allPages! : capture) with
     {
         Options = new(color ? capture.Options.Color : null,
         annotations ? capture.Options.Annotations : null, stamps ? capture.Options.Stamps : null, format ? capture.Options.Format : null)
     };
-    /// <summary>At least one selected value and the original current revision are required.</summary>
+    /// <summary>Требуются хотя бы одно выбранное значение и исходная текущая версия.</summary>
     public bool CanConfirm => !disposed && !completed && editor.ApplyOutputOptionsCommand.CanExecute(Intent);
-    /// <summary>Safe dialog feedback; no source filenames, annotation labels or native errors.</summary>
+    /// <summary>Безопасные сообщения окна без имён исходных файлов, названий аннотаций и ошибок внешнего кода.</summary>
     public string Status => disposed || completed ? "" : !Intent.Options.HasChoices ? "Выберите хотя бы один параметр." :
         CanConfirm ? "" : "Редактор занят или страница изменилась. При изменении откройте диалог заново.";
-    /// <summary>Returns the chosen original scope with the local mask; the caller owns the subsequent observed command.</summary>
+    /// <summary>Возвращает выбранную исходную область с локальной маской; последующая наблюдаемая команда принадлежит вызывающему.</summary>
     public bool TryAccept(out EditorOutputOptionsIntent? result)
     {
         result = null; if (!CanConfirm) return false; result = Intent; completed = true; Changed(); return true;
     }
     private void Changed(object? sender = null, PropertyChangedEventArgs? args = null)
     { if (!disposed) PropertyChanged?.Invoke(this, new(null)); }
-    /// <summary>Cancel/close releases the listener only; it never applies output choices.</summary>
+    /// <summary>Отмена или закрытие освобождает только слушателя без применения параметров вывода.</summary>
     public void Dispose() { if (disposed) return; disposed = true; editor.PropertyChanged -= Changed; }
 }

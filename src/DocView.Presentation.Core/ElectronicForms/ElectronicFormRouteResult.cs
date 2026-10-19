@@ -2,39 +2,39 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Observed route outcome, independent of a window being visible or a server form being saved.</summary>
+/// <summary>Наблюдаемый результат маршрута, независимый от видимости окна и сохранения серверной формы.</summary>
 public enum ElectronicFormRouteState
 {
-    /// <summary>No completed request.</summary>
+    /// <summary>Завершённого запроса нет.</summary>
     Pending,
-    /// <summary>Actual configured editor navigation completed; persistence is not inferred.</summary>
+    /// <summary>Фактическая настроенная навигация редактора завершена; сохранение не подразумевается.</summary>
     EditorOpened,
-    /// <summary>Fresh authorized persisted form was selected in its captured viewer.</summary>
+    /// <summary>Новая разрешённая сохранённая форма выбрана в своём зафиксированном просмотре.</summary>
     SelectedPersisted,
-    /// <summary>A current authorized chooser requires an explicit selection.</summary>
+    /// <summary>Текущее разрешённое окно выбора требует явного выделения.</summary>
     ChoiceRequired,
-    /// <summary>Current document/contract authority was denied.</summary>
+    /// <summary>В текущих полномочиях документа или договора отказано.</summary>
     Denied,
-    /// <summary>Captured facts changed.</summary>
+    /// <summary>Зафиксированные сведения изменились.</summary>
     Conflict,
-    /// <summary>No contract or allowed configured route is available.</summary>
+    /// <summary>Договор или разрешённый настроенный маршрут отсутствует.</summary>
     Unavailable,
-    /// <summary>Caller or owned window cancelled the route.</summary>
+    /// <summary>Вызывающий или собственное окно отменили маршрут.</summary>
     Cancelled,
-    /// <summary>The finite initialization deadline elapsed.</summary>
+    /// <summary>Истёк конечный срок инициализации.</summary>
     TimedOut,
-    /// <summary>Route/owned browser failed; save receipt is unaffected.</summary>
+    /// <summary>Ошибка маршрута или собственного браузера; подтверждение сохранения не затронуто.</summary>
     Failed
 }
 
-/// <summary>Typed completed route observation; editor opening never becomes persisted-form confirmation.</summary>
+/// <summary>Типизированное завершённое наблюдение маршрута; открытие редактора не становится подтверждением сохранённой формы.</summary>
 public sealed record ElectronicFormRouteResult(ElectronicFormRouteState State)
 {
-    /// <summary>Route initialized successfully, possibly awaiting explicit contract choice.</summary>
+    /// <summary>Маршрут успешно инициализирован, возможно ожидает явного выбора договора.</summary>
     public bool Accepted => State is ElectronicFormRouteState.EditorOpened or ElectronicFormRouteState.SelectedPersisted or ElectronicFormRouteState.ChoiceRequired;
-    /// <summary>Only a fresh persisted-form read/selection confirms this fact.</summary>
+    /// <summary>Этот факт подтверждается только новым чтением или выбором сохранённой формы.</summary>
     public bool PersistedFormConfirmed => State == ElectronicFormRouteState.SelectedPersisted;
-    /// <summary>Maps an optional route failure without undoing or replaying the native Save.</summary>
+    /// <summary>Отображает необязательную ошибку маршрута без отмены или повтора исходного Save.</summary>
     public DocumentSaveIssue SaveIssue => State switch
     {
         ElectronicFormRouteState.EditorOpened or ElectronicFormRouteState.SelectedPersisted or ElectronicFormRouteState.ChoiceRequired => DocumentSaveIssue.None,
@@ -47,5 +47,5 @@ public sealed record ElectronicFormRouteResult(ElectronicFormRouteState State)
     };
 }
 
-/// <summary>Captured continuation evidence separating window registration, initialization, route and server persistence.</summary>
+/// <summary>Зафиксированные сведения продолжения разделяют регистрацию окна, инициализацию, маршрут и серверное сохранение.</summary>
 public sealed record CommittedSaveFormResult(CommittedSaveFormHandoff Capture, bool OwnershipRegistered, ElectronicFormRouteResult Route);

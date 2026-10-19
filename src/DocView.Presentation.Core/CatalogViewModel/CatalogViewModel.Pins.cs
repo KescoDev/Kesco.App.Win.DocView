@@ -2,25 +2,25 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Lazy independent DocumentNode navigation and owner-scoped pins on the same bounded catalog queue.</summary>
+/// <summary>Отложенная независимая навигация DocumentNode и закрепления в области владельца в той же ограниченной очереди каталога.</summary>
 public sealed partial class CatalogViewModel
 {
     private PinnedDocumentSettings? pins;
     private DocumentNodeContext? nodeContext;
     private DocumentNodeContext? pinnedSelectionTarget;
-    /// <summary>Only authorized pinned roots; unavailable stored identities remain untouched in the settings snapshot.</summary>
+    /// <summary>Только разрешённые закреплённые корни; недоступные сохранённые идентификаторы не меняются в снимке настроек.</summary>
     public IReadOnlyList<CatalogDocumentNode> PinnedNodes { get; private set; } = [];
-    /// <summary>Exact revalidated read context for the shared image/message surface.</summary>
+    /// <summary>Точный повторно проверенный контекст чтения общей поверхности изображения и сообщений.</summary>
     public DocumentReadContext? ReadContext => nodeContext ?? (DocumentReadContext?)(Preferences is { } prefs ? new CatalogDocumentContext(Path, prefs) : null);
-    /// <summary>Direct-link navigation is independent of current archive organization/date filters.</summary>
+    /// <summary>Навигация прямых связей независима от текущих фильтров организации и даты архива.</summary>
     public bool IsDocumentNode => nodeContext is not null;
-    /// <summary>Visible read diagnostic; bad CSV does not suppress authorized roots or unrelated catalog navigation.</summary>
+    /// <summary>Видимая диагностика чтения; неверный CSV не подавляет разрешённые корни и постороннюю навигацию каталога.</summary>
     public string PinnedSettingsWarning { get; private set; } = "";
-    /// <summary>Malformed settings require diagnosis; no implicit repair or settings initialization through a pin mutation.</summary>
+    /// <summary>Повреждённые настройки требуют диагностики; изменение закрепления не выполняет неявное исправление и инициализацию настроек.</summary>
     public bool CanChangePins => pins is not null && !pins.HasMalformedTokens && !RequiresReconciliation && !IsBusy && !closed;
-    /// <summary>Loads existing pinned roots without opening/grouping the whole catalog or writing settings.</summary>
+    /// <summary>Загружает существующие закреплённые корни без открытия или группировки всего каталога и записи настроек.</summary>
     public Task LoadPinnedAsync() => Submit(false, ReloadPinsAsync);
-    /// <summary>Clears old direct-node highlights before a catalog/root/settings context is published to the shared tree.</summary>
+    /// <summary>Очищает старую подсветку прямых узлов перед публикацией контекста каталога, корня или настроек в общем дереве.</summary>
     private void ClearPinnedSelection()
     { foreach (var item in PinnedNodes.SelectMany(x => x.Children.Prepend(x))) item.IsSelected = false; }
     private async Task ReloadPinsAsync(CancellationToken token)
@@ -40,7 +40,7 @@ public sealed partial class CatalogViewModel
             return new CatalogDocumentNode(x.DocumentId, caption) { IsExpanded = old?.IsExpanded == true };
         }).ToArray();
     }
-    /// <summary>Loads the root union or a direct Bases/Results group into the common bounded DocGrid.</summary>
+    /// <summary>Загружает объединение корня или прямую группу оснований и результатов в общий ограниченный DocGrid.</summary>
     public Task SelectPinnedAsync(CatalogDocumentNode node)
     {
         if (node.IsPlaceholder || writing || closed) return Task.CompletedTask;
@@ -61,7 +61,7 @@ public sealed partial class CatalogViewModel
         foreach (var item in Flatten(Roots)) item.IsSelected = false;
         Status = root is null ? "Закреплённый документ больше недоступен. Список настроек не изменён." : page.Items.Count == 0 ? "Нет связанных документов." : $"Связанные документы: {offset + 1}–{offset + page.Items.Count}.";
     }
-    /// <summary>Reads presence of at most two direct relation groups; a cyclic graph is never expanded recursively.</summary>
+    /// <summary>Читает наличие не более двух групп прямых связей; циклический граф не раскрывается рекурсивно.</summary>
     public Task ExpandPinnedAsync(CatalogDocumentNode node) => !node.IsRoot || node.IsPlaceholder || node.Loaded || !PinnedNodes.Contains(node)
         ? Task.CompletedTask : Submit(false, async token =>
     {
@@ -69,14 +69,14 @@ public sealed partial class CatalogViewModel
         await ReadPinnedGroupsAsync(node, token); node.IsExpanded = true;
         if (pinnedSelectionTarget == new DocumentNodeContext(node.DocumentId)) await LoadNodePageAsync(pinnedSelectionTarget, 0, token);
     });
-    /// <summary>Rechecks only the explicitly expanded/current root's two finite groups; no linked-document graph is cached.</summary>
+    /// <summary>Повторно проверяет только две конечные группы явно раскрытого или текущего корня; граф связанных документов не кэшируется.</summary>
     private async Task ReadPinnedGroupsAsync(CatalogDocumentNode node, CancellationToken token)
     {
         var bases = await browser.LinkedAsync(node.DocumentId, CatalogLinkDirection.Bases, new(0, 1), token); token.ThrowIfCancellationRequested();
         var results = await browser.LinkedAsync(node.DocumentId, CatalogLinkDirection.Results, new(0, 1), token); token.ThrowIfCancellationRequested();
         node.Apply(bases.Items.Count > 0, results.Items.Count > 0);
     }
-    /// <summary>Explicit add/remove updates only the captured pinned field; conflicting or unknown writes are never replayed.</summary>
+    /// <summary>Явное добавление или удаление обновляет только зафиксированное поле закрепления; конфликтующие записи и записи с неизвестным исходом не повторяются.</summary>
     public Task PinAsync(int documentId, bool present) => Submit(true, async token =>
     {
         if (RequiresReconciliation) return;

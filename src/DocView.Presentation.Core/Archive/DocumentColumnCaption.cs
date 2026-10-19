@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Recognizes only canonical typed column metadata, preserving a bounded sort-priority suffix.</summary>
+/// <summary>Распознаёт только канонические типизированные метаданные столбцов, сохраняя ограниченный суффикс приоритета сортировки.</summary>
 public static class DocumentColumnCaption
 {
-    /// <summary>Arbitrary SQL/user captions never become translations; input must be a known field's source literal.</summary>
+    /// <summary>Произвольные SQL и пользовательские названия не становятся переводами; вход должен быть исходным литералом известного поля.</summary>
     public static bool TryTranslate(DocumentSortField field, string? source, string language, out string caption)
     {
         caption = source ?? "";

@@ -7,10 +7,10 @@ namespace DocView.Presentation.Core;
 
 public sealed partial class DocumentSavePageSelectionViewModel
 {
-    /// <summary>Finite free-entry metadata limit; a visual adapter also sets its text input maximum to this value.</summary>
+    /// <summary>Конечный предел метаданных свободного ввода; визуальный адаптер задаёт такой же предел текстового поля.</summary>
     public const int MaximumMultipleTextCharacters = DocumentEditingState.MaximumPages * 8;
 
-    /// <summary>Parses positive one-based comma/range input atomically, preserving duplicate/overlap union in linear time.</summary>
+    /// <summary>Атомарно разбирает положительные номера от единицы с запятыми и диапазонами, объединяя повторы и пересечения за линейное время.</summary>
     /// <remarks>DIV-129 rejects source clipping/ignored invalid terms. A difference array bounds work to input
     /// length plus captured pages, even with thousands of repeated full-document intervals. No regex backtracking,
     /// intermediate expanded range lists, changed raw input or later page-number reinterpretation.</remarks>
@@ -48,7 +48,7 @@ public sealed partial class DocumentSavePageSelectionViewModel
         result = chosen.ToImmutable(); return true;
     }
 
-    /// <summary>Produces the source-style compact one-based range display for an explicit stable-ID selection.</summary>
+    /// <summary>Формирует компактное исходное отображение диапазонов от единицы для явного выделения устойчивых идентификаторов.</summary>
     private string FormatMultiple()
     {
         var selected = multiple.ToHashSet(); var text = new StringBuilder(); int start = -1;

@@ -5,12 +5,12 @@ using DocView.Application;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Visible filesystem navigation identity only; it grants no archive/SQL authority.</summary>
+/// <summary>Только видимый идентификатор файловой навигации; не предоставляет архивных или SQL-полномочий.</summary>
 public sealed class LocalFileNavigationNode(string fullPath, bool directory, bool root = false) : INotifyPropertyChanged
 {
-    /// <summary>Normalized directory/file identity; no archive access is granted.</summary>
+    /// <summary>Нормализованный идентификатор каталога или файла без предоставления архивного доступа.</summary>
     public string FullPath { get; } = fullPath;
-    /// <summary>Whether the node groups explicitly opened files.</summary>
+    /// <summary>Признак узла, объединяющего явно открытые файлы.</summary>
     public bool IsDirectory { get; } = directory;
     private IncomingFile? file;
     public IncomingFile? File { get => file; set { if (file == value) return; file = value; PropertyChanged?.Invoke(this, new(null)); } }
@@ -26,18 +26,18 @@ public sealed class LocalFileNavigationNode(string fullPath, bool directory, boo
     public string? Description => File?.Description;
     public int? DocumentId => null;
     public string? DisplayCaption { get; init; }
-    /// <summary>Legacy-shaped directory path or leaf filename.</summary>
+    /// <summary>Путь каталога или имя конечного файла в форме прежнего приложения.</summary>
     public string Caption => DisplayCaption ?? (root ? FullPath : Path.GetFileName(FullPath));
-    /// <summary>Stable automation role.</summary>
+    /// <summary>Устойчивая роль автоматизации.</summary>
     public string AutomationId => IsDirectory ? "External.FileDirectory" : "External.File";
-    /// <summary>Opened file leaves, never an eager disk scan.</summary>
+    /// <summary>Листья открытых файлов без предварительного сканирования диска.</summary>
     public ObservableCollection<LocalFileNavigationNode> Children { get; } = [];
-    /// <summary>Files belong to the main list; only directories appear in the navigation tree.</summary>
+    /// <summary>Файлы принадлежат основному списку; дерево навигации показывает только каталоги.</summary>
     public ObservableCollection<LocalFileNavigationNode> Files { get; } = [];
-    /// <summary>Filesystem roots initially expose the selected file.</summary>
+    /// <summary>Корни файловой системы изначально показывают выбранный файл.</summary>
     public bool IsExpanded { get; set; } = true;
     private bool selected;
-    /// <summary>Selection of the currently displayed file.</summary>
+    /// <summary>Выделение текущего показанного файла.</summary>
     public bool IsSelected { get => selected; set { if (selected == value) return; selected = value; PropertyChanged?.Invoke(this, new(nameof(IsSelected))); } }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -45,20 +45,20 @@ public sealed class LocalFileNavigationNode(string fullPath, bool directory, boo
 
 public sealed partial class ArchiveWorkspaceViewModel
 {
-    /// <summary>Stable tree/list identities for the selected directory, without additional source reads.</summary>
+    /// <summary>Устойчивые идентификаторы дерева и списка выбранного каталога без дополнительных чтений источника.</summary>
     public IReadOnlyList<LocalFileNavigationNode> ExternalEntriesInDirectory(string path) => FileNodes()
         .FirstOrDefault(node => node.IsDirectory && string.Equals(node.FullPath, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) is { } directory
         ? directory.Children.Concat(directory.Files).ToArray() : [];
     private readonly List<LocalFileNavigationNode> fileRoots = [];
-    /// <summary>Local navigation has neither a Work selection nor an archive read context.</summary>
+    /// <summary>Локальная навигация не имеет выделения рабочей папки или архивного контекста чтения.</summary>
     public bool IsExternalFile { get; private set; }
-    /// <summary>Checks capacity before the current editing owner is asked to leave.</summary>
+    /// <summary>Проверяет вместимость до запроса выхода текущему владельцу редактирования.</summary>
     public void ValidateExternalFileNavigation(string path)
     {
         if (closed || !Path.IsPathFullyQualified(path)) throw new InvalidOperationException("External file context unavailable.");
         path = Path.GetFullPath(path);
     }
-    /// <summary>Adds/reuses an explicitly opened file's directory and selects its leaf without fabricating a document.</summary>
+    /// <summary>Добавляет или повторно использует каталог явно открытого файла и выделяет лист без фиктивного документа.</summary>
     public LocalFileNavigationNode ShowExternalFile(string path)
     {
         ValidateExternalFileNavigation(path);
@@ -79,10 +79,10 @@ public sealed partial class ArchiveWorkspaceViewModel
         selectedFolder.IsSelected = true;
         Publish(); return existing;
     }
-    /// <summary>Preserves connected filesystem roots while returning visual selection to the archive.</summary>
+    /// <summary>Сохраняет подключённые корни файловой системы при визуальном возврате выделения в архив.</summary>
     public void ClearExternalFileSelection()
     { foreach (var node in FileNodes()) node.IsSelected = false; }
-    /// <summary>Disconnects one explicitly connected root. Never deletes a directory or its files.</summary>
+    /// <summary>Отключает один явно подключённый корень; не удаляет каталог и файлы.</summary>
     public void DisconnectExternalDirectory(LocalFileNavigationNode root)
     {
         if (closed || !fileRoots.Contains(root)) return;
@@ -92,7 +92,7 @@ public sealed partial class ArchiveWorkspaceViewModel
         if (active || fileRoots.Count == 0) IsExternalFile = false;
         Publish();
     }
-    /// <summary>Opened files in the same directory; metadata only, no synchronous directory scan.</summary>
+    /// <summary>Открытые файлы одного каталога: только метаданные без синхронного сканирования каталога.</summary>
     public IReadOnlyList<LocalFileNavigationNode> ExternalFilesInDirectory(string path) => FileNodes()
         .FirstOrDefault(n => n.IsDirectory && string.Equals(n.FullPath, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase))?.Files.ToArray() ?? [];
     public LocalFileNavigationNode ShowExternalDirectory(string path, IReadOnlyList<LocalFileNavigationNode> entries)

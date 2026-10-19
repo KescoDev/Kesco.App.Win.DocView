@@ -15,19 +15,19 @@ public sealed partial class PreviewViewModel
     private EditorDetailViewport? detailIntent, detailPublished;
     private PageFrame? detailFrame, detailOverview;
     private string detailStatus = "";
-    /// <summary>View-local intent generation for optional publication correlation, never an authorization receipt.</summary>
+    /// <summary>Локальное для представления поколение намерения для необязательного сопоставления публикации, не подтверждение полномочий.</summary>
     public long DetailGeneration { get; private set; }
-    /// <summary>One current bounded source-detail frame; never substitutes for the overview's identity.</summary>
+    /// <summary>Одно текущее ограниченное детальное изображение источника; не заменяет идентичность общего вида.</summary>
     public PageFrame? DetailFrame => !detailLifetime.IsCancellationRequested && resources?.Lease.Lifetime.IsCancellationRequested != true &&
         ReferenceEquals(detailOverview, Frame) && detailIntent == detailPublished ? detailFrame : null;
-    /// <summary>Detail placement in the overview's full-page DIP geometry.</summary>
+    /// <summary>Размещение деталей в полной геометрии страницы общего вида в DIP.</summary>
     public EditorDetailViewport? DetailViewport => DetailFrame is null ? null : detailPublished;
-    /// <summary>Safe current source-detail refusal, separate from overview availability.</summary>
+    /// <summary>Безопасный текущий отказ детального просмотра источника, отдельный от доступности общего вида.</summary>
     public string DetailStatus => detailStatus;
-    /// <summary>Current viewport details take priority over thumbnail/prefetch work.</summary>
+    /// <summary>Текущие детали области просмотра приоритетнее миниатюр и предварительной загрузки.</summary>
     public bool IsDetailPending => detailIntent is not null && DetailFrame is null && detailStatus.Length == 0 && Frame is not null && !IsBusy;
 
-    /// <summary>Pure metadata mapping; source PDF points are never inferred from a stamp bitmap grid.</summary>
+    /// <summary>Чистое преобразование метаданных; исходные точки PDF не выводятся из пиксельной сетки штампа.</summary>
     public EditorDetailViewport? CalculateDetailViewport(double width, double height, EditorViewportMetrics metrics, double x, double y)
     {
         if (Frame is not { SourceGeometry: { } source } overview || IsBusy || selectedMetadata is null) return null;
@@ -43,7 +43,7 @@ public sealed partial class PreviewViewModel
         return EditorDetailGeometry.For(geometryPage, new(output, width, height, overview.Width, overview.Height, 1, 1), metrics, x, y);
     }
 
-    /// <summary>Capacity-one coalesced intent; no IO or decode in scroll/layout callbacks.</summary>
+    /// <summary>Объединяемое намерение ёмкостью один; обработчики прокрутки и раскладки не выполняют ввод-вывод и декодирование.</summary>
     public void SetDetailViewport(EditorDetailViewport? viewport)
     {
         if (detailLifetime.IsCancellationRequested || detailIntent == viewport) return;

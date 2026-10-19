@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>MVVM controller/state for one explicit subtree-deletion confirmation, independent of WPF and SQL.</summary>
+/// <summary>Контроллер и состояние MVVM одного явного подтверждения удаления поддерева, независимые от WPF и SQL.</summary>
 /// <remarks>
 /// FolderViewModel captures the target before showing the passive confirmation view. Only ConfirmAsync starts a write;
 /// opening, declining or closing without confirmation has no side effects. At most one task runs on the calling presentation
@@ -17,17 +17,17 @@ public sealed class FolderDeleteViewModel : IFolderOperation
     private Task active = Task.CompletedTask;
     private Task? disposal;
     private bool disposed;
-    /// <summary>Accepts only an own non-root node; provider authorization is still mandatory.</summary>
+    /// <summary>Принимает только собственный некорневой узел; проверка прав поставщиком обязательна.</summary>
     public FolderDeleteViewModel(FolderNode folder, FolderDeleter deleter)
     {
         if (!folder.CanDelete) throw new ArgumentException("Folder cannot be deleted.", nameof(folder));
         Target = folder.Key; Name = folder.Name; this.deleter = deleter;
     }
-    /// <summary>Immutable identity explicitly described by the confirmation view.</summary>
+    /// <summary>Неизменяемый идентификатор, явно описанный представлением подтверждения.</summary>
     public WorkFolderKey Target { get; }
-    /// <summary>Captured caption for confirmation only; never used as an identity or logged.</summary>
+    /// <summary>Зафиксированное название только для подтверждения; не используется как идентификатор и не журналируется.</summary>
     public string Name { get; }
-    /// <summary>Confirmed transactional outcome, retained even if close races the commit response.</summary>
+    /// <summary>Подтверждённый транзакционный результат, сохраняемый даже при гонке закрытия с ответом фиксации.</summary>
     public FolderDeletion? Result { get; private set; }
     /// <inheritdoc />
     public bool IsBusy { get; private set; }
@@ -40,7 +40,7 @@ public sealed class FolderDeleteViewModel : IFolderOperation
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Starts exactly one confirmed deletion; duplicate clicks share the task, uncertain outcomes cannot be retried.</summary>
+    /// <summary>Запускает ровно одно подтверждённое удаление; повторные щелчки ожидают общую задачу, неопределённые исходы не повторяются.</summary>
     public Task ConfirmAsync()
     {
         ObjectDisposedException.ThrowIf(disposed, this);

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable owner of the confirmed operator language and detached dialog edits.</summary>
+/// <summary>Независимый владелец подтверждённого языка оператора и отдельных правок окна настроек.</summary>
 /// <remarks>Call from the owner's UI context. Reads and explicit saves share one finite cancellable operation;
 /// only confirmed saves publish Changed. Closing cancels/observes the operation; no other workspace loads are cancelled.</remarks>
 public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILogger logger) : INotifyPropertyChanged, IAsyncDisposable
@@ -12,34 +12,34 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
     private readonly CancellationTokenSource lifetime = new();
     private Task? operation, disposal;
     private bool closed, busy;
-    /// <summary>Optional same-boundary global preferences; owned/disposed with this operator scope.</summary>
+    /// <summary>Необязательные общие настройки той же границы; принадлежат этой области оператора и освобождаются с ней.</summary>
     public MessageSettingsViewModel? MessageSettings { get; } = store is IOperatorMessagePreferences source
         ? new(source.MessagePreferences, logger) : null;
-    /// <summary>DEP-A19 fax settings source, owned here and exposed for B's existing native consumer.</summary>
+    /// <summary>Источник настроек факса, принадлежащий этому объекту и предоставляемый существующему потребителю внешнего кода.</summary>
     public FaxSettingsViewModel? FaxSettings { get; } = store is IOperatorFaxPreferences fax
         ? new(fax.FaxPreferences, logger) : null;
-    /// <summary>DEP-A19 typed workflow source; each B consumer owns and observes its actual requests.</summary>
+    /// <summary>Источник типизированного рабочего процесса; каждый потребитель владеет фактическими запросами и наблюдает их.</summary>
     public IWorkflowPreferenceStore? WorkflowPreferences { get; } = (store as IOperatorWorkflowPreferences)?.WorkflowPreferences;
-    /// <summary>Confirmed workflow preferences and one owned explicit read/save lifetime.</summary>
+    /// <summary>Подтверждённые настройки рабочего процесса и одно собственное время жизни явного чтения или сохранения.</summary>
     public WorkflowSettingsViewModel? WorkflowSettings { get; } = store is IOperatorWorkflowPreferences workflow
         ? new(workflow.WorkflowPreferences, logger) : null;
-    /// <summary>Supported options supplied by the original catalog, with source captions retained.</summary>
+    /// <summary>Поддерживаемые варианты из исходного каталога с сохранением исходных названий.</summary>
     public IReadOnlyList<OperatorLanguageOption> Options { get; private set; } = [];
-    /// <summary>Confirmed supported language, or null for absent/unsupported mapping.</summary>
+    /// <summary>Подтверждённый поддерживаемый язык либо null при отсутствующем или неподдерживаемом соответствии.</summary>
     public string? Current { get; private set; }
-    /// <summary>Last confirmed supported UI language; unavailable backend mapping never reinterprets existing UI/input.</summary>
+    /// <summary>Последний подтверждённый поддерживаемый язык интерфейса; недоступное соответствие поставщика не меняет смысл существующего интерфейса и ввода.</summary>
     public string UiLanguage { get; private set; } = "ru";
-    /// <summary>Stable safe failure code; contains no provider message or operator data.</summary>
+    /// <summary>Устойчивый безопасный код ошибки без сообщения поставщика и данных оператора.</summary>
     public string Issue { get; private set; } = "";
-    /// <summary>True while one owned catalog/read/save operation is in flight.</summary>
+    /// <summary>Истина при выполнении одной собственной операции каталога, чтения или сохранения.</summary>
     public bool IsBusy => busy;
-    /// <summary>Blocks another Apply after failed/unconfirmed persistence until an explicit authoritative read.</summary>
+    /// <summary>Блокирует повторное применение после неудачного или неподтверждённого сохранения до явного достоверного чтения.</summary>
     public bool RequiresReload { get; private set; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Published only after a supported read or confirmed save, on the caller's presentation context.</summary>
+    /// <summary>Публикуется только после поддерживаемого чтения или подтверждённого сохранения в контексте представления вызывающего.</summary>
     public event EventHandler? Changed;
-    /// <summary>Rereads authoritative state; repeated concurrent calls share the same observed operation.</summary>
+    /// <summary>Перечитывает достоверное состояние; повторные одновременные вызовы совместно ожидают одну наблюдаемую операцию.</summary>
     public Task ReloadAsync()
     {
         if (closed) return Task.CompletedTask;
@@ -66,7 +66,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
         catch (Exception error) { RequiresReload = true; Fail(error, "Language.ReadFailed"); }
         finally { busy = false; Notify(); }
     }
-    /// <summary>Confirms one detached choice. Cancel never calls this method; unchanged choices do not write.</summary>
+    /// <summary>Подтверждает один отдельный выбор. Отмена не вызывает метод; неизменённый выбор не записывается.</summary>
     public Task<bool> SaveAsync(string code)
     {
         if (closed || IsBusy || RequiresReload || !Options.Any(x => x.Code == code) || !OperatorLanguage.IsSupported(code)) return Task.FromResult(false);
@@ -100,7 +100,7 @@ public sealed class OperatorLanguageViewModel(IOperatorLanguageStore store, ILog
             try { observer(this, EventArgs.Empty); }
             catch (Exception error) { logger.LogWarning("Language presentation observer failed ({ExceptionType})", error.GetType().Name); }
     }
-    /// <summary>Cancels only this owner's read/save and joins it before releasing subscriptions.</summary>
+    /// <summary>Отменяет только чтение или сохранение этого владельца и ожидает его до освобождения подписок.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {

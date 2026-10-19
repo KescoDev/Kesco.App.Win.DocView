@@ -5,57 +5,57 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Adapter seam to the owning document editor's real save/dirty guard; false cancels signing without writing.</summary>
+/// <summary>Граница адаптации к настоящей проверке сохранения и изменений редактора документа; false отменяет подписание без записи.</summary>
 public interface ISignatureDocumentPreparation
 {
-    /// <summary>Completes the actual required save or cancels. It must not pretend that unsaved content is committed.</summary>
+    /// <summary>Выполняет требуемое фактическое сохранение или отменяет действие; не должен представлять несохранённое содержимое как записанное.</summary>
     Task<bool> PrepareAsync(DocumentSignatureScope scope, CancellationToken token);
 }
 
-/// <summary>Captured removal choice; confirmation of financial rows includes explicit disclosure that history cannot undo them.</summary>
+/// <summary>Зафиксированный выбор удаления; подтверждение финансовых строк явно сообщает, что история не сможет отменить их удаление.</summary>
 public sealed record DocumentSignatureRemovalChoice(bool Confirmed, bool RemoveConfirmationTransactions);
 
-/// <summary>Portable source signer/removal/message interactions; each implementation owns/dismisses its window on cancellation.</summary>
+/// <summary>Независимые взаимодействия выбора подписанта, удаления и сообщения; каждая реализация владеет своим окном и закрывает его при отмене.</summary>
 public interface IDocumentSignatureInteraction
 {
-    /// <summary>Chooses employee-for and source send/remove options for this immutable review; null means cancel.</summary>
+    /// <summary>Выбирает сотрудника, от имени которого ставится подпись, и исходные варианты отправки или удаления для неизменяемой проверки; null означает отмену.</summary>
     Task<DocumentSignatureIntent?> ChooseAsync(DocumentSignatureSnapshot snapshot, DocumentSignatureKind kind, CancellationToken token);
-    /// <summary>Confirms foreign/final-financial removal without silently acquiring a transaction-delete option.</summary>
+    /// <summary>Подтверждает удаление чужой или окончательной финансовой подписи без неявного выбора удаления транзакции.</summary>
     Task<DocumentSignatureRemovalChoice> ConfirmRemoveAsync(DocumentSignatureSnapshot snapshot, DocumentSignatureRow row, CancellationToken token);
-    /// <summary>Opens the normal explicit recipient editor after commit; closing it never reverses/repeats the signature.</summary>
+    /// <summary>Открывает обычный явный редактор получателей после записи; закрытие не отменяет и не повторяет подпись.</summary>
     Task OpenMessageAsync(int documentId, string text, CancellationToken token);
 }
 
-/// <summary>One signature-panel phase; confirmed signing remains distinct from failed/cancelled later work.</summary>
+/// <summary>Состояние панели подписей; подтверждённая подпись отделена от ошибок и отмен последующих действий.</summary>
 public enum DocumentSignatureEditorState
 {
-    /// <summary>No authorized content snapshot has loaded.</summary>
+    /// <summary>Разрешённый снимок содержимого ещё не загружен.</summary>
     Empty,
-    /// <summary>One read is active.</summary>
+    /// <summary>Выполняется одно чтение.</summary>
     Loading,
-    /// <summary>Displaying current rows/capabilities.</summary>
+    /// <summary>Отображаются текущие строки и доступные действия.</summary>
     Viewing,
-    /// <summary>The actual document save/dirty guard is running.</summary>
+    /// <summary>Выполняется фактическая проверка сохранения и изменений документа.</summary>
     Preparing,
-    /// <summary>Signer/financial/foreign removal choice is pending.</summary>
+    /// <summary>Ожидается выбор подписанта или подтверждение удаления финансовой либо чужой подписи.</summary>
     Confirming,
-    /// <summary>One conditional signature write is active.</summary>
+    /// <summary>Выполняется одна условная запись подписи.</summary>
     Writing,
-    /// <summary>The signature committed; separately observed read/work/message follow-ups are active.</summary>
+    /// <summary>Подпись записана; выполняются отдельно наблюдаемые последующие чтение, рабочие действия или сообщение.</summary>
     Followups,
-    /// <summary>Review changed; explicit reload is required.</summary>
+    /// <summary>Данные проверки изменились; требуется явная повторная загрузка.</summary>
     Conflict,
-    /// <summary>The signature write itself may have committed; no repeat before reconciliation.</summary>
+    /// <summary>Запись подписи могла завершиться; повтор запрещён до сверки результата.</summary>
     Uncertain,
-    /// <summary>Signature committed but some follow-up did not complete; never retry the signature to retry follow-up.</summary>
+    /// <summary>Подпись записана, но последующие действия завершены не полностью; повторять подпись ради них запрещено.</summary>
     FollowupsIncomplete,
-    /// <summary>Captured content/document authority is unavailable.</summary>
+    /// <summary>Зафиксированные полномочия на содержимое или документ недоступны.</summary>
     Unavailable,
-    /// <summary>Owner drained commands and released subscriptions.</summary>
+    /// <summary>Владелец дождался команд и освободил подписки.</summary>
     Closed
 }
 
-/// <summary>Portable B11 owner of exact-content signature rows, source chooser and ordered post-commit history registration.</summary>
+/// <summary>Независимый владелец строк подписей точного содержимого, выбора источника и упорядоченной регистрации истории после записи.</summary>
 /// <remarks>Created per captured form/image identity; owner disposes it when selection changes. Called on presentation
 /// context; one shared-history reservation excludes undo/redo and overlapping document mutations. Every prompt/I/O task
 /// is observed and cancellable. No timers, UI controls, provider SQL or automatic write retries. Canonical receipts are
@@ -73,33 +73,33 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
     private bool stopping;
     private bool commandCommitted;
     private bool commandRemoval;
-    /// <summary>Immutable authority and form/image identity; never follows later UI selection implicitly.</summary>
+    /// <summary>Неизменяемые полномочия и идентификатор формы или изображения; не следуют неявно за позднейшим выделением интерфейса.</summary>
     public DocumentSignatureScope Scope { get; }
-    /// <summary>Current detached capability/display state; clear it on revocation.</summary>
+    /// <summary>Текущее отдельное состояние отображения и доступных действий; очищается при отзыве прав.</summary>
     public DocumentSignatureSnapshot? Snapshot { get; private set; }
-    /// <summary>Actual last signature receipt, retained even if a later message/work step is cancelled.</summary>
+    /// <summary>Фактическое последнее подтверждение подписи, сохраняемое даже при отмене последующего сообщения или рабочего действия.</summary>
     public DocumentSignatureReceipt? LastReceipt { get; private set; }
-    /// <summary>Safe panel status independent of document/message bodies.</summary>
+    /// <summary>Безопасное состояние панели, независимое от текста документа и сообщения.</summary>
     public string Status { get; private set; } = "Загрузка подписей…";
-    /// <summary>Phase drives controls; a committed signature is never mislabelled as an unsuccessful write.</summary>
+    /// <summary>Состояние управляет элементами; записанная подпись никогда не помечается как неудачная запись.</summary>
     public DocumentSignatureEditorState State { get; private set; }
-    /// <summary>The owning workspace must refresh after any attempted mutation/follow-up.</summary>
+    /// <summary>Рабочее пространство владельца обязано обновиться после любой попытки изменения или последующих действий.</summary>
     public bool NeedsRefresh { get; private set; }
-    /// <summary>One command holds panel state until all prompts/writes/follow-ups finish.</summary>
+    /// <summary>Одна команда удерживает состояние панели до завершения всех запросов пользователю, записей и последующих действий.</summary>
     public bool IsBusy => State is DocumentSignatureEditorState.Loading or DocumentSignatureEditorState.Preparing or
         DocumentSignatureEditorState.Confirming or DocumentSignatureEditorState.Writing or DocumentSignatureEditorState.Followups;
-    /// <summary>Explicit read/reconcile command; it never clears uncertain global history automatically.</summary>
+    /// <summary>Явная команда чтения и сверки; не очищает неопределённую глобальную историю автоматически.</summary>
     public AsyncUiCommand LoadCommand { get; }
-    /// <summary>Parameter is ordinary/primary/final/annul kind; image-stamp editor is a separate B12 workflow.</summary>
+    /// <summary>Параметр задаёт обычную, первичную, окончательную или аннулирующую подпись; редактор штампа изображения является отдельным процессом.</summary>
     public AsyncUiCommand AddCommand { get; }
-    /// <summary>Parameter is the actual positive signature ID from the currently loaded rows.</summary>
+    /// <summary>Параметр — действительный положительный идентификатор подписи из загруженных строк.</summary>
     public AsyncUiCommand RemoveCommand { get; }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Post-attempt invalidation signal for the owning notification queue; subscribers must not run blocking I/O.</summary>
+    /// <summary>Сигнал недействительности после попытки для очереди уведомлений владельца; подписчикам запрещён блокирующий ввод-вывод.</summary>
     public event EventHandler? RefreshRequested;
 
-    /// <summary>Captures dependencies without I/O. Workspace employee is distinct from employee-for and is reauthorized by work ports.</summary>
+    /// <summary>Фиксирует зависимости без ввода-вывода. Сотрудник рабочего пространства отличается от подписывающего лица и повторно проверяется рабочими портами.</summary>
     public DocumentSignaturesViewModel(DocumentSignatureService service, SignaturePostCommitService followups,
         ISignatureDocumentPreparation preparation, IDocumentSignatureInteraction interaction, WorkHistoryViewModel history,
         DocumentSignatureScope scope, int workspaceEmployeeId, ILogger<DocumentSignaturesViewModel> logger)
@@ -130,7 +130,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
         finally { Changed(); }
     }
 
-    /// <summary>Save guard precedes a fresh chooser review; the first actual receipt enters history before follow-ups begin.</summary>
+    /// <summary>Проверка сохранения предшествует новому выбору; первое фактическое подтверждение входит в историю до последующих действий.</summary>
     private async Task AddAsync(DocumentSignatureKind kind, CancellationToken token)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
@@ -201,7 +201,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
         finally { Changed(); if (attempted) RequestRefresh(); }
     }
 
-    /// <summary>Preserves source own-removal behavior; foreign/financial removal uses an immutable explicit confirmation.</summary>
+    /// <summary>Сохраняет исходное поведение удаления собственной подписи; чужая и финансовая требуют неизменяемого явного подтверждения.</summary>
     private async Task RemoveAsync(int signatureId, CancellationToken token)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "Signatures");
@@ -252,7 +252,7 @@ public sealed class DocumentSignaturesViewModel : INotifyPropertyChanged, IAsync
         try { RefreshRequested?.Invoke(this, new SignatureRefreshEventArgs57(Scope, commandCommitted, commandRemoval)); } catch { }
     }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
-    /// <summary>Cancels prompts/I/O, joins all commands and releases history subscriptions before its View disappears.</summary>
+    /// <summary>Отменяет запросы пользователю и ввод-вывод, ожидает команды и снимает подписки истории до исчезновения представления.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     { stopping = true; history.PropertyChanged -= HistoryChanged; await Task.WhenAll(commands.Select(x => x.DisposeAsync().AsTask())); State = DocumentSignatureEditorState.Closed; PropertyChanged = null; RefreshRequested = null; }

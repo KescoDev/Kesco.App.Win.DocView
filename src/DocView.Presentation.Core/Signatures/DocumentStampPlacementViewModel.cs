@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable mouse-placement state for one prepared stamp on one captured clean complete image page.</summary>
+/// <summary>Независимое состояние размещения мышью одного подготовленного штампа на одной зафиксированной чистой полной странице изображения.</summary>
 /// <remarks>Parent supplies an authorized same-render frame and review, serializes calls on its presentation context
 /// and invalidates on page/source/viewport changes. Pointer events only update a small affine value; no DB reads,
 /// worker calls, bitmap copies or timers. The view borrows the prepared pixels for a separate transient layer.
@@ -20,21 +20,21 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
     private StampPlacement? position;
     private bool captured, closed;
 
-    /// <summary>Immutable borrowed selected stamp pixels; null after invalidation or disposal.</summary>
+    /// <summary>Неизменяемые пиксели выбранного штампа без передачи владения; null после сброса или освобождения.</summary>
     public StampBitmap? Preview => draft?.Bitmap;
-    /// <summary>Unclipped original bitmap edges mapped into source-page coordinates; view composes its frame/layout map once.</summary>
+    /// <summary>Необрезанные края исходного изображения, переведённые в координаты страницы; представление однократно добавляет своё преобразование кадра в раскладку.</summary>
     public AnnotationRasterTransform? BitmapToPage { get; private set; }
-    /// <summary>Captured source-to-frame map; presentation adds only its current frame-to-layout scaling/offset.</summary>
+    /// <summary>Зафиксированное преобразование источника в кадр; представление добавляет только текущие масштаб и смещение кадра в раскладке.</summary>
     public AnnotationRasterTransform? PageToFrame => view?.PageToFrame;
-    /// <summary>Whether this current position may be offered to Application; this is not final write permission.</summary>
+    /// <summary>Допустимость передачи текущей позиции в Application; не окончательное разрешение записи.</summary>
     public bool CanCapture => !closed && !captured && position is not null && page is not null &&
         position.SavedPageRotation == page.Rotation;
-    /// <summary>Safe explanation for unavailable geometry or an unresolved temporary viewer rotation.</summary>
+    /// <summary>Безопасное объяснение недоступной геометрии или неразрешённого временного поворота просмотра.</summary>
     public string Status { get; private set; } = "";
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Captures one prepared selection and matching authorized page without starting work or changing the image.</summary>
+    /// <summary>Фиксирует один подготовленный выбор и соответствующую разрешённую страницу без начала работы и изменения изображения.</summary>
     public DocumentStampPlacementViewModel(DocumentStampPlacementDraft draft, DocumentStampPageReview page,
         PageFrame frame, ILogger<DocumentStampPlacementViewModel> logger)
     {
@@ -53,7 +53,7 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
             page.Baseline.Scope.DocumentId, page.Baseline.Scope.ImageId);
     }
 
-    /// <summary>Updates an already decoded transient layer from frame pixels, preserving legacy source-corner clamping.</summary>
+    /// <summary>Обновляет уже декодированный временный слой по пикселям кадра с сохранением прежнего ограничения исходных углов.</summary>
     public void MovePointer(double frameX, double frameY)
     {
         if (closed || captured || draft is null || view is null) return;
@@ -63,7 +63,7 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
         position = next; BitmapToPage = transform; Changed();
     }
 
-    /// <summary>Transfers one immutable click proposal; never inserts a signature or marks an editing draft as saved.</summary>
+    /// <summary>Передаёт одно неизменяемое предложение щелчка; не вставляет подпись и не помечает черновик сохранённым.</summary>
     public DocumentStampPlacementProposal Capture()
     {
         if (!CanCapture) throw new InvalidOperationException("Stamp placement is not ready.");
@@ -74,7 +74,7 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
         return proposal;
     }
 
-    /// <summary>Retires the captured page permanently after a parent context change; late pointer events become harmless.</summary>
+    /// <summary>Окончательно исключает зафиксированную страницу после смены родительского контекста; поздние события указателя становятся безвредными.</summary>
     public void Invalidate()
     {
         if (closed) return;
@@ -82,7 +82,7 @@ public sealed class DocumentStampPlacementViewModel : INotifyPropertyChanged, ID
         logger.LogDebug("Stamp pointer placement invalidated");
     }
 
-    /// <summary>Releases borrowed preview/review references; a previously transferred proposal remains caller-owned.</summary>
+    /// <summary>Освобождает заимствованные ссылки просмотра и проверки; ранее переданное предложение остаётся у вызывающего.</summary>
     public void Dispose()
     {
         if (closed) return;

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Portable MVVM preview: current page, commands, view rotation, resolution and cancellable loading.</summary>
+/// <summary>Независимый просмотр MVVM: текущая страница, команды, поворот вида, разрешение и отменяемая загрузка.</summary>
 /// <remarks>Window-owned, called on the presentation context. Each action owns its returned Task; stale completions are rejected.</remarks>
 public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
@@ -16,11 +16,11 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     private readonly ILogger navigationLogger;
     private DocumentContentCatalog? content;
     private readonly DocumentSessionRegistry? sessions;
-    /// <summary>Retains the established main-preview port for previously migrated source controllers.</summary>
+    /// <summary>Сохраняет установленный порт основного просмотра для ранее перенесённых контроллеров источника.</summary>
     public PreviewViewModel(DocumentPreview preview, DocumentContentCatalog? content = null, ILogger? logger = null) : this(preview, content, null, logger) { }
-    /// <summary>Uses the complete borrowed content catalog without inventing a main-image fallback.</summary>
+    /// <summary>Использует полный каталог содержимого без передачи владения и без выдуманного возврата к основному изображению.</summary>
     public PreviewViewModel(DocumentContentCatalog content, ILogger? logger = null) : this(null, content, null, logger) { }
-    /// <summary>Owns one view lease from the composition's shared registry; other windows retain independent viewport state.</summary>
+    /// <summary>Владеет одной арендой представления из общего реестра композиции; другие окна сохраняют независимое состояние области просмотра.</summary>
     public PreviewViewModel(DocumentSessionRegistry sessions, ILogger? logger = null) : this(null, null, sessions, logger) { }
     private PreviewViewModel(DocumentPreview? preview, DocumentContentCatalog? content, DocumentSessionRegistry? sessions, ILogger? logger)
     {
@@ -46,28 +46,28 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     private string status = "Выберите документ с изображением.";
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Current bounded BGRA buffer; presentation may copy it into a frozen BitmapSource.</summary>
+    /// <summary>Текущий ограниченный буфер BGRA; представление может скопировать его в замороженный BitmapSource.</summary>
     public PageFrame? Frame { get => frame; private set { if (!ReferenceEquals(frame, value)) InvalidatePreviewDetail(); Set(ref frame, value); } }
-    /// <summary>True until the owned preview operation completes or observes cancellation.</summary>
+    /// <summary>Истина до завершения собственной операции просмотра или наблюдения отмены.</summary>
     public bool IsBusy { get => busy; private set => Set(ref busy, value); }
-    /// <summary>Current zero-based page, kept separate from any uncompleted navigation request.</summary>
+    /// <summary>Текущая страница с отсчётом от нуля, отдельно от незавершённого запроса перехода.</summary>
     public int PageIndex { get => pageIndex; private set => Set(ref pageIndex, value); }
-    /// <summary>Latest explicit navigation target; old retained pixels still belong to PageIndex until render commits.</summary>
+    /// <summary>Последняя явная цель перехода; сохранённые старые пиксели относятся к PageIndex до принятия результата отображения.</summary>
     public int NavigationPageIndex => requestedPage;
-    /// <summary>Page information, empty state or sanitized preview error.</summary>
+    /// <summary>Сведения о странице, пустое состояние или очищенная от частных данных ошибка просмотра.</summary>
     public string Status { get => status; private set => Set(ref status, value); }
-    /// <summary>View-only rotation; never writes a stored rotation or modifies the document.</summary>
+    /// <summary>Поворот только представления; не записывает сохранённый угол и не меняет документ.</summary>
     public int QuarterTurns => quarterTurns;
-    /// <summary>Requested maximum edge; zoom changes rendition resolution within the four-million-pixel budget.</summary>
+    /// <summary>Запрошенный предел стороны; масштаб меняет разрешение в пределах четырёх миллионов пикселей.</summary>
     public int Resolution => resolution;
 
-    /// <summary>Invalidates the previous preview immediately on document/folder changes.</summary>
+    /// <summary>Немедленно делает прежний просмотр недействительным при смене документа или папки.</summary>
     public void Clear() { if(folder is not null) preview?.InvalidateDisplay(folder,documentId); RememberVariantViewport(); variantTransition.Cancel(); CancelCopy(); contentLoading.Cancel(); loading.Cancel(); RetireCurrent(); ClearContent(); Set(ref mainImageContext, false, nameof(HasImageContext)); folder = null; documentId = 0; PageIndex = 0; Set(ref requestedPage, 0, nameof(NavigationPageIndex)); requestedRotation = quarterTurns = 0; requestedResolution = resolution = 1600; scroll = ViewportScrollPosition.Start; Frame = null; Status = "Выберите документ с изображением."; }
-    /// <summary>Loads page one after metadata has established the current selection.</summary>
+    /// <summary>Загружает первую страницу после определения текущего выделения метаданными.</summary>
     public Task SelectDocumentAsync(WorkFolderKey key, DocumentDetails details)
         => SelectContextAsync(new WorkDocumentContext(key), details);
 
-    /// <summary>Loads the shared catalog/work surface using an explicit provider-revalidated context.</summary>
+    /// <summary>Загружает общую поверхность каталога или работы с явно повторно проверенным поставщиком контекстом.</summary>
     public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -79,10 +79,10 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         return LoadAsync(0, 0, 1600, cancellationToken);
     }
 
-    /// <summary>Reloads an externally changed image at the last requested viewport; the notification phase can cancel its owned preview slot.</summary>
+    /// <summary>Перезагружает внешне изменённое изображение в последней запрошенной области; обработка уведомления может отменить собственный запрос просмотра.</summary>
     public Task RefreshCurrentAsync(WorkFolderKey key, DocumentDetails details, CancellationToken cancellationToken = default)
         => RefreshContextAsync(new WorkDocumentContext(key), details, cancellationToken);
-    /// <summary>Reloads changed content under the same typed scope while retaining page/zoom/rotation; notifications own the phase token.</summary>
+    /// <summary>Перезагружает изменённое содержимое в той же типизированной области с сохранением страницы, масштаба и поворота; маркером состояния владеют уведомления.</summary>
     public Task RefreshContextAsync(DocumentReadContext context, DocumentDetails details, CancellationToken cancellationToken = default)
     {
         if (folder != context || documentId != details.DocumentId) return Task.CompletedTask;
@@ -96,11 +96,11 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         Set(ref mainImageContext, true, nameof(HasImageContext));
         return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken);
     }
-    /// <summary>Moves one page only within the decoded document's known bounds.</summary>
+    /// <summary>Смещается на одну страницу только в известных границах декодированного документа.</summary>
     public Task ChangePageAsync(int delta) => !IsContentBusy && !IsTransitionBusy && NavigationPageCount > 0 &&
         (long)NavigationPageIndex + delta >= 0 && (long)NavigationPageIndex + delta < NavigationPageCount
         ? LoadAsync(NavigationPageIndex + delta, RotationForPage(NavigationPageIndex + delta), requestedResolution) : Task.CompletedTask;
-    /// <summary>Jumps directly to a one-based page number, preserving the view settings; invalid input keeps the current frame.</summary>
+    /// <summary>Переходит прямо к номеру страницы от единицы, сохраняя настройки вида; неверный ввод сохраняет текущее изображение.</summary>
     /// <remarks>Replaces the legacy page selector without constructing one UI element per page. Called by the toolbar and Enter key.</remarks>
     public Task GoToPageAsync(string number)
     {
@@ -112,18 +112,18 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         { if (!IsBusy && Frame is { } ready) Status = $"Страница {page} из {ready.PageCount} · {ready.Width} × {ready.Height}"; return Task.CompletedTask; }
         return LoadAsync(page - 1, RotationForPage(page - 1), requestedResolution);
     }
-    /// <summary>Opens the first or last page without decoding the intervening pages.</summary>
+    /// <summary>Открывает первую или последнюю страницу без декодирования промежуточных.</summary>
     public Task GoToBoundaryAsync(bool last) => NavigationPageCount > 0 ? GoToPageAsync((last ? NavigationPageCount : 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) : Task.CompletedTask;
-    /// <summary>Rotates the rendition clockwise without changing file data or database state.</summary>
+    /// <summary>Поворачивает отображение по часовой стрелке без изменения файла и состояния БД.</summary>
     public Task RotateAsync() => RotateRequestedPageAsync(1);
-    /// <summary>Changes rendition detail within explicit limits; UI scrolling exposes the larger page.</summary>
+    /// <summary>Меняет детализацию отображения в явных пределах; прокрутка интерфейса открывает увеличенную страницу.</summary>
     public Task ZoomAsync(int delta) => ZoomDisplayAsync(delta);
-    /// <summary>Cancels the decoder operation and clears its potentially outdated page.</summary>
+    /// <summary>Отменяет декодирование и очищает потенциально устаревшую страницу.</summary>
     public void Cancel() { contentLoading.Cancel(); loading.Cancel(); Frame = null; Status = "Загрузка страницы отменена."; }
-    /// <summary>Cancels and awaits owned requests before the renderer process is disposed.</summary>
+    /// <summary>Отменяет и ожидает собственные запросы перед освобождением процесса отображения.</summary>
     public async ValueTask DisposeAsync() { Clear(); await CloseDetailsAsync(); await CloseCommandsAsync(); await variantTransition.DisposeAsync(); await copyLoading.DisposeAsync(); await contentLoading.DisposeAsync(); await loading.DisposeAsync(); if(preview is not null) await preview.DrainInvalidatedAsync(); await CloseSessionsAsync(); viewports.Clear(); pageRotations.Clear(); }
 
-    /// <summary>Clears old pixels before a cancellable request and publishes only a still-current completion on the presentation context.</summary>
+    /// <summary>Очищает старые пиксели перед отменяемым запросом и публикует только всё ещё актуальный результат в контексте представления.</summary>
     private Task LoadAsync(int page, int rotation, int detail, CancellationToken cancellationToken = default, bool preserveScroll = false, Action? onPublished = null, bool prepareImage = false)
     {
         if (!preserveScroll && page != PageIndex) scroll = ViewportScrollPosition.Start;

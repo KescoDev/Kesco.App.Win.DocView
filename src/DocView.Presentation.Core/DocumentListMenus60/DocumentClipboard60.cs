@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Pure clipboard payload construction; never resolves addresses or serializes legacy CLR objects.</summary>
+/// <summary>Чистое построение данных буфера обмена без разрешения адресов и сериализации прежних объектов CLR.</summary>
 public static class DocumentClipboard60
 {
     public static string Codes(IReadOnlyList<int> ids)

@@ -5,41 +5,41 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Owned UI interaction for a prepared server editor; only View/browser lifetime, never database creation.</summary>
+/// <summary>Собственное взаимодействие интерфейса с подготовленным серверным редактором; управляет только временем жизни представления и браузера, не созданием в БД.</summary>
 public interface IElectronicFormCreationInteraction
 {
-    /// <summary>Opens the allowed handoff address; opening cannot be reported as a saved document.</summary>
+    /// <summary>Открывает разрешённый адрес передачи; открытие нельзя выдавать за сохранённый документ.</summary>
     Task ShowEditorAsync(Uri address, CancellationToken token);
-    /// <summary>Closes only the editor owned by this workflow and awaits its bounded shutdown.</summary>
+    /// <summary>Закрывает только редактор этого процесса и ожидает его завершения в установленных пределах.</summary>
     Task ClearAsync(CancellationToken token);
 }
 
-/// <summary>Explicit B11 creation-chooser state; server persistence belongs to B13, not a browser-loaded event.</summary>
+/// <summary>Явное состояние выбора создания; серверное сохранение отделено от события загрузки браузера.</summary>
 public enum ElectronicFormCreationState
 {
-    /// <summary>No request is currently active.</summary>
+    /// <summary>Активного запроса нет.</summary>
     Idle,
-    /// <summary>One bounded form-type page is being read.</summary>
+    /// <summary>Читается одна ограниченная порция типов форм.</summary>
     LoadingTypes,
-    /// <summary>The type/direction can be selected.</summary>
+    /// <summary>Доступен выбор типа и направления.</summary>
     ChoosingType,
-    /// <summary>One bounded source-contract page is being read.</summary>
+    /// <summary>Читается одна ограниченная порция исходных договоров.</summary>
     LoadingContracts,
-    /// <summary>A service contract must be chosen explicitly.</summary>
+    /// <summary>Требуется явно выбрать договор обслуживания.</summary>
     ChoosingContract,
-    /// <summary>Authority/metadata are being rechecked before handing off to the browser.</summary>
+    /// <summary>Перед передачей браузеру повторно проверяются полномочия и метаданные.</summary>
     Preparing,
-    /// <summary>The browser opened the server editor; no save receipt is implied.</summary>
+    /// <summary>Браузер открыл серверный редактор; подтверждение сохранения не подразумевается.</summary>
     EditorOpened,
-    /// <summary>The source/creation context is unavailable.</summary>
+    /// <summary>Исходный контекст или контекст создания недоступен.</summary>
     Denied,
-    /// <summary>Metadata changed and requires another explicit selection.</summary>
+    /// <summary>Метаданные изменились; требуется повторный явный выбор.</summary>
     Conflict,
-    /// <summary>Owner shutdown cancelled and drained the workflow.</summary>
+    /// <summary>Завершение владельца отменило процесс и дождалось его окончания.</summary>
     Closed
 }
 
-/// <summary>Portable MVVM for On_AddDocData and child-form handoffs, retaining source type/direction and explicit contract selection.</summary>
+/// <summary>Независимая модель MVVM для On_AddDocData и передачи дочерних форм с сохранением исходного типа, направления и явного выбора договора.</summary>
 /// <remarks>Created by the owning workspace/editor. A single observed command owns each operation; lists load only
 /// requested pages of 100, previous selection is session state, not an implicit settings write. No desktop save,
 /// URL-derived ID, automatic work placement or guessed undo entry. Close cancels/joins commands then clears the
@@ -58,43 +58,43 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     private Task? disposal;
     private int? typeId, contractId;
     private ElectronicFormDirection direction;
-    /// <summary>Current phase; a successfully opened page is never represented as a saved form.</summary>
+    /// <summary>Текущее состояние; успешно открытая страница никогда не представляется сохранённой формой.</summary>
     public ElectronicFormCreationState State { get; private set; } = ElectronicFormCreationState.Idle;
-    /// <summary>Actual route/chooser result; an opened editor does not confirm server persistence.</summary>
+    /// <summary>Фактический маршрут или результат выбора; открытый редактор не подтверждает серверное сохранение.</summary>
     public ElectronicFormRouteResult LastRouteResult { get; private set; } = new(ElectronicFormRouteState.Pending);
-    /// <summary>Command exclusion while one page or handoff operation is active.</summary>
+    /// <summary>Взаимное исключение команд на время чтения порции или передачи управления.</summary>
     public bool IsBusy => State is ElectronicFormCreationState.LoadingTypes or ElectronicFormCreationState.LoadingContracts or ElectronicFormCreationState.Preparing;
-    /// <summary>Only the current viewport page; no full type directory is retained.</summary>
+    /// <summary>Только текущая видимая порция; полный справочник типов не хранится.</summary>
     public ElectronicFormTypePage? Types { get; private set; }
-    /// <summary>Only the current contract page; a choice is independently rechecked before opening.</summary>
+    /// <summary>Только текущая порция договоров; выбор независимо проверяется перед открытием.</summary>
     public ElectronicFormContractPage? Contracts { get; private set; }
-    /// <summary>Current requested type-page offset.</summary>
+    /// <summary>Текущее запрошенное смещение порции типов.</summary>
     public int TypeOffset { get; private set; }
-    /// <summary>Current requested contract-page offset.</summary>
+    /// <summary>Текущее запрошенное смещение порции договоров.</summary>
     public int ContractOffset { get; private set; }
-    /// <summary>Previously selected type in this owner session; independent of loaded chooser page.</summary>
+    /// <summary>Ранее выбранный тип в сеансе владельца, независимый от загруженной порции выбора.</summary>
     public int? SelectedTypeId { get => typeId; set { if (!stopping && !IsBusy && value is null or > 0) { typeId = value; Changed(); } } }
-    /// <summary>Explicit incoming/outgoing direction; required according to current person/type facts.</summary>
+    /// <summary>Явное входящее или исходящее направление; необходимость определяется текущими данными лица и типа.</summary>
     public ElectronicFormDirection Direction { get => direction; set { if (!stopping && !IsBusy && Enum.IsDefined(value)) { direction = value; Changed(); } } }
-    /// <summary>Explicit child-contract choice, never an arbitrary first ID from an unordered source query.</summary>
+    /// <summary>Явный выбор дочернего договора без произвольного первого идентификатора неупорядоченного запроса источника.</summary>
     public int? SelectedContractId { get => contractId; set { if (!stopping && !IsBusy && value is null or > 0) { contractId = value; Changed(); } } }
-    /// <summary>Safe status that distinguishes capability, permission, conflict and editor navigation.</summary>
+    /// <summary>Безопасное состояние, различающее доступность, права, конфликт и переход редактора.</summary>
     public string Status { get; private set; } = "Выберите тип электронной формы.";
-    /// <summary>Loads a requested type viewport; command parameter is an optional nonnegative page offset.</summary>
+    /// <summary>Загружает запрошенную порцию типов; параметр команды — необязательное неотрицательное смещение.</summary>
     public AsyncUiCommand LoadTypesCommand { get; }
-    /// <summary>Loads a requested contract viewport only for a captured existing source document.</summary>
+    /// <summary>Загружает порцию договоров только для зафиксированного существующего исходного документа.</summary>
     public AsyncUiCommand LoadContractsCommand { get; }
-    /// <summary>Rechecks the selected type/direction and opens a configured editor; does not create a fake document.</summary>
+    /// <summary>Повторно проверяет выбранный тип и направление и открывает настроенный редактор без фиктивного документа.</summary>
     public AsyncUiCommand OpenNewCommand { get; }
-    /// <summary>Requests sole/explicit contract selection and opens the child editor after current authorization.</summary>
+    /// <summary>Запрашивает единственный или явный выбор договора и открывает дочерний редактор после текущей проверки прав.</summary>
     public AsyncUiCommand OpenChildCommand { get; }
-    /// <summary>Rechecks captured child route authority without recreating an unchanged owned browser.</summary>
+    /// <summary>Повторно проверяет полномочия зафиксированного дочернего маршрута без пересоздания неизменившегося собственного браузера.</summary>
     public AsyncUiCommand RecheckRouteCommand { get; }
     private ElectronicFormCreationPlan? acceptedPlan;
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    /// <summary>Captures neutral creation configuration and optional source scope; no I/O until a command executes.</summary>
+    /// <summary>Фиксирует независимую конфигурацию создания и необязательную область источника; ввод-вывод начинается только по команде.</summary>
     public ElectronicFormCreationViewModel(ElectronicFormCreationService service, IElectronicFormCreationInteraction interaction,
         int? currentPersonId, bool mainWindow, DocumentLinkScope? childScope, IReadOnlySet<string> origins,
         ILogger<ElectronicFormCreationViewModel> logger, int? previousTypeId = null, ElectronicFormDirection previousDirection = ElectronicFormDirection.None)
@@ -216,10 +216,10 @@ public sealed class ElectronicFormCreationViewModel : INotifyPropertyChanged, IA
     }
     private static int Offset(object? value) => value switch { null => 0, int offset when offset >= 0 => offset, _ => throw new ArgumentException("Invalid page offset.") };
     private void Failed() { if (!stopping) { LastRouteResult = new(ElectronicFormRouteState.Failed); State = ElectronicFormCreationState.Idle; Status = "Не удалось подготовить форму."; Changed(); } }
-    /// <summary>Observes an owned browser failure after opening; no saved-child identity is fabricated.</summary>
+    /// <summary>Наблюдает ошибку собственного браузера после открытия; идентификатор сохранённого дочернего документа не выдумывается.</summary>
     public void NotifyEditorFailure() { if (!stopping) { LastRouteResult = new(ElectronicFormRouteState.Failed); State = ElectronicFormCreationState.Idle; Status = "Редактор электронной формы недоступен."; Changed(); } }
     private void Changed() { if (!stopping) { PropertyChanged?.Invoke(this, new(null)); if (commands is not null) foreach (var command in commands) command.NotifyCanExecuteChanged(); } }
-    /// <summary>Cancels/joins all accepted commands before clearing the browser; owner awaits this task.</summary>
+    /// <summary>Отменяет и ожидает все принятые команды до очистки браузера; владелец ожидает эту задачу.</summary>
     public ValueTask DisposeAsync() => new(disposal ??= StopAsync());
     private async Task StopAsync()
     {

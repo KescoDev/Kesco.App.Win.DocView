@@ -3,51 +3,51 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Detached child-editor identity tied to exact original XML; Cancel needs no rollback.</summary>
+/// <summary>Отдельный идентификатор дочернего редактора связан с точным исходным XML; отмена не требует отката.</summary>
 /// <remarks>A later parent edit invalidates this token even if another condition occupies the same index.</remarks>
 public sealed record SearchCriterionEditSession(string OriginalXml, SearchEditorOption Option);
 
-/// <summary>Queued editable criterion snapshots; all XML manipulation belongs to the pure Application port.</summary>
+/// <summary>Редактируемые снимки условий в очереди; все операции XML принадлежат чистому порту Application.</summary>
 public sealed partial class FoundSearchViewModel
 {
     private SearchEditorDocument? editorDocument;
     private int editorRevision;
-    /// <summary>Whether a pure editor adapter is supplied by composition.</summary>
+    /// <summary>Признак предоставления чистого адаптера редактора композицией.</summary>
     public bool SupportsCriteriaEditor => criteriaEditor is not null;
-    /// <summary>Current editor snapshot, null after raw XML changes or a failed load.</summary>
+    /// <summary>Текущий снимок редактора; null после правок исходного XML или ошибки загрузки.</summary>
     public SearchEditorDocument? CriteriaDocument => editorDocument;
-    /// <summary>Source category used for display; invalid/missing root metadata falls back visually without rewriting XML.</summary>
+    /// <summary>Исходная категория для отображения; неверные или отсутствующие метаданные корня меняют только вид без переписывания XML.</summary>
     public int CriteriaCategory => int.TryParse(editorDocument?.RootAttributes.GetValueOrDefault("groupIndex"), out int value) && value is >= 0 and <= 7 ? value : 0;
-    /// <summary>Explicit tab navigation persists only groupIndex on the same serialized editor queue.</summary>
+    /// <summary>Явная навигация вкладок сохраняет только groupIndex в той же последовательной очереди редактора.</summary>
     public Task SelectCategoryAsync(int categoryId) => EditCriteriaAsync(xml => criteriaEditor!.SelectCategory(xml, categoryId));
-    /// <summary>Captures a mutable option for an owned child; no XML changes occur before OK.</summary>
+    /// <summary>Фиксирует изменяемый параметр собственного дочернего окна; XML не меняется до OK.</summary>
     public SearchCriterionEditSession? BeginCriterionEdit(int index)
     {
         if (IsBusy || editorDocument is null) return null;
         var option = editorDocument.Options.FirstOrDefault(x => x.Index == index);
         return option is null || option.Fixed ? null : new(editorDocument.Xml, option);
     }
-    /// <summary>Applies child OK only to the exact captured draft; unrelated parent edits never rebase positional fields.</summary>
+    /// <summary>Применяет OK дочернего окна только к точному зафиксированному черновику; посторонние правки родителя не пересчитывают позиционные поля.</summary>
     public Task CompleteCriterionEditAsync(SearchCriterionEditSession session, IReadOnlyDictionary<string, string> attributes)
     {
         if (editorDocument?.Xml != session.OriginalXml)
         { CriteriaStatus = "Условия изменились. Откройте редактор условия заново."; Changed(); return Task.CompletedTask; }
         return ApplyCriterionAsync(session.Option.Index, session.Option.Name, attributes);
     }
-    /// <summary>Safe editor validation/status without provider details.</summary>
+    /// <summary>Безопасная проверка и состояние редактора без подробностей поставщика.</summary>
     public string CriteriaStatus { get; private set; } = "Загрузите условия для редактирования.";
-    /// <summary>Operator identity for new MyOption fields only, never a persistence authorization grant.</summary>
+    /// <summary>Идентификатор оператора только для новых полей MyOption, не разрешение сохранения.</summary>
     public int? EditorOperatorId { get; private set; }
-    /// <summary>MainWindow supplies its resolved current operator; loading old XML never substitutes an explicit employee.</summary>
+    /// <summary>MainWindow передаёт определённого текущего оператора; загрузка старого XML не заменяет явно заданного сотрудника.</summary>
     public void SetEditorOperator(int? employeeId)
     {
         if (employeeId is <= 0) throw new ArgumentOutOfRangeException(nameof(employeeId));
         EditorOperatorId = employeeId;
     }
-    /// <summary>Raw XML edits invalidate position snapshots and all pending search/saved-query confirmations.</summary>
+    /// <summary>Правки исходного XML делают недействительными позиционные снимки и все ожидающие подтверждения поиска и сохранённого запроса.</summary>
     public void InvalidateCriteriaEditor()
     { editorRevision++; editorDocument = null; InvalidateXmlReview(); InvalidateSavedConfirmation(); Changed(); }
-    /// <summary>Reads one bounded original envelope off the UI thread on the sole owned command task.</summary>
+    /// <summary>Читает один ограниченный исходный пакет вне потока интерфейса в единственной собственной задаче команды.</summary>
     public Task LoadCriteriaAsync(string xml)
     {
         if (IsBusy || disposed || criteriaEditor is null) return Task.CompletedTask;
@@ -63,7 +63,7 @@ public sealed partial class FoundSearchViewModel
             catch (ArgumentException error) { editorDocument = null; CriteriaStatus = error.Message; }
         });
     }
-    /// <summary>Patches only fields declared by the audited descriptor; exact XML and index are captured before queuing.</summary>
+    /// <summary>Меняет только поля проверенного описания; точные XML и индекс фиксируются до постановки в очередь.</summary>
     public Task ApplyCriterionAsync(int? index, string name, IReadOnlyDictionary<string, string> attributes)
     {
         var descriptor = SearchCriterionCatalog.Find(name);
@@ -72,7 +72,7 @@ public sealed partial class FoundSearchViewModel
         var captured = attributes.ToDictionary(x => x.Key, x => x.Value);
         return EditCriteriaAsync(xml => criteriaEditor!.Apply(xml, index, name, captured));
     }
-    /// <summary>Captures an explicit source checkbox action on the sole owned queue; conflicts never publish partial XML.</summary>
+    /// <summary>Фиксирует явное действие исходного флажка в единственной собственной очереди; конфликты не публикуют частичный XML.</summary>
     /// <remarks>Opening/import does not call this method. A later raw edit invalidates the captured revision.
     /// Source compound entries have no field editor; their dependencies become summary links after activation.</remarks>
     public Task SelectCriterionAsync(string name, bool selected)
@@ -111,11 +111,11 @@ public sealed partial class FoundSearchViewModel
             return candidate;
         });
     }
-    /// <summary>Explicitly removes only the selected editable condition, including an unknown condition.</summary>
+    /// <summary>Явно удаляет только выделенное редактируемое условие, включая неизвестное.</summary>
     public Task RemoveCriterionAsync(int index) => EditCriteriaAsync(xml => criteriaEditor!.Remove(xml, index));
-    /// <summary>Preserves fixed legacy restrictions while clearing ordinary editable conditions.</summary>
+    /// <summary>Сохраняет фиксированные ограничения прежнего приложения при очистке обычных редактируемых условий.</summary>
     public Task ClearCriteriaAsync() => EditCriteriaAsync(xml => criteriaEditor!.Clear(xml));
-    /// <summary>Serializes pure draft edits with search; no DB writes, omission authorization or hidden automatic execution.</summary>
+    /// <summary>Последовательно выполняет чистые правки черновика и поиск без записи в БД, разрешения пропусков и скрытого автоматического выполнения.</summary>
     private Task EditCriteriaAsync(Func<string, SearchEditorDocument> edit)
     {
         if (IsBusy || disposed || criteriaEditor is null || editorDocument is null) return Task.CompletedTask;

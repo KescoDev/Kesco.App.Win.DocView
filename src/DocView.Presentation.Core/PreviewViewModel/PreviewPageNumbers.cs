@@ -2,13 +2,13 @@ using System.Collections;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Immutable indexed one-based page choices for a virtualized WPF/Avalonia selector, without allocating a document-sized array.</summary>
+/// <summary>Неизменяемые индексированные варианты страниц от единицы для виртуализируемого выбора WPF/Avalonia без выделения массива размером с документ.</summary>
 /// <remarks>Preview adapters create this metadata-only view when the current page count changes.
 /// Indexed access boxes only the requested number; enumeration is lazy and never reads pixels or starts decoding.
 /// It owns no external resources and can be borrowed by one or more collection views.</remarks>
 public sealed class PreviewPageNumbers : IList
 {
-    /// <summary>Creates page choices for the authorized frame's nonnegative page count; zero represents no current content.</summary>
+    /// <summary>Создаёт варианты страниц для неотрицательного числа страниц разрешённого изображения; ноль означает отсутствие текущего содержимого.</summary>
     public PreviewPageNumbers(int count)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count); Count = count;

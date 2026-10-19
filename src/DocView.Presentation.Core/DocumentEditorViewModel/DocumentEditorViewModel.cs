@@ -6,13 +6,13 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Captured explicit local import selection; the technical adapter alone resolves its opaque token.</summary>
+/// <summary>Зафиксированный явный выбор локального импорта; только технический адаптер разрешает его непрозрачный маркер.</summary>
 public sealed record EditorImportIntent(EditingImportSelection Source, ImmutableArray<int> SourcePages, Guid? BeforePage);
 
-/// <summary>Source-space selection bound to its stable page and displayed graph revision; delayed menus cannot retarget another page.</summary>
+/// <summary>Выделение в координатах источника связано с устойчивой страницей и показанной версией графа; запоздавшее меню не может выбрать другую страницу.</summary>
 public sealed record EditorCropIntent(Guid Page, long Revision, EditingRectangle SourceBounds);
 
-/// <summary>Portable page editor state, typed commands and guarded view lifetime for one borrowed shared draft.</summary>
+/// <summary>Независимое состояние редактора страниц, типизированные команды и контролируемое время жизни представления для общего черновика, переданного без владения.</summary>
 /// <remarks>Created on a serialized presentation context after the common host attaches this view. Selection,
 /// current page and errors are window-local; edits/history/output choices belong to the Application owner. One
 /// observed subscription pump consumes coalesced immutable snapshots; version checks reject delayed state after
@@ -35,10 +35,10 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     private Guid? activePage;
     private string status = "Подготовка состояния редактора…";
     private Task? disposal;
-    /// <summary>Creates owned portable commands and starts one presentation-context snapshot consumer.</summary>
+    /// <summary>Создаёт собственные независимые команды и запускает одного потребителя снимков в контексте представления.</summary>
     public DocumentEditorViewModel(DocumentEditingViewLease view, ILogger<DocumentEditorViewModel> logger)
         : this(new HostedEditorViewLifetime(view), logger) { }
-    /// <summary>Creates the same page editor for an explicitly owned local file without fake archive metadata.</summary>
+    /// <summary>Создаёт такой же редактор страниц для явно принадлежащего ему локального файла без фиктивных архивных метаданных.</summary>
     public DocumentEditorViewModel(IEditorViewLifetime view, ILogger<DocumentEditorViewModel> logger)
     {
         this.view = view ?? throw new ArgumentNullException(nameof(view)); this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -71,37 +71,37 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     }
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
-    /// <summary>Exact original authority/revision; never proof of present permission or successful save.</summary>
+    /// <summary>Точные исходные полномочия и версия; не подтверждают текущие права или успешное сохранение.</summary>
     public DocumentEditingOwnerKey Key => ArchiveKey ?? throw new InvalidOperationException("Acquisition editor has no archive key.");
-    /// <summary>Actual archive identity for archive-only navigation/signing/save, otherwise absent.</summary>
+    /// <summary>Действительный архивный идентификатор для архивной навигации, подписания и сохранения; иначе отсутствует.</summary>
     public DocumentEditingOwnerKey? ArchiveKey => view.ArchiveKey;
-    /// <summary>Original registered acquisition for SaveAll/defaults, otherwise absent; not an output descriptor.</summary>
+    /// <summary>Исходное зарегистрированное получение для SaveAll и значений по умолчанию; иначе отсутствует. Не является описанием результата.</summary>
     public AcquiredFaxDocumentSaveSource? AcquisitionSource => view.Acquisition;
-    /// <summary>Latest immutable shared graph, including soft-deleted rows for explicit restore.</summary>
+    /// <summary>Последний неизменяемый общий граф, включая помеченные удалёнными строки для явного восстановления.</summary>
     public DocumentEditingViewSnapshot? State => projection?.Change.State;
-    /// <summary>Metadata rows only; the View must virtualize and request visible page frames separately.</summary>
+    /// <summary>Только строки метаданных; представление должно виртуализировать их и отдельно запрашивать изображения видимых страниц.</summary>
     public IReadOnlyList<EditingPage> Pages => projection?.Change.State.Graph.Pages ?? ImmutableArray<EditingPage>.Empty;
-    /// <summary>Indexed borrowed metadata for a stable ID, used to preserve virtualized offscreen selection.</summary>
+    /// <summary>Индексированные метаданные по устойчивому идентификатору без передачи владения, сохраняющие выделение за пределами видимой области.</summary>
     /// <remarks>Lookup performs no loading and grants no current editing/pixel authority. Commands and
     /// frame getters retain their immediate owner-publication checks; absent pages return null.</remarks>
     public EditingPage? FindPage(Guid id) => projection?.Page(id);
-    /// <summary>Independent stable page identity; its source index does not change after reorder.</summary>
+    /// <summary>Независимый устойчивый идентификатор страницы; исходный индекс не меняется при перестановке.</summary>
     public EditingPage? ActivePage => activePage is { } id && projection is { } current ? current.Page(id) : null;
-    /// <summary>Independent selected stable IDs; changing selection creates no content/history mutation.</summary>
+    /// <summary>Независимые устойчивые идентификаторы выделенных страниц; смена выделения не изменяет содержимое и историю.</summary>
     public IReadOnlySet<Guid> SelectedPages => selection;
-    /// <summary>Real draft difference from its initial checkpoint, independent of preview zoom/selection.</summary>
+    /// <summary>Фактическое отличие черновика от начальной контрольной точки, независимое от масштаба и выделения просмотра.</summary>
     public bool IsDirty => State?.Graph.IsDirty == true;
-    /// <summary>Physical mutation availability, derived from shared current state and this view's lifetime.</summary>
+    /// <summary>Доступность физического изменения, определяемая общим текущим состоянием и временем жизни представления.</summary>
     public bool CanEdit => !IsClosed && !IsBusy && !resolving && !commands.Any(command => command.IsRunning) && State?.Availability == DocumentEditingAvailability.Available;
-    /// <summary>One observed command or metadata projection is active; UI input never overlaps a command in this view.</summary>
+    /// <summary>Выполняется одна наблюдаемая команда или проекция метаданных; ввод пользователя не перекрывает команду в этом представлении.</summary>
     public bool IsBusy => running || projecting || inspectingAnnotations;
-    /// <summary>The subscription/registration ended; this does not assert that a dirty graph was saved.</summary>
+    /// <summary>Подписка или регистрация завершена; это не означает сохранения изменённого графа.</summary>
     public bool IsClosed => closed || view.IsReleased;
-    /// <summary>Save/discard/cancel or signing preparation is running; new commands are disabled.</summary>
+    /// <summary>Выполняется сохранение, отказ от изменений, отмена или подготовка подписи; новые команды отключены.</summary>
     public bool IsResolving => resolving;
-    /// <summary>Safe status, separate from native/provider exceptions and document contents.</summary>
+    /// <summary>Безопасное сообщение состояния, отделённое от исключений внешнего кода и поставщика и содержимого документа.</summary>
     public string Status => status;
-    /// <summary>Explains PDF mono rasterization before a selected-page colour choice; the View shows it beside those choices.</summary>
+    /// <summary>Объясняет монохромную растеризацию PDF до выбора цвета выделенной страницы; представление показывает пояснение рядом с вариантами.</summary>
     /// <remarks>Only captured source geometry is examined. This is display state, not a save/permission receipt:
     /// PDF notes remain separate layers, while explicit Gray/BW replaces searchable text/vector base on output.
     /// Changing the colour intent back or undoing it retains the untouched original source.</remarks>
@@ -109,44 +109,44 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     { IsIncluded: true, Geometry.Space: EditingCoordinateSpace.PdfPoints })
         ? "В PDF при выборе оттенков серого или чёрно-белого режима текст и векторная графика станут изображением. Заметки останутся отдельными; исходный файл сохранится."
         : null;
-    /// <summary>Explains explicit PDF-to-TIFF source-grid rasterization beside output-format choices.</summary>
+    /// <summary>Объясняет явную растеризацию PDF в TIFF по сетке источника рядом с выбором выходного формата.</summary>
     /// <remarks>Presentation state only: native source/draft remain immutable, while TIFF cannot retain
     /// searchable base text or vectors. Unknown retained layers are refused by the worker rather than lost.</remarks>
     public string? OutputFormatNotice => projection?.HasIncludedPdf == true
         ? "При выборе TIFF страницы PDF станут изображениями: поиск по тексту и векторная графика не сохранятся. Поддерживаемые заметки останутся отдельными; исходный файл сохранится."
         : null;
-    /// <summary>Clockwise physical rotation for all selected included pages, one shared undo action.</summary>
+    /// <summary>Физический поворот всех выделенных включённых страниц по часовой стрелке как одно общее отменяемое действие.</summary>
     public AsyncUiCommand RotateClockwiseCommand { get; }
-    /// <summary>Counterclockwise physical rotation for the selected batch.</summary>
+    /// <summary>Физический поворот выделенной группы против часовой стрелки.</summary>
     public AsyncUiCommand RotateCounterclockwiseCommand { get; }
-    /// <summary>Original-axis horizontal flip for the selected batch.</summary>
+    /// <summary>Горизонтальное отражение выделенной группы относительно исходных осей.</summary>
     public AsyncUiCommand FlipHorizontalCommand { get; }
-    /// <summary>Original-axis vertical flip for the selected batch.</summary>
+    /// <summary>Вертикальное отражение выделенной группы относительно исходных осей.</summary>
     public AsyncUiCommand FlipVerticalCommand { get; }
-    /// <summary>Reversible page exclusion, including the last output page.</summary>
+    /// <summary>Обратимое исключение страниц, включая последнюю выходную страницу.</summary>
     public AsyncUiCommand DeleteCommand { get; }
-    /// <summary>Restores selected excluded pages without changing their retained order.</summary>
+    /// <summary>Восстанавливает выделенные исключённые страницы с сохранением их порядка.</summary>
     public AsyncUiCommand RestoreCommand { get; }
-    /// <summary>Restores full source crop bounds for the selected batch.</summary>
+    /// <summary>Восстанавливает полные исходные границы обрезки выделенной группы.</summary>
     public AsyncUiCommand UncropCommand { get; }
-    /// <summary>Moves the active included page before its previous included neighbour.</summary>
+    /// <summary>Перемещает активную включённую страницу перед предыдущей включённой соседней страницей.</summary>
     public AsyncUiCommand EarlierCommand { get; }
-    /// <summary>Moves the active included page after its next included neighbour.</summary>
+    /// <summary>Перемещает активную включённую страницу после следующей включённой соседней страницы.</summary>
     public AsyncUiCommand LaterCommand { get; }
-    /// <summary>Shared whole-action undo, independent of which window created the action.</summary>
+    /// <summary>Общая отмена целого действия независимо от окна, создавшего его.</summary>
     public AsyncUiCommand UndoCommand { get; }
-    /// <summary>Shared redo, disabled after a new meaningful editing action.</summary>
+    /// <summary>Общий повтор действия, недоступный после нового содержательного редактирования.</summary>
     public AsyncUiCommand RedoCommand { get; }
-    /// <summary>Applies a native source-space EditingRectangle; selection mapping is explicitly separate.</summary>
+    /// <summary>Применяет EditingRectangle в собственных координатах источника; преобразование выделения выполняется отдельно.</summary>
     public AsyncUiCommand CropCommand { get; }
-    /// <summary>Undoable selected-page color intent; encoder capability is validated during preparation.</summary>
+    /// <summary>Отменяемое намерение выбора цвета страницы; возможности кодирования проверяются при подготовке.</summary>
     public AsyncUiCommand ColorCommand { get; }
-    /// <summary>Undoable TIFF/PDF output intent; changing it does not create or save a file.</summary>
+    /// <summary>Отменяемое намерение вывода в TIFF/PDF; смена формата не создаёт и не сохраняет файл.</summary>
     public AsyncUiCommand OutputCommand { get; }
-    /// <summary>Imports captured native source-page indices from an opaque picker selection.</summary>
+    /// <summary>Импортирует зафиксированные исходные индексы страниц из непрозрачного результата выбора.</summary>
     public AsyncUiCommand ImportCommand { get; }
 
-    /// <summary>Sets one bounded window-local selection; invalid IDs leave the previous selection intact.</summary>
+    /// <summary>Задаёт одно ограниченное выделение окна; неверные идентификаторы сохраняют прежнее выделение.</summary>
     public void SetSelection(IEnumerable<Guid> pages, Guid? active = null)
     {
         if (IsClosed || resolving || IsCommandRunning || projection is null) return;
@@ -161,7 +161,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (previous != activePage) { selectedAnnotation = null; InvalidateRenderedPage(); }
         Changed();
     }
-    /// <summary>Maps displayed native geometry back to the original source exactly once; no clipping or pixel rounding is hidden here.</summary>
+    /// <summary>Однократно переводит показанную геометрию в исходные координаты; скрытой обрезки и округления пикселей здесь нет.</summary>
     /// <remarks>The View first removes DIP/zoom/scroll mapping. TIFF pixel quantization must be explicit before
     /// submitting CropCommand; PDF fractional points remain meaningful. Out-of-page input is rejected by Domain.</remarks>
     public EditingRectangle SelectionToSource(EditingRectangle displayedNativeSelection)
@@ -170,7 +170,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         return page.Transform.SelectionToSource(displayedNativeSelection, page.Crop);
     }
 
-    /// <summary>Captures a crop after explicit viewport/source conversion, only while its authorized displayed frame remains current.</summary>
+    /// <summary>Фиксирует обрезку после явного преобразования координат области просмотра в исходные, только пока разрешённое показанное изображение актуально.</summary>
     /// <remarks>No rounding or clipping is hidden here. Raster source bounds must already be integral;
     /// PDF points retain fractions. Command/queue checks reject a later graph change rather than recapturing it.</remarks>
     public EditorCropIntent CaptureCropIntent(EditingRectangle sourceBounds)
@@ -181,7 +181,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (!page.Geometry.AllowsCrop(sourceBounds)) throw new ArgumentException("Crop lies outside the native page.", nameof(sourceBounds));
         return new(page.Id, state.Graph.Revision, sourceBounds);
     }
-    /// <summary>Explicit window/document leave; drains accepted local commands before reviewing the actual draft.</summary>
+    /// <summary>Явный выход из окна или документа; дожидается принятых локальных команд до проверки фактического черновика.</summary>
     /// <remarks>The caller's deadline bounds waiting, not the accepted commands themselves. On cancellation
     /// those commands remain owned and observed, the view stays attached, and a later leave reviews their final result.</remarks>
     public async Task<bool> PrepareLeaveAsync(EditingLeaveReason reason, CancellationToken token)
@@ -230,7 +230,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (ActivePage is not { IsIncluded: true } page || projection is null) return false;
         int index = ActiveIncludedIndex; return index >= 0 && index + direction >= 0 && index + direction < projection.Included.Length;
     }
-    /// <summary>Creates a command owned by this view; availability changes are explicit, never WPF global requery.</summary>
+    /// <summary>Создаёт команду этого представления; доступность меняется явно без глобального повторного опроса WPF.</summary>
     private AsyncUiCommand Command(Func<object?, EditingRequest> request, Predicate<object?> available)
     {
         var command = new AsyncUiCommand(async (parameter, token) =>
@@ -257,7 +257,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         command.PropertyChanged += CommandChanged;
         commands.Add(command); return command;
     }
-    /// <summary>Consumes latest immutable state on this view's presentation context; its task is always joined on close.</summary>
+    /// <summary>Получает последнее неизменяемое состояние в контексте представления; при закрытии всегда ожидается завершение задачи.</summary>
     private async Task ObserveAsync()
     {
         try { await foreach (var change in view.Subscription.Changes(lifetime.Token)) await ApplyAsync(change); }
@@ -269,7 +269,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         }
         finally { closed = true; InvalidateRenderedPage(); InvalidateThumbnails(); Changed(); }
     }
-    /// <summary>Projects only a newer shared version; cancelled or delayed indexing cannot replace current state.</summary>
+    /// <summary>Отображает только более новую общую версию; отменённая или задержанная индексация не заменяет текущее состояние.</summary>
     private Task ApplyAsync(DocumentEditingChange change)
     {
         if (view.IsReleased) return Task.CompletedTask;
@@ -309,7 +309,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
     }
     // A command and the subscription can observe the same version. Both must join its actual projection.
     private Task pendingProjection = Task.CompletedTask;
-    /// <summary>Explicitly refreshes/freeze-checks the same baseline; an external update never silently replaces the dirty owner.</summary>
+    /// <summary>Явно обновляет и проверяет фиксацию той же исходной версии; внешнее обновление не заменяет владельца несохранённых изменений молча.</summary>
     public async Task RevalidateAsync(CancellationToken token, bool refreshThumbnails = true)
     {
         if (view.IsReleased || resolving) return;
@@ -318,14 +318,14 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         if (refreshThumbnails && result.State?.Availability == DocumentEditingAvailability.Available && visibleThumbnails.Count > 0)
             await SetThumbnailViewportAsync(visibleThumbnails.Select(row => row.Page).ToArray(), token, forceRefresh: true);
     }
-    /// <summary>Notifies state/binding/command observers on the owning presentation context.</summary>
+    /// <summary>Уведомляет наблюдателей состояния, привязок и команд в контексте владельца представления.</summary>
     private void Changed()
     { PropertyChanged?.Invoke(this, new(null)); foreach (var command in commands) command.NotifyCanExecuteChanged(); }
-    /// <summary>Updates peer commands after the actual AsyncUiCommand completion, beyond the request delegate's finally.</summary>
+    /// <summary>Обновляет связанные команды после фактического завершения AsyncUiCommand, за пределами finally делегата запроса.</summary>
     private void CommandChanged(object? sender, PropertyChangedEventArgs args) => Changed();
-    /// <summary>Separates user actions from passive render/inspection phases for viewport cancellation and resumption.</summary>
+    /// <summary>Отделяет действия пользователя от пассивного отображения и исследования для отмены и возобновления области просмотра.</summary>
     internal bool IsCommandRunning => running || commands.Any(command => command.IsRunning);
-    /// <summary>Default teardown refuses the last dirty view; use PrepareLeave first for an explicit user decision.</summary>
+    /// <summary>Обычное освобождение отказывается закрывать последнее изменённое представление; сначала нужен PrepareLeave для явного решения пользователя.</summary>
     public ValueTask DisposeAsync()
     {
         if (disposal is { IsCompleted: true } && (!view.IsReleased || !disposal.IsCompletedSuccessfully)) disposal = null;
@@ -348,12 +348,12 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         }
         finally { resolving = false; Changed(); }
     }
-    /// <summary>Detached metadata index created outside UI; storage is bounded by the shared graph's page cap.</summary>
+    /// <summary>Отдельный индекс метаданных создаётся вне потока интерфейса; размер ограничен пределом страниц общего графа.</summary>
     private sealed record Projection(DocumentEditingChange Change, Dictionary<Guid, int> Indices, ImmutableArray<Guid> Included, ImmutableArray<int> IncludedIndices,
         bool HasIncludedPdf)
     {
         internal EditingPage? Page(Guid id) => Indices.TryGetValue(id, out int index) ? Change.State.Graph.Pages[index] : null;
-        /// <summary>Next retained page in current order, or its preceding neighbour when deletion removed the final page.</summary>
+        /// <summary>Следующая сохранённая страница в текущем порядке либо предыдущая, если удалена последняя.</summary>
         internal Guid? NearestIncluded(int position)
         {
             if (IncludedIndices.IsEmpty) return null;

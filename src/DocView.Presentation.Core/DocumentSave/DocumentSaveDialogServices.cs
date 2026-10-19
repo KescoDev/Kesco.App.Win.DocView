@@ -3,10 +3,10 @@ using DocView.Domain;
 
 namespace DocView.Presentation.Core;
 
-/// <summary>Borrowed exact local input for requisites capture only; the outer acquisition owns registration and dispatch.</summary>
+/// <summary>Точные локальные входные данные без передачи владения только для фиксации реквизитов; регистрацией и отправкой владеет внешнее получение.</summary>
 public sealed record DocumentSaveCaptureSource(Guid OperationId, LocalDocumentSaveSource Source, EditingOutputFormat Format);
 
-/// <summary>Explicit composition of source type/default/Similar services for one new-document save dialog.</summary>
+/// <summary>Явное объединение служб исходного типа, значений по умолчанию и Similar для одного окна сохранения нового документа.</summary>
 /// <remarks>Native composition supplies its session template and original settings/Similar services.
 /// Stand composition supplies independent fixture choices and type reader only, never native numeric identities
 /// or native session effects. The view borrows services; their application lifetime is composition-owned.</remarks>
@@ -15,13 +15,13 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
     DocumentCreationSimilarService? Similar = null, bool MessageRequired = false,
     DocumentSaveOptionChoices? StandChoices = null)
 {
-    /// <summary>Optional capture-only mode; no coordinator submission or synthetic save result is produced by this dialog.</summary>
+    /// <summary>Необязательный режим только фиксации; окно не отправляет запрос координатору и не создаёт искусственный результат сохранения.</summary>
     public DocumentSaveCaptureSource? CaptureSource { get; init; }
-    /// <summary>Capture-only operation for the registered fax below; its outer owner submits through FaxSaveWorkflow.</summary>
+    /// <summary>Операция только фиксации зарегистрированного ниже факса; внешний владелец отправляет через FaxSaveWorkflow.</summary>
     public Guid? CaptureFaxOperationId { get; init; }
-    /// <summary>Exact registered unmodified fax source for this review; no picker substitution or owned file lease.</summary>
+    /// <summary>Точный зарегистрированный неизменённый источник факса для проверки без подстановки из окна выбора и собственной файловой аренды.</summary>
     public AcquiredFaxDocumentSaveSource? AcquiredFaxSource { get; init; }
-    /// <summary>Rejects mixed native/simulator composition before any preference, file or provider operation.</summary>
+    /// <summary>Отклоняет смешанное объединение внешнего механизма и имитатора до любых операций настроек, файлов или поставщика.</summary>
     public void Validate(DocumentSaveBackend backend)
     {
         ArgumentNullException.ThrowIfNull(Types); Template?.Validate(); StandChoices?.Validate();
@@ -39,6 +39,6 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
             throw new ArgumentException("Mixed save dialog services.");
     }
 
-    /// <summary>Excludes private template and choice values from accidental structured diagnostics.</summary>
+    /// <summary>Исключает частные значения шаблона и выбора из случайной структурированной диагностики.</summary>
     public override string ToString() => nameof(DocumentSaveDialogServices);
 }

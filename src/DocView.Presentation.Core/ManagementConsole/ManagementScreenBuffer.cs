@@ -1,12 +1,12 @@
 namespace DocView.Presentation.Core;
 
-/// <summary>Bounded terminal row differences; unchanged samples produce no screen writes.</summary>
+/// <summary>Ограниченные различия строк терминала; неизменённые образцы не вызывают записи на экран.</summary>
 public sealed class ManagementScreenBuffer
 {
     private string[] previous = [];
-    /// <summary>Forgets the previous presentation after an interactive prompt changes the screen.</summary>
+    /// <summary>Забывает прежнее представление после изменения экрана интерактивным запросом.</summary>
     public void Invalidate() => previous = [];
-    /// <summary>Returns only changed padded rows, including rows cleared when a screen becomes shorter.</summary>
+    /// <summary>Возвращает только изменённые строки с дополнением пробелами, включая очистку строк при уменьшении экрана.</summary>
     public IReadOnlyList<ManagementScreenRow> Update(IReadOnlyList<string> lines, int width, int height)
     {
         if (width is < 1 or > 10000 || height is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(width));
@@ -21,5 +21,5 @@ public sealed class ManagementScreenBuffer
     }
 }
 
-/// <summary>One zero-based terminal row and its bounded replacement text.</summary>
+/// <summary>Одна строка терминала с отсчётом от нуля и ограниченный текст замены.</summary>
 public sealed record ManagementScreenRow(int Row, string Text);
