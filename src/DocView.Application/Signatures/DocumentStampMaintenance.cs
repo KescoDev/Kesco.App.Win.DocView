@@ -3,7 +3,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Original editor crop captured before the administrative dialog or any authority await.</summary>
+/// <summary>Исходная обрезка редактора, зафиксированная до административного диалога и любого ожидания полномочий.</summary>
 public sealed record DocumentStampCropCapture(EditingDocumentSaveSource Source, Guid Page, EditingRectangle Bounds)
 {
     public override string ToString() => nameof(DocumentStampCropCapture);
@@ -34,7 +34,7 @@ public sealed record StampMaintenanceResult(Guid Intent, int? StampId, StampMain
     public override string ToString() => nameof(StampMaintenanceResult);
 }
 
-/// <summary>One explicit catalog operation, preserving legacy create→rights→rule boundaries without retry.</summary>
+/// <summary>Одна явная операция каталога с сохранением прежних границ создания, прав и правила без повторения.</summary>
 public sealed class DocumentStampMaintenanceService(IDocumentStampMaintenanceStore store)
 {
     private readonly SemaphoreSlim gate = new(1, 1);

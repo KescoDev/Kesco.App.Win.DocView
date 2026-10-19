@@ -27,7 +27,7 @@ public sealed partial class SqlDatabaseExecutor
     public Task<IReadOnlyList<T>> DiscoverLocalArchivesAsync<T>(int maximumRows, CancellationToken token)
         => ReadOriginalRowsAsync<T>("Save.Native.ArchiveDiscovery", "sp_АрхивыИзображенийЛокальные", [], maximumRows, false, token, true);
 
-    /// <summary>Owns bounded metadata resources; catalog initialization uncertainty differs from a strictly read-only RPC.</summary>
+    /// <summary>Владеет ограниченными ресурсами метаданных; неопределённость инициализации каталога отличается от RPC только для чтения.</summary>
     private async Task<IReadOnlyList<T>> ReadOriginalRowsAsync<T>(string operationName, string procedureName,
         ImmutableArray<DatabaseProcedureParameter> parameters, int maximumRows, bool catalogSettingsEffects, CancellationToken token,
         bool archiveReplicationEffects = false)

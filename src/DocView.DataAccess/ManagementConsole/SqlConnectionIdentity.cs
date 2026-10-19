@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 
 namespace DocView.DataAccess;
 
-/// <summary>Captures supplied provider configuration without opening a connection or changing its options.</summary>
+/// <summary>Фиксирует переданную конфигурацию поставщика без открытия соединения и изменения параметров.</summary>
 public static class SqlConnectionIdentity
 {
     public static SqlConnectionObservation Capture(string databaseKey, string? actualConfiguration)

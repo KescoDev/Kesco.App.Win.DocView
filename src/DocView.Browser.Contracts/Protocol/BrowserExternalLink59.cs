@@ -1,6 +1,6 @@
 namespace DocView.Browser.Contracts;
 
-/// <summary>Private user link intent; raw address must never be formatted into diagnostics.</summary>
+/// <summary>Закрытое намерение перехода по пользовательской ссылке; исходный адрес не включается в диагностику.</summary>
 public sealed record BrowserExternalLink59(Guid Id, string Address)
 {
     public Uri Validate()
@@ -21,7 +21,7 @@ public static class BrowserWebLinks59
         return BrowserOrigins.Origin(uri) == BrowserOrigins.Origin(callback) &&
             (uri.AbsolutePath == callback.AbsolutePath || uri.AbsolutePath == callback.AbsolutePath + "/result" || uri.AbsolutePath == callback.AbsolutePath + "/cancel");
     }
-    /// <summary>Relative web links resolve against the actual document; fragments and script actions stay inside it.</summary>
+    /// <summary>Относительные веб-ссылки разрешаются относительно фактического документа; фрагменты и действия сценариев остаются внутри него.</summary>
     public static bool TryResolve(string? target, string? document, out Uri uri)
     {
         uri = null!;

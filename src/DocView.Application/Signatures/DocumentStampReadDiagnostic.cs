@@ -1,12 +1,12 @@
 namespace DocView.Application;
 
-/// <summary>Content-free validation facts retained independently of the sanitized user-facing exception.</summary>
+/// <summary>Проверочные сведения без содержимого, удерживаемые отдельно от безопасного пользовательского исключения.</summary>
 public sealed record DocumentStampReadDiagnostic(string Stage, string Reason, int? SignatureId = null,
     long? Expected = null, long? Actual = null)
 {
-    /// <summary>Primary exception (including its original inner chain) is retained privately; never serialized to logs.</summary>
+    /// <summary>Основное исключение с исходной цепочкой вложенных причин удерживается закрыто; в журналы не сериализуется.</summary>
     public const string PrimaryFailureKey = "DocView.Stamp.PrimaryFailure";
-    /// <summary>Stable typed diagnostic entry on both primary and presentation exceptions.</summary>
+    /// <summary>Постоянная типизированная диагностическая запись основного и пользовательского исключений.</summary>
     public const string DiagnosticKey = "DocView.Stamp.Diagnostic";
     internal static InvalidDataException Invalid(string stage, string reason, int? signature = null, long? expected = null, long? actual = null)
     {

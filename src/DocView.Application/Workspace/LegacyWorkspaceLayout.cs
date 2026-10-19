@@ -1,23 +1,23 @@
 namespace DocView.Application;
 
-/// <summary>Explicit non-sensitive legacy HKCU layout values; raw registry objects never reach presentation.</summary>
+/// <summary>Явные несекретные прежние значения компоновки HKCU; исходные объекты реестра не попадают в представление.</summary>
 public sealed record LegacyWorkspaceLayout(double? MessagePlacement, bool? MessagesVisible,
     double? TreeHeight, double? SideMessageWidth, double? LeftPanelWidth, double? WindowWidth,
     double? SubWindowMessagePlacement = null, bool? SubWindowMessagesVisible = null, bool? ShowPagesPanel = null)
 {
-    /// <summary>Known original local layout keys; absent values keep source defaults.</summary>
+    /// <summary>Известные исходные локальные ключи компоновки; отсутствие сохраняет исходные значения по умолчанию.</summary>
     public bool? LoadMessagesFirst { get; init; }
-    /// <summary>Original main ShowWebPanel preference only; no web address is imported.</summary>
+    /// <summary>Только исходная настройка основного окна ShowWebPanel; веб-адрес не импортируется.</summary>
     public bool? ShowWebPanel { get; init; }
-    /// <summary>Original TIFF toolbar preference, not a persisted annotation display filter.</summary>
+    /// <summary>Исходная настройка панели TIFF, а не сохранённый фильтр отображения аннотаций.</summary>
     public bool? ShowNoteBar { get; init; }
-    /// <summary>Known original recipient preference, unrelated to authorization.</summary>
+    /// <summary>Известная исходная настройка получателей, не связанная с полномочиями.</summary>
     public bool? PersonMessage { get; init; }
-    /// <summary>Known original CatchScan barcode option; importing it starts no receiver.</summary>
+    /// <summary>Известная исходная настройка штрихкодов CatchScan; импорт не запускает приёмник.</summary>
     public bool? CatchBarcode { get; init; }
-    /// <summary>Original General.MaxSearchResults; invalid values preserve the source default 500.</summary>
+    /// <summary>Исходный General.MaxSearchResults; неверное значение сохраняет исходное значение по умолчанию 500.</summary>
     public int? MaximumSearchResults { get; init; }
-    /// <summary>Imports individually valid values; pixel splitter distances without their total are deliberately excluded.</summary>
+    /// <summary>Импортирует отдельно допустимые значения; пиксельные расстояния разделителей без общего размера намеренно исключены.</summary>
     public WorkspaceDisplayPreferences Import()
     {
         var defaults = WorkspaceDisplayPreferences.Default.Layout;

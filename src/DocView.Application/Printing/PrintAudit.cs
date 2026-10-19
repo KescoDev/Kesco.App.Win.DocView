@@ -1,8 +1,8 @@
 namespace DocView.Application;
 
-/// <summary>Original single-image LogPrint prerequisite, never a Download audit or physical-print receipt.</summary>
+/// <summary>Исходная предпосылка LogPrint одного изображения, а не аудит Download и не квитанция физической печати.</summary>
 public interface IPrintBusinessAudit
 {
-    /// <summary>Records only original image/computer/printer/reason columns before actual submission.</summary>
+    /// <summary>Записывает только исходные столбцы изображения, компьютера, принтера и причины до фактической отправки.</summary>
     ValueTask<int> CreateAsync(int imageId, string computerName, string printer, string reason, CancellationToken token);
 }

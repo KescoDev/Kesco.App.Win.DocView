@@ -1,6 +1,6 @@
 namespace DocView.Browser.Contracts;
 
-/// <summary>Bounded observations from the native engine, not a page-to-native command bridge.</summary>
+/// <summary>Ограниченные наблюдения движка; не канал команд от страницы к неуправляемому коду.</summary>
 public sealed record BrowserDiagnostic(string Event, Guid NavigationId, string? Address = null,
     bool? MainFrame = null, string? Reason = null, int? Status = null, int? Line = null,
     int? Column = null, string? DocumentMode = null, string? CompatMode = null,

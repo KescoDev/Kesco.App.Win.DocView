@@ -4,45 +4,45 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Signature persistence contract; full captured facts are preflighted and original commands have independent authorized receipts.</summary>
+/// <summary>Контракт сохранения подписей; полные зафиксированные сведения проверяются заранее, исходные команды имеют независимые разрешённые квитанции.</summary>
 public interface IDocumentSignatureStore
 {
-    /// <summary>Reads bounded original display/capability rows and current substitutions for the exact authorized content.</summary>
+    /// <summary>Читает ограниченные исходные строки отображения и возможностей и текущие замещения для точного разрешённого содержимого.</summary>
     Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token);
-    /// <summary>Adds an ordinary signature, preserving server actual actor/date; stamps use IDocumentStampPlacementStore instead.</summary>
+    /// <summary>Добавляет обычную подпись с сохранением фактических серверных исполнителя и даты; для штампов используется IDocumentStampPlacementStore.</summary>
     Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token);
-    /// <summary>Removes confirmed financial rows first when explicitly chosen, then one real signature as a separate original command.</summary>
+    /// <summary>Сначала удаляет подтверждённые финансовые строки при явном выборе, затем реальную подпись отдельной исходной командой.</summary>
     Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId, bool removeConfirmationTransactions, CancellationToken token);
-    /// <summary>Resolves the existing type/kind localized message template; no document body or recipients are generated here.</summary>
+    /// <summary>Определяет существующий локализованный шаблон сообщения по типу и виду; тело документа и получатели здесь не создаются.</summary>
     Task<string?> ReadMessageTextAsync(DocumentSignatureScope scope, DocumentSignatureKind kind, CancellationToken token);
 }
 
-/// <summary>Explicit signature mutation outcome, independent of subsequent messages/read marks/work completion.</summary>
+/// <summary>Явный результат изменения подписи, независимый от последующих сообщений, отметок прочтения и завершения работы.</summary>
 public enum DocumentSignatureOutcome
 {
-    /// <summary>The one mutation committed and its actual identity/revision was confirmed.</summary>
+    /// <summary>Единственное изменение зафиксировано, фактические идентификатор и версия подтверждены.</summary>
     Committed,
-    /// <summary>Captured content/person/signature/employee/financial facts changed; nothing was written.</summary>
+    /// <summary>Зафиксированные сведения содержимого, лица, подписи, сотрудника или финансов изменились; запись не выполнялась.</summary>
     Conflict,
-    /// <summary>Target or current action permission is unavailable.</summary>
+    /// <summary>Цель или текущее разрешение действия недоступны.</summary>
     Denied
 }
 
-/// <summary>Committed add/remove receipt; signature revision is the actual server row, not input/audit pseudo-row.</summary>
+/// <summary>Квитанция зафиксированного добавления или удаления; версия подписи — фактическая серверная строка, а не псевдострока ввода или аудита.</summary>
 public sealed record DocumentSignatureReceipt(DocumentSignatureOutcome Outcome,
     DocumentPropertySignature? Signature = null, int RemovedConfirmationTransactions = 0, DocumentSignatureScope? Scope = null,
     DocumentSignatureSnapshot? Snapshot = null);
 
-/// <summary>Safe signature dependency error; uncertain writes require explicit reconciliation before any new attempt.</summary>
+/// <summary>Безопасная ошибка зависимости подписей; неопределённая запись требует явной сверки до новой попытки.</summary>
 public sealed class DocumentSignatureException : Exception
 {
-    /// <summary>Safe reference to centralized diagnostics, never a SQL error or document text.</summary>
+    /// <summary>Безопасная ссылка на централизованную диагностику, без ошибки SQL и текста документа.</summary>
     public string DiagnosticReference { get; }
-    /// <summary>Commit/receipt may be unknown; automatic retry is forbidden.</summary>
+    /// <summary>Результат фиксации или квитанция могут быть неизвестны; автоматический повтор запрещён.</summary>
     public bool MayHaveCommitted { get; }
-    /// <summary>Independently verified financial prefix only; its signature step did not produce a complete receipt.</summary>
+    /// <summary>Только независимо проверенная начальная часть финансовых действий; шаг подписи не дал полной квитанции.</summary>
     public int RemovedConfirmationTransactions { get; }
-    /// <summary>Captures closed effect uncertainty and a bounded count without retaining SQL or financial rows.</summary>
+    /// <summary>Фиксирует неопределённость последствий из замкнутого набора и ограниченное количество без удержания SQL и финансовых строк.</summary>
     public DocumentSignatureException(string reference, bool mayHaveCommitted, int removedConfirmationTransactions = 0)
         : base(removedConfirmationTransactions > 0
             ? $"Подтверждено удаление финансовых операций: {removedConfirmationTransactions}. Снятие подписи не подтверждено. Обновите данные перед повторным действием."
@@ -56,7 +56,7 @@ public sealed class DocumentSignatureException : Exception
     }
 }
 
-/// <summary>B11 signature read/add/remove workflows; UI/save-dirty guards and post-commit actions remain explicit owning steps.</summary>
+/// <summary>Чтение, добавление и удаление подписей; проверки интерфейса, несохранённых правок и действия после фиксации остаются явными шагами владельца.</summary>
 /// <remarks>Caller owns every returned task. No UI context, blocking calls or timers. One finite dependency deadline;
 /// reads honor late cancellation, confirmed write receipts survive it. Service performs pure checks plus current
 /// review comparison; provider preserves original separate commands and verifies actual effects independently.
@@ -65,11 +65,11 @@ public sealed class DocumentSignatureException : Exception
 public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILogger<DocumentSignatureService> logger,
     TimeSpan? timeout = null)
 {
-    /// <summary>Reads the exact content capability snapshot without marking read or opening a message.</summary>
+    /// <summary>Читает точный снимок возможностей содержимого без отметки прочтения и открытия сообщения.</summary>
     public Task<DocumentSignatureSnapshot?> ReadAsync(DocumentSignatureScope scope, CancellationToken token) =>
         Run("Signature.Read", scope, false, async ct => Validate(await store.ReadAsync(scope, ct).ConfigureAwait(false), scope), token);
 
-    /// <summary>Rechecks one immutable signing review and executes at most one provider add.</summary>
+    /// <summary>Перепроверяет одну неизменную проверку подписания и выполняет не более одного добавления поставщика.</summary>
     public Task<DocumentSignatureReceipt> AddAsync(DocumentSignatureSnapshot expected, DocumentSignatureIntent intent, CancellationToken token) =>
         Run("Signature.Add", expected.Scope, true, async ct =>
         {
@@ -90,7 +90,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             return receipt;
         }, token);
 
-    /// <summary>Rechecks one removable signature/explicit financial choice; original financial prefix may survive a later failure.</summary>
+    /// <summary>Перепроверяет удаляемую подпись и явный финансовый выбор; исходная начальная часть финансовых действий может сохраниться при последующей ошибке.</summary>
     public Task<DocumentSignatureReceipt> RemoveAsync(DocumentSignatureSnapshot expected, int signatureId,
         bool removeConfirmationTransactions, CancellationToken token) => Run("Signature.Remove", expected.Scope, true, async ct =>
     {
@@ -110,7 +110,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
         return receipt;
     }, token);
 
-    /// <summary>Returns the original configured message or a semantic fallback after confirmed signing; never sends a message.</summary>
+    /// <summary>Возвращает исходное настроенное сообщение или смысловое запасное значение после подтверждённого подписания; сообщение не отправляет.</summary>
     public Task<string> ReadMessageTextAsync(DocumentSignatureScope scope, DocumentSignatureKind kind, CancellationToken token) =>
         Run("Signature.MessageText", scope, false, async ct =>
         {
@@ -120,7 +120,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             { DocumentSignatureKind.Final => "Работа завершена", DocumentSignatureKind.Annul => "Изображение аннулировано", _ => "Документ подписан" } : value;
         }, token);
 
-    /// <summary>Rejects forged/cross-content/unbounded snapshots before exposing capability or using them as a write baseline.</summary>
+    /// <summary>Отклоняет подставные снимки, смешение содержимого и превышение ограничений до предоставления возможности и использования как исходного состояния записи.</summary>
     private static DocumentSignatureSnapshot? Validate(DocumentSignatureSnapshot? value, DocumentSignatureScope scope)
     {
         if (value is null) return null;
@@ -142,7 +142,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             throw new InvalidDataException("Signature display and revision records disagree.");
         return value;
     }
-    /// <summary>Shared B11/B12 receipt boundary; malformed committed state is an uncertain outcome, never retry permission.</summary>
+    /// <summary>Общая граница квитанций подписания и редактора; неверное зафиксированное состояние означает неопределённый результат, а не разрешение повтора.</summary>
     internal static void ValidateReceipt(DocumentSignatureReceipt receipt, DocumentSignatureScope scope)
     {
         if (!Enum.IsDefined(receipt.Outcome) || receipt.RemovedConfirmationTransactions < 0 ||
@@ -153,7 +153,7 @@ public sealed class DocumentSignatureService(IDocumentSignatureStore store, ILog
             throw new InvalidDataException("Missing committed signature snapshot.");
     }
 
-    /// <summary>Bounds dependency time and records only safe IDs, operation, provider, outcome and elapsed time.</summary>
+    /// <summary>Ограничивает время зависимости и записывает только безопасные идентификаторы, операцию, поставщика, результат и длительность.</summary>
     private async Task<T> Run<T>(string operation, DocumentSignatureScope target, bool write, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(target.DocumentId);

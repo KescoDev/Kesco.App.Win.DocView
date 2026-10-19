@@ -2,9 +2,7 @@ namespace DocView.DataAccess;
 
 public sealed partial class SqlDatabaseExecutor
 {
-    /// <summary>Serializes the original connection probe before the first document operation.
-    /// Successful discovery is retained for this executor; failed probes can be retried by a later call.
-    /// No shared UI initialization wait or unowned background task is introduced.</summary>
+    /// <summary>Последовательно выполняет исходную проверку соединения перед первой операцией документов. Успешный результат сохраняется у исполнителя; неуспешную проверку может повторить позднейший вызов. Общее ожидание инициализации интерфейса и бесхозная фоновая задача не создаются.</summary>
     private async Task<string> GetConnectionStringAsync(CancellationToken token)
     {
         if (!resolveLegacyWorkstation) return connectionString;

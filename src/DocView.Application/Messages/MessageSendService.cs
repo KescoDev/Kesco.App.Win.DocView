@@ -43,7 +43,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         return ExecuteAsync(source, plan, removeWork, token);
     }
 
-    /// <summary>Source-neutral captured send; non-Work origins cannot enter work removal.</summary>
+    /// <summary>Зафиксированная отправка, независимая от источника; источники вне Work не допускаются к удалению из рабочего списка.</summary>
     public Task<MessageSendResult> SendAsync(CapturedMessageDocumentSelection capture, string commonText,
         IReadOnlyList<MessageRecipientDraft> recipients, bool removeWork, CancellationToken token)
     {
@@ -51,7 +51,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         if (removeWork && capture.RemovalSource is null) throw new ArgumentException("Work removal is unavailable for this captured source.");
         return ExecuteAsync(capture.RemovalSource, MessageSendPlan.Create(capture.DocumentIds, commonText, recipients), removeWork, token, capture.ActorId);
     }
-    /// <summary>Observes each commit before starting the next cancellable stage; removal is reachable only after all dispatch confirmations.</summary>
+    /// <summary>Наблюдает каждую фиксацию до следующей отменяемой стадии; удаление возможно только после подтверждения всех доставок.</summary>
     private async Task<MessageSendResult> ExecuteAsync(WorkFolderKey? source, MessageSendPlan plan, bool removeWork, CancellationToken token, int actorId = 0)
     {
         var operationId = Guid.NewGuid(); var watch = Stopwatch.StartNew(); List<MessageQueuedReceipt> prepared = []; int dispatched = 0;
@@ -88,7 +88,7 @@ public sealed class MessageSendService(IMessageSendStore store, WorkBatchService
         MessageSendResult Result() => new(status, prepared.AsReadOnly(), dispatched, removal, operationId);
     }
 
-    /// <summary>Owns one I/O deadline; preserves confirmed receipts even if cancellation arrives after completion.</summary>
+    /// <summary>Управляет единым сроком ввода-вывода; сохраняет подтверждённые квитанции даже при отмене после завершения.</summary>
     private async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));

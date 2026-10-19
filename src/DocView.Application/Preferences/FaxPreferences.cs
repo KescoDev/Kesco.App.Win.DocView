@@ -1,20 +1,20 @@
 namespace DocView.Application;
 
-/// <summary>Original authenticated operator fax filters; defaults are in-memory only.</summary>
+/// <summary>Исходные фильтры факсов подтверждённого оператора; значения по умолчанию существуют только в памяти.</summary>
 public sealed record FaxPreferences(bool IncomingUnsavedOnly = true, bool OutgoingUnsavedOnly = false);
 
-/// <summary>Original two view fields only; no initialization, retries or synthetic native fallback.</summary>
+/// <summary>Только два исходных поля представления; без инициализации, повторов и подстановки реального источника.</summary>
 public interface IFaxPreferenceStore
 {
-    /// <summary>Reads the existing authenticated operator row; absent mapping is an error.</summary>
+    /// <summary>Читает существующую строку подтверждённого оператора; отсутствие сопоставления является ошибкой.</summary>
     Task<FaxPreferences> ReadAsync(CancellationToken token);
-    /// <summary>Confirms one changed-field update, returning false for an absent existing mapping.</summary>
+    /// <summary>Подтверждает обновление одного изменённого поля; возвращает false при отсутствии существующего сопоставления.</summary>
     Task<bool> SaveAsync(FaxPreferences original, FaxPreferences next, CancellationToken token);
 }
 
-/// <summary>DEP-A19 optional composition for the existing language/source owner, consumed by B's fax integration.</summary>
+/// <summary>Необязательное подключение существующего владельца языка и источника для интеграции факсов.</summary>
 public interface IOperatorFaxPreferences
 {
-    /// <summary>Native or explicitly demo source, with no fallback between them.</summary>
+    /// <summary>Реальный либо явно демонстрационный источник, без подмены одного другим при ошибке.</summary>
     IFaxPreferenceStore FaxPreferences { get; }
 }

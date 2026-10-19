@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>File columns only; never interpreted as SQL or a filesystem path.</summary>
+/// <summary>Только столбцы файлов; не трактуются как SQL и путь файловой системы.</summary>
 public enum IncomingFileSortField { Date, ChangedDate, Description, Name }
 public sealed record IncomingFileSort(IncomingFileSortField Field, bool Ascending)
 {
@@ -24,7 +24,7 @@ public sealed record IncomingFileSort(IncomingFileSortField Field, bool Ascendin
         return value == 0 ? StringComparer.Ordinal.Compare(left.RelativeName, right.RelativeName) : value;
     }
 }
-/// <summary>Sort is applied before the bounded page is selected, over the complete folder.</summary>
+/// <summary>Сортировка применяется ко всей папке до выбора ограниченной страницы.</summary>
 public interface IIncomingFileSortedSource
 {
     ValueTask<IncomingFilePage> ListSortedAsync(IncomingFileSort sort, string? continuation, CancellationToken token);

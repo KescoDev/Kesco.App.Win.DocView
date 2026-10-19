@@ -109,7 +109,7 @@ public sealed partial class SqlDatabaseExecutor
         }
     }
 
-    /// <summary>Copies scalar observations while the command still owns them, without mapping DBNull or trusting initial IDs.</summary>
+    /// <summary>Копирует скалярные наблюдения, пока команда ещё владеет ими, без преобразования DBNull и доверия начальным идентификаторам.</summary>
     private static ImmutableArray<DatabaseParameterObservation> Observe(SqlCommand? command) => command is null ? [] :
         command.Parameters.Cast<SqlParameter>().Where(parameter => parameter.Direction != ParameterDirection.Input)
             .Select(parameter => new DatabaseParameterObservation(parameter.ParameterName, parameter.Value)).ToImmutableArray();

@@ -1,12 +1,12 @@
 namespace DocView.Application;
 
-/// <summary>Finished PDF prepared under the original Print authority, layout and audit contract.</summary>
+/// <summary>Готовый PDF, подготовленный по исходным правилам прав Print, компоновки и аудита.</summary>
 /// <remarks>The producer owns the stream and holds until release; the consumer must not reopen a source path.
 /// All selected pages, crop, annotations and physical layout are already rendered into these exact PDF bytes.</remarks>
 public interface IPreparedPdf24Print : IPreparedPrint
 {
-    /// <summary>Read-only position-zero finished PDF borrow.</summary>
+    /// <summary>Заимствование готового PDF только для чтения с начальной позицией ноль.</summary>
     Stream Pdf { get; }
-    /// <summary>Verified exact prepared length, bounded by the consumer.</summary>
+    /// <summary>Проверенная точная длина подготовленного результата, ограниченная потребителем.</summary>
     long PdfLength { get; }
 }

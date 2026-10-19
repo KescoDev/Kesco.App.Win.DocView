@@ -2,25 +2,25 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Captured UDC callback after actual file inspection, independent of a UI path or active document.</summary>
+/// <summary>Зафиксированный обратный вызов UDC после фактической проверки файла, независимый от пути интерфейса и активного документа.</summary>
 public sealed record UdcReturnRequest(Guid IntentId, int ActorId, Guid FileVersion, string FileName,
     int DocumentId, int TypeId, int Pages)
 {
-    /// <summary>Excludes private callback filenames from incidental diagnostics.</summary>
+    /// <summary>Исключает закрытые имена файлов обратного вызова из случайной диагностики.</summary>
     public override string ToString() => nameof(UdcReturnRequest);
 }
 
-/// <summary>B13 integration owner of callback inspection, target/type mapping and actual local source registration.</summary>
+/// <summary>Интеграционный владелец проверки обратного вызова, сопоставления цели и типа и фактической регистрации локального источника сохранения.</summary>
 public interface IUdcSaveRequestFactory
 {
-    /// <summary>Validates actual TIFF/pages/version/profile metadata and current target, then builds a real B13 request.</summary>
+    /// <summary>Проверяет фактические TIFF, страницы, версию, профиль и текущую цель, затем строит реальный запрос сохранения.</summary>
     /// <remarks>Must preserve legacy doc/type mapping rather than invent it. OperationId equals callback IntentId;
     /// original output remains owned through B13 save/recovery. Throws a typed refusal if metadata/profile or
     /// the established TypeId mapping is unavailable. It cannot delete/move the original before successful save.</remarks>
     ValueTask<DocumentSaveRequest> CreateAsync(UdcReturnRequest callback, CancellationToken token);
 }
 
-/// <summary>UDC callback/Return consumer with duplicate identity protection and actual B13 save receipts.</summary>
+/// <summary>Обрабатывает обратный вызов UDC и Return с защитой идентификаторов от дубликатов и фактическими квитанциями сохранения.</summary>
 /// <remarks>No direct DocImageInsert or second save implementation. B supplies the native callback inspector
 /// and factory. A filename alone never proves a valid/complete TIFF or an available archive document.
 /// The view uses returned real identities to refresh/open Return; uncertain save does not open a guessed ID.</remarks>
@@ -31,7 +31,7 @@ public sealed class UdcReturnWorkflow(IUdcSaveRequestFactory factory, DocumentSa
     private readonly CancellationTokenSource lifetime = new();
     private bool closing;
 
-    /// <summary>Admits one exact callback; duplicates share its completion, changed-ID reuse and malformed names are refused.</summary>
+    /// <summary>Принимает один точный обратный вызов; дубликаты разделяют завершение, повторное использование изменённого идентификатора и неверные имена отклоняются.</summary>
     public Task<DocumentSaveResult> ReturnAsync(UdcReturnRequest callback, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(callback);
@@ -69,7 +69,7 @@ public sealed class UdcReturnWorkflow(IUdcSaveRequestFactory factory, DocumentSa
         }
     }
 
-    /// <summary>Stops admission and drains every accepted callback without disposing B's application-lifetime save coordinator.</summary>
+    /// <summary>Закрывает допуск и дожидается всех принятых обратных вызовов, не освобождая общий координатор сохранения приложения.</summary>
     public async ValueTask DisposeAsync()
     {
         Task[] tasks;

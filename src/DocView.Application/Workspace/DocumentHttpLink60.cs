@@ -2,17 +2,17 @@ using System.Globalization;
 
 namespace DocView.Application;
 
-/// <summary>Original Documents URL configuration; admitted independently of menu rendering.</summary>
+/// <summary>Исходная конфигурация URL базы документов, принимаемая независимо от отрисовки меню.</summary>
 public interface IDocumentHttpLinkReader
 {
-    /// <summary>Returns the configured template, or null when no address is configured.</summary>
+    /// <summary>Возвращает настроенный шаблон либо null при отсутствии адреса.</summary>
     Task<string?> ReadTemplateAsync(CancellationToken token);
 }
 
-/// <summary>Builds a document link from an already admitted legacy URL without database work.</summary>
+/// <summary>Строит ссылку документа из уже принятого прежнего URL без обращения к БД.</summary>
 public static class DocumentHttpLink60
 {
-    /// <summary>Preserves unrelated query values and fragments; unavailable configuration remains unavailable.</summary>
+    /// <summary>Сохраняет посторонние параметры запроса и фрагмент; недоступная конфигурация остаётся недоступной.</summary>
     public static string? Build(string? template, int documentId, int? imageId = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);

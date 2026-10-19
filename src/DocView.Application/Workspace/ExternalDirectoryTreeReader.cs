@@ -3,20 +3,20 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Complete metadata for one directory; paths remain internal source identities.</summary>
+/// <summary>Полные метаданные каталога; пути остаются внутренними идентификаторами источника.</summary>
 public sealed record ExternalDirectorySnapshot(string Path, ImmutableArray<IncomingFile> Files, ImmutableArray<string> Directories)
 {
-    /// <summary>A tree-only enumeration must not erase files already read for the selected folder.</summary>
+    /// <summary>Обход только дерева не должен стирать файлы, уже прочитанные для выбранной папки.</summary>
     public bool FilesLoaded { get; init; } = true;
 }
-/// <summary>Complete is false after any inaccessible subtree; cancellation never returns a successful snapshot.</summary>
+/// <summary>Complete равен false после любого недоступного поддерева; отмена не возвращает успешный снимок.</summary>
 public sealed record ExternalDirectoryTreeSnapshot(string Root, ImmutableArray<ExternalDirectorySnapshot> Directories,
     ImmutableArray<string> UnavailableDirectories)
 {
     public bool Complete => UnavailableDirectories.IsEmpty;
 }
 
-/// <summary>Eager, sequential metadata traversal through existing local/isolated source boundaries. No image decode or retained per-file watchers.</summary>
+/// <summary>Немедленный последовательный обход метаданных через существующие локальные и изолированные границы источника. Без декодирования изображений и удержания наблюдателей каждого файла.</summary>
 public sealed class ExternalDirectoryTreeReader(Func<string, IncomingFolderKind, CancellationToken, Task<IIncomingFileSource>> open,
     Action<string,Exception>? reportFailure = null)
 {

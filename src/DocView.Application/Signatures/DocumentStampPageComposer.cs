@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>B10 viewing bridge to B12 DB layers; independent of physical-edit permission and file-only caches.</summary>
+/// <summary>Связывает просмотр со слоями БД независимо от разрешения физического редактирования и кэшей основы файла.</summary>
 /// <remarks>Called only for a requested visible full page/thumbnail. Base pixels are borrowed and unchanged;
 /// overlays perform sequential lazy reads and bounded worker composition. Caller owns/cancels the task and
 /// rejects late viewport generations. One cumulative deadline includes metadata, signing and native work.</remarks>

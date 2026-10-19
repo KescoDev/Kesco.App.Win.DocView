@@ -3,12 +3,12 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Bounded translation of legacy ColParams text to existing typed display preferences.</summary>
+/// <summary>Ограниченное преобразование прежнего текста ColParams в существующие типизированные настройки отображения.</summary>
 /// <remarks>Registry/SQL/presentation independent. Never imports captions or raw ordering expressions.
 /// The adapter reads only these known styles and fields, preferring legacy new{field} keys.</remarks>
 public static class LegacyDocumentListProfile
 {
-    /// <summary>Original source folder shared by Found and FoundQuery; non-document grids have no mapping.</summary>
+    /// <summary>Исходная папка, общая для Found и FoundQuery; у таблиц без документов сопоставления нет.</summary>
     public static string? FolderFor(DocumentListStyle style) => style switch
     {
         DocumentListStyle.Work => "WorkFolderStyle",
@@ -19,7 +19,7 @@ public static class LegacyDocumentListProfile
         _ => null
     };
 
-    /// <summary>Original DALC identities; message timestamp is a visible field only in WorkFolderStyle.</summary>
+    /// <summary>Исходные идентификаторы DALC; время сообщения является видимым полем только в WorkFolderStyle.</summary>
     public static string? NameFor(DocumentListStyle style, DocumentSortField field) => field switch
     {
         DocumentSortField.DocumentId => "КодДокумента",
@@ -34,7 +34,7 @@ public static class LegacyDocumentListProfile
         _ => null
     };
 
-    /// <summary>Returns null for absent/uninitialized/oversized profiles; does not write or mutate the input.</summary>
+    /// <summary>Возвращает null для отсутствующих, неинициализированных и слишком больших профилей; не пишет и не меняет ввод.</summary>
     public static DocumentListProfile? Import(DocumentListStyle style, string? initialized, string? names,
         string? sort, IReadOnlyDictionary<string, string> options)
     {

@@ -3,14 +3,14 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Browser.Contracts;
 
-/// <summary>Decodes the legacy DlgRez/RetVal document-cookie reply, without exposing cookies or captions over IPC.</summary>
+/// <summary>Декодирует прежний ответ DlgRez/RetVal из cookie документа, не раскрывая cookie и названия при межпроцессной передаче.</summary>
 public static class LegacyCookieSelection
 {
     private static readonly Regex Records = new(
         "(?<id>((?!%1F).)+)%1F(?<name>((?!%1E).)+)(%1E|$)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
-    /// <summary>Captures a page-close result for an exact desktop-owned selector session.</summary>
+    /// <summary>Фиксирует результат закрытия страницы для точного сеанса выбора под управлением приложения.</summary>
     /// <remarks>Names are display hints in legacy; the desktop re-reads current names and rights by ID.
     /// The separators stay encoded until records are split, as in PersonDialog/UserDialog.
     /// Missing/zero DlgRez cancels; successful results require at least one valid ID.

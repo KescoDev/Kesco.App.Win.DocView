@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Intercepts the native page-close event before MSHTML destroys its document.</summary>
+/// <summary>Перехватывает системное событие закрытия страницы до уничтожения документа MSHTML.</summary>
 /// <remarks>No ObjectForScripting, HTTP callback or JavaScript message bridge is installed.
 /// The host reads Document.Cookie on its owning STA, just as legacy Web dialogs do.</remarks>
 internal sealed class LegacyCookieBrowser : WebBrowser

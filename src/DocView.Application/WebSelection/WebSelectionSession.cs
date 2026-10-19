@@ -6,37 +6,37 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Application;
 
-/// <summary>Captured person/employee lookup intent; its revision and document origin never come from a web callback.</summary>
+/// <summary>Зафиксированное намерение выбора лица или сотрудника; его версия и источник документа не поступают из веб-ответа.</summary>
 public sealed record WebSelectionContext(LookupKind Kind,bool Multiple,long DraftRevision,DocumentReadContext? DocumentContext=null,int? DocumentId=null);
 
-/// <summary>Rechecks every proposed ID against the captured authorized lookup; returning values never grants document permissions.</summary>
+/// <summary>Перепроверяет все предложенные идентификаторы по зафиксированному разрешённому поиску; возврат значений не даёт прав документа.</summary>
 public interface IWebSelectionValidator
 {
-    /// <summary>Returns true only when all IDs remain selectable under the captured context; owns no UI or transport state.</summary>
+    /// <summary>Возвращает true, только если все идентификаторы всё ещё доступны для выбора в зафиксированном контексте; состоянием интерфейса и транспорта не владеет.</summary>
     /// <remarks>Implementation must honor cancellation and finite dependency deadlines. No mutation, caption trust or implicit first selection.</remarks>
     Task<bool> ValidateAsync(WebSelectionContext context,IReadOnlyList<int> ids,CancellationToken token);
 }
 
-/// <summary>Terminal and pending states of one finite desktop selection session.</summary>
+/// <summary>Конечные и ожидающие состояния одного ограниченного сеанса выбора рабочего приложения.</summary>
 public enum WebSelectionState
 {
-    /// <summary>Awaiting an authorized result.</summary>
+    /// <summary>Ожидается разрешённый результат.</summary>
     Pending,
-    /// <summary>Exactly one authorized immutable selection was accepted.</summary>
+    /// <summary>Принят ровно один разрешённый неизменный выбор.</summary>
     Completed,
-    /// <summary>The page or owning draft/window cancelled before completion.</summary>
+    /// <summary>Страница либо владеющие черновик или окно отменили действие до завершения.</summary>
     Cancelled,
-    /// <summary>The finite session lifetime ended.</summary>
+    /// <summary>Конечный срок сеанса истёк.</summary>
     Expired
 }
 
-/// <summary>Safe application response, independent of HTTP status codes and browser engine.</summary>
+/// <summary>Безопасный ответ приложения, независимый от кодов HTTP и движка браузера.</summary>
 public sealed record WebSelectionReply(WebSelectionState State,string? ErrorCode=null);
 
-/// <summary>Immutable terminal selection delivered once to the owning still-current desktop draft.</summary>
+/// <summary>Неизменный окончательный выбор, однократно переданный владеющему им всё ещё актуальному черновику приложения.</summary>
 public sealed record WebSelectionResult(WebSelectionState State,IReadOnlyList<int> Ids);
 
-/// <summary>Owner of one lookup session; dispose invalidates callbacks and observes a terminal result.</summary>
+/// <summary>Владелец сеанса выбора; освобождение аннулирует обратные вызовы и наблюдает конечный результат.</summary>
 /// <remarks>Transport owns tokens/origins. This application object owns only captured business scope and result state.
 /// Lifetime defaults to two minutes through injected TimeProvider. No polling timer; expiry is checked on calls
 /// and while the owner awaits the result. Broker serializes callback validation and observes its consumer task.</remarks>
@@ -50,16 +50,16 @@ public sealed class WebSelectionSession:IAsyncDisposable
     private readonly TaskCompletionSource<WebSelectionResult> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
     private WebSelectionResult result=new(WebSelectionState.Pending,[]);
     private bool released;
-    /// <summary>Opaque routing identity; it does not replace the transport's capability token.</summary>
+    /// <summary>Непрозрачный идентификатор маршрута; не заменяет токен возможностей транспорта.</summary>
     public Guid Id {get;}=Guid.NewGuid();
-    /// <summary>Trusted desktop context captured before opening the web page.</summary>
+    /// <summary>Доверенный контекст приложения, зафиксированный до открытия веб-страницы.</summary>
     public WebSelectionContext Context {get;}
-    /// <summary>Current state after checking the finite deadline.</summary>
+    /// <summary>Текущее состояние после проверки конечного срока.</summary>
     public WebSelectionState State {get{lock(sync){Expire();return result.State;}}}
     internal WebSelectionSession(WebSelectionBroker broker,WebSelectionContext context,TimeProvider time,TimeSpan lifetime)
     {this.broker=broker;Context=context;this.time=time;expires=time.GetUtcNow()+lifetime;}
 
-    /// <summary>Waits for one owned result; owner cancellation invalidates the session before propagating cancellation.</summary>
+    /// <summary>Ожидает один управляемый результат; отмена владельца аннулирует сеанс до передачи отмены дальше.</summary>
     public async Task<WebSelectionResult> WaitAsync(CancellationToken token)
     {
         lock(sync)Expire();var remaining=expires-time.GetUtcNow();
@@ -73,7 +73,7 @@ public sealed class WebSelectionSession:IAsyncDisposable
         catch(OperationCanceledException)when(token.IsCancellationRequested){Cancel();throw;}
     }
 
-    /// <summary>Queues a bounded proposed selection; retries of the same accepted set are idempotent.</summary>
+    /// <summary>Ставит ограниченный предложенный выбор в очередь; повтор того же принятого набора идемпотентен.</summary>
     public Task<WebSelectionReply> SubmitAsync(LookupKind kind,IReadOnlyList<int> ids,CancellationToken token)
     {
         if(kind!=Context.Kind||ids.Count>100||!Context.Multiple&&ids.Count>1||ids.Any(x=>x<=0)||ids.Distinct().Count()!=ids.Count)
@@ -81,7 +81,7 @@ public sealed class WebSelectionSession:IAsyncDisposable
         return broker.SubmitAsync(this,ids.ToArray(),token);
     }
 
-    /// <summary>Cancels pending selection; cancellation never replaces an already accepted result.</summary>
+    /// <summary>Отменяет ожидающий выбор; отмена не заменяет уже принятый результат.</summary>
     public WebSelectionReply Cancel(){lock(sync){Expire();if(result.State==WebSelectionState.Pending)Set(new(WebSelectionState.Cancelled,[]));return new(result.State);}}
     internal WebSelectionReply? Check(int[] ids)
     {
@@ -101,11 +101,11 @@ public sealed class WebSelectionSession:IAsyncDisposable
     }
     private void Expire(){if(result.State==WebSelectionState.Pending&&time.GetUtcNow()>=expires)Set(new(WebSelectionState.Expired,[]));}
     private void Set(WebSelectionResult value){if(result.State!=WebSelectionState.Pending)return;result=value;completion.TrySetResult(value);}
-    /// <summary>Invalidates pending work and removes the session from the bounded broker registry.</summary>
+    /// <summary>Аннулирует ожидающую работу и удаляет сеанс из ограниченного реестра посредника.</summary>
     public ValueTask DisposeAsync(){lock(sync){if(released)return ValueTask.CompletedTask;released=true;Cancel();}broker.Release(this);return ValueTask.CompletedTask;}
 }
 
-/// <summary>Bounded single-consumer callback validation, shared by the desktop/web listener's lookup sessions.</summary>
+/// <summary>Ограниченная проверка обратных вызовов единственным обработчиком, общая для сеансов выбора слушателя приложения и веб-форм.</summary>
 /// <remarks>At most sixteen live sessions and sixteen queued proposals. Producers await backpressure/results;
 /// one consumer validates IDs using captured scope, never HTTP-provided authority. Each proposal has a ten-second
 /// cooperative dependency deadline. Lifetime cancels/drains the queue; no retries or unobserved background work.
@@ -123,11 +123,11 @@ public sealed class WebSelectionBroker:IAsyncDisposable
     private readonly Task consumer;
     private Task? shutdown;
     private bool closed;
-    /// <summary>Starts one owned async consumer without accepting unauthenticated transport requests itself.</summary>
+    /// <summary>Запускает один управляемый асинхронный обработчик, самостоятельно не принимая неаутентифицированные транспортные запросы.</summary>
     public WebSelectionBroker(IWebSelectionValidator validator,TimeProvider? time=null,ILogger<WebSelectionBroker>? logger=null)
     {this.validator=validator;this.time=time??TimeProvider.System;this.logger=logger??NullLogger<WebSelectionBroker>.Instance;consumer=ConsumeAsync();}
 
-    /// <summary>Creates a finite trusted lookup context; the transport adds origin/capability separately.</summary>
+    /// <summary>Создаёт ограниченный доверенный контекст выбора; транспорт отдельно добавляет источник и возможность доступа.</summary>
     public WebSelectionSession Create(WebSelectionContext context,TimeSpan? lifetime=null)
     {
         var duration=lifetime??TimeSpan.FromMinutes(2);
@@ -175,7 +175,7 @@ public sealed class WebSelectionBroker:IAsyncDisposable
             finally{logger.LogInformation("Web selection validation ended: {Outcome}, elapsed {ElapsedMs} ms",outcome,watch.ElapsedMilliseconds);}
         }
     }
-    /// <summary>Refuses new sessions, invalidates pending callbacks and drains the owned consumer exactly once.</summary>
+    /// <summary>Отклоняет новые сеансы, аннулирует ожидающие обратные вызовы и ровно один раз дожидается своего обработчика.</summary>
     public ValueTask DisposeAsync(){lock(sync)return new(shutdown??=Task.Run(ShutdownAsync));}
     private async Task ShutdownAsync()
     {

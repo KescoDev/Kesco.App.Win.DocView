@@ -5,44 +5,44 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Finished print borrow prepared under the exact B16 layout and Print audit/mark contract.</summary>
+/// <summary>Заимствование готовой печати, подготовленное по точной компоновке и контракту аудита и отметки Print.</summary>
 public interface IPreparedPrint : IPreparedDelivery
 {
-    /// <summary>Exact immutable binding; settings cannot be changed after driver submission starts.</summary>
+    /// <summary>Точная неизменная привязка; после начала передачи драйверу настройки менять нельзя.</summary>
     PrintRequest Request { get; }
 }
 
-/// <summary>Consumer bridge to B14 finished preparation, retaining source holds; never Download permission.</summary>
+/// <summary>Связывает потребителя с готовой подготовкой, удерживая источники; не даёт разрешения Download.</summary>
 public interface IPrintPreparation
 {
-    /// <summary>Reads exact current page-source versions and independent Print rights/support.</summary>
+    /// <summary>Читает точные текущие версии источников страниц и независимые права и поддержку Print.</summary>
     ValueTask<OutputFactsReadResult> ReadFactsAsync(PrintRequest request, CancellationToken token);
-    /// <summary>Prepares every page/layout/group/form and native LogPrint prerequisites before one submission.</summary>
+    /// <summary>Подготавливает все страницы, компоновку, группы, формы и предпосылки реального LogPrint до единственной отправки.</summary>
     ValueTask<IPreparedPrint> PrepareAsync(PrintRequest request, CancellationToken token);
-    /// <summary>Lazy page preview; returns one bounded owned pixel frame without preparing the entire print.</summary>
+    /// <summary>Отложенный просмотр страницы; возвращает один принадлежащий вызывающей стороне кадр ограниченного размера без подготовки всей печати.</summary>
     ValueTask<PageFrame> PreviewAsync(PrintRequest request, Guid pageId, CancellationToken token);
 }
 
-/// <summary>Finite isolated printer boundary; a real adapter must own apartment/driver/spooler process supervision.</summary>
+/// <summary>Изолированная ограниченная граница принтера; реальный адаптер отвечает за модель потоков COM и надзор за процессом драйвера и диспетчера печати.</summary>
 public interface IPrintAdapter
 {
-    /// <summary>Returns an actual job ID at submission, not physical-print completion; never automatically retries.</summary>
+    /// <summary>Возвращает фактический идентификатор задания при отправке, а не завершение физической печати; автоматически не повторяет.</summary>
     ValueTask<DeliveryReceipt> SubmitAsync(IPreparedPrint preparation, CancellationToken token);
-    /// <summary>Queries the exact known intent/job without another print submission.</summary>
+    /// <summary>Запрашивает точные известные намерение и задание без новой отправки печати.</summary>
     ValueTask<DeliveryReceipt> ReconcileAsync(Guid intentId, int actorId, CancellationToken token);
-    /// <summary>Requests cancellation of an existing job; false/unsupported does not prove that no page was printed.</summary>
+    /// <summary>Запрашивает отмену существующего задания; false или отсутствие поддержки не доказывает, что ни одна страница не напечатана.</summary>
     ValueTask<bool> CancelAsync(string jobId, CancellationToken token);
-    /// <summary>Retries only retained transport staging cleanup; never submits or changes job state.</summary>
+    /// <summary>Повторяет только сохранённую очистку промежуточного транспортного хранения; не отправляет и не меняет состояние задания.</summary>
     ValueTask<bool> RetryCleanupAsync(CancellationToken token) => ValueTask.FromResult(true);
 }
 
-/// <summary>Captured print workflow supplementing the existing B14 PrintContractRequired gate with explicit B16 settings.</summary>
+/// <summary>Зафиксированная операция печати, дополняющая существующую проверку PrintContractRequired явными настройками печати.</summary>
 /// <remarks>The unchanged B14 builder still performs all source/page/rights checks. Only its specific final
 /// PrintContractRequired refusal may be supplemented here; no Email/Download substitution and no copied planner.
 /// Native integration remains gated on the B-owned producer and the print-retry DIV.</remarks>
 public sealed class PrintWorkflow(DeliveryCoordinator delivery, IPrintPreparation preparation, IPrintAdapter adapter)
 {
-    /// <summary>Prepares once and rechecks the exact Print selection immediately before driver submission.</summary>
+    /// <summary>Подготавливает однократно и повторно проверяет точный выбор Print непосредственно перед передачей драйверу.</summary>
     public Task<DeliveryReceipt> SubmitAsync(PrintRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -67,7 +67,7 @@ public sealed class PrintWorkflow(DeliveryCoordinator delivery, IPrintPreparatio
         }
     }
 
-    /// <summary>Reads one selected-page preview; presentation retains only its bounded pixel frame.</summary>
+    /// <summary>Читает просмотр выбранной страницы; представление удерживает только её кадр ограниченного размера.</summary>
     public async ValueTask<PageFrame> PreviewAsync(PrintRequest request, Guid pageId, CancellationToken token)
     {
         if (request is null || !request.IsValid() || pageId == Guid.Empty ||
@@ -80,12 +80,12 @@ public sealed class PrintWorkflow(DeliveryCoordinator delivery, IPrintPreparatio
         FeaturePreviewRules.Validate(frame); return frame;
     }
 
-    /// <summary>Explicit status lookup only; the adapter's Accepted receipt is displayed as Submitted by print presentation.</summary>
+    /// <summary>Только явный запрос статуса; квитанция адаптера Accepted отображается представлением печати как Submitted.</summary>
     public Task<DeliveryReceipt> ReconcileAsync(Guid id, int actorId, CancellationToken token) => actorId <= 0
         ? Task.FromResult(new DeliveryReceipt(id, DeliveryState.NotStarted, DeliveryIssue.Invalid))
         : delivery.ReconcileAsync(id, cancellation => adapter.ReconcileAsync(id, actorId, cancellation), token);
 
-    /// <summary>Requests cancellation only for an observed accepted job; it never changes the known submission receipt.</summary>
+    /// <summary>Запрашивает отмену только наблюдаемого принятого задания; известную квитанцию отправки не меняет.</summary>
     public async ValueTask<bool> CancelJobAsync(DeliveryReceipt receipt, CancellationToken token)
     {
         if (receipt.State != DeliveryState.Accepted || !receipt.IsValidFor(receipt.IntentId) || receipt.RemoteId is null) return false;
@@ -93,7 +93,7 @@ public sealed class PrintWorkflow(DeliveryCoordinator delivery, IPrintPreparatio
         return await adapter.CancelAsync(receipt.RemoteId, deadline.Token).ConfigureAwait(false);
     }
 
-    /// <summary>Releases both transport staging and producer holds before a known outcome can admit a new explicit intent.</summary>
+    /// <summary>Освобождает промежуточное транспортное хранение и удержания исполнителя до допуска нового явного намерения по известному результату.</summary>
     public async ValueTask<bool> RetryCleanupAsync(CancellationToken token)
     {
         bool transportReleased = await adapter.RetryCleanupAsync(token).ConfigureAwait(false);

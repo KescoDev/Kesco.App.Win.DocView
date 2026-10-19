@@ -4,16 +4,16 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.DataAccess;
 
-/// <summary>Composition-owned legacy roles. Optional databases are resolved only by their actual consumer.</summary>
+/// <summary>Прежние роли во владении сборки зависимостей. Необязательные базы определяются только фактическим потребителем.</summary>
 public sealed class RuntimeDatabaseRoles
 {
-    /// <summary>Document operations, with the original workstation discovery.</summary>
+    /// <summary>Операции документов с исходным определением рабочего места.</summary>
     public SqlDatabaseExecutor Documents { get; }
-    /// <summary>Corporate language and employee directory; no Documents workstation side effect.</summary>
+    /// <summary>Корпоративный язык и справочник сотрудников без побочного определения рабочего места Documents.</summary>
     public SqlDatabaseExecutor Users { get; }
-    /// <summary>Fax-recipient role; never a fallback for document-linked persons.</summary>
+    /// <summary>Роль получателя факса; не запасной источник лиц, связанных с документом.</summary>
     public IDatabaseExecutor Persons { get; }
-    /// <summary>Accounting directory; an unavailable optional role does not block startup.</summary>
+    /// <summary>Бухгалтерский справочник; недоступность необязательной роли не блокирует запуск.</summary>
     public IDatabaseExecutor Accounting { get; }
     private RuntimeDatabaseRoles(ILogger<SqlDatabaseExecutor> logger, ISqlDiagnosticPublisher diagnostics, ILegacyDatabaseConfigurationSource? source, IManagementDiagnostics? management)
     {
@@ -22,7 +22,7 @@ public sealed class RuntimeDatabaseRoles
         Persons = new DeferredRole(() => Resolve(LegacyDatabaseRole.Persons));
         Accounting = new DeferredRole(() => Resolve(LegacyDatabaseRole.Accounting));
     }
-    /// <summary>Creates no SQL connections. Resolves required keys independently; optional keys never affect unrelated consumers.</summary>
+    /// <summary>Не создаёт соединения SQL. Независимо определяет обязательные ключи; необязательные не влияют на посторонних потребителей.</summary>
     public static RuntimeDatabaseRoles Create(ILogger<SqlDatabaseExecutor> logger, ISqlDiagnosticPublisher diagnostics,
         ILegacyDatabaseConfigurationSource? source = null, IManagementDiagnostics? management = null) => new(logger, diagnostics, source, management);
     private sealed class DeferredRole(Func<SqlDatabaseExecutor> resolve) : IDatabaseExecutor

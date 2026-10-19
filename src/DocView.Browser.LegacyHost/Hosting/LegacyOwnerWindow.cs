@@ -3,7 +3,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Only the host STA creates/attaches/resizes/disposes the system WebBrowser control.</summary>
+/// <summary>Только STA узла создаёт, прикрепляет, изменяет размер и освобождает системный элемент WebBrowser.</summary>
 /// <remarks>Native embedding scaffolding is not runtime acceptance. External parent deadlines/job handle a native
 /// stall. No ObjectForScripting, third-party ActiveX, ShellExecute or certificate/auth bypass is introduced.</remarks>
 internal sealed class LegacyOwnerWindow : Form
@@ -98,7 +98,7 @@ internal sealed class LegacyOwnerWindow : Form
 
     protected override bool ShowWithoutActivation => true;
 
-    /// <summary>Ready is published only after Form.Show preserves the exact native WS_CHILD parent.</summary>
+    /// <summary>Ready выдаётся только после Form.Show с сохранением точного системного родителя WS_CHILD.</summary>
     internal void VerifyAttachment()
     {
         ValidateOwner(owner);
@@ -106,7 +106,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidOperationException("Legacy child attachment was not preserved.");
     }
 
-    /// <summary>Creates the MSHTML document on this STA using only the fixed internal blank page before Ready.</summary>
+    /// <summary>Создаёт документ MSHTML в текущем STA только из постоянной внутренней пустой страницы до Ready.</summary>
     /// <remarks>No IPC/page input can grant this exception. The finite startup token bounds event completion;
     /// external owner/job deadline handles a non-returning COM call. Events are detached on this owning STA.</remarks>
     internal async Task InitializeAsync(CancellationToken token)
@@ -123,7 +123,7 @@ internal sealed class LegacyOwnerWindow : Form
         finally { initializing = false; browser.DocumentCompleted -= Completed; }
     }
 
-    /// <summary>Native ownership is verified again at attachment; a window owner is not a WS_CHILD parent.</summary>
+    /// <summary>Принадлежность системного окна перепроверяется при прикреплении; владелец окна не является родителем WS_CHILD.</summary>
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -146,7 +146,7 @@ internal sealed class LegacyOwnerWindow : Form
             + ";Big=" + (SendMessageW(Handle, 0x7F, 1, 0) != 0));
     }
 
-    /// <summary>Starts native HTTP(S) navigation with optional host-private cookie selection context.</summary>
+    /// <summary>Начинает системный переход HTTP(S) с необязательным закрытым контекстом выбора через cookie.</summary>
     internal BrowserNotice Apply(BrowserCommand command)
     {
         switch (command.Kind)
@@ -386,7 +386,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidDataException("Invalid legacy parent.");
     }
 
-    /// <summary>Matches this STA's child creation context to the verified owner before creating any child HWND/COM control.</summary>
+    /// <summary>Сопоставляет контекст создания дочерних окон STA с проверенным владельцем до создания любого дочернего HWND и элемента COM.</summary>
     /// <remarks>Thread-only adjustment prevents cross-process SetParent DPI reset; process/global DPI is not changed.
     /// The bootstrap dispatcher already exists and keeps its original context. Teardown restores this thread's context.</remarks>
     internal static nint EnterOwnerDpi(BrowserCommand command)
@@ -399,7 +399,7 @@ internal sealed class LegacyOwnerWindow : Form
         return previous;
     }
 
-    /// <summary>Restores only the owned STA after all child windows/COM controls have been disposed.</summary>
+    /// <summary>Восстанавливает только принадлежащий владельцу STA после освобождения всех дочерних окон и элементов COM.</summary>
     internal static void RestoreDpi(nint context) => SetThreadDpiAwarenessContext(context);
 
     private void ResizeNative(int width, int height)
@@ -408,7 +408,7 @@ internal sealed class LegacyOwnerWindow : Form
             throw new InvalidOperationException("Cannot resize legacy child.");
     }
 
-    /// <summary>Releases native event subscriptions and COM wrapper only on its creating message-loop thread.</summary>
+    /// <summary>Освобождает подписки системных событий и оболочку COM только в создавшем их потоке цикла сообщений.</summary>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

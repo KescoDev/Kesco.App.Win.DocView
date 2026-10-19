@@ -5,13 +5,13 @@ using Microsoft.Win32;
 
 namespace DocView.DataAccess;
 
-/// <summary>One-key optimistic write boundary; fixtures implement this without accessing real HKCU.</summary>
+/// <summary>Граница оптимистичной записи одного ключа; тестовые реализации обходятся без доступа к реальному HKCU.</summary>
 public interface IManagementConnectionWriter : ILegacyDatabaseConfigurationSource
 {
     bool TryWrite(string key, bool expectedExists, object? expectedValue, string newValue);
 }
 
-/// <summary>Uses the existing authoritative registry-first resolver, with an explicit secret draft.</summary>
+/// <summary>Использует существующее достоверное определение с приоритетом реестра и явным секретным черновиком.</summary>
 public sealed class ManagementConnectionEditor(IManagementConnectionWriter source) : IManagementConnectionEditor
 {
     /// <inheritdoc />
@@ -98,7 +98,7 @@ public sealed class ManagementConnectionEditor(IManagementConnectionWriter sourc
     }
 }
 
-/// <summary>Explicit-save HKCU adapter, with cross-process optimistic edits serialized per selected key.</summary>
+/// <summary>Адаптер явного сохранения HKCU, последовательно выполняющий межпроцессные оптимистичные правки каждого выбранного ключа.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class CurrentUserManagementConnectionWriter : IManagementConnectionWriter
 {

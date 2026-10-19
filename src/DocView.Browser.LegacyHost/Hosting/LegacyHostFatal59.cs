@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Bounded durable exception evidence independent of a broken parent pipe. Never suppresses the failure.</summary>
+/// <summary>Ограниченное устойчивое подтверждение исключения, независимое от повреждённого канала родителя. Ошибку не подавляет.</summary>
 internal static class LegacyHostFatal59
 {
     private static readonly string Invocation = Guid.NewGuid().ToString("N");

@@ -2,10 +2,7 @@ using System.Runtime.ExceptionServices;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>
-/// Captures the first security failure before a reverse COM callback can translate it to an HRESULT.
-/// An observed exception may subsequently be handled; this is not a fatal-error classification.
-/// </summary>
+/// <summary>Фиксирует первую ошибку безопасности до её преобразования обратным вызовом COM в HRESULT. Наблюдаемое исключение может быть впоследствии обработано; это не классификация неустранимой ошибки.</summary>
 internal static class LegacySecurityObservation60
 {
     private static int recorded;

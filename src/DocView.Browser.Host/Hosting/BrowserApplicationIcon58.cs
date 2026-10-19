@@ -4,7 +4,7 @@ using System.Windows.Media.Imaging;
 
 namespace DocView.Browser.Host;
 
-/// <summary>Original multi-frame archive ICO embedded by the A-owned browser project resource contract.</summary>
+/// <summary>Исходная архивная иконка ICO с несколькими размерами, встроенная ресурсами проекта браузера.</summary>
 internal static class BrowserApplicationIcon58
 {
     internal static ImageSource Source { get; } = Load();

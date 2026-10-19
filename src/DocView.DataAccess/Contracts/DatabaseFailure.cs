@@ -2,32 +2,32 @@ using DocView.Application;
 
 namespace DocView.DataAccess;
 
-/// <summary>Database failure categories understood by provider adapters without inspecting driver exceptions.</summary>
+/// <summary>Категории ошибок БД, понятные адаптерам поставщиков без разбора исключений драйвера.</summary>
 public enum DatabaseFailureKind
 {
-    /// <summary>The command or connection deadline expired.</summary>
+    /// <summary>Истёк срок команды или соединения.</summary>
     Timeout,
-    /// <summary>The server or transport was unavailable.</summary>
+    /// <summary>Сервер или транспорт недоступны.</summary>
     Unavailable,
-    /// <summary>The authenticated principal cannot perform the requested operation.</summary>
+    /// <summary>Подтверждённый пользователь не может выполнить запрошенную операцию.</summary>
     AccessDenied,
-    /// <summary>The SQL contract or server execution failed for another reason.</summary>
+    /// <summary>Контракт SQL или выполнение сервера завершились ошибкой по другой причине.</summary>
     Execution
 }
 
-/// <summary>Sanitized execution failure; raw SQL errors are not exposed as UI messages or an empty successful result.</summary>
+/// <summary>Безопасная ошибка выполнения; исходные ошибки SQL не выдаются как сообщения интерфейса и успешный пустой результат.</summary>
 public sealed class DatabaseFailureException : Exception, ISqlDiagnosticFailure
 {
-    /// <summary>Safe failure classification for the persistence adapter.</summary>
+    /// <summary>Безопасная классификация ошибки для адаптера хранения.</summary>
     public DatabaseFailureKind Kind { get; }
-    /// <summary>Links a user-visible failure to the centralized diagnostic event.</summary>
+    /// <summary>Связывает пользовательскую ошибку с централизованным диагностическим событием.</summary>
     public Guid OperationId { get; }
-    /// <summary>A commit or nontransactional write was attempted; callers must reconcile server state before considering a retry.</summary>
+    /// <summary>Предпринята фиксация или нетранзакционная запись; до рассмотрения повтора вызывающая сторона обязана сверить состояние сервера.</summary>
     public bool CommitOutcomeUnknown { get; }
     /// <inheritdoc />
     public bool SqlDiagnosticPublished { get; internal set; }
 
-    /// <summary>Records a safe category and correlation ID after the executor has processed the original database fault.</summary>
+    /// <summary>Записывает безопасную категорию и идентификатор связи после обработки исходной ошибки БД исполнителем.</summary>
     public DatabaseFailureException(DatabaseFailureKind kind, Guid operationId, bool commitOutcomeUnknown = false)
         : base($"Database operation failed ({kind}, {operationId}).")
     {

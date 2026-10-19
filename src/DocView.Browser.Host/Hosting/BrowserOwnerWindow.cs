@@ -10,7 +10,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.Host;
 
-/// <summary>Native child window for one parent-owned form. CEF callbacks publish safe protocol state, never touch DocView UI.</summary>
+/// <summary>Дочернее системное окно одной формы во владении родителя. Обработчики CEF выдают безопасное состояние протокола, не обращаясь к интерфейсу DocView.</summary>
 /// <remarks>Created by host startup on its STA. Main DocView does not perform cross-process SetParent/resize waits.
 /// Navigation is serialized by the parent; this window stores only one pending load and its exact bootstrap.</remarks>
 internal sealed class BrowserOwnerWindow:Window
@@ -52,14 +52,14 @@ internal sealed class BrowserOwnerWindow:Window
         SourceInitialized+=(_,_)=>Embed();
     }
 
-    /// <summary>Checks that the supplied native parent belongs to the exact process owning the desktop view.</summary>
+    /// <summary>Проверяет принадлежность переданного системного родителя точному процессу, владеющему представлением приложения.</summary>
     internal static void ValidateOwner(BrowserCommand command)
     {
         if(!IsWindow((IntPtr)command.ParentHandle)||GetWindowThreadProcessId((IntPtr)command.ParentHandle,out uint process)==0||
             process!=command.ParentProcessId)throw new InvalidDataException("Invalid browser parent.");
     }
 
-    /// <summary>Only the host STA performs native attachment, containing any native stall inside the owned host.</summary>
+    /// <summary>Только STA узла выполняет системное прикрепление, локализуя возможное зависание внутри принадлежащего ему процесса.</summary>
     private void Embed()
     {
         ValidateOwner(open);IntPtr handle=new WindowInteropHelper(this).Handle;
@@ -70,7 +70,7 @@ internal sealed class BrowserOwnerWindow:Window
         Resize(open.Width,open.Height);
     }
 
-    /// <summary>Consumes one already-bounded command; navigation acknowledgement is emitted only after main-frame load/error.</summary>
+    /// <summary>Принимает одну уже ограниченную команду; подтверждает переход только после загрузки или ошибки основного фрейма.</summary>
     internal void Apply(BrowserCommand command)
     {
         switch(command.Kind)
@@ -99,7 +99,7 @@ internal sealed class BrowserOwnerWindow:Window
         }
     }
 
-    /// <summary>Changes the child HWND extent in physical pixels without invoking a native method from DocView's Dispatcher.</summary>
+    /// <summary>Меняет размер дочернего HWND в физических пикселях без вызова системного метода из Dispatcher приложения DocView.</summary>
     private void Resize(int width,int height)
     {
         if(!SetWindowPos(new WindowInteropHelper(this).Handle,IntPtr.Zero,0,0,width,height,0x0004|0x0010))
@@ -111,7 +111,7 @@ internal sealed class BrowserOwnerWindow:Window
     private void NoticeBlocked(string code)=>publish(new(BrowserProtocol.Version,Guid.Empty,
         code=="RendererTerminated"?BrowserState.Failed:BrowserState.Blocked,code));
 
-    /// <summary>Bootstraps only the exact main-frame origin; fixed postMessage script contains no executable page input.</summary>
+    /// <summary>Передаёт начальные данные только точному источнику основного фрейма; постоянный сценарий postMessage не содержит исполняемого ввода страницы.</summary>
     private void OnFrameLoadEnd(object? sender,FrameLoadEndEventArgs args)
     {
         Observe("FrameLoaded", args.Frame.Url, args.Frame.IsMain, status: args.HttpStatusCode);
@@ -148,7 +148,7 @@ internal sealed class BrowserOwnerWindow:Window
             BrowserDiagnostic.Bound(address,4096),main,BrowserDiagnostic.Bound(reason,2048),status,line)));
     }
 
-    /// <summary>Accepts only bounded JSON from the actual trusted main frame; routes both channels to the same desktop session.</summary>
+    /// <summary>Принимает ограниченный JSON только фактического доверенного основного фрейма; направляет оба канала одному сеансу приложения.</summary>
     private void OnJavascriptMessage(object? sender,JavascriptMessageReceivedEventArgs args)
     {
         if(!args.Frame.IsMain||args.Message is not string json||!Uri.TryCreate(args.Frame.Url,UriKind.Absolute,out var frame))return;
@@ -169,7 +169,7 @@ internal sealed class BrowserOwnerWindow:Window
         {NoticeBlocked("InvalidSelection");}
     }
 
-    /// <summary>Posts an Application reply only to the still-current session/main frame; late replies cannot change a new draft.</summary>
+    /// <summary>Отправляет ответ приложения только всё ещё текущим сеансу и основному фрейму; поздние ответы не меняют новый черновик.</summary>
     private void DeliverSelectionReply(EmbeddedSelectionReply reply)
     {
         BrowserBootstrap? target;
@@ -184,7 +184,7 @@ internal sealed class BrowserOwnerWindow:Window
         frame.ExecuteJavaScriptAsync($"window.postMessage({payload},{JsonSerializer.Serialize(target.Origin)});");
     }
 
-    /// <summary>Releases CEF callbacks/native browser on its owning STA before Cef.Shutdown.</summary>
+    /// <summary>Освобождает обработчики CEF и браузер в их STA до Cef.Shutdown.</summary>
     internal void DisposeBrowser()
     {
         if(disposed)return;disposed=true;

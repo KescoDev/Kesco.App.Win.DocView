@@ -2,7 +2,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Application;
 
-/// <summary>Captured clean-page click for the stamp commit workflow; it grants neither write authority nor a save receipt.</summary>
+/// <summary>Зафиксированный щелчок чистой страницы для фиксации штампа; не даёт полномочий записи и квитанции сохранения.</summary>
 /// <remarks>Caller owns immutable draft bytes/pixels through completion. Application must reserve the image against
 /// unsaved edits, recheck the exact page/source review and use the guarded store. PageView records the displayed
 /// mapping only; temporary rotation cannot silently replace the stored rotation. No provisional signature ID.</remarks>

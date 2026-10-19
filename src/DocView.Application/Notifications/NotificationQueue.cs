@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Coalesces database invalidations for one asynchronous refresh consumer without polling.</summary>
+/// <summary>Объединяет уведомления БД для одного асинхронного обработчика обновления без периодического опроса.</summary>
 /// <remarks>
 /// UDP and explicit recovery events call Publish/RequestReconciliation from any thread.
 /// At most 256 distinct pending hints and one wake-up are retained; overflow becomes a full-refresh
@@ -14,7 +14,7 @@ namespace DocView.Application;
 /// </remarks>
 public sealed class NotificationQueue : IAsyncDisposable
 {
-    /// <summary>Maximum distinct hints waiting behind the active refresh.</summary>
+    /// <summary>Максимальное число различных уведомлений, ожидающих за активным обновлением.</summary>
     public const int Capacity = 256;
     // Protects the pending set, overflow flag and acceptance/shutdown boundary as one state.
     private readonly object gate = new();
@@ -28,7 +28,7 @@ public sealed class NotificationQueue : IAsyncDisposable
     private bool reconcile, stopped;
     private Task? disposal;
 
-    /// <summary>Starts an owned, idle-until-signaled consumer; the handler must honor cancellation/deadlines.</summary>
+    /// <summary>Запускает управляемый обработчик, бездействующий до сигнала; обработчик обязан соблюдать отмену и сроки.</summary>
     public NotificationQueue(Func<NotificationBatch, CancellationToken, Task> handler, ILogger<NotificationQueue> logger)
     {
         this.handler = handler ?? throw new ArgumentNullException(nameof(handler));
@@ -36,7 +36,7 @@ public sealed class NotificationQueue : IAsyncDisposable
         consumer = Task.Run(ConsumeAsync);
     }
 
-    /// <summary>Nonblocking producer entry point; duplicates coalesce and overflow requests reconciliation.</summary>
+    /// <summary>Неблокирующая точка приёма уведомлений; дубликаты объединяются, переполнение запрашивает сверку.</summary>
     /// <returns>False after shutdown; true means accepted as a hint or full-refresh requirement.</returns>
     public bool Publish(DatabaseNotification notification)
     {
@@ -54,7 +54,7 @@ public sealed class NotificationQueue : IAsyncDisposable
         }
     }
 
-    /// <summary>Schedules an authoritative refresh after an explicit reconnect/resume/manual recovery event.</summary>
+    /// <summary>Планирует обновление по достоверным данным после явного переподключения, возобновления или ручного восстановления.</summary>
     public bool RequestReconciliation()
     {
         lock (gate)
@@ -98,7 +98,7 @@ public sealed class NotificationQueue : IAsyncDisposable
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
 
-    /// <summary>Stops accepting hints, cancels the active read and awaits its completion; pending reads are discarded.</summary>
+    /// <summary>Прекращает приём уведомлений, отменяет активное чтение и ожидает его; ожидающие чтения отбрасываются.</summary>
     public ValueTask DisposeAsync()
     {
         lock (gate) return new(disposal ??= DisposeCoreAsync());

@@ -2,9 +2,9 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Optional source folder navigation; file-list and held-read capabilities remain separate.</summary>
+/// <summary>Необязательная навигация по папкам источника; список файлов и удерживаемое чтение остаются отдельными возможностями.</summary>
 public interface IIncomingFolderBrowser
 {
-    /// <summary>Lists only one bounded immediate-child page, without recursive filesystem traversal.</summary>
+    /// <summary>Перечисляет одну ограниченную страницу непосредственных потомков без рекурсивного обхода файловой системы.</summary>
     ValueTask<IncomingDirectoryPage> ReadDirectoriesAsync(string? continuation, CancellationToken token);
 }

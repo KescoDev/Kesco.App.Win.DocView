@@ -3,7 +3,7 @@ using System.Data;
 
 namespace DocView.DataAccess;
 
-/// <summary>Executes an original stored procedure as a nonquery without introducing a client transaction.</summary>
+/// <summary>Выполняет исходную хранимую процедуру без набора результатов и без добавления клиентской транзакции.</summary>
 /// <remarks>Used by source-compatible persistence adapters that need Output/InputOutput/ReturnValue observations.
 /// The executor owns the pooled connection and command; callers own the awaited task and immutable descriptors.
 /// Calls may overlap, have a finite open/execution deadline and never retry. No SQL wrapper or row projection is
@@ -11,7 +11,7 @@ namespace DocView.DataAccess;
 /// preserves observed parameter values, which may still equal their initial inputs and do not prove completion.</remarks>
 public interface INonQueryDatabaseExecutor : IDatabaseExecutor
 {
-    /// <summary>Runs one exact RPC and returns affected rows and unconverted output observations after completion.</summary>
+    /// <summary>Выполняет точный RPC и после завершения возвращает затронутые строки и непреобразованные наблюдения выходных параметров.</summary>
     /// <param name="operationName">Stable reviewed diagnostic name; never user content or SQL.</param>
     /// <param name="procedureName">Original stored procedure name owned by the SQL Server persistence adapter.</param>
     /// <param name="parameters">Exact scalar wire descriptors; absent optional parameters remain absent.</param>
@@ -22,28 +22,28 @@ public interface INonQueryDatabaseExecutor : IDatabaseExecutor
         ImmutableArray<DatabaseProcedureParameter> parameters, CancellationToken token);
 }
 
-/// <summary>Immutable scalar ADO.NET parameter description with no implicit Unicode, size or NULL conversion.</summary>
+/// <summary>Неизменное описание скалярного параметра ADO.NET без неявного преобразования Unicode, размера и NULL.</summary>
 /// <remarks>Only immutable scalar values used by the legacy wrappers are accepted. Null is an explicit SQL NULL,
 /// not an omitted parameter. A null Size/Precision/Scale leaves the corresponding SqlParameter property unset,
 /// preserving original driver inference. This data is private execution input and must never enter diagnostics.</remarks>
 public sealed class DatabaseProcedureParameter
 {
-    /// <summary>Original named parameter including its @ prefix.</summary>
+    /// <summary>Исходное имя параметра с префиксом @.</summary>
     public string Name { get; }
-    /// <summary>Original SQL Server wire type, independent of the stored procedure's declared conversion.</summary>
+    /// <summary>Исходный передаваемый тип SQL Server, независимый от объявленного преобразования хранимой процедуры.</summary>
     public SqlDbType Type { get; }
-    /// <summary>Original direction; InputOutput does not imply that the server returned a changed value.</summary>
+    /// <summary>Исходное направление; InputOutput не означает возврата изменённого значения сервером.</summary>
     public ParameterDirection Direction { get; }
-    /// <summary>Immutable scalar input, including DBNull for explicit SQL NULL.</summary>
+    /// <summary>Неизменный скалярный ввод, включая DBNull для явного SQL NULL.</summary>
     public object Value { get; }
-    /// <summary>Explicit size only when the original wrapper sets one; null preserves driver inference.</summary>
+    /// <summary>Явный размер только при задании исходной оболочкой; null сохраняет определение драйвером.</summary>
     public int? Size { get; }
-    /// <summary>Explicit numeric precision, otherwise the driver default remains untouched.</summary>
+    /// <summary>Явная числовая точность; иначе значение драйвера по умолчанию не меняется.</summary>
     public byte? Precision { get; }
-    /// <summary>Explicit numeric scale, otherwise the driver default remains untouched.</summary>
+    /// <summary>Явный числовой масштаб; иначе значение драйвера по умолчанию не меняется.</summary>
     public byte? Scale { get; }
 
-    /// <summary>Captures one original scalar parameter without normalizing its name, type or value.</summary>
+    /// <summary>Фиксирует один исходный скалярный параметр без нормализации имени, типа и значения.</summary>
     public DatabaseProcedureParameter(string name, SqlDbType type, object? value,
         ParameterDirection direction = ParameterDirection.Input, int? size = null, byte? precision = null, byte? scale = null)
     {
@@ -58,37 +58,37 @@ public sealed class DatabaseProcedureParameter
         Size = size; Precision = precision; Scale = scale;
     }
 
-    /// <summary>Prevents accidental scalar-value disclosure through default object formatting.</summary>
+    /// <summary>Предотвращает случайное раскрытие скалярного значения стандартным форматированием объекта.</summary>
     public override string ToString() => nameof(DatabaseProcedureParameter);
 }
 
-/// <summary>Unconverted driver value observed before command disposal, including SQL NULL.</summary>
+/// <summary>Непреобразованное значение драйвера, наблюдаемое до освобождения команды, включая SQL NULL.</summary>
 /// <remarks>Persistence alone interprets it. A value on failure can be an unchanged input, not a new receipt.
 /// Output values are sensitive execution data, never diagnostic fields or proof that a file operation succeeded.</remarks>
 public sealed class DatabaseParameterObservation(string name, object? value)
 {
-    /// <summary>Original output parameter name.</summary>
+    /// <summary>Исходное имя выходного параметра.</summary>
     public string Name { get; } = name;
-    /// <summary>Exact driver observation; no trimming, ID coercion or NULL-to-zero mapping.</summary>
+    /// <summary>Точное наблюдение драйвера без удаления пробелов, принудительного приведения идентификатора и замены NULL нулём.</summary>
     public object? Value { get; } = value;
-    /// <summary>Default formatting excludes the observed value.</summary>
+    /// <summary>Стандартное форматирование исключает наблюдаемое значение.</summary>
     public override string ToString() => nameof(DatabaseParameterObservation);
 }
 
-/// <summary>Successful ExecuteNonQuery result; NOCOUNT's affected-row value -1 is not a failed operation.</summary>
+/// <summary>Успешный результат ExecuteNonQuery; значение затронутых строк -1 при NOCOUNT не означает ошибку операции.</summary>
 public sealed class DatabaseNonQueryResult(Guid operationId, int affectedRows, ImmutableArray<DatabaseParameterObservation> outputs)
 {
-    /// <summary>Diagnostic correlation created by the executor, without SQL or parameter values.</summary>
+    /// <summary>Диагностическая связь, созданная исполнителем, без SQL и значений параметров.</summary>
     public Guid OperationId { get; } = operationId;
-    /// <summary>Original driver row-count result, unmodified.</summary>
+    /// <summary>Исходное неизменённое число строк драйвера.</summary>
     public int AffectedRows { get; } = affectedRows;
-    /// <summary>Output/InputOutput/ReturnValue observations captured after all RPC results were consumed.</summary>
+    /// <summary>Наблюдения Output, InputOutput и ReturnValue, зафиксированные после получения всех результатов RPC.</summary>
     public ImmutableArray<DatabaseParameterObservation> Outputs { get; } = outputs;
-    /// <summary>Default formatting excludes all output values.</summary>
+    /// <summary>Стандартное форматирование исключает все выходные значения.</summary>
     public override string ToString() => nameof(DatabaseNonQueryResult);
 }
 
-/// <summary>Sanitized failed nonquery with observed outputs retained for exact-identity reconciliation.</summary>
+/// <summary>Безопасная ошибка команды без набора результатов с сохранением выходных наблюдений для сверки точных идентификаторов.</summary>
 /// <remarks>No driver message, connection string, SQL or inner exception escapes the execution boundary.
 /// DispatchAttempted is conservative: it is set before entering ExecuteNonQueryAsync, not a confirmed commit.</remarks>
 public sealed class DatabaseNonQueryException(DatabaseFailureException failure, ImmutableArray<DatabaseParameterObservation> outputs) :
@@ -96,21 +96,21 @@ public sealed class DatabaseNonQueryException(DatabaseFailureException failure, 
 {
     /// <inheritdoc />
     public bool SqlDiagnosticPublished=>Failure.SqlDiagnosticPublished;
-    /// <summary>Safe category/correlation and possible effects, as for other DataAccess failures.</summary>
+    /// <summary>Безопасные категория, связь и возможные последствия, как у остальных ошибок DataAccess.</summary>
     public DatabaseFailureException Failure { get; } = failure;
-    /// <summary>Observed outputs; absent or unchanged values never become invented returned identities.</summary>
+    /// <summary>Наблюдаемые выходные значения; отсутствие и неизменность не превращаются в выдуманные возвращённые идентификаторы.</summary>
     public ImmutableArray<DatabaseParameterObservation> Outputs { get; } = outputs;
 }
 
-/// <summary>Caller cancellation preserving nonquery observations without claiming that server effects were rolled back.</summary>
+/// <summary>Отмена вызывающей стороны с сохранением наблюдений команды без утверждения об откате серверных последствий.</summary>
 public sealed class DatabaseNonQueryCanceledException(Guid operationId, bool dispatchAttempted,
     ImmutableArray<DatabaseParameterObservation> outputs, CancellationToken token) :
     OperationCanceledException("Original database nonquery was cancelled.", token)
 {
-    /// <summary>Safe correlation of the cancelled execution.</summary>
+    /// <summary>Безопасная связь отменённого выполнения.</summary>
     public Guid OperationId { get; } = operationId;
-    /// <summary>The driver execution was entered; server effects may have occurred.</summary>
+    /// <summary>Выполнение драйвера началось; серверные последствия возможны.</summary>
     public bool DispatchAttempted { get; } = dispatchAttempted;
-    /// <summary>Observed output values before disposal, without a successful-RPC claim.</summary>
+    /// <summary>Наблюдаемые выходные значения до освобождения, без утверждения об успешном RPC.</summary>
     public ImmutableArray<DatabaseParameterObservation> Outputs { get; } = outputs;
 }

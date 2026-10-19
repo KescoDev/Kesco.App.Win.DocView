@@ -5,7 +5,7 @@ using Microsoft.SqlServer.TransactSql.ScriptDom;
 
 namespace DocView.DataAccess;
 
-/// <summary>Readable SQL for source maintenance and the actual server command, with unchanged SQL tokens.</summary>
+/// <summary>Человекочитаемый SQL для сопровождения исходников и фактической серверной команды с неизменными лексемами SQL.</summary>
 public static class SqlTextFormatting
 {
     internal static void PrepareCommand(IDbCommand command)
@@ -33,7 +33,7 @@ public static class SqlTextFormatting
         };
     });
 
-    /// <summary>Formats text batches; stored procedure names and other command types remain unchanged.</summary>
+    /// <summary>Форматирует текстовые команды; имена хранимых процедур и другие виды команд не меняет.</summary>
     public static string Format(string sql, CommandType type = CommandType.Text)
     {
         if (type != CommandType.Text || string.IsNullOrWhiteSpace(sql)) return sql;

@@ -2,80 +2,80 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Source style identities for local display preferences; these are not authorization contexts.</summary>
+/// <summary>Идентификаторы стиля источника для локальных настроек отображения; не контексты полномочий.</summary>
 public enum DocumentListStyle
 {
-    /// <summary>Own or substituted Work list.</summary>
+    /// <summary>Собственный или замещаемый список Work.</summary>
     Work,
-    /// <summary>Shared Work list with its own source style.</summary>
+    /// <summary>Общий список Work с собственным исходным стилем.</summary>
     SharedWork,
-    /// <summary>Full-access Work style, connected by its later integration stage.</summary>
+    /// <summary>Стиль Work с полным доступом.</summary>
     FullAccessWork,
-    /// <summary>Persisted Found membership.</summary>
+    /// <summary>Сохранённая принадлежность Found.</summary>
     Found,
-    /// <summary>Direct saved-query results.</summary>
+    /// <summary>Результаты прямого выполнения сохранённого запроса.</summary>
     SavedQuery,
-    /// <summary>Grouped archive catalog.</summary>
+    /// <summary>Сгруппированный архивный каталог.</summary>
     Catalog,
-    /// <summary>Pinned or independently opened document links.</summary>
+    /// <summary>Ссылки закреплённых или независимо открытых документов.</summary>
     Document,
-    /// <summary>Incoming fax list, connected in B15.</summary>
+    /// <summary>Список входящих факсов.</summary>
     IncomingFax,
-    /// <summary>Outgoing fax list, connected in B15.</summary>
+    /// <summary>Список исходящих факсов.</summary>
     OutgoingFax,
-    /// <summary>Local disk images, connected in B16.</summary>
+    /// <summary>Изображения локального диска.</summary>
     DiskImages,
-    /// <summary>Mail workspace, connected in B18.</summary>
+    /// <summary>Почтовая рабочая область.</summary>
     Mail
 }
 
-/// <summary>Portable persisted column identity, width, position and visibility; no WPF objects.</summary>
+/// <summary>Переносимые сохранённые идентичность, ширина, позиция и видимость столбца без объектов WPF.</summary>
 public sealed record DocumentColumnPreference(DocumentSortField Field, int Position, double Width, bool Visible);
 
-/// <summary>Source-style list profile, shared by folders of the same style.</summary>
+/// <summary>Профиль списка по исходному стилю, общий для папок одного стиля.</summary>
 public sealed record DocumentListProfile(DocumentListStyle Style, DocumentSort Sort, IReadOnlyList<DocumentColumnPreference> Columns);
 
-/// <summary>Source InfoGrid placement and explicit manually resized tracks; main-window default stays maximized.</summary>
+/// <summary>Исходное размещение InfoGrid и явно изменённые вручную размеры; основное окно по умолчанию остаётся развёрнутым.</summary>
 public sealed record WorkspaceLayoutPreference(int MessagePlacement = 0, bool MessagesVisible = true,
     double LeftFraction = .25, double TreeHeight = 183, double ListMessageHeight = 48,
     double SideMessageWidth = 160, double BottomMessageHeight = 120, WorkspaceWindowPlacement? Window = null,
     int SubWindowMessagePlacement = 0, bool ShowPagesPanel = true)
 {
-    /// <summary>Source passive message read precedes image loading; no write or read mark is implied.</summary>
+    /// <summary>Исходное пассивное чтение сообщения предшествует загрузке изображения; запись и отметка прочтения не подразумеваются.</summary>
     public bool LoadMessagesFirst { get; init; }
-    /// <summary>Default electronic variant on the next document, never an automatic context reopen.</summary>
+    /// <summary>Электронный вариант по умолчанию для следующего документа, без автоматического повторного открытия контекста.</summary>
     public bool ShowWebPanel { get; init; }
-    /// <summary>Local TIFF annotation command bar, independent of rendered annotation visibility.</summary>
+    /// <summary>Локальная панель команд аннотаций TIFF, независимая от видимости отрисованных аннотаций.</summary>
     public bool ShowNoteBar { get; init; }
-    /// <summary>Original General.PersonMessage default, consumed by the message-recipient workflow.</summary>
+    /// <summary>Исходное значение General.PersonMessage по умолчанию для выбора получателей сообщения.</summary>
     public bool PersonMessage { get; init; } = true;
-    /// <summary>Original General.CatchScan barcode/launch opt-in, never automatic physical scanner activation.</summary>
+    /// <summary>Исходный явный выбор General.CatchScan для штрихкодов и запуска; не автоматическая активация физического сканера.</summary>
     public bool CatchBarcode { get; init; }
-    /// <summary>Original General.MaxSearchResults callback refinement threshold; pagination remains independently bounded.</summary>
+    /// <summary>Исходный порог уточнения обратного вызова General.MaxSearchResults; разбиение на страницы ограничивается отдельно.</summary>
     public int MaximumSearchResults { get; init; } = 500;
 }
 
-/// <summary>Logical main-window restore bounds; geometry never authorizes reopening a document or context.</summary>
+/// <summary>Логические границы восстановления основного окна; геометрия не разрешает повторное открытие документа и контекста.</summary>
 public sealed record WorkspaceWindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
 
-/// <summary>Immutable local preference snapshot, separate from catalog's existing transactional DB settings.</summary>
+/// <summary>Неизменный снимок локальных настроек, отдельный от существующих транзакционных настроек каталога в БД.</summary>
 public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles,
     DocumentLinkDisplayPreference? Links = null)
 {
-    /// <summary>One successful main viewport; contains no path or authorization context and never opens a document.</summary>
+    /// <summary>Одна успешная видимая область основного окна; не содержит пути и контекста полномочий и не открывает документ.</summary>
     public LastImageViewport? LastViewport { get; init; }
-    /// <summary>Single main document-list profile. Historic profiles remain available for migration and service views.</summary>
+    /// <summary>Единый профиль основного списка документов. Исторические профили доступны для переноса и служебных представлений.</summary>
     public DocumentListProfile? UnifiedProfile { get; init; }
-    /// <summary>Preserves the original two-argument public constructor for existing callers.</summary>
+    /// <summary>Сохраняет исходный открытый конструктор с двумя аргументами для существующих вызовов.</summary>
     public WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layout, IReadOnlyList<DocumentListProfile> Profiles)
         : this(Layout, Profiles, null) { }
-    /// <summary>Preserves the original two-value positional deconstruction.</summary>
+    /// <summary>Сохраняет исходное позиционное разложение на два значения.</summary>
     public void Deconstruct(out WorkspaceLayoutPreference layout, out IReadOnlyList<DocumentListProfile> profiles)
     { layout = Layout; profiles = Profiles; }
-    /// <summary>Clean source-shaped defaults for first launch and isolated demo scenarios.</summary>
+    /// <summary>Чистые значения по исходным правилам для первого запуска и изолированных демонстрационных сценариев.</summary>
     public static WorkspaceDisplayPreferences Default { get; } = new(new(), []);
 
-    /// <summary>Returns source default columns without eagerly creating any visual containers.</summary>
+    /// <summary>Возвращает исходные столбцы по умолчанию без предварительного создания визуальных контейнеров.</summary>
     public static DocumentListProfile DefaultProfile(DocumentListStyle style) => new(style, DocumentSort.Default,
         Array.AsReadOnly(new[]
         {
@@ -85,7 +85,7 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
             new(DocumentSortField.Description,7,220,true),new(DocumentSortField.DocumentId,8,80,true)
         }));
 
-    /// <summary>Rejects corrupt or unbounded local data before it reaches layout or provider ordering.</summary>
+    /// <summary>Отклоняет повреждённые локальные данные и превышение ограничений до передачи компоновке и сортировке поставщика.</summary>
     public void Validate()
     {
         LastViewport?.Validate();
@@ -109,13 +109,13 @@ public sealed record WorkspaceDisplayPreferences(WorkspaceLayoutPreference Layou
     private static bool Valid(double value,double min,double max)=>double.IsFinite(value)&&value>=min&&value<=max;
 }
 
-/// <summary>Local display persistence port used by one workspace; contains no DB, OS or presentation contracts.</summary>
+/// <summary>Интерфейс локального хранения отображения одной рабочей области; не содержит контрактов БД, ОС и представления.</summary>
 /// <remarks>Callers own/await operations and serialize writes. Implementations apply finite I/O deadlines,
 /// atomic replacement and bounded reading. Missing file returns Default; invalid data is an explicit failure.</remarks>
 public interface IWorkspaceDisplayStore
 {
-    /// <summary>Reads the OS-user/source profile snapshot without altering catalog DB settings.</summary>
+    /// <summary>Читает снимок профиля пользователя ОС и источника, не меняя настройки каталога в БД.</summary>
     Task<WorkspaceDisplayPreferences> ReadAsync(CancellationToken token);
-    /// <summary>Atomically stores a validated immutable snapshot; cancellation before replace preserves the old file.</summary>
+    /// <summary>Атомарно сохраняет проверенный неизменный снимок; отмена до замены сохраняет старый файл.</summary>
     Task WriteAsync(WorkspaceDisplayPreferences preferences, CancellationToken token);
 }

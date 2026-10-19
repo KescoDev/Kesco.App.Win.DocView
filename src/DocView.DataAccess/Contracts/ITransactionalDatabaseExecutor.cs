@@ -2,10 +2,10 @@ using System.Data;
 
 namespace DocView.DataAccess;
 
-/// <summary>Explicit write boundary; providers supply SQL while DataAccess owns connections, transactions and errors.</summary>
+/// <summary>Явная граница записи; поставщики задают SQL, DataAccess владеет соединениями, транзакциями и ошибками.</summary>
 public interface ITransactionalDatabaseExecutor : IDatabaseExecutor
 {
-    /// <summary>Materializes one bounded result set and commits its batch atomically in a ReadCommitted transaction.</summary>
+    /// <summary>Создаёт один ограниченный набор результатов и атомарно фиксирует его команды в транзакции ReadCommitted.</summary>
     /// <remarks>
     /// Calls may overlap on separate connections; the provider supplies any stronger SQL locks needed by its invariant.
     /// Cancellation before commit rolls back; a commit/transport failure can leave the outcome unknown.

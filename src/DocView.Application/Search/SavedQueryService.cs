@@ -4,50 +4,50 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Current-operator saved-query persistence port with original independent save/rename/delete commands.</summary>
+/// <summary>Интерфейс хранения запросов текущего оператора с исходными независимыми командами сохранения, переименования и удаления.</summary>
 public interface ISavedQueryStore
 {
-    /// <summary>Reads names only, ordered by name/ID, with a bounded look-ahead row.</summary>
+    /// <summary>Читает только названия в порядке имени и идентификатора с ограниченной дополнительной строкой проверки продолжения.</summary>
     Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token);
-    /// <summary>Reads original bounded XML for one authorized query; null means inaccessible/missing.</summary>
+    /// <summary>Читает исходный ограниченный XML одного разрешённого запроса; null означает недоступность или отсутствие.</summary>
     Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token);
-    /// <summary>Preserves original save/rename column sets and conflict order; partial effects require reconciliation, never retries.</summary>
+    /// <summary>Сохраняет исходные наборы столбцов сохранения и переименования и порядок конфликтов; частичные последствия требуют сверки, а не повторов.</summary>
     Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token);
-    /// <summary>Deletes only an unchanged authorized snapshot; never deletes documents or found results.</summary>
+    /// <summary>Удаляет только неизменный разрешённый снимок; документы и найденные результаты не удаляет.</summary>
     Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token);
 }
 
-/// <summary>Safe saved-query persistence failure without SQL, names, XML or connection details.</summary>
+/// <summary>Безопасная ошибка сохранения запросов без SQL, имён, XML и подробностей соединения.</summary>
 public sealed class SavedQueryException(Guid operationId, bool commitOutcomeUnknown,
     SavedQueryConfirmedSteps confirmedSteps = SavedQueryConfirmedSteps.None, int? confirmedSourceId = null)
     : Exception("Не удалось выполнить операцию с сохранённым запросом. Обновите список перед повтором.")
 {
-    /// <summary>Correlation with DataAccess diagnostics.</summary>
+    /// <summary>Связь с диагностикой DataAccess.</summary>
     public Guid OperationId { get; } = operationId;
-    /// <summary>A failed response may follow a committed write; read reconciliation is required.</summary>
+    /// <summary>Ошибка ответа возможна после фиксации записи; требуется сверка чтением.</summary>
     public bool CommitOutcomeUnknown { get; } = commitOutcomeUnknown;
-    /// <summary>Earlier separately completed commands; later failure does not roll them back.</summary>
+    /// <summary>Ранее отдельно завершённые команды; последующая ошибка не откатывает их.</summary>
     public SavedQueryConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
-    /// <summary>Actual source ID only after observed original save/rename completion; never a guessed new identity.</summary>
+    /// <summary>Фактический исходный идентификатор только после наблюдаемого завершения исходного сохранения или переименования; новый идентификатор не угадывается.</summary>
     public int? ConfirmedSourceId { get; } = confirmedSourceId;
 }
 
-/// <summary>Cancelled native saved-query operation retaining earlier effects and possible dispatch uncertainty.</summary>
+/// <summary>Отменённая реальная операция сохранённого запроса с удержанием ранних последствий и возможной неопределённости отправки.</summary>
 /// <remarks>No names/XML/provider messages. The caller must refresh instead of retrying or claiming rollback.</remarks>
 public sealed class SavedQueryCanceledException(Guid operationId, bool outcomeUnknown, SavedQueryConfirmedSteps confirmedSteps,
     int? confirmedSourceId, CancellationToken token) : OperationCanceledException("Saved-query operation was cancelled; refresh required.", token)
 {
-    /// <summary>Safe correlation for the cancelled operation.</summary>
+    /// <summary>Безопасная ссылка связи отменённой операции.</summary>
     public Guid OperationId { get; } = operationId;
-    /// <summary>A dispatched independent mutation may have completed.</summary>
+    /// <summary>Отправленное независимое изменение могло завершиться.</summary>
     public bool OutcomeUnknown { get; } = outcomeUnknown;
-    /// <summary>Confirmed earlier mutations survive cancellation of the later step.</summary>
+    /// <summary>Подтверждённые ранние изменения сохраняются при отмене следующего шага.</summary>
     public SavedQueryConfirmedSteps ConfirmedSteps { get; } = confirmedSteps;
-    /// <summary>Actual observed source ID, if the source command completed before cancellation.</summary>
+    /// <summary>Фактический наблюдаемый исходный идентификатор, если исходная команда завершилась до отмены.</summary>
     public int? ConfirmedSourceId { get; } = confirmedSourceId;
 }
 
-/// <summary>B08 save/load/rename/delete workflows; UI owns serialization and explicit overwrite confirmation.</summary>
+/// <summary>Операции сохранения, загрузки, переименования и удаления; интерфейс отвечает за сериализацию и явное подтверждение перезаписи.</summary>
 /// <remarks>Captures no WPF context. One active call and sixteen waiting share a 30-second queue/dependency deadline, propagated cancellation
 /// and safe timing logs. The caller awaits tasks and reconciles after uncertain writes. Raw source XML is retained.</remarks>
 public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAdapter adapter, ILogger<SavedQueryService> logger)
@@ -55,7 +55,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
     // Serializes this session's saved-query commands in bounded async ownership, replacing client employee-row locks.
     private readonly SemaphoreSlim gate = new(1, 1);
     private int waiting;
-    /// <summary>Reads lazy names; rejects oversized/duplicate pages before publishing them to a UI.</summary>
+    /// <summary>Отложенно читает названия; отклоняет чрезмерные и дублирующиеся страницы до передачи интерфейсу.</summary>
     public Task<SavedQueryPage> ListAsync(PageRequest page, CancellationToken token) => Run("SavedQuery.List", async ct =>
     {
         var result = await store.ListAsync(page, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
@@ -63,7 +63,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
             throw new InvalidDataException("Invalid saved-query page.");
         return result;
     }, token);
-    /// <summary>Fetches a selected query's original XML without repairing or automatically executing it.</summary>
+    /// <summary>Получает исходный XML выбранного запроса без исправления и автоматического выполнения.</summary>
     public Task<SavedQuerySnapshot?> ReadAsync(int id, CancellationToken token)
     {
         if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id));
@@ -75,7 +75,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
             return result;
         }, token);
     }
-    /// <summary>Validates the bounded XML envelope off the UI thread; reviewable criterion errors do not prevent preserving the query.</summary>
+    /// <summary>Проверяет ограниченную XML-оболочку вне потока интерфейса; доступные для проверки ошибки критериев не мешают сохранить запрос.</summary>
     public Task<SavedQueryReceipt> SaveAsync(SavedQueryWrite request, CancellationToken token) => Run("SavedQuery.Save", async ct =>
     {
         if (!request.RenameOnly)
@@ -85,14 +85,14 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
         }
         return ValidateReceipt(await store.SaveAsync(request, ct).ConfigureAwait(false));
     }, token);
-    /// <summary>Deletes the explicitly confirmed captured snapshot without retrying or touching its former results.</summary>
+    /// <summary>Удаляет явно подтверждённый зафиксированный снимок без повторения и изменения его прежних результатов.</summary>
     public Task<SavedQueryReceipt> DeleteAsync(SavedQuerySnapshot expected, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(expected);
         if (expected.Id <= 0 || expected.Xml.Length > 262144) throw new ArgumentException("Invalid saved query.");
         return Run("SavedQuery.Delete", async ct => ValidateReceipt(await store.DeleteAsync(expected, ct).ConfigureAwait(false)), token);
     }
-    /// <summary>Rejects malformed provider receipts before accepting a committed identity or overwrite snapshot.</summary>
+    /// <summary>Отклоняет неверные квитанции поставщика до принятия зафиксированного идентификатора и снимка перезаписи.</summary>
     private static SavedQueryReceipt ValidateReceipt(SavedQueryReceipt receipt)
     {
         if (!Enum.IsDefined(receipt.Outcome) || receipt.Outcome == SavedQueryOutcome.Completed && receipt.Id is not > 0 ||
@@ -102,7 +102,7 @@ public sealed class SavedQueryService(ISavedQueryStore store, ILegacySearchXmlAd
         if (receipt.Conflict is { } conflict) _ = new SavedQueryWrite(conflict.Name, conflict.Xml, conflict);
         return receipt;
     }
-    /// <summary>Owns the deadline and observes failures/cancellation, logging only operation identity/type and duration.</summary>
+    /// <summary>Управляет сроком и наблюдает ошибки и отмену, записывая только идентификатор и тип операции и длительность.</summary>
     private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         if (Interlocked.Increment(ref waiting) > 17)

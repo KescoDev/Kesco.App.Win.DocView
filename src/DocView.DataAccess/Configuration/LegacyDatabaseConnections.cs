@@ -5,65 +5,65 @@ using DocView.Application;
 
 namespace DocView.DataAccess;
 
-/// <summary>Independent legacy connection roles; never inferred from a neighbouring catalogue.</summary>
+/// <summary>Независимые прежние роли соединений; не выводятся из соседней базы.</summary>
 public enum LegacyDatabaseRole
 {
-    /// <summary>DS_user.</summary>
+    /// <summary>Подключение DS_user.</summary>
     Users,
-    /// <summary>DS_doc.</summary>
+    /// <summary>Подключение DS_doc.</summary>
     Documents,
-    /// <summary>DS_person.</summary>
+    /// <summary>Подключение DS_person.</summary>
     Persons,
-    /// <summary>DS_buh.</summary>
+    /// <summary>Подключение DS_buh.</summary>
     Accounting
 }
-/// <summary>Safe provenance without a connection value.</summary>
+/// <summary>Безопасное происхождение без значения соединения.</summary>
 public enum DatabaseConfigurationSource
 {
-    /// <summary>Current operator's SOFTWARE Kesco registry value.</summary>
+    /// <summary>Значение реестра SOFTWARE Kesco текущего оператора.</summary>
     HKCU,
-    /// <summary>Inherited process environment, only after registry absence.</summary>
+    /// <summary>Унаследованное окружение процесса, используемое только при отсутствии значения реестра.</summary>
     Environment,
-    /// <summary>Neither source contains this exact key.</summary>
+    /// <summary>Оба источника не содержат точного ключа.</summary>
     Missing
 }
 
-/// <summary>Read-only ports distinguish missing values from invalid values and access errors.</summary>
+/// <summary>Интерфейсы чтения различают отсутствие, неверные значения и ошибки доступа.</summary>
 public interface ILegacyDatabaseConfigurationSource
 {
-    /// <summary>Returns absence explicitly; invalid type/access errors are not absence.</summary>
+    /// <summary>Явно возвращает отсутствие; неверный тип и ошибка доступа отсутствием не считаются.</summary>
     (bool Exists, object? Value) ReadRegistry(string key);
-    /// <summary>Reads only the exact key from the current process.</summary>
+    /// <summary>Читает только точный ключ текущего процесса.</summary>
     string? ReadEnvironment(string key);
 }
 
-/// <summary>Neither the original value nor parser exceptions are retained.</summary>
+/// <summary>Исходное значение и исключения разбора не удерживаются.</summary>
 public sealed class DatabaseConfigurationException(string key, string code) : Exception($"{key}: {code}")
 {
-    /// <summary>Legacy key, excluding its value.</summary>
+    /// <summary>Прежний ключ без его значения.</summary>
     public string Key { get; } = key;
-    /// <summary>Stable configuration issue.</summary>
+    /// <summary>Постоянная проблема конфигурации.</summary>
     public string Code { get; } = code;
 }
 
-/// <summary>Resolved immutable value; no public serialization or automatic network access.</summary>
+/// <summary>Определённое неизменное значение без общедоступной сериализации и автоматического сетевого доступа.</summary>
 public sealed class LegacyDatabaseConnection
 {
     private readonly string? connectionString;
-    /// <summary>Consumer role.</summary>
+    /// <summary>Роль потребителя.</summary>
     public LegacyDatabaseRole Role { get; }
-    /// <summary>Exact legacy parameter name.</summary>
+    /// <summary>Точное прежнее имя параметра.</summary>
     public string Key => LegacyDatabaseConnections.KeyFor(Role);
-    /// <summary>Safe source provenance.</summary>
+    /// <summary>Безопасное происхождение источника.</summary>
     public DatabaseConfigurationSource Source { get; }
-    /// <summary>False only when both sources lack the key.</summary>
+    /// <summary>False, только если ключ отсутствует в обоих источниках.</summary>
     public bool Configured => Source != DatabaseConfigurationSource.Missing;
     internal LegacyDatabaseConnection(LegacyDatabaseRole role, DatabaseConfigurationSource source, string? value)
     { Role = role; Source = source; connectionString = value; }
     internal string RequiredValue() => connectionString ?? throw new DatabaseConfigurationException(Key, "Missing");
     /// <inheritdoc />
     public override string ToString() => $"{Key}: {Source}";
-    /// <summary>No connection is opened. Documents alone uses legacy TestConnection/wsid at product execution.</summary>
+    /// <summary>Соединение не открывается. Только база документов использует прежние TestConnection и wsid при рабочем выполнении.</summary>
     public SqlDatabaseExecutor CreateExecutor(ILogger<SqlDatabaseExecutor> logger, bool readOnlyMetadataProbe = false, ISqlDiagnosticPublisher? diagnostics = null, IManagementDiagnostics? management = null)
     {
         string value = RequiredValue(); var builder = new SqlConnectionStringBuilder(value);
@@ -74,21 +74,21 @@ public sealed class LegacyDatabaseConnection
     }
 }
 
-/// <summary>Per-key HKCU -> inherited process environment. No aliases, catalogue derivation or network I/O.</summary>
+/// <summary>Для каждого ключа: HKCU, затем унаследованное окружение процесса. Без псевдонимов, вывода базы и сетевого ввода-вывода.</summary>
 public sealed class LegacyDatabaseConnections
 {
     private readonly IReadOnlyDictionary<LegacyDatabaseRole, LegacyDatabaseConnection> values;
-    /// <summary>Explicit role lookup; missing roles never substitute Documents.</summary>
+    /// <summary>Явный поиск роли; отсутствующая роль не заменяется Documents.</summary>
     public LegacyDatabaseConnection this[LegacyDatabaseRole role] => values[role];
     private LegacyDatabaseConnections(Dictionary<LegacyDatabaseRole, LegacyDatabaseConnection> values) => this.values = values;
-    /// <summary>Authoritative legacy role/key registry.</summary>
+    /// <summary>Достоверный реестр прежних ролей и ключей.</summary>
     public static string KeyFor(LegacyDatabaseRole role) => role switch
     {
         LegacyDatabaseRole.Users => "DS_user", LegacyDatabaseRole.Documents => "DS_doc",
         LegacyDatabaseRole.Persons => "DS_person", LegacyDatabaseRole.Accounting => "DS_buh",
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
-    /// <summary>Resolves all keys independently, without connecting or changing sources.</summary>
+    /// <summary>Независимо определяет все ключи без подключения и изменения источников.</summary>
     public static LegacyDatabaseConnections Resolve(ILegacyDatabaseConfigurationSource? source = null)
     {
         source ??= new CurrentUserSource();
@@ -96,7 +96,7 @@ public sealed class LegacyDatabaseConnections
         foreach (var role in Enum.GetValues<LegacyDatabaseRole>()) result.Add(role, Resolve(role, source));
         return new(result);
     }
-    /// <summary>Resolves one key; invalid registry values never fall through to environment.</summary>
+    /// <summary>Определяет один ключ; неверное значение реестра не заменяется значением окружения.</summary>
     public static LegacyDatabaseConnection Resolve(LegacyDatabaseRole role, ILegacyDatabaseConfigurationSource? source = null)
     {
         source ??= new CurrentUserSource(); string key = KeyFor(role);

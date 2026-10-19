@@ -4,24 +4,24 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>DB-neutral authorized single-document lookup, placement read and idempotent authorized-folder insertion.</summary>
+/// <summary>Независимые от БД разрешённый поиск документа, чтение размещений и идемпотентная вставка в разрешённую папку.</summary>
 public interface IDocumentWorkStore
 {
-    /// <summary>Returns the current employee's placements or null for absent/inaccessible documents or a forged employee.</summary>
+    /// <summary>Возвращает размещения текущего сотрудника либо null для отсутствующих и недоступных документов и подставного сотрудника.</summary>
     Task<DocumentWorkState?> ReadAsync(int documentId, int employeeId, CancellationToken cancellationToken);
-    /// <summary>Adds one membership atomically; rechecks current identity/document/folder and serializes duplicate inserts. Null means unavailable.</summary>
+    /// <summary>Атомарно добавляет одну принадлежность, перепроверяя текущие личность, документ и папку и упорядочивая дублирующие вставки. Null означает недоступность.</summary>
     /// <remarks>Provider owns connection/transaction. Preserve existing memberships, archive data and trigger effects; no implicit retry.</remarks>
     Task<WorkPlacementReceipt?> AddAsync(int documentId, WorkFolderKey destination, CancellationToken cancellationToken);
 }
 
-/// <summary>Safe provider error for work placements; raw SQL, driver messages and connection data never cross this boundary.</summary>
+/// <summary>Безопасная ошибка поставщика размещений; исходные SQL, сообщения драйвера и данные соединения не пересекают границу.</summary>
 public sealed class DocumentWorkException(string diagnosticReference) : Exception("Не удалось выполнить операцию с документом. Обновите данные.")
 {
-    /// <summary>Opaque reference to structured diagnostics, suitable for the UI.</summary>
+    /// <summary>Непрозрачная ссылка на структурированную диагностику, подходящая для интерфейса.</summary>
     public string DiagnosticReference { get; } = diagnosticReference;
 }
 
-/// <summary>Use cases behind DocumentWorkViewModel: ID lookup, read-only placements and adding one document to the captured employee's authorized work.</summary>
+/// <summary>Операции DocumentWorkViewModel: поиск по идентификатору, чтение размещений и добавление документа в разрешённую работу зафиксированного сотрудника.</summary>
 /// <remarks>
 /// Caller owns/awaits tasks. No UI context; cancellation/deadline propagate to the provider, default 30 seconds.
 /// Reads reject late cancellation; committed writes survive it. No automatic retry after an uncertain response.
@@ -29,7 +29,7 @@ public sealed class DocumentWorkException(string diagnosticReference) : Exceptio
 /// </remarks>
 public sealed class DocumentWorkService(IDocumentWorkStore store, ILogger<DocumentWorkService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Reads an authorized document independently of whether it already has a work membership.</summary>
+    /// <summary>Читает разрешённый документ независимо от существования принадлежности рабочему списку.</summary>
     public Task<DocumentWorkState?> ReadAsync(int documentId, int employeeId, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(employeeId);
@@ -45,7 +45,7 @@ public sealed class DocumentWorkService(IDocumentWorkStore store, ILogger<Docume
             return state;
         }, token);
     }
-    /// <summary>Adds one membership and verifies its committed identity; duplicate membership insertion is a no-op.</summary>
+    /// <summary>Добавляет одну принадлежность и проверяет зафиксированный идентификатор; повторная вставка существующей принадлежности не меняет данные.</summary>
     public Task<WorkPlacementReceipt?> AddAsync(int documentId, WorkFolderKey destination, CancellationToken token)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(documentId);
@@ -57,7 +57,7 @@ public sealed class DocumentWorkService(IDocumentWorkStore store, ILogger<Docume
             return receipt;
         }, token);
     }
-    /// <summary>Owns one deadline and observes failures without logging private provider messages.</summary>
+    /// <summary>Управляет единым сроком и наблюдает ошибки без журналирования закрытых сообщений поставщика.</summary>
     private async Task<T> RunAsync<T>(string operation, int documentId, Func<CancellationToken, Task<T>> action, CancellationToken token)
     {
         using var deadline = new DocView.Application.DatabaseAwareDeadline(timeout ?? TimeSpan.FromSeconds(30));

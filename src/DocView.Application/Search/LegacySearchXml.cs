@@ -1,6 +1,6 @@
 namespace DocView.Application;
 
-/// <summary>Compatibility boundary for saved legacy search XML, before typed criterion validation.</summary>
+/// <summary>Граница совместимости сохранённого прежнего XML поиска до проверки типизированных критериев.</summary>
 /// <remarks>
 /// Used by ISearchXmlAnalyzer before controller review. Normalization never executes
 /// a search, drops conditions or overwrites saved XML. Parsing success is not permission
@@ -8,17 +8,17 @@ namespace DocView.Application;
 /// </remarks>
 public interface ILegacySearchXmlAdapter
 {
-    /// <summary>Returns known, meaning-preserving format upgrades and diagnostics without I/O.</summary>
+    /// <summary>Возвращает известные обновления формата с сохранением смысла и диагностику без ввода-вывода.</summary>
     /// <remarks>Pure bounded CPU work; safe for concurrent calls. The search workflow owns scheduling.</remarks>
     LegacySearchXmlResult Normalize(string xml);
 }
 
-/// <summary>Non-content diagnostic for a conversion or an unresolved compatibility problem.</summary>
+/// <summary>Диагностика преобразования или неразрешённой проблемы совместимости без содержимого.</summary>
 /// <param name="Code">Stable identifier for presentation localization; contains no query values.</param>
 /// <param name="OptionIndex">Zero-based original option position, or null for the whole input.</param>
 public sealed record SearchXmlDiagnostic(string Code, int? OptionIndex = null);
 
-/// <summary>Lossless source plus a normalized candidate; neither is an executable search contract.</summary>
+/// <summary>Исходный текст без потерь и нормализованный кандидат; ни один не является исполняемым контрактом поиска.</summary>
 /// <param name="OriginalXml">Exact caller input, retained for editing/recovery; do not log its contents.</param>
 /// <param name="Xml">Candidate XML, or exact original when no safe change was made.</param>
 /// <param name="ParsedOptions">Whether bounded parsing produced the expected flat Options/Option envelope.</param>

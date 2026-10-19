@@ -2,18 +2,18 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Original image-to-document identity lookup, read-only and separate from access authorization.</summary>
+/// <summary>Исходный поиск соответствия изображения документу только для чтения, отдельный от проверки разрешения доступа.</summary>
 public interface ILegacyLaunchTargetReader
 {
-    /// <summary>Resolves the actual original image row; missing/unauthorized images return null.</summary>
+    /// <summary>Определяет фактическую исходную строку изображения; отсутствующие и неразрешённые изображения дают null.</summary>
     Task<int?> ReadImageDocumentIdAsync(int imageId, CancellationToken token);
 }
 
-/// <summary>Preserves source image-ID precedence, then reauthorizes the actual document in its Document context.</summary>
+/// <summary>Сохраняет исходный приоритет идентификатора изображения, затем заново проверяет доступ к фактическому документу в контексте Document.</summary>
 public sealed class LegacyLaunchTargetService(ILegacyLaunchTargetReader images,
     Func<DocumentReadContext, int, CancellationToken, Task<DocumentDetails?>> read)
 {
-    /// <summary>Never assumes Work membership or treats command identities as a permission grant.</summary>
+    /// <summary>Не предполагает принадлежность Work и не считает идентификаторы команд выдачей прав.</summary>
     public async Task<(DocumentReadContext Context, int DocumentId)> ResolveAsync(OpenDocumentLaunch request, CancellationToken token)
     {
         request.Validate();

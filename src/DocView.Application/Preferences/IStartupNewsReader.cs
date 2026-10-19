@@ -1,8 +1,8 @@
 namespace DocView.Application;
 
-/// <summary>Original Documents URLsDALC ChangesURL (code2), without an invented fallback address.</summary>
+/// <summary>Исходный ChangesURL из URLsDALC базы документов, код 2, без выдуманного запасного адреса.</summary>
 public interface IStartupNewsReader
 {
-    /// <summary>Read-only configured legacy address; navigation has an independent explicit origin gate.</summary>
+    /// <summary>Читает настроенный прежний адрес; переход имеет отдельную явную проверку источника.</summary>
     Task<string?> ReadChangesAddressAsync(CancellationToken token);
 }

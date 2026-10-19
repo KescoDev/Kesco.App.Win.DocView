@@ -1,15 +1,15 @@
 namespace DocView.Application;
 
-/// <summary>Non-sensitive local source MenuList options; they grant no relation or document access.</summary>
+/// <summary>Несекретные локальные параметры исходного MenuList; не дают доступа к связям и документам.</summary>
 public sealed record DocumentLinkDisplayPreference(int Mode = 1, int Sort = 2, int TypeGroupingThreshold = 15)
 {
-    /// <summary>Rejects invalid JSON values while retaining the source's full nonnegative threshold range.</summary>
+    /// <summary>Отклоняет неверные значения JSON, сохраняя весь исходный неотрицательный диапазон порога.</summary>
     public void Validate()
     {
         if (Mode is < 0 or > 1 || Sort is < 0 or > 2 || TypeGroupingThreshold < 0)
             throw new InvalidDataException("Invalid link display preferences.");
     }
-    /// <summary>Imports known legacy integers independently, retaining MenuList's negative-count clamp.</summary>
+    /// <summary>Независимо импортирует известные прежние целые числа, сохраняя приведение отрицательного количества MenuList к нулю.</summary>
     public static DocumentLinkDisplayPreference Import(double? mode, double? sort, double? threshold)
     {
         static bool Integer(double? value) => value is { } number && double.IsFinite(number) && number == Math.Truncate(number);

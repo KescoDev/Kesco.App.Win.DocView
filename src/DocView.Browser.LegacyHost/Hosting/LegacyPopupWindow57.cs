@@ -4,7 +4,7 @@ using DocView.Browser.Contracts;
 
 namespace DocView.Browser.LegacyHost;
 
-/// <summary>Bounded native MSHTML popup preserving ppDisp/opener/cookies within the browser owner's process.</summary>
+/// <summary>Ограниченное системное всплывающее окно MSHTML с сохранением ppDisp, opener и cookie внутри процесса владельца браузера.</summary>
 internal sealed class LegacyPopupWindow57 : Form
 {
     private readonly LegacyCookieBrowser browser;

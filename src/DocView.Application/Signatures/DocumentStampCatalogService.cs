@@ -6,45 +6,45 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Image-specific stamp definition reads; provider retains the original server permission function.</summary>
+/// <summary>Чтение определений штампов конкретного изображения; поставщик сохраняет исходную серверную функцию разрешений.</summary>
 public interface IDocumentStampCatalogReader
 {
-    /// <summary>Returns at most MaximumDefinitions plus one overflow sentinel; no appearance bytes are materialized.</summary>
+    /// <summary>Возвращает не более MaximumDefinitions и одного признака переполнения; байты оформления не создаются.</summary>
     /// <remarks>Provider checks actual image/document membership and exact-origin write access. It owns connection/
     /// reader lifetime through DataAccess. Caller owns the cancellable task and finite deadline; no mutation occurs.</remarks>
     Task<IReadOnlyList<DocumentStampDefinition>> ReadDefinitionsAsync(DocumentSignatureScope scope, CancellationToken token);
-    /// <summary>Reads one definition and at most MaximumAppearanceBytes of its encoded appearance under current image-specific rights.</summary>
+    /// <summary>Читает одно определение и не более MaximumAppearanceBytes его закодированного оформления с текущими правами данного изображения.</summary>
     /// <remarks>Null means unavailable. Missing/oversized bytes remain null with their metadata, so the workflow
     /// reports an explicit appearance error. Returned managed bytes transfer to the caller, are immutable by
     /// contract, never logged, and must be decoded only by the isolated imaging adapter.</remarks>
     Task<DocumentStampAppearanceSource?> ReadAppearanceAsync(DocumentSignatureScope scope, int stampId, CancellationToken token);
 }
 
-/// <summary>Distinguishes a current choice review from lost access or an obsolete placement context.</summary>
+/// <summary>Отличает проверку текущего выбора от потери доступа и устаревшего контекста размещения.</summary>
 public enum DocumentStampReviewOutcome
 {
-    /// <summary>Definitions were read between matching current signing reviews; final commit must still recheck.</summary>
+    /// <summary>Определения прочитаны между совпадающими текущими проверками подписания; окончательная фиксация всё ещё требует перепроверки.</summary>
     Available,
-    /// <summary>The exact origin/image or required write access is no longer available.</summary>
+    /// <summary>Точный источник, изображение или обязательный доступ записи больше недоступны.</summary>
     Denied,
-    /// <summary>Content/signatures/authority changed relative to the captured placement context.</summary>
+    /// <summary>Содержимое, подписи или полномочия изменились относительно зафиксированного контекста размещения.</summary>
     Conflict
 }
 
-/// <summary>Bounded immutable chooser state; disabled definitions retain the original required-approval explanation.</summary>
+/// <summary>Ограниченное неизменное состояние выбора; отключённые определения сохраняют исходное объяснение требуемого согласования.</summary>
 public sealed record DocumentStampChoiceReview(DocumentSignatureSnapshot Baseline, ImmutableArray<DocumentStampDefinition> Definitions);
-/// <summary>A refused read exposes no partial definition list or stale private captions.</summary>
+/// <summary>Отклонённое чтение не раскрывает неполный список определений и устаревшие закрытые названия.</summary>
 public sealed record DocumentStampReviewResult(DocumentStampReviewOutcome Outcome, DocumentStampChoiceReview? Review = null);
-/// <summary>Provider transfer for one selected definition; no decoder, file path or durable signing authority.</summary>
+/// <summary>Передача поставщиком одного выбранного определения; без декодера, пути файла и устойчивых полномочий подписания.</summary>
 public sealed record DocumentStampAppearanceSource(DocumentStampDefinition Definition, byte[]? Encoded);
-/// <summary>Current placement preview source; caller owns the immutable encoded memory and releases it when the preview closes.</summary>
+/// <summary>Текущий источник просмотра размещения; вызывающая сторона владеет неизменной закодированной памятью и освобождает её при закрытии просмотра.</summary>
 /// <remarks>Contains private bitmap data, never diagnostic values. Retain exact bytes for later definition-change
 /// checks at commit; neither this review nor a successful decode is a saved image/signature receipt.</remarks>
 public sealed record DocumentStampAppearance(DocumentSignatureSnapshot Baseline, DocumentStampDefinition Definition, ReadOnlyMemory<byte> Encoded);
-/// <summary>Denied/conflicting reads expose no appearance; Available still requires bounded native decoding.</summary>
+/// <summary>Отказ и конфликт чтения не раскрывают оформление; Available всё ещё требует ограниченного декодирования средствами формата.</summary>
 public sealed record DocumentStampAppearanceResult(DocumentStampReviewOutcome Outcome, DocumentStampAppearance? Appearance = null);
 
-/// <summary>B12 stamp chooser use case, separate from a physical editor and from final B11 signature insertion.</summary>
+/// <summary>Операция выбора штампа, отдельная от физического редактора и окончательной вставки подписи.</summary>
 /// <remarks>Used by the future portable stamp chooser with its captured real-image signing review. Signed images
 /// may still allow a stamp; the physical-edit signed-source prohibition is not applied here. Reads preserve
 /// original server ACL/approval behavior and recheck B11 content/capability before publication. Only a selected
@@ -53,15 +53,15 @@ public sealed record DocumentStampAppearanceResult(DocumentStampReviewOutcome Ou
 public sealed class DocumentStampCatalogService(DocumentSignatureService signatures, IDocumentStampCatalogReader reader,
     ILogger<DocumentStampCatalogService> logger, TimeSpan? timeout = null)
 {
-    /// <summary>Hard chooser metadata bound; an extra provider row signals overflow rather than silently hiding choices.</summary>
+    /// <summary>Жёсткий предел метаданных выбора; дополнительная строка поставщика сигнализирует переполнение, а не скрывает варианты незаметно.</summary>
     public const int MaximumDefinitions = 4096;
-    /// <summary>Maximum encoded bytes transferred for one selected stamp; decoded dimensions need their separate worker bound.</summary>
+    /// <summary>Максимум закодированных байтов выбранного штампа; декодированные размеры требуют отдельного ограничения рабочего процесса.</summary>
     public const int MaximumAppearanceBytes = StampBitmapProtocol.MaximumEncodedBytes;
     private readonly TimeSpan deadline = Valid(timeout ?? TimeSpan.FromSeconds(30));
     private static TimeSpan Valid(TimeSpan value) => value > TimeSpan.Zero && value <= TimeSpan.FromMinutes(2)
         ? value : throw new ArgumentOutOfRangeException(nameof(value));
 
-    /// <summary>Reads definitions only for an unchanged current real-image review; denied/conflicting reads publish no data.</summary>
+    /// <summary>Читает определения только для неизменной текущей проверки реального изображения; отказ и конфликт не выдают данных.</summary>
     /// <remarks>No transaction or write is initiated. User cancellation propagates; deadline/provider/data errors
     /// become safe failures without raw SQL, captions, required employee names or opaque revision values.</remarks>
     public async Task<DocumentStampReviewResult> ReadAsync(DocumentSignatureSnapshot expected, CancellationToken token)
@@ -112,7 +112,7 @@ public sealed class DocumentStampCatalogService(DocumentSignatureService signatu
         finally { logger.LogInformation("Stamp definition review ended {Outcome}; {Count} rows in {ElapsedMs} ms", outcome, count, watch.ElapsedMilliseconds); }
     }
 
-    /// <summary>Loads only the chosen allowed appearance and rejects changed chooser/content/authority before returning private bytes.</summary>
+    /// <summary>Загружает только выбранное разрешённое оформление и отклоняет изменение выбора, содержимого или полномочий до возврата закрытых байтов.</summary>
     /// <remarks>Called and awaited by the placement preview, serialized by its owner. One cumulative deadline
     /// includes fresh B11 checks, the selected bounded blob and final definition metadata read. No native codec
     /// runs here, no global bitmap cache is populated and no database write occurs. Caller cancellation propagates;
@@ -172,7 +172,7 @@ public sealed class DocumentStampCatalogService(DocumentSignatureService signatu
         finally { logger.LogInformation("Selected stamp appearance read ended {Outcome}; {Count} bytes in {ElapsedMs} ms", outcome, bytes, watch.ElapsedMilliseconds); }
     }
 
-    /// <summary>Bounds original SQL function metadata without discarding disabled choices or exposing private captions in errors.</summary>
+    /// <summary>Ограничивает метаданные исходной SQL-функции, не отбрасывая отключённые варианты и не раскрывая закрытые названия в ошибках.</summary>
     private static bool ValidDefinition(DocumentStampDefinition? item) => item is not null && item.Id > 0 &&
         item.Caption is not null && item.Caption.Length <= 50 && item.RequiredSignatures is not null &&
         item.RequiredSignatures.Length <= 1000 && item.ImageBytes is not < 0;

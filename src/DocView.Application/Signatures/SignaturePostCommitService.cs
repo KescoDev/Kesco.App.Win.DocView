@@ -5,26 +5,26 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>Separately observed steps following an already committed signature; none represents the signature transaction itself.</summary>
+/// <summary>Отдельно наблюдаемые шаги после уже зафиксированной подписи; ни один не представляет саму транзакцию подписи.</summary>
 public enum SignatureFollowupStep
 {
-    /// <summary>Configured message text resolved before optional removal invalidates its work origin.</summary>
+    /// <summary>Настроенный текст сообщения, определённый до аннулирования рабочего источника необязательным удалением.</summary>
     MessageTemplate,
-    /// <summary>Read mark for one authorized current/substitute employee, already committed when yielded.</summary>
+    /// <summary>Отметка прочтения одного разрешённого текущего или замещаемого сотрудника, уже зафиксированная к моменту выдачи.</summary>
     ReadMessages,
-    /// <summary>One confirmed complete work action for the captured workspace employee.</summary>
+    /// <summary>Одно подтверждённое полное рабочее действие для зафиксированного сотрудника рабочей области.</summary>
     EndWork,
-    /// <summary>The caller may open an explicit recipient editor; this event never sends the message.</summary>
+    /// <summary>Вызывающая сторона может открыть явный редактор получателей; само событие не отправляет сообщение.</summary>
     MessageReady
 }
 
-/// <summary>One follow-up outcome/receipt; consumers register history synchronously before requesting the next event.</summary>
+/// <summary>Один результат или квитанция продолжения; потребитель синхронно регистрирует историю до запроса следующего события.</summary>
 /// <remarks>MessageText is UI input only, never diagnostic data. Failed steps do not undo or repeat the signature.
 /// A failed end-work write can be uncertain; owner re-reads its workspace rather than replaying automatically.</remarks>
 public sealed record SignatureFollowupEvent(SignatureFollowupStep Step, bool Failed = false,
     MessageReadReceipt? ReadReceipt = null, WorkBatchReceipt? WorkReceipt = null, string? MessageText = null, bool Uncertain = false);
 
-/// <summary>Observed B11 post-commit read/work/message preparation preserving the selected remove option (DIV-072).</summary>
+/// <summary>Наблюдаемая подготовка прочтения, работы и сообщений после фиксации с сохранением выбранного удаления.</summary>
 /// <remarks>Initiated after the ViewModel records the actual signature receipt/history. Async iteration gives the
 /// caller each confirmed read/work receipt before any later cancellation, so portable presentation can register
 /// history on its own context. Dependencies own finite deadlines; service has no UI context/timers/background task.
@@ -33,7 +33,7 @@ public sealed record SignatureFollowupEvent(SignatureFollowupStep Step, bool Fai
 public sealed class SignaturePostCommitService(DocumentSignatureService signatures, MessageReadService read,
     WorkBatchService work, ILogger<SignaturePostCommitService> logger)
 {
-    /// <summary>Runs authorized follow-ups once for a confirmed add; failures are explicit events, never automatic write retries.</summary>
+    /// <summary>Однократно выполняет разрешённые продолжения подтверждённого добавления; ошибки являются явными событиями, а не автоматическими повторами записи.</summary>
     public async IAsyncEnumerable<SignatureFollowupEvent> RunAsync(DocumentSignatureSnapshot original,
         DocumentSignatureIntent intent, DocumentSignatureReceipt committed, int workspaceEmployeeId,
         [EnumeratorCancellation] CancellationToken token)
