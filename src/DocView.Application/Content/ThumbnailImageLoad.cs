@@ -71,7 +71,7 @@ public sealed partial class DocumentContentCatalog
             loaded.Rotations.TryAdd(0, current.StoredQuarterTurns);
             if(reader is IDocumentImageRotationReader complete) {
                 var values = await complete.ReadImageRotationsAsync(context, expected, ct).ConfigureAwait(false);
-                if(values.Count > DocumentEditingState.MaximumPages || values.Any(x => x.Key < 0 || expected.Pages > 0 && x.Key >= expected.Pages || x.Value is < 0 or > 3)) throw new InvalidDataException("Invalid image rotations.");
+                if(values.Count > DocumentEditingState.MaximumPages || values.Any(x => x.Key < 0 || x.Key >= DocumentEditingState.MaximumPages || x.Value is < 0 or > 3)) throw new InvalidDataException("Invalid image rotations.");
                 if(values.GetValueOrDefault(0) != current.StoredQuarterTurns) throw new DocumentContentException("Поворот изображения изменился. Обновите документ.");
                 foreach(var value in values) loaded.Rotations[value.Key] = value.Value;
                 loaded.AllRotationsPrepared = true;

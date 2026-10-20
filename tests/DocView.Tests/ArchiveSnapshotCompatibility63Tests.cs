@@ -5,6 +5,10 @@ using DocView.ImagingFixtures;
 using DocView.Infrastructure;
 using DocView.Presentation.Core;
 using DocView.Simulation;
+using DocView.DataAccess;
+using DocView.Persistence.SqlServer;
+using System.Data;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DocView.Tests;
@@ -86,6 +90,76 @@ public sealed class ArchiveSnapshotCompatibility63Tests
     [Theory]
     [InlineData("TIF")]
     [InlineData("PDF")]
+    public async Task StoredLatePageRotationAndStampSurviveAdvisoryPageCount(string format)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "DocView-latelayers63-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string path = ArchiveImagePath.Resolve(root, 10, format);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (format == "PDF") FixtureCorpus.WritePdf(path); else FixtureCorpus.WriteTiff(path, 64, 96, 3);
+            var metadata = DocumentViewerContentTests.Image(pages: 1) with { Format = format, Bytes = new FileInfo(path).Length };
+            var store = new SimulatedDocumentContent((_, _, _) => Task.FromResult(true));
+            store.Set(new(1, 10, false, [metadata]));
+            var sql = new RotationExecutor();
+            var source = new CompleteReader(store, new SqlDocumentContentReader(sql, "fixture"));
+            var stamps = new Stamps();
+            var compositor = new Compositor();
+            var service = new DocumentStampOverlayService(stamps, null!, NullLogger<DocumentStampOverlayService>.Instance, compositor, null!);
+            var overlays = new DocumentStampPageComposer(source, null!, service, NullLogger<DocumentStampPageComposer>.Instance);
+            await using var renderer = new ProcessPageRenderer(Worker, NullLogger<ProcessPageRenderer>.Instance, mismatchOutbox: new Notices());
+            var catalog = new DocumentContentCatalog(source, new Locations(root), renderer, NullLogger<DocumentContentCatalog>.Instance, overlays: overlays);
+            await using var viewer = new PreviewViewModel(catalog);
+            await viewer.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+            Assert.NotNull(viewer.Frame);
+            Assert.Equal(3, viewer.NavigationPageCount);
+            File.Delete(path);
+            int reads = source.Reads;
+            await viewer.GoToBoundaryAsync(true);
+            var frame = Assert.IsType<PageFrame>(viewer.Frame);
+            Assert.Equal(2, viewer.PageIndex);
+            Assert.Equal(3, frame.SourceGeometry!.QuarterTurns);
+            Assert.Equal(2, frame.SourceGeometry.PageIndex);
+            Assert.Equal(1, compositor.Calls);
+            Assert.Equal(270, compositor.StoredDegrees);
+            Assert.Equal(91, frame.Pixels[0]);
+            await viewer.LoadThumbnailsAsync([2]);
+            var thumbnail = Assert.Single(viewer.Thumbnails!.Visible).Frame;
+            Assert.NotNull(thumbnail);
+            Assert.Equal(3, thumbnail.SourceGeometry!.QuarterTurns);
+            Assert.Equal(1, compositor.Calls); // Base-only thumbnails retain the rotation and omit the stamp.
+            Assert.Equal(reads, source.Reads);
+            Assert.Equal(1, sql.Calls);
+            Assert.Equal(1, stamps.Reads);
+            Assert.Equal(1, viewer.SelectedImage!.Pages);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData(3, 270, 10, false)]
+    [InlineData(DocumentEditingState.MaximumPages + 1, 270, 10, true)]
+    [InlineData(3, 45, 10, true)]
+    [InlineData(3, 270, 11, true)]
+    [InlineData(0, 270, 10, true)]
+    public async Task CompleteSqlRotationsUseAbsoluteBoundsAndRetainIdentityAndAngles(int page, int degrees, int image, bool invalid)
+    {
+        var sql = new RotationExecutor { Page = page, Degrees = degrees, Image = image };
+        var reader = new SqlDocumentContentReader(sql, "fixture");
+        var metadata = DocumentViewerContentTests.Image(pages: 1);
+        if (invalid) await Assert.ThrowsAsync<InvalidDataException>(() => reader.ReadImageRotationsAsync(DocumentViewerContentTests.Scope, metadata, default));
+        else
+        {
+            var values = await reader.ReadImageRotationsAsync(DocumentViewerContentTests.Scope, metadata, default);
+            Assert.Equal(3, values[2]);
+        }
+        Assert.Equal(1, sql.Calls);
+    }
+
+    [Theory]
+    [InlineData("TIF")]
+    [InlineData("PDF")]
     public async Task ThumbnailFirstDiscoversActualLastPageAndReusesItsSnapshot(string format)
     {
         string root = Path.Combine(Path.GetTempPath(), "DocView-thumbfirst63-" + Guid.NewGuid().ToString("N"));
@@ -153,5 +227,51 @@ public sealed class ArchiveSnapshotCompatibility63Tests
         internal readonly List<PageCountMismatchNotice> Items = [];
         public Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token)
         { token.ThrowIfCancellationRequested(); Items.Add(notice); return Task.CompletedTask; }
+    }
+    private sealed class RotationExecutor : IDatabaseExecutor
+    {
+        internal int Calls, Page = 3, Degrees = 270, Image = 10;
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string operation, string sql, object? parameters, CancellationToken token, CommandType type = CommandType.Text)
+        {
+            token.ThrowIfCancellationRequested(); Calls++;
+            Assert.Equal("Content.ImageRotations", operation);
+            return Task.FromResult<IReadOnlyList<T>>([JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(new { ImageId = Image, PageNumber = Page, Degrees }))!]);
+        }
+    }
+    private sealed class CompleteReader(SimulatedDocumentContent store, SqlDocumentContentReader rotations) : IDocumentContentReader, IDocumentImageRotationReader
+    {
+        internal int Reads;
+        public Task<DocumentContentSnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)
+        { Reads++; return store.ReadAsync(context, documentId, token); }
+        public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context, int documentId, int imageId, int pageIndex, CancellationToken token)
+        { Reads++; return store.ReadPageAsync(context, documentId, imageId, pageIndex, token); }
+        public Task<IReadOnlyDictionary<int, int>> ReadImageRotationsAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+        { Reads++; return rotations.ReadImageRotationsAsync(context, image, token); }
+    }
+    private sealed class Stamps : IDocumentStampOverlayReader, IDocumentImageStampReader
+    {
+        internal int Reads;
+        public async Task<IReadOnlyList<DocumentStampOverlaySource>?> ReadImageDisplayAsync(DocumentSignatureScope scope, CancellationToken token)
+            => (await ReadImageDisplayStateAsync(scope, token))!.Stamps;
+        public Task<DocumentImageDisplayOverlays?> ReadImageDisplayStateAsync(DocumentSignatureScope scope, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested(); Reads++;
+            return Task.FromResult<DocumentImageDisplayOverlays?>(new([new(new(new(91, 10, 1, 1, new(2026, 1, 1), 100, 9, 3, 0, 0, 100, 0), 3), [1, 2, 3])], false));
+        }
+        public Task<DocumentStampPageSource?> ReadPageAsync(DocumentSignatureScope scope, int page, CancellationToken token) => throw new InvalidOperationException("No per-page SQL.");
+        public Task<DocumentStampOverlaySource?> ReadAppearanceAsync(DocumentSignatureScope scope, int page, int signature, CancellationToken token) => throw new InvalidOperationException("No per-page SQL.");
+    }
+    private sealed class Compositor : IStampPageCompositor
+    {
+        internal int Calls, StoredDegrees;
+        public async Task<PageFrame> ComposeStampsAsync(PageFrame frame, StampPageSpace page, AnnotationRasterTransform transform, int count, IAsyncEnumerable<EncodedStampLayer> layers, CancellationToken token)
+        {
+            Assert.Equal(1, count);
+            await foreach (var layer in layers.WithCancellation(token))
+            { Assert.Equal(new byte[] { 1, 2, 3 }, layer.Encoded.ToArray()); StoredDegrees = layer.Placement.SavedPageRotation; }
+            Calls++;
+            var pixels = frame.Pixels.ToArray(); pixels[0] = 91;
+            return frame with { Pixels = pixels, SourceEvidence = null };
+        }
     }
 }

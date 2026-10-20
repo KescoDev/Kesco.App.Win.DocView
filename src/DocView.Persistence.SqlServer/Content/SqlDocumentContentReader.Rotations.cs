@@ -20,7 +20,9 @@ public sealed partial class SqlDocumentContentReader
             """,values,token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if(rows.Count == 0) throw new DocumentContentException("Доступ к изображению отозван.");
-        if(rows.Count > DocumentEditingState.MaximumPages || rows.Any(x => x.ImageId != image.ImageId || x.PageNumber is <= 0 || x.PageNumber > DocumentEditingState.MaximumPages || image.Pages > 0 && x.PageNumber > image.Pages || x.PageNumber is not null && x.Degrees is not (0 or 90 or 180 or 270))) throw new InvalidDataException("Invalid complete rotations.");
+        // The stored page count may be stale. Preserve the complete sparse map within
+        // the protocol bound so pages discovered from the snapshot retain their rotations.
+        if(rows.Count > DocumentEditingState.MaximumPages || rows.Any(x => x.ImageId != image.ImageId || x.PageNumber is <= 0 || x.PageNumber > DocumentEditingState.MaximumPages || x.PageNumber is not null && x.Degrees is not (0 or 90 or 180 or 270))) throw new InvalidDataException("Invalid complete rotations.");
         var stored = rows.Where(x => x.PageNumber is not null).ToArray();
         if(stored.Select(x => x.PageNumber).Distinct().Count() != stored.Length || stored.Length > 0 && stored.Length != rows.Count) throw new InvalidDataException("Invalid complete rotation identities.");
         return stored.ToDictionary(x => x.PageNumber!.Value - 1,x => x.Degrees!.Value / 90);

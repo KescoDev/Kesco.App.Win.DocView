@@ -22,7 +22,7 @@ public sealed partial class DocumentStampOverlayService
             ReadOnlyMemory<byte> internalArtwork = default; long bytes = 0;
             foreach(var value in source.OrderBy(x => x.Overlay.Signature.Id)) {
                 ct.ThrowIfCancellationRequested(); var row = value.Overlay; var signature = row.Signature;
-                if(signature.Id <= 0 || signature.ImageId != image.ImageId || signature.Page is not > 0 || image.Pages > 0 && signature.Page > image.Pages || signature.X is null || signature.Y is null || signature.Zoom is not > 0 || signature.Kind is not (100 or 101) || signature.Kind == 100 && signature.StampId is not > 0 || row.ImageBytes is < 0) throw new InvalidDataException("Invalid image display stamp.");
+                if(signature.Id <= 0 || signature.ImageId != image.ImageId || signature.Page is not > 0 || signature.Page > DocumentEditingState.MaximumPages || signature.X is null || signature.Y is null || signature.Zoom is not > 0 || signature.Kind is not (100 or 101) || signature.Kind == 100 && signature.StampId is not > 0 || row.ImageBytes is < 0) throw new InvalidDataException("Invalid image display stamp.");
                 bool internalMark = signature.Kind == (byte)DocumentSignatureKind.Internal;
                 ReadOnlyMemory<byte> encoded;
                 if(internalMark) {
