@@ -179,6 +179,11 @@ public sealed partial class PageDecoder : IDisposable
             if (formType is not (0 or 1)) throw new UnsupportedDocumentFeaturesException()
                 { Diagnostic = new("PdfFeatures", "XfaFormUnsupported", Actual: formType) };
             int count = fpdfview.FPDF_GetPageCount(document);
+            // Archive metadata recovery needs the actual count even when the saved page is
+            // outside it. Private path-based requests retain their existing range refusal.
+            if (snapshot is not null && count > 0 && request.ExpectedPages > 0 && request.ExpectedPages != count)
+                throw new FileMetadataMismatchException()
+                { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: count) };
             if (request.PageIndex >= count) throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
             var pageWatch = Stopwatch.StartNew();
             var page = fpdfview.FPDF_LoadPage(document, request.PageIndex);

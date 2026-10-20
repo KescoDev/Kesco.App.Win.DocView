@@ -11,7 +11,7 @@ internal sealed class TiffPreviewDirectories
 {
     private readonly Dictionary<Guid, (long[] Offsets, long Access)> entries = [];
     private long clock;
-    internal int Select(Tiff file, SourceSnapshotReference source, Stream raw, int page)
+    internal int Select(Tiff file, SourceSnapshotReference source, Stream raw, int page, int expectedPages = 0)
     {
         if (!entries.TryGetValue(source.Generation, out var entry))
         {
@@ -21,6 +21,10 @@ internal sealed class TiffPreviewDirectories
             entry = (offsets, ++clock); entries.Add(source.Generation, entry);
         }
         else entries[source.Generation] = (entry.Offsets, ++clock);
+        // Publish validated structural count before rejecting a stale saved page index.
+        if (expectedPages > 0 && expectedPages != entry.Offsets.Length)
+            throw new FileMetadataMismatchException()
+            { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: expectedPages, Actual: entry.Offsets.Length) };
         if (page < 0 || page >= entry.Offsets.Length || !file.SetSubDirectory(entry.Offsets[page]))
             throw new ArgumentOutOfRangeException(nameof(page));
         return entry.Offsets.Length;

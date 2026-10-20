@@ -21,10 +21,13 @@ internal static class TiffPageDecoder
             Tiff.ClientOpen("DocView-memory-source", "r", snapshot.CreateReader(), new TiffStream())) ?? throw PageReadFailure.Invalid("TiffOpen", "CodecOpenRejected");
         using var tagSource = snapshot is null ? (Stream)File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read) : snapshot.CreateReader();
         int count;
-        if (request.Snapshot is { } source && directories is not null) count = directories.Select(file, source, tagSource, request.PageIndex);
+        if (request.Snapshot is { } source && directories is not null) count = directories.Select(file, source, tagSource, request.PageIndex, request.ExpectedPages);
         else
         {
             count = file.NumberOfDirectories();
+            if (snapshot is not null && count > 0 && request.ExpectedPages > 0 && request.ExpectedPages != count)
+                throw new FileMetadataMismatchException()
+                { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: count) };
             if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
                 throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
         }
