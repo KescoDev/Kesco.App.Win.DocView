@@ -40,14 +40,13 @@ internal static class SourceSnapshotHost
                     int count = source.ReadAtLeast(buffer.AsSpan(0, (int)Math.Min(buffer.Length, remaining)),
                         (int)Math.Min(1024, remaining), throwOnEndOfStream: false);
                     if (count == 0) throw new EndOfStreamException();
-                    readBytes += count;
                     if (first)
                     {
                         first = false;
                         if (!NativeSourceFormat.Matches(request.ExpectedFormat == "TIFF" ? "TIF" : request.ExpectedFormat, buffer.AsSpan(0, count)))
                             throw new InvalidDataException();
                     }
-                    destination.Write(buffer, 0, count); remaining -= count;
+                    destination.Write(buffer, 0, count); readBytes += count; remaining -= count;
                 }
                 if (source.ReadByte() != -1 || source.Length != stamp.Bytes) throw new IOException();
             }

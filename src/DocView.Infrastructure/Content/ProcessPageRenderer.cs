@@ -183,9 +183,11 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
         bool acquired = false;
         var watch = Stopwatch.StartNew();
+        double gateMs = 0;
         try
         {
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
+            gateMs = watch.Elapsed.TotalMilliseconds;
             ObjectDisposedException.ThrowIf(disposed, this);
             if (Volatile.Read(ref forceCpu) != 0 && process is not null && !processUsesCpu) await StopAsync().ConfigureAwait(false);
             foreach (var originalRequest in requests)
@@ -194,6 +196,7 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 using var commandScope = logger.BeginScope(new Dictionary<string, object?> { ["CommandId"] = Guid.NewGuid().ToString("N") });
                 using var sourceScope = logger.BeginScope(new Dictionary<string, object?> { ["CopyId"] = CopyIdentity(request.FilePath) });
                 PageProtocol.Validate(request);
+                long transportAt = Stopwatch.GetTimestamp();
                 EnsureStarted();
                 var transportRequest = snapshot is null ? request : request with
                 {
@@ -201,18 +204,21 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                     // An old worker must not be able to reopen the archive path before its missing acknowledgement is detected.
                     FilePath = "docview-memory://" + snapshot.Generation.ToString("N") + "/" + Path.GetFileName(request.FilePath)
                 };
+                double startAndDuplicateMs = Stopwatch.GetElapsedTime(transportAt).TotalMilliseconds;
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(transportRequest);
                 if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Oversized decoder request.");
                 byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
                 var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
                 await input.WriteAsync(prefix, linked.Token).ConfigureAwait(false); await input.WriteAsync(json, linked.Token).ConfigureAwait(false);
                 await input.FlushAsync(linked.Token).ConfigureAwait(false);
+                long sentAt = Stopwatch.GetTimestamp();
                 logger.LogDebug(new EventId(2101, "PageRequestSent"), "Decoder request sent: image {ImageId}, page {PageIndex}", imageId, request.PageIndex);
                 await output.ReadExactlyAsync(prefix, linked.Token).ConfigureAwait(false);
                 int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
                 if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");
                 json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
+                double headerMs = Stopwatch.GetElapsedTime(sentAt).TotalMilliseconds;
                 if (snapshot is not null && reply.SourceGeneration != snapshot.Generation)
                 {
                     await StopAsync().ConfigureAwait(false);
@@ -277,14 +283,20 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                     throw new InvalidDataException("Source geometry does not match rendered page.");
                 if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
                     throw new InvalidDataException("Stamp source geometry does not match rendered page.");
+                long pixelsAt = Stopwatch.GetTimestamp();
                 byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, linked.Token).ConfigureAwait(false);
                 linked.Token.ThrowIfCancellationRequested();
+                logger.LogDebug("Decoder transport timing: image {ImageId}, page {PageIndex}, purpose {Purpose}, generation {SourceGeneration}, worker {WorkerId}, gate {GateMs} ms, start and duplicate {SourceDuplicateMs} ms, send {SendMs} ms, header {HeaderMs} ms, pixels {PixelsMs} ms, total {TotalMs} ms",
+                    imageId, request.PageIndex, request.Region is null ? request.Purpose.ToString() : "ROI", snapshot?.Generation, process.Id,
+                    gateMs, startAndDuplicateMs, Stopwatch.GetElapsedTime(transportAt, sentAt).TotalMilliseconds - startAndDuplicateMs,
+                    headerMs, Stopwatch.GetElapsedTime(pixelsAt).TotalMilliseconds, watch.Elapsed.TotalMilliseconds);
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     imageId, request.PageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
                 if (reply.PdfDiagnostics is { } pdf)
                 {
                     pdf.Validate();
+                    LogPdfSourceTiming(imageId, request, snapshot?.Generation ?? Guid.Empty, pdf);
                     logger.LogDebug("PDF page pipeline image {ImageId}, page {PageIndex}, purpose {Purpose}, document opens {DocumentOpens}, document open {DocumentOpenMs} ms, page open {PageOpenMs} ms, raster {RasterMs} ms",
                         imageId, request.PageIndex, request.Purpose, pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds);
                 }
@@ -296,6 +308,8 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         }
         catch (OperationCanceledException error) when (linked.IsCancellationRequested)
         {
+            logger.LogDebug("Decoder request cancelled: image {ImageId}, generation {SourceGeneration}, gate acquired {GateAcquired}, gate {GateMs} ms, elapsed {ElapsedMs} ms",
+                imageId, snapshot?.Generation, acquired, acquired ? gateMs : watch.Elapsed.TotalMilliseconds, watch.Elapsed.TotalMilliseconds);
             if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
             if (!acquired) throw new PreviewException("Рабочий процесс просмотра занят. Повторите открытие страницы.");

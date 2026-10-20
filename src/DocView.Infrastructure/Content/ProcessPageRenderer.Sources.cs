@@ -83,7 +83,7 @@ public sealed partial class ProcessPageRenderer
             {
                 var watch = Stopwatch.StartNew();
                 SourceSnapshot loaded;
-                try { loaded = await SourceSnapshot.LoadFromWorkerAsync(image.SourceGeneration, paths, budget, executable, cancellation.Token, image.DeclaredBytes).ConfigureAwait(false); }
+                try { loaded = await SourceSnapshot.LoadFromWorkerAsync(image.SourceGeneration, paths, budget, executable, cancellation.Token, image.DeclaredBytes, diagnostics: diagnostics).ConfigureAwait(false); }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception error)
                 {
@@ -91,8 +91,9 @@ public sealed partial class ProcessPageRenderer
                         image.SourceGeneration, image.ImageId, error.GetType().Name, watch.Elapsed.TotalMilliseconds);
                     throw;
                 }
-                try { diagnostics.LogInformation("Source snapshot admitted: generation {SourceGeneration}, image {ImageId}, bytes {SourceBytes}, reserved {ReservedBytes}, elapsed {ElapsedMs} ms",
-                    loaded.Generation, image.ImageId, loaded.Bytes, budget.ReservedBytes, watch.Elapsed.TotalMilliseconds); } catch { }
+                try { diagnostics.LogInformation("Source snapshot admitted: route {ReadRoute}, generation {SourceGeneration}, image {ImageId}, bytes {SourceBytes}, copied {CopiedBytes}, source opens {SourceOpenCount}, expected bytes {ExpectedBytes}, reserved {ReservedBytes}, peak reserved {PeakReservedBytes}, admission {AdmissionMs} ms, elapsed {ElapsedMs} ms",
+                    "ArchiveViewer", loaded.Generation, image.ImageId, loaded.Bytes, loaded.CopiedBytes, loaded.SuccessfulSourceOpens,
+                    image.DeclaredBytes, budget.ReservedBytes, budget.PeakBytes, loaded.AdmissionMilliseconds, watch.Elapsed.TotalMilliseconds); } catch { }
                 lock (sync)
                 {
                     if (retired) { loaded.Dispose(); throw new OperationCanceledException(cancellation.Token); }
@@ -106,7 +107,6 @@ public sealed partial class ProcessPageRenderer
             {
                 if (retired) return;
                 retired = true; source?.Dispose();
-                try { diagnostics.LogInformation("Source snapshot owner retired: generation {SourceGeneration}; active render leases retain their memory until completion", identity.SourceGeneration); } catch { }
             }
         }
         public void Dispose() { Retire(); registration.Dispose(); cancellation.Dispose(); }
