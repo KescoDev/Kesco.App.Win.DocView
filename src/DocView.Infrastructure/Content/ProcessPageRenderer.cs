@@ -75,30 +75,28 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         SourceSnapshot? snapshot = image.Format is "TIF" or "TIFF" or "PDF" ? await GetSourceSnapshotAsync(image, requests, token).ConfigureAwait(false) : null;
         using var sourceUse = snapshot is null ? null : BorrowSnapshot(snapshot, token);
         if (snapshot is not null) requests = requests.Where(request => request.FilePath == snapshot.Path).ToArray();
-        if (snapshot is not null && requests is [var admittedRequest])
-        {
-            (int Pages, long? Bytes)? observed = null;
-            lock (observedCountsSync)
-                if (observedCounts.TryGetValue((image.SourceGeneration, CopyIdentity(admittedRequest.FilePath), image.DeclaredBytes, image.DeclaredPages), out var known))
-                    observed = known;
-            if (observed is { } count && admittedRequest.PageIndex >= count.Pages)
-            {
-                token.ThrowIfCancellationRequested();
-                await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, count.Pages,
-                    image.DeclaredBytes, CopyIdentity(admittedRequest.FilePath), snapshot.Bytes), token).ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                throw new ArchivePageRangeCorrectionException(count.Pages);
-            }
-        }
         // Database bookkeeping is not replica identity. Decode the complete admitted bytes;
         // only the observed page count is corrected, within this immutable source generation.
-        var correctedRequests = requests.Select(request =>
+        (PageRequest Request, int Pages)? rangeCorrection = null;
+        PageRequest[] correctedRequests;
+        lock (observedCountsSync)
         {
-            lock (observedCountsSync)
-                return observedCounts.TryGetValue((image.SourceGeneration, CopyIdentity(request.FilePath), request.ExpectedBytes, request.ExpectedPages), out var count)
-                    ? request with { ExpectedPages = count.Pages, ExpectedBytes = snapshot?.Bytes ?? count.Bytes }
-                    : request with { ExpectedBytes = snapshot?.Bytes ?? request.ExpectedBytes };
-        }).ToArray();
+            correctedRequests = requests.Select(request =>
+            {
+                if (!observedCounts.TryGetValue((image.SourceGeneration, CopyIdentity(request.FilePath), request.ExpectedBytes, request.ExpectedPages), out var count))
+                    return request with { ExpectedBytes = snapshot?.Bytes ?? request.ExpectedBytes };
+                if (snapshot is not null && request.PageIndex >= count.Pages) rangeCorrection = (request, count.Pages);
+                return request with { ExpectedPages = count.Pages, ExpectedBytes = snapshot?.Bytes ?? count.Bytes };
+            }).ToArray();
+        }
+        if (rangeCorrection is { } correction)
+        {
+            token.ThrowIfCancellationRequested();
+            await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, correction.Pages,
+                image.DeclaredBytes, CopyIdentity(correction.Request.FilePath), snapshot!.Bytes), token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            throw new ArchivePageRangeCorrectionException(correction.Pages);
+        }
         bool discovered = false;
         for (int attempt = 0; attempt < 3; attempt++)
         {
