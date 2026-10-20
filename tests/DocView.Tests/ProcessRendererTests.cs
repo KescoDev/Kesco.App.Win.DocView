@@ -88,13 +88,15 @@ public sealed class ProcessRendererTests : IDisposable
     }
 
     [Fact]
-    public async Task MetadataAndPageMismatchCannotReturnPixelsOrChangeSource()
+    public async Task BookkeepingMismatchAllowsReadButInvalidRangeAndFormatCannotChangeSource()
     {
         string path = ArchiveImagePath.Resolve(directory, 1, "PDF");
         byte[] before = await File.ReadAllBytesAsync(path);
         await using var renderer = Renderer();
-        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { DeclaredBytes = before.Length + 1 }, 0, 100, 100, 0, default));
-        await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { DeclaredPages = 4 }, 0, 100, 100, 0, default));
+        var sizeMismatch = await renderer.RenderAsync(Image() with { DeclaredBytes = before.Length + 1 }, 0, 100, 100, 0, default);
+        Assert.Equal(3, sizeMismatch.PageCount);
+        var countMismatch = await renderer.RenderAsync(Image() with { DeclaredPages = 4 }, 0, 100, 100, 0, default);
+        Assert.Equal(3, countMismatch.PageCount);
         await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(), 3, 100, 100, 0, default));
         string wrongFormat = ArchiveImagePath.Resolve(directory, 1, "TIF");
         await File.WriteAllBytesAsync(wrongFormat, before);
