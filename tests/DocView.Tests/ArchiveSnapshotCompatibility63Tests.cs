@@ -51,10 +51,16 @@ public sealed class ArchiveSnapshotCompatibility63Tests
             await using var viewer = new PreviewViewModel(catalog);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
             await viewer.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details(), deadline.Token);
-            Assert.NotNull(viewer.Frame);
+            Assert.True(viewer.Frame is not null, viewer.Status);
             Assert.Equal(3, viewer.NavigationPageCount);
             Assert.Equal(3, catalog.DisplayPageCount(DocumentViewerContentTests.Scope, metadata));
             int initialReads = reads, initialLocations = locations.Reads;
+            var knownRange = await Assert.ThrowsAsync<ArchivePageRangeCorrectionException>(() => catalog.RenderAsync(
+                DocumentViewerContentTests.Scope, metadata, 5, 64, 96, 0, deadline.Token));
+            Assert.Equal(3, knownRange.ActualPages);
+            var revalidation = await Assert.ThrowsAsync<ArchivePageRangeCorrectionException>(() => catalog.RevalidatePageAsync(
+                DocumentViewerContentTests.Scope, metadata, 5, deadline.Token));
+            Assert.Equal(3, revalidation.ActualPages);
             // The admitted read handle has already closed; every remaining request must use the snapshot.
             File.Delete(path);
             await viewer.GoToBoundaryAsync(true);
@@ -110,6 +116,10 @@ public sealed class ArchiveSnapshotCompatibility63Tests
             Assert.Equal(3, correction.ActualPages);
             Assert.Equal(3, Assert.Single(notices.Items).ActualPages);
             File.Delete(path);
+            // A second consumer can restore the same stale position after another view
+            // has already discovered the count. Cached correction must precede PageRange.
+            var repeated = await Assert.ThrowsAsync<ArchivePageRangeCorrectionException>(() => renderer.RenderAsync(image, 5, 64, 96, 0, deadline.Token));
+            Assert.Equal(3, repeated.ActualPages);
             var frame = await renderer.RenderAsync(image, correction.ActualPages - 1, 64, 96, 3, deadline.Token);
             Assert.Equal(3, frame.PageCount);
             Assert.Equal(2, frame.SourceGeometry!.PageIndex);

@@ -25,7 +25,8 @@ public sealed class ThumbnailImageLoad
     internal DocumentImage Source { get; }
     internal DocumentImageMetadata Metadata { get; }
     private int observedPageCount;
-    public int DisplayPageCount => Volatile.Read(ref observedPageCount) is > 0 and var observed ? observed : Metadata.Pages;
+    internal int ObservedPageCount => Volatile.Read(ref observedPageCount);
+    public int DisplayPageCount => ObservedPageCount is > 0 and var observed ? observed : Metadata.Pages;
     internal void ObservePageCount(int count) { if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count)); Volatile.Write(ref observedPageCount, count); }
     internal ConcurrentDictionary<int, int> Rotations { get; } = new();
     internal SemaphoreSlim Gate { get; } = new(1, 1);

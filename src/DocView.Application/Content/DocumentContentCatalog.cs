@@ -84,7 +84,11 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
             ValidateImage(current.Image, expected.DocumentId);
             if (current.Image != expected) throw new DocumentContentException("Изображение изменилось. Обновите список вариантов.");
             if (current.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid stored rotation.");
-            if (prepared.DisplayPageCount > 0 && pageIndex >= prepared.DisplayPageCount) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+            if (prepared.DisplayPageCount > 0 && pageIndex >= prepared.DisplayPageCount)
+            {
+                if (prepared.ObservedPageCount > 0) throw new ArchivePageRangeCorrectionException(prepared.ObservedPageCount);
+                throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+            }
             return Task.FromResult(current);
         }, token);
     }
@@ -161,7 +165,11 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
             ValidateImage(current.Image, expected.DocumentId);
             if (current.Image != expected) throw new DocumentContentException("Изображение изменилось. Обновите список вариантов.");
             if (current.StoredQuarterTurns is < 0 or > 3) throw new InvalidDataException("Invalid stored rotation.");
-            if (loaded.DisplayPageCount > 0 && pageIndex >= loaded.DisplayPageCount) throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+            if (loaded.DisplayPageCount > 0 && pageIndex >= loaded.DisplayPageCount)
+            {
+                if (loaded.ObservedPageCount > 0) throw new ArchivePageRangeCorrectionException(loaded.ObservedPageCount);
+                throw new DocumentContentException("Страница отсутствует в выбранном изображении.");
+            }
             var image = loaded.Source with { StoredQuarterTurns = current.StoredQuarterTurns };
             int effectiveRotation = (viewQuarterTurns + current.StoredQuarterTurns) % 4;
             var cacheKey = new DocumentRenditionKey(context, expected, pageIndex, width, height, effectiveRotation);
