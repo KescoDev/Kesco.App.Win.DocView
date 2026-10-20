@@ -1,0 +1,169 @@
+{
+  "Cases": {
+    "before": {
+      "Timings": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1118.8741,
+          "Median": 771.0872,
+          "Minimum": 508.874,
+          "Maximum": 2523.6897,
+          "PopulationStdDev": 732.0378184951976
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 349.99064,
+          "Median": 322.538,
+          "Minimum": 163.0154,
+          "Maximum": 705.6218,
+          "PopulationStdDev": 188.69729514011163
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 97.60246000000001,
+          "Median": 59.7091,
+          "Minimum": 45.5947,
+          "Maximum": 263.1273,
+          "PopulationStdDev": 83.27911508791624
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 102.84792,
+          "Median": 34.7764,
+          "Minimum": 28.8086,
+          "Maximum": 267.6055,
+          "PopulationStdDev": 94.91324653360878
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 125.35716,
+          "Median": 149.0664,
+          "Minimum": 26.7466,
+          "Maximum": 273.8873,
+          "PopulationStdDev": 92.24869831364776
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 305.61052,
+          "Median": 285.321,
+          "Minimum": 240.9387,
+          "Maximum": 445.8726,
+          "PopulationStdDev": 72.8279853246923
+        }
+      },
+      "ExplicitPageSelectionRecoveredFrameCount": 1
+    },
+    "reviewed": {
+      "Timings": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1525.4786000000001,
+          "Median": 1161.2326,
+          "Minimum": 985.4184,
+          "Maximum": 3191.0048,
+          "PopulationStdDev": 836.7657010440618
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 359.50402,
+          "Median": 355.1717,
+          "Minimum": 339.6356,
+          "Maximum": 382.7251,
+          "PopulationStdDev": 17.927015776798992
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 54.98404,
+          "Median": 49.4158,
+          "Minimum": 45.2771,
+          "Maximum": 79.3044,
+          "PopulationStdDev": 12.41887444506949
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 31.82782,
+          "Median": 28.1154,
+          "Minimum": 20.5643,
+          "Maximum": 52.3315,
+          "PopulationStdDev": 10.885576507176824
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 100.42748,
+          "Median": 51.4747,
+          "Minimum": 32.02,
+          "Maximum": 238.5612,
+          "PopulationStdDev": 80.94089153315277
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 305.41314,
+          "Median": 293.5248,
+          "Minimum": 239.8584,
+          "Maximum": 378.803,
+          "PopulationStdDev": 45.32722039797279
+        }
+      },
+      "ExplicitPageSelectionRecoveredFrameCount": 0
+    },
+    "final": {
+      "Timings": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1520.9567200000001,
+          "Median": 1130.2823,
+          "Minimum": 926.8228,
+          "Maximum": 3295.2492,
+          "PopulationStdDev": 890.5575583899503
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 381.80346,
+          "Median": 368.9269,
+          "Minimum": 301.7136,
+          "Maximum": 460.9368,
+          "PopulationStdDev": 52.74907938065271
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 52.30354,
+          "Median": 46.3019,
+          "Minimum": 43.5111,
+          "Maximum": 69.0745,
+          "PopulationStdDev": 10.156479744990387
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 28.54334,
+          "Median": 21.66,
+          "Minimum": 18.6152,
+          "Maximum": 58.9395,
+          "PopulationStdDev": 15.253443436103208
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 94.94772,
+          "Median": 125.9652,
+          "Minimum": 30.3138,
+          "Maximum": 148.5434,
+          "PopulationStdDev": 53.13802834556058
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 296.6306,
+          "Median": 225.7677,
+          "Minimum": 213.2622,
+          "Maximum": 436.7341,
+          "PopulationStdDev": 93.67656319882792
+        }
+      },
+      "ExplicitPageSelectionRecoveredFrameCount": 0
+    }
+  },
+  "Repetitions": 5,
+  "PixelsEqual": true,
+  "FullPageCache": false,
+  "Backend": "Native",
+  "Scope": "Same source helper, interleaved before/reviewed/final; actual main+CtrlW, explicit page1 in each; normal apphost workers, no env overrides; OS cache uncontrolled; frame-ready not paint",
+  "R63_02": "OPEN: historical 124.9ms regression not reproduced; no causal fix claimed"
+}

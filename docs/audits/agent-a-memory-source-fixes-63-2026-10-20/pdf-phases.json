@@ -1,0 +1,62 @@
+{
+  "ChildRandomPage": {
+    "SetupMs": {
+      "Count": 5,
+      "Mean": 7.035480000000001,
+      "Median": 4.7031,
+      "Minimum": 4.4326,
+      "Maximum": 16.1459,
+      "PopulationStdDev": 4.5620048493617364
+    },
+    "ProviderMs": {
+      "Count": 5,
+      "Mean": 14.87006,
+      "Median": 11.1628,
+      "Minimum": 9.618,
+      "Maximum": 30.0781,
+      "PopulationStdDev": 7.656193086802343
+    },
+    "UiApplyMs": {
+      "Count": 5,
+      "Mean": 4.8592200000000005,
+      "Median": 3.8267,
+      "Minimum": 2.8222,
+      "Maximum": 9.6507,
+      "PopulationStdDev": 2.459018395539163
+    },
+    "GateMs": {
+      "Count": 5,
+      "Mean": 0.001,
+      "Median": 0.0009,
+      "Minimum": 0.0009,
+      "Maximum": 0.0012,
+      "PopulationStdDev": 0.00012649110640673515
+    },
+    "SourceViewMs": {
+      "Count": 5,
+      "Mean": 0.025779999999999997,
+      "Median": 0.0237,
+      "Minimum": 0.0197,
+      "Maximum": 0.0382,
+      "PopulationStdDev": 0.006406684009688631
+    },
+    "ValidationMs": {
+      "Count": 5,
+      "Mean": 0.01712,
+      "Median": 0.0162,
+      "Minimum": 0.0096,
+      "Maximum": 0.0284,
+      "PopulationStdDev": 0.006312653958518557
+    },
+    "WorkerRenderMs": {
+      "Count": 5,
+      "Mean": 6.65716,
+      "Median": 5.5665,
+      "Minimum": 4.8318,
+      "Maximum": 11.2403,
+      "PopulationStdDev": 2.3293785605607344
+    }
+  },
+  "Units": "milliseconds; inclusive/overlapping intervals, do not sum",
+  "CallbackBytes": "Copies from the shared snapshot into PDFium; not additional archive source reads"
+}

@@ -1,0 +1,86 @@
+{
+  "Success": true,
+  "Mode": "No environment overrides; source admission only, GUI is separate",
+  "Options": {
+    "TotalBytes": 2147483648,
+    "MaximumFileBytes": 1073741824,
+    "ConfigurationSource": "defaults"
+  },
+  "PeakBytes": 2045237296,
+  "SourceReadBytes": 2045237296,
+  "SourceOpenCount": 3,
+  "ReservedBytes": 0,
+  "RetiredSnapshots": 3,
+  "ReleasedSnapshots": 3,
+  "Stages": [
+    {
+      "Stage": "before",
+      "Parent": {
+        "PrivateBytes": 9916416,
+        "WorkingSetBytes": 30576640
+      },
+      "Workers": [],
+      "LogicalSharedSourceBytes": 0,
+      "SystemCommitBytes": 19461222400,
+      "SystemCommitLimitBytes": 24927182848
+    },
+    {
+      "Stage": "first-source",
+      "Parent": {
+        "PrivateBytes": 10899456,
+        "WorkingSetBytes": 37748736
+      },
+      "Workers": [],
+      "LogicalSharedSourceBytes": 583949642,
+      "SystemCommitBytes": 20614414336,
+      "SystemCommitLimitBytes": 24927182848
+    },
+    {
+      "Stage": "second-source",
+      "Parent": {
+        "PrivateBytes": 11005952,
+        "WorkingSetBytes": 38039552
+      },
+      "Workers": [],
+      "LogicalSharedSourceBytes": 1461287654,
+      "SystemCommitBytes": 20616712192,
+      "SystemCommitLimitBytes": 24927182848
+    },
+    {
+      "Stage": "old-and-new-generation",
+      "Parent": {
+        "PrivateBytes": 9801728,
+        "WorkingSetBytes": 37064704
+      },
+      "Workers": [],
+      "LogicalSharedSourceBytes": 2045237296,
+      "SystemCommitBytes": 21003190272,
+      "SystemCommitLimitBytes": 24927182848
+    },
+    {
+      "Stage": "after-release",
+      "Parent": {
+        "PrivateBytes": 9625600,
+        "WorkingSetBytes": 37003264
+      },
+      "Workers": [],
+      "LogicalSharedSourceBytes": 0,
+      "SystemCommitBytes": 18964774912,
+      "SystemCommitLimitBytes": 24927182848
+    }
+  ],
+  "Logs": [
+    "Source snapshot retired: generation e834ea88-aea9-4845-9f1b-01337321b597, bytes 583949642, active leases 1, reserved 1461287654",
+    "Source snapshot final release: generation e834ea88-aea9-4845-9f1b-01337321b597, bytes 583949642, reserved 1461287654, peak reserved 2045237296",
+    "Source snapshot retired: generation 7ff92575-029c-43ea-aa69-11c89303ba52, bytes 877338012, active leases 0, reserved 1461287654",
+    "Source snapshot final release: generation 7ff92575-029c-43ea-aa69-11c89303ba52, bytes 877338012, reserved 583949642, peak reserved 2045237296",
+    "Source snapshot retired: generation eadc6fb0-02f9-4147-ad91-0dd45a05ee0b, bytes 583949642, active leases 0, reserved 583949642",
+    "Source snapshot final release: generation eadc6fb0-02f9-4147-ad91-0dd45a05ee0b, bytes 583949642, reserved 0, peak reserved 2045237296"
+  ],
+  "SmallQuotaRefusal": true,
+  "Cancellation": true,
+  "FullMegaDecode": "NOT_RUN",
+  "SourceCacheFilesCreated": 0,
+  "SourceCacheObservation": "Read pipeline inspection; no global filesystem trace",
+  "RealSql": false
+}

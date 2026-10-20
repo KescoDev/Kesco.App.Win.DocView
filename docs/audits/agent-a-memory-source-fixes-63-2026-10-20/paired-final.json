@@ -1,0 +1,412 @@
+[
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "Pages": 1000,
+    "Timings": {
+      "initial-image": 3295.2492,
+      "second-window": 368.9269,
+      "main-last-page": 46.3019,
+      "child-random-page": 21.66,
+      "main-return": 148.5434,
+      "close": 213.2622
+    },
+    "Memory": [
+      {
+        "Stage": "before-admission",
+        "Parent": {
+          "PrivateBytes": 48295936,
+          "WorkingSetBytes": 133763072
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19261272064,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-admission",
+        "Parent": {
+          "PrivateBytes": 87875584,
+          "WorkingSetBytes": 188276736
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 18264064,
+            "WorkingSetBytes": 44072960
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19413913600,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "two-windows",
+        "Parent": {
+          "PrivateBytes": 131182592,
+          "WorkingSetBytes": 234328064
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 27168768,
+            "WorkingSetBytes": 52703232
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19455156224,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-close",
+        "Parent": {
+          "PrivateBytes": 131117056,
+          "WorkingSetBytes": 233385984
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19360063488,
+        "SystemCommitLimitBytes": 24927182848
+      }
+    ],
+    "TimestampFrequency": 10000000,
+    "SourceOpens": 1,
+    "SourceReadBytes": 50829781,
+    "PeakSourceBytes": 50829781,
+    "SourceBytesAfterClose": 0,
+    "ManagedAllocatedBytes": 113202888,
+    "ParentPrivateBytesAfterClose": 131117056,
+    "RealSql": false,
+    "FullPageCache": false,
+    "ExplicitPageSelectionRecoveredFrame": false,
+    "NaturalOpen": false,
+    "MetadataMismatchNotices": 0,
+    "Scope": "Actual main + CtrlW; explicit page1 unless NaturalOpen; UI-thread frame ready, not paint latency; identical shell dimensions; initial image excludes shell creation; OS cache uncontrolled"
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "Pages": 1000,
+    "Timings": {
+      "initial-image": 1130.2823,
+      "second-window": 366.6477,
+      "main-last-page": 69.0745,
+      "child-random-page": 58.9395,
+      "main-return": 125.9652,
+      "close": 436.7341
+    },
+    "Memory": [
+      {
+        "Stage": "before-admission",
+        "Parent": {
+          "PrivateBytes": 47767552,
+          "WorkingSetBytes": 132124672
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19167543296,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-admission",
+        "Parent": {
+          "PrivateBytes": 85323776,
+          "WorkingSetBytes": 177627136
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 18255872,
+            "WorkingSetBytes": 44126208
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19300626432,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "two-windows",
+        "Parent": {
+          "PrivateBytes": 132628480,
+          "WorkingSetBytes": 231100416
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 26923008,
+            "WorkingSetBytes": 52514816
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19361918976,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-close",
+        "Parent": {
+          "PrivateBytes": 137031680,
+          "WorkingSetBytes": 233177088
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19268833280,
+        "SystemCommitLimitBytes": 24927182848
+      }
+    ],
+    "TimestampFrequency": 10000000,
+    "SourceOpens": 1,
+    "SourceReadBytes": 50829781,
+    "PeakSourceBytes": 50829781,
+    "SourceBytesAfterClose": 0,
+    "ManagedAllocatedBytes": 112889312,
+    "ParentPrivateBytesAfterClose": 137031680,
+    "RealSql": false,
+    "FullPageCache": false,
+    "ExplicitPageSelectionRecoveredFrame": false,
+    "NaturalOpen": false,
+    "MetadataMismatchNotices": 0,
+    "Scope": "Actual main + CtrlW; explicit page1 unless NaturalOpen; UI-thread frame ready, not paint latency; identical shell dimensions; initial image excludes shell creation; OS cache uncontrolled"
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "Pages": 1000,
+    "Timings": {
+      "initial-image": 926.8228,
+      "second-window": 301.7136,
+      "main-last-page": 43.5942,
+      "child-random-page": 18.6152,
+      "main-return": 30.3138,
+      "close": 225.7677
+    },
+    "Memory": [
+      {
+        "Stage": "before-admission",
+        "Parent": {
+          "PrivateBytes": 56647680,
+          "WorkingSetBytes": 142065664
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19088719872,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-admission",
+        "Parent": {
+          "PrivateBytes": 90357760,
+          "WorkingSetBytes": 182820864
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 18407424,
+            "WorkingSetBytes": 44310528
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19222106112,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "two-windows",
+        "Parent": {
+          "PrivateBytes": 126140416,
+          "WorkingSetBytes": 224604160
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 26902528,
+            "WorkingSetBytes": 52477952
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19265798144,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-close",
+        "Parent": {
+          "PrivateBytes": 143503360,
+          "WorkingSetBytes": 239587328
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19194961920,
+        "SystemCommitLimitBytes": 24927182848
+      }
+    ],
+    "TimestampFrequency": 10000000,
+    "SourceOpens": 1,
+    "SourceReadBytes": 50829781,
+    "PeakSourceBytes": 50829781,
+    "SourceBytesAfterClose": 0,
+    "ManagedAllocatedBytes": 116063400,
+    "ParentPrivateBytesAfterClose": 143503360,
+    "RealSql": false,
+    "FullPageCache": false,
+    "ExplicitPageSelectionRecoveredFrame": false,
+    "NaturalOpen": false,
+    "MetadataMismatchNotices": 0,
+    "Scope": "Actual main + CtrlW; explicit page1 unless NaturalOpen; UI-thread frame ready, not paint latency; identical shell dimensions; initial image excludes shell creation; OS cache uncontrolled"
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "Pages": 1000,
+    "Timings": {
+      "initial-image": 1119.6649,
+      "second-window": 460.9368,
+      "main-last-page": 59.036,
+      "child-random-page": 22.5227,
+      "main-return": 30.6141,
+      "close": 381.7197
+    },
+    "Memory": [
+      {
+        "Stage": "before-admission",
+        "Parent": {
+          "PrivateBytes": 48123904,
+          "WorkingSetBytes": 132251648
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19153747968,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-admission",
+        "Parent": {
+          "PrivateBytes": 84590592,
+          "WorkingSetBytes": 177287168
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 18161664,
+            "WorkingSetBytes": 44011520
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19284733952,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "two-windows",
+        "Parent": {
+          "PrivateBytes": 141971456,
+          "WorkingSetBytes": 239644672
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 27262976,
+            "WorkingSetBytes": 52772864
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19355713536,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-close",
+        "Parent": {
+          "PrivateBytes": 152457216,
+          "WorkingSetBytes": 248197120
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19266809856,
+        "SystemCommitLimitBytes": 24927182848
+      }
+    ],
+    "TimestampFrequency": 10000000,
+    "SourceOpens": 1,
+    "SourceReadBytes": 50829781,
+    "PeakSourceBytes": 50829781,
+    "SourceBytesAfterClose": 0,
+    "ManagedAllocatedBytes": 113044576,
+    "ParentPrivateBytesAfterClose": 152465408,
+    "RealSql": false,
+    "FullPageCache": false,
+    "ExplicitPageSelectionRecoveredFrame": false,
+    "NaturalOpen": false,
+    "MetadataMismatchNotices": 0,
+    "Scope": "Actual main + CtrlW; explicit page1 unless NaturalOpen; UI-thread frame ready, not paint latency; identical shell dimensions; initial image excludes shell creation; OS cache uncontrolled"
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "Pages": 1000,
+    "Timings": {
+      "initial-image": 1132.7644,
+      "second-window": 410.7923,
+      "main-last-page": 43.5111,
+      "child-random-page": 20.9793,
+      "main-return": 139.3021,
+      "close": 225.6693
+    },
+    "Memory": [
+      {
+        "Stage": "before-admission",
+        "Parent": {
+          "PrivateBytes": 56729600,
+          "WorkingSetBytes": 142127104
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19090046976,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-admission",
+        "Parent": {
+          "PrivateBytes": 90566656,
+          "WorkingSetBytes": 186290176
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 18206720,
+            "WorkingSetBytes": 44032000
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19220873216,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "two-windows",
+        "Parent": {
+          "PrivateBytes": 131403776,
+          "WorkingSetBytes": 231354368
+        },
+        "Workers": [
+          {
+            "PrivateBytes": 26877952,
+            "WorkingSetBytes": 52473856
+          }
+        ],
+        "LogicalSharedSourceBytes": 50829781,
+        "SystemCommitBytes": 19274240000,
+        "SystemCommitLimitBytes": 24927182848
+      },
+      {
+        "Stage": "after-close",
+        "Parent": {
+          "PrivateBytes": 135876608,
+          "WorkingSetBytes": 233725952
+        },
+        "Workers": [],
+        "LogicalSharedSourceBytes": 0,
+        "SystemCommitBytes": 19184283648,
+        "SystemCommitLimitBytes": 24927182848
+      }
+    ],
+    "TimestampFrequency": 10000000,
+    "SourceOpens": 1,
+    "SourceReadBytes": 50829781,
+    "PeakSourceBytes": 50829781,
+    "SourceBytesAfterClose": 0,
+    "ManagedAllocatedBytes": 116418136,
+    "ParentPrivateBytesAfterClose": 135876608,
+    "RealSql": false,
+    "FullPageCache": false,
+    "ExplicitPageSelectionRecoveredFrame": false,
+    "NaturalOpen": false,
+    "MetadataMismatchNotices": 0,
+    "Scope": "Actual main + CtrlW; explicit page1 unless NaturalOpen; UI-thread frame ready, not paint latency; identical shell dimensions; initial image excludes shell creation; OS cache uncontrolled"
+  }
+]
