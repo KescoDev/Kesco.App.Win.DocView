@@ -1,0 +1,345 @@
+{
+  "Cases": {
+    "tif1000": {
+      "Pages": 1000,
+      "PixelParity": true,
+      "before": {
+        "Timings": {
+          "initial-image": {
+            "Count": 5,
+            "Mean": 890.34426,
+            "Median": 784.3493,
+            "Minimum": 762.5414,
+            "Maximum": 1267.6111,
+            "SampleStdDev": 214.2273143293661
+          },
+          "second-window": {
+            "Count": 5,
+            "Mean": 156.03518,
+            "Median": 158.6109,
+            "Minimum": 142.5975,
+            "Maximum": 177.1769,
+            "SampleStdDev": 14.35326794399101
+          },
+          "main-last-page": {
+            "Count": 5,
+            "Mean": 96.08296,
+            "Median": 97.5864,
+            "Minimum": 71.2577,
+            "Maximum": 111.7716,
+            "SampleStdDev": 16.214614785834417
+          },
+          "child-random-page": {
+            "Count": 5,
+            "Mean": 171.91222000000002,
+            "Median": 174.9696,
+            "Minimum": 154.7828,
+            "Maximum": 177.8299,
+            "SampleStdDev": 9.68768824446782
+          },
+          "main-return": {
+            "Count": 5,
+            "Mean": 232.4721,
+            "Median": 118.0688,
+            "Minimum": 101.8238,
+            "Maximum": 462.8967,
+            "SampleStdDev": 171.31927096383524
+          },
+          "close": {
+            "Count": 5,
+            "Mean": 221.05694,
+            "Median": 205.4233,
+            "Minimum": 192.2019,
+            "Maximum": 274.8879,
+            "SampleStdDev": 33.536451060346266
+          }
+        },
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceBytesAfterClose": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 88131521.6,
+          "Median": 88839656,
+          "Minimum": 86884832,
+          "Maximum": 88990784,
+          "SampleStdDev": 1076650.2194402786
+        },
+        "ExplicitPageSelectionRecoveredFrameCount": 0
+      },
+      "after": {
+        "Timings": {
+          "initial-image": {
+            "Count": 5,
+            "Mean": 1757.49462,
+            "Median": 1523.4258,
+            "Minimum": 1452.5572,
+            "Maximum": 2747.2248,
+            "SampleStdDev": 555.4469622468125
+          },
+          "second-window": {
+            "Count": 5,
+            "Mean": 152.6239,
+            "Median": 144.0314,
+            "Minimum": 136.4723,
+            "Maximum": 193.5758,
+            "SampleStdDev": 23.21739277686019
+          },
+          "main-last-page": {
+            "Count": 5,
+            "Mean": 134.121,
+            "Median": 66.9625,
+            "Minimum": 59.3538,
+            "Maximum": 392.3192,
+            "SampleStdDev": 144.89347719778488
+          },
+          "child-random-page": {
+            "Count": 5,
+            "Mean": 149.27356,
+            "Median": 150.1029,
+            "Minimum": 143.6921,
+            "Maximum": 153.7296,
+            "SampleStdDev": 4.456407203454369
+          },
+          "main-return": {
+            "Count": 5,
+            "Mean": 145.94674,
+            "Median": 64.9042,
+            "Minimum": 60.2062,
+            "Maximum": 467.7041,
+            "SampleStdDev": 179.9534198007862
+          },
+          "close": {
+            "Count": 5,
+            "Mean": 232.07868,
+            "Median": 220.7289,
+            "Minimum": 201.5006,
+            "Maximum": 287.8631,
+            "SampleStdDev": 33.82184836133293
+          }
+        },
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          583949642,
+          583949642,
+          583949642,
+          583949642,
+          583949642
+        ],
+        "SourceBytesAfterClose": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 87994812.8,
+          "Median": 87208584,
+          "Minimum": 87147824,
+          "Maximum": 89252000,
+          "SampleStdDev": 1127357.1550148604
+        },
+        "ExplicitPageSelectionRecoveredFrameCount": 0
+      }
+    },
+    "pdf1000": {
+      "Pages": 1000,
+      "PixelParity": true,
+      "before": {
+        "Timings": {
+          "initial-image": {
+            "Count": 5,
+            "Mean": 543.76612,
+            "Median": 553.5499,
+            "Minimum": 462.8835,
+            "Maximum": 583.1524,
+            "SampleStdDev": 47.525013511276335
+          },
+          "second-window": {
+            "Count": 5,
+            "Mean": 567.7235000000001,
+            "Median": 488.6072,
+            "Minimum": 479.2969,
+            "Maximum": 716.0329,
+            "SampleStdDev": 114.98770001150126
+          },
+          "main-last-page": {
+            "Count": 5,
+            "Mean": 54.49528,
+            "Median": 55.8973,
+            "Minimum": 50.0084,
+            "Maximum": 56.9338,
+            "SampleStdDev": 3.0404739494032826
+          },
+          "child-random-page": {
+            "Count": 5,
+            "Mean": 51.09124,
+            "Median": 31.4855,
+            "Minimum": 27.5795,
+            "Maximum": 132.0908,
+            "SampleStdDev": 45.34025654457637
+          },
+          "main-return": {
+            "Count": 5,
+            "Mean": 29.68162,
+            "Median": 30.8891,
+            "Minimum": 27.5531,
+            "Maximum": 31.1159,
+            "SampleStdDev": 1.7751876610657247
+          },
+          "close": {
+            "Count": 5,
+            "Mean": 194.62266,
+            "Median": 198.6927,
+            "Minimum": 183.3531,
+            "Maximum": 204.3664,
+            "SampleStdDev": 9.063410453742007
+          }
+        },
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceBytesAfterClose": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 91098700.8,
+          "Median": 90729336,
+          "Minimum": 90674544,
+          "Maximum": 92660152,
+          "SampleStdDev": 873482.0465717656
+        },
+        "ExplicitPageSelectionRecoveredFrameCount": 5
+      },
+      "after": {
+        "Timings": {
+          "initial-image": {
+            "Count": 5,
+            "Mean": 790.52528,
+            "Median": 785.6847,
+            "Minimum": 773.1958,
+            "Maximum": 806.9879,
+            "SampleStdDev": 15.418891885994919
+          },
+          "second-window": {
+            "Count": 5,
+            "Mean": 256.22823999999997,
+            "Median": 288.7505,
+            "Minimum": 113.934,
+            "Maximum": 303.6011,
+            "SampleStdDev": 79.84953890545016
+          },
+          "main-last-page": {
+            "Count": 5,
+            "Mean": 37.206720000000004,
+            "Median": 36.3233,
+            "Minimum": 32.7642,
+            "Maximum": 41.9487,
+            "SampleStdDev": 3.5128603810854755
+          },
+          "child-random-page": {
+            "Count": 5,
+            "Mean": 108.93028,
+            "Median": 124.9025,
+            "Minimum": 16.5431,
+            "Maximum": 144.879,
+            "SampleStdDev": 53.29394963686779
+          },
+          "main-return": {
+            "Count": 5,
+            "Mean": 22.20272,
+            "Median": 20.5236,
+            "Minimum": 20.0212,
+            "Maximum": 25.621,
+            "SampleStdDev": 2.6030302211077
+          },
+          "close": {
+            "Count": 5,
+            "Mean": 177.16464,
+            "Median": 179.771,
+            "Minimum": 161.5262,
+            "Maximum": 196.6798,
+            "SampleStdDev": 14.504235972397861
+          }
+        },
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          50829781,
+          50829781,
+          50829781,
+          50829781,
+          50829781
+        ],
+        "SourceBytesAfterClose": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 90658080,
+          "Median": 90672824,
+          "Minimum": 90542256,
+          "Maximum": 90736480,
+          "SampleStdDev": 74695.09970540236
+        },
+        "ExplicitPageSelectionRecoveredFrameCount": 0
+      }
+    }
+  },
+  "Repetitions": 5,
+  "Backend": "Native",
+  "FullPageCache": false,
+  "Scope": "Actual main and CtrlW plus explicit page1 selection in both versions; UI-thread frame ready, not paint latency; initial excludes shell construction; OS cache uncontrolled",
+  "BaselineCaveat": "Natural PDF1000 initial frame cancellation observed separately; explicit selector recovery counts are preserved, not reported as natural-open PASS"
+}

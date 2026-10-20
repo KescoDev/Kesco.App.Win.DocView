@@ -1,0 +1,1872 @@
+{
+  "Format": "PDF",
+  "Pages": 1000,
+  "Bytes": 50829781,
+  "Repetitions": [
+    {
+      "Repetition": 0,
+      "Operations": [
+        {
+          "Operation": "initial",
+          "Milliseconds": 337.346,
+          "AllocatedBytes": 9128200,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 4.3965,
+            "PageOpenMilliseconds": 2.8531,
+            "RasterMilliseconds": 3.1092
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 11.7941,
+          "AllocatedBytes": 7732304,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7652,
+            "PageOpenMilliseconds": 2.2536,
+            "RasterMilliseconds": 2.1757
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.914,
+          "AllocatedBytes": 7723616,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.655,
+            "PageOpenMilliseconds": 2.4292,
+            "RasterMilliseconds": 2.2694
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 12.1093,
+          "AllocatedBytes": 7722280,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8967,
+            "PageOpenMilliseconds": 2.5691,
+            "RasterMilliseconds": 3.0808
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 9.9041,
+          "AllocatedBytes": 7695144,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8088,
+            "PageOpenMilliseconds": 3.1286,
+            "RasterMilliseconds": 2.0016
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 227.4205,
+          "AllocatedBytes": 7796496,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7969,
+            "PageOpenMilliseconds": 219.0464,
+            "RasterMilliseconds": 1.8288
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 15.0027,
+          "AllocatedBytes": 7702384,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.0115,
+            "PageOpenMilliseconds": 7.4662,
+            "RasterMilliseconds": 1.9255
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 9.909,
+          "AllocatedBytes": 7698408,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7352,
+            "PageOpenMilliseconds": 2.2348,
+            "RasterMilliseconds": 2.0896
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "return",
+          "Milliseconds": 9.5302,
+          "AllocatedBytes": 7700728,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7263,
+            "PageOpenMilliseconds": 2.2476,
+            "RasterMilliseconds": 2.0066
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 10.3041,
+          "AllocatedBytes": 7727280,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7503,
+            "PageOpenMilliseconds": 2.2744,
+            "RasterMilliseconds": 2.3139
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.3006,
+          "AllocatedBytes": 7702704,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7639,
+            "PageOpenMilliseconds": 2.2088,
+            "RasterMilliseconds": 2.164
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.639,
+          "AllocatedBytes": 7699760,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7605,
+            "PageOpenMilliseconds": 2.2551,
+            "RasterMilliseconds": 2.0096
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 8.9177,
+          "AllocatedBytes": 7694672,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6964,
+            "PageOpenMilliseconds": 2.2446,
+            "RasterMilliseconds": 1.8731
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.8201,
+          "AllocatedBytes": 50096,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9223,
+            "PageOpenMilliseconds": 2.4491,
+            "RasterMilliseconds": 0.3924
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.9616,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5728,
+            "PageOpenMilliseconds": 2.7173,
+            "RasterMilliseconds": 0.236
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.5661,
+          "AllocatedBytes": 57104,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7524,
+            "PageOpenMilliseconds": 2.1128,
+            "RasterMilliseconds": 0.2299
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.7933,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5905,
+            "PageOpenMilliseconds": 2.1752,
+            "RasterMilliseconds": 0.2611
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.6995,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9588,
+            "PageOpenMilliseconds": 2.8529,
+            "RasterMilliseconds": 0.3106
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.4367,
+          "AllocatedBytes": 57584,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7419,
+            "PageOpenMilliseconds": 2.1196,
+            "RasterMilliseconds": 0.223
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.2624,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7712,
+            "PageOpenMilliseconds": 2.7371,
+            "RasterMilliseconds": 0.2302
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.4934,
+          "AllocatedBytes": 50256,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5974,
+            "PageOpenMilliseconds": 2.1509,
+            "RasterMilliseconds": 0.2558
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "resize",
+          "Milliseconds": 6.1368,
+          "AllocatedBytes": 2448232,
+          "Width": 675,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6024,
+            "PageOpenMilliseconds": 2.095,
+            "RasterMilliseconds": 0.7972
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "roi",
+          "Milliseconds": 8.8754,
+          "AllocatedBytes": 3305080,
+          "Width": 900,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6427,
+            "PageOpenMilliseconds": 2.0744,
+            "RasterMilliseconds": 0.9061
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "second-consumer",
+          "Milliseconds": 11.3923,
+          "AllocatedBytes": 7711464,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.79,
+            "PageOpenMilliseconds": 2.921,
+            "RasterMilliseconds": 1.4022
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        }
+      ],
+      "CloseMilliseconds": 8.5643,
+      "SourceOpens": null,
+      "SourceReadBytes": null,
+      "PeakSourceBytes": null,
+      "SourceBytesAfterClose": null,
+      "PeakParentPrivateBytes": 38612992,
+      "PeakDecoderPrivateBytes": 89702400
+    },
+    {
+      "Repetition": 1,
+      "Operations": [
+        {
+          "Operation": "initial",
+          "Milliseconds": 224.605,
+          "AllocatedBytes": 7818992,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 3.9377,
+            "PageOpenMilliseconds": 3.3394,
+            "RasterMilliseconds": 3.2295
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 11.303,
+          "AllocatedBytes": 7703584,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8393,
+            "PageOpenMilliseconds": 2.2532,
+            "RasterMilliseconds": 2.4356
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.2843,
+          "AllocatedBytes": 7702760,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.788,
+            "PageOpenMilliseconds": 2.6739,
+            "RasterMilliseconds": 2.5154
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 9.7537,
+          "AllocatedBytes": 7701544,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.82,
+            "PageOpenMilliseconds": 2.277,
+            "RasterMilliseconds": 2.1448
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 8.6861,
+          "AllocatedBytes": 7695144,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7489,
+            "PageOpenMilliseconds": 2.2675,
+            "RasterMilliseconds": 1.707
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 21.2515,
+          "AllocatedBytes": 7703880,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7699,
+            "PageOpenMilliseconds": 12.9727,
+            "RasterMilliseconds": 1.8579
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 17.0996,
+          "AllocatedBytes": 7702608,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.0357,
+            "PageOpenMilliseconds": 9.5381,
+            "RasterMilliseconds": 1.876
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 8.5936,
+          "AllocatedBytes": 7696920,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7069,
+            "PageOpenMilliseconds": 2.2582,
+            "RasterMilliseconds": 1.6969
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "return",
+          "Milliseconds": 8.992,
+          "AllocatedBytes": 7702600,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7821,
+            "PageOpenMilliseconds": 2.302,
+            "RasterMilliseconds": 1.9896
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 11.0282,
+          "AllocatedBytes": 7703496,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7241,
+            "PageOpenMilliseconds": 2.2711,
+            "RasterMilliseconds": 2.6553
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 10.0222,
+          "AllocatedBytes": 7702448,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.078,
+            "PageOpenMilliseconds": 2.5595,
+            "RasterMilliseconds": 2.3811
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.9726,
+          "AllocatedBytes": 7699936,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7017,
+            "PageOpenMilliseconds": 2.1989,
+            "RasterMilliseconds": 2.0233
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 10.1356,
+          "AllocatedBytes": 7694448,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.1008,
+            "PageOpenMilliseconds": 2.4611,
+            "RasterMilliseconds": 2.4311
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.9296,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6579,
+            "PageOpenMilliseconds": 2.2436,
+            "RasterMilliseconds": 0.2105
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.3984,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8496,
+            "PageOpenMilliseconds": 2.2415,
+            "RasterMilliseconds": 0.2285
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.447,
+          "AllocatedBytes": 54400,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5564,
+            "PageOpenMilliseconds": 2.3208,
+            "RasterMilliseconds": 0.36
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.3993,
+          "AllocatedBytes": 53184,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7557,
+            "PageOpenMilliseconds": 2.1212,
+            "RasterMilliseconds": 0.3282
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.004,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5484,
+            "PageOpenMilliseconds": 2.0589,
+            "RasterMilliseconds": 0.3111
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.9996,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6918,
+            "PageOpenMilliseconds": 2.6072,
+            "RasterMilliseconds": 0.2777
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.1269,
+          "AllocatedBytes": 57488,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7859,
+            "PageOpenMilliseconds": 2.2954,
+            "RasterMilliseconds": 0.3764
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 6.1284,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8583,
+            "PageOpenMilliseconds": 2.9778,
+            "RasterMilliseconds": 0.5088
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "resize",
+          "Milliseconds": 7.887,
+          "AllocatedBytes": 2448136,
+          "Width": 675,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7026,
+            "PageOpenMilliseconds": 2.7822,
+            "RasterMilliseconds": 1.411
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "roi",
+          "Milliseconds": 8.8922,
+          "AllocatedBytes": 3255088,
+          "Width": 900,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7648,
+            "PageOpenMilliseconds": 2.2699,
+            "RasterMilliseconds": 1.1513
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "second-consumer",
+          "Milliseconds": 10.6742,
+          "AllocatedBytes": 7701840,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9873,
+            "PageOpenMilliseconds": 3.6305,
+            "RasterMilliseconds": 1.1089
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        }
+      ],
+      "CloseMilliseconds": 0.7608,
+      "SourceOpens": null,
+      "SourceReadBytes": null,
+      "PeakSourceBytes": null,
+      "SourceBytesAfterClose": null,
+      "PeakParentPrivateBytes": 41578496,
+      "PeakDecoderPrivateBytes": 87396352
+    },
+    {
+      "Repetition": 2,
+      "Operations": [
+        {
+          "Operation": "initial",
+          "Milliseconds": 218.581,
+          "AllocatedBytes": 7819096,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 3.8245,
+            "PageOpenMilliseconds": 2.7727,
+            "RasterMilliseconds": 3.0285
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 11.0473,
+          "AllocatedBytes": 7720208,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9221,
+            "PageOpenMilliseconds": 2.4475,
+            "RasterMilliseconds": 2.0784
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 9.8022,
+          "AllocatedBytes": 7702440,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7982,
+            "PageOpenMilliseconds": 2.6932,
+            "RasterMilliseconds": 2.1287
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.8064,
+          "AllocatedBytes": 7701544,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8391,
+            "PageOpenMilliseconds": 2.8045,
+            "RasterMilliseconds": 2.4424
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 9.5921,
+          "AllocatedBytes": 7702280,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7817,
+            "PageOpenMilliseconds": 2.5771,
+            "RasterMilliseconds": 2.0505
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 31.6731,
+          "AllocatedBytes": 7714984,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7986,
+            "PageOpenMilliseconds": 16.1443,
+            "RasterMilliseconds": 3.8431
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 28.1118,
+          "AllocatedBytes": 7702288,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.6201,
+            "PageOpenMilliseconds": 15.2141,
+            "RasterMilliseconds": 3.117
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 15.1093,
+          "AllocatedBytes": 7701064,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.1181,
+            "PageOpenMilliseconds": 4.0003,
+            "RasterMilliseconds": 3.5631
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "return",
+          "Milliseconds": 14.5462,
+          "AllocatedBytes": 7699512,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.1246,
+            "PageOpenMilliseconds": 4.6211,
+            "RasterMilliseconds": 2.7381
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 22.5785,
+          "AllocatedBytes": 7697136,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 2.5268,
+            "PageOpenMilliseconds": 7.2197,
+            "RasterMilliseconds": 3.7758
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 16.1453,
+          "AllocatedBytes": 7697696,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.0287,
+            "PageOpenMilliseconds": 4.6831,
+            "RasterMilliseconds": 3.65
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 17.1356,
+          "AllocatedBytes": 7701072,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 2.067,
+            "PageOpenMilliseconds": 4.0875,
+            "RasterMilliseconds": 3.7218
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 17.3404,
+          "AllocatedBytes": 7702608,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.4674,
+            "PageOpenMilliseconds": 6.1984,
+            "RasterMilliseconds": 2.8099
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 9.909,
+          "AllocatedBytes": 57168,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.2141,
+            "PageOpenMilliseconds": 4.3983,
+            "RasterMilliseconds": 0.6646
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 8.1882,
+          "AllocatedBytes": 49936,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.0487,
+            "PageOpenMilliseconds": 3.9138,
+            "RasterMilliseconds": 0.5239
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 7.4767,
+          "AllocatedBytes": 53920,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.2653,
+            "PageOpenMilliseconds": 4.1928,
+            "RasterMilliseconds": 0.3463
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 10.0216,
+          "AllocatedBytes": 53504,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.6279,
+            "PageOpenMilliseconds": 4.4521,
+            "RasterMilliseconds": 0.6299
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 8.4402,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8905,
+            "PageOpenMilliseconds": 4.6654,
+            "RasterMilliseconds": 0.3019
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 6.9555,
+          "AllocatedBytes": 50096,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.4465,
+            "PageOpenMilliseconds": 2.8203,
+            "RasterMilliseconds": 0.2927
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 7.9543,
+          "AllocatedBytes": 57648,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.255,
+            "PageOpenMilliseconds": 4.5727,
+            "RasterMilliseconds": 0.4545
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 7.1693,
+          "AllocatedBytes": 50256,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9017,
+            "PageOpenMilliseconds": 2.805,
+            "RasterMilliseconds": 0.6607
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "resize",
+          "Milliseconds": 8.7213,
+          "AllocatedBytes": 2451384,
+          "Width": 675,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8712,
+            "PageOpenMilliseconds": 2.9343,
+            "RasterMilliseconds": 1.2891
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "roi",
+          "Milliseconds": 11.7906,
+          "AllocatedBytes": 3259936,
+          "Width": 900,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.62,
+            "PageOpenMilliseconds": 3.226,
+            "RasterMilliseconds": 1.3657
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "second-consumer",
+          "Milliseconds": 13.7049,
+          "AllocatedBytes": 7697152,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.1748,
+            "PageOpenMilliseconds": 4.2097,
+            "RasterMilliseconds": 1.5586
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        }
+      ],
+      "CloseMilliseconds": 0.5359,
+      "SourceOpens": null,
+      "SourceReadBytes": null,
+      "PeakSourceBytes": null,
+      "SourceBytesAfterClose": null,
+      "PeakParentPrivateBytes": 42532864,
+      "PeakDecoderPrivateBytes": 87097344
+    },
+    {
+      "Repetition": 3,
+      "Operations": [
+        {
+          "Operation": "initial",
+          "Milliseconds": 268.4491,
+          "AllocatedBytes": 7822904,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 3.9295,
+            "PageOpenMilliseconds": 2.8472,
+            "RasterMilliseconds": 2.9811
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 11.6641,
+          "AllocatedBytes": 7704080,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.781,
+            "PageOpenMilliseconds": 2.3057,
+            "RasterMilliseconds": 2.5315
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.0822,
+          "AllocatedBytes": 7702280,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7565,
+            "PageOpenMilliseconds": 2.1986,
+            "RasterMilliseconds": 1.745
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 8.8709,
+          "AllocatedBytes": 7693672,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7891,
+            "PageOpenMilliseconds": 2.4556,
+            "RasterMilliseconds": 1.736
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 8.1614,
+          "AllocatedBytes": 7697688,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6555,
+            "PageOpenMilliseconds": 2.141,
+            "RasterMilliseconds": 1.7046
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 19.9383,
+          "AllocatedBytes": 7708944,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8202,
+            "PageOpenMilliseconds": 11.7997,
+            "RasterMilliseconds": 1.9162
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 14.9341,
+          "AllocatedBytes": 7699072,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7568,
+            "PageOpenMilliseconds": 6.8886,
+            "RasterMilliseconds": 2.2284
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 9.276,
+          "AllocatedBytes": 7694152,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8214,
+            "PageOpenMilliseconds": 2.4082,
+            "RasterMilliseconds": 1.824
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "return",
+          "Milliseconds": 9.0038,
+          "AllocatedBytes": 7695144,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7221,
+            "PageOpenMilliseconds": 2.2636,
+            "RasterMilliseconds": 2.0593
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.5312,
+          "AllocatedBytes": 7701424,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7317,
+            "PageOpenMilliseconds": 2.2546,
+            "RasterMilliseconds": 2.2844
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.1267,
+          "AllocatedBytes": 7702288,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7998,
+            "PageOpenMilliseconds": 2.2793,
+            "RasterMilliseconds": 1.9654
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.432,
+          "AllocatedBytes": 7701072,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7805,
+            "PageOpenMilliseconds": 2.1492,
+            "RasterMilliseconds": 2.1973
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 9.011,
+          "AllocatedBytes": 7699040,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7509,
+            "PageOpenMilliseconds": 2.4898,
+            "RasterMilliseconds": 1.8585
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.2893,
+          "AllocatedBytes": 50256,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7929,
+            "PageOpenMilliseconds": 2.2451,
+            "RasterMilliseconds": 0.3196
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.4291,
+          "AllocatedBytes": 49936,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6478,
+            "PageOpenMilliseconds": 2.1252,
+            "RasterMilliseconds": 0.2301
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.1792,
+          "AllocatedBytes": 57168,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5966,
+            "PageOpenMilliseconds": 2.1155,
+            "RasterMilliseconds": 0.2574
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.224,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7648,
+            "PageOpenMilliseconds": 2.3228,
+            "RasterMilliseconds": 0.4187
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.1583,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5819,
+            "PageOpenMilliseconds": 2.18,
+            "RasterMilliseconds": 0.2184
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.2112,
+          "AllocatedBytes": 54080,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6151,
+            "PageOpenMilliseconds": 2.2532,
+            "RasterMilliseconds": 0.2429
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.3373,
+          "AllocatedBytes": 53344,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5965,
+            "PageOpenMilliseconds": 2.2219,
+            "RasterMilliseconds": 0.2558
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.5837,
+          "AllocatedBytes": 49936,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6839,
+            "PageOpenMilliseconds": 2.3246,
+            "RasterMilliseconds": 0.2366
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "resize",
+          "Milliseconds": 6.4838,
+          "AllocatedBytes": 2448296,
+          "Width": 675,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6981,
+            "PageOpenMilliseconds": 2.3709,
+            "RasterMilliseconds": 0.8644
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "roi",
+          "Milliseconds": 7.333,
+          "AllocatedBytes": 3258336,
+          "Width": 900,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6608,
+            "PageOpenMilliseconds": 2.1876,
+            "RasterMilliseconds": 0.9104
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "second-consumer",
+          "Milliseconds": 10.9234,
+          "AllocatedBytes": 7701840,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7691,
+            "PageOpenMilliseconds": 2.1325,
+            "RasterMilliseconds": 1.6336
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        }
+      ],
+      "CloseMilliseconds": 0.3192,
+      "SourceOpens": null,
+      "SourceReadBytes": null,
+      "PeakSourceBytes": null,
+      "SourceBytesAfterClose": null,
+      "PeakParentPrivateBytes": 42655744,
+      "PeakDecoderPrivateBytes": 83832832
+    },
+    {
+      "Repetition": 4,
+      "Operations": [
+        {
+          "Operation": "initial",
+          "Milliseconds": 214.7999,
+          "AllocatedBytes": 7808656,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 4.2107,
+            "PageOpenMilliseconds": 2.7467,
+            "RasterMilliseconds": 2.8977
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.5821,
+          "AllocatedBytes": 7701232,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8378,
+            "PageOpenMilliseconds": 2.2423,
+            "RasterMilliseconds": 2.0255
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.852,
+          "AllocatedBytes": 7694600,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.02,
+            "PageOpenMilliseconds": 3.1658,
+            "RasterMilliseconds": 2.0731
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.144,
+          "AllocatedBytes": 7693992,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8136,
+            "PageOpenMilliseconds": 2.4688,
+            "RasterMilliseconds": 2.2655
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "sequential",
+          "Milliseconds": 10.2931,
+          "AllocatedBytes": 7697688,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 1.01,
+            "PageOpenMilliseconds": 3.3145,
+            "RasterMilliseconds": 1.8519
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 19.8388,
+          "AllocatedBytes": 7711184,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7701,
+            "PageOpenMilliseconds": 12.0586,
+            "RasterMilliseconds": 1.8814
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 14.2805,
+          "AllocatedBytes": 7702448,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7264,
+            "PageOpenMilliseconds": 6.9456,
+            "RasterMilliseconds": 2.2058
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "random",
+          "Milliseconds": 8.3167,
+          "AllocatedBytes": 7693672,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7329,
+            "PageOpenMilliseconds": 2.1046,
+            "RasterMilliseconds": 1.6673
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "return",
+          "Milliseconds": 8.234,
+          "AllocatedBytes": 7694824,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7681,
+            "PageOpenMilliseconds": 2.1019,
+            "RasterMilliseconds": 1.619
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 10.0195,
+          "AllocatedBytes": 7701424,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.654,
+            "PageOpenMilliseconds": 2.0713,
+            "RasterMilliseconds": 2.2551
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 8.9699,
+          "AllocatedBytes": 7702288,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6519,
+            "PageOpenMilliseconds": 2.2363,
+            "RasterMilliseconds": 1.8307
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 8.9353,
+          "AllocatedBytes": 7701552,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7483,
+            "PageOpenMilliseconds": 2.2278,
+            "RasterMilliseconds": 1.9789
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "rotation",
+          "Milliseconds": 8.647,
+          "AllocatedBytes": 7699520,
+          "Width": 1600,
+          "Height": 1200,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.8524,
+            "PageOpenMilliseconds": 2.3158,
+            "RasterMilliseconds": 1.767
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.7776,
+          "AllocatedBytes": 50256,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7929,
+            "PageOpenMilliseconds": 2.1154,
+            "RasterMilliseconds": 0.2452
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.5458,
+          "AllocatedBytes": 50096,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6034,
+            "PageOpenMilliseconds": 2.1742,
+            "RasterMilliseconds": 0.2792
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.5284,
+          "AllocatedBytes": 57168,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.5876,
+            "PageOpenMilliseconds": 2.2346,
+            "RasterMilliseconds": 0.3374
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.6631,
+          "AllocatedBytes": 50096,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6171,
+            "PageOpenMilliseconds": 2.1689,
+            "RasterMilliseconds": 0.324
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 6.0945,
+          "AllocatedBytes": 50096,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.9256,
+            "PageOpenMilliseconds": 2.979,
+            "RasterMilliseconds": 0.443
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.3799,
+          "AllocatedBytes": 57328,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6331,
+            "PageOpenMilliseconds": 2.1442,
+            "RasterMilliseconds": 0.2335
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 4.6751,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6126,
+            "PageOpenMilliseconds": 2.4878,
+            "RasterMilliseconds": 0.2622
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "thumbnail",
+          "Milliseconds": 5.0387,
+          "AllocatedBytes": 49776,
+          "Width": 82,
+          "Height": 110,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.7368,
+            "PageOpenMilliseconds": 2.4578,
+            "RasterMilliseconds": 0.2908
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "resize",
+          "Milliseconds": 6.7296,
+          "AllocatedBytes": 2447816,
+          "Width": 675,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6933,
+            "PageOpenMilliseconds": 2.0303,
+            "RasterMilliseconds": 1.0691
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "roi",
+          "Milliseconds": 7.0605,
+          "AllocatedBytes": 3255248,
+          "Width": 900,
+          "Height": 900,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.6697,
+            "PageOpenMilliseconds": 2.0269,
+            "RasterMilliseconds": 0.857
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        },
+        {
+          "Operation": "second-consumer",
+          "Milliseconds": 9.2432,
+          "AllocatedBytes": 7701360,
+          "Width": 1200,
+          "Height": 1600,
+          "PdfDiagnostics": {
+            "DocumentOpens": 1,
+            "DocumentOpenMilliseconds": 0.69,
+            "PageOpenMilliseconds": 2.1276,
+            "RasterMilliseconds": 1.3295
+          },
+          "OpensAfter": null,
+          "ReadBytesAfter": null
+        }
+      ],
+      "CloseMilliseconds": 0.3115,
+      "SourceOpens": null,
+      "SourceReadBytes": null,
+      "PeakSourceBytes": null,
+      "SourceBytesAfterClose": null,
+      "PeakParentPrivateBytes": 42979328,
+      "PeakDecoderPrivateBytes": 83730432
+    }
+  ],
+  "OperatingSystemCache": "Uncontrolled; no cold-cache claim",
+  "FullPageCache": false,
+  "SecondConsumer": "Renderer sharing only; actual two-window UI has separate proof",
+  "MemorySampling": "10ms private/committed samples; owned decoder and source-admission workers included",
+  "PixelParityAgainstOtherVersion": true
+}

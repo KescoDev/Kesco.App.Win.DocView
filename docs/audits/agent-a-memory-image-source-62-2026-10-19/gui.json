@@ -1,0 +1,90 @@
+[
+  {
+    "Result": 0,
+    "Format": "TIF",
+    "FullPageCache": false,
+    "Checks": [
+      "ActualCtrlWRoute",
+      "MainAndCtrlWShareSnapshot",
+      "MainNavigatesAfterSourceDeletion",
+      "CtrlWNavigatesAfterSourceDeletion",
+      "NavigationHasZeroSourceIoAndMetadataReads",
+      "OtherWindowKeepsImageAlive",
+      "LastWindowReleasesSnapshot"
+    ],
+    "SourceOpenCount": 1,
+    "SourceReadBytes": 4532,
+    "PeakBytes": 4532,
+    "ReservedBytes": 0,
+    "SourceCacheFilesCreated": 0,
+    "CacheFileObservation": "Owned fixture directory plus source-pipeline code inspection; not a global filesystem trace",
+    "RealSql": false,
+    "StandReleased": true
+  },
+  {
+    "Result": 0,
+    "Format": "TIF",
+    "FullPageCache": true,
+    "Checks": [
+      "ActualCtrlWRoute",
+      "MainAndCtrlWShareSnapshot",
+      "MainNavigatesAfterSourceDeletion",
+      "CtrlWNavigatesAfterSourceDeletion",
+      "NavigationHasZeroSourceIoAndMetadataReads",
+      "OtherWindowKeepsImageAlive",
+      "LastWindowReleasesSnapshot"
+    ],
+    "SourceOpenCount": 1,
+    "SourceReadBytes": 4532,
+    "PeakBytes": 4532,
+    "ReservedBytes": 0,
+    "SourceCacheFilesCreated": 0,
+    "CacheFileObservation": "Owned fixture directory plus source-pipeline code inspection; not a global filesystem trace",
+    "RealSql": false,
+    "StandReleased": true
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "FullPageCache": false,
+    "Checks": [
+      "ActualCtrlWRoute",
+      "MainAndCtrlWShareSnapshot",
+      "MainNavigatesAfterSourceDeletion",
+      "CtrlWNavigatesAfterSourceDeletion",
+      "NavigationHasZeroSourceIoAndMetadataReads",
+      "OtherWindowKeepsImageAlive",
+      "LastWindowReleasesSnapshot"
+    ],
+    "SourceOpenCount": 1,
+    "SourceReadBytes": 6565,
+    "PeakBytes": 6565,
+    "ReservedBytes": 0,
+    "SourceCacheFilesCreated": 0,
+    "CacheFileObservation": "Owned fixture directory plus source-pipeline code inspection; not a global filesystem trace",
+    "RealSql": false,
+    "StandReleased": true
+  },
+  {
+    "Result": 0,
+    "Format": "PDF",
+    "FullPageCache": true,
+    "Checks": [
+      "ActualCtrlWRoute",
+      "MainAndCtrlWShareSnapshot",
+      "MainNavigatesAfterSourceDeletion",
+      "CtrlWNavigatesAfterSourceDeletion",
+      "NavigationHasZeroSourceIoAndMetadataReads",
+      "OtherWindowKeepsImageAlive",
+      "LastWindowReleasesSnapshot"
+    ],
+    "SourceOpenCount": 1,
+    "SourceReadBytes": 6565,
+    "PeakBytes": 6565,
+    "ReservedBytes": 0,
+    "SourceCacheFilesCreated": 0,
+    "CacheFileObservation": "Owned fixture directory plus source-pipeline code inspection; not a global filesystem trace",
+    "RealSql": false,
+    "StandReleased": true
+  }
+]

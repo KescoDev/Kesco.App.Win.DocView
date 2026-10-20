@@ -1,0 +1,976 @@
+{
+  "Cases": {
+    "tif": {
+      "Format": "TIF",
+      "Pages": 100,
+      "Bytes": 40748874,
+      "PixelParity": true,
+      "before": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 490.63732,
+            "Median": 480.2391,
+            "Minimum": 467.4452,
+            "Maximum": 553.076,
+            "SampleStdDev": 35.605709654450095
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 405.19662,
+            "Median": 409.8506,
+            "Minimum": 391.4963,
+            "Maximum": 417.3194,
+            "SampleStdDev": 10.901197352905761
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 306.4307,
+            "Median": 309.7267,
+            "Minimum": 294.626,
+            "Maximum": 311.71320000000003,
+            "SampleStdDev": 7.011814316922564
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 94.87648,
+            "Median": 93.6407,
+            "Minimum": 92.3819,
+            "Maximum": 99.5294,
+            "SampleStdDev": 2.797921644185196
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 526.2560599999999,
+            "Median": 531.5672999999999,
+            "Minimum": 503.58230000000003,
+            "Maximum": 539.9151,
+            "SampleStdDev": 15.213020218319564
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 261.3084,
+            "Median": 256.7474,
+            "Minimum": 256.442,
+            "Maximum": 269.97180000000003,
+            "SampleStdDev": 6.6080726842249575
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 53.39298,
+            "Median": 55.1524,
+            "Minimum": 49.7546,
+            "Maximum": 55.5601,
+            "SampleStdDev": 2.7406972072813858
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 61.91972,
+            "Median": 62.1311,
+            "Minimum": 59.9662,
+            "Maximum": 64.5343,
+            "SampleStdDev": 1.8160339154321983
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 96.70426,
+            "Median": 96.6953,
+            "Minimum": 94.2346,
+            "Maximum": 99.5997,
+            "SampleStdDev": 1.9645552735924732
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 1806.08522,
+          "Median": 1808.1715,
+          "Minimum": 1751.2217,
+          "Maximum": 1844.2582,
+          "SampleStdDev": 38.0624652492058
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 108884432,
+          "Median": 108628304,
+          "Minimum": 108514192,
+          "Maximum": 110043568,
+          "SampleStdDev": 650432.6768667146
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 2.57782,
+          "Median": 0.4356,
+          "Minimum": 0.2782,
+          "Maximum": 11.0563,
+          "SampleStdDev": 4.742654706174592
+        },
+        "MaximumParentPrivateBytes": 51331072,
+        "MaximumWorkersPrivateBytes": 160751616,
+        "MaximumSourceReservationBytes": 0,
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 704.85144,
+            "Median": 660.8634,
+            "Minimum": 645.4947,
+            "Maximum": 896.5579,
+            "SampleStdDev": 107.45994716920347
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 420.89072,
+            "Median": 417.3911,
+            "Minimum": 393.8789,
+            "Maximum": 444.8465,
+            "SampleStdDev": 22.983840667564667
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 324.94432,
+            "Median": 315.5925,
+            "Minimum": 295.9442,
+            "Maximum": 369.12649999999996,
+            "SampleStdDev": 27.559240418541997
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 104.86892,
+            "Median": 105.1799,
+            "Minimum": 101.1084,
+            "Maximum": 110.334,
+            "SampleStdDev": 3.7616942455494704
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 549.21842,
+            "Median": 533.4018,
+            "Minimum": 490.0825,
+            "Maximum": 640.7548,
+            "SampleStdDev": 59.35504765175412
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 264.78208,
+            "Median": 257.4639,
+            "Minimum": 255.61769999999999,
+            "Maximum": 284.6073,
+            "SampleStdDev": 12.355097686865943
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 60.80918,
+            "Median": 60.1988,
+            "Minimum": 49.4433,
+            "Maximum": 69.2843,
+            "SampleStdDev": 7.913247825450685
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 61.56268,
+            "Median": 60.2116,
+            "Minimum": 55.2482,
+            "Maximum": 67.774,
+            "SampleStdDev": 4.776235229969313
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 105.35802,
+            "Median": 99.0199,
+            "Minimum": 94.031,
+            "Maximum": 120.8099,
+            "SampleStdDev": 11.93494526367842
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 1892.43434,
+          "Median": 1855.2221,
+          "Minimum": 1788.9429,
+          "Maximum": 2037.9451000000001,
+          "SampleStdDev": 103.85461598363365
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 109083187.2,
+          "Median": 108748592,
+          "Minimum": 108722288,
+          "Maximum": 110338072,
+          "SampleStdDev": 704194.9215289755
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 5.58702,
+          "Median": 3.5976,
+          "Minimum": 2.973,
+          "Maximum": 13.9456,
+          "SampleStdDev": 4.692959059271666
+        },
+        "MaximumParentPrivateBytes": 51605504,
+        "MaximumWorkersPrivateBytes": 166817792,
+        "MaximumSourceReservationBytes": 40748874,
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          40748874,
+          40748874,
+          40748874,
+          40748874,
+          40748874
+        ]
+      },
+      "SteadyMedianChangePercent": 2.6021093684974073
+    },
+    "pdf": {
+      "Format": "PDF",
+      "Pages": 342,
+      "Bytes": 10264808,
+      "PixelParity": true,
+      "before": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 438.16318,
+            "Median": 421.1647,
+            "Minimum": 400.3902,
+            "Maximum": 509.8292,
+            "SampleStdDev": 43.495020514732495
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 719.12894,
+            "Median": 699.6331,
+            "Minimum": 667.9472,
+            "Maximum": 838.7914,
+            "SampleStdDev": 68.13991647792062
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 345.93564,
+            "Median": 337.7955,
+            "Minimum": 321.5023,
+            "Maximum": 397.0037,
+            "SampleStdDev": 29.897546180547987
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 182.75182,
+            "Median": 172.329,
+            "Minimum": 158.7717,
+            "Maximum": 228.099,
+            "SampleStdDev": 26.904508682505238
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 656.32278,
+            "Median": 635.1205,
+            "Minimum": 608.3607999999999,
+            "Maximum": 716.1654,
+            "SampleStdDev": 47.38538902607006
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 664.04678,
+            "Median": 666.1974,
+            "Minimum": 646.6042,
+            "Maximum": 679.8048,
+            "SampleStdDev": 13.166646448963396
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 134.53528,
+            "Median": 128.7781,
+            "Minimum": 118.0933,
+            "Maximum": 177.5828,
+            "SampleStdDev": 24.665907349254354
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 85.35056,
+            "Median": 84.4437,
+            "Minimum": 76.2409,
+            "Maximum": 95.503,
+            "SampleStdDev": 8.294721207370385
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 171.18676,
+            "Median": 166.2389,
+            "Minimum": 156.7949,
+            "Maximum": 194.4691,
+            "SampleStdDev": 14.392041641059823
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 2959.25856,
+          "Median": 2903.7751,
+          "Minimum": 2839.0981,
+          "Maximum": 3117.1101,
+          "SampleStdDev": 120.13611421740754
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 109035244.8,
+          "Median": 108751552,
+          "Minimum": 108647040,
+          "Maximum": 110212032,
+          "SampleStdDev": 661505.4803969503
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 2.6953,
+          "Median": 0.4042,
+          "Minimum": 0.3226,
+          "Maximum": 11.5574,
+          "SampleStdDev": 4.9578869037121045
+        },
+        "MaximumParentPrivateBytes": 49532928,
+        "MaximumWorkersPrivateBytes": 137457664,
+        "MaximumSourceReservationBytes": 0,
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 583.48762,
+            "Median": 571.3659,
+            "Minimum": 531.4216,
+            "Maximum": 695.5539,
+            "SampleStdDev": 66.00506046082376
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 679.6684399999999,
+            "Median": 661.7266,
+            "Minimum": 655.1569,
+            "Maximum": 751.3991,
+            "SampleStdDev": 40.87568161820669
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 347.12086,
+            "Median": 345.2981,
+            "Minimum": 327.0591,
+            "Maximum": 366.33389999999997,
+            "SampleStdDev": 18.127649331421857
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 177.69874000000002,
+            "Median": 173.4453,
+            "Minimum": 158.567,
+            "Maximum": 200.9429,
+            "SampleStdDev": 17.469047310972627
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 641.14246,
+            "Median": 609.1374,
+            "Minimum": 593.9635999999999,
+            "Maximum": 740.8313,
+            "SampleStdDev": 59.965661159808825
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 630.60902,
+            "Median": 628.7198,
+            "Minimum": 598.1863,
+            "Maximum": 657.8588,
+            "SampleStdDev": 22.631073067841935
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 110.91392,
+            "Median": 109.624,
+            "Minimum": 104.8874,
+            "Maximum": 120.3255,
+            "SampleStdDev": 5.950755917276394
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 77.94898,
+            "Median": 78.1168,
+            "Minimum": 71.0951,
+            "Maximum": 84.3675,
+            "SampleStdDev": 5.223217974295157
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 169.90124,
+            "Median": 167.819,
+            "Minimum": 160.4766,
+            "Maximum": 184.0137,
+            "SampleStdDev": 8.893261825843206
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 2835.00366,
+          "Median": 2770.8884,
+          "Minimum": 2743.8366,
+          "Maximum": 3086.1121,
+          "SampleStdDev": 143.3145790324487
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 109227318.4,
+          "Median": 108883560,
+          "Minimum": 108872064,
+          "Maximum": 110487000,
+          "SampleStdDev": 706761.5351933069
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 3.46728,
+          "Median": 1.1312,
+          "Minimum": 1.0145,
+          "Maximum": 12.2481,
+          "SampleStdDev": 4.919605773535111
+        },
+        "MaximumParentPrivateBytes": 51163136,
+        "MaximumWorkersPrivateBytes": 138375168,
+        "MaximumSourceReservationBytes": 10264808,
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          10264808,
+          10264808,
+          10264808,
+          10264808,
+          10264808
+        ]
+      },
+      "SteadyMedianChangePercent": -4.576342706430669
+    },
+    "tif1000": {
+      "Format": "TIF",
+      "Pages": 1000,
+      "Bytes": 583949642,
+      "PixelParity": true,
+      "before": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 355.56414,
+            "Median": 316.5512,
+            "Minimum": 307.6673,
+            "Maximum": 492.019,
+            "SampleStdDev": 78.36599036755676
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 210.87104,
+            "Median": 212.2697,
+            "Minimum": 198.4072,
+            "Maximum": 218.3572,
+            "SampleStdDev": 7.41820989343117
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 97.23792,
+            "Median": 96.9971,
+            "Minimum": 95.7478,
+            "Maximum": 99.5215,
+            "SampleStdDev": 1.604042944250562
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 31.72094,
+            "Median": 31.1542,
+            "Minimum": 30.109,
+            "Maximum": 33.5497,
+            "SampleStdDev": 1.4255691943921902
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 221.51656,
+            "Median": 220.95350000000002,
+            "Minimum": 215.15120000000002,
+            "Maximum": 232.01409999999998,
+            "SampleStdDev": 6.519504481016933
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 179.55888,
+            "Median": 174.1631,
+            "Minimum": 168.0165,
+            "Maximum": 201.744,
+            "SampleStdDev": 13.802043853067559
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 30.650940000000002,
+            "Median": 29.3055,
+            "Minimum": 26.6626,
+            "Maximum": 36.6771,
+            "SampleStdDev": 4.105642383720239
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 60.3406,
+            "Median": 57.2244,
+            "Minimum": 54.6196,
+            "Maximum": 73.6505,
+            "SampleStdDev": 7.706105016478815
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 34.21286,
+            "Median": 36.0282,
+            "Minimum": 29.9096,
+            "Maximum": 38.0668,
+            "SampleStdDev": 3.8560073233851613
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 866.10974,
+          "Median": 855.9927,
+          "Minimum": 845.9543,
+          "Maximum": 925.4164,
+          "SampleStdDev": 33.511048954232976
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 114927030.4,
+          "Median": 114671168,
+          "Minimum": 114608264,
+          "Maximum": 116006608,
+          "SampleStdDev": 605036.9564752223
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 2.34932,
+          "Median": 0.3824,
+          "Minimum": 0.2477,
+          "Maximum": 10.2965,
+          "SampleStdDev": 4.444023576895154
+        },
+        "MaximumParentPrivateBytes": 56594432,
+        "MaximumWorkersPrivateBytes": 75980800,
+        "MaximumSourceReservationBytes": 0,
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 1065.72802,
+            "Median": 897.4199,
+            "Minimum": 853.9725,
+            "Maximum": 1779.7975,
+            "SampleStdDev": 399.7501388708664
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 224.48974,
+            "Median": 202.8496,
+            "Minimum": 198.6015,
+            "Maximum": 316.6809,
+            "SampleStdDev": 51.619671210334154
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 93.23362,
+            "Median": 96.10940000000001,
+            "Minimum": 86.6456,
+            "Maximum": 99.1825,
+            "SampleStdDev": 5.725036749401703
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 29.049120000000002,
+            "Median": 30.2207,
+            "Minimum": 23.3814,
+            "Maximum": 32.9465,
+            "SampleStdDev": 3.6559755349290843
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 219.09126,
+            "Median": 220.3545,
+            "Minimum": 209.7883,
+            "Maximum": 231.2882,
+            "SampleStdDev": 8.851462172036886
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 154.63972,
+            "Median": 160.9841,
+            "Minimum": 136.3509,
+            "Maximum": 162.0741,
+            "SampleStdDev": 10.97308948072511
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 22.19702,
+            "Median": 21.03,
+            "Minimum": 19.1073,
+            "Maximum": 25.3311,
+            "SampleStdDev": 2.6865368314988727
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 52.19594,
+            "Median": 52.5133,
+            "Minimum": 47.1956,
+            "Maximum": 56.6709,
+            "SampleStdDev": 3.4023611467626433
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 29.44332,
+            "Median": 28.4785,
+            "Minimum": 27.838,
+            "Maximum": 32.6554,
+            "SampleStdDev": 1.9339724318097193
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 824.33974,
+          "Median": 802.0404,
+          "Minimum": 765.2117,
+          "Maximum": 942.6973,
+          "SampleStdDev": 71.06553892424236
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 115325868.8,
+          "Median": 114958208,
+          "Minimum": 114904992,
+          "Maximum": 116843480,
+          "SampleStdDev": 849026.49559787
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 36.73446,
+          "Median": 31.6982,
+          "Minimum": 23.7348,
+          "Maximum": 58.0979,
+          "SampleStdDev": 14.386414170251044
+        },
+        "MaximumParentPrivateBytes": 56442880,
+        "MaximumWorkersPrivateBytes": 77701120,
+        "MaximumSourceReservationBytes": 583949642,
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          583949642,
+          583949642,
+          583949642,
+          583949642,
+          583949642
+        ]
+      },
+      "SteadyMedianChangePercent": -6.302892536349902
+    },
+    "pdf1000": {
+      "Format": "PDF",
+      "Pages": 1000,
+      "Bytes": 50829781,
+      "PixelParity": true,
+      "before": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 252.7562,
+            "Median": 224.605,
+            "Minimum": 214.7999,
+            "Maximum": 337.346,
+            "SampleStdDev": 51.968299088530884
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 41.32928,
+            "Median": 41.248,
+            "Minimum": 38.7786,
+            "Maximum": 44.7215,
+            "SampleStdDev": 2.236575589377654
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 92.1511,
+            "Median": 46.9447,
+            "Minimum": 42.436,
+            "Maximum": 252.3322,
+            "SampleStdDev": 90.51968621670095
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 10.06124,
+            "Median": 9.0038,
+            "Minimum": 8.234,
+            "Maximum": 14.5462,
+            "SampleStdDev": 2.5493690019296933
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 45.238479999999996,
+            "Median": 38.1614,
+            "Minimum": 36.5717,
+            "Maximum": 73.1998,
+            "SampleStdDev": 15.731331651420993
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 43.93926,
+            "Median": 38.7031,
+            "Minimum": 36.4121,
+            "Maximum": 66.1148,
+            "SampleStdDev": 12.463996812539708
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 7.1917,
+            "Median": 6.7296,
+            "Minimum": 6.1368,
+            "Maximum": 8.7213,
+            "SampleStdDev": 1.0782614571614806
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 8.79034,
+            "Median": 8.8754,
+            "Minimum": 7.0605,
+            "Maximum": 11.7906,
+            "SampleStdDev": 1.8798508605737847
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 11.1876,
+            "Median": 10.9234,
+            "Minimum": 9.2432,
+            "Maximum": 13.7049,
+            "SampleStdDev": 1.6196275760186354
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 259.889,
+          "Median": 203.00900000000001,
+          "Minimum": 190.184,
+          "Maximum": 411.1829,
+          "SampleStdDev": 97.10260759493023
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 114361915.2,
+          "Median": 114047376,
+          "Minimum": 114022096,
+          "Maximum": 115602896,
+          "SampleStdDev": 694202.7591209934
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 2.09834,
+          "Median": 0.5359,
+          "Minimum": 0.3115,
+          "Maximum": 8.5643,
+          "SampleStdDev": 3.619288847688175
+        },
+        "MaximumParentPrivateBytes": 42979328,
+        "MaximumWorkersPrivateBytes": 89702400,
+        "MaximumSourceReservationBytes": 0,
+        "SourceOpens": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "SourceReadBytes": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "OperationMillisecondsPerRepetition": {
+          "initial": {
+            "Count": 5,
+            "Mean": 419.40934,
+            "Median": 399.8574,
+            "Minimum": 387.2046,
+            "Maximum": 519.3662,
+            "SampleStdDev": 56.21868168223088
+          },
+          "sequential": {
+            "Count": 5,
+            "Mean": 34.85286,
+            "Median": 34.9868,
+            "Minimum": 32.16,
+            "Maximum": 38.8551,
+            "SampleStdDev": 2.751215491923525
+          },
+          "random": {
+            "Count": 5,
+            "Mean": 32.53964,
+            "Median": 32.6492,
+            "Minimum": 30.6264,
+            "Maximum": 34.2375,
+            "SampleStdDev": 1.309695404664763
+          },
+          "return": {
+            "Count": 5,
+            "Mean": 7.83074,
+            "Median": 7.6774,
+            "Minimum": 6.9581,
+            "Maximum": 9.2139,
+            "SampleStdDev": 0.8747978640806118
+          },
+          "rotation": {
+            "Count": 5,
+            "Mean": 32.269400000000005,
+            "Median": 32.5025,
+            "Minimum": 31.3745,
+            "Maximum": 32.5882,
+            "SampleStdDev": 0.5127128777395784
+          },
+          "thumbnail": {
+            "Count": 5,
+            "Mean": 28.08204,
+            "Median": 28.148699999999998,
+            "Minimum": 25.7201,
+            "Maximum": 30.7154,
+            "SampleStdDev": 2.2345208956284126
+          },
+          "resize": {
+            "Count": 5,
+            "Mean": 4.8207,
+            "Median": 4.8438,
+            "Minimum": 4.3811,
+            "Maximum": 5.4332,
+            "SampleStdDev": 0.40262263349195865
+          },
+          "roi": {
+            "Count": 5,
+            "Mean": 6.3423,
+            "Median": 6.2173,
+            "Minimum": 5.7557,
+            "Maximum": 7.4154,
+            "SampleStdDev": 0.6511010098287361
+          },
+          "second-consumer": {
+            "Count": 5,
+            "Mean": 8.45772,
+            "Median": 8.6832,
+            "Minimum": 7.8123,
+            "Maximum": 8.8573,
+            "SampleStdDev": 0.48007409011526553
+          }
+        },
+        "SteadyMilliseconds": {
+          "Count": 5,
+          "Mean": 155.1954,
+          "Median": 153.8655,
+          "Minimum": 149.2587,
+          "Maximum": 162.2298,
+          "SampleStdDev": 6.307600850561174
+        },
+        "ParentManagedAllocatedBytes": {
+          "Count": 5,
+          "Mean": 114500592,
+          "Median": 114199712,
+          "Minimum": 114164496,
+          "Maximum": 115739672,
+          "SampleStdDev": 693069.7379975553
+        },
+        "CloseMilliseconds": {
+          "Count": 5,
+          "Mean": 5.22732,
+          "Median": 3.6083,
+          "Minimum": 3.288,
+          "Maximum": 11.7427,
+          "SampleStdDev": 3.649989439984724
+        },
+        "MaximumParentPrivateBytes": 43499520,
+        "MaximumWorkersPrivateBytes": 91013120,
+        "MaximumSourceReservationBytes": 50829781,
+        "SourceOpens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "SourceReadBytes": [
+          50829781,
+          50829781,
+          50829781,
+          50829781,
+          50829781
+        ]
+      },
+      "SteadyMedianChangePercent": -24.207547448635292
+    }
+  },
+  "Repetitions": 5,
+  "FullPageCache": false,
+  "Backend": "Native",
+  "ConfiguredTotalSourceMiB": 1536,
+  "ConfiguredSingleSourceMiB": 1024,
+  "OperatingSystemCache": "Uncontrolled; no cold-cache claim",
+  "BaselineSourceIoCounters": "Unavailable, not measured zero",
+  "Grouping": "Sums per repetition: sequential4/random3/rotation4/thumbnail8; other operations1; five observations per group"
+}

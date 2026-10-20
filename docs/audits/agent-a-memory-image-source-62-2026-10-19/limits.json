@@ -1,0 +1,72 @@
+{
+  "Results": [
+    {
+      "Fixture": "mega-8.tif",
+      "Mode": "DefaultRefusal",
+      "Bytes": 458490818,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 0,
+      "ReservedBytes": 0,
+      "Message": "Недостаточно памяти для исходника: 458 490 818 байт; предел файла 268 435 456, свободно 536 870 912. Закройте другие изображения или измените настройку памяти исходников."
+    },
+    {
+      "Fixture": "mega-8.tif",
+      "Mode": "ConfiguredAdmissionOnly",
+      "Bytes": 458490818,
+      "Milliseconds": 1993.2744,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 458490818,
+      "PeakBytes": 458490818,
+      "ReservedBytes": 0,
+      "ConfiguredTotalMiB": 1536,
+      "ConfiguredSingleMiB": 1024,
+      "FullPageDecode": "NOT_RUN"
+    },
+    {
+      "Fixture": "mega-8.pdf",
+      "Mode": "DefaultRefusal",
+      "Bytes": 877338012,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 0,
+      "ReservedBytes": 0,
+      "Message": "Недостаточно памяти для исходника: 877 338 012 байт; предел файла 268 435 456, свободно 536 870 912. Закройте другие изображения или измените настройку памяти исходников."
+    },
+    {
+      "Fixture": "mega-8.pdf",
+      "Mode": "ConfiguredAdmissionOnly",
+      "Bytes": 877338012,
+      "Milliseconds": 2551.4427,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 877338012,
+      "PeakBytes": 877338012,
+      "ReservedBytes": 0,
+      "ConfiguredTotalMiB": 1536,
+      "ConfiguredSingleMiB": 1024,
+      "FullPageDecode": "NOT_RUN"
+    },
+    {
+      "Fixture": "scan-1000.tif",
+      "Mode": "DefaultRefusal",
+      "Bytes": 583949642,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 0,
+      "ReservedBytes": 0,
+      "Message": "Недостаточно памяти для исходника: 583 949 642 байт; предел файла 268 435 456, свободно 536 870 912. Закройте другие изображения или измените настройку памяти исходников."
+    },
+    {
+      "Fixture": "scan-1000.tif",
+      "Mode": "ConfiguredAdmissionOnly",
+      "Bytes": 583949642,
+      "Milliseconds": 2116.817,
+      "SourceOpenCount": 1,
+      "SourceReadBytes": 583949642,
+      "PeakBytes": 583949642,
+      "ReservedBytes": 0,
+      "ConfiguredTotalMiB": 1536,
+      "ConfiguredSingleMiB": 1024,
+      "FullPageDecode": "NOT_RUN"
+    }
+  ],
+  "SourceCacheFilesCreated": 0,
+  "Scope": "Actual isolated source-admission method; no render or UI; no changes to application defaults"
+}

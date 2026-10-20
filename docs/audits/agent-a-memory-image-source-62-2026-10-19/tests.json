@@ -1,0 +1,216 @@
+{
+  "Runs": [
+    {
+      "File": "a62-native-final.trx",
+      "Backend": "Native",
+      "Counters": {
+        "total": "139",
+        "executed": "139",
+        "passed": "139",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 139
+    },
+    {
+      "File": "a62-native-source-final.trx",
+      "Backend": "Native",
+      "Counters": {
+        "total": "18",
+        "executed": "18",
+        "passed": "18",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 18
+    },
+    {
+      "File": "a62-managed-final.trx",
+      "Backend": "Managed",
+      "Counters": {
+        "total": "139",
+        "executed": "139",
+        "passed": "139",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 139
+    },
+    {
+      "File": "a62-managed-source-final.trx",
+      "Backend": "Managed",
+      "Counters": {
+        "total": "18",
+        "executed": "18",
+        "passed": "18",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 18
+    },
+    {
+      "File": "a62-architecture.trx",
+      "Backend": "Native",
+      "Counters": {
+        "total": "4",
+        "executed": "4",
+        "passed": "4",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 4
+    },
+    {
+      "File": "a62-refresh-final.trx",
+      "Backend": "Native",
+      "Counters": {
+        "total": "58",
+        "executed": "58",
+        "passed": "58",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 58
+    },
+    {
+      "File": "a62-managed-refresh-final.trx",
+      "Backend": "Managed",
+      "Counters": {
+        "total": "58",
+        "executed": "58",
+        "passed": "58",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 58
+    },
+    {
+      "File": "a62-native-final-source.trx",
+      "Backend": "Native",
+      "Counters": {
+        "total": "142",
+        "executed": "142",
+        "passed": "142",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 142
+    },
+    {
+      "File": "a62-managed-final-source.trx",
+      "Backend": "Managed",
+      "Counters": {
+        "total": "142",
+        "executed": "142",
+        "passed": "142",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "CaseCount": 142
+    }
+  ],
+  "UniqueCases": {
+    "Native": 146,
+    "Managed": 142
+  },
+  "Caveat": "Native-only assertions inside guarded Managed cases are not executed; PASS does not assert all Native recovery capabilities on Managed"
+}

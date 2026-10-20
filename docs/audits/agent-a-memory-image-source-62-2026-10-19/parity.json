@@ -1,0 +1,502 @@
+{
+  "Files": 49,
+  "Pages": 537,
+  "Checks": 1123,
+  "RecoveredPages": 33,
+  "PixelGeometryLayerParity": true,
+  "SourcesUnchanged": true,
+  "OriginalLinkRemovedAfterAdmission": true,
+  "SourceCacheFilesCreated": 0,
+  "Results": [
+    {
+      "Index": 1,
+      "Format": "PDF",
+      "Bytes": 10264808,
+      "Pages": 342,
+      "SourceOpens": 1,
+      "SourceReadBytes": 10264808,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 2,
+      "Format": "TIF",
+      "Bytes": 40748874,
+      "Pages": 100,
+      "SourceOpens": 1,
+      "SourceReadBytes": 40748874,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 3,
+      "Format": "PDF",
+      "Bytes": 135138,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 135138,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 4,
+      "Format": "PDF",
+      "Bytes": 14372,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 14372,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 5,
+      "Format": "PDF",
+      "Bytes": 347758,
+      "Pages": 3,
+      "SourceOpens": 1,
+      "SourceReadBytes": 347758,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 6,
+      "Format": "PDF",
+      "Bytes": 525898,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 525898,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 7,
+      "Format": "PDF",
+      "Bytes": 3323372,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 3323372,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 8,
+      "Format": "TIF",
+      "Bytes": 2580,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 2580,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 9,
+      "Format": "TIF",
+      "Bytes": 2580,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 2580,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 10,
+      "Format": "TIF",
+      "Bytes": 2580,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 2580,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 11,
+      "Format": "TIF",
+      "Bytes": 6798,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 6798,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 12,
+      "Format": "TIF",
+      "Bytes": 1154,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1154,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 13,
+      "Format": "TIF",
+      "Bytes": 1154,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1154,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 14,
+      "Format": "TIF",
+      "Bytes": 1154,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1154,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 15,
+      "Format": "TIF",
+      "Bytes": 1154,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1154,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 16,
+      "Format": "TIF",
+      "Bytes": 210986,
+      "Pages": 5,
+      "SourceOpens": 1,
+      "SourceReadBytes": 210986,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 17,
+      "Format": "TIF",
+      "Bytes": 518,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 518,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 18,
+      "Format": "TIF",
+      "Bytes": 3873560,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 3873560,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 19,
+      "Format": "TIF",
+      "Bytes": 162,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 162,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 20,
+      "Format": "TIF",
+      "Bytes": 162,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 162,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 21,
+      "Format": "TIF",
+      "Bytes": 470,
+      "Pages": 3,
+      "SourceOpens": 1,
+      "SourceReadBytes": 470,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 22,
+      "Format": "TIF",
+      "Bytes": 1049,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1049,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 23,
+      "Format": "TIF",
+      "Bytes": 1049,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1049,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 24,
+      "Format": "TIF",
+      "Bytes": 162,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 162,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 25,
+      "Format": "TIF",
+      "Bytes": 162,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 162,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 26,
+      "Format": "TIF",
+      "Bytes": 162,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 162,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 27,
+      "Format": "TIF",
+      "Bytes": 316,
+      "Pages": 2,
+      "SourceOpens": 1,
+      "SourceReadBytes": 316,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 28,
+      "Format": "TIF",
+      "Bytes": 526400,
+      "Pages": 6,
+      "SourceOpens": 1,
+      "SourceReadBytes": 526400,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 29,
+      "Format": "TIF",
+      "Bytes": 491890,
+      "Pages": 5,
+      "SourceOpens": 1,
+      "SourceReadBytes": 491890,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 30,
+      "Format": "TIF",
+      "Bytes": 582046,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 582046,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 31,
+      "Format": "TIF",
+      "Bytes": 538426,
+      "Pages": 6,
+      "SourceOpens": 1,
+      "SourceReadBytes": 538426,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 32,
+      "Format": "TIF",
+      "Bytes": 538578,
+      "Pages": 6,
+      "SourceOpens": 1,
+      "SourceReadBytes": 538578,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 33,
+      "Format": "TIF",
+      "Bytes": 8678,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 8678,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 34,
+      "Format": "TIF",
+      "Bytes": 8678,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 8678,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 35,
+      "Format": "TIF",
+      "Bytes": 8678,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 8678,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 36,
+      "Format": "TIF",
+      "Bytes": 8678,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 8678,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 37,
+      "Format": "TIF",
+      "Bytes": 8678,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 8678,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 38,
+      "Format": "TIF",
+      "Bytes": 601744,
+      "Pages": 2,
+      "SourceOpens": 1,
+      "SourceReadBytes": 601744,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 39,
+      "Format": "TIF",
+      "Bytes": 654,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 654,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 40,
+      "Format": "TIF",
+      "Bytes": 6553646,
+      "Pages": 17,
+      "SourceOpens": 1,
+      "SourceReadBytes": 6553646,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 41,
+      "Format": "TIF",
+      "Bytes": 654,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 654,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 42,
+      "Format": "TIF",
+      "Bytes": 181356,
+      "Pages": 3,
+      "SourceOpens": 1,
+      "SourceReadBytes": 181356,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 43,
+      "Format": "TIF",
+      "Bytes": 481,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 481,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 44,
+      "Format": "TIF",
+      "Bytes": 481,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 481,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 45,
+      "Format": "TIF",
+      "Bytes": 481,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 481,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 46,
+      "Format": "TIF",
+      "Bytes": 481,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 481,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 47,
+      "Format": "TIF",
+      "Bytes": 481,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 481,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 48,
+      "Format": "TIF",
+      "Bytes": 1619007,
+      "Pages": 2,
+      "SourceOpens": 1,
+      "SourceReadBytes": 1619007,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    },
+    {
+      "Index": 49,
+      "Format": "PDF",
+      "Bytes": 396527,
+      "Pages": 1,
+      "SourceOpens": 1,
+      "SourceReadBytes": 396527,
+      "SourceBytesAfterClose": 0,
+      "OriginalUnchanged": true
+    }
+  ]
+}
