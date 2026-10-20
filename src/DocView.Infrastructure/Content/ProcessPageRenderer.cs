@@ -38,7 +38,7 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
     private readonly TimeProvider notificationClock = notificationTimeProvider ?? TimeProvider.System;
     private DateTimeOffset notificationRetryAfter;
     private readonly object observedCountsSync = new();
-    private readonly Dictionary<(Guid Copy, long? Bytes, int DatabasePages), (int Pages, long? Bytes)> observedCounts = [];
+    private readonly Dictionary<(Guid Generation, Guid Copy, long? Bytes, int DatabasePages), (int Pages, long? Bytes)> observedCounts = [];
     private sealed class ArchivePageCountMismatch(PageRequest request, long actual, bool size = false) : Exception
     { internal PageRequest Request { get; } = request; internal long Actual { get; } = actual; internal bool Size { get; } = size; }
 
@@ -75,11 +75,14 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         SourceSnapshot? snapshot = image.Format is "TIF" or "TIFF" or "PDF" ? await GetSourceSnapshotAsync(image, requests, token).ConfigureAwait(false) : null;
         using var sourceUse = snapshot is null ? null : BorrowSnapshot(snapshot, token);
         if (snapshot is not null) requests = requests.Where(request => request.FilePath == snapshot.Path).ToArray();
+        // Database bookkeeping is not replica identity. Decode the complete admitted bytes;
+        // only the observed page count is corrected, within this immutable source generation.
         var correctedRequests = requests.Select(request =>
         {
             lock (observedCountsSync)
-                return observedCounts.TryGetValue((CopyIdentity(request.FilePath), request.ExpectedBytes, request.ExpectedPages), out var count)
-                    ? request with { ExpectedPages = count.Pages, ExpectedBytes = count.Bytes } : request;
+                return observedCounts.TryGetValue((image.SourceGeneration, CopyIdentity(request.FilePath), request.ExpectedBytes, request.ExpectedPages), out var count)
+                    ? request with { ExpectedPages = count.Pages, ExpectedBytes = snapshot?.Bytes ?? count.Bytes }
+                    : request with { ExpectedBytes = snapshot?.Bytes ?? request.ExpectedBytes };
         }).ToArray();
         bool discovered = false;
         for (int attempt = 0; attempt < 3; attempt++)
@@ -99,7 +102,7 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 lock (observedCountsSync)
                 {
                     if (observedCounts.Count >= 128) observedCounts.Clear();
-                    observedCounts[(copyId, image.DeclaredBytes, image.DeclaredPages)] = (frame.PageCount, actualBytes);
+                    observedCounts[(image.SourceGeneration, copyId, image.DeclaredBytes, image.DeclaredPages)] = (frame.PageCount, actualBytes);
                 }
                 await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, frame.PageCount,
                     image.DeclaredBytes, copyId, actualBytes), token).ConfigureAwait(false);
@@ -238,7 +241,7 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                     if (snapshot is not null) await StopAsync().ConfigureAwait(false);
                     if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
                         "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
-                    if (snapshot is null && imageId > 0 && reply.Error == "IntegrityViolation" &&
+                    if (imageId > 0 && reply.Error == "IntegrityViolation" &&
                         reply.Failure is { Stage: "SourceMetadata", Reason: "PageCountMismatch", Actual: > 0 and <= 32768 } mismatch &&
                         mismatch.Expected == request.ExpectedPages && request.ExpectedPages > 0)
                         throw new ArchivePageCountMismatch(request, checked((int)mismatch.Actual.Value));

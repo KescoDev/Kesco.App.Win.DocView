@@ -16,7 +16,7 @@ public sealed class ArchivePageCountMismatch60Tests
     [InlineData(1, 2, 0)]
     [InlineData(1, 1, 10)]
     [InlineData(7, 1, 10)]
-    public async Task ArchiveMismatchRequiresExplicitFreshMetadataInsteadOfAcceptingPossibleOldReplica(int declared, int actual, int sizeOffset)
+    public async Task ArchiveMismatchOpensActualPagesAndPersistsOnePendingNotice(int declared, int actual, int sizeOffset)
     {
         string root = Path.Combine(Path.GetTempPath(), "DocView-count60-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -30,14 +30,23 @@ public sealed class ArchivePageCountMismatch60Tests
                 NullLogger<ProcessPageRenderer>.Instance, mismatchOutbox: new FilePageCountMismatchOutbox(pending));
             var image = new DocumentImage(11545, 1, "TIF", declared, [root], 0, new FileInfo(path).Length + sizeOffset);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
-            await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token));
-            var refreshed = image with { SourceGeneration = Guid.NewGuid(), DeclaredBytes = new FileInfo(path).Length, DeclaredPages = actual };
-            var frame = await renderer.RenderAsync(refreshed, 0, 64, 96, 0, deadline.Token);
+            var frame = await renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token);
             Assert.Equal(actual, frame.PageCount);
-            Assert.True(await renderer.IsSourceCurrentAsync(refreshed, frame, deadline.Token));
-            Assert.Equal(actual, (await renderer.RenderThumbnailAsync(refreshed, actual - 1, 64, 96, 0, deadline.Token)).PageCount);
+            Assert.True(await renderer.IsSourceCurrentAsync(image, frame, deadline.Token));
+            Assert.Equal(actual, (await renderer.RenderThumbnailAsync(image, actual - 1, 64, 96, 0, deadline.Token)).PageCount);
+            string notice = Assert.Single(Directory.GetFiles(pending, "*.json"));
+            using var json = JsonDocument.Parse(File.ReadAllText(notice));
+            Assert.Equal("PendingConnector", json.RootElement.GetProperty("Status").GetString());
+            var mail = json.RootElement.GetProperty("Mail");
+            Assert.Equal("Error [DocView]DocView.Archive:" + (sizeOffset == 0 ? "PageCountMismatch" : "ArchiveMetadataMismatch"), mail.GetProperty("Subject").GetString());
+            Assert.Equal("UTF-8", mail.GetProperty("BodyEncoding").GetString());
+            Assert.Contains("DatabasePages", mail.GetProperty("HtmlBody").GetString());
+            Assert.Contains("ActualPages", mail.GetProperty("HtmlBody").GetString());
+            Assert.Equal(declared, json.RootElement.GetProperty("Notice").GetProperty("DatabasePages").GetInt32());
+            Assert.Equal(actual, json.RootElement.GetProperty("Notice").GetProperty("ActualPages").GetInt32());
+
             await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(image with { Format = "PDF" }, 0, 64, 96, 0, deadline.Token));
-            Assert.False(Directory.Exists(pending));
+            Assert.Single(Directory.GetFiles(pending, "*.json"));
         }
         finally { Directory.Delete(root, true); }
     }
@@ -79,9 +88,8 @@ public sealed class ArchivePageCountMismatch60Tests
             var log = new NoticeLogger();
             await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
                 log, mismatchOutbox: outbox);
-            var image = new DocumentImage(11545, 1, "TIF", 2, [root], 0, new FileInfo(path).Length);
+            var image = new DocumentImage(11545, 1, "TIF", 1, [root], 0, new FileInfo(path).Length + 10);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
-            await renderer.NotifyMismatchAsync(new(11545, 1, 2, image.DeclaredBytes, Guid.NewGuid()), deadline.Token);
             var frame = await renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token);
             Assert.Equal(2, frame.PageCount);
             Assert.True(await renderer.IsSourceCurrentAsync(image, frame, deadline.Token));
@@ -90,8 +98,8 @@ public sealed class ArchivePageCountMismatch60Tests
             Assert.Equal(1, outbox.Calls);
             Assert.Single(log.Events, id => id == 2119);
             Assert.DoesNotContain(2117, log.Events);
-            Assert.Equal(2, image.DeclaredPages);
-            Assert.Equal(new FileInfo(path).Length, image.DeclaredBytes);
+            Assert.Equal(1, image.DeclaredPages);
+            Assert.Equal(new FileInfo(path).Length + 10, image.DeclaredBytes);
             var refusal = await Assert.ThrowsAsync<PrivatePageDecodeFailureException>(() => renderer.RenderPrivateAsync(new PageRequest(path, 0, 64, 96, 0,
                 ExpectedBytes: new FileInfo(path).Length, ExpectedFormat: "TIF", ExpectedPages: 1), deadline.Token));
             Assert.Equal("IntegrityViolation", refusal.Code);
@@ -114,19 +122,15 @@ public sealed class ArchivePageCountMismatch60Tests
             var log = new NoticeLogger();
             await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
                 log, mismatchOutbox: outbox, notificationTimeProvider: clock);
-            var image = new DocumentImage(11545, 1, "TIF", 2, [root], 0, new FileInfo(path).Length);
+            var image = new DocumentImage(11545, 1, "TIF", 1, [root], 0, new FileInfo(path).Length);
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
-            var notice = new PageCountMismatchNotice(11545, 1, 2, image.DeclaredBytes, Guid.NewGuid());
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             Assert.Equal(2, (await renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token)).PageCount);
             Assert.Equal(1, outbox.Calls); Assert.DoesNotContain(2117, log.Events);
             File.Delete(pending);
             clock.Now = clock.Now.AddSeconds(59);
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             Assert.Equal(2, (await renderer.RenderThumbnailAsync(image, 1, 64, 96, 0, deadline.Token)).PageCount);
             Assert.Equal(1, outbox.Calls); Assert.False(Directory.Exists(pending));
             clock.Now = clock.Now.AddSeconds(1);
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             Assert.Equal(2, (await renderer.RenderThumbnailAsync(image, 1, 64, 96, 0, deadline.Token)).PageCount);
             Assert.Equal(2, outbox.Calls);
             string record = Assert.Single(Directory.GetFiles(pending, "*.json"));
@@ -134,14 +138,12 @@ public sealed class ArchivePageCountMismatch60Tests
             Assert.Equal("PendingConnector", json.RootElement.GetProperty("Status").GetString());
             Assert.Single(log.Events, id => id == 2119); Assert.Single(log.Events, id => id == 2117);
             clock.Now = clock.Now.AddMinutes(19);
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             await renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token);
             Assert.Single(Directory.GetFiles(pending, "*.json"));
             clock.Now = clock.Now.AddMinutes(1);
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             await renderer.RenderAsync(image, 0, 64, 96, 0, deadline.Token);
             Assert.Equal(2, Directory.GetFiles(pending, "*.json").Length);
-            Assert.Equal(2, image.DeclaredPages);
+            Assert.Equal(1, image.DeclaredPages);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
@@ -163,12 +165,10 @@ public sealed class ArchivePageCountMismatch60Tests
             var log = new NoticeLogger();
             await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
                 log, mismatchOutbox: outbox);
-            var image = new DocumentImage(11545, 1, "TIF", 2, [root], 0, new FileInfo(path).Length);
-            var notice = new PageCountMismatchNotice(11545, 1, 2, image.DeclaredBytes, Guid.NewGuid());
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => renderer.NotifyMismatchAsync(notice, attempt.Token));
+            var image = new DocumentImage(11545, 1, "TIF", 1, [root], 0, new FileInfo(path).Length);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => renderer.RenderAsync(image, 0, 64, 96, 0, attempt.Token));
             Assert.DoesNotContain(2117, log.Events); Assert.DoesNotContain(2119, log.Events);
             outbox.Before = null; outbox.Error = null;
-            await renderer.NotifyMismatchAsync(notice, deadline.Token);
             Assert.Equal(2, (await renderer.RenderThumbnailAsync(image, 1, 64, 96, 0, deadline.Token)).PageCount);
             Assert.Equal(2, outbox.Calls);
         }
