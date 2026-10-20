@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
+using System.Security.Cryptography;
 using DocView.Application;
 using DocView.Imaging.Contracts;
 using DocView.Infrastructure;
@@ -41,8 +42,10 @@ for (int repetition = 0; repetition < 5; repetition++)
     {
         long allocated = GC.GetTotalAllocatedBytes(true); var watch = Stopwatch.StartNew();
         PageFrame frame = await run().WaitAsync(deadline.Token);
-        operations.Add(new { Operation = operation, Milliseconds = watch.Elapsed.TotalMilliseconds,
-            AllocatedBytes = GC.GetTotalAllocatedBytes(true) - allocated, frame.Width, frame.Height, frame.PdfDiagnostics,
+        double elapsed = watch.Elapsed.TotalMilliseconds; long allocation = GC.GetTotalAllocatedBytes(true) - allocated;
+        string pixels = Convert.ToHexString(SHA256.HashData(frame.Pixels)); // Control hash stays outside measured render time/allocation.
+        operations.Add(new { Operation = operation, Milliseconds = elapsed,
+            AllocatedBytes = allocation, PixelDigest = pixels, frame.Width, frame.Height, frame.PdfDiagnostics,
             OpensAfter = Counter("SourceOpenCount"), ReadBytesAfter = Counter("SourceReadBytes") });
     }
     try

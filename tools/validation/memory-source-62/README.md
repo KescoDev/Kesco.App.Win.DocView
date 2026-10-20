@@ -63,3 +63,35 @@ shared source reservation учитывается отдельно, её нель
 Проверка отсутствия source-cache файлов ограничена owned fixture directory
 и анализом read-pipeline API; это не глобальная трасса всей файловой системы.
 Редакторские staging/journal не являются снимком просмотра и не удаляются.
+
+## Actual-window замеры и сбор результатов
+
+`WindowBenchmark/WindowBenchmark.csproj` собирается с Native и, для baseline,
+`-p:MemoryProofRoot=C:\docView_migration\a62-before-511691af`.
+`Invoke-WindowBenchmark.ps1` принимает Executable, Worker, ArchiveRoot, Format,
+Pages, OutputFile; ограничивает собственный процесс 55 секундами и проверяет cleanup.
+Root содержит архивную структуру `0000/00000001.TIF` либо PDF; fixture создаётся
+отдельно, программа его не изменяет. Вводятся fake metadata, используются actual
+main/Ctrl+W и реальный worker. Настройки бюджета задаются только окружением процесса.
+
+Обычный одинаковый workload явно выбирает страницу 1 после открытия Ctrl+W:
+в baseline PDF1000 это восстанавливало отменённый initial frame. Поле
+`ExplicitPageSelectionRecoveredFrame` сохраняет этот факт. Для финальной проверки
+естественного открытия задать `DOCVIEW_A62_NATURAL_OPEN=1`: принудительный выбор
+отключается. Не смешивать эти два режима и не считать первый natural-open proof.
+
+`Benchmark` считает pixel digests вне измеряемого времени/managed allocations;
+сборщик проверяет равенство пар и удаляет digests из публикуемых серий.
+Для воспроизводимого объединения metadata-only результатов:
+
+```powershell
+python tools/validation/memory-source-62/collect_results.py `
+  --artifacts C:/docView_migration/artifacts `
+  --tests tests/DocView.Tests/TestResults `
+  --output docs/audits/agent-a-memory-image-source-62-2026-10-19
+```
+
+Имена входных серий закреплены в сборщике. Он проверяет все controls и пишет
+обезличенные JSON, не читает corpus/bitmap bytes. Исходные артефакты с trace
+остаются вне Git. Затраты первого открытия включают полное чтение source;
+OS cache не считается доказанно холодным. Время Frame-ready не равно paint latency.
