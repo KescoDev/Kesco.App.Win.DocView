@@ -17,6 +17,45 @@ namespace DocView.Tests;
 public sealed class ImageDisplay59Tests
 {
     [Fact]
+    public async Task SelectedImageLeasesShareGenerationAndLastConsumerRetiresOnlyThatImage()
+    {
+        var source = new Source(3); var renderer = new Renderer();
+        var catalog = new DocumentContentCatalog(source, source, renderer, NullLogger<DocumentContentCatalog>.Instance);
+        var context = DocumentViewerContentTests.Scope;
+        var first = catalog.RetainDisplayImage(context, source.Image);
+        var second = catalog.RetainDisplayImage(context, source.Image);
+        await catalog.PrepareThumbnailsAsync(context, source.Image, default);
+        await catalog.RenderAsync(context, source.Image, 0, 100, 100, 0, default);
+        var original = renderer.Requests[^1].Image;
+        first.Dispose(); Assert.False(original.SourceLifetime.IsCancellationRequested);
+        await catalog.RenderAsync(context, source.Image, 1, 100, 100, 0, default);
+        Assert.Equal(original.SourceGeneration, renderer.Requests[^1].Image.SourceGeneration);
+        second.Dispose(); Assert.True(original.SourceLifetime.IsCancellationRequested);
+        using var third = catalog.RetainDisplayImage(context, source.Image);
+        await catalog.PrepareThumbnailsAsync(context, source.Image, default);
+        await catalog.RenderAsync(context, source.Image, 0, 100, 100, 0, default);
+        Assert.NotEqual(original.SourceGeneration, renderer.Requests[^1].Image.SourceGeneration);
+        await catalog.ReleaseDisplayAsync();
+    }
+
+    [Fact]
+    public async Task SelectingTheSameVariantRetainsSourceGenerationWithoutExtraSqlOrStaleThumbnails()
+    {
+        var source = new Source(3); var renderer = new Renderer();
+        var catalog = new DocumentContentCatalog(source, source, renderer, NullLogger<DocumentContentCatalog>.Instance);
+        await using var view = new PreviewViewModel(catalog);
+        await view.SelectContextAsync(DocumentViewerContentTests.Scope, DocumentViewerContentTests.Details());
+        await view.LoadThumbnailsAsync([0, 1, 2]);
+        var original = renderer.Requests[^1].Image; int reads = source.Reads;
+        await view.SelectVariantAsync(source.Image.Key);
+        await view.LoadThumbnailsAsync([0, 1, 2]);
+        Assert.Equal(reads, source.Reads); Assert.False(original.SourceLifetime.IsCancellationRequested);
+        Assert.Equal(original.SourceGeneration, renderer.Requests[^1].Image.SourceGeneration);
+        Assert.All(view.Thumbnails!.Visible, item => Assert.NotNull(item.Frame));
+        view.Clear(); Assert.True(original.SourceLifetime.IsCancellationRequested);
+        await catalog.ReleaseDisplayAsync();
+    }
+    [Fact]
     public async Task SynchronouslyCompletedPreparationStillRejectsCancelledCallerButKeepsSharedResult()
     {
         var source=new Source(3); using var cancelled=new CancellationTokenSource();

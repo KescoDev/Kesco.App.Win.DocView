@@ -11,6 +11,8 @@ internal static class Program
     private static async Task<int> Main(string[] args)
     {
         if (args is ["probe-gpu"]) return GpuProbe.Run();
+        if (args is ["--source-snapshot-v1-stdio"])
+            return SourceSnapshotFaultStub.Run();
         if (args is ["--stdio"] or ["--render-once-stdio"])
         {
             // Deliberately unresponsive test adapter: the marker proves the parent sent a request
@@ -24,6 +26,18 @@ internal static class Program
                 if (count is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
                 byte[] json = new byte[count]; input.ReadExactly(json);
                 var request = JsonSerializer.Deserialize<PageRequest>(json)!;
+                if (Path.GetFileNameWithoutExtension(request.FilePath) == "00009906")
+                {
+                    string fixtureRoot = Environment.GetEnvironmentVariable("DOCVIEW_FIXTURE_MARKER_ROOT")!;
+                    File.WriteAllText(Path.Combine(fixtureRoot, "snapshot-wire.txt"), request.FilePath);
+                    using var output = Console.OpenStandardOutput();
+                    byte[] header = JsonSerializer.SerializeToUtf8Bytes(new PageReply(3, 1, 1, 4, null, 0));
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(prefix, header.Length);
+                    output.Write(prefix); output.Write(header); output.Write(new byte[] { 0, 0, 0, 255 }); output.Flush();
+                    return input.ReadByte(); // Deliberately does not acknowledge source snapshots, like an older worker.
+                }
+                if (request.Snapshot is not null && Environment.GetEnvironmentVariable("DOCVIEW_FIXTURE_MARKER_ROOT") is { } markerRoot)
+                    request = request with { FilePath = Path.Combine(markerRoot, "0000", Path.GetFileName(request.FilePath)) };
                 if (Path.GetFileNameWithoutExtension(request.FilePath) is "00009901" or "00009902")
                 {
                     int code = PreviewRecoveryStub.Run(request);

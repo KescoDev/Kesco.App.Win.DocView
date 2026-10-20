@@ -14,6 +14,12 @@ public sealed record DocumentImage(int ImageId, int DocumentId, string Format, i
     /// <summary>Captured read namespace for technical routing; simulator IDs cannot fall through to native archive naming.</summary>
     /// <remarks>Set by Application before rendering. This is provenance, not permission; current providers still reauthorize.</remarks>
     public DocumentReadContext? ReadOrigin { get; init; }
+    /// <summary>Unique admitted content generation, retained by page/rotation copies and replaced on explicit reload.</summary>
+    public Guid SourceGeneration { get; init; } = Guid.NewGuid();
+    /// <summary>Authorized catalog revision; file timestamps are not treated as distributed revision evidence.</summary>
+    public DocumentImageMetadata? SourceRevision { get; init; }
+    /// <summary>Image-load lifetime; page cancellation never owns the shared source admission.</summary>
+    public CancellationToken SourceLifetime { get; init; }
 }
 
 /// <summary>Looks up the main image while preserving document/folder visibility and stored page rotation.</summary>

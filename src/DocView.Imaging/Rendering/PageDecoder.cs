@@ -8,16 +8,18 @@ namespace DocView.Imaging;
 /// <summary>Single-threaded decoder owned exclusively by the isolated worker, never loaded by the WPF process.</summary>
 /// <remarks>
 /// Owns PDFium initialization and every native page/document/bitmap. Calls must not overlap.
-/// Files are opened read-only per request, so changes and handle ownership are explicit.
+/// Archive snapshots borrow request-local readonly views; private editing sources retain explicit path admission.
+/// One parsed readonly PDF and bounded TIFF directory indexes contain no persistent source handles/views.
 /// Cancellation/deadline is enforced by terminating the owning worker; native calls are not wrapped in Task.Run.
 /// </remarks>
-public sealed class PageDecoder : IDisposable
+public sealed partial class PageDecoder : IDisposable
 {
     private bool pdfInitialized, disposed;
     private readonly IAnnotationRasterizer? annotationRasterizer;
     private readonly IRasterPageDecoder? rasterDecoder;
     private readonly IPdfAnnotationAppearance? pdfAppearance;
     private readonly IPreviewPixelAccelerator? previewAccelerator;
+    private readonly TiffPreviewDirectories tiffDirectories = new();
     /// <summary>Creates a worker-owned decoder; PDFium is loaded only when the first PDF is requested.</summary>
     public PageDecoder(IAnnotationRasterizer? annotationRasterizer = null, IRasterPageDecoder? rasterDecoder = null,
         IPdfAnnotationAppearance? pdfAppearance = null, IPreviewPixelAccelerator? previewAccelerator = null)
@@ -26,6 +28,7 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
     {
+        using var snapshot = request.Snapshot is { } reference ? SourceSnapshotStream.Open(reference) : null;
         ObjectDisposedException.ThrowIf(disposed, this);
         PageProtocol.Validate(request);
         if (!Enum.IsDefined(request.Purpose)) throw new ArgumentException("Invalid render purpose.");
@@ -36,22 +39,23 @@ public sealed class PageDecoder : IDisposable
         }
         if (request.Purpose == PageRenderPurpose.Thumbnail) annotations = null;
         // File access stays inside the disposable worker and reports missing/access-denied separately.
-        using var sourceLease = OpenSource(request.FilePath);
-        if (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF")
+        using var sourceLease = snapshot is null ? (Stream)OpenSource(request.FilePath) : snapshot.CreateReader();
+        if (snapshot is null && (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF"))
             TiffDiagnostics.CaptureStructure(sourceLease, request.PageIndex);
         ValidateMetadata(sourceLease, request);
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
-            ".PDF" => RenderPdf(request, annotations),
-            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations, previewAccelerator, rasterDecoder as INativeRasterPixelDecoder),
-            ".JPG" or ".JPEG" or ".PNG" or ".BMP" => RenderRaster(request, annotations, sourceLease),
+            ".PDF" => RenderPdf(request, annotations, snapshot),
+            ".TIF" or ".TIFF" => TiffPageDecoder.Render(request, annotationRasterizer, annotations, previewAccelerator, rasterDecoder as INativeRasterPixelDecoder, snapshot, tiffDirectories),
+            ".JPG" or ".JPEG" or ".PNG" or ".BMP" when sourceLease is FileStream rasterSource => RenderRaster(request, annotations, rasterSource),
             _ => throw new NotSupportedException("Unsupported image format.")
         };
         if (request.ExpectedPages > 0 && result.PageCount != request.ExpectedPages) throw new FileMetadataMismatchException()
             { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: result.PageCount) };
-        var evidence = CaptureStamp(sourceLease);
-        return result with { Purpose = request.Purpose, DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
+        var evidence = request.Snapshot?.Stamp ?? CaptureStamp((FileStream)sourceLease);
+        return result with { SourceGeneration = request.Snapshot?.Generation ?? Guid.Empty, Purpose = request.Purpose,
+            DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
     }
 
     /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
@@ -59,9 +63,10 @@ public sealed class PageDecoder : IDisposable
     /// lease; no handle is retained to block archive writers after this request.</remarks>
     public PageFileStamp? Probe(PageRequest request)
     {
+        using var snapshot = request.Snapshot is { } reference ? SourceSnapshotStream.Open(reference) : null;
         ObjectDisposedException.ThrowIf(disposed, this); PageProtocol.Validate(request);
-        using var source = OpenSource(request.FilePath);
-        ValidateMetadata(source, request); return CaptureStamp(source);
+        using var source = snapshot is null ? (Stream)OpenSource(request.FilePath) : snapshot.CreateReader();
+        ValidateMetadata(source, request); return request.Snapshot?.Stamp ?? CaptureStamp((FileStream)source);
     }
     private static FileStream OpenSource(string path)
     {
@@ -93,7 +98,7 @@ public sealed class PageDecoder : IDisposable
     /// <summary>Checks bounded file identity evidence before decoding; the read lease prevents concurrent Windows writers/deleters.</summary>
     /// <remarks>Reads at most 1024 bytes. This validates declared size/format/page count, not a cryptographic content
     /// checksum. A mismatch never silently falls through to another archive copy. Native decoding remains the format parser.</remarks>
-    private static void ValidateMetadata(FileStream source, PageRequest request)
+    private static void ValidateMetadata(Stream source, PageRequest request)
     {
         if (request.ExpectedBytes is { } bytes && source.Length != bytes) throw new FileMetadataMismatchException()
             { Diagnostic = new("SourceMetadata", "ByteLengthMismatch", Expected: bytes, Actual: source.Length) };
@@ -134,16 +139,29 @@ public sealed class PageDecoder : IDisposable
     {
         if (disposed) return;
         disposed = true;
+        readOnlyPdf?.Dispose(); readOnlyPdf = null;
         if (pdfInitialized) fpdfview.FPDF_DestroyLibrary();
     }
 
     /// <summary>Owns nested PDF handles and pins only the bounded output frame; every exit releases resources in reverse order.</summary>
-    private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations)
+    private PageFrame RenderPdf(PageRequest request, AnnotationRenderPlan? annotations, SourceSnapshotStream? snapshot = null)
     {
         // TIFF-only sessions do not pay native PDF load/initialization costs or retain its working set.
         if (!pdfInitialized) { fpdfview.FPDF_InitLibrary(); pdfInitialized = true; }
         var documentWatch = Stopwatch.StartNew();
-        var document = fpdfview.FPDF_LoadDocument(request.FilePath, null);
+        bool reusable = snapshot is not null && annotations is null && request.Color == NativePixelColor.Preserve;
+        bool opened = true;
+        FpdfDocumentT? document;
+        if (reusable)
+        {
+            if (readOnlyPdf is not null && readOnlyPdf.Generation != request.Snapshot!.Generation)
+            { readOnlyPdf.Dispose(); readOnlyPdf = null; }
+            readOnlyPdf ??= new(request.Snapshot!.Generation, snapshot!.Length);
+            opened = readOnlyPdf.Document is null;
+            document = readOnlyPdf.Bind(snapshot!);
+        }
+        else document = snapshot is null ? fpdfview.FPDF_LoadDocument(request.FilePath, null) :
+            fpdfview.FPDF_LoadMemDocument64(snapshot.Address, checked((ulong)snapshot.Length), null);
         double documentMs = documentWatch.Elapsed.TotalMilliseconds;
         if (document is null) throw new InvalidDataException("PDF cannot be opened.");
         try
@@ -218,13 +236,13 @@ public sealed class PageDecoder : IDisposable
                 finally { pin.Free(); }
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
-                return frame with { PdfDiagnostics = new(1, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
+                return frame with { PdfDiagnostics = new(opened ? 1 : 0, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
                     // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
                     SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
                         ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
             }
             finally { fpdfview.FPDF_ClosePage(page); }
         }
-        finally { fpdfview.FPDF_CloseDocument(document); }
+        finally { if (reusable) readOnlyPdf!.Unbind(); else fpdfview.FPDF_CloseDocument(document); }
     }
 }

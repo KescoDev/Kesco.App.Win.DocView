@@ -19,8 +19,9 @@ internal sealed class PrivatePageDecodeFailureException(string code) : Exception
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
-public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null,
-    IPageCountMismatchOutbox? mismatchOutbox = null, TimeProvider? notificationTimeProvider = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
+public sealed partial class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null,
+    IPageCountMismatchOutbox? mismatchOutbox = null, TimeProvider? notificationTimeProvider = null, SourceSnapshotBudget? sourceBudget = null,
+    string? sourceAdmissionExecutable = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -31,7 +32,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private bool disposed;
     private int forceCpu;
     private bool processUsesCpu;
-    private bool terminationUnconfirmed;
+    private volatile bool terminationUnconfirmed;
     private readonly IPageCountMismatchOutbox mismatchNotifications = mismatchOutbox ?? FilePageCountMismatchOutbox.CreateRegistryConnected(logger);
     private readonly SemaphoreSlim notificationGate = new(1, 1);
     private readonly TimeProvider notificationClock = notificationTimeProvider ?? TimeProvider.System;
@@ -69,6 +70,11 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
 
     private async Task<PageFrame> RenderArchiveCompatibleAsync(PageRequest[] requests, DocumentImage image, CancellationToken token)
     {
+        using var display = CancellationTokenSource.CreateLinkedTokenSource(token, image.SourceLifetime);
+        token = display.Token;
+        SourceSnapshot? snapshot = image.Format is "TIF" or "TIFF" or "PDF" ? await GetSourceSnapshotAsync(image, requests, token).ConfigureAwait(false) : null;
+        using var sourceUse = snapshot is null ? null : BorrowSnapshot(snapshot, token);
+        if (snapshot is not null) requests = requests.Where(request => request.FilePath == snapshot.Path).ToArray();
         var correctedRequests = requests.Select(request =>
         {
             lock (observedCountsSync)
@@ -80,7 +86,9 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         {
             try
             {
-                var frame = await RenderWithFallbackAsync(correctedRequests, image.ImageId, token).ConfigureAwait(false);
+                var frame = await RenderWithFallbackAsync(correctedRequests, image.ImageId, token, snapshot).ConfigureAwait(false);
+                image.SourceLifetime.ThrowIfCancellationRequested();
+                if (snapshot is not null) frame = frame with { SourceGeneration = snapshot.Generation };
                 var corrected = discovered ? correctedRequests.Single() : correctedRequests.FirstOrDefault(
                     request => CopyIdentity(request.FilePath) == frame.SourceEvidence?.CopyId);
                 if (corrected is null) return frame;
@@ -107,7 +115,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         throw new PreviewException("Метаданные файла изменяются во время открытия. Повторите загрузку.");
     }
 
-    private async Task NotifyMismatchAsync(PageCountMismatchNotice notice, CancellationToken token)
+    internal async Task NotifyMismatchAsync(PageCountMismatchNotice notice, CancellationToken token)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
         await notificationGate.WaitAsync(linked.Token).ConfigureAwait(false);
@@ -149,24 +157,24 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         return RenderWithFallbackAsync([request], 0, token);
     }
 
-    private async Task<PageFrame> RenderWithFallbackAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken)
+    private async Task<PageFrame> RenderWithFallbackAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null)
     {
         bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
             !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
-        try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken)).ConfigureAwait(false); }
+        try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot)).ConfigureAwait(false); }
         catch (PreviewTransportFailureException)
         {
             cancellationToken.ThrowIfCancellationRequested(); lifetime.Token.ThrowIfCancellationRequested();
             if (!mayRetry) throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
             Interlocked.Exchange(ref forceCpu, 1);
             logger.LogWarning("Preview worker transport failed; retrying once on CPU");
-            try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken)).ConfigureAwait(false); }
+            try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot)).ConfigureAwait(false); }
             catch (PreviewTransportFailureException) { throw new PreviewException("Не удалось отобразить страницу даже без аппаратного ускорения."); }
         }
     }
 
     /// <summary>Owns one finite attempt and its serialized worker; a transport failure fully tears it down before retry.</summary>
-    private async Task<PageFrame> RenderCoreAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken)
+    private async Task<PageFrame> RenderCoreAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
@@ -177,13 +185,20 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
             await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
             ObjectDisposedException.ThrowIf(disposed, this);
             if (Volatile.Read(ref forceCpu) != 0 && process is not null && !processUsesCpu) await StopAsync().ConfigureAwait(false);
-            foreach (var request in requests)
+            foreach (var originalRequest in requests)
             {
+                var request = originalRequest;
                 using var commandScope = logger.BeginScope(new Dictionary<string, object?> { ["CommandId"] = Guid.NewGuid().ToString("N") });
                 using var sourceScope = logger.BeginScope(new Dictionary<string, object?> { ["CopyId"] = CopyIdentity(request.FilePath) });
                 PageProtocol.Validate(request);
                 EnsureStarted();
-                byte[] json = JsonSerializer.SerializeToUtf8Bytes(request);
+                var transportRequest = snapshot is null ? request : request with
+                {
+                    Snapshot = snapshot.DuplicateInto(process!),
+                    // An old worker must not be able to reopen the archive path before its missing acknowledgement is detected.
+                    FilePath = "docview-memory://" + snapshot.Generation.ToString("N") + "/" + Path.GetFileName(request.FilePath)
+                };
+                byte[] json = JsonSerializer.SerializeToUtf8Bytes(transportRequest);
                 if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Oversized decoder request.");
                 byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
                 var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
@@ -195,6 +210,11 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                 if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");
                 json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
+                if (snapshot is not null && reply.SourceGeneration != snapshot.Generation)
+                {
+                    await StopAsync().ConfigureAwait(false);
+                    throw new PreviewException("Рабочий процесс не поддерживает снимки исходника в памяти. Обновите комплект DocView и перезапустите приложение.");
+                }
                 PreviewAccelerationLogging.Write(logger, reply.Acceleration);
                 if (reply.Error is not null) { TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics, true); TiffDiagnosticLogging.Failure(logger, reply.Failure); }
                 if (reply.Error is not null)
@@ -214,13 +234,15 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
                         reply.Failure?.Expected, reply.Failure?.Actual, reply.Failure?.MarkOrdinal, reply.Failure?.MarkKind,
                         reply.Failure?.CodePage, reply.Failure?.Orientation, reply.Failure?.BitsPerSample, reply.Failure?.Compression,
                         reply.Failure?.ExpectedFormat, reply.Failure?.ActualFormat, request.ExpectedBytes, request.ExpectedPages);
+                    // Also closes unconsumed transferred handles if a mismatched decoder assembly rejected the request.
+                    if (snapshot is not null) await StopAsync().ConfigureAwait(false);
                     if (imageId == 0) throw new PrivatePageDecodeFailureException(reply.Error is "MissingFile" or "AccessDenied" or "UnsupportedContent" or
                         "Unsupported" or "PageRange" or "IntegrityViolation" ? reply.Error : "DecodeFailed");
-                    if (imageId > 0 && reply.Error == "IntegrityViolation" &&
+                    if (snapshot is null && imageId > 0 && reply.Error == "IntegrityViolation" &&
                         reply.Failure is { Stage: "SourceMetadata", Reason: "PageCountMismatch", Actual: > 0 and <= 32768 } mismatch &&
                         mismatch.Expected == request.ExpectedPages && request.ExpectedPages > 0)
                         throw new ArchivePageCountMismatch(request, checked((int)mismatch.Actual.Value));
-                    if (imageId > 0 && reply.Error == "IntegrityViolation" &&
+                    if (snapshot is null && imageId > 0 && reply.Error == "IntegrityViolation" &&
                         reply.Failure is { Stage: "SourceMetadata", Reason: "ByteLengthMismatch", Actual: > 0 } size &&
                         size.Expected == request.ExpectedBytes && request.ExpectedBytes is > 0)
                         throw new ArchivePageCountMismatch(request, size.Actual.Value, size: true);
@@ -298,6 +320,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     public async Task<bool> IsSourceCurrentAsync(DocumentImage image, PageFrame cached, CancellationToken cancellationToken)
     {
         if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext) return false;
+        if (image.Format is "TIF" or "TIFF" or "PDF") return await IsSnapshotCurrentAsync(image, cached, cancellationToken).ConfigureAwait(false);
         if (cached.SourceEvidence is not { CopyId: var copy, Stamp: { IsValid: true } expected } || copy == Guid.Empty) return false;
         string? path = image.ArchiveRoots.Take(16).Select(root => ArchiveImagePath.Resolve(root, image.ImageId, image.Format))
             .FirstOrDefault(candidate => CopyIdentity(candidate) == copy);
@@ -381,15 +404,21 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
     private async Task StopAsync()
     {
         if (process is null) return;
+        bool killOnClose = job is not null;
         job?.Dispose(); job = null;
-        try { if (!process.HasExited) process.Kill(entireProcessTree: true); await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false); }
+        try { if (!killOnClose && !process.HasExited) process.Kill(entireProcessTree: true); await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false); }
         catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException)
         {
             try { logger.LogWarning("Decoder cleanup failed: {ExceptionType}", error.GetType().Name); } catch { }
             if (!process.HasExited) { terminationUnconfirmed = true; throw new IOException("Owned decoder exit remains unconfirmed.", error); }
         }
         if (!process.HasExited) { terminationUnconfirmed = true; throw new IOException("Owned decoder exit remains unconfirmed."); }
-        process.Dispose(); process = null; terminationUnconfirmed = false;
+        var stopped = process;
+        lock (sourceCleanupSync)
+        {
+            terminationUnconfirmed = false; ReleaseDeferredSources(stopped); process = null;
+        }
+        stopped.Dispose();
     }
 
     /// <summary>Cancels any request, observes its exit and closes the owned process; no worker survives window shutdown.</summary>
@@ -398,6 +427,7 @@ public sealed class ProcessPageRenderer(string executable, ILogger<ProcessPageRe
         lifetime.Cancel(); await gate.WaitAsync().ConfigureAwait(false);
         try { if (!disposed) { await StopAsync().ConfigureAwait(false); disposed = true; } }
         finally { gate.Release(); }
+        await ReleaseSourceSnapshotsAsync().ConfigureAwait(false);
         if (mismatchOutbox is null && mismatchNotifications is IAsyncDisposable owned)
             await owned.DisposeAsync().ConfigureAwait(false);
     }

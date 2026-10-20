@@ -13,16 +13,23 @@ internal static class TiffPageDecoder
 {
     /// <summary>Decodes a requested directory in source order, then transforms the bounded display frame without rewriting tags on disk.</summary>
     internal static PageFrame Render(PageRequest request, IAnnotationRasterizer? annotationRasterizer, AnnotationRenderPlan? preview,
-        IPreviewPixelAccelerator? accelerator = null, INativeRasterPixelDecoder? rasterPixels = null)
+        IPreviewPixelAccelerator? accelerator = null, INativeRasterPixelDecoder? rasterPixels = null, SourceSnapshotStream? snapshot = null,
+        TiffPreviewDirectories? directories = null)
     {
         using var timing = TiffDiagnostics.Measure("TransformResampleWithDecode", inclusive: true);
-        using var file = Tiff.Open(request.FilePath, "r") ?? throw PageReadFailure.Invalid("TiffOpen", "CodecOpenRejected");
-        int count = file.NumberOfDirectories();
-        if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
-            throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
+        using var file = (snapshot is null ? Tiff.Open(request.FilePath, "r") :
+            Tiff.ClientOpen("DocView-memory-source", "r", snapshot.CreateReader(), new TiffStream())) ?? throw PageReadFailure.Invalid("TiffOpen", "CodecOpenRejected");
+        using var tagSource = snapshot is null ? (Stream)File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read) : snapshot.CreateReader();
+        int count;
+        if (request.Snapshot is { } source && directories is not null) count = directories.Select(file, source, tagSource, request.PageIndex);
+        else
+        {
+            count = file.NumberOfDirectories();
+            if (request.PageIndex >= count || request.PageIndex > short.MaxValue || !file.SetDirectory((short)request.PageIndex))
+                throw new ArgumentOutOfRangeException(nameof(request.PageIndex));
+        }
         // Read the selected raw tag with a byte limit before typed decoding; no global tag extender
         // or native GetField allocation of an unchecked annotation payload.
-        using var tagSource = File.Open(request.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         TiffDiagnostics.CaptureStructure(tagSource, request.PageIndex, file.CurrentDirOffset());
         byte[]? annotationTag;
         try { annotationTag = request.Purpose == PageRenderPurpose.Thumbnail || preview?.Mode == "Hidden" ? null : WangTiffTagReader.ReadDirectory(tagSource, file.CurrentDirOffset()); }

@@ -22,6 +22,7 @@ public sealed partial class PreviewViewModel
     private DocumentContentKey? requestedVariant;
     private long variantRequestGeneration;
     private DocumentImageMetadata? selectedMetadata;
+    private IDisposable? selectedImageConsumer;
     private DocumentContentSnapshot? contentSnapshot;
     private bool contentBusy;
     private string contentStatus = "";
@@ -101,6 +102,9 @@ public sealed partial class PreviewViewModel
     /// <remarks>Called on the presentation context; transfers no native resources and starts no rendering or database work.</remarks>
     private void InstallVariant(DocumentContentVariant variant)
     {
+        var nextConsumer = variant.Image is { } retained && folder is { } origin && content is { } catalog
+            ? catalog.RetainDisplayImage(origin, retained) : null;
+        selectedImageConsumer?.Dispose(); selectedImageConsumer = nextConsumer;
         if (SelectedVariant != variant.Key) thumbnails?.Clear();
         KeepOnlyCurrentCopy(variant.Key); RememberVariantViewport(); loading.Cancel(); Frame = null;
         SelectedVariant = variant.Key; selectedMetadata = variant.Image; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext)));
@@ -119,6 +123,7 @@ public sealed partial class PreviewViewModel
             await contentLoading.RunAsync(async ct => completed = await ReadContentAsync(context, id, ct), loaded =>
             {
                 adopted = true; AdoptContent(loaded); var snapshot = loaded.Snapshot;
+                selectedImageConsumer?.Dispose(); selectedImageConsumer = null;
                 contentSnapshot = snapshot; Variants = snapshot?.Variants() ?? []; next = previous is null && preferElectronicData && snapshot?.HasElectronicData == true
                     ? new(ContentVariantKind.ElectronicData, id) : snapshot?.Select(previous);
                 KeepOnlyCurrentCopy(next);
@@ -142,6 +147,6 @@ public sealed partial class PreviewViewModel
         viewports[identity] = new(requestedPage, requestedRotation, requestedResolution, scroll, selectedMetadata);
     }
     private void ClearContent()
-    { variantRequestGeneration++; ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; RequestedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
+    { selectedImageConsumer?.Dispose(); selectedImageConsumer = null; variantRequestGeneration++; ElectronicFormSubscription = Guid.Empty; contentSnapshot = null; Variants = []; SelectedVariant = null; RequestedVariant = null; selectedMetadata = null; ContentStatus = ""; PropertyChanged?.Invoke(this, new(nameof(SelectedImage))); PropertyChanged?.Invoke(this, new(nameof(HasImageContext))); }
     private sealed record VariantViewport(int Page, int Rotation, int Resolution, ViewportScrollPosition Scroll, DocumentImageMetadata? Image = null);
 }

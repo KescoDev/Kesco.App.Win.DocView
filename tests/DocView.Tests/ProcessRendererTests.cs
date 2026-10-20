@@ -12,30 +12,40 @@ namespace DocView.Tests;
 public sealed class ProcessRendererTests : IDisposable
 {
     private readonly string directory = Path.Combine(Path.GetTempPath(), "docview-process-" + Guid.NewGuid().ToString("N"));
-    public ProcessRendererTests() => Directory.CreateDirectory(Path.Combine(directory, "0000"));
-    public void Dispose() => Directory.Delete(directory, true);
+    private readonly string? previousMarkerRoot = Environment.GetEnvironmentVariable("DOCVIEW_FIXTURE_MARKER_ROOT");
+    public ProcessRendererTests()
+    {
+        Directory.CreateDirectory(Path.Combine(directory, "0000"));
+        FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 1, "PDF"));
+        FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 9901, "PDF"));
+        FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 9902, "PDF"));
+        Environment.SetEnvironmentVariable("DOCVIEW_FIXTURE_MARKER_ROOT", directory);
+    }
+    public void Dispose()
+    { Environment.SetEnvironmentVariable("DOCVIEW_FIXTURE_MARKER_ROOT", previousMarkerRoot); Directory.Delete(directory, true); }
     private DocumentImage Image(int id = 1) => new(id, 1, "PDF", 3, [directory], 0);
     private static ProcessPageRenderer Renderer(bool stub = false) => new(Path.Combine(AppContext.BaseDirectory,
-        stub ? "Stub" : "Worker", stub ? "DocView.ImagingFixtures.exe" : "DocView.Imaging.Worker.exe"), NullLogger<ProcessPageRenderer>.Instance);
+        stub ? "Stub" : "Worker", stub ? "DocView.ImagingFixtures.exe" : "DocView.Imaging.Worker.exe"), NullLogger<ProcessPageRenderer>.Instance,
+        sourceAdmissionExecutable: Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"));
 
     [Fact]
-    public async Task RealCacheProbeAcceptsOnlySameUnmodifiedPhysicalCopyAndLeavesSourceUnchanged()
+    public async Task RealCacheProbeUsesAdmittedGenerationAfterPhysicalCopyChangesAndLeavesSourceUnchanged()
     {
-        string path = ArchiveImagePath.Resolve(directory, 1, "PDF"); FixtureCorpus.WritePdf(path);
+        string path = ArchiveImagePath.Resolve(directory, 1, "PDF");
         byte[] before = await File.ReadAllBytesAsync(path); var image = Image() with { DeclaredBytes = before.Length };
         await using var renderer = Renderer(); var frame = await renderer.RenderAsync(image, 0, 100, 100, 0, default);
         Assert.NotNull(frame.SourceEvidence); Assert.True(await renderer.IsSourceCurrentAsync(image, frame, default));
         File.SetLastWriteTimeUtc(path, new DateTime(frame.SourceEvidence!.Stamp.LastWriteUtcTicks, DateTimeKind.Utc).AddSeconds(5));
-        Assert.False(await renderer.IsSourceCurrentAsync(image, frame, default));
+        Assert.True(await renderer.IsSourceCurrentAsync(image, frame, default));
         Assert.False(await renderer.IsSourceCurrentAsync(image with { ArchiveRoots = [Path.Combine(directory, "another")] }, frame, default));
         Assert.Equal(before, await File.ReadAllBytesAsync(path));
-        File.Delete(path); Assert.False(await renderer.IsSourceCurrentAsync(image, frame, default));
+        File.Delete(path); Assert.True(await renderer.IsSourceCurrentAsync(image, frame, default));
+        Assert.False(await renderer.IsSourceCurrentAsync(image with { SourceGeneration = Guid.NewGuid() }, frame, default));
     }
 
     [Fact]
     public async Task RealWorkerRendersRecoversFromBadFilesAndFallsBackToExistingCopy()
     {
-        FixtureCorpus.WritePdf(ArchiveImagePath.Resolve(directory, 1, "PDF"));
         File.WriteAllText(ArchiveImagePath.Resolve(directory, 2, "PDF"), "malformed");
         await using var renderer = Renderer();
         await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image(2), 0, 600, 800, 0, default));
@@ -81,7 +91,6 @@ public sealed class ProcessRendererTests : IDisposable
     public async Task MetadataAndPageMismatchCannotReturnPixelsOrChangeSource()
     {
         string path = ArchiveImagePath.Resolve(directory, 1, "PDF");
-        FixtureCorpus.WritePdf(path);
         byte[] before = await File.ReadAllBytesAsync(path);
         await using var renderer = Renderer();
         await Assert.ThrowsAsync<PreviewException>(() => renderer.RenderAsync(Image() with { DeclaredBytes = before.Length + 1 }, 0, 100, 100, 0, default));

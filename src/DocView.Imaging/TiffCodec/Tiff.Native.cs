@@ -41,6 +41,24 @@ internal sealed unsafe class Tiff : IDisposable
     internal static Tiff? ClientOpen(string name, string mode, object data, TiffStream stream)
     {
         _ = name;
+        try
+        {
+            if (mode.StartsWith('r'))
+            {
+                byte[] header = new byte[4]; int count = 0;
+                stream.Seek(data, 0, SeekOrigin.Begin);
+                while (count < header.Length)
+                {
+                    int read = stream.Read(data, header, count, header.Length - count);
+                    if (read == 0) throw new EndOfStreamException();
+                    count += read;
+                }
+                stream.Seek(data, 0, SeekOrigin.Begin);
+                if (header.AsSpan().SequenceEqual(new byte[] { 73, 73, 43, 0 }) || header.AsSpan().SequenceEqual(new byte[] { 77, 77, 0, 43 }))
+                    throw new NotSupportedException("BigTIFF is outside DocView's classic TIFF capability.");
+            }
+        }
+        catch { stream.Close(data); throw; }
         Native.EnsureLoaded();
         var state = new State(data, stream);
         var root = GCHandle.Alloc(state);

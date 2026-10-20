@@ -15,6 +15,7 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args is ["--source-snapshot-v1-stdio"]) return SourceSnapshotHost.Run();
         if (args is ["--tiff-backend-v1-stdio"])
         {
             using var identityOutput = Console.OpenStandardOutput();
@@ -55,11 +56,12 @@ internal static class Program
             int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
             if (length is < 1 or > PageProtocol.MaxHeaderBytes) return 3;
             byte[] json = new byte[length]; input.ReadExactly(json);
-            PageFrame? frame = null; PageReply reply;
+            PageFrame? frame = null; PageReply reply; Guid sourceGeneration = Guid.Empty;
             using var measurement = TiffDiagnostics.BeginRequest();
             try
             {
                 var request = JsonSerializer.Deserialize<PageRequest>(json) ?? throw new InvalidDataException();
+                sourceGeneration = request.Snapshot?.Generation ?? Guid.Empty;
                 if (request.ProbeOnly)
                 {
                     if (oneShot) throw new ArgumentException("One-shot render cannot be a metadata probe.");
@@ -98,6 +100,7 @@ internal static class Program
                 detail.Validate();
                 reply = new(0, 0, 0, 0, code, 0) { Failure = detail };
             }
+            reply = reply with { SourceGeneration = sourceGeneration };
             // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
             try { reply = reply with { TiffDiagnostics = measurement.Snapshot() }; }
             catch when (reply.Error is not null) { /* A missing codec must not mask the original refusal. */ }

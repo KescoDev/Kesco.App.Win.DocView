@@ -16,7 +16,8 @@ public enum PageRenderPurpose
 /// SourceCodePage is an explicit Wang text profile; null means unknown and never infers process encoding.</remarks>
 public sealed record PageRequest(string FilePath, int PageIndex, int MaxWidth, int MaxHeight, int QuarterTurns = 0,
     long? ExpectedBytes = null, string? ExpectedFormat = null, int ExpectedPages = 0, PageRenderRegion? Region = null, bool ProbeOnly = false,
-    NativePixelColor Color = NativePixelColor.Preserve, int? SourceCodePage = null, PageRenderPurpose Purpose = PageRenderPurpose.Page);
+    NativePixelColor Color = NativePixelColor.Preserve, int? SourceCodePage = null, PageRenderPurpose Purpose = PageRenderPurpose.Page,
+    SourceSnapshotReference? Snapshot = null);
 
 /// <summary>Native top-left crop and original-axis flips, normalized after the file's own orientation.</summary>
 /// <remarks>TIFF uses integral pixels, PDF native points. QuarterTurns in PageRequest follows these flips.
@@ -38,6 +39,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
     PageFileStamp? SourceStamp = null, StampPageView? StampView = null, PreviewAccelerationOutcome Acceleration = PreviewAccelerationOutcome.NotAttempted,
     TiffRequestDiagnostics? TiffDiagnostics = null)
 {
+    /// <summary>Mandatory acknowledgement for snapshot requests; prevents accepting an older path-only worker.</summary>
+    public Guid SourceGeneration { get; init; }
     /// <summary>Display recovery replaced absent TIFF blocks with white; this is not source/save fidelity.</summary>
     public bool HasMissingRasterBlocks { get; init; }
     /// <summary>Worker acknowledgement prevents an older layered frame entering thumbnail cache.</summary>
@@ -55,6 +58,8 @@ public sealed record PageReply(int PageCount, int Width, int Height, int ByteCou
 public sealed record PageFrame(int PageCount, int Width, int Height, byte[] Pixels, long DecodeMilliseconds,
     PageSourceEvidence? SourceEvidence = null, StampPageView? StampView = null)
 {
+    /// <summary>Admitted source generation; stamped by the owning adapter, independent of file timestamps.</summary>
+    public Guid SourceGeneration { get; init; }
     /// <summary>Persistent display warning, including cached/derived frames; never grants native save authority.</summary>
     public bool HasMissingRasterBlocks { get; init; }
     /// <summary>Display-only image annulment, assigned after source rendering; never persisted into base pixels or thumbnails.</summary>

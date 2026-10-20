@@ -46,6 +46,7 @@ public sealed partial class DocumentPreview
         var token=lifetime.Token;
         try {
             var image=await catalog.FindMainImageInContextAsync(context,document,0,token).ConfigureAwait(false);
+            if (image is not null) image = image with { SourceLifetime = entry.Lifetime };
             var rotations=image is null ? new Dictionary<int,int>() : await catalog.ReadMainImageRotationsAsync(context,image,token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if(image is not null && (image.DocumentId!=document || rotations.Any(x=>x.Key<0 || x.Key>=image.DeclaredPages || x.Value is <0 or >3) || rotations.GetValueOrDefault(0)!=image.StoredQuarterTurns)) throw new InvalidDataException("Invalid main display snapshot.");

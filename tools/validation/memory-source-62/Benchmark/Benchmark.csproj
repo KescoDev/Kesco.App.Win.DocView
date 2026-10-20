@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <MemoryProofRoot Condition="'$(MemoryProofRoot)' == ''">$(MSBuildThisFileDirectory)../../../..</MemoryProofRoot>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="$(MemoryProofRoot)/src/DocView.Infrastructure/DocView.Infrastructure.csproj" /></ItemGroup>
+</Project>

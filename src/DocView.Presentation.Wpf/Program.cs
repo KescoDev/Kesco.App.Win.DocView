@@ -251,6 +251,9 @@ internal static partial class Program
         RuntimeDiagnosticEvents.CachePolicy(logging.CreateLogger<DocumentViewRuntimeOptions>(),
             documentViewOptions.FullPageCacheEnabled, 128L * 1024 * 1024, 8);
         var annotationOptions = await Task.Run(() => DocumentAnnotationRuntimeOptions.Load(Path.Combine(AppContext.BaseDirectory, "appsettings.json")), startupToken);
+        var sourceMemoryOptions = SourceSnapshotOptions.FromEnvironment();
+        logging.CreateLogger<ProcessPageRenderer>().LogInformation("Compressed source snapshot limits: total {TotalBytes}, single file {MaximumFileBytes}, concurrent admissions {Admissions}",
+            sourceMemoryOptions.TotalBytes, sourceMemoryOptions.MaximumFileBytes, 2);
         foreach (string issue in annotationOptions.Issues)
             RuntimeDiagnosticEvents.AnnotationConfigurationIssue(logging.CreateLogger<DocumentAnnotationRuntimeOptions>(), issue);
         var propertyService = database is null ? null : new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>());

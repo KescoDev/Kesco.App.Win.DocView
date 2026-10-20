@@ -9,6 +9,40 @@ public sealed partial class DocumentContentCatalog
     private readonly Dictionary<(DocumentReadContext Context, DocumentImageMetadata Image), DisplayLoad> displayLoads = [];
     private readonly List<Task> retiringPreparations = [];
     private bool displayClosed;
+    private readonly Dictionary<(DocumentReadContext Context, DocumentImageMetadata Image), int> displayConsumers = [];
+    /// <summary>Retains the selected image independently of the document/window lease; no source IO occurs here.</summary>
+    public IDisposable RetainDisplayImage(DocumentReadContext context, DocumentImageMetadata image)
+    {
+        lock (displaySync)
+        {
+            ObjectDisposedException.ThrowIf(displayClosed, this);
+            var key = (context, image); displayConsumers[key] = displayConsumers.GetValueOrDefault(key) + 1;
+        }
+        return new DisplayConsumer(this, context, image);
+    }
+    private void ReleaseDisplayImage(DocumentReadContext context, DocumentImageMetadata image)
+    {
+        DisplayLoad? retired = null;
+        lock (displaySync)
+        {
+            var key = (context, image);
+            if (!displayConsumers.TryGetValue(key, out int count)) return;
+            if (count > 1) { displayConsumers[key] = count - 1; return; }
+            displayConsumers.Remove(key);
+            if (displayLoads.Remove(key, out retired))
+            {
+                retiringPreparations.RemoveAll(task => task.IsCompleted);
+                retiringPreparations.Add(DrainPreparationAsync(retired));
+            }
+        }
+        // Only the retired entry is canceled. A concurrent new selection owns a new generation.
+        if (retired is not null) CancelDisplay(retired);
+    }
+    private sealed class DisplayConsumer(DocumentContentCatalog owner, DocumentReadContext context, DocumentImageMetadata image) : IDisposable
+    {
+        private int released;
+        public void Dispose() { if (Interlocked.Exchange(ref released, 1) == 0) owner.ReleaseDisplayImage(context, image); }
+    }
     public const int MaximumDisplayImages = MaximumVariants;
     public const long MaximumDisplayArtworkBytes = 128L * 1024 * 1024;
     public const int MaximumDisplayRotationRows = DocumentEditingState.MaximumPages * 4;

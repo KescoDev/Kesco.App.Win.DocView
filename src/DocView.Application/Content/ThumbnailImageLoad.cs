@@ -38,7 +38,7 @@ public sealed class ThumbnailImageLoad
     private readonly CancellationToken initialToken;
     private int initialConsumed;
     internal ThumbnailImageLoad(DocumentImage source, DocumentImageMetadata metadata, object creator, CancellationToken initialToken)
-    { Source = source; Metadata = metadata; this.creator = creator; this.initialToken = initialToken; }
+    { Source = source with { SourceLifetime = displayLifetime.Token }; Metadata = metadata; this.creator = creator; this.initialToken = initialToken; }
     internal bool ConsumeInitialPage(object owner, DocumentReadContext context, DocumentImageMetadata metadata, int page, CancellationToken token) =>
         page == 0 && token.CanBeCanceled && token == initialToken && ReferenceEquals(creator, owner) && Source.ReadOrigin == context &&
         Metadata == metadata && Interlocked.CompareExchange(ref initialConsumed, 1, 0) == 0;
@@ -66,7 +66,7 @@ public sealed partial class DocumentContentCatalog
             var image = new DocumentImage(expected.ImageId, expected.DocumentId, expected.Format, expected.Pages,
                 copies.OrderByDescending(x => x.IsLocal).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.ArchiveId)
                     .Select(x => x.Root).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), current.StoredQuarterTurns,
-                expected.Bytes > 0 ? expected.Bytes : null) { ReadOrigin = context };
+                expected.Bytes > 0 ? expected.Bytes : null) { ReadOrigin = context, SourceRevision = expected };
             var loaded = new ThumbnailImageLoad(image, expected, this, token);
             loaded.Rotations.TryAdd(0, current.StoredQuarterTurns);
             if(reader is IDocumentImageRotationReader complete) {
