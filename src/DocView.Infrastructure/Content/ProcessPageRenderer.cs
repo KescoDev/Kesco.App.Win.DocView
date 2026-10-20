@@ -113,6 +113,21 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 discovered = true;
                 correctedRequests = [mismatch.Size ? mismatch.Request with { ExpectedBytes = mismatch.Actual }
                     : mismatch.Request with { ExpectedPages = checked((int)mismatch.Actual) }];
+                if (!mismatch.Size && snapshot is not null && mismatch.Request.PageIndex >= mismatch.Actual)
+                {
+                    int actualPages = checked((int)mismatch.Actual);
+                    var copyId = CopyIdentity(mismatch.Request.FilePath);
+                    lock (observedCountsSync)
+                    {
+                        if (observedCounts.Count >= 128) observedCounts.Clear();
+                        observedCounts[(image.SourceGeneration, copyId, image.DeclaredBytes, image.DeclaredPages)] = (actualPages, snapshot.Bytes);
+                    }
+                    await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, actualPages,
+                        image.DeclaredBytes, copyId, snapshot.Bytes), token).ConfigureAwait(false);
+                    // The caller must choose the corrected page so rotation, overlays, cache and UI
+                    // all use its real identity. Never label a clamped frame as the requested page.
+                    throw new ArchivePageRangeCorrectionException(actualPages);
+                }
             }
         }
         throw new PreviewException("Метаданные файла изменяются во время открытия. Повторите загрузку.");

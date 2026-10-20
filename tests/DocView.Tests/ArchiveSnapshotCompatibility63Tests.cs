@@ -90,6 +90,40 @@ public sealed class ArchiveSnapshotCompatibility63Tests
     [Theory]
     [InlineData("TIF")]
     [InlineData("PDF")]
+    public async Task RestoredPositionBeyondActualRangeReturnsBoundedCorrectionAndReusesSnapshot(string format)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "DocView-range63-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string path = ArchiveImagePath.Resolve(root, 10, format);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (format == "PDF") FixtureCorpus.WritePdf(path); else FixtureCorpus.WriteTiff(path, 64, 96, 3);
+            long bytes = new FileInfo(path).Length;
+            var budget = new SourceSnapshotBudget(new(1024 * 1024, 1024 * 1024));
+            var notices = new Notices();
+            await using var renderer = new ProcessPageRenderer(Worker, NullLogger<ProcessPageRenderer>.Instance,
+                mismatchOutbox: notices, sourceBudget: budget);
+            var image = new DocumentImage(10, 1, format, 7, [root], 0, bytes + 10);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+            var correction = await Assert.ThrowsAsync<ArchivePageRangeCorrectionException>(() => renderer.RenderAsync(image, 5, 64, 96, 0, deadline.Token));
+            Assert.Equal(3, correction.ActualPages);
+            Assert.Equal(3, Assert.Single(notices.Items).ActualPages);
+            File.Delete(path);
+            var frame = await renderer.RenderAsync(image, correction.ActualPages - 1, 64, 96, 3, deadline.Token);
+            Assert.Equal(3, frame.PageCount);
+            Assert.Equal(2, frame.SourceGeometry!.PageIndex);
+            Assert.Equal(3, frame.SourceGeometry.QuarterTurns);
+            Assert.Equal(1, budget.SourceOpenCount);
+            Assert.Equal(bytes, budget.SourceReadBytes);
+            Assert.Equal(1, budget.AdmittedSnapshots);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Theory]
+    [InlineData("TIF")]
+    [InlineData("PDF")]
     public async Task StoredLatePageRotationAndStampSurviveAdvisoryPageCount(string format)
     {
         string root = Path.Combine(Path.GetTempPath(), "DocView-latelayers63-" + Guid.NewGuid().ToString("N"));
