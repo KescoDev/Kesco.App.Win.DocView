@@ -12,6 +12,18 @@ internal static class SourceSnapshotFaultStub
         using var input = Console.OpenStandardInput(); using var output = Console.OpenStandardOutput();
         var request = Read<SourceSnapshotLoadRequest>(input); string path = request.Paths[0];
         string mode = Path.GetFileNameWithoutExtension(path);
+        if (mode == "00009907")
+        {
+            using var source = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var stamp = new PageFileStamp(source.Length, File.GetCreationTimeUtc(source.SafeFileHandle).Ticks, File.GetLastWriteTimeUtc(source.SafeFileHandle).Ticks);
+            Write(output, new SourceSnapshotLoadReply(0, stamp, null));
+            using var destination = SourceSnapshotStream.OpenForAdmission(Read<SourceSnapshotReference>(input));
+            File.WriteAllText(path + ".admission.started", Environment.ProcessId.ToString());
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (!File.Exists(path + ".admission.release"))
+            { if (watch.Elapsed > TimeSpan.FromSeconds(8)) return 4; Thread.Sleep(10); }
+            source.CopyTo(destination); Write(output, new SourceSnapshotLoadReply(0, stamp, null, source.Length)); return 0;
+        }
         if (mode is "00009903" or "00009904" or "00009905")
         {
             var info = new FileInfo(path); var stamp = new PageFileStamp(info.Length, info.CreationTimeUtc.Ticks, info.LastWriteTimeUtc.Ticks);

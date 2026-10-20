@@ -220,6 +220,28 @@ public sealed class SourceSnapshotTests : IDisposable
     }
 
     [Fact]
+    public async Task CancelingOnePageWaitDoesNotCancelTheOtherWindowSourceAdmission()
+    {
+        var image = Write("PDF", 9907); var budget = new SourceSnapshotBudget(new());
+        string path = ArchiveImagePath.Resolve(root, 9907, "PDF");
+        await using var renderer = new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"),
+            NullLogger<ProcessPageRenderer>.Instance, sourceBudget: budget,
+            sourceAdmissionExecutable: Path.Combine(AppContext.BaseDirectory, "Stub", "DocView.ImagingFixtures.exe"));
+        using var firstWait = new CancellationTokenSource();
+        var first = renderer.RenderAsync(image, 0, 100, 100, 0, firstWait.Token);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+        while (!File.Exists(path + ".admission.started")) await Task.Delay(20, timeout.Token);
+        var second = renderer.RenderAsync(image, 1, 100, 100, 0, timeout.Token);
+        firstWait.Cancel(); await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        Assert.False(second.IsCompleted); Assert.Equal(image.DeclaredBytes!.Value, budget.ReservedBytes);
+        Assert.Single(budget.ActiveReaderProcessIds);
+        await File.WriteAllTextAsync(path + ".admission.release", "release", timeout.Token);
+        var frame = await second; Assert.Equal(3, frame.PageCount); Assert.Equal(1, budget.SourceOpenCount);
+        Assert.Equal(image.DeclaredBytes.Value, budget.SourceReadBytes); Assert.Equal(1, budget.AdmittedSnapshots);
+        await renderer.DisposeAsync(); Assert.Equal(0, budget.ReservedBytes);
+    }
+
+    [Fact]
     public async Task OlderWorkerIsRefusedAndNeverReceivesThePhysicalArchivePath()
     {
         var image = Write("PDF", 9906); var budget = new SourceSnapshotBudget(new());
