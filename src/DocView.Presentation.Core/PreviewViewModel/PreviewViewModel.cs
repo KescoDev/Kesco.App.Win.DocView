@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using DocView.Application;
 using DocView.Domain;
@@ -141,6 +142,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     {
         if (!preserveScroll && page != PageIndex) scroll = ViewportScrollPosition.Start;
         if (folder is null) return Task.CompletedTask;
+        long requestedAt = Stopwatch.GetTimestamp();
         long generation = ++pageRequestGeneration;
         bool changedPage = requestedPage != page;
         requestedPage = page;
@@ -158,10 +160,19 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
         if (renderedContext != key || renderedDocumentId != id || renderedMetadata != selectedImage) Frame = null;
         else InvalidatePreviewDetail();
         Status = "Загрузка страницы…";
+        navigationLogger.LogDebug("Page setup completed: generation {RequestGeneration}, page {PageIndex}, elapsed {SetupMs} ms",
+            generation, page, Stopwatch.GetElapsedTime(requestedAt).TotalMilliseconds);
         return loading.RunAsync(async token =>
         {
+            long providerAt = Stopwatch.GetTimestamp();
+            navigationLogger.LogDebug("Page provider entered: generation {RequestGeneration}, page {PageIndex}, request elapsed {RequestElapsedMs} ms",
+                generation, page, Stopwatch.GetElapsedTime(requestedAt).TotalMilliseconds);
             using var panelRoute = DocView.Application.DatabaseActivity.RoutePanel(this, "Content");
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, resource?.Lease.Lifetime ?? CancellationToken.None);
+            try
+            {
+            for (int rangeAttempt = 0; ; rangeAttempt++)
+            {
             try
             {
             if (catalog is not null && selectedImage is not null)
@@ -169,8 +180,11 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
                 if(prepareImage) await catalog.PrepareThumbnailsAsync(key, selectedImage, linked.Token);
                 if (thumbnails is { } lane)
                 {
+                    long prepareAt = Stopwatch.GetTimestamp();
                     bool initial = page == 0 && !lane.HasPreparedImage(key, selectedImage);
                     var prepared = await lane.PrepareImageLoadAsync(key, selectedImage, linked.Token);
+                    navigationLogger.LogDebug("Page lane prepared: generation {RequestGeneration}, page {PageIndex}, elapsed {PrepareMs} ms",
+                        generation, page, Stopwatch.GetElapsedTime(prepareAt).TotalMilliseconds);
                     if (initial) return await catalog.RenderPreparedInitialPageAsync(key, selectedImage, page, detail, detail, rotation, prepared, linked.Token);
                 }
                 return await catalog.RenderAsync(key, selectedImage, page, detail, detail, rotation, linked.Token);
@@ -178,14 +192,29 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             if (preview is not null) return await preview.LoadInContextAsync(key, id, page, detail, detail, rotation, linked.Token);
             throw new DocumentContentException("Выберите доступный вариант изображения.");
             }
+            catch (ArchivePageRangeCorrectionException corrected) when (rangeAttempt == 0 && page >= corrected.ActualPages)
+            {
+                linked.Token.ThrowIfCancellationRequested();
+                // Retry through the catalog so rotation, overlays and cache keys use the actual page.
+                page = corrected.ActualPages - 1;
+                rotation = RotationForPage(page);
+                requestedRotation = rotation;
+                Set(ref requestedPage, page, nameof(NavigationPageIndex));
+                navigationLogger.LogDebug("Page range corrected: generation {RequestGeneration}, page {PageIndex}, actual pages {ActualPages}", generation, page, corrected.ActualPages);
+            }
+            }
+            }
             finally
             {
+                navigationLogger.LogDebug("Page provider timing: generation {RequestGeneration}, page {PageIndex}, elapsed {ProviderMs} ms",
+                    generation, page, Stopwatch.GetElapsedTime(providerAt).TotalMilliseconds);
                 navigationLogger.LogDebug("Page provider completed: generation {RequestGeneration}, latest {LatestRequestGeneration}, completed page {CompletedPage}, requested page {RequestedPage}, disposition {CompletionDisposition}",
                     generation, pageRequestGeneration, page, requestedPage,
                     folder != key || documentId != id ? "SourceChanged" : generation != pageRequestGeneration ? "Superseded" : linked.IsCancellationRequested ? "Cancelled" : "Finished");
             }
         }, result =>
         {
+            long applyAt = Stopwatch.GetTimestamp();
             navigationLogger.LogDebug("Page published: generation {RequestGeneration}, published page {PublishedPage}, requested page {RequestedPage}, image {ImageId}",generation,page,requestedPage,selectedImage?.ImageId);
             PageIndex = page; quarterTurns = rotation; resolution = detail;
             bool reusedFrame = result is not null && ReferenceEquals(Frame, result);
@@ -195,6 +224,8 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             if (reusedFrame) PropertyChanged?.Invoke(this, new(nameof(Frame)));
             Status = result is null ? "Нет доступной локальной копии основного изображения." : $"Страница {page + 1} из {result.PageCount} · {result.Width} × {result.Height}";
             if (result is not null) onPublished?.Invoke();
+            navigationLogger.LogDebug("Page UI applied: generation {RequestGeneration}, page {PageIndex}, apply {ApplyMs} ms, request elapsed {RequestElapsedMs} ms",
+                generation, page, Stopwatch.GetElapsedTime(applyAt).TotalMilliseconds, Stopwatch.GetElapsedTime(requestedAt).TotalMilliseconds);
         }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
     }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

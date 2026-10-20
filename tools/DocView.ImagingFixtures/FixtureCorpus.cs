@@ -34,16 +34,19 @@ public static class FixtureCorpus
         return entries;
     }
 
-    /// <summary>Writes a valid three-page PDF using an embedded object/xref structure and the standard Helvetica font.</summary>
-    public static void WritePdf(string path)
+    /// <summary>Writes a valid PDF using an embedded object/xref structure and the standard Helvetica font.</summary>
+    public static void WritePdf(string path, int pages = 3)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(pages, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(pages, 32768);
         using var file = new FileStream(path, FileMode.CreateNew);
-        var objects = new List<string> { "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" };
-        for (int page = 1; page <= 3; page++)
+        string kids = string.Join(" ", Enumerable.Range(0, pages).Select(index => $"{4 + index * 2} 0 R"));
+        var objects = new List<string> { "<< /Type /Catalog /Pages 2 0 R >>", $"<< /Type /Pages /Kids [{kids}] /Count {pages} >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" };
+        for (int page = 1; page <= pages; page++)
         {
             int contentId = 5 + (page - 1) * 2;
             objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 3 0 R >> >> /Contents {contentId} 0 R >>");
-            var text = new StringBuilder($"0.10 0.24 0.45 rg 35 710 530 55 re f\nBT /F1 22 Tf 1 1 1 rg 52 730 Td (DocView - synthetic archive) Tj ET\nBT /F1 16 Tf 0 0 0 rg 45 675 Td (Document preview test / page {page} of 3) Tj ET\n");
+            var text = new StringBuilder($"0.10 0.24 0.45 rg 35 710 530 55 re f\nBT /F1 22 Tf 1 1 1 rg 52 730 Td (DocView - synthetic archive) Tj ET\nBT /F1 16 Tf 0 0 0 rg 45 675 Td (Document preview test / page {page} of {pages}) Tj ET\n");
             for (int row = 0; row < 12; row++) text.Append($"0.85 0.88 0.92 RG 40 {630 - row * 35} m 560 {630 - row * 35} l S BT /F1 12 Tf 0 0 0 rg 48 {640 - row * 35} Td (Row {row + 1:00}: generated test content - no personal data) Tj ET\n");
             text.Append($"0.1 0.6 0.2 rg {45 + page * 100} 100 75 75 re f\nBT /F1 11 Tf 0 0 0 rg 45 65 Td (Read-only preview. Source files must remain unchanged.) Tj ET\n");
             string stream = text.ToString(); objects.Add($"<< /Length {Encoding.ASCII.GetByteCount(stream)} >>\nstream\n{stream}endstream");
