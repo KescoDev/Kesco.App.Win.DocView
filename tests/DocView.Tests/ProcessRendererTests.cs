@@ -26,7 +26,13 @@ public sealed class ProcessRendererTests : IDisposable
     private DocumentImage Image(int id = 1) => new(id, 1, "PDF", 3, [directory], 0);
     private static ProcessPageRenderer Renderer(bool stub = false) => new(Path.Combine(AppContext.BaseDirectory,
         stub ? "Stub" : "Worker", stub ? "DocView.ImagingFixtures.exe" : "DocView.Imaging.Worker.exe"), NullLogger<ProcessPageRenderer>.Instance,
+        mismatchOutbox: new IsolatedNotices(),
         sourceAdmissionExecutable: Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"));
+    private sealed class IsolatedNotices : IPageCountMismatchOutbox
+    {
+        public Task EnqueueAsync(PageCountMismatchNotice notice, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); return Task.CompletedTask; }
+    }
 
     [Fact]
     public async Task RealCacheProbeUsesAdmittedGenerationAfterPhysicalCopyChangesAndLeavesSourceUnchanged()
