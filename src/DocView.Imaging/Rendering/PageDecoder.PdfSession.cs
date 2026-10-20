@@ -17,6 +17,8 @@ public sealed partial class PageDecoder
         private readonly long length;
         internal Guid Generation { get; }
         internal FpdfDocumentT? Document { get; private set; }
+        internal long ReadCalls { get; private set; }
+        internal long ReadBytes { get; private set; }
         internal ReadOnlyPdfSession(Guid generation, long length)
         {
             Generation = generation; this.length = length;
@@ -27,6 +29,7 @@ public sealed partial class PageDecoder
         {
             if (current is not null || source.Length != length) throw new InvalidOperationException("PDF source lifetime mismatch.");
             current = source;
+            ReadCalls = ReadBytes = 0;
             try { return Document ??= fpdfview.FPDF_LoadCustomDocument(access, null) ?? throw new InvalidDataException("PDF cannot be opened."); }
             catch { current = null; throw; }
         }
@@ -37,6 +40,8 @@ public sealed partial class PageDecoder
             {
                 if (current is null || position > (ulong)length || count > (ulong)length - position || count > long.MaxValue) return 0;
                 Buffer.MemoryCopy((byte*)current.Address + checked((long)position), destination, checked((long)count), checked((long)count));
+                ReadCalls++;
+                ReadBytes = checked(ReadBytes + (long)count);
                 return 1;
             }
             catch { return 0; } // Managed exceptions must never cross the native callback boundary.

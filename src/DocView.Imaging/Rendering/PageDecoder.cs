@@ -28,7 +28,9 @@ public sealed partial class PageDecoder : IDisposable
     /// <summary>Renders one bounded page and transfers its BGRA buffer to the IPC writer.</summary>
     public PageFrame Render(PageRequest request, AnnotationRenderPlan? annotations = null)
     {
+        var workerWatch = Stopwatch.StartNew();
         using var snapshot = request.Snapshot is { } reference ? SourceSnapshotStream.Open(reference) : null;
+        double? sourceViewMs = snapshot is null ? null : workerWatch.Elapsed.TotalMilliseconds;
         ObjectDisposedException.ThrowIf(disposed, this);
         PageProtocol.Validate(request);
         if (!Enum.IsDefined(request.Purpose)) throw new ArgumentException("Invalid render purpose.");
@@ -42,7 +44,9 @@ public sealed partial class PageDecoder : IDisposable
         using var sourceLease = snapshot is null ? (Stream)OpenSource(request.FilePath) : snapshot.CreateReader();
         if (snapshot is null && (Path.GetExtension(request.FilePath).ToUpperInvariant() is ".TIF" or ".TIFF"))
             TiffDiagnostics.CaptureStructure(sourceLease, request.PageIndex);
+        var validationWatch = Stopwatch.StartNew();
         ValidateMetadata(sourceLease, request);
+        double validationMs = validationWatch.Elapsed.TotalMilliseconds;
         var watch = Stopwatch.StartNew();
         var result = Path.GetExtension(request.FilePath).ToUpperInvariant() switch
         {
@@ -55,7 +59,10 @@ public sealed partial class PageDecoder : IDisposable
             { Diagnostic = new("SourceMetadata", "PageCountMismatch", Expected: request.ExpectedPages, Actual: result.PageCount) };
         var evidence = request.Snapshot?.Stamp ?? CaptureStamp((FileStream)sourceLease);
         return result with { SourceGeneration = request.Snapshot?.Generation ?? Guid.Empty, Purpose = request.Purpose,
-            DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence) };
+            DecodeMilliseconds = watch.ElapsedMilliseconds, SourceEvidence = evidence is null ? null : new(Guid.Empty, evidence),
+            PdfDiagnostics = result.PdfDiagnostics is { } pdf ? pdf with
+            { SourceViewMilliseconds = sourceViewMs, SourceValidationMilliseconds = validationMs,
+                WorkerRenderMilliseconds = workerWatch.Elapsed.TotalMilliseconds } : null };
     }
 
     /// <summary>Validates current source header/size and reads bounded handle metadata without decoding any page.</summary>
@@ -236,7 +243,8 @@ public sealed partial class PageDecoder : IDisposable
                 finally { pin.Free(); }
                 if (region is not null) pixels = PreviewPixelTransform.Apply(pixels, bitmapWidth, bitmapHeight, request.QuarterTurns, region.FlipX, region.FlipY, previewAccelerator);
                 var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
-                return frame with { PdfDiagnostics = new(opened ? 1 : 0, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds), StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
+                return frame with { PdfDiagnostics = new(opened ? 1 : 0, documentMs, pageMs, rasterWatch.Elapsed.TotalMilliseconds)
+                    { SourceReadCalls = reusable ? readOnlyPdf!.ReadCalls : null, SourceReadBytes = reusable ? readOnlyPdf!.ReadBytes : null }, StampView = StampPageViewFactory.Pdf(sourceWidth, sourceHeight, request, frame),
                     // Optional detail metadata has a bounded geometry budget; do not turn it into a new overview refusal.
                     SourceGeometry = sourceWidth <= 200000 && sourceHeight <= 200000
                         ? new(sourceWidth, sourceHeight, "PdfPoints", request.PageIndex, request.QuarterTurns) : null };
