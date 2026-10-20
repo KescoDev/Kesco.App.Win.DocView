@@ -1,3 +1,12 @@
+# А63 — исправления снимков TIFF/PDF после review
+
+20.10.2026. **А ACTIVE A63 непосредственно в codex/docview-rewrite**, без новой ветки; **Б WAIT**. [Текущее задание](../../tasks/agent-a-memory-source-review-fixes-63-2026-10-20.md) · [Review](../../audits/memory-source-review-63-2026-10-20/coordinator-review.md).
+База `46e2c9080fb2fcc0a2c9f7c97449a48f0dde6b80`. Приоритет: восстановить compatible read/уведомление при устаревших DB size/pages; стандартный профиль больших snapshots; причина и исправление PDF child-random-page regression; проверяемые bytes/budgets/release в диагностике. Одно лишь DB size/page mismatch не доказывает устаревшую реплику; строгость записи и подтверждённую invalidation сохранить.
+А единственный владелец необходимых source/session/decoder/IPC/config/diagnostics правок. Обычные commits/push rewrite разрешены. Узкие изолированные проверки разрешены, без Full/soak/production writes; дистрибутив не публиковать. Protected/факсы/SQL0+120/cacheOFF/Native/сохранность local work и текущая поставка сохраняются. A61 gaps отдельно OPEN.
+Этот блок и А63 имеют приоритет над историческим ACTIVE A62 ниже; старое задание сохраняет остальные границы. После итогового push — coordinator review. Публикация не запускает внешний процесс агента.
+
+---
+
 # A62 — исходные TIFF/PDF в памяти, без дискового кеша
 
 19.10.2026. **А ACTIVE A62 непосредственно в codex/docview-rewrite**, новая ветка не нужна. [Задание](../../tasks/agent-a-memory-image-source-62-2026-10-19.md): точный неизменяемый снимок сжатых исходных bytes в RAM, общий lifetime для просмотров/миниатюр, ограничение памяти, освобождение source file после admission, отсутствие page-triggered SQL и повторных чтений с шары. Никаких временных исходников или скрытого spill на диск. Native — основной backend; FullPageCacheEnabled=false сохранить. **Б WAIT**. [Review](../../audits/imaging-review-62-2026-10-19/coordinator-review.md): новые TIFF/PDF/RGB изменения приняты scoped; старые A61 menu gaps остаются OPEN, не объявлять их закрытыми. А единолично владеет необходимыми source/session/IPC/decoder/composition изменениями по A62; целевые изолированные проверки разрешены, без Full/soak/production writes. Ordinary push rewrite разрешён; protected/факсы/SQL120/SQL0/сохранность local work и состав поставки сохраняются. Дистрибутив сейчас не публиковать. Это назначение имеет приоритет над историческим ACTIVE A61 ниже; публикация не запускает внешний процесс агента.
