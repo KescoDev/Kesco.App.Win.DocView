@@ -71,7 +71,20 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
     public Task SelectContextAsync(DocumentReadContext context, DocumentDetails details, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if(folder == context && documentId == details.DocumentId && boundMainImageId == details.MainImageId) return Task.CompletedTask;
+        if(folder == context && documentId == details.DocumentId && boundMainImageId == details.MainImageId)
+        {
+            // A replacement controller refresh may have cancelled the initial rendition.
+            // Resume from the prepared display session instead of leaving an empty window.
+            if (Frame is null && HasImageContext)
+                return LoadAsync(requestedPage, requestedRotation, requestedResolution, cancellationToken, preserveScroll: true);
+            DocumentContentKey? pendingVariant = preferElectronicData && contentSnapshot?.HasElectronicData == true
+                ? new(ContentVariantKind.ElectronicData, documentId) : contentSnapshot?.Select(null);
+            if (SelectedVariant is null && pendingVariant is { } pending)
+                return SelectVariantAsync(pending, cancellationToken);
+            if (contentSnapshot is null && (content is not null || sessions is not null))
+                return LoadContentAsync(SelectedVariant, cancellationToken);
+            return Task.CompletedTask;
+        }
         Clear(); folder = context; documentId = details.DocumentId; boundMainImageId = details.MainImageId;
         if (content is not null || sessions is not null) return LoadContentAsync(null, cancellationToken);
         if (details.MainImageId is null) { Status = "Основное изображение не назначено."; return Task.CompletedTask; }

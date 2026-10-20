@@ -11,6 +11,61 @@ namespace DocView.Tests;
 public sealed class DocumentViewerContentTests
 {
     [Fact]
+    public async Task SupersedingRefreshAfterCatalogAdoptionResumesVariantWithoutCatalogReload()
+    {
+        var fixture = new Fixture();
+        await using var window = new DocumentWindowViewModel(Scope, 1, new PreviewViewModel(fixture.Catalog),
+            (_, _, _) => Task.FromResult<DocumentDetails?>(Details()));
+        Task? second = null;
+        window.Preview.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(PreviewViewModel.IsContentBusy) && !window.Preview.IsContentBusy
+                && window.Preview.Variants.Count > 0 && window.Preview.SelectedVariant is null && second is null)
+            {
+                second = window.RefreshAsync();
+            }
+        };
+        await window.RefreshAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.NotNull(second);
+        await second.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(window.CanOpenActions);
+        Assert.NotNull(window.Preview.Frame);
+        var control = new Fixture();
+        await using var ordinary = new PreviewViewModel(control.Catalog);
+        await ordinary.SelectContextAsync(Scope, Details());
+        Assert.Equal(control.AuthorizationCalls, fixture.AuthorizationCalls);
+        Assert.Single(fixture.Render.Requests);
+    }
+
+    [Fact]
+    public async Task SupersedingInitialWindowRefreshResumesPreparedPageWithoutCatalogReload()
+    {
+        var fixture = new Fixture();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        fixture.Render.BeforeReturn = async token =>
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                entered.TrySetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            }
+        };
+        await using var window = new DocumentWindowViewModel(Scope, 1, new PreviewViewModel(fixture.Catalog),
+            (_, _, _) => Task.FromResult<DocumentDetails?>(Details()));
+        var first = window.RefreshAsync();
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        int reads = fixture.AuthorizationCalls;
+        var second = window.RefreshAsync();
+        await Task.WhenAll(first, second).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(window.CanOpenActions);
+        Assert.NotNull(window.Preview.Frame);
+        Assert.False(window.Preview.IsBusy);
+        Assert.Equal(2, calls);
+        Assert.Equal(reads, fixture.AuthorizationCalls);
+    }
+
+    [Fact]
     public async Task ToolbarNavigationRetainsFrameAndThumbnailDemandUntilNewPageIsReady()
     {
         var fixture = new Fixture(); await using var viewer = new PreviewViewModel(fixture.Catalog);
