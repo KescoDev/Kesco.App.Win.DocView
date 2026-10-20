@@ -380,6 +380,110 @@ public sealed class SourceSnapshotTests : IDisposable
     }
 
     [Fact]
+    public void StandardProfileAdmitsKnownLargeCorpusLengthsWithoutOverrides()
+    {
+        var options = SourceSnapshotOptions.FromSettings(_ => null);
+        Assert.Equal(2048L * 1024 * 1024, options.TotalBytes);
+        Assert.Equal(1024L * 1024 * 1024, options.MaximumFileBytes);
+        Assert.Equal("defaults", options.ConfigurationSource);
+        var budget = new SourceSnapshotBudget(options);
+        using var tiff = budget.Reserve(583949642, "large.tif");
+        using var pdf = budget.Reserve(877338012, "large.pdf");
+        Assert.Equal(1461287654, budget.ReservedBytes);
+    }
+
+    [Fact]
+    public void ExplicitMiBOverridesUseOneValidatedConfiguration()
+    {
+        var values = new Dictionary<string, string?> { [SourceSnapshotOptions.TotalSetting] = "1536", [SourceSnapshotOptions.FileSetting] = "1024" };
+        var options = SourceSnapshotOptions.FromSettings(name => values.GetValueOrDefault(name));
+        Assert.Equal(1536L * 1024 * 1024, options.TotalBytes);
+        Assert.Equal(1024L * 1024 * 1024, options.MaximumFileBytes);
+        Assert.Contains(SourceSnapshotOptions.TotalSetting, options.ConfigurationSource);
+        Assert.Contains(SourceSnapshotOptions.FileSetting, options.ConfigurationSource);
+        values[SourceSnapshotOptions.FileSetting] = "1537";
+        Assert.Throws<ArgumentOutOfRangeException>(() => SourceSnapshotOptions.FromSettings(name => values.GetValueOrDefault(name)));
+    }
+
+    [Theory]
+    [InlineData("0")] [InlineData("-1")] [InlineData("1.5")] [InlineData("8193")] [InlineData("garbage")]
+    public void InvalidOverridesNeverDisableLimits(string value)
+    {
+        Assert.Throws<ArgumentException>(() => SourceSnapshotOptions.FromSettings(name => name == SourceSnapshotOptions.TotalSetting ? value : null));
+    }
+
+    [Fact]
+    public void QuotaFailureIdentifiesFileActualLengthLimitsAndRecovery()
+    {
+        var budget = new SourceSnapshotBudget(new(100, 80));
+        using var first = budget.Reserve(60, "first.tif");
+        var error = Assert.Throws<PreviewException>(() => budget.Reserve(50, "second.pdf"));
+        Assert.Contains("second.pdf", error.Message);
+        foreach (string value in new[] { "50", "80", "100", "60", "40", SourceSnapshotOptions.TotalSetting, SourceSnapshotOptions.FileSetting })
+            Assert.Contains(value, error.Message);
+        Assert.Equal(60, budget.ReservedBytes);
+        Assert.Throws<PreviewException>(() => budget.Reserve(81, "oversize.pdf"));
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(10000000)]
+    public async Task AdvisoryDbLengthUsesActualOpenedBytesForQuotaAndFullCopy(long declaredBytes)
+    {
+        var image = Write("PDF"); string path = ArchiveImagePath.Resolve(root, 1, "PDF");
+        var budget = new SourceSnapshotBudget(new(image.DeclaredBytes!.Value, image.DeclaredBytes.Value));
+        using var source = await SourceSnapshot.LoadFromWorkerAsync(Guid.NewGuid(), [path], budget,
+            Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"), default, expectedBytes: declaredBytes);
+        Assert.Equal(image.DeclaredBytes.Value, source.Bytes);
+        Assert.Equal(source.Bytes, source.CopiedBytes);
+        Assert.Equal(source.Bytes, budget.ReservedBytes);
+        Assert.Equal(source.Bytes, budget.SourceReadBytes);
+        Assert.Equal(1, source.SuccessfulSourceOpens);
+        Assert.True(source.AdmissionMilliseconds > 0);
+    }
+
+    [Fact]
+    public async Task AllocationCommitFailureReturnsActionableErrorAndReleasesReservationAndReader()
+    {
+        var image = Write("PDF"); string path = ArchiveImagePath.Resolve(root, 1, "PDF");
+        var budget = new SourceSnapshotBudget(new());
+        var error = await Assert.ThrowsAsync<PreviewException>(() => SourceSnapshot.LoadFromWorkerAsync(Guid.NewGuid(), [path], budget,
+            Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"), default,
+            allocate: _ => throw new IOException("Injected section commit failure")));
+        Assert.Contains(path, error.Message);
+        Assert.Contains(SourceSnapshotOptions.TotalSetting, error.Message);
+        Assert.Equal(0, budget.ReservedBytes); Assert.Equal(0, budget.AdmittedSnapshots);
+        Assert.Equal(0, budget.SourceReadBytes); Assert.Equal(1, budget.SourceOpenCount);
+        Assert.Empty(budget.ActiveReaderProcessIds);
+        using var exclusive = await OpenExclusiveAsync(path);
+    }
+
+    [Fact]
+    public async Task DiagnosticsDistinguishRetirementFromFinalLeaseRelease()
+    {
+        var image = Write("PDF"); var budget = new SourceSnapshotBudget(new()); var log = new SnapshotLogger();
+        var source = await SourceSnapshot.LoadFromWorkerAsync(Guid.NewGuid(), [ArchiveImagePath.Resolve(root, 1, "PDF")], budget,
+            Path.Combine(AppContext.BaseDirectory, "Worker", "DocView.Imaging.Worker.exe"), default, diagnostics: log);
+        var first = source.Borrow(); var second = source.Borrow();
+        source.Dispose(); source.Dispose();
+        Assert.Equal(1, budget.RetiredSnapshots); Assert.Equal(0, budget.ReleasedSnapshots);
+        Assert.Equal(2, source.ActiveLeases); Assert.Equal(source.Bytes, budget.ReservedBytes);
+        Assert.Single(log.Lines); Assert.Contains("active leases 2", log.Lines[0]);
+        first.Dispose(); Assert.Equal(source.Bytes, budget.ReservedBytes);
+        second.Dispose(); second.Dispose();
+        Assert.Equal(1, budget.ReleasedSnapshots); Assert.Equal(0, budget.ReservedBytes);
+        Assert.Equal(2, log.Lines.Count); Assert.Contains("final release", log.Lines[1]); Assert.Contains("reserved 0", log.Lines[1]);
+    }
+
+    private sealed class SnapshotLogger : Microsoft.Extensions.Logging.ILogger
+    {
+        internal readonly List<string> Lines = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel level) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel level, Microsoft.Extensions.Logging.EventId id,
+            TState state, Exception? error, Func<TState, Exception?, string> formatter) => Lines.Add(formatter(state, error));
+    }
+
+    [Fact]
     public async Task GlobalReservationIncludesConcurrentAdmissionsAndReleaseIsIdempotent()
     {
         var budget = new SourceSnapshotBudget(new(100, 100));
