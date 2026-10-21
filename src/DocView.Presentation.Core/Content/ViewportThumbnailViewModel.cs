@@ -37,7 +37,7 @@ public sealed class PageThumbnail : INotifyPropertyChanged
 /// One owned pump loads sequentially and only cancels an in-flight page removed from visible/prefetch demand.
 /// Image-wide integrity failures clear pixels and remain settled until source change/explicit refresh. Page-local
 /// failures keep healthy frames; transient failures can retry on new demand after a10-second monotonic cooldown.</remarks>
-public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, ILogger? logger = null, TimeProvider? timeProvider = null) : INotifyPropertyChanged, IAsyncDisposable
+public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, ILogger? logger = null, TimeProvider? timeProvider = null, CancellationToken ownerLifetime = default) : INotifyPropertyChanged, IAsyncDisposable
 {
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private readonly ILogger diagnostics = logger ?? content.ThumbnailDiagnostics;
@@ -60,7 +60,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
     public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
     {
-        ObjectDisposedException.ThrowIf(closed, this);
+        ObjectDisposedException.ThrowIf(closed, this); ownerLifetime.ThrowIfCancellationRequested();
         if (source?.Context != context || source.Image != image) { Clear(); source = new(context, image, 0); sourceIdentity = Guid.NewGuid(); }
         return await EnsureImageAsync(context, image, token);
     }
@@ -91,6 +91,11 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     /// <summary>Admission counter; suppressed geometry demands do not read metadata or decode.</summary>
     public long RetrySuppressedCount => suppressed;
     private readonly CancellationTokenSource lifetime = new();
+    private CancellationTokenSource sourceLifetime = new();
+    private CancellationTokenSource ReplaceSourceLifetime()
+    {
+        var previous = sourceLifetime; sourceLifetime = new(); return previous;
+    }
     private CancellationTokenSource? currentRead;
     private int currentPage = -1;
     private Task pump = Task.CompletedTask;
@@ -121,7 +126,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         int viewQuarterTurns = 0, IReadOnlyList<int>? prefetch = null, CancellationToken token = default, bool forceRefresh = false,
         IReadOnlyDictionary<int,int>? pageViewRotations = null)
     {
-        ObjectDisposedException.ThrowIf(closed, this);
+        ObjectDisposedException.ThrowIf(closed, this); ownerLifetime.ThrowIfCancellationRequested();
         int displayPages = content.DisplayPageCount(context, image);
         if (pages.Count > 128 || pages.Any(x => x < 0 || displayPages > 0 && x >= displayPages) || pages.Distinct().Count() != pages.Count
             || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || displayPages > 0 && x >= displayPages) == true)
@@ -131,7 +136,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             page => pageViewRotations?.GetValueOrDefault(page, viewQuarterTurns) ?? viewQuarterTurns);
         if (offsets.Values.Any(value => value is < 0 or > 3)) throw new ArgumentException("Invalid page rotation.");
         var nextSource = new SourceKey(context, image, viewQuarterTurns);
-        if (source?.Context != context || source.Image != image || forceRefresh) { loadedImage = null; imagePreparation = null; imageGeneration++; }
+        CancellationTokenSource? retiredSource = null;
+        if (source?.Context != context || source.Image != image || forceRefresh) { retiredSource = ReplaceSourceLifetime(); loadedImage = null; imagePreparation = null; imageGeneration++; }
         bool sameSource = source == nextSource; source = nextSource;
         if (!sameSource || forceRefresh) sourceIdentity = Guid.NewGuid();
         var supersededRead = currentRead;
@@ -182,7 +188,13 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             image.ImageId, context.GetType().Name, sourceIdentity, image.Bytes, image.Pages, image.ModifiedAt, "Thumbnail", generation,
             string.Join(',', pages), imageFailure is null && next.Any(row => row.Error.Length == 0 && row.Frame is null) ? "LoadMissing" : "RetainOrSuppress", imageFailure?.Classification ?? failures.Values.FirstOrDefault()?.Classification ?? "None", suppressed); } catch { }
         // Cancel may resume the pump inline: publish the entire new demand first.
-        if (cancelRead) supersededRead?.Cancel();
+        if (retiredSource is not null)
+        {
+            // Cancellation can resume the pump inline. All new source/demand state is
+            // already published, and the old read is linked to this retired authority.
+            retiredSource.Cancel(); retiredSource.Dispose();
+        }
+        else if (cancelRead) supersededRead?.Cancel();
         Changed();
         if (!busy) { busy = true; pump = PumpAsync(); }
         return AwaitDemandAsync(requested, token);
@@ -205,12 +217,14 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         {
             while (!closed && demand is { } captured)
             {
+                if (ownerLifetime.IsCancellationRequested || lifetime.IsCancellationRequested)
+                { completion?.TrySetCanceled(ownerLifetime.IsCancellationRequested ? ownerLifetime : lifetime.Token); break; }
                 if (captured.Token.IsCancellationRequested) { completion?.TrySetCanceled(captured.Token); break; }
                 var row = visible.FirstOrDefault(row => row.Frame is null && row.Error.Length == 0);
                 int page = row?.PageIndex ?? (imageFailure is not null ? -1 : captured.Ahead.FirstOrDefault(index => !prefetched.Contains(index) && !failures.ContainsKey(index), -1));
                 if (page < 0) { completion?.TrySetResult(); break; }
                 long sourceGeneration = generation;
-                using var reading = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                using var reading = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, ownerLifetime, sourceLifetime.Token);
                 currentRead = reading; currentPage = page;
                 try
                 {
@@ -233,7 +247,11 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                         visible.FirstOrDefault(value => value.PageIndex == page)?.Apply(frame);
                     }
                 }
-                catch (OperationCanceledException) when (reading.IsCancellationRequested) { }
+                catch (OperationCanceledException) when (reading.IsCancellationRequested)
+                {
+                    if (ownerLifetime.IsCancellationRequested || lifetime.IsCancellationRequested)
+                    { completion?.TrySetCanceled(ownerLifetime.IsCancellationRequested ? ownerLifetime : lifetime.Token); break; }
+                }
                 catch (Exception failure)
                 {
                     if (sourceGeneration == generation)
@@ -266,7 +284,8 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         CancellationToken caller, bool visiblePage = true)
     {
         using var limit = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(caller, limit.Token);
+        using var authority = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, ownerLifetime, sourceLifetime.Token, limit.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(caller, authority.Token);
         var token = linked.Token;
         var prepared = loadedImage ?? throw new InvalidOperationException("Image source was not prepared.");
         token.ThrowIfCancellationRequested(); var key = new DocumentRenditionKey(context, image, page, ThumbnailProfile.Width, ThumbnailProfile.Height, (rotation + prepared.Rotation(page)) % 4, DocumentRenderPurpose.Thumbnail);
@@ -275,7 +294,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
             DecodeCount++;
             // Keep only the stored-orientation source in the existing bounded LRU. Derived
             // view pixels belong to the row, so repeated turns cannot accumulate resampling.
-            var canonical = await content.RenderThumbnailAsync(prepared, page, 0, token);
+            var canonical = await content.RenderBackgroundThumbnailAsync(prepared, page, 0, caller, authority.Token);
             token.ThrowIfCancellationRequested();
             cache.Put(key with { QuarterTurns = prepared.Rotation(page) }, canonical);
             frame = rotation == 0 ? canonical : ThumbnailRasterRotation60.Rotate(canonical, rotation);
@@ -309,8 +328,16 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
     public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
-    public void Clear() { CancelPending(); foreach (var row in visible) row.Apply(null); visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = ""; Changed(); }
+    public void Clear()
+    {
+        var retiredSource = ReplaceSourceLifetime();
+        generation++; demand = null; completion?.TrySetResult();
+        foreach (var row in visible) row.Apply(null);
+        visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null;
+        source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = "";
+        retiredSource.Cancel(); retiredSource.Dispose(); Changed();
+    }
     /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>
-    public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await lifetime.CancelAsync(); try { await pump; } finally { lifetime.Dispose(); } }
+    public async ValueTask DisposeAsync() { if (closed) return; closed = true; Clear(); await lifetime.CancelAsync(); try { await pump; } finally { sourceLifetime.Dispose(); lifetime.Dispose(); } }
     private void Changed() { PropertyChanged?.Invoke(this, new(nameof(Visible))); PropertyChanged?.Invoke(this, new(nameof(IsBusy))); PropertyChanged?.Invoke(this, new(nameof(Error))); PropertyChanged?.Invoke(this, new(nameof(CachedBytes))); }
 }

@@ -45,7 +45,7 @@ public sealed partial class PreviewViewModel
                 if (owned is null)
                 {
                     var lease = await sessions.AcquireAsync(key, token);
-                    created = new(lease, new ViewportThumbnailViewModel(lease.Content)); owned = created;
+                    created = new(lease, new ViewportThumbnailViewModel(lease.Content, ownerLifetime: lease.Lifetime)); owned = created;
                 }
                 catalog = owned.Lease.Content;
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, owned.Lease.Lifetime);

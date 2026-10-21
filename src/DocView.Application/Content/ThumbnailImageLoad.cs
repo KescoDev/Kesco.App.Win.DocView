@@ -123,12 +123,27 @@ public sealed partial class DocumentContentCatalog
 
     /// <summary>Base-only decode from the selected image-load descriptor; performs no database reads.</summary>
     public Task<PageFrame> RenderThumbnailAsync(ThumbnailImageLoad loaded, int page, int rotation, CancellationToken token)
+        => RenderThumbnailCoreAsync(loaded, page, rotation, default, token);
+
+    /// <summary>Renders supersedable background demand while keeping source, owner and deadline cancellation hard.</summary>
+    public Task<PageFrame> RenderBackgroundThumbnailAsync(ThumbnailImageLoad loaded, int page, int rotation,
+        CancellationToken supersession, CancellationToken required)
+        => RenderThumbnailCoreAsync(loaded, page, rotation, supersession, required);
+
+    private Task<PageFrame> RenderThumbnailCoreAsync(ThumbnailImageLoad loaded, int page, int rotation,
+        CancellationToken supersession, CancellationToken token)
         => Run("Content.ThumbnailDecode", async ct =>
         {
             int effective = (rotation + loaded.Rotation(page)) % 4;
             if (rotation is < 0 or > 3 || page < 0) throw new ArgumentOutOfRangeException(nameof(page));
             if (renderer is not IThumbnailImagePageRenderer thumbnails) throw new NotSupportedException("Base-only thumbnail renderer is required.");
-            var frame = await thumbnails.RenderThumbnailAsync(loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) }, page, ThumbnailProfile.Width, ThumbnailProfile.Height, effective, ct).ConfigureAwait(false);
+            using var authority = CancellationTokenSource.CreateLinkedTokenSource(ct, loaded.Lifetime);
+            using var demand = CancellationTokenSource.CreateLinkedTokenSource(authority.Token, supersession);
+            ct = demand.Token; ct.ThrowIfCancellationRequested();
+            var image = loaded.Source with { StoredQuarterTurns = loaded.Rotation(page) };
+            var frame = renderer is IBackgroundImagePageRenderer background
+                ? await background.RenderBackgroundThumbnailAsync(image, page, ThumbnailProfile.Width, ThumbnailProfile.Height, effective, supersession, authority.Token).ConfigureAwait(false)
+                : await thumbnails.RenderThumbnailAsync(image, page, ThumbnailProfile.Width, ThumbnailProfile.Height, effective, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (frame.Purpose != PageRenderPurpose.Thumbnail || frame.PageCount <= page || frame.Width is < 1 or > ThumbnailProfile.Width || frame.Height is < 1 or > ThumbnailProfile.Height ||
                 frame.Pixels.LongLength != (long)frame.Width * frame.Height * 4) throw new InvalidDataException("Invalid base thumbnail frame.");
@@ -139,5 +154,5 @@ public sealed partial class DocumentContentCatalog
                     throw new InvalidDataException("Invalid thumbnail source geometry.");
             }
             return frame;
-        }, token);
+        }, token, supersession);
 }

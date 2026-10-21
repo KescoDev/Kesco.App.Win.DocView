@@ -81,7 +81,10 @@ public sealed partial class PreviewViewModel
                     await Task.Delay(120, cancellation.Token);
                     if (!Current()) continue;
                     var region = new PageRenderRegion(intent.Source.X, intent.Source.Y, intent.Source.Width, intent.Source.Height);
-                    var result = await catalog.RenderRegionAsync(context, image, page, intent.Width, intent.Height, rotation, region, cancellation.Token);
+                    using var authority = CancellationTokenSource.CreateLinkedTokenSource(detailLifetime.Token,
+                        resource?.Lease.Lifetime ?? CancellationToken.None);
+                    var result = await catalog.RenderBackgroundRegionAsync(context, image, page, intent.Width, intent.Height, rotation, region,
+                        cancellation.Token, authority.Token);
                     cancellation.Token.ThrowIfCancellationRequested();
                     if (overview.SourceEvidence is { } original && result.SourceEvidence != original)
                         throw new DocumentContentException("Исходное изображение изменилось. Обновите документ.");

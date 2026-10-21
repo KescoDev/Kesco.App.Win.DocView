@@ -145,10 +145,16 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
         int width, int height, int viewQuarterTurns, PageRenderRegion region, CancellationToken token)
         => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, token, DocumentRenderPurpose.Page, true, region);
 
+    /// <summary>Renders a supersedable background ROI with independent owner/source/deadline cancellation.</summary>
+    public Task<PageFrame> RenderBackgroundRegionAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
+        int width, int height, int viewQuarterTurns, PageRenderRegion region, CancellationToken supersession, CancellationToken required)
+        => RenderCoreAsync(context, expected, pageIndex, width, height, viewQuarterTurns, required, DocumentRenderPurpose.Page, true, region,
+            supersession: supersession);
+
     /// <summary>Keeps file caching before volatile overlays, while carrying the exact rendered rotation through one deadline.</summary>
     private Task<PageFrame> RenderCoreAsync(DocumentReadContext context, DocumentImageMetadata expected, int pageIndex,
         int width, int height, int viewQuarterTurns, CancellationToken token, DocumentRenderPurpose purpose, bool compose, PageRenderRegion? region = null,
-        ThumbnailImageLoad? prepared = null)
+        ThumbnailImageLoad? prepared = null, CancellationToken supersession = default)
     {
         ValidateImage(expected, expected.DocumentId);
         if (pageIndex < 0 || viewQuarterTurns is < 0 or > 3 || width is < 1 or > PageProtocol.MaxDimension || height is < 1 or > PageProtocol.MaxDimension || !Enum.IsDefined(purpose))
@@ -158,7 +164,8 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
             long generation = fullPages?.Generation ?? 0;
             var loaded = PreparedDisplay(context,expected);
             using var displayCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct,loaded.Lifetime);
-            ct = displayCancellation.Token;
+            using var demandCancellation = CancellationTokenSource.CreateLinkedTokenSource(displayCancellation.Token, supersession);
+            ct = demandCancellation.Token;
             var current = new DocumentImagePage(expected,loaded.Rotation(pageIndex));
             ct.ThrowIfCancellationRequested();
             if (current is null) throw new DocumentContentException("Изображение больше недоступно в выбранном контексте.");
@@ -185,6 +192,8 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
                     ? await thumbnailRenderer.RenderThumbnailAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
                     : throw new DocumentContentException("Адаптер не поддерживает базовые миниатюры.")
                 : region is null ? await renderer.RenderAsync(image, pageIndex, width, height, effectiveRotation, ct).ConfigureAwait(false)
+                : renderer is IBackgroundImagePageRenderer background
+                    ? await background.RenderBackgroundRegionAsync(image, pageIndex, width, height, effectiveRotation, region, supersession, displayCancellation.Token).ConfigureAwait(false)
                 : renderer is IImageRegionRenderer regional ? await regional.RenderRegionAsync(image, pageIndex, width, height, effectiveRotation, region, ct).ConfigureAwait(false)
                 : throw new DocumentContentException("Просмотр исходных деталей недоступен для этого адаптера.");
             ct.ThrowIfCancellationRequested();
@@ -209,7 +218,7 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
             if (eligible && !hit) fullPages!.Put(cacheKey, frame, generation);
             logger.LogDebug("Content full-page cache outcome {CacheOutcome}; page {PageIndex}", eligible ? hit ? "Hit" : "Miss" : "DisabledOrUnsupported", pageIndex);
             return result;
-        }, token);
+        }, token, supersession);
     }
 
     /// <summary>Rejects corrupt cross-document identities and overlarge catalogs while retaining missing-main diagnostics.</summary>
@@ -229,15 +238,15 @@ public sealed partial class DocumentContentCatalog(IDocumentContentReader reader
     }
     private static int Positive(int id) => id > 0 ? id : throw new ArgumentOutOfRangeException(nameof(id));
     /// <summary>Owns finite dependency cancellation and safe operation timing; callbacks never require a UI Dispatcher.</summary>
-    private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token)
+    private async Task<T> Run<T>(string operation, Func<CancellationToken, Task<T>> action, CancellationToken token, CancellationToken supersession = default)
     {
-        token.ThrowIfCancellationRequested(); using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
+        token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested(); using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var measured = new ManagementOperationSpan(management, operation, "ContentPipeline");
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["OperationId"] = ManagementOperationSpan.CurrentId!.Value, ["Operation"] = operation });
         var elapsed = Stopwatch.StartNew(); var outcome = "Failed"; logger.LogInformation("Content operation started");
         try { var result = await action(linked.Token).ConfigureAwait(false); linked.Token.ThrowIfCancellationRequested(); outcome = "Completed"; return result; }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { outcome = "Cancelled"; throw; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested || supersession.IsCancellationRequested) { outcome = "Cancelled"; throw; }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested) { outcome = "TimedOut"; throw new DocumentContentException("Время ожидания содержимого истекло."); }
         catch (Exception error) { logger.LogError(error, "Content operation failed: {ExceptionType}", error.GetType().Name); throw; }
         finally { measured.End(outcome == "Completed" ? OperationOutcome.Success : outcome == "Cancelled" ? OperationOutcome.Cancelled : outcome == "TimedOut" ? OperationOutcome.Timeout : OperationOutcome.Error); logger.LogInformation("Content operation ended: {Outcome}; elapsed {ElapsedMs} ms", outcome, elapsed.ElapsedMilliseconds); }

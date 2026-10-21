@@ -164,8 +164,46 @@ public sealed class DocumentSessionRegistry : IAsyncDisposable
     }
 
     /// <summary>Owns one renderer while borrowing the registry-wide allocation budget and lifetime token.</summary>
-    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
+    private sealed class BoundedRenderer(IImagePageRenderer inner, SemaphoreSlim capacity, CancellationToken lifetime) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer, IBackgroundImagePageRenderer
     {
+        public async Task<PageFrame> RenderBackgroundThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
+            int quarterTurns, CancellationToken supersession, CancellationToken required)
+        {
+            using var authority = CancellationTokenSource.CreateLinkedTokenSource(required, lifetime);
+            using var demand = CancellationTokenSource.CreateLinkedTokenSource(authority.Token, supersession);
+            await capacity.WaitAsync(demand.Token).ConfigureAwait(false);
+            try
+            {
+                demand.Token.ThrowIfCancellationRequested();
+                var frame = inner is IBackgroundImagePageRenderer background
+                    ? await background.RenderBackgroundThumbnailAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, supersession, authority.Token).ConfigureAwait(false)
+                    : inner is IThumbnailImagePageRenderer thumbnails
+                        ? await thumbnails.RenderThumbnailAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, demand.Token).ConfigureAwait(false)
+                        : throw new DocumentContentException("Адаптер не поддерживает базовые миниатюры.");
+                demand.Token.ThrowIfCancellationRequested();
+                if (frame.Purpose != PageRenderPurpose.Thumbnail) throw new InvalidDataException("Thumbnail layer policy was not acknowledged.");
+                return frame;
+            }
+            finally { capacity.Release(); }
+        }
+        public async Task<PageFrame> RenderBackgroundRegionAsync(DocumentImage image, int pageIndex, int width, int height,
+            int quarterTurns, PageRenderRegion region, CancellationToken supersession, CancellationToken required)
+        {
+            using var authority = CancellationTokenSource.CreateLinkedTokenSource(required, lifetime);
+            using var demand = CancellationTokenSource.CreateLinkedTokenSource(authority.Token, supersession);
+            await capacity.WaitAsync(demand.Token).ConfigureAwait(false);
+            try
+            {
+                demand.Token.ThrowIfCancellationRequested();
+                var frame = inner is IBackgroundImagePageRenderer background
+                    ? await background.RenderBackgroundRegionAsync(image, pageIndex, width, height, quarterTurns, region, supersession, authority.Token).ConfigureAwait(false)
+                    : inner is IImageRegionRenderer regional
+                        ? await regional.RenderRegionAsync(image, pageIndex, width, height, quarterTurns, region, demand.Token).ConfigureAwait(false)
+                        : throw new DocumentContentException("Исходные детали недоступны для этого адаптера.");
+                demand.Token.ThrowIfCancellationRequested(); return frame;
+            }
+            finally { capacity.Release(); }
+        }
         public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns, CancellationToken token)
         {
             if (inner is not IThumbnailImagePageRenderer thumbnails) throw new DocumentContentException("Адаптер не поддерживает базовые миниатюры.");

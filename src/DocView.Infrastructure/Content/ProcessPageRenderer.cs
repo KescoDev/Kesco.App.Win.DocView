@@ -14,14 +14,16 @@ internal sealed class PrivatePageDecodeFailureException(string code) : Exception
 /// <summary>Owns one persistent decoder process and serializes its length-prefixed stdio protocol asynchronously.</summary>
 /// <remarks>
 /// Used by DocumentPreview. One in-flight request, a 20-second deadline, at most 16 MiB pixel response and
-/// a 512 MiB Windows job. Cancellation/invalid transport kills only the owned process; the next call restarts it.
+/// a 512 MiB Windows job. Required cancellation/invalid transport kills only the owned process.
+/// Explicit immutable background demand may drain a validated reply within 50 ms after supersession;
+/// its result is discarded while a synchronized worker remains available to the next foreground page.
 /// No file reads or codec calls happen on the WPF thread. Composition root disposes after presentation closes.
 /// The optional archive codepage is captured once by startup configuration, shared with editing, and never
 /// inferred or changed during this renderer/cache lifetime. Null leaves unknown Wang text opaque.
 /// </remarks>
 public sealed partial class ProcessPageRenderer(string executable, ILogger<ProcessPageRenderer> logger, int? sourceCodePage = null, IManagementDiagnostics? management = null,
     IPageCountMismatchOutbox? mismatchOutbox = null, TimeProvider? notificationTimeProvider = null, SourceSnapshotBudget? sourceBudget = null,
-    string? sourceAdmissionExecutable = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer
+    string? sourceAdmissionExecutable = null) : IImagePageRenderer, IImagePageCacheValidator, IImageRegionRenderer, IThumbnailImagePageRenderer, IBackgroundImagePageRenderer
 {
     // Protects the request/response pairing and process lifecycle from overlapping callers.
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -58,20 +60,31 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         PageRenderRegion region, CancellationToken token)
         => RenderRegionCoreAsync(image, pageIndex, width, height, quarterTurns, region, token);
 
+    /// <inheritdoc />
+    public Task<PageFrame> RenderBackgroundThumbnailAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight,
+        int quarterTurns, CancellationToken supersession, CancellationToken required)
+        => RenderRegionCoreAsync(image, pageIndex, maxWidth, maxHeight, quarterTurns, null, required, PageRenderPurpose.Thumbnail, supersession);
+
+    /// <inheritdoc />
+    public Task<PageFrame> RenderBackgroundRegionAsync(DocumentImage image, int pageIndex, int width, int height,
+        int quarterTurns, PageRenderRegion region, CancellationToken supersession, CancellationToken required)
+        => RenderRegionCoreAsync(image, pageIndex, width, height, quarterTurns, region, required, PageRenderPurpose.Page, supersession);
+
     private Task<PageFrame> RenderRegionCoreAsync(DocumentImage image, int pageIndex, int maxWidth, int maxHeight, int quarterTurns,
-        PageRenderRegion? region, CancellationToken cancellationToken, PageRenderPurpose purpose = PageRenderPurpose.Page)
+        PageRenderRegion? region, CancellationToken cancellationToken, PageRenderPurpose purpose = PageRenderPurpose.Page, CancellationToken supersession = default)
     {
         if (image.ReadOrigin is DocView.Domain.SimulatorDocumentContext)
             throw new PreviewException("Для документа стенда требуется отдельный просмотрщик сохранённых файлов.");
         var requests = image.ArchiveRoots.Take(16).Select(root => new PageRequest(ArchiveImagePath.Resolve(root, image.ImageId, image.Format),
             pageIndex, maxWidth, maxHeight, quarterTurns, image.DeclaredBytes, image.Format, image.DeclaredPages, Region: region, SourceCodePage: annotationCodePage, Purpose: purpose)).ToArray();
-        return RenderArchiveCompatibleAsync(requests, image, cancellationToken);
+        return RenderArchiveCompatibleAsync(requests, image, cancellationToken, supersession);
     }
 
-    private async Task<PageFrame> RenderArchiveCompatibleAsync(PageRequest[] requests, DocumentImage image, CancellationToken token)
+    private async Task<PageFrame> RenderArchiveCompatibleAsync(PageRequest[] requests, DocumentImage image, CancellationToken token, CancellationToken supersession = default)
     {
         using var display = CancellationTokenSource.CreateLinkedTokenSource(token, image.SourceLifetime);
-        token = display.Token;
+        using var demand = CancellationTokenSource.CreateLinkedTokenSource(display.Token, supersession);
+        token = demand.Token;
         SourceSnapshot? snapshot = image.Format is "TIF" or "TIFF" or "PDF" ? await GetSourceSnapshotAsync(image, requests, token).ConfigureAwait(false) : null;
         using var sourceUse = snapshot is null ? null : BorrowSnapshot(snapshot, token);
         if (snapshot is not null) requests = requests.Where(request => request.FilePath == snapshot.Path).ToArray();
@@ -102,8 +115,8 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         {
             try
             {
-                var frame = await RenderWithFallbackAsync(correctedRequests, image.ImageId, token, snapshot).ConfigureAwait(false);
-                image.SourceLifetime.ThrowIfCancellationRequested();
+                var frame = await RenderWithFallbackAsync(correctedRequests, image.ImageId, display.Token, snapshot, supersession).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested(); image.SourceLifetime.ThrowIfCancellationRequested();
                 if (snapshot is not null) frame = frame with { SourceGeneration = snapshot.Generation };
                 var corrected = discovered ? correctedRequests.Single() : correctedRequests.FirstOrDefault(
                     request => CopyIdentity(request.FilePath) == frame.SourceEvidence?.CopyId);
@@ -120,6 +133,10 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 await NotifyMismatchAsync(new(image.ImageId, image.DeclaredPages, frame.PageCount,
                     image.DeclaredBytes, copyId, actualBytes), token).ConfigureAwait(false);
                 return frame;
+            }
+            catch (Exception) when (token.IsCancellationRequested)
+            {
+                token.ThrowIfCancellationRequested(); throw;
             }
             catch (ArchivePageCountMismatch mismatch)
             {
@@ -188,34 +205,39 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
         return RenderWithFallbackAsync([request], 0, token);
     }
 
-    private async Task<PageFrame> RenderWithFallbackAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null)
+    private async Task<PageFrame> RenderWithFallbackAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null, CancellationToken supersession = default)
     {
         bool mayRetry = Volatile.Read(ref forceCpu) == 0 &&
             !string.Equals(Environment.GetEnvironmentVariable("DOCVIEW_RENDER_BACKEND"), "cpu", StringComparison.OrdinalIgnoreCase);
-        try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot)).ConfigureAwait(false); }
+        try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot, supersession)).ConfigureAwait(false); }
         catch (PreviewTransportFailureException)
         {
-            cancellationToken.ThrowIfCancellationRequested(); lifetime.Token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested(); lifetime.Token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested();
             if (!mayRetry) throw new PreviewException("Рабочий процесс просмотра завершился с ошибкой. Повторите открытие документа.");
             Interlocked.Exchange(ref forceCpu, 1);
             logger.LogWarning("Preview worker transport failed; retrying once on CPU");
-            try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot)).ConfigureAwait(false); }
+            try { return await ManagementOperationSpan.RunAsync(management, "PageDisplay", "WorkerRoundtrip", () => RenderCoreAsync(requests, imageId, cancellationToken, snapshot, supersession)).ConfigureAwait(false); }
             catch (PreviewTransportFailureException) { throw new PreviewException("Не удалось отобразить страницу даже без аппаратного ускорения."); }
         }
     }
 
     /// <summary>Owns one finite attempt and its serialized worker; a transport failure fully tears it down before retry.</summary>
-    private async Task<PageFrame> RenderCoreAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null)
+    private async Task<PageFrame> RenderCoreAsync(PageRequest[] requests, int imageId, CancellationToken cancellationToken, SourceSnapshot? snapshot = null, CancellationToken supersession = default)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
-        bool acquired = false;
+        using var required = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token, deadline.Token);
+        bool drainAllowed = snapshot is not null && requests.All(request => request.Purpose == PageRenderPurpose.Thumbnail || request.Region is not null);
+        using var cancellation = new BackgroundReplyDrain(required.Token, supersession, drainAllowed);
+        var requestToken = cancellation.RequestToken;
+        bool acquired = false, validatedReply = false, transportTouched = false;
+        string purpose = requests.FirstOrDefault()?.Region is not null ? "ROI" : requests.FirstOrDefault()?.Purpose.ToString() ?? "Unknown";
         var watch = Stopwatch.StartNew();
         double gateMs = 0;
         try
         {
-            await gate.WaitAsync(linked.Token).ConfigureAwait(false); acquired = true;
+            await gate.WaitAsync(requestToken).ConfigureAwait(false); acquired = true;
             gateMs = watch.Elapsed.TotalMilliseconds;
+            required.Token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested(); requestToken.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(disposed, this);
             if (Volatile.Read(ref forceCpu) != 0 && process is not null && !processUsesCpu) await StopAsync().ConfigureAwait(false);
             foreach (var originalRequest in requests)
@@ -223,9 +245,12 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 var request = originalRequest;
                 using var commandScope = logger.BeginScope(new Dictionary<string, object?> { ["CommandId"] = Guid.NewGuid().ToString("N") });
                 using var sourceScope = logger.BeginScope(new Dictionary<string, object?> { ["CopyId"] = CopyIdentity(request.FilePath) });
+                required.Token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested(); requestToken.ThrowIfCancellationRequested();
                 PageProtocol.Validate(request);
                 long transportAt = Stopwatch.GetTimestamp();
                 EnsureStarted();
+                required.Token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested(); requestToken.ThrowIfCancellationRequested();
+                if (snapshot is not null) transportTouched = true; // Duplicated remote handles require teardown even before send.
                 var transportRequest = snapshot is null ? request : request with
                 {
                     Snapshot = snapshot.DuplicateInto(process!),
@@ -233,18 +258,23 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                     FilePath = "docview-memory://" + snapshot.Generation.ToString("N") + "/" + Path.GetFileName(request.FilePath)
                 };
                 double startAndDuplicateMs = Stopwatch.GetElapsedTime(transportAt).TotalMilliseconds;
+                if (snapshot is not null && logger.IsEnabled(LogLevel.Trace))
+                    logger.LogTrace("Decoder snapshot transferred: image {ImageId}, generation {SourceGeneration}, worker {WorkerId}", imageId, snapshot.Generation, process!.Id);
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(transportRequest);
                 if (json.Length > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Oversized decoder request.");
                 byte[] prefix = new byte[4]; BinaryPrimitives.WriteInt32LittleEndian(prefix, json.Length);
                 var input = process!.StandardInput.BaseStream; var output = process.StandardOutput.BaseStream;
-                await input.WriteAsync(prefix, linked.Token).ConfigureAwait(false); await input.WriteAsync(json, linked.Token).ConfigureAwait(false);
-                await input.FlushAsync(linked.Token).ConfigureAwait(false);
+                transportTouched = true; // A canceled write may have transferred only part of the request.
+                await input.WriteAsync(prefix, requestToken).ConfigureAwait(false); await input.WriteAsync(json, requestToken).ConfigureAwait(false);
+                await input.FlushAsync(requestToken).ConfigureAwait(false);
+                cancellation.RequestFlushed();
+                var transportToken = cancellation.TransportToken;
                 long sentAt = Stopwatch.GetTimestamp();
                 logger.LogDebug(new EventId(2101, "PageRequestSent"), "Decoder request sent: image {ImageId}, page {PageIndex}", imageId, request.PageIndex);
-                await output.ReadExactlyAsync(prefix, linked.Token).ConfigureAwait(false);
+                await output.ReadExactlyAsync(prefix, transportToken).ConfigureAwait(false);
                 int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
                 if (length is < 1 or > PageProtocol.MaxHeaderBytes) throw new InvalidDataException("Invalid decoder response.");
-                json = new byte[length]; await output.ReadExactlyAsync(json, linked.Token).ConfigureAwait(false);
+                json = new byte[length]; await output.ReadExactlyAsync(json, transportToken).ConfigureAwait(false);
                 var reply = JsonSerializer.Deserialize<PageReply>(json) ?? throw new InvalidDataException("Missing decoder header.");
                 double headerMs = Stopwatch.GetElapsedTime(sentAt).TotalMilliseconds;
                 if (snapshot is not null && reply.SourceGeneration != snapshot.Generation)
@@ -312,8 +342,8 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 if (reply.StampView is { } stampView && (stampView.PageIndex != request.PageIndex || stampView.QuarterTurns != request.QuarterTurns))
                     throw new InvalidDataException("Stamp source geometry does not match rendered page.");
                 long pixelsAt = Stopwatch.GetTimestamp();
-                byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, linked.Token).ConfigureAwait(false);
-                linked.Token.ThrowIfCancellationRequested();
+                byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, transportToken).ConfigureAwait(false);
+                required.Token.ThrowIfCancellationRequested();
                 logger.LogDebug("Decoder transport timing: image {ImageId}, page {PageIndex}, purpose {Purpose}, generation {SourceGeneration}, worker {WorkerId}, gate {GateMs} ms, start and duplicate {SourceDuplicateMs} ms, send {SendMs} ms, header {HeaderMs} ms, pixels {PixelsMs} ms, total {TotalMs} ms",
                     imageId, request.PageIndex, request.Region is null ? request.Purpose.ToString() : "ROI", snapshot?.Generation, process.Id,
                     gateMs, startAndDuplicateMs, Stopwatch.GetElapsedTime(transportAt, sentAt).TotalMilliseconds - startAndDuplicateMs,
@@ -328,18 +358,29 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                     logger.LogDebug("PDF page pipeline image {ImageId}, page {PageIndex}, purpose {Purpose}, document opens {DocumentOpens}, document open {DocumentOpenMs} ms, page open {PageOpenMs} ms, raster {RasterMs} ms",
                         imageId, request.PageIndex, request.Purpose, pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds);
                 }
+                validatedReply = true;
+                required.Token.ThrowIfCancellationRequested(); supersession.ThrowIfCancellationRequested(); requestToken.ThrowIfCancellationRequested();
                 return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds,
                     reply.SourceStamp is { IsValid: true } stamp ? new(CopyIdentity(request.FilePath), stamp) : null, reply.StampView)
                 { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics, HasMissingRasterBlocks = reply.HasMissingRasterBlocks };
             }
             throw new PreviewException("Файл изображения отсутствует в доступных копиях архива.");
         }
-        catch (OperationCanceledException error) when (linked.IsCancellationRequested)
+        catch (OperationCanceledException error) when (requestToken.IsCancellationRequested || supersession.IsCancellationRequested || cancellation.DrainCanceled)
         {
-            logger.LogDebug("Decoder request cancelled: image {ImageId}, generation {SourceGeneration}, gate acquired {GateAcquired}, gate {GateMs} ms, elapsed {ElapsedMs} ms",
-                imageId, snapshot?.Generation, acquired, acquired ? gateMs : watch.Elapsed.TotalMilliseconds, watch.Elapsed.TotalMilliseconds);
-            if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
+            logger.LogDebug("Decoder request cancelled: image {ImageId}, generation {SourceGeneration}, purpose {Purpose}, gate acquired {GateAcquired}, gate {GateMs} ms, elapsed {ElapsedMs} ms",
+                imageId, snapshot?.Generation, purpose, acquired, acquired ? gateMs : watch.Elapsed.TotalMilliseconds, watch.Elapsed.TotalMilliseconds);
+            bool obsoleteOnly = drainAllowed && acquired && supersession.IsCancellationRequested && !required.IsCancellationRequested;
+            bool keptBeforeDispatch = obsoleteOnly && !transportTouched;
+            bool keptAfterDrain = obsoleteOnly && validatedReply && !cancellation.DrainCanceled;
+            if (keptBeforeDispatch)
+                logger.LogDebug("Obsolete background request canceled before dispatch: image {ImageId}, purpose {Purpose}, worker {WorkerId}", imageId, purpose, process?.Id);
+            else if (keptAfterDrain)
+                logger.LogDebug("Obsolete background reply drained: image {ImageId}, purpose {Purpose}, generation {SourceGeneration}, worker {WorkerId}, grace limit {GraceMs} ms, elapsed {ElapsedMs} ms",
+                    imageId, purpose, snapshot?.Generation, process?.Id, BackgroundReplyDrain.MaximumGrace.TotalMilliseconds, watch.Elapsed.TotalMilliseconds);
+            else if (acquired) await StopAfterFailureAsync(error).ConfigureAwait(false);
             if (cancellationToken.IsCancellationRequested || lifetime.IsCancellationRequested) throw;
+            if (supersession.IsCancellationRequested) throw new OperationCanceledException(supersession);
             if (!acquired) throw new PreviewException("Рабочий процесс просмотра занят. Повторите открытие страницы.");
             throw new PreviewTransportFailureException();
         }
