@@ -1,4 +1,6 @@
-# R63-02: demonstrated UI delay, fix, and remaining cancellation cost
+# R63-02: Phase1 history and measured cancellation residual
+
+Current follow-up: [Phase2 final report](r63-02-final-report.md) resolves the reproducible navigation slowdown; the OPEN statements and measurements below describe the earlier Phase1 state and are retained as history.
 
 2026-10-21. Product base `2000524806666ec5258631fa6bda2407371e6357`; this commit contains the UI fix. **The UI125 cause/fix is accepted scoped. The overall R63-02 baseline-performance goal remains OPEN** because the extended concurrent workload exposes a separate cancellation/worker-restart cost. Phase2 continues under the same assignment; a good median does not close that residual.
 

@@ -75,3 +75,5 @@ timings. After changing MemoryProofRoot, perform full restore/build into a uniqu
 output; do not reuse a helper-only --no-restore build across reference versions.
 
 Findings and limits: [R63-02 report](../../../docs/audits/agent-a-memory-source-fixes-63-2026-10-20/r63-02-report.md).
+
+Final source/testing pin and all 15 comparable rows: [R63-02 final report](../../../docs/audits/agent-a-memory-source-fixes-63-2026-10-20/r63-02-final-report.md). Background supersession uses an explicit optional port with a maximum 50 ms post-flush drain; owner/source/deadline cancellation remains hard.

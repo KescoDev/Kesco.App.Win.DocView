@@ -1,0 +1,3028 @@
+{
+  "ProductPin": "b52fcb2c3a66d70db5ea1fd68d38c93a1efcef3f",
+  "BeforePin": "511691af",
+  "ReviewedPin": "46e2c908",
+  "HelperPin": "b4328ba13bba97e74fa3e79bab817b47dd3147e5",
+  "PixelParity": true,
+  "Units": "milliseconds",
+  "Context": {
+    "Source": "b52fcb2c3a66d70db5ea1fd68d38c93a1efcef3f",
+    "FreeDiskBytes": 3565543424,
+    "FreeRamKiB": 4410320,
+    "RunOrder": "before,reviewed,background repeated five times",
+    "CompressionCompleted": true,
+    "MeasuredOutputsCompressed": false,
+    "Time": "2026-10-21T00:48:50.0608026Z"
+  },
+  "Scope": "Five interleaved before/reviewed/final sets. Original sequence has no MemorySample or ContextIdle drain. Eight extra alternating hops have a ContextIdle queued-work sentinel, not asynchronous thumbnail/ROI completion or paint. No samples excluded.",
+  "Series": {
+    "before": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 543.6217,
+            "second-window": 350.1168,
+            "main-last-page": 156.979,
+            "child-random-page": 280.0117,
+            "main-return": 138.5585,
+            "repeat-0": 324.1969,
+            "settled-0": 327.9538,
+            "repeat-1": 68.8349,
+            "settled-1": 79.4217,
+            "repeat-2": 296.9842,
+            "settled-2": 301.3705,
+            "repeat-3": 293.0794,
+            "settled-3": 303.2449,
+            "repeat-4": 42.2469,
+            "settled-4": 58.8082,
+            "repeat-5": 45.4709,
+            "settled-5": 51.2745,
+            "repeat-6": 28.1953,
+            "settled-6": 31.6361,
+            "repeat-7": 60.3323,
+            "settled-7": 71.3242,
+            "close": 225.6148
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-before-0.json",
+          "WorkerStarts": 9,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 35,
+                  "RendererTotalMs": 267
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 2,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 45,
+                  "RendererTotalMs": 310
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 29,
+                  "RendererTotalMs": 38
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 2,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 31,
+                  "RendererTotalMs": 286
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 10,
+                  "RendererTotalMs": 272
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 32
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 28
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 10,
+                  "RendererTotalMs": 18
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 14
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 559.722,
+            "second-window": 358.0305,
+            "main-last-page": 52.9434,
+            "child-random-page": 30.8479,
+            "main-return": 143.5286,
+            "repeat-0": 273.2192,
+            "settled-0": 278.0006,
+            "repeat-1": 47.3132,
+            "settled-1": 91.8234,
+            "repeat-2": 325.289,
+            "settled-2": 331.8963,
+            "repeat-3": 279.4997,
+            "settled-3": 287.6636,
+            "repeat-4": 38.6227,
+            "settled-4": 42.3908,
+            "repeat-5": 49.7936,
+            "settled-5": 60.6342,
+            "repeat-6": 19.4091,
+            "settled-6": 22.039,
+            "repeat-7": 23.646,
+            "settled-7": 32.6042,
+            "close": 244.5094
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-before-1.json",
+          "WorkerStarts": 7,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 12,
+                  "RendererTotalMs": 19
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 34,
+                  "RendererTotalMs": 262
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 18,
+                  "RendererTotalMs": 22
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 36,
+                  "RendererTotalMs": 314
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 261
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 28
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 19,
+                  "RendererTotalMs": 30
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 576.8424,
+            "second-window": 795.7698,
+            "main-last-page": 63.2262,
+            "child-random-page": 137.676,
+            "main-return": 61.2256,
+            "repeat-0": 46.8163,
+            "settled-0": 52.3872,
+            "repeat-1": 73.1169,
+            "settled-1": 84.9121,
+            "repeat-2": 313.5626,
+            "settled-2": 318.2232,
+            "repeat-3": 282.7776,
+            "settled-3": 294.583,
+            "repeat-4": 283.2186,
+            "settled-4": 290.7843,
+            "repeat-5": 163.3194,
+            "settled-5": 172.6494,
+            "repeat-6": 19.671,
+            "settled-6": 23.6924,
+            "repeat-7": 32.4859,
+            "settled-7": 48.0666,
+            "close": 263.031
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": true,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-before-2.json",
+          "WorkerStarts": 8,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 25
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 33
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 26,
+                  "RendererTotalMs": 31
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 303
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 256
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 38,
+                  "RendererTotalMs": 272
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 27
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 566.5207,
+            "second-window": 350.6903,
+            "main-last-page": 52.8941,
+            "child-random-page": 35.3186,
+            "main-return": 41.3735,
+            "repeat-0": 40.4794,
+            "settled-0": 44.2201,
+            "repeat-1": 42.8782,
+            "settled-1": 67.7191,
+            "repeat-2": 267.2124,
+            "settled-2": 271.8265,
+            "repeat-3": 254.8221,
+            "settled-3": 261.6192,
+            "repeat-4": 35.4128,
+            "settled-4": 39.162,
+            "repeat-5": 56.8401,
+            "settled-5": 67.3038,
+            "repeat-6": 25.2345,
+            "settled-6": 29.5863,
+            "repeat-7": 27.1825,
+            "settled-7": 42.6975,
+            "close": 238.9123
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-before-3.json",
+          "WorkerStarts": 5,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 16,
+                  "RendererTotalMs": 23
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 28
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 15,
+                  "RendererTotalMs": 22
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 26,
+                  "RendererTotalMs": 256
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 237
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 19,
+                  "RendererTotalMs": 27
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 37
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 641.271,
+            "second-window": 208.3467,
+            "main-last-page": 80.8923,
+            "child-random-page": 62.5267,
+            "main-return": 163.6612,
+            "repeat-0": 66.9066,
+            "settled-0": 72.45,
+            "repeat-1": 91.5256,
+            "settled-1": 110.864,
+            "repeat-2": 283.8851,
+            "settled-2": 289.8986,
+            "repeat-3": 278.5015,
+            "settled-3": 289.1272,
+            "repeat-4": 305.9513,
+            "settled-4": 309.8404,
+            "repeat-5": 53.6873,
+            "settled-5": 68.7846,
+            "repeat-6": 251.8363,
+            "settled-6": 255.209,
+            "repeat-7": 284.9409,
+            "settled-7": 296.2615,
+            "close": 247.9917
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-before-4.json",
+          "WorkerStarts": 8,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 38
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 41
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 29,
+                  "RendererTotalMs": 51
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 2,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 270
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 246
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 44,
+                  "RendererTotalMs": 292
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 19,
+                  "RendererTotalMs": 25
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 28,
+                  "RendererTotalMs": 243
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 35,
+                  "RendererTotalMs": 263
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 577.59556,
+          "Median": 566.5207,
+          "Min": 543.6217,
+          "Max": 641.271,
+          "SampleStdDev": 37.58812559696211
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 412.59082,
+          "Median": 350.6903,
+          "Min": 208.3467,
+          "Max": 795.7698,
+          "SampleStdDev": 223.18898793295563
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 81.387,
+          "Median": 63.2262,
+          "Min": 52.8941,
+          "Max": 156.979,
+          "SampleStdDev": 43.775260079467266
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 109.27618,
+          "Median": 62.5267,
+          "Min": 30.8479,
+          "Max": 280.0117,
+          "SampleStdDev": 104.59851838002774
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 109.66948000000001,
+          "Median": 138.5585,
+          "Min": 41.3735,
+          "Max": 163.6612,
+          "SampleStdDev": 54.560222932801516
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 150.32368,
+          "Median": 66.9066,
+          "Min": 40.4794,
+          "Max": 324.1969,
+          "SampleStdDev": 136.99740715443122
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 155.00234,
+          "Median": 72.45,
+          "Min": 44.2201,
+          "Max": 327.9538,
+          "SampleStdDev": 136.61830036205984
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 64.73376,
+          "Median": 68.8349,
+          "Min": 42.8782,
+          "Max": 91.5256,
+          "SampleStdDev": 19.912561925653865
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 86.94806,
+          "Median": 84.9121,
+          "Min": 67.7191,
+          "Max": 110.864,
+          "SampleStdDev": 16.017843619320303
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 297.38666,
+          "Median": 296.9842,
+          "Min": 267.2124,
+          "Max": 325.289,
+          "SampleStdDev": 23.092973365246827
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 302.64302,
+          "Median": 301.3705,
+          "Min": 271.8265,
+          "Max": 331.8963,
+          "SampleStdDev": 23.516982442418076
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 277.73606,
+          "Median": 279.4997,
+          "Min": 254.8221,
+          "Max": 293.0794,
+          "SampleStdDev": 14.049742837966827
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 287.24757999999997,
+          "Median": 289.1272,
+          "Min": 261.6192,
+          "Max": 303.2449,
+          "SampleStdDev": 15.574358246553858
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 141.09046,
+          "Median": 42.2469,
+          "Min": 35.4128,
+          "Max": 305.9513,
+          "SampleStdDev": 140.37179538758133
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 148.19714,
+          "Median": 58.8082,
+          "Min": 39.162,
+          "Max": 309.8404,
+          "SampleStdDev": 139.22434021538044
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 73.82226,
+          "Median": 53.6873,
+          "Min": 45.4709,
+          "Max": 163.3194,
+          "SampleStdDev": 50.21136463962118
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 84.1293,
+          "Median": 67.3038,
+          "Min": 51.2745,
+          "Max": 172.6494,
+          "SampleStdDev": 49.96454487784313
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 68.86924,
+          "Median": 25.2345,
+          "Min": 19.4091,
+          "Max": 251.8363,
+          "SampleStdDev": 102.34998441982295
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 72.43256,
+          "Median": 29.5863,
+          "Min": 22.039,
+          "Max": 255.209,
+          "SampleStdDev": 102.25274354496803
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 85.71752,
+          "Median": 32.4859,
+          "Min": 23.646,
+          "Max": 284.9409,
+          "SampleStdDev": 112.30226184544102
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 98.1908,
+          "Median": 48.0666,
+          "Min": 32.6042,
+          "Max": 296.2615,
+          "SampleStdDev": 111.63261201833002
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 244.01184,
+          "Median": 244.5094,
+          "Min": 225.6148,
+          "Max": 263.031,
+          "SampleStdDev": 13.622331735536324
+        }
+      },
+      "ExtendedHopSumMeanMs": 1159.67964,
+      "ExtendedQueuedProjectionSumMeanMs": 1234.7908
+    },
+    "reviewed": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 1316.3988,
+            "second-window": 385.8838,
+            "main-last-page": 49.0453,
+            "child-random-page": 30.2739,
+            "main-return": 35.5489,
+            "repeat-0": 131.4038,
+            "settled-0": 136.3729,
+            "repeat-1": 32.1716,
+            "settled-1": 49.7193,
+            "repeat-2": 301.5725,
+            "settled-2": 307.9092,
+            "repeat-3": 266.5577,
+            "settled-3": 276.9928,
+            "repeat-4": 279.0863,
+            "settled-4": 301.464,
+            "repeat-5": 32.1523,
+            "settled-5": 39.5383,
+            "repeat-6": 275.2893,
+            "settled-6": 281.3113,
+            "repeat-7": 147.0523,
+            "settled-7": 159.662,
+            "close": 267.249
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-reviewed-0.json",
+          "WorkerStarts": 8,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 272.4252,
+          "InitialAdmissionWorkerMs": null,
+          "InitialResidualAfterAdmissionMs": 1043.9735999999998,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 17
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 290
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 245
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 32,
+                  "RendererTotalMs": 263
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 263
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 958.5264,
+            "second-window": 390.7976,
+            "main-last-page": 53.577,
+            "child-random-page": 23.9591,
+            "main-return": 33.6821,
+            "repeat-0": 127.6562,
+            "settled-0": 144.8764,
+            "repeat-1": 285.8759,
+            "settled-1": 297.2001,
+            "repeat-2": 268.9699,
+            "settled-2": 275.1074,
+            "repeat-3": 273.1689,
+            "settled-3": 283.4323,
+            "repeat-4": 291.6588,
+            "settled-4": 303.5403,
+            "repeat-5": 32.566,
+            "settled-5": 42.6459,
+            "repeat-6": 270.9812,
+            "settled-6": 275.5564,
+            "repeat-7": 141.6085,
+            "settled-7": 153.3282,
+            "close": 254.7218
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-reviewed-1.json",
+          "WorkerStarts": 10,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 259.9535,
+          "InitialAdmissionWorkerMs": null,
+          "InitialResidualAfterAdmissionMs": 698.5728999999999,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 264
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 259
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 251
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 36,
+                  "RendererTotalMs": 276
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 258
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 937.2735,
+            "second-window": 342.7761,
+            "main-last-page": 53.6668,
+            "child-random-page": 22.5985,
+            "main-return": 34.6351,
+            "repeat-0": 125.886,
+            "settled-0": 136.4328,
+            "repeat-1": 32.0291,
+            "settled-1": 67.9815,
+            "repeat-2": 265.3377,
+            "settled-2": 269.5279,
+            "repeat-3": 301.1263,
+            "settled-3": 311.846,
+            "repeat-4": 278.4446,
+            "settled-4": 282.4752,
+            "repeat-5": 138.0307,
+            "settled-5": 153.0372,
+            "repeat-6": 259.2912,
+            "settled-6": 262.8144,
+            "repeat-7": 149.7547,
+            "settled-7": 165.6592,
+            "close": 252.0621
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-reviewed-2.json",
+          "WorkerStarts": 8,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 244.5609,
+          "InitialAdmissionWorkerMs": null,
+          "InitialResidualAfterAdmissionMs": 692.7126000000001,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 254
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 276
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 267
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 26,
+                  "RendererTotalMs": 249
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 986.7492,
+            "second-window": 382.5613,
+            "main-last-page": 55.1677,
+            "child-random-page": 25.2023,
+            "main-return": 38.7714,
+            "repeat-0": 423.8238,
+            "settled-0": 429.7231,
+            "repeat-1": 33.3928,
+            "settled-1": 63.2702,
+            "repeat-2": 279.4177,
+            "settled-2": 283.6454,
+            "repeat-3": 294.4007,
+            "settled-3": 306.606,
+            "repeat-4": 284.7682,
+            "settled-4": 291.8338,
+            "repeat-5": 50.3185,
+            "settled-5": 84.0492,
+            "repeat-6": 325.5956,
+            "settled-6": 332.1717,
+            "repeat-7": 283.3868,
+            "settled-7": 296.584,
+            "close": 246.5965
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-reviewed-3.json",
+          "WorkerStarts": 11,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 246.1739,
+          "InitialAdmissionWorkerMs": null,
+          "InitialResidualAfterAdmissionMs": 740.5753,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 33,
+                  "RendererTotalMs": 304
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 270
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 271
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 30,
+                  "RendererTotalMs": 269
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 30,
+                  "RendererTotalMs": 308
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 252
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 999.8156,
+            "second-window": 365.8361,
+            "main-last-page": 72.2983,
+            "child-random-page": 31.6466,
+            "main-return": 45.2307,
+            "repeat-0": 133.4447,
+            "settled-0": 149.1606,
+            "repeat-1": 308.3307,
+            "settled-1": 323.6141,
+            "repeat-2": 283.3061,
+            "settled-2": 289.0783,
+            "repeat-3": 332.7626,
+            "settled-3": 347.5081,
+            "repeat-4": 303.8012,
+            "settled-4": 324.8021,
+            "repeat-5": 31.9,
+            "settled-5": 39.9197,
+            "repeat-6": 273.6123,
+            "settled-6": 307.9671,
+            "repeat-7": 29.0695,
+            "settled-7": 37.5526,
+            "close": 324.801
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-reviewed-4.json",
+          "WorkerStarts": 10,
+          "DrainedReplies": 0,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 252.0084,
+          "InitialAdmissionWorkerMs": null,
+          "InitialResidualAfterAdmissionMs": 747.8072,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 273
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 270
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 306
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 31,
+                  "RendererTotalMs": 278
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 262
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 7
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1039.7527,
+          "Median": 986.7492,
+          "Min": 937.2735,
+          "Max": 1316.3988,
+          "SampleStdDev": 156.55438819959662
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 373.57098,
+          "Median": 382.5613,
+          "Min": 342.7761,
+          "Max": 390.7976,
+          "SampleStdDev": 19.604469066439936
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 56.75102,
+          "Median": 53.6668,
+          "Min": 49.0453,
+          "Max": 72.2983,
+          "SampleStdDev": 8.98873954328414
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 26.73608,
+          "Median": 25.2023,
+          "Min": 22.5985,
+          "Max": 31.6466,
+          "SampleStdDev": 3.994153361101699
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 37.57364,
+          "Median": 35.5489,
+          "Min": 33.6821,
+          "Max": 45.2307,
+          "SampleStdDev": 4.688919647210858
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 188.4429,
+          "Median": 131.4038,
+          "Min": 125.886,
+          "Max": 423.8238,
+          "SampleStdDev": 131.6157453074669
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 199.31315999999998,
+          "Median": 144.8764,
+          "Min": 136.3729,
+          "Max": 429.7231,
+          "SampleStdDev": 128.92129049079907
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 138.36002,
+          "Median": 33.3928,
+          "Min": 32.0291,
+          "Max": 308.3307,
+          "SampleStdDev": 145.13039763993964
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 160.35704,
+          "Median": 67.9815,
+          "Min": 49.7193,
+          "Max": 323.6141,
+          "SampleStdDev": 137.4578982032244
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 279.72078,
+          "Median": 279.4177,
+          "Min": 265.3377,
+          "Max": 301.5725,
+          "SampleStdDev": 14.255687066991898
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 285.05364,
+          "Median": 283.6454,
+          "Min": 269.5279,
+          "Max": 307.9092,
+          "SampleStdDev": 14.836896100701123
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 293.60324,
+          "Median": 294.4007,
+          "Min": 266.5577,
+          "Max": 332.7626,
+          "SampleStdDev": 26.171125954723465
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 305.27704,
+          "Median": 306.606,
+          "Min": 276.9928,
+          "Max": 347.5081,
+          "SampleStdDev": 27.863823754700295
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 287.55181999999996,
+          "Median": 284.7682,
+          "Min": 278.4446,
+          "Max": 303.8012,
+          "SampleStdDev": 10.526925719411155
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 300.82308,
+          "Median": 301.464,
+          "Min": 282.4752,
+          "Max": 324.8021,
+          "SampleStdDev": 15.813280166904025
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 56.9935,
+          "Median": 32.566,
+          "Min": 31.9,
+          "Max": 138.0307,
+          "SampleStdDev": 45.975686848539844
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 71.83806,
+          "Median": 42.6459,
+          "Min": 39.5383,
+          "Max": 153.0372,
+          "SampleStdDev": 49.13412938948853
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 280.95392,
+          "Median": 273.6123,
+          "Min": 259.2912,
+          "Max": 325.5956,
+          "SampleStdDev": 25.727395316996233
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 291.96418,
+          "Median": 281.3113,
+          "Min": 262.8144,
+          "Max": 332.1717,
+          "SampleStdDev": 27.86192242087757
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 150.17436,
+          "Median": 147.0523,
+          "Min": 29.0695,
+          "Max": 283.3868,
+          "SampleStdDev": 90.13217879463471
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 162.5572,
+          "Median": 159.662,
+          "Min": 37.5526,
+          "Max": 296.584,
+          "SampleStdDev": 91.77760098117623
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 269.08608,
+          "Median": 254.7218,
+          "Min": 246.5965,
+          "Max": 324.801,
+          "SampleStdDev": 32.05252258819888
+        }
+      },
+      "ExtendedHopSumMeanMs": 1675.80054,
+      "ExtendedQueuedProjectionSumMeanMs": 1777.1834,
+      "InitialAdmissionEntryMeanMs": 255.02438,
+      "InitialResidualMeanMs": 784.7283199999999
+    },
+    "background": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 2028.0482,
+            "second-window": 143.8787,
+            "main-last-page": 51.3019,
+            "child-random-page": 77.3846,
+            "main-return": 32.3807,
+            "repeat-0": 23.7092,
+            "settled-0": 31.1888,
+            "repeat-1": 56.6271,
+            "settled-1": 66.7834,
+            "repeat-2": 22.6842,
+            "settled-2": 26.8879,
+            "repeat-3": 27.4112,
+            "settled-3": 34.9377,
+            "repeat-4": 22.6444,
+            "settled-4": 27.9745,
+            "repeat-5": 33.4142,
+            "settled-5": 44.2588,
+            "repeat-6": 24.1289,
+            "settled-6": 28.4229,
+            "repeat-7": 36.2966,
+            "settled-7": 42.1313,
+            "close": 311.3495
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-background-0.json",
+          "WorkerStarts": 1,
+          "DrainedReplies": 6,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 1344.8855,
+          "InitialAdmissionWorkerMs": 1338.2398,
+          "InitialResidualAfterAdmissionMs": 683.1626999999999,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 1,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 1025.9872,
+            "second-window": 133.5013,
+            "main-last-page": 65.2688,
+            "child-random-page": 35.7318,
+            "main-return": 42.3326,
+            "repeat-0": 33.4757,
+            "settled-0": 40.2651,
+            "repeat-1": 29.2266,
+            "settled-1": 49.6839,
+            "repeat-2": 20.7313,
+            "settled-2": 25.3446,
+            "repeat-3": 27.0225,
+            "settled-3": 37.5954,
+            "repeat-4": 19.4118,
+            "settled-4": 24.6034,
+            "repeat-5": 40.7882,
+            "settled-5": 49.2591,
+            "repeat-6": 22.2287,
+            "settled-6": 26.682,
+            "repeat-7": 39.8417,
+            "settled-7": 50.0675,
+            "close": 308.7461
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-background-1.json",
+          "WorkerStarts": 1,
+          "DrainedReplies": 5,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 301.1811,
+          "InitialAdmissionWorkerMs": 294.4244,
+          "InitialResidualAfterAdmissionMs": 724.8061,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 11,
+                  "RendererTotalMs": 20
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 10,
+                  "RendererTotalMs": 16
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 7
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 1136.5146,
+            "second-window": 150.5854,
+            "main-last-page": 43.8036,
+            "child-random-page": 19.3344,
+            "main-return": 29.9202,
+            "repeat-0": 24.4153,
+            "settled-0": 28.8171,
+            "repeat-1": 27.1552,
+            "settled-1": 32.9209,
+            "repeat-2": 26.6107,
+            "settled-2": 31.2699,
+            "repeat-3": 39.2332,
+            "settled-3": 57.6051,
+            "repeat-4": 353.7687,
+            "settled-4": 360.2028,
+            "repeat-5": 52.722,
+            "settled-5": 65.67,
+            "repeat-6": 23.4708,
+            "settled-6": 28.2638,
+            "repeat-7": 43.1856,
+            "settled-7": 63.2578,
+            "close": 285.81
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-background-2.json",
+          "WorkerStarts": 2,
+          "DrainedReplies": 6,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 240.8575,
+          "InitialAdmissionWorkerMs": 235.8285,
+          "InitialResidualAfterAdmissionMs": 895.6571,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 2,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 18
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 14
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 43,
+                  "RendererTotalMs": 342
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 21
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 1123.7363,
+            "second-window": 160.8238,
+            "main-last-page": 62.1993,
+            "child-random-page": 29.215,
+            "main-return": 314.3978,
+            "repeat-0": 36.9896,
+            "settled-0": 41.8869,
+            "repeat-1": 29.0822,
+            "settled-1": 50.9475,
+            "repeat-2": 21.7688,
+            "settled-2": 27.0195,
+            "repeat-3": 31.9445,
+            "settled-3": 39.8761,
+            "repeat-4": 21.3888,
+            "settled-4": 26.5918,
+            "repeat-5": 34.2317,
+            "settled-5": 47.7806,
+            "repeat-6": 326.8213,
+            "settled-6": 330.4566,
+            "repeat-7": 30.113,
+            "settled-7": 37.402,
+            "close": 267.4146
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-background-3.json",
+          "WorkerStarts": 4,
+          "DrainedReplies": 4,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 282.8116,
+          "InitialAdmissionWorkerMs": 276.2378,
+          "InitialResidualAfterAdmissionMs": 840.9247,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 15
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 15,
+                  "RendererTotalMs": 19
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 1,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 316
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 1,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 14
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 965.7055,
+            "second-window": 133.2061,
+            "main-last-page": 55.3247,
+            "child-random-page": 22.1129,
+            "main-return": 30.8201,
+            "repeat-0": 31.8727,
+            "settled-0": 39.5152,
+            "repeat-1": 42.6312,
+            "settled-1": 52.6495,
+            "repeat-2": 21.5262,
+            "settled-2": 26.5283,
+            "repeat-3": 26.6257,
+            "settled-3": 32.9054,
+            "repeat-4": 19.6619,
+            "settled-4": 43.9122,
+            "repeat-5": 26.7474,
+            "settled-5": 33.9103,
+            "repeat-6": 46.7022,
+            "settled-6": 53.717,
+            "repeat-7": 115.9713,
+            "settled-7": 138.0446,
+            "close": 305.4036
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-final-background-4.json",
+          "WorkerStarts": 1,
+          "DrainedReplies": 5,
+          "CancelledBeforeDispatch": 0,
+          "InitialAdmissionEntryElapsedMs": 250.3821,
+          "InitialAdmissionWorkerMs": 243.8864,
+          "InitialResidualAfterAdmissionMs": 715.3234,
+          "TransportPhases": {
+            "child-random-page": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-0": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-1": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-2": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-3": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-4": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-5": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-6": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 31
+                }
+              ]
+            },
+            "repeat-7": {
+              "ObservedWorkerStarts": 0,
+              "DrainedReplies": 0,
+              "CancelledBeforeDispatch": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1255.99836,
+          "Median": 1123.7363,
+          "Min": 965.7055,
+          "Max": 2028.0482,
+          "SampleStdDev": 437.3230085288024
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 144.39906,
+          "Median": 143.8787,
+          "Min": 133.2061,
+          "Max": 160.8238,
+          "SampleStdDev": 11.751140240121387
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 55.579660000000004,
+          "Median": 55.3247,
+          "Min": 43.8036,
+          "Max": 65.2688,
+          "SampleStdDev": 8.583980603601104
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 36.75574,
+          "Median": 29.215,
+          "Min": 19.3344,
+          "Max": 77.3846,
+          "SampleStdDev": 23.593067458641322
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 89.97028,
+          "Median": 32.3807,
+          "Min": 29.9202,
+          "Max": 314.3978,
+          "SampleStdDev": 125.55713432114084
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 30.0925,
+          "Median": 31.8727,
+          "Min": 23.7092,
+          "Max": 36.9896,
+          "SampleStdDev": 5.812965280732375
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 36.33462,
+          "Median": 39.5152,
+          "Min": 28.8171,
+          "Max": 41.8869,
+          "SampleStdDev": 5.90307432165647
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 36.94446,
+          "Median": 29.2266,
+          "Min": 27.1552,
+          "Max": 56.6271,
+          "SampleStdDev": 12.618988032247277
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 50.59704,
+          "Median": 50.9475,
+          "Min": 32.9209,
+          "Max": 66.7834,
+          "SampleStdDev": 12.037580885211113
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 22.66424,
+          "Median": 21.7688,
+          "Min": 20.7313,
+          "Max": 26.6107,
+          "SampleStdDev": 2.313447093192322
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 27.41004,
+          "Median": 26.8879,
+          "Min": 25.3446,
+          "Max": 31.2699,
+          "SampleStdDev": 2.2565005380012653
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 30.44742,
+          "Median": 27.4112,
+          "Min": 26.6257,
+          "Max": 39.2332,
+          "SampleStdDev": 5.361563004106171
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 40.58394,
+          "Median": 37.5954,
+          "Min": 32.9054,
+          "Max": 57.6051,
+          "SampleStdDev": 9.87411134244495
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 87.37512000000001,
+          "Median": 21.3888,
+          "Min": 19.4118,
+          "Max": 353.7687,
+          "SampleStdDev": 148.92438772097404
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 96.65694,
+          "Median": 27.9745,
+          "Min": 24.6034,
+          "Max": 360.2028,
+          "SampleStdDev": 147.52672804860822
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 37.5807,
+          "Median": 34.2317,
+          "Min": 26.7474,
+          "Max": 52.722,
+          "SampleStdDev": 9.816859656733412
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 48.17576,
+          "Median": 47.7806,
+          "Min": 33.9103,
+          "Max": 65.67,
+          "SampleStdDev": 11.469787866521335
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 88.67038,
+          "Median": 24.1289,
+          "Min": 22.2287,
+          "Max": 326.8213,
+          "SampleStdDev": 133.5180451693216
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 93.50846,
+          "Median": 28.4229,
+          "Min": 26.682,
+          "Max": 330.4566,
+          "SampleStdDev": 132.9347141208345
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 53.08164,
+          "Median": 39.8417,
+          "Min": 30.113,
+          "Max": 115.9713,
+          "SampleStdDev": 35.48814219232954
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 66.18064,
+          "Median": 50.0675,
+          "Min": 37.402,
+          "Max": 138.0446,
+          "SampleStdDev": 41.34968529472746
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 295.74476,
+          "Median": 305.4036,
+          "Min": 267.4146,
+          "Max": 311.3495,
+          "SampleStdDev": 18.755888170731872
+        }
+      },
+      "ExtendedHopSumMeanMs": 386.85646,
+      "ExtendedQueuedProjectionSumMeanMs": 459.44744000000003,
+      "InitialAdmissionEntryMeanMs": 484.02356000000003,
+      "InitialResidualMeanMs": 771.9748
+    }
+  },
+  "RestartInterpretation": "Worker-start interval counts include background requests and are not automatically foreground critical-path restart counts. Final rows2/3 contain conservative pre-flush cancellations with transferred/possibly partial transport, and one post-send bounded-drain expiry on a cold worker. Raw traces retain every event; no claim that restarts are impossible.",
+  "FunctionalControls": [
+    {
+      "Format": "PDF",
+      "Pages": 1000,
+      "UiChecks": [
+        "projected repeat 0",
+        "projected repeat 1",
+        "projected repeat 2",
+        "projected repeat 3",
+        "projected repeat 4",
+        "projected repeat 5",
+        "projected repeat 6",
+        "projected repeat 7",
+        "typed draft survives render",
+        "Enter commits typed page",
+        "dropdown commits page and retains text binding",
+        "rapid latest navigation projects current selection",
+        "nested dispatcher pump coalesces and projects latest frame"
+      ],
+      "SourceOpens": 1,
+      "SourceReadBytes": 50829781,
+      "SourceBytesAfterClose": 0,
+      "NaturalOpen": true,
+      "ExplicitPageSelectionRecoveredFrame": false,
+      "ActualWindows": {
+        "MainWidth": 2576,
+        "MainHeight": 1408,
+        "MainState": "Maximized",
+        "ChildWidth": 1000,
+        "ChildHeight": 700
+      },
+      "Artifact": "a63-astra-final-functional-pdf1000.json"
+    },
+    {
+      "Format": "TIF",
+      "Pages": 1000,
+      "UiChecks": [
+        "projected repeat 0",
+        "projected repeat 1",
+        "projected repeat 2",
+        "projected repeat 3",
+        "projected repeat 4",
+        "projected repeat 5",
+        "projected repeat 6",
+        "projected repeat 7",
+        "typed draft survives render",
+        "Enter commits typed page",
+        "dropdown commits page and retains text binding",
+        "rapid latest navigation projects current selection",
+        "nested dispatcher pump coalesces and projects latest frame"
+      ],
+      "SourceOpens": 1,
+      "SourceReadBytes": 583949642,
+      "SourceBytesAfterClose": 0,
+      "NaturalOpen": true,
+      "ExplicitPageSelectionRecoveredFrame": false,
+      "ActualWindows": {
+        "MainWidth": 2576,
+        "MainHeight": 1408,
+        "MainState": "Maximized",
+        "ChildWidth": 1000,
+        "ChildHeight": 700
+      },
+      "Artifact": "a63-astra-final-functional-tif1000.json"
+    }
+  ]
+}
