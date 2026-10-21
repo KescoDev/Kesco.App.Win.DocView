@@ -25,4 +25,6 @@ GUI flags: `DOCVIEW_A63_ORIGINAL_PACING`, `DOCVIEW_A63_CHECK_SELECTOR`, `DOCVIEW
 
 ## Сохранность и передача
 
+Финальное независимое ревью **Astra high: ACCEPTED в проверенном объёме**, подтверждённых незакрытых P0/P1/P2 нет. Проверены product `668e46a6` = `b52fcb2c`, docs `aee25729` / `f71d6ab0` и уточнения текущего summary. Ревьюер отдельно сверил все 15 performance samples, статистику, pixel parity, natural PDF/TIFF controls и итоговые TRX; build/GUI самостоятельно не запускал. R63-02 передаётся координатору как устранённая в измеренном navigation scope; окончательная приёмка координатором ожидается.
+
 Protected host проверен только по Git metadata: blob `abf9a00dd0f61be53ee2f8530d805368d6b83e76`. Пользовательские untracked host, `tools/validation/merge-only-09/` и оба stash сохранены. После GUI отсутствуют WindowBenchmark/ImagingWorker processes; **STAND_RELEASED** явно передан исполнителю. Публикация дистрибутива не выполнялась. Live-domain/SMB/production SQL, A61 и same-size replica identity этой проверкой не закрываются.

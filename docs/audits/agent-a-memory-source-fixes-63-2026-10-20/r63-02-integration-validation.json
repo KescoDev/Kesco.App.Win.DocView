@@ -109,5 +109,18 @@
     "ProtectedCheck":  "Git metadata only",
     "Stand":  "RELEASED",
     "OwnedHelperAndWorkerProcessCountAfterClose":  0,
-    "PublicationPerformed":  false
+    "PublicationPerformed":  false,
+    "FinalReview":  {
+                        "Reviewer":  "gpt-6-astra high",
+                        "Result":  "ACCEPTED in verified scope",
+                        "OpenConfirmedP0P1P2":  0,
+                        "ReviewedProduct":  "668e46a6 = b52fcb2c",
+                        "ReviewedDocs":  [
+                                             "aee25729",
+                                             "f71d6ab0",
+                                             "final summary clarifications"
+                                         ],
+                        "BuildOrGuiRunByReviewer":  false,
+                        "CoordinatorAcceptance":  "Pending after ordinary push"
+                    }
 }

@@ -2,6 +2,10 @@
 
 Status update2026-10-21: **READY_FOR_COORDINATOR_REVIEW**. R63-02 navigation fixes are complete in the measured scope; see [final R63-02 report](r63-02-final-report.md) and [all final data](r63-02-final-performance.json). R63-01/03/04 retain their existing scope. A61 and live production gates remain separate.
 
+Current integration product pin: **`668e46a6`** (UI `c2c364aa`, background cancellation `668e46a6`), identical to executor source/tests `b52fcb2c`. R63-02 was completed by **Astra medium** as the sole follow-up executor, with independent **Astra high** review. Final combined checks: **214 Native + 214 Managed PASS**, plus an actual maximized PDF natural-open/selector/projection control; see [integration validation](r63-02-integration-validation.md).
+
+## Historical record before the final R63-02 follow-up
+
 Historical summary before the follow-up: Статус: **READY_FOR_COORDINATOR_REVIEW_WITH_OPEN_R63_02**. R63-01/03/04 готовы к приёмке в описанном объёме; R63-02 остаётся OPEN. Работа непосредственно в `codex/docview-rewrite`, база задания `c0a06f2d`, reviewed A62 `46e2c908`. Дистрибутив в этом задании не публиковался.
 
 Окончательные product sources: **`59b7d9a4b66d7dd8da775cbc8b424e9858b3bb45`**. Последующие test-only commits `32d54c94` и `04c04bed` уточняют совместимость и изоляцию outbox; продукт после59b7 не менялся. Helper pin: **`6b1b58df07604d866bda2d02356fc0b9f333a9a7`**. Feature/DIV уточнены; прежние отчёты A62 и серии измерений не переписаны.
