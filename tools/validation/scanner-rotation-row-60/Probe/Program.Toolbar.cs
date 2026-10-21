@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -120,5 +120,3 @@ internal static partial class Program
         separate.Close(); await ((IAsyncDisposable)standalone).DisposeAsync();
     }
 }
-
-

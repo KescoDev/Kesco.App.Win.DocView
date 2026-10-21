@@ -35,3 +35,9 @@ dotnet tools/validation/legacy-main-f7/bin/tiff/Native/Debug/net10.0-windows/Leg
 ```
 
 The probe links CopySourceProof as a synthetic editing fixture. Its acquisition adapter is installed only inside the test to exercise the actual embedded pane without a production editing provider.
+
+## Independent review and handoff
+
+Executor: **GPT-6.1 Sol medium**. Reviewer: **Astra medium**, as explicitly requested by the user. Final review: **ACCEPTED scoped**, with no open confirmed P1/P2, on product/probe `edc4d967` and evidence `e52d03ce`. The reviewer read the source and evidence without running another build/GUI or opening the protected host. An intermediate Ctrl+W readiness regression was found and corrected before acceptance.
+
+Root also inspected the minimum-width screenshot and confirmed that the final UI source matches the reviewed product pin. The only subsequent probe change normalizes UTF-8/EOF formatting without changing executable content. Temporary synthetic inputs/build logs were retained outside the repository at `C:\docView_migration\artifacts\stable-preview-toolbar-local-20261021`; the committed evidence in this directory remains self-contained. Original user untracked files and both stashes are preserved. **STAND_RELEASED**; no distribution was republished. The wider A64 Email/Disk assignment remains separate.
