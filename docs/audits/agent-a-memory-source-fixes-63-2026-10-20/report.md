@@ -45,6 +45,8 @@ Actual TIFF1000, без env overrides, значения МиБ:
 
 ## R63-02 — OPEN: старый PDF spike не воспроизведён
 
+Update2026-10-21: [R63-02 follow-up](r63-02-report.md) demonstrates and fixes the UI spike scoped. Overall baseline performance remains OPEN because of separately measured worker-cancellation/restart latency; Phase2 continues. The original measurements below are retained.
+
 Исторические A62 серии: медленные child UI114–145мс при renderer8–10мс, reused PDF document; основная задержка была вне renderer, а не доказанно в PDFium/mapping. Добавлены Debug timings: UI setup/provider/lane/apply, renderer gate/start+duplicate/send/header/pixels/cancel, source view/validation/worker total, PDF document/page/raster и callback copies. Native handle остаётся последовательным, качество и thumbnails/ROI включены, cache OFF.
 
 Новая сопоставимая серия: **5 interleaved прогонов каждой из трёх версий**, один helper/workload, обычные apphost workers из соответствующего checkout. Перед timed batch сборки/тесты завершены; OS cache не контролировался. Явный выбор page1 выполнялся во всех трёх версиях; recovery counts сохранены, baseline natural-open успешным не объявляется. Кадры всех трёх версий совпали. Измеряется UI-thread Frame-ready, не paint latency.

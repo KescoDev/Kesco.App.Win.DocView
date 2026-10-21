@@ -226,7 +226,13 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
             if (result is not null) onPublished?.Invoke();
             navigationLogger.LogDebug("Page UI applied: generation {RequestGeneration}, page {PageIndex}, apply {ApplyMs} ms, request elapsed {RequestElapsedMs} ms",
                 generation, page, Stopwatch.GetElapsedTime(applyAt).TotalMilliseconds, Stopwatch.GetElapsedTime(requestedAt).TotalMilliseconds);
-        }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value => IsBusy = value, cancellationToken);
+        }, error => { Frame = null; Status = error is PreviewException or DocumentContentException ? error.Message : "Не удалось загрузить изображение. Повторите выбор документа."; }, value =>
+        {
+            long busyAt = Stopwatch.GetTimestamp();
+            IsBusy = value;
+            navigationLogger.LogDebug("Page busy callback: generation {RequestGeneration}, page {PageIndex}, busy {Busy}, elapsed {BusyMs} ms, request elapsed {RequestElapsedMs} ms",
+                generation, page, value, Stopwatch.GetElapsedTime(busyAt).TotalMilliseconds, Stopwatch.GetElapsedTime(requestedAt).TotalMilliseconds);
+        }, cancellationToken);
     }
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; PropertyChanged?.Invoke(this, new(name)); }

@@ -1,0 +1,2773 @@
+{
+  "PixelParity": true,
+  "Units": "milliseconds",
+  "RunOrder": "reviewed/final2 alternating five pairs; then baseline build and before five sequential runs. No builds overlapped timed processes. OS cache uncontrolled.",
+  "BeforeSource": "511691af",
+  "ReviewedSource": "46e2c908",
+  "FinalSource": "20005248 + WPF selector synchronization/dirty-unwind patch in this commit",
+  "Scope": "Actual main maximized 2576x1408, child1000x700; same vector1000 PDF; eight extra alternating page hops; ContextIdle is a queued dispatcher sentinel, not async thumbnail/ROI completion or paint; all samples included.",
+  "Series": {
+    "before": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 2173.0983,
+            "second-window": 382.6201,
+            "main-last-page": 168.7194,
+            "child-random-page": 43.1759,
+            "main-return": 145.6268,
+            "repeat-0": 39.2932,
+            "settled-0": 43.7426,
+            "repeat-1": 69.7391,
+            "settled-1": 82.3717,
+            "repeat-2": 257.3178,
+            "settled-2": 262.5332,
+            "repeat-3": 273.999,
+            "settled-3": 287.4852,
+            "repeat-4": 277.1909,
+            "settled-4": 282.5126,
+            "repeat-5": 288.8881,
+            "settled-5": 301.6521,
+            "repeat-6": 252.4952,
+            "settled-6": 256.9151,
+            "repeat-7": 271.7835,
+            "settled-7": 285.4689,
+            "close": 276.5262
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-before-0.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 31
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 27
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 32
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 245
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 254
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 40,
+                  "RendererTotalMs": 267
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 39,
+                  "RendererTotalMs": 258
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 242
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 246
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 586.2519,
+            "second-window": 151.9171,
+            "main-last-page": 322.3721,
+            "child-random-page": 34.0061,
+            "main-return": 149.0471,
+            "repeat-0": 279.0201,
+            "settled-0": 284.8191,
+            "repeat-1": 50.3238,
+            "settled-1": 79.3798,
+            "repeat-2": 22.7956,
+            "settled-2": 26.7643,
+            "repeat-3": 26.0967,
+            "settled-3": 38.0596,
+            "repeat-4": 272.8942,
+            "settled-4": 277.3288,
+            "repeat-5": 48.2539,
+            "settled-5": 64.5631,
+            "repeat-6": 305.2501,
+            "settled-6": 311.0616,
+            "repeat-7": 309.2742,
+            "settled-7": 317.6826,
+            "close": 224.2495
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-before-1.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 18,
+                  "RendererTotalMs": 24
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 38,
+                  "RendererTotalMs": 266
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 18,
+                  "RendererTotalMs": 26
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 37,
+                  "RendererTotalMs": 261
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 28
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 32,
+                  "RendererTotalMs": 294
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 37,
+                  "RendererTotalMs": 290
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 798.1111,
+            "second-window": 729.9074,
+            "main-last-page": 62.2067,
+            "child-random-page": 260.312,
+            "main-return": 266.8073,
+            "repeat-0": 148.1327,
+            "settled-0": 151.389,
+            "repeat-1": 52.9776,
+            "settled-1": 58.3256,
+            "repeat-2": 21.7067,
+            "settled-2": 25.4966,
+            "repeat-3": 29.8647,
+            "settled-3": 37.4371,
+            "repeat-4": 308.98,
+            "settled-4": 313.6317,
+            "repeat-5": 59.3664,
+            "settled-5": 70.4066,
+            "repeat-6": 17.747,
+            "settled-6": 20.8759,
+            "repeat-7": 28.0804,
+            "settled-7": 36.5341,
+            "close": 272.9404
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": true,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-before-2.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 30,
+                  "RendererTotalMs": 249
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 26
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 26,
+                  "RendererTotalMs": 33
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 52,
+                  "RendererTotalMs": 300
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 19,
+                  "RendererTotalMs": 30
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 742.0122,
+            "second-window": 695.6891,
+            "main-last-page": 62.7011,
+            "child-random-page": 288.5424,
+            "main-return": 260.2864,
+            "repeat-0": 101.4692,
+            "settled-0": 104.5774,
+            "repeat-1": 38.5084,
+            "settled-1": 43.3425,
+            "repeat-2": 23.2042,
+            "settled-2": 28.273,
+            "repeat-3": 28.2914,
+            "settled-3": 34.522,
+            "repeat-4": 29.6932,
+            "settled-4": 32.4654,
+            "repeat-5": 54.6827,
+            "settled-5": 66.7283,
+            "repeat-6": 16.8394,
+            "settled-6": 21.4541,
+            "repeat-7": 26.2565,
+            "settled-7": 37.6626,
+            "close": 257.4171
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": true,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-before-3.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 38,
+                  "RendererTotalMs": 278
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 26,
+                  "RendererTotalMs": 29
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 16,
+                  "RendererTotalMs": 21
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 14
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 17,
+                  "RendererTotalMs": 21
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 33
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 546.005,
+            "second-window": 350.819,
+            "main-last-page": 57.0963,
+            "child-random-page": 41.8883,
+            "main-return": 138.0912,
+            "repeat-0": 47.0922,
+            "settled-0": 50.6242,
+            "repeat-1": 45.675,
+            "settled-1": 81.1546,
+            "repeat-2": 263.3782,
+            "settled-2": 268.1819,
+            "repeat-3": 238.6309,
+            "settled-3": 250.7178,
+            "repeat-4": 279.0787,
+            "settled-4": 282.08,
+            "repeat-5": 48.9546,
+            "settled-5": 56.7994,
+            "repeat-6": 246.1189,
+            "settled-6": 249.6688,
+            "repeat-7": 272.197,
+            "settled-7": 291.7118,
+            "close": 191.7051
+          },
+          "SourceOpens": null,
+          "SourceReadBytes": null,
+          "SourceBytesAfterClose": null,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-before-4.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 18,
+                  "RendererTotalMs": 29
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 36
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 17,
+                  "RendererTotalMs": 23
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 253
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 222
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 38,
+                  "RendererTotalMs": 270
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 18,
+                  "RendererTotalMs": 30
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 2,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 23,
+                  "RendererTotalMs": 238
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 255
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 969.0957,
+          "Median": 742.0122,
+          "Min": 546.005,
+          "Max": 2173.0983,
+          "SampleStdDev": 681.1754593790612
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 462.19054,
+          "Median": 382.6201,
+          "Min": 151.9171,
+          "Max": 729.9074,
+          "SampleStdDev": 245.55985882444836
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 134.61912,
+          "Median": 62.7011,
+          "Min": 57.0963,
+          "Max": 322.3721,
+          "SampleStdDev": 114.93428381763206
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 133.58494,
+          "Median": 43.1759,
+          "Min": 34.0061,
+          "Max": 288.5424,
+          "SampleStdDev": 129.0054028157852
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 191.97176,
+          "Median": 149.0471,
+          "Min": 138.0912,
+          "Max": 266.8073,
+          "SampleStdDev": 65.49951256469777
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 123.00148,
+          "Median": 101.4692,
+          "Min": 39.2932,
+          "Max": 279.0201,
+          "SampleStdDev": 97.73218765850379
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 127.03046,
+          "Median": 104.5774,
+          "Min": 43.7426,
+          "Max": 284.8191,
+          "SampleStdDev": 98.44988252648146
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 51.44478,
+          "Median": 50.3238,
+          "Min": 38.5084,
+          "Max": 69.7391,
+          "SampleStdDev": 11.607417524238539
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 68.91484,
+          "Median": 79.3798,
+          "Min": 43.3425,
+          "Max": 82.3717,
+          "SampleStdDev": 17.367288004838294
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 117.6805,
+          "Median": 23.2042,
+          "Min": 21.7067,
+          "Max": 263.3782,
+          "SampleStdDev": 130.2557879066416
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 122.24980000000001,
+          "Median": 28.273,
+          "Min": 25.4966,
+          "Max": 268.1819,
+          "SampleStdDev": 130.6578657072547
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 119.37654,
+          "Median": 29.8647,
+          "Min": 26.0967,
+          "Max": 273.999,
+          "SampleStdDev": 125.63807971201646
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 129.64434,
+          "Median": 38.0596,
+          "Min": 34.522,
+          "Max": 287.4852,
+          "SampleStdDev": 127.9753092184895
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 233.56740000000002,
+          "Median": 277.1909,
+          "Min": 29.6932,
+          "Max": 308.98,
+          "SampleStdDev": 114.86147639937857
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 237.6037,
+          "Median": 282.08,
+          "Min": 32.4654,
+          "Max": 313.6317,
+          "SampleStdDev": 115.5800729384179
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 100.02914,
+          "Median": 54.6827,
+          "Min": 48.2539,
+          "Max": 288.8881,
+          "SampleStdDev": 105.67254720424317
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 112.0299,
+          "Median": 66.7283,
+          "Min": 56.7994,
+          "Max": 301.6521,
+          "SampleStdDev": 106.11882258909115
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 167.69012,
+          "Median": 246.1189,
+          "Min": 16.8394,
+          "Max": 305.2501,
+          "SampleStdDev": 139.1982418922272
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 171.9951,
+          "Median": 249.6688,
+          "Min": 20.8759,
+          "Max": 311.0616,
+          "SampleStdDev": 139.71730993651073
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 181.51832000000002,
+          "Median": 271.7835,
+          "Min": 26.2565,
+          "Max": 309.2742,
+          "SampleStdDev": 141.7228092485363
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 193.81199999999998,
+          "Median": 285.4689,
+          "Min": 36.5341,
+          "Max": 317.6826,
+          "SampleStdDev": 143.56902229483558
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 244.56766000000002,
+          "Median": 257.4171,
+          "Min": 191.7051,
+          "Max": 276.5262,
+          "SampleStdDev": 36.05116724147778
+        }
+      },
+      "WorkerStartIntervalCounts": {
+        "child-random-page": 2,
+        "repeat-0": 1,
+        "repeat-1": 0,
+        "repeat-2": 2,
+        "repeat-3": 3,
+        "repeat-4": 4,
+        "repeat-5": 1,
+        "repeat-6": 3,
+        "repeat-7": 3
+      },
+      "ExtendedHopSumMeanMs": 1094.30828,
+      "ExtendedQueuedProjectionSumMeanMs": 1163.28014
+    },
+    "reviewed": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 1126.778,
+            "second-window": 382.9748,
+            "main-last-page": 50.0037,
+            "child-random-page": 28.7273,
+            "main-return": 33.8334,
+            "repeat-0": 390.6406,
+            "settled-0": 395.083,
+            "repeat-1": 34.8074,
+            "settled-1": 46.9962,
+            "repeat-2": 288.5452,
+            "settled-2": 292.7425,
+            "repeat-3": 293.8328,
+            "settled-3": 307.3229,
+            "repeat-4": 278.6084,
+            "settled-4": 289.4187,
+            "repeat-5": 36.9496,
+            "settled-5": 47.6761,
+            "repeat-6": 250.5608,
+            "settled-6": 254.9044,
+            "repeat-7": 273.6633,
+            "settled-7": 287.5012,
+            "close": 265.9276
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-reviewed-0.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 9,
+                  "RendererTotalMs": 16
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 31,
+                  "RendererTotalMs": 268
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 275
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 267
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 267
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 240
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 250
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 913.6069,
+            "second-window": 356.9669,
+            "main-last-page": 58.1348,
+            "child-random-page": 32.5686,
+            "main-return": 33.8646,
+            "repeat-0": 137.6231,
+            "settled-0": 147.3931,
+            "repeat-1": 27.5547,
+            "settled-1": 62.3928,
+            "repeat-2": 254.8105,
+            "settled-2": 259.145,
+            "repeat-3": 267.2972,
+            "settled-3": 280.4061,
+            "repeat-4": 278.1831,
+            "settled-4": 287.9094,
+            "repeat-5": 32.9431,
+            "settled-5": 42.9944,
+            "repeat-6": 261.6183,
+            "settled-6": 268.8392,
+            "repeat-7": 274.0269,
+            "settled-7": 283.8168,
+            "close": 256.8158
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-reviewed-1.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 246
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 248
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 31,
+                  "RendererTotalMs": 265
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 250
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 254
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 998.0572,
+            "second-window": 353.0042,
+            "main-last-page": 67.1488,
+            "child-random-page": 45.9072,
+            "main-return": 79.0901,
+            "repeat-0": 135.9415,
+            "settled-0": 145.5743,
+            "repeat-1": 32.529,
+            "settled-1": 51.8123,
+            "repeat-2": 266.2071,
+            "settled-2": 270.7225,
+            "repeat-3": 272.318,
+            "settled-3": 282.1596,
+            "repeat-4": 289.2314,
+            "settled-4": 317.869,
+            "repeat-5": 30.5507,
+            "settled-5": 37.746,
+            "repeat-6": 273.9803,
+            "settled-6": 283.0653,
+            "repeat-7": 300.0121,
+            "settled-7": 310.9977,
+            "close": 271.1807
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-reviewed-2.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 11,
+                  "RendererTotalMs": 22
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 254
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 251
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 37,
+                  "RendererTotalMs": 278
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 264
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 273
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 964.9121,
+            "second-window": 370.1355,
+            "main-last-page": 44.713,
+            "child-random-page": 18.1327,
+            "main-return": 27.5922,
+            "repeat-0": 126.3622,
+            "settled-0": 132.5931,
+            "repeat-1": 244.9395,
+            "settled-1": 266.0831,
+            "repeat-2": 22.6994,
+            "settled-2": 26.7549,
+            "repeat-3": 26.5619,
+            "settled-3": 39.2185,
+            "repeat-4": 261.9357,
+            "settled-4": 289.3292,
+            "repeat-5": 30.1975,
+            "settled-5": 40.4709,
+            "repeat-6": 246.8826,
+            "settled-6": 251.4868,
+            "repeat-7": 130.1572,
+            "settled-7": 141.6857,
+            "close": 243.698
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-reviewed-3.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 228
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 30,
+                  "RendererTotalMs": 250
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 237
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 1076.517,
+            "second-window": 352.0691,
+            "main-last-page": 46.7474,
+            "child-random-page": 24.0612,
+            "main-return": 33.0298,
+            "repeat-0": 123.0452,
+            "settled-0": 136.3031,
+            "repeat-1": 32.9641,
+            "settled-1": 50.899,
+            "repeat-2": 253.0647,
+            "settled-2": 258.262,
+            "repeat-3": 267.8915,
+            "settled-3": 277.1599,
+            "repeat-4": 254.6784,
+            "settled-4": 258.6519,
+            "repeat-5": 143.9483,
+            "settled-5": 156.6664,
+            "repeat-6": 235.4876,
+            "settled-6": 238.812,
+            "repeat-7": 135.3811,
+            "settled-7": 146.8405,
+            "close": 214.9123
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-reviewed-4.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 241
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 247
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 31,
+                  "RendererTotalMs": 245
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 15
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 19,
+                  "RendererTotalMs": 226
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 7
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 1015.97424,
+          "Median": 998.0572,
+          "Min": 913.6069,
+          "Max": 1126.778,
+          "SampleStdDev": 85.6596955705716
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 363.0301,
+          "Median": 356.9669,
+          "Min": 352.0691,
+          "Max": 382.9748,
+          "SampleStdDev": 13.282529440020074
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 53.34954,
+          "Median": 50.0037,
+          "Min": 44.713,
+          "Max": 67.1488,
+          "SampleStdDev": 9.25595768778142
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 29.8794,
+          "Median": 28.7273,
+          "Min": 18.1327,
+          "Max": 45.9072,
+          "SampleStdDev": 10.455691225595753
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 41.48202,
+          "Median": 33.8334,
+          "Min": 27.5922,
+          "Max": 79.0901,
+          "SampleStdDev": 21.185261853515055
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 182.72252,
+          "Median": 135.9415,
+          "Min": 123.0452,
+          "Max": 390.6406,
+          "SampleStdDev": 116.39396215047842
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 191.38932,
+          "Median": 145.5743,
+          "Min": 132.5931,
+          "Max": 395.083,
+          "SampleStdDev": 114.03649177347575
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 74.55894,
+          "Median": 32.9641,
+          "Min": 27.5547,
+          "Max": 244.9395,
+          "SampleStdDev": 95.28347877162652
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 95.63668,
+          "Median": 51.8123,
+          "Min": 46.9962,
+          "Max": 266.0831,
+          "SampleStdDev": 95.45295992931283
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 217.06538,
+          "Median": 254.8105,
+          "Min": 22.6994,
+          "Max": 288.5452,
+          "SampleStdDev": 109.57081342381738
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 221.52538,
+          "Median": 259.145,
+          "Min": 26.7549,
+          "Max": 292.7425,
+          "SampleStdDev": 109.76405346786807
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 225.58028,
+          "Median": 267.8915,
+          "Min": 26.5619,
+          "Max": 293.8328,
+          "SampleStdDev": 111.78291158216895
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 237.2534,
+          "Median": 280.4061,
+          "Min": 39.2185,
+          "Max": 307.3229,
+          "SampleStdDev": 111.35394863479247
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 272.5274,
+          "Median": 278.1831,
+          "Min": 254.6784,
+          "Max": 289.2314,
+          "SampleStdDev": 13.953136111462545
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 288.63564,
+          "Median": 289.3292,
+          "Min": 258.6519,
+          "Max": 317.869,
+          "SampleStdDev": 20.947766195062428
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 54.91784,
+          "Median": 32.9431,
+          "Min": 30.1975,
+          "Max": 143.9483,
+          "SampleStdDev": 49.84230727020971
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 65.11076,
+          "Median": 42.9944,
+          "Min": 37.746,
+          "Max": 156.6664,
+          "SampleStdDev": 51.31152101490464
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 253.70592,
+          "Median": 250.5608,
+          "Min": 235.4876,
+          "Max": 273.9803,
+          "SampleStdDev": 14.680028107159742
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 259.42154,
+          "Median": 254.9044,
+          "Min": 238.812,
+          "Max": 283.0653,
+          "SampleStdDev": 16.99880509382938
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 222.64812,
+          "Median": 273.6633,
+          "Min": 130.1572,
+          "Max": 300.0121,
+          "SampleStdDev": 82.7611262735833
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 234.16837999999998,
+          "Median": 283.8168,
+          "Min": 141.6857,
+          "Max": 310.9977,
+          "SampleStdDev": 82.75159278616334
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 250.50688,
+          "Median": 256.8158,
+          "Min": 214.9123,
+          "Max": 271.1807,
+          "SampleStdDev": 22.46298556797382
+        }
+      },
+      "WorkerStartIntervalCounts": {
+        "child-random-page": 0,
+        "repeat-0": 2,
+        "repeat-1": 0,
+        "repeat-2": 4,
+        "repeat-3": 4,
+        "repeat-4": 5,
+        "repeat-5": 0,
+        "repeat-6": 5,
+        "repeat-7": 3
+      },
+      "ExtendedHopSumMeanMs": 1503.7264,
+      "ExtendedQueuedProjectionSumMeanMs": 1593.1411
+    },
+    "final2": {
+      "Rows": [
+        {
+          "Timings": {
+            "initial-image": 938.9526,
+            "second-window": 356.6401,
+            "main-last-page": 57.6297,
+            "child-random-page": 27.4757,
+            "main-return": 274.4373,
+            "repeat-0": 32.2901,
+            "settled-0": 38.2372,
+            "repeat-1": 34.4372,
+            "settled-1": 55.1853,
+            "repeat-2": 273.4276,
+            "settled-2": 278.2749,
+            "repeat-3": 270.9045,
+            "settled-3": 281.6219,
+            "repeat-4": 271.5525,
+            "settled-4": 281.9674,
+            "repeat-5": 33.4553,
+            "settled-5": 44.1683,
+            "repeat-6": 263.5881,
+            "settled-6": 271.9312,
+            "repeat-7": 297.043,
+            "settled-7": 311.3393,
+            "close": 264.4764
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-final2-0.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 13,
+                  "RendererTotalMs": 18
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 263
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 248
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 35,
+                  "RendererTotalMs": 261
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 252
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 2,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 29,
+                  "RendererTotalMs": 268
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 945.382,
+            "second-window": 349.7183,
+            "main-last-page": 72.9222,
+            "child-random-page": 285.9648,
+            "main-return": 38.2767,
+            "repeat-0": 28.406,
+            "settled-0": 56.9132,
+            "repeat-1": 281.2274,
+            "settled-1": 291.0066,
+            "repeat-2": 283.0127,
+            "settled-2": 288.1047,
+            "repeat-3": 285.1539,
+            "settled-3": 298.6049,
+            "repeat-4": 284.179,
+            "settled-4": 289.699,
+            "repeat-5": 37.4774,
+            "settled-5": 58.4231,
+            "repeat-6": 272.9632,
+            "settled-6": 277.0375,
+            "repeat-7": 289.8506,
+            "settled-7": 305.9274,
+            "close": 240.3432
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-final2-1.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 274
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 251
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 24,
+                  "RendererTotalMs": 273
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 256
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 36,
+                  "RendererTotalMs": 272
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 25,
+                  "RendererTotalMs": 264
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 7,
+                  "RendererTotalMs": 267
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 1138.7812,
+            "second-window": 399.5255,
+            "main-last-page": 47.1341,
+            "child-random-page": 23.5979,
+            "main-return": 33.3313,
+            "repeat-0": 32.5788,
+            "settled-0": 45.274,
+            "repeat-1": 244.7406,
+            "settled-1": 253.3147,
+            "repeat-2": 251.2275,
+            "settled-2": 255.5249,
+            "repeat-3": 279.7673,
+            "settled-3": 289.1897,
+            "repeat-4": 279.7533,
+            "settled-4": 291.4632,
+            "repeat-5": 37.5767,
+            "settled-5": 49.272,
+            "repeat-6": 262.2485,
+            "settled-6": 265.5854,
+            "repeat-7": 280.3586,
+            "settled-7": 290.1679,
+            "close": 237.5037
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-final2-2.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 13
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 8,
+                  "RendererTotalMs": 12
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 225
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 241
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 254
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 29,
+                  "RendererTotalMs": 266
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 21,
+                  "RendererTotalMs": 253
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 22,
+                  "RendererTotalMs": 256
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 853.4121,
+            "second-window": 339.1408,
+            "main-last-page": 44.9991,
+            "child-random-page": 22.0857,
+            "main-return": 32.7316,
+            "repeat-0": 20.381,
+            "settled-0": 36.2161,
+            "repeat-1": 28.8786,
+            "settled-1": 45.7395,
+            "repeat-2": 240.5705,
+            "settled-2": 245.169,
+            "repeat-3": 268.2965,
+            "settled-3": 275.2506,
+            "repeat-4": 253.0766,
+            "settled-4": 279.5681,
+            "repeat-5": 26.3585,
+            "settled-5": 34.9474,
+            "repeat-6": 247.8097,
+            "settled-6": 270.4718,
+            "repeat-7": 25.4479,
+            "settled-7": 32.6486,
+            "close": 328.7094
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-final2-3.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 11
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 231
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 251
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 27,
+                  "RendererTotalMs": 243
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 7
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 239
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 4,
+                  "RendererTotalMs": 7
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Timings": {
+            "initial-image": 929.2169,
+            "second-window": 353.0371,
+            "main-last-page": 45.8469,
+            "child-random-page": 19.5566,
+            "main-return": 29.8402,
+            "repeat-0": 17.008,
+            "settled-0": 22.8759,
+            "repeat-1": 36.0851,
+            "settled-1": 46.9137,
+            "repeat-2": 258.0795,
+            "settled-2": 262.8142,
+            "repeat-3": 259.6608,
+            "settled-3": 269.249,
+            "repeat-4": 263.5456,
+            "settled-4": 284.4879,
+            "repeat-5": 32.7266,
+            "settled-5": 39.0092,
+            "repeat-6": 253.9545,
+            "settled-6": 258.4037,
+            "repeat-7": 273.3228,
+            "settled-7": 284.6437,
+            "close": 241.9932
+          },
+          "SourceOpens": 1,
+          "SourceReadBytes": 50829781,
+          "SourceBytesAfterClose": 0,
+          "ExplicitPageSelectionRecoveredFrame": false,
+          "ActualWindows": {
+            "MainWidth": 2576,
+            "MainHeight": 1408,
+            "MainState": "Maximized",
+            "ChildWidth": 1000,
+            "ChildHeight": 700
+          },
+          "NormalGeometry": false,
+          "RepeatNavigation": true,
+          "DispatcherSettle": true,
+          "OriginalPacing": true,
+          "SubscriberTrace": false,
+          "MetadataMismatchNotices": 0,
+          "Artifact": "a63-astra-settle2-final2-4.json",
+          "TransportPhases": {
+            "child-random-page": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 499,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 10
+                }
+              ]
+            },
+            "repeat-0": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 2,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-1": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 8
+                }
+              ]
+            },
+            "repeat-2": {
+              "WorkerStartsDuringHop": 2,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 246
+                }
+              ]
+            },
+            "repeat-3": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 6,
+                  "RendererTotalMs": 240
+                }
+              ]
+            },
+            "repeat-4": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 32,
+                  "RendererTotalMs": 253
+                }
+              ]
+            },
+            "repeat-5": {
+              "WorkerStartsDuringHop": 0,
+              "CancelledRequestsDuringHop": 1,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 999,
+                  "CodecMs": 5,
+                  "RendererTotalMs": 9
+                }
+              ]
+            },
+            "repeat-6": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 0,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 245
+                }
+              ]
+            },
+            "repeat-7": {
+              "WorkerStartsDuringHop": 1,
+              "CancelledRequestsDuringHop": 2,
+              "FullPageRendererEvents": [
+                {
+                  "PageIndex": 0,
+                  "CodecMs": 20,
+                  "RendererTotalMs": 244
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Statistics": {
+        "initial-image": {
+          "Count": 5,
+          "Mean": 961.14896,
+          "Median": 938.9526,
+          "Min": 853.4121,
+          "Max": 1138.7812,
+          "SampleStdDev": 105.9733168901634
+        },
+        "second-window": {
+          "Count": 5,
+          "Mean": 359.61236,
+          "Median": 353.0371,
+          "Min": 339.1408,
+          "Max": 399.5255,
+          "SampleStdDev": 23.249216709128078
+        },
+        "main-last-page": {
+          "Count": 5,
+          "Mean": 53.7064,
+          "Median": 47.1341,
+          "Min": 44.9991,
+          "Max": 72.9222,
+          "SampleStdDev": 11.889314460472482
+        },
+        "child-random-page": {
+          "Count": 5,
+          "Mean": 75.73614,
+          "Median": 23.5979,
+          "Min": 19.5566,
+          "Max": 285.9648,
+          "SampleStdDev": 117.55643969120962
+        },
+        "main-return": {
+          "Count": 5,
+          "Mean": 81.72342,
+          "Median": 33.3313,
+          "Min": 29.8402,
+          "Max": 274.4373,
+          "SampleStdDev": 107.77305002409925
+        },
+        "repeat-0": {
+          "Count": 5,
+          "Mean": 26.13278,
+          "Median": 28.406,
+          "Min": 17.008,
+          "Max": 32.5788,
+          "SampleStdDev": 7.088298029287427
+        },
+        "settled-0": {
+          "Count": 5,
+          "Mean": 39.90328,
+          "Median": 38.2372,
+          "Min": 22.8759,
+          "Max": 56.9132,
+          "SampleStdDev": 12.494846940919285
+        },
+        "repeat-1": {
+          "Count": 5,
+          "Mean": 125.07378,
+          "Median": 36.0851,
+          "Min": 28.8786,
+          "Max": 281.2274,
+          "SampleStdDev": 126.58158269026343
+        },
+        "settled-1": {
+          "Count": 5,
+          "Mean": 138.43196,
+          "Median": 55.1853,
+          "Min": 45.7395,
+          "Max": 291.0066,
+          "SampleStdDev": 122.85617116823232
+        },
+        "repeat-2": {
+          "Count": 5,
+          "Mean": 261.26356,
+          "Median": 258.0795,
+          "Min": 240.5705,
+          "Max": 283.0127,
+          "SampleStdDev": 17.029771214200142
+        },
+        "settled-2": {
+          "Count": 5,
+          "Mean": 265.97754,
+          "Median": 262.8142,
+          "Min": 245.169,
+          "Max": 288.1047,
+          "SampleStdDev": 17.270610965539106
+        },
+        "repeat-3": {
+          "Count": 5,
+          "Mean": 272.7566,
+          "Median": 270.9045,
+          "Min": 259.6608,
+          "Max": 285.1539,
+          "SampleStdDev": 9.970778628572603
+        },
+        "settled-3": {
+          "Count": 5,
+          "Mean": 282.78322000000003,
+          "Median": 281.6219,
+          "Min": 269.249,
+          "Max": 298.6049,
+          "SampleStdDev": 11.539418131214404
+        },
+        "repeat-4": {
+          "Count": 5,
+          "Mean": 270.4214,
+          "Median": 271.5525,
+          "Min": 253.0766,
+          "Max": 284.179,
+          "SampleStdDev": 12.507537879814711
+        },
+        "settled-4": {
+          "Count": 5,
+          "Mean": 285.43712,
+          "Median": 284.4879,
+          "Min": 279.5681,
+          "Max": 291.4632,
+          "SampleStdDev": 5.046350972435418
+        },
+        "repeat-5": {
+          "Count": 5,
+          "Mean": 33.5189,
+          "Median": 33.4553,
+          "Min": 26.3585,
+          "Max": 37.5767,
+          "SampleStdDev": 4.583627807206865
+        },
+        "settled-5": {
+          "Count": 5,
+          "Mean": 45.164,
+          "Median": 44.1683,
+          "Min": 34.9474,
+          "Max": 58.4231,
+          "SampleStdDev": 9.164214285742121
+        },
+        "repeat-6": {
+          "Count": 5,
+          "Mean": 260.1128,
+          "Median": 262.2485,
+          "Min": 247.8097,
+          "Max": 272.9632,
+          "SampleStdDev": 9.631493046771089
+        },
+        "settled-6": {
+          "Count": 5,
+          "Mean": 268.68592,
+          "Median": 270.4718,
+          "Min": 258.4037,
+          "Max": 277.0375,
+          "SampleStdDev": 7.049953378356483
+        },
+        "repeat-7": {
+          "Count": 5,
+          "Mean": 233.20458,
+          "Median": 280.3586,
+          "Min": 25.4479,
+          "Max": 297.043,
+          "SampleStdDev": 116.49026430638742
+        },
+        "settled-7": {
+          "Count": 5,
+          "Mean": 244.94538,
+          "Median": 290.1679,
+          "Min": 32.6486,
+          "Max": 311.3393,
+          "SampleStdDev": 119.18254391959839
+        },
+        "close": {
+          "Count": 5,
+          "Mean": 262.60518,
+          "Median": 241.9932,
+          "Min": 237.5037,
+          "Max": 328.7094,
+          "SampleStdDev": 38.483123370277525
+        }
+      },
+      "WorkerStartIntervalCounts": {
+        "child-random-page": 1,
+        "repeat-0": 2,
+        "repeat-1": 0,
+        "repeat-2": 5,
+        "repeat-3": 5,
+        "repeat-4": 5,
+        "repeat-5": 0,
+        "repeat-6": 5,
+        "repeat-7": 4
+      },
+      "ExtendedHopSumMeanMs": 1482.4843999999998,
+      "ExtendedQueuedProjectionSumMeanMs": 1571.32842
+    }
+  },
+  "DiagnosticPatchSha256": "d1aea4927181ae48dbef013a9e591cd52b56e6b3af3736299536af6c62a66dcc",
+  "WorkerStartIntervalCountMeaning": "Any worker start observed between UI hop markers, including background starts; not equivalent to a critical-path restart. Full-page renderer events are retained per interval."
+}

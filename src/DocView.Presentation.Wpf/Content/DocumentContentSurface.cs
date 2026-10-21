@@ -240,11 +240,21 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     {
         return CommandIcons.Content(id, caption, iconOnly: true);
     }
+    private DispatcherOperation? renderRefresh;
+    private bool renderDirty;
     private void Changed(object? sender, PropertyChangedEventArgs args) { if (!closing) { Render(); ObserveOverlayReadiness(); } }
     /// <summary>Renders already-authorized state only; catalog/variant changes never construct all page visuals.</summary>
     internal void Render()
     {
-        if (closing) return; Dispatcher.VerifyAccess(); bool priorUpdating = updating; updating = true;
+        if (closing) return; Dispatcher.VerifyAccess();
+        if (updating)
+        {
+            // Binding callbacks can reenter through the host while a selector transaction
+            // is open. Reconcile the latest complete state once that transaction finishes.
+            renderDirty = true;
+            return;
+        }
+        bool priorUpdating = updating; updating = true;
         try
         {
             if (!ReferenceEquals(displayedVariants, preview.VariantChoices))
@@ -259,7 +269,23 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             toolbar.Visibility = !editing && preview.HasImageContext ? Visibility.Visible : Visibility.Collapsed;
             int pageCount = preview.NavigationPageCount;
             if (pageCount != displayedPageCount) { displayedPageCount = pageCount; number.ItemsSource = new PreviewPageNumbers(pageCount); }
-            if (!number.IsKeyboardFocusWithin) number.SelectedItem = pageCount > 0 ? preview.NavigationPageIndex + 1 : null;
+            int targetIndex = pageCount > 0 ? preview.NavigationPageIndex : -1;
+            if (!number.IsKeyboardFocusWithin && number.SelectedIndex != targetIndex)
+            {
+                // Updating selection first makes editable ComboBox replace its text and
+                // SelectAll, synchronously notifying Text Services twice. Publish text
+                // first and group the edit; preserve bindings and an unchanged input draft.
+                long selectorAt = System.Diagnostics.Stopwatch.GetTimestamp();
+                var textBox = number.Template?.FindName("PART_EditableTextBox", number) as TextBox;
+                textBox?.BeginChange();
+                try
+                {
+                    number.SetCurrentValue(ComboBox.TextProperty, targetIndex >= 0 ? (targetIndex + 1).ToString(CultureInfo.InvariantCulture) : "");
+                    number.SelectedIndex = targetIndex;
+                }
+                finally { textBox?.EndChange(); }
+                logger.LogTrace("Page selector synchronized: target {Target}, elapsed {ElapsedMs} ms", targetIndex, System.Diagnostics.Stopwatch.GetElapsedTime(selectorAt).TotalMilliseconds);
+            }
             web.Visibility = isWeb && !editing ? Visibility.Visible : Visibility.Collapsed; imageArea.Visibility = isWeb || editing ? Visibility.Collapsed : Visibility.Visible;
             UpdateWaitPanels();
             bool showThumbnails = preview.ThumbnailsVisible && preview.HasImageContext;
@@ -291,7 +317,18 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             }
             UpdateWidth(); RenderSourceDetail(); thumbnails.Update();
         }
-        finally { updating = priorUpdating; }
+        finally
+        {
+            updating = priorUpdating;
+            if (!updating && renderDirty && !closing)
+            {
+                renderDirty = false;
+                // TSF can pump the Dispatcher inside its edit transaction. Only the
+                // outer unwind schedules a pass; a pumped callback cannot reschedule itself.
+                if (renderRefresh is not { Status: DispatcherOperationStatus.Pending })
+                    renderRefresh = Dispatcher.InvokeAsync(() => { renderRefresh = null; Render(); }, DispatcherPriority.DataBind);
+            }
+        }
     }
     private void CaptureScroll()
     {
@@ -334,7 +371,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
-        closing = true; IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
+        closing = true; renderRefresh?.Abort(); IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
         preview.PropertyChanged -= UpdateZoom;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
