@@ -34,6 +34,7 @@ internal static partial class Program
         string evidence=Path.GetFullPath(args[0]);Directory.CreateDirectory(evidence);
         string theme=args.Length>1?args[1]:"Legacy";
         string reviewCase=args.Length>2?args[2]:"All";
+        toolbarProbe = reviewCase=="Toolbar";
         var app=new System.Windows.Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};int code=1;string? failure=null;
         app.Startup+=async(_,_)=>
         {
@@ -56,6 +57,7 @@ internal static partial class Program
                     if(reviewCase=="Timeout") await CheckFolderTimeout(main);
                     else if(reviewCase=="Menu") await CheckMenuHosts60(main);
                     else if(reviewCase=="Routing") await CheckPremergeRoutes60(main);
+                    else if(reviewCase=="Toolbar") await CheckStableToolbar(main,evidence);
                     else await RunMain(main,evidence);
                 }
                 code=0;
@@ -80,9 +82,10 @@ internal static partial class Program
         var archive=new SimulatedArchiveReader();var content=new SimulatedDocumentContent((_,_,_)=>Task.FromResult(true));
         for(int id=1001;id<=1125;id++)
         {
-            DocumentImageMetadata Image(int offset,string format,int days)=>new(id*10+offset,id,new DateTime(2026,10,1).AddDays(days),1,new(2026,10,1),1,0,new(2026,10,1),1,format,3,1000,null,"");
+            DocumentImageMetadata Image(int offset,string format,int days)=>new(id*10+offset,id,new DateTime(2026,10,1).AddDays(days),1,new(2026,10,1),1,0,new(2026,10,1),1,format,toolbarProbe && id==1002?1000:3,1000,null,"");
             content.Set(new(id,id*10,true,[Image(0,"TIF",0),Image(1,"PDF",2),Image(2,"TIF",1),Image(3,"PDF",0)]));
         }
+        toolbarContent=content;
         var preview=new PreviewViewModel(new DocumentContentCatalog(content,content,new Renderer(),NullLogger<DocumentContentCatalog>.Instance));
         var work=new ArchiveViewModel(new(archive,NullLogger<ArchiveBrowser>.Instance),preview);
         var catalog=new SimulatedCatalogStore([],[],new Dictionary<LookupKind,IReadOnlyList<LookupEntry>>(),new CatalogPreferences(1));
@@ -239,8 +242,8 @@ internal static partial class Program
     }
     private sealed class Renderer:IImagePageRenderer,IThumbnailImagePageRenderer
     {
-        public Task<PageFrame> RenderAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
-        {token.ThrowIfCancellationRequested();int w=rotation%2==0?120:160,h=rotation%2==0?160:120;return Task.FromResult(new PageFrame(image.DeclaredPages,w,h,Enumerable.Repeat((byte)255,w*h*4).ToArray(),0));}
+        public async Task<PageFrame> RenderAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
+        {if(heldToolbarFrame is {} held) await held.Task.WaitAsync(token);token.ThrowIfCancellationRequested();int w=rotation%2==0?120:160,h=rotation%2==0?160:120;return new PageFrame(image.DeclaredPages,w,h,Enumerable.Repeat((byte)255,w*h*4).ToArray(),0);}
         public async Task<PageFrame> RenderThumbnailAsync(DocumentImage image,int page,int width,int height,int rotation,CancellationToken token)
             => (await RenderAsync(image,page,width,height,rotation,token)) with{Purpose=PageRenderPurpose.Thumbnail};
         public ValueTask DisposeAsync()=>ValueTask.CompletedTask;

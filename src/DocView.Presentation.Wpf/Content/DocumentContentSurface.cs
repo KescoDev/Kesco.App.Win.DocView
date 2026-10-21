@@ -41,6 +41,8 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly ComboBox number = new() { Width = 58, Height = 23, IsEditable = true, IsTextSearchEnabled = false, MaxDropDownHeight = 240, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly List<Button> commands = [];
     private readonly WrapPanel toolbar = new() { Margin = new Thickness(0, 2, 0, 2) };
+    private readonly ToolBar? hostedToolbar;
+    private bool hostCommandsAvailable;
     private readonly ThumbnailLane thumbnails;
     private readonly Grid imageArea = new();
     private GridLength thumbnailWidth = new(ThumbnailVisuals.InitialWidth);
@@ -64,8 +66,21 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
 
     /// <summary>Fresh unparented command band for this surface's own window; null when using the existing internal layout.</summary>
     /// <remarks>The creating host attaches it once during construction. It is never shared across windows;
-    /// this surface retains command visibility, bindings and shutdown responsibility.</remarks>
-    internal FrameworkElement? HostCommandBand => hostCommands ? toolbar : null;
+    /// The main window receives a persistent overflow toolbar gated by selection and displayed-frame readiness;
+    /// separate viewers retain their internal wrap layout and visibility rules. This surface owns bindings and shutdown.</remarks>
+    internal FrameworkElement? HostCommandBand => (FrameworkElement?)hostedToolbar ?? (hostCommands ? toolbar : null);
+    /// <summary>Applies the host selection/operation gate without changing command-row geometry.</summary>
+    internal void SetHostCommandsAvailable(bool available)
+    {
+        hostCommandsAvailable = available;
+        UpdateHostedCommands();
+    }
+    private void UpdateHostedCommands()
+    {
+        if (hostedToolbar is not null)
+            hostedToolbar.IsEnabled = hostCommandsAvailable && !closing && inlineEditor?.Editor is null
+                && preview.HasImageContext && preview.IsImageReady && ReferenceEquals(displayed, preview.Frame) && page.Source is not null;
+    }
     internal DocumentEditorSurface? ActiveEditorSurface => editorSurface;
     internal System.Windows.Input.ICommand? FindViewCommand(string id) => commands.FirstOrDefault(button => AutomationProperties.GetAutomationId(button) == id)?.Command;
     internal void FocusScaleChoice() { zoom.Focus(); zoom.IsDropDownOpen = true; }
@@ -190,6 +205,14 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
             requestCopy.Command = preview.RequestCopyCommand;
         }
         if (!hostCommands) { SetDock(toolbar, Dock.Top); documentBody.Children.Add(toolbar); }
+        else if (mainWindow)
+        {
+            hostedToolbar = new ToolBar { DataContext = preview, Background = InterfaceBrushes.Control,
+                Padding = new Thickness(0), BorderThickness = new Thickness(0), IsEnabled = false };
+            AutomationProperties.SetAutomationId(hostedToolbar, "Preview.CommandBand");
+            foreach (UIElement control in toolbar.Children.Cast<UIElement>().ToArray())
+            { toolbar.Children.Remove(control); hostedToolbar.Items.Add(control); }
+        }
         AutomationProperties.SetAutomationId(status, "Preview.Status"); SetDock(status, Dock.Bottom); documentBody.Children.Add(status);
         if (signaturePanel is not null)
         {
@@ -319,6 +342,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         }
         finally
         {
+            UpdateHostedCommands();
             updating = priorUpdating;
             if (!updating && renderDirty && !closing)
             {
@@ -371,7 +395,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     public ValueTask DisposeAsync()
     {
         Dispatcher.VerifyAccess(); if (disposal is not null) return new(disposal);
-        closing = true; renderRefresh?.Abort(); IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
+        closing = true; UpdateHostedCommands(); renderRefresh?.Abort(); IsEnabled = toolbar.IsEnabled = false; restoreScroll?.Abort(); detailMeasure?.Abort(); preview.SetDetailViewport(null); preview.PropertyChanged -= Changed;
         preview.PropertyChanged -= UpdateZoom;
         if (electronic is not null) electronic.PropertyChanged -= Changed;
         if (editingEntry is not null) editingEntry.PropertyChanged -= Changed;
@@ -386,6 +410,6 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         if (editingEntry is not null) await editingEntry.DisposeAsync();
         if (inlineEditor is not null) await inlineEditor.DisposeAsync();
         try { if (signatures is not null) await signatures.DisposeAsync(); }
-        finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); DisposeWaitPanels(); page.Source = null; variants.ItemsSource = null; number.ItemsSource = null; toolbar.DataContext = null; } }
+        finally { try { if (electronic is not null) await electronic.DisposeAsync(); } finally { await thumbnails.DisposeAsync(); DisposeWaitPanels(); page.Source = null; variants.ItemsSource = null; number.ItemsSource = null; toolbar.DataContext = null; if (hostedToolbar is not null) hostedToolbar.DataContext = null; } }
     }
 }

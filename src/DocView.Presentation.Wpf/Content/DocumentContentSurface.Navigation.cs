@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using DocView.Presentation.Core;
@@ -14,7 +15,7 @@ internal sealed partial class DocumentContentSurface
     internal async Task<bool> TryHandlePageNavigationAsync(KeyEventArgs args)
     {
         if (closing || args.Handled || inlineEditor?.Editor is not null || number.IsKeyboardFocusWithin ||
-            Keyboard.FocusedElement is TextBoxBase || (!IsKeyboardFocusWithin && !toolbar.IsKeyboardFocusWithin)) return false;
+            Keyboard.FocusedElement is TextBoxBase || (!IsKeyboardFocusWithin && !(hostedToolbar ?? (FrameworkElement)toolbar).IsKeyboardFocusWithin)) return false;
         AsyncUiCommand? command = (args.Key, Keyboard.Modifiers) switch
         {
             (Key.PageDown, ModifierKeys.None) or (Key.N, ModifierKeys.Control) => preview.NextCommand,

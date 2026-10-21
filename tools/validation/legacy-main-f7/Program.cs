@@ -61,11 +61,11 @@ internal static class Program
                 main = (Window)ctor.Invoke(values); main.Show();
                 var grid = (DataGrid)Field(main, "documents"); await Wait(() => grid.Items.Count > 0 && grid.IsEnabled);
                 await Task.Delay(200);
-                var toolbar = Visuals(main).OfType<WrapPanel>().Single(panel => AutomationProperties.GetAutomationId(panel) == "Archive.MainToolbar");
-                string[] ids = toolbar.Children.OfType<Button>().Select(AutomationProperties.GetAutomationId).ToArray();
+                var toolbar = Visuals(main).OfType<ToolBar>().Single(panel => AutomationProperties.GetAutomationId(panel) == "Archive.MainToolbar");
+                string[] ids = toolbar.Items.OfType<Button>().Select(AutomationProperties.GetAutomationId).ToArray();
                 Check(ids.Contains("Toolbar.SavePart") && ids.Contains("Toolbar.SaveFragment") && ids.Contains("Menu.Print"), "LegacyToolbarMissingActionsRestored");
                 Check(!ids.Contains("Archive.GotoWork") && !ids.Contains("Catalog.Goto") && !ids.Contains("Preview.Next"), "HiddenLegacyButtonsAndImageNavigationNotInMainBand");
-                Check(toolbar.Children.OfType<Button>().All(button => button.Content is Image), "MainToolbarUsesIcons");
+                Check(toolbar.Items.OfType<Button>().All(button => button.Content is Image), "MainToolbarUsesIcons");
                 var menu = Visuals(main).OfType<Menu>().Single(value => AutomationProperties.GetAutomationId(value) == "Archive.Menu");
                 Check(menu.Items.OfType<MenuItem>().Where(value => value.Visibility == Visibility.Visible).Select(value => value.Header!.ToString()).SequenceEqual(
                     new[] { "Документ", "Вид", "Заметки", "Настройки", "Перейти…", "Отправить…", "Связать…", "?" }), "LegacyMainMenuRootComposition");

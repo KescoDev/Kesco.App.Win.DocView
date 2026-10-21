@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -24,23 +24,23 @@ internal sealed partial class MainWindow
 
     /// <summary>Constructs the source-derived main frame: menu/toolbar, shared tree/messages/list, document, status bar.</summary>
     /// <remarks>DIV-052 replaces source 309/8/right with user-requested 25/75 proportional widths and a movable splitter.
-    /// Tree and message dimensions retain the existing persisted layout contract. The source Flow toolbar wraps at narrow widths.
+    /// Tree and message dimensions retain the existing persisted layout contract. Both command groups share one row and use toolbar overflow at narrow widths.
     /// Embedded document controls remain separately owned; source comparison alone does not establish runtime visual acceptance.</remarks>
     private FrameworkElement CreateLegacyLayout(TreeView tree, FrameworkElement list, FrameworkElement viewer)
     {
         var root = new DockPanel { Background = InterfaceBrushes.Control };
         var menu = CreateLegacyMenu(); DockPanel.SetDock(menu, Dock.Top); root.Children.Add(menu);
-        var tools = new WrapPanel { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
+        var tools = new ToolBar { Background = InterfaceBrushes.Control, Padding = new Thickness(0), BorderThickness = new Thickness(0) };
         void Add(Button button, string tip)
         {
             string id = AutomationProperties.GetAutomationId(button); button.Content = CommandIcons.Content(id, id == "Catalog.Goto" ? "Архив" : AutomationProperties.GetName(button), true);
             button.ToolTip = tip; button.Padding = new Thickness(4, 1, 4, 1); button.Margin = new Thickness(0); button.MinWidth = 25; button.MinHeight = 23;
-            button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent; tools.Children.Add(button);
+            button.BorderThickness = new Thickness(0); button.Background = Brushes.Transparent; tools.Items.Add(button);
         }
         void Separate()
         {
             var separator = new Border { Width = 7, Height = 22, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1, 0, 0, 0), Margin = new Thickness(3, 1, 0, 1) };
-            tools.Children.Add(separator);
+            tools.Items.Add(separator);
         }
         AutomationProperties.SetAutomationId(tools, "Archive.MainToolbar");
         Button Borrow(string menuId, string iconId, string caption)
@@ -88,10 +88,16 @@ internal sealed partial class MainWindow
         Add(output, "Отправить документы из архива"); Separate();
         linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
-        DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
-        // Image navigation belongs to its own band, not the legacy main command composition.
+        // Independent overflow menus keep both command groups reachable without introducing
+        // another row as selection, page-count text or the available width changes.
+        var commandRow = new Grid { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
+        AutomationProperties.SetAutomationId(commandRow, "Archive.CommandRow");
+        commandRow.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        commandRow.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        commandRow.Children.Add(tools);
         if (contentSurface?.HostCommandBand is { } viewerCommands)
-        { DockPanel.SetDock(viewerCommands, Dock.Top); root.Children.Add(viewerCommands); }
+        { Grid.SetColumn(viewerCommands, 1); commandRow.Children.Add(viewerCommands); }
+        DockPanel.SetDock(commandRow, Dock.Top); root.Children.Add(commandRow);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
         activeStatus = new TextBlock { Margin = new Thickness(3, 1, 3, 0), TextTrimming = TextTrimming.CharacterEllipsis };
