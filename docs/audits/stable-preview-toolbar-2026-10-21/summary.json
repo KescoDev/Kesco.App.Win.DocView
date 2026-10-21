@@ -1,0 +1,32 @@
+{
+  "SourcePin": "edc4d9671a21e218abdc555e995e5d0480572945",
+  "Task": "StableMainPreviewToolbar",
+  "Backend": "Native",
+  "Themes": {
+    "legacy": {
+      "Passed": true,
+      "Checks": 110,
+      "ActiveCount": 0,
+      "GlobalWait": null
+    },
+    "light": {
+      "Passed": true,
+      "Checks": 110,
+      "ActiveCount": 0,
+      "GlobalWait": null
+    },
+    "dark": {
+      "Passed": true,
+      "Checks": 110,
+      "ActiveCount": 0,
+      "GlobalWait": null
+    }
+  },
+  "CompositionChecks": 21,
+  "ActualWpf": true,
+  "SyntheticAdapters": true,
+  "ProductionSQL": false,
+  "RealMail": false,
+  "FullSoak": false,
+  "DistributionPublished": false
+}

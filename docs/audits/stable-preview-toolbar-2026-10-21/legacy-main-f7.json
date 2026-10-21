@@ -1,0 +1,28 @@
+{
+  "Result": 0,
+  "Checks": [
+    "LegacyToolbarMissingActionsRestored",
+    "HiddenLegacyButtonsAndImageNavigationNotInMainBand",
+    "MainToolbarUsesIcons",
+    "LegacyMainMenuRootComposition",
+    "NoRecoveryCommandsInLegacyDocumentMenu",
+    "LegacySendMenuComposition",
+    "UnavailableDocumentPrintDoesNotInvokeImagePrint",
+    "LegacySettingsMenuOrder",
+    "NoLazyAppendWhileScrollThumbHeld",
+    "UpwardThumbReleaseDoesNotLoadMoreOrSnapBack",
+    "DownwardThumbReleaseLoadsNextPage",
+    "DocumentListReturnsUpAfterLazyAppend",
+    "SelectedBottomRowDoesNotPinViewport",
+    "F7LegacyFixedWidth",
+    "F7CommandsAboveMessage",
+    "F7CommonHeightAndFullWidthRecipients",
+    "F7DirectoryPickerInitiallyHidden",
+    "F7DraftBindingRetained",
+    "AnnulmentHasVisibleRedPixels",
+    "AnnulmentNeverMutatesBasePixels",
+    "AnnulmentExcludedFromThumbnails"
+  ],
+  "RealSql": false,
+  "RealDelivery": false
+}
