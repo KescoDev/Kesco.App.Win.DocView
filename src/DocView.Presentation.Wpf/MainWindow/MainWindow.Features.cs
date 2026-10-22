@@ -99,6 +99,13 @@ internal sealed partial class MainWindow
     }
     private Task OpenNativeMailAsync(bool history)
     {
+        if (!history && !closing && CaptureLocalOutput() is { } local && featureEntries?.NativeLocalMail is { } localMail)
+            return OpenCapturedFeatureAsync("Mail", async token =>
+            {
+                var capture = await local.Editor.CaptureOutputCopyAsync(false, token);
+                try { return await localMail(this, capture, System.IO.Path.GetFileName(local.Path), local.Provenance, token); }
+                catch { await capture.DisposeAsync(); throw; }
+            });
         if (!history && featureEntries?.NativeMailSelection is not null)
         {
             if (closing || workspace.ReadContext is not { } context) return Task.CompletedTask;

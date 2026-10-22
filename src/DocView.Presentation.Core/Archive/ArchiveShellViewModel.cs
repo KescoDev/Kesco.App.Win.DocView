@@ -13,7 +13,7 @@ public sealed record ArchiveShellCapabilities(bool Search, bool DocumentWork, bo
 /// <summary>Physical owned-window state reported by the UI adapter; contains no Window or framework object.</summary>
 public sealed record ArchiveShellViewState(bool Closing = false, bool WorkDialogOpen = false,
     bool CatalogDialogOpen = false, bool SearchActionBusy = false, bool Initializing = false,
-    bool NativeOperationOpen = false, bool NativeCopyReady = false);
+    bool NativeOperationOpen = false, bool NativeCopyReady = false, bool LocalOutputReady = false);
 
 /// <summary>MVVM shell for the shared archive: command availability, observed actions and bound interaction failure.</summary>
 /// <remarks>WPF/Avalonia composition supplies window-opening adapters as actions. Existing observable
@@ -140,7 +140,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Menu.Properties" or "Menu.LinkDocument" or "Menu.AddForm" or "Menu.ChildForm" => CanOpenDocumentProperties,
         "Menu.NewWindow" => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.CatalogDialogOpen &&
             Workspace.ReadContext is not null && Workspace.Details is not null,
-        "Menu.ArchiveImageOutput" => NativeSelectionIdle && Workspace.SelectedCount is > 0 and <= 16,
+        "Menu.ArchiveImageOutput" => LocalOutputIdle || NativeSelectionIdle && Workspace.SelectedCount is > 0 and <= 16,
         "Menu.Print" => NativeSelectionIdle && (archive.Preview?.SelectedImage is not null ||
             capabilities.ElectronicFormPrint && archive.Preview?.SelectedVariant?.Kind == ContentVariantKind.ElectronicData),
         "Menu.NativeImageDelete" => NativeSelectionIdle && capabilities.NativeImageDelete && archive.Preview?.SelectedImage is not null,
@@ -154,7 +154,7 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
         "Menu.NativeRendition" => NativeSelectionIdle && Workspace.SelectedCount == 1 && Workspace.Details is not null,
         "Menu.ScannerAdd" => NativeSelectionIdle && Workspace.SelectedCount == 1 && Workspace.Details is not null,
         "Menu.ResetColumns" => WorkIdle && !Workspace.IsBusy && !Workspace.IsCardBusy && !view.CatalogDialogOpen,
-        "Menu.Email" => NativeSelectionIdle && Workspace.SelectedCount > 0,
+        "Menu.Email" => LocalOutputIdle || NativeSelectionIdle && Workspace.SelectedCount > 0,
         "Menu.MailHistory" => NativeSelectionIdle && archive.Preview?.SelectedImage is not null,
         "Menu.GotoWork" => !Workspace.IsBusy && archive.SelectedFolder is not null,
         "Menu.GotoFound" => !Workspace.IsBusy && OwnEmployeeId is > 0,
@@ -171,6 +171,8 @@ public sealed class ArchiveShellViewModel : INotifyPropertyChanged, IAsyncDispos
     });
     private bool NativeSelectionIdle => !Workspace.IsBusy && !Workspace.IsCardBusy && !view.WorkDialogOpen && !view.NativeOperationOpen &&
         !view.CatalogDialogOpen && OwnEmployeeId is > 0 && Workspace.ReadContext is not null and not SimulatorDocumentContext;
+    private bool LocalOutputIdle => view.LocalOutputReady && Workspace.IsExternalFile && !Workspace.IsBusy &&
+        !view.WorkDialogOpen && !view.NativeOperationOpen && !view.CatalogDialogOpen && OwnEmployeeId is > 0;
     private void Observe(INotifyPropertyChanged source) { observed.Add(source); source.PropertyChanged += ModelChanged; }
     private void ModelChanged(object? sender, PropertyChangedEventArgs args)
     {

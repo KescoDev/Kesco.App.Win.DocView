@@ -9,7 +9,7 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
 {
     private readonly MailWorkflow workflow;
     private readonly int actorId;
-    private readonly ImmutableArray<MailRecipient> contacts;
+    private ImmutableArray<MailRecipient> contacts;
     private MailDraft? captured;
     /// <summary>Explicit authorized original-message capture; a forward includes these original attachments.</summary>
     public MailResponseContext? ResponseContext { get; }
@@ -23,6 +23,8 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     public string Subject { get; set; } = "";
     /// <summary>Local HTML body input; rich editor integration is separate from browser page execution.</summary>
     public string HtmlBody { get; set; } = "";
+    /// <summary>Explicit current-form confirmation for a letter with no selected attachments.</summary>
+    public bool ConfirmedWithoutAttachments { get; set; }
     /// <summary>Immutable B14 capture; selecting a different subset creates a replacement capture before send.</summary>
     public OutputSelection Attachments { get; set; }
     /// <summary>Creates a compose owner for one operator and an actual selected attachment capture.</summary>
@@ -53,7 +55,7 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
             .ToImmutableArray();
         if (!Senders.Contains(Sender)) { Status = "Выберите разрешённого отправителя."; Changed(); return Task.CompletedTask; }
         var draft = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments,
-            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext);
+            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments);
         if (!draft.IsValid()) { Status = "Проверьте адресатов, тему и вложения."; Changed(); return Task.CompletedTask; }
         captured = draft;
         return RunAsync(async token => Display(await workflow.SendAsync(draft, token), "Почтовый сервер принял письмо."));
@@ -76,5 +78,25 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
         if (ids.Count > 100 || ids.Any(id => !Attachments.Items.Any(x => x.CapturedFacts.ItemId == id))) return;
         Attachments = Attachments with { Items = [.. Attachments.Items.Select(x => x with { IsSelected = ids.Contains(x.CapturedFacts.ItemId) })] };
         Changed();
+    }
+    /// <summary>Adds one explicitly confirmed directory recipient, preserving its original person association.</summary>
+    public void AddRecipient(MailRecipient recipient)
+    {
+        if (IsBusy || captured is not null || recipient is null) return;
+        if (!contacts.Any(x => x.Address.Equals(recipient.Address, StringComparison.OrdinalIgnoreCase))) contacts = contacts.Add(recipient);
+        var addresses = To.Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (!addresses.Contains(recipient.Address, StringComparer.OrdinalIgnoreCase)) To = string.Join("; ", addresses.Append(recipient.Address));
+        Changed();
+    }
+    /// <summary>Validates transport fields before sealing the shared image workspace; no attempt or audit is started.</summary>
+    public bool ValidateInput()
+    {
+        if (To is null || To.Length > 40000 || !Senders.Contains(Sender)) { Status = "Проверьте отправителя и адресатов."; Changed(); return false; }
+        var recipients = To.Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(address => contacts.FirstOrDefault(x => x.Address.Equals(address, StringComparison.OrdinalIgnoreCase)) ?? new MailRecipient(address, "")).ToImmutableArray();
+        bool valid = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments,
+            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments).IsValid();
+        if (!valid) { Status = "Проверьте адресатов, тему и вложения."; Changed(); }
+        return valid;
     }
 }

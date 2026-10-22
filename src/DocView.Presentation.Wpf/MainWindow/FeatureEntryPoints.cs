@@ -29,4 +29,5 @@ internal sealed record FeatureEntryPoints(Func<Window, Window>? Mail = null, Fun
     Func<Window, DocView.Domain.DocumentReadContext, int, CancellationToken, Task<Window>>? ScannerAdd = null,
     Func<Window, CancellationToken, Task<Window>>? NativeHelp = null,
     Func<CancellationToken, Task<string>>? ResolveScannerFolder = null,
-    Func<CancellationToken, Task<IReadOnlyList<string>>>? ResolveScannerFolders = null);
+    Func<CancellationToken, Task<IReadOnlyList<string>>>? ResolveScannerFolders = null,
+    Func<Window, DocView.Application.EditingOutputCopyCapture, string, DocView.Domain.OutputLocalProvenance, CancellationToken, Task<Window>>? NativeLocalMail = null);

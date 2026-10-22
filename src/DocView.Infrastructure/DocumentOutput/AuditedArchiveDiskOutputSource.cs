@@ -16,12 +16,13 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
 {
     private readonly ProcessEditingArtifactProvider provider;
     private readonly DiskOutputRequest request;
-    private readonly ArchiveDiskReleaseFacts facts;
+    private readonly IDiskOutputReleaseFacts facts;
     private readonly DocumentReleaseAdmission admission;
     private readonly ImmutableDictionary<Guid, IEditingArtifactLease> sources;
     private readonly int employeeId;
     private readonly string machineName, destinationDirectory;
     private readonly ILogger logger;
+    private readonly Func<OutputPlanItem, ImmutableDictionary<Guid, NativeExternalPageOverlays>>? externalOverlays;
     private readonly SemaphoreSlim operation = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private readonly object resources = new();
@@ -37,12 +38,14 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
 
     /// <summary>Binds actual source leases, principal metadata and a trusted directory matching this destination registration.</summary>
     public AuditedArchiveDiskOutputSource(ProcessEditingArtifactProvider provider, DiskOutputRequest request,
-        ArchiveDiskReleaseFacts facts, DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid, IEditingArtifactLease> sources,
-        int employeeId, string machineName, string destinationDirectory, ILogger? logger = null)
+        IDiskOutputReleaseFacts facts, DocumentReleaseAdmission admission, IReadOnlyDictionary<Guid, IEditingArtifactLease> sources,
+        int employeeId, string machineName, string destinationDirectory, ILogger? logger = null,
+        Func<OutputPlanItem, ImmutableDictionary<Guid, NativeExternalPageOverlays>>? externalOverlays = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider)); this.request = request ?? throw new ArgumentNullException(nameof(request));
         this.facts = facts ?? throw new ArgumentNullException(nameof(facts)); this.admission = admission ?? throw new ArgumentNullException(nameof(admission));
         this.logger = logger ?? NullLogger.Instance;
+        this.externalOverlays = externalOverlays;
         ArgumentNullException.ThrowIfNull(sources);
         if (employeeId <= 0 || string.IsNullOrWhiteSpace(machineName) || machineName.Length > DocumentReleaseAuditRequest.MaximumMachineLength ||
             string.IsNullOrWhiteSpace(destinationDirectory) || destinationDirectory.Length > DocumentReleaseAuditRequest.MaximumDirectoryLength ||
@@ -87,8 +90,10 @@ public sealed class AuditedArchiveDiskOutputSource : IDiskOutputArtifactSource, 
             issue = await ReviewAsync(item, deadline.Token).ConfigureAwait(false); if (issue != DiskOutputIssue.None) return Refuse(issue);
             var graph = new DocumentEditingSnapshot(item.ReviewedFacts.EditingRevision, item.Pages, item.Format!.Value, false, false, false, false, item.Annotations);
             try { NativeOutputDiagnosticEvents.Stage(logger, request.OperationId, NativeOutputDiagnosticStep.MarkedOutput); } catch { }
-            var output = await provider.PrepareMarkedNativeOutputAsync(graph, [sources[item.ReviewedFacts.ItemId]],
-                new(audit.AdmissionId!.Value, archive.ImageId, employeeId), deadline.Token).ConfigureAwait(false);
+            var mark = new NativeArchiveReleaseMark(audit.AdmissionId!.Value, archive.ImageId, employeeId);
+            var output = externalOverlays is null
+                ? await provider.PrepareMarkedNativeOutputAsync(graph, [sources[item.ReviewedFacts.ItemId]], mark, deadline.Token).ConfigureAwait(false)
+                : await provider.PrepareMarkedNativeOutputAsync(graph, [sources[item.ReviewedFacts.ItemId]], mark, externalOverlays(item), deadline.Token).ConfigureAwait(false);
             owned = new(output); lock (resources) outputs.Add(output.Id, owned);
             var descriptor = new DocumentSaveArtifact(output.Id, output.PreferredOutput, output.NativePages.Length, output.Bytes, output.Sha256);
             await using var borrow = await provider.BorrowFinishedSaveArtifactAsync(descriptor, deadline.Token).ConfigureAwait(false);

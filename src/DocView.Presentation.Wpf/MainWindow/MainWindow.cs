@@ -567,7 +567,8 @@ internal sealed partial class MainWindow : Window
         externalListWait?.SetLoading(externalOpening || externalFolderPaging);
         SyncVisibleSelection();
         shell.UpdateViewState(new(closing, workWindow is not null || nativeSaveBusy || NativeCommandIsOpen || externalOpening, catalogDialog is not null, searchActionBusy,
-            Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady));
+            Initializing: initializingWorkspace, NativeOperationOpen: NativeCommandIsOpen, NativeCopyReady: NativeCopyReady,
+            LocalOutputReady: localOutputWindow is null && externalEditor?.CanEdit == true && externalFilePath is not null));
         UpdateMessageNoticeActor();
         AdmitMenuWork60();
         UpdateDocumentNotificationAvailability61();

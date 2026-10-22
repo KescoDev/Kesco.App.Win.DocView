@@ -38,6 +38,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private static readonly EditingAnnotationView AllAnnotations = new();
     private DocumentEditingSnapshot? capturedGraph;
     private readonly Dictionary<Guid, IEditingArtifactLease> artifacts = [];
+    private readonly Guid? borrowedInitialSource;
     private readonly Channel<Pending> queue = Channel.CreateBounded<Pending>(new BoundedChannelOptions(QueueCapacity)
     { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
     private readonly CancellationTokenSource lifetime = new();
@@ -73,10 +74,12 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     /// baseline is fabricated. All leases/queues/history/notifications retain the existing single ownership.</remarks>
     internal DocumentEditingSession(IDocumentEditingSourceAuthority sourceAuthority, IEditingArtifactLease source,
         IEditingArtifactProvider provider, IEditingArtifactRenderer renderer, IEditingArtifactAnnotationReader annotations,
-        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache)
+        IEditingAnnotationAuthorReader authors, ILogger<DocumentEditingSession> logger, TimeSpan operationTimeout, EditingRenditionCache renditionCache,
+        bool ownsInitialSource = true, IReadOnlyDictionary<int, int>? initialPageRotations = null)
     {
         ValidateArtifact(source);
         this.sourceAuthority = sourceAuthority ?? throw new ArgumentNullException(nameof(sourceAuthority));
+        borrowedInitialSource = ownsInitialSource ? null : source.Id;
         access = sourceAuthority.ArchiveAccess;
         if ((access is not null ? 1 : 0) + (sourceAuthority.Acquisition is not null ? 1 : 0) +
             (sourceAuthority.LocalSourceId is { } id && id != Guid.Empty ? 1 : 0) != 1)
@@ -86,7 +89,14 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         this.renditionCache = renditionCache;
         this.operationTimeout = operationTimeout;
         lifetimeToken = lifetime.Token;
-        graph = new(CreatePages(source, Enumerable.Range(0, source.NativePages.Length)), source.PreferredOutput);
+        var initialPages = CreatePages(source, Enumerable.Range(0, source.NativePages.Length));
+        if (initialPageRotations is not null)
+        {
+            if (initialPageRotations.Any(x => x.Key < 0 || x.Key >= source.NativePages.Length || x.Value is < 0 or > 3))
+                throw new ArgumentException("Invalid captured source rotations.");
+            initialPages = [.. initialPages.Select(page => page with { Transform = page.Transform.Rotate(initialPageRotations.GetValueOrDefault(page.SourcePageIndex)) })];
+        }
+        graph = new(initialPages, source.PreferredOutput);
         artifacts.Add(source.Id, source); InitialState = Capture();
         thumbnailSource = source.Id;
         notifications = new(InitialState);
@@ -112,6 +122,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
             InsertEditingPages => TimeSpan.FromMinutes(2),
             ReadEditingAnnotationGroups => TimeSpan.FromMinutes(2),
             PrepareEditingOutput => TimeSpan.FromMinutes(5),
+            CaptureEditingOutputCopy => TimeSpan.FromMinutes(5),
             PrepareEditingSave or PrepareEditingDownload => TimeSpan.FromMinutes(5),
             _ => operationTimeout
         });
@@ -239,6 +250,22 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 var output = await PrepareDownloadOutputAsync(download.Owner, pending.Token).ConfigureAwait(false);
                 outcome = "PreparedDownload";
                 return new(EditingRequestOutcome.Unchanged, Capture()) { DownloadPrepared = output };
+            }
+            if (pending.Request is CaptureEditingOutputCopy copy)
+            {
+                if (provider is not IEditingArtifactOutputPreparer outputPreparer || copy.Pages.IsDefault)
+                    throw new DocumentContentException("Подготовка копии редактора недоступна.");
+                var currentGraph = Capture().Graph;
+                var selected = DocumentSaveGraphPolicy.Capture(currentGraph, new DocumentSaveSelection(currentGraph.Format, copy.Pages, []));
+                IEditingArtifactLease? copied = await outputPreparer.PrepareNativeOutputAsync(selected, artifacts.Values.ToImmutableArray(), pending.Token).ConfigureAwait(false);
+                try
+                {
+                    var confirmed = await sourceAuthority.RecheckAsync(pending.Token).ConfigureAwait(false); pending.Token.ThrowIfCancellationRequested();
+                    if (confirmed != DocumentEditingAvailability.Available) throw new DocumentContentException("Редакция изображения недоступна.");
+                    var captured = new EditingOutputCopyCapture(copied, Subscribe(), currentGraph.Revision); copied = null;
+                    return new(EditingRequestOutcome.Unchanged, Capture()) { OutputCopy = captured };
+                }
+                finally { if (copied is not null) await copied.DisposeAsync().ConfigureAwait(false); }
             }
             if (pending.Request is PrepareEditingSave save)
             {
@@ -426,7 +453,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
     private async Task RetireUnusedAsync()
     {
         var referenced = graph.ReferencedArtifacts();
-        foreach (var pair in artifacts.Where(pair => !referenced.Contains(pair.Key)).ToArray())
+        foreach (var pair in artifacts.Where(pair => pair.Key != borrowedInitialSource && !referenced.Contains(pair.Key)).ToArray())
         {
             try { await pair.Value.DisposeAsync().ConfigureAwait(false); artifacts.Remove(pair.Key); }
             catch (Exception error)
@@ -488,6 +515,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         }
         foreach (var pair in artifacts.ToArray())
         {
+            if (pair.Key == borrowedInitialSource) { artifacts.Remove(pair.Key); continue; }
             try { await pair.Value.DisposeAsync().ConfigureAwait(false); artifacts.Remove(pair.Key); }
             catch (Exception error) { failures.Add(error); logger.LogWarning("Editing close cleanup failed with {ExceptionType}", error.GetType().Name); }
         }

@@ -22,6 +22,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposable
 {
     private readonly DocumentEditorViewModel editor;
+    private readonly bool outputCopy;
     private readonly ILogger logger;
     private readonly Func<string, IEditingImportRegistration>? registerImport;
     private readonly Func<DocumentEditorViewModel, EditorAnnotationGroupsViewModel>? createGroups;
@@ -79,12 +80,15 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativeMail = null,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? nativePrint = null,
         Func<DocumentEditorViewModel, EditorArchiveCopyCapture, DocView.Domain.DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave = null,
-        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null)
+        Func<DocumentEditorViewModel, EditorArchiveCopyCapture, EditorCropIntent, CancellationToken, Task>? nativeStampMaintenance = null,
+        bool outputCopy = false)
     {
+        this.outputCopy = outputCopy;
         this.nativeSelectionSave = nativeSelectionSave; this.nativeStampMaintenance = nativeStampMaintenance;
         this.editor = editor; this.registerImport = registerImport; this.createGroups = createGroups; logger = logging.CreateLogger<DocumentEditorSurface>(); DataContext = editor; Background = InterfaceBrushes.Control;
         AutomationProperties.SetAutomationId(this, "Editor.Surface");
         page = new(editor, logger); thumbnails = new(editor);
+        if (outputCopy) thumbnails.SelectionMode = SelectionMode.Single;
         scroll = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = InterfaceBrushes.AliceBlue, BorderBrush = InterfaceBrushes.ControlDark, BorderThickness = new Thickness(1) };
         AutomationProperties.SetAutomationId(scroll, "Editor.PageScroll");
         InitializeWaitPanels();
@@ -120,9 +124,9 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         AddScaleChoice(tools);
         Compact(tools, "Увеличить", "Editor.ZoomIn", editor.ZoomInCommand); Compact(tools, "Уменьшить", "Editor.ZoomOut", editor.ZoomOutCommand);
         Compact(tools, "Повернуть влево", "Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Compact(tools, "Повернуть вправо", "Editor.RotateRight", editor.RotateClockwiseCommand);
-        Compact(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Compact(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand);
+        if (!outputCopy) { Compact(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Compact(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand); }
 
-        AddPageRanges(tools);
+        if (!outputCopy) AddPageRanges(tools);
         var fragment = new ToggleButton { Content = CommandIcons.Content("Editor.Fragment", "Выделить фрагмент", true), ToolTip = "Выделить фрагмент", Width = 28, Height = 26 };
         AutomationProperties.SetAutomationId(fragment, "Editor.Fragment"); AutomationProperties.SetName(fragment, "Выделить фрагмент"); tools.Children.Add(fragment);
         void FragmentChanged(object sender, RoutedEventArgs args)

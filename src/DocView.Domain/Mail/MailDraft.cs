@@ -15,7 +15,7 @@ public sealed record MailRecipient(string Address, string Name, int? PersonId = 
 /// Graph or administrative primary-address mutation cannot be inferred from this capture.</remarks>
 public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
     ImmutableArray<MailRecipient> Recipients, string Subject, string HtmlBody, OutputSelection Attachments,
-    string? ReplyItemId = null, bool Forward = false, MailResponseContext? ResponseContext = null)
+    string? ReplyItemId = null, bool Forward = false, MailResponseContext? ResponseContext = null, bool ConfirmedWithoutAttachments = false)
 {
     /// <summary>Prevents body, addresses and selection metadata appearing in incidental diagnostics.</summary>
     public override string ToString() => nameof(MailDraft);
@@ -25,7 +25,8 @@ public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
         Recipients.Select(x => x.Address).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Recipients.Length &&
         Subject is not null && !string.IsNullOrWhiteSpace(Subject) && Subject.Length <= 998 &&
         HtmlBody is not null && HtmlBody.Length <= 2 * 1024 * 1024 &&
-        Attachments is not null && Attachments.Transport == OutputTransport.Email && !Attachments.Items.IsDefaultOrEmpty &&
+        Attachments is not null && Attachments.Transport == OutputTransport.Email && !Attachments.Items.IsDefault &&
+        (!Attachments.Items.IsEmpty || ConfirmedWithoutAttachments) &&
         (!Forward || !string.IsNullOrWhiteSpace(ReplyItemId)) && (ReplyItemId is null || ReplyItemId.Length is > 0 and <= 2048) &&
         (ResponseContext is null || ResponseContext.IsValid() && ResponseContext.Selection.ItemId == ReplyItemId && ResponseContext.Forward == Forward);
 

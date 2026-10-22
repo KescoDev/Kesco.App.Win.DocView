@@ -21,6 +21,8 @@ public sealed partial class EwsMailboxClient
         var items = response.Descendants(M + "Items").Elements().ToArray();
         if (items.Length != 1 || items[0].Name != T + "Message") throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
         string id = Identifier(items[0].Element(T + "ItemId")), key = Identifier(items[0].Element(T + "ItemId"), "ChangeKey");
+        if (!preparation.Attachments.IsEmpty)
+        {
         response = await CallAsync("CreateAttachment", async (writer, cancellation) =>
         {
             await writer.WriteStartElementAsync("m", "CreateAttachment", M.NamespaceName).ConfigureAwait(false);
@@ -35,6 +37,7 @@ public sealed partial class EwsMailboxClient
             var attached = attachment.Element(T + "AttachmentId");
             if (Identifier(attached, "RootItemId") != id) throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
             key = Identifier(attached, "RootItemChangeKey");
+        }
         }
         response = await CallAsync("UpdateItem", new XElement(M + "UpdateItem", new XAttribute("ConflictResolution", "NeverOverwrite"),
             new XAttribute("MessageDisposition", "SaveOnly"), new XElement(M + "ItemChanges", new XElement(T + "ItemChange",

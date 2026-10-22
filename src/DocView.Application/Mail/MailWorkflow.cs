@@ -63,7 +63,7 @@ public sealed class MailWorkflow(DeliveryCoordinator delivery, IMailPreparation 
 
         async ValueTask<IPreparedDelivery> PrepareAsync(CancellationToken cancellation)
         {
-            var plan = OutputPlanReview.Review(draft.Attachments, await preparation.ReadFactsAsync(draft, cancellation).ConfigureAwait(false), cancellation);
+            var plan = Review(draft, await preparation.ReadFactsAsync(draft, cancellation).ConfigureAwait(false), cancellation);
             if (plan.Plan is null) throw new DeliveryRefusalException(Map(plan.Issue));
             expected = new(draft, plan.Plan);
             return await preparation.PrepareAsync(expected, cancellation).ConfigureAwait(false);
@@ -82,11 +82,18 @@ public sealed class MailWorkflow(DeliveryCoordinator delivery, IMailPreparation 
                     item.Content.CanSeek && item.Content.Position != 0 || item.ContentType is not { Length: > 0 and <= 128 })
                     return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.PreparationFailed);
             }
-            var review = OutputPlanReview.Review(draft.Attachments, await preparation.ReadFactsAsync(draft, cancellation).ConfigureAwait(false), cancellation);
+            var review = Review(draft, await preparation.ReadFactsAsync(draft, cancellation).ConfigureAwait(false), cancellation);
             if (review.Plan is null) return new(draft.IntentId, DeliveryState.NotStarted, Map(review.Issue));
             cancellation.ThrowIfCancellationRequested();
             return await transport.SendAsync(lease, cancellation).ConfigureAwait(false);
         }
+    }
+
+    private static OutputPlanResult Review(MailDraft draft, OutputFactsReadResult facts, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return draft.ConfirmedWithoutAttachments && facts.Status == OutputFactsReadStatus.Completed && facts.Facts.IsEmpty
+            ? OutputPlanBuilder.BuildConfirmedBodyOnlyEmail(draft.Attachments) : OutputPlanReview.Review(draft.Attachments, facts, token);
     }
 
     /// <summary>Explicit UID status lookup; cannot create another letter, change addresses or repeat archive audit.</summary>

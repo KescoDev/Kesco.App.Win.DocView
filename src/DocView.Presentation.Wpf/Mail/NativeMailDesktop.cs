@@ -6,6 +6,7 @@ using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
 using DocView.Persistence.SqlServer;
+using DocView.Presentation.Core;
 using Microsoft.Extensions.Logging;
 
 namespace DocView.Presentation.Wpf;
@@ -15,7 +16,10 @@ namespace DocView.Presentation.Wpf;
 /// sources. All original audit/correlation and finished handles are retained through awaited send and retryable close.
 /// Missing explicit configuration never selects demo or a default mailbox. No administrative Exchange operations.</remarks>
 internal sealed partial class NativeMailDesktop(DocView.DataAccess.SqlDatabaseExecutor database, ProcessEditingArtifactProvider artifacts,
-    IDocumentContentReader content, DocumentPropertyService properties, ILoggerFactory logs)
+    IDocumentContentReader content, DocumentPropertyService properties, ILoggerFactory logs,
+    DocView.DataAccess.IDatabaseExecutor? persons = null,
+    Func<Window, int, CancellationToken, Task<ScopedDocumentChoice?>>? chooseDocument = null,
+    Func<Window, string, CancellationToken, Task<IReadOnlyList<LookupEntry>?>>? choosePersons = null)
 {
     private static EwsMailboxOptions Options(int actor) => NativeMailConfiguration.Read(Environment.GetEnvironmentVariable, actor) ??
         throw new DeliveryRefusalException(DeliveryIssue.Unavailable);
@@ -96,18 +100,33 @@ internal sealed partial class NativeMailDesktop(DocView.DataAccess.SqlDatabaseEx
     {
         var options = Options(actor); string directory = await DirectoryAsync(actor, token);
         var audit = new FileMailAuditIntentStore(directory, new SqlMailBusinessAudit(database));
-        var source = await ArchiveMailPreparation.OpenAsync(artifacts, content, properties, Admission(), origin, images,
-            audit, actor, token, logs.CreateLogger<ArchiveMailPreparation>());
+        var source = new ImageOutputWorkspace(artifacts, content, properties, Admission(), new SqlCatalogStore(database), actor,
+            Environment.MachineName, logs, audit, new SqlDocumentStampOverlayReader(database));
         var http = EwsMailboxOptions.CreateWindowsClient(); var client = Client(http, options, audit);
         try
         {
+            await source.AddArchiveAsync(origin, [.. images.Select(x => x.DocumentId).Distinct()], images.Length == 1 ? images[0].ImageId : null, OutputTransport.Email, token);
             token.ThrowIfCancellationRequested();
-            return MailFeatureFactory.CreateComposer(parent, actor, [.. options.SenderAddresses.Select(address => new MailRecipient(address, ""))],
-                [], source.Selection, new FileDeliveryAttemptStore(directory), source,
-                new DiagnosedMailTransport(client, logs.CreateLogger<DiagnosedMailTransport>()), response,
-                async () => { await source.DisposeAsync(); await client.DisposeAsync(); http.Dispose(); });
+            return CreateWorkspaceComposer(parent, source, actor, options, directory, audit, client, http, response);
         }
         catch { try { await source.DisposeAsync(); } finally { try { await client.DisposeAsync(); } finally { http.Dispose(); } } throw; }
+    }
+
+    private MailComposeWindow CreateWorkspaceComposer(Window parent, ImageOutputWorkspace source, int actor, EwsMailboxOptions options,
+        string directory, FileMailAuditIntentStore audit, EwsMailboxClient client, HttpClient http, MailResponseContext? response = null)
+    {
+        var selection = new OutputSelection(OutputTransport.Email, "", [.. source.Items.Select(x => x.Initial)]);
+        var delivery = new DeliveryCoordinator(new FileDeliveryAttemptStore(directory));
+        var mail = new MailComposeViewModel(new(delivery, source, new DiagnosedMailTransport(client, logs.CreateLogger<DiagnosedMailTransport>())),
+            actor, [.. options.SenderAddresses.Select(x => new MailRecipient(x, ""))], [], selection, response);
+        if (response is null) mail.Subject = string.Join("; ", source.Items.Select(x => x.DocumentCaption).Distinct());
+        var model = new ImageOutputViewModel(OutputTransport.Email, source, logs, mail,
+            release: async () => { await delivery.DisposeAsync(); await client.DisposeAsync(); http.Dispose(); });
+        var window = new MailComposeWindow(model, logs) { Owner = parent, RegisterFile = artifacts.RegisterImport };
+        if (chooseDocument is not null) window.ChooseDocument = (owner, token) => chooseDocument(owner, actor, token);
+        if (persons is not null && choosePersons is not null)
+            window.ChooseRecipient = (owner, token) => MailRecipientPicker.ChooseAsync(owner, new SqlMailRecipientDirectory(persons), actor, choosePersons, token);
+        return window;
     }
 
     internal async Task<Window> CreateHistoryAsync(Window parent, DocumentReadContext origin, DocumentImageMetadata image, int actor,

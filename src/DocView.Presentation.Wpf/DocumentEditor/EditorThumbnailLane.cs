@@ -92,12 +92,18 @@ internal sealed class EditorThumbnailLane : ListBox, IDisposable
             // SelectedItems retains metadata for offscreen rows; recycled containers must not truncate selection.
             if (selectionChanged || reordered)
             {
+                if (SelectionMode == SelectionMode.Single)
+                    SetCurrentValue(SelectedItemProperty, current is { } active && editor.SelectedPages.Contains(active) ? itemsById.GetValueOrDefault(active) :
+                        editor.SelectedPages.Select(id => itemsById.GetValueOrDefault(id)).FirstOrDefault(value => value is not null));
+                else
+                {
                 foreach (var page in SelectedItems.Cast<EditingPage>().ToArray())
                     if (!editor.SelectedPages.Contains(page.Id) || editor.FindPage(page.Id) is null) SelectedItems.Remove(page);
                 var selected = SelectedItems.Cast<EditingPage>().Select(page => page.Id).ToHashSet();
                 // ItemsSource retains its objects while order is unchanged; use those identities for WPF selection.
                 foreach (var id in editor.SelectedPages)
                     if (!selected.Contains(id) && itemsById.TryGetValue(id, out var page)) SelectedItems.Add(page);
+                }
                 selectedIds.Clear(); selectedIds.UnionWith(editor.SelectedPages);
             }
             var thumbnails = thumbnailsChanged || graphChanged || accessChanged

@@ -18,7 +18,7 @@ public sealed class FileMailAuditIntentStore
     private const int MaximumPlaintextBytes = 512 * 1024;
     private sealed record Entry(Guid IntentId, int ActorId, string Fingerprint, int ExpectedRows,
         ImmutableArray<MailAuditRow> Rows, bool Complete, string? Conversation = null, string? Item = null, bool Correlated = false,
-        FaxMailResendCapture? Fax = null);
+        FaxMailResendCapture? Fax = null, bool LocalOnly = false);
     private readonly string root;
     private readonly IMailBusinessAudit audit;
     private static readonly JsonSerializerOptions Json = new()
@@ -126,13 +126,38 @@ public sealed class FileMailAuditIntentStore
             if (!original.Correlated) Write(binding, replace: true);
         }, deadline.Token).ConfigureAwait(false);
         if (binding!.Correlated) return;
-        await audit.CorrelateAsync(binding.Rows, conversation, item, deadline.Token).ConfigureAwait(false);
+        if (!binding.LocalOnly) await audit.CorrelateAsync(binding.Rows, conversation, item, deadline.Token).ConfigureAwait(false);
         await RunAsync(() =>
         {
             using var exclusive = Lock(intent); var current = Read(intent);
             if (current is null || current.ActorId != actor || current.Conversation != conversation || current.Item != item ||
                 !current.Rows.SequenceEqual(binding.Rows)) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
             Write(current with { Correlated = true }, replace: true);
+        }, deadline.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>Persists UID correlation for explicit local/body-only Email without fabricating archive audit rows.</summary>
+    public async ValueTask CaptureLocalOnlyAsync(MailPreparationRequest request, CancellationToken token)
+    {
+        if (request is null || !request.Draft.IsValid() || request.Plan.Transport != OutputTransport.Email ||
+            request.Plan.Items.Any(x => x.ReviewedFacts.Source is not LocalOutputSource || x.ReviewedFacts.Source is LocalOutputSource { Provenance: OutputLocalProvenance.FaxFolder }) ||
+            request.Plan.Items.IsEmpty && !request.Draft.ConfirmedWithoutAttachments)
+            throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        var selected = request.Draft.Attachments.Items.Where(x => x.IsSelected).ToArray();
+        if (selected.Length != request.Plan.Items.Length || selected.Any(x => x.CapturedFacts.Source is not LocalOutputSource ||
+                x.CapturedFacts.Source is LocalOutputSource { Provenance: OutputLocalProvenance.FaxFolder }) ||
+            selected.Zip(request.Plan.Items).Any(pair => pair.First.CapturedFacts != pair.Second.ReviewedFacts) ||
+            selected.Length == 0 && !request.Draft.ConfirmedWithoutAttachments)
+            throw new DeliveryRefusalException(DeliveryIssue.Invalid);
+        var fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request)));
+        var entry = new Entry(request.Draft.IntentId, request.Draft.ActorId, fingerprint, 0, [], true, LocalOnly: true);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(20));
+        await RunAsync(() =>
+        {
+            using var exclusive = Lock(entry.IntentId);
+            if (File.Exists(PathFor(entry.IntentId))) throw new DeliveryRefusalException(DeliveryIssue.AuditFailed);
+            if (Directory.EnumerateFiles(root, "*.audit").Take(4097).Count() >= 4096) throw new DeliveryRefusalException(DeliveryIssue.Capacity);
+            Write(entry, replace: false);
         }, deadline.Token).ConfigureAwait(false);
     }
 
@@ -216,7 +241,7 @@ public sealed class FileMailAuditIntentStore
     {
         if (entry.IntentId == Guid.Empty || entry.ActorId <= 0 || entry.Fingerprint is not { Length: 64 } || !entry.Fingerprint.All(Uri.IsHexDigit) ||
             entry.ExpectedRows is < 0 or > 1600 || entry.Rows.IsDefault || (!entry.Complete ? !entry.Rows.IsEmpty : entry.Rows.Length != entry.ExpectedRows) ||
-            (entry.Fax is null ? entry.ExpectedRows == 0 : entry.ExpectedRows != 0 || !entry.Complete ||
+            (entry.LocalOnly ? entry.ExpectedRows != 0 || !entry.Complete || entry.Fax is not null : entry.Fax is null ? entry.ExpectedRows == 0 : entry.ExpectedRows != 0 || !entry.Complete ||
                 entry.Fax.MailIntentId != entry.IntentId || entry.Fax.ActorId != entry.ActorId || entry.Fax.FaxId <= 0 || entry.Fax.FaxVersion == Guid.Empty) ||
             entry.Rows.Any(row => row is null || row.IntentId != entry.IntentId || row.ActorId != entry.ActorId || row.ItemId == Guid.Empty ||
                 row.LogEmailId <= 0 || row.RecipientIndex is < 0 or >= 100) ||

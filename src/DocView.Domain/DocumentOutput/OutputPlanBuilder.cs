@@ -9,6 +9,12 @@ namespace DocView.Domain;
 /// repairs a raw name, renders, audits, or authorizes actual release. Work is linear in retained metadata.</remarks>
 public static class OutputPlanBuilder
 {
+    /// <summary>Creates only an explicitly confirmed body-only Email plan; Disk and image-release rights are unaffected.</summary>
+    public static OutputPlanResult BuildConfirmedBodyOnlyEmail(OutputSelection selection) =>
+        selection is { Transport: OutputTransport.Email, RawReason: not null } && !selection.Items.IsDefault &&
+        selection.Items.Length <= MaximumItems && selection.Items.All(x => x is { IsSelected: false })
+            ? OutputPlanResult.Success(new(OutputTransport.Email, selection.RawReason, []))
+            : OutputPlanResult.Refuse(OutputPlanStatus.InvalidSelection, OutputPlanIssue.InvalidShape);
     /// <summary>Technical draft image/document slot reservation, not a legacy business maximum.</summary>
     public const int MaximumItems = 10000;
     /// <summary>Aggregate page/inspection/selected-ID reservation, shared with the existing editing graph.</summary>

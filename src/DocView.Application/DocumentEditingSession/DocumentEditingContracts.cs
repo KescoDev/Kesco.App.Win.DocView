@@ -176,6 +176,8 @@ public sealed record DocumentEditingViewSnapshot(DocumentEditingSnapshot Graph, 
 public sealed record EditingRequestResult(EditingRequestOutcome Outcome, DocumentEditingViewSnapshot? State = null, string? Error = null,
     long StateVersion = 0, EditingRenderedPage? Rendered = null, EditingPreparedOutput? Prepared = null)
 {
+    /// <summary>Independent exact editor output-copy source, transferred only to an explicit output consumer.</summary>
+    public EditingOutputCopyCapture? OutputCopy { get; init; }
     /// <summary>Bounded thumbnail admission facts; private completion only, never graph notifications.</summary>
     public EditingThumbnailFailure? ThumbnailFailure { get; init; }
     /// <summary>Complete private metadata-only group read; null means unavailable/unrequested, never an empty successful catalog.</summary>

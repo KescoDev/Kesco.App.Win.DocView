@@ -133,5 +133,12 @@ internal sealed partial class DocumentEditorSurface
             var import = new MenuItem { Header = "Добавить страницы…", Command = Local(ImportAsync, () => Current() && editor.CanEdit) };
             AutomationProperties.SetAutomationId(import, "Editor.Menu.Import"); rows.Items.Add(import);
         }
+        if (outputCopy)
+        {
+            var forbidden = new HashSet<string> { "Editor.Menu.Crop", "Editor.Menu.Uncrop", "Editor.Menu.FlipHorizontal", "Editor.Menu.FlipVertical",
+                "Editor.Menu.Delete", "Editor.Menu.Restore", "Editor.Menu.Import", "Editor.Prepare" };
+            foreach (var target in new[] { menu, rows })
+                foreach (var item in target.Items.OfType<MenuItem>().Where(x => forbidden.Contains(AutomationProperties.GetAutomationId(x))).ToArray()) target.Items.Remove(item);
+        }
     }
 }

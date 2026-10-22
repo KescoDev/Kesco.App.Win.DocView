@@ -20,7 +20,9 @@ public sealed partial class EwsMailboxClient
             return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Denied);
         if (draft.ReplyItemId is not null && (!options.AllowResponses || authorizeResponse is null || draft.ResponseContext is null))
             return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
-        if (preparation.Attachments.IsDefaultOrEmpty || preparation.Attachments.Length > 100 ||
+        bool confirmedEmpty = !preparation.Attachments.IsDefault && preparation.Attachments.IsEmpty && draft.ConfirmedWithoutAttachments &&
+            preparation.Preparation.Plan.Items.IsEmpty && !draft.Attachments.Items.Any(x => x.IsSelected);
+        if (preparation.Attachments.IsDefault || preparation.Attachments.IsEmpty && !confirmedEmpty || preparation.Attachments.Length > 100 ||
             preparation.Attachments.Any(x => x.Length is <= 0 or > 128 * 1024 * 1024L) ||
             preparation.Attachments.Sum(x => x.Length) > 512 * 1024 * 1024L)
             return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Capacity);
@@ -117,7 +119,7 @@ public sealed partial class EwsMailboxClient
         await writer.WriteStartElementAsync("t", "Message", T.NamespaceName).ConfigureAwait(false);
         await new XElement(T + "Subject", draft.Subject).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "Body", new XAttribute("BodyType", "HTML"), draft.HtmlBody).WriteToAsync(writer, token).ConfigureAwait(false);
-        await WriteAttachmentsAsync(writer, preparation, "t", T.NamespaceName, token).ConfigureAwait(false);
+        if (!preparation.Attachments.IsEmpty) await WriteAttachmentsAsync(writer, preparation, "t", T.NamespaceName, token).ConfigureAwait(false);
         await new XElement(T + "ExtendedProperty", UidField(), new XElement(T + "Value", draft.IntentId.ToString())).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "From", Mailbox(draft.Sender)).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "ToRecipients", draft.Recipients.Select(Mailbox)).WriteToAsync(writer, token).ConfigureAwait(false);

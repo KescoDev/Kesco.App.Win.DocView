@@ -416,19 +416,36 @@ internal static partial class Program
         LocalImageOutputWindow CreateLocalOutput(System.Windows.Window owner)
         {
             LocalImageOutputWindow? window = null;
-            var desktop = new LocalImageOutputDesktop(() => window ?? owner, copyReader, logging);
-            var outputModel = new LocalImageDiskOutputViewModel(desktop.Output, desktop, logging.CreateLogger<LocalImageDiskOutputViewModel>());
-            window = new(outputModel, logging.CreateLogger<LocalImageOutputWindow>()) { Owner = owner };
+            var release = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database!), new SqlDocumentReleaseReasonProjector(database!),
+                new SqlArchiveDownloadAuditWriter(database!), logging.CreateLogger<DocumentReleaseAdmission>());
+            var workspace = new ImageOutputWorkspace(editingRuntime!.Artifacts, contentReader, propertyService!, release, sqlCatalog!,
+                main!.NativeFeatureActor, Environment.MachineName, logging);
+            var outputModel = new ImageOutputViewModel(OutputTransport.Download, workspace, logging, initialize: async token =>
+            {
+                if (main.CaptureLocalOutput() is { } local)
+                {
+                    var captured = await local.Editor.CaptureOutputCopyAsync(false, token);
+                    await workspace.AddLocalCaptureAsync(captured, Path.GetFileName(local.Path), local.Provenance, token); return;
+                }
+                var path = CancellableEditorFilePicker.Select(window ?? owner, token, "Выбрать изображение с диска");
+                if (path is null) return;
+                using var registration = editingRuntime.Artifacts.RegisterImport(path);
+                await workspace.AddLocalAsync(registration.Selection, Path.GetFileName(path), OutputLocalProvenance.ImageFolder, token);
+            }, allowLocalFiles: true);
+            window = new(outputModel, logging) { Owner = owner, RegisterFile = editingRuntime.Artifacts.RegisterImport,
+                ChooseDocument = (parent, token) => searchWorkflow.ChooseScopedAsync(parent, main.NativeFeatureActor, "", token) };
             return window;
         }
         ArchiveImageOutputWindow CreateArchiveOutput(System.Windows.Window owner, DocumentReadContext origin, int[] ids, int? image, int actor)
         {
             var release = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database!), new SqlDocumentReleaseReasonProjector(database!),
                 new SqlArchiveDownloadAuditWriter(database!), logging.CreateLogger<DocumentReleaseAdmission>());
-            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, release, actor, Environment.MachineName,
-                sqlCatalog, logger: logging.CreateLogger<DiskOutputWorkflow>());
-            var outputModel = new ArchiveImageDiskOutputViewModel(output, origin, [.. ids], image, logging.CreateLogger<ArchiveImageDiskOutputViewModel>());
-            return new(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>()) { Owner = owner };
+            var output = new ImageOutputWorkspace(editingRuntime!.Artifacts, contentReader, propertyService!, release, sqlCatalog!, actor, Environment.MachineName, logging,
+                stampReader: new SqlDocumentStampOverlayReader(database!));
+            var outputModel = new ImageOutputViewModel(OutputTransport.Download, output, logging,
+                initialize: token => output.AddArchiveAsync(origin, [.. ids], image, OutputTransport.Download, token));
+            return new(outputModel, logging) { Owner = owner,
+                ChooseDocument = (parent, token) => searchWorkflow.ChooseScopedAsync(parent, actor, "", token) };
         }
         var nativeSave = database is null ? null : new NativeDocumentSaveDesktop(database, sqlCatalog!, catalogBrowser,
             editingRuntime!, logging, actor => new DocumentSaveNativeActions(actor, work, propertyService!,
@@ -652,13 +669,15 @@ internal static partial class Program
         };
         if (database is not null && Environment.GetEnvironmentVariable("DOCVIEW_EWS_ENABLED") == "1")
         {
-            var mail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
+            var mail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging, roles!.Persons,
+                (owner, actor, token) => searchWorkflow.ChooseScopedAsync(owner, actor, "", token), webLookup.ChoosePersonsAsync);
             nativeFeatures = (nativeFeatures ?? new()) with
             {
                 NativeMail = (owner, origin, image, response, token) => mail.CreateComposerAsync(owner, origin, image,
                     main!.NativeFeatureActor, response, token),
                 NativeMailSelection = (owner, origin, ids, image, token) => mail.CreateSelectionComposerAsync(owner, origin, ids, image,
                     main!.NativeFeatureActor, token),
+                NativeLocalMail = (owner, capture, name, provenance, token) => mail.CreateLocalComposerAsync(owner, capture, name, provenance, main!.NativeFeatureActor, token),
                 NativeMailHistory = (owner, origin, image, token) => mail.CreateHistoryAsync(owner, origin, image, main!.NativeFeatureActor,
                     (response, cancellation) => { cancellation.ThrowIfCancellationRequested(); return main!.OpenNativeMailResponseAsync(origin, image, response); }, token)
             };
@@ -723,12 +742,14 @@ internal static partial class Program
             var preparation = new EditingDownloadPreparation(capture.Source, capture.Selection);
             var admission = new DocumentReleaseAdmission(new SqlDocumentReleaseRightsReader(database), new SqlDocumentReleaseReasonProjector(database),
                 new SqlArchiveDownloadAuditWriter(database), logging.CreateLogger<DocumentReleaseAdmission>());
-            var output = new ArchiveImageDiskOutput(editingRuntime!.Artifacts, contentReader, propertyService!, admission,
-                baseline.Properties.ActorId, Environment.MachineName, editing: preparation, editingOwners: editingRuntime.Owners,
-                logger: logging.CreateLogger<DiskOutputWorkflow>());
-            var outputModel = new ArchiveImageDiskOutputViewModel(output, baseline.Origin, [baseline.Image.DocumentId], baseline.Image.ImageId,
-                logging.CreateLogger<ArchiveImageDiskOutputViewModel>(), allowRelated: false);
-            var window = new ArchiveImageOutputWindow(outputModel, logging.CreateLogger<ArchiveImageOutputWindow>())
+            var output = new ImageOutputWorkspace(editingRuntime!.Artifacts, contentReader, propertyService!, admission, sqlCatalog!, baseline.Properties.ActorId,
+                Environment.MachineName, logging);
+            var outputModel = new ImageOutputViewModel(OutputTransport.Download, output, logging, initialize: async cancellation =>
+            {
+                var artifact = await preparation.PrepareAsync(editingRuntime.Owners, cancellation);
+                await output.AddCapturedAsync(baseline, artifact, preparation, () => editor.IsRevisionCurrent(capture.Source.GraphRevision), true, OutputTransport.Download, cancellation);
+            });
+            var window = new ArchiveImageOutputWindow(outputModel, logging)
             { Owner = owner, Title = "Выгрузка текущей редакции" };
             try { await OwnedWindowRequest.ObserveAsync(window, window.ShowAsync(), token); }
             finally { await window.CloseOwnedAsync(); }
@@ -745,7 +766,8 @@ internal static partial class Program
                 { throw new DeliveryRefusalException(DeliveryIssue.SourceChanged); }
                 return new(capture.Source, capture.Selection, transport);
             }
-            var editorMail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging);
+            var editorMail = new NativeMailDesktop(database, editingRuntime!.Artifacts, contentReader, propertyService!, logging, roles!.Persons,
+                (owner, actor, token) => searchWorkflow.ChooseScopedAsync(owner, actor, "", token), webLookup.ChoosePersonsAsync);
             editingRuntime.ConfigureNativeEditorMail(async (owner, editor, selected, token) =>
             {
                 var capture = await CaptureEditorOutputAsync(editor, selected, OutputTransport.Email, token);

@@ -16,7 +16,7 @@ internal sealed partial class NativeMailDesktop
         DocumentEditingOwnerRegistry owners, CancellationToken token)
     {
         int actor = capture.Source.Baseline.Properties.ActorId;
-        EditorOutputFactsOwner? facts = null; EditorMailPreparation? source = null;
+        EditorOutputFactsOwner? facts = null; ImageOutputWorkspace? source = null;
         HttpClient? http = null; EwsMailboxClient? client = null;
         try
         {
@@ -24,13 +24,13 @@ internal sealed partial class NativeMailDesktop
             var audit = new FileMailAuditIntentStore(directory, new SqlMailBusinessAudit(database));
             facts = await EditorOutputFactsOwner.OpenAsync(capture, owners, artifacts, content, properties, Admission(), token,
                 logs.CreateLogger<EditorOutputFactsOwner>());
-            source = new EditorMailPreparation(facts, artifacts, audit, logs.CreateLogger<EditorMailPreparation>());
+            source = new ImageOutputWorkspace(artifacts, content, properties, Admission(), new SqlCatalogStore(database), actor,
+                Environment.MachineName, logs, audit);
+            await source.AddCapturedAsync(capture.Source.Baseline, facts.Artifact, facts, () => capture.IsCurrent,
+                facts.Selection.Items[0].Name.IsMainImage, OutputTransport.Email, token);
             http = EwsMailboxOptions.CreateWindowsClient(); client = Client(http, options, audit);
-            token.ThrowIfCancellationRequested(); var ownedHttp = http; var ownedClient = client;
-            return MailFeatureFactory.CreateComposer(parent, actor, [.. options.SenderAddresses.Select(address => new MailRecipient(address, ""))],
-                [], source.Selection, new FileDeliveryAttemptStore(directory), source,
-                new DiagnosedMailTransport(client, logs.CreateLogger<DiagnosedMailTransport>()),
-                releasePreparation: async () => { await source.DisposeAsync(); await ownedClient.DisposeAsync(); ownedHttp.Dispose(); });
+            token.ThrowIfCancellationRequested();
+            return CreateWorkspaceComposer(parent, source, actor, options, directory, audit, client, http);
         }
         catch
         {

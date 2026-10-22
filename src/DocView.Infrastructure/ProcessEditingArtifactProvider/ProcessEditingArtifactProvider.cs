@@ -124,7 +124,14 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
     }
 
     /// <inheritdoc />
-    public Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token)
+    public Task<IEditingArtifactLease> OpenSourceAsync(DocumentEditingAccess access, CancellationToken token) => OpenArchiveSourceAsync(access, false, token);
+
+    /// <summary>Copies an admitted output-preview source with actual inspected geometry despite stale DB byte/page counts.</summary>
+    /// <remarks>Original origin/image identity remains unchanged. This grants no release authority; the output
+    /// workflow separately rechecks strict current revision/rights before audit or publication.</remarks>
+    public Task<IEditingArtifactLease> OpenOutputSourceAsync(DocumentEditingAccess access, CancellationToken token) => OpenArchiveSourceAsync(access, true, token);
+
+    private Task<IEditingArtifactLease> OpenArchiveSourceAsync(DocumentEditingAccess access, bool compatibleMetadata, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(access);
         return RunPreparationAsync(async ct =>
@@ -158,7 +165,7 @@ public sealed partial class ProcessEditingArtifactProvider : IEditingArtifactPro
                 try
                 {
                     return await PrepareOneAsync(ArchiveImagePath.Resolve(copy.Root, image.ImageId, image.Format), image.Format,
-                    image.Bytes, image.Pages, ct).ConfigureAwait(false);
+                    compatibleMetadata ? null : image.Bytes, compatibleMetadata ? 0 : image.Pages, ct).ConfigureAwait(false);
                 }
                 catch (SourcePreparationFailureException error) when (error.Code == "MissingFile")
                 { logger.LogDebug("Editing source copy absent for image {ImageId} in archive {ArchiveId}", image.ImageId, copy.ArchiveId); }

@@ -8,10 +8,15 @@ internal sealed partial class MainWindow
 {
     private readonly Func<Window, LocalImageOutputWindow>? localOutputFactory;
     private LocalImageOutputWindow? localOutputWindow;
+    /// <summary>Captures the actual local/scanner editor source without rereading or granting archive identity.</summary>
+    internal (string Path, DocumentEditorViewModel Editor, DocView.Domain.OutputLocalProvenance Provenance)? CaptureLocalOutput()
+        => workspace.IsExternalFile && externalFilePath is { } path && externalEditor is { IsClosed: false } editor
+            ? (path, editor, ScannerRootFor(path) is not null ? DocView.Domain.OutputLocalProvenance.ScanFolder : DocView.Domain.OutputLocalProvenance.ImageFolder) : null;
     private readonly Func<Window, DocumentReadContext, int[], int?, int, ArchiveImageOutputWindow>? archiveOutputFactory;
     /// <summary>Captures current-page selected native document IDs and actual source context before any owned read.</summary>
     private Task OpenArchiveOutputAsync()
     {
+        if (!closing && CaptureLocalOutput() is not null) return OpenLocalOutputAsync();
         if (closing || archiveOutputFactory is null || workWindow is not null || catalogDialog is not null ||
             nativeSaveBusy || workspace.ReadContext is not { } context || context is SimulatorDocumentContext || shell.OwnEmployeeId is not > 0)
             return Task.CompletedTask;
