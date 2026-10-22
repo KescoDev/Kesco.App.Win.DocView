@@ -23,7 +23,7 @@ For TIFF, the existing bounded tile path converts the admitted base samples to i
 
 ## Focused proof
 
-Product pin: **`7497e37a`**. Actual Native Release worker/stdin-stdout proof: **9/9 PASS, 0 failed, 12 seconds**, including real generated TIFF/PDF inspection. [Bounded evidence](native-overlays-evidence.json) records test names/outcomes and the actual worker/native-binary identities, without source payloads. The native worker and all referenced dependencies compiled successfully; existing package/nullability/XML-comment warnings remain.
+Initial product pin: **`7497e37a`**, PDF pixel-ownership follow-up: **`3af6073c`**. Initial actual Native Release worker/stdin-stdout proof: **9/9 PASS, 0 failed, 12 seconds**, including real generated TIFF/PDF inspection. After the ownership follow-up, the affected focused set plus its new compaction test passed **6/6, 0 failed, 11 seconds**. [Bounded evidence](native-overlays-evidence.json) records both scopes and the actual worker/imaging/native-binary identities, without source payloads. The native worker and all referenced dependencies compiled successfully; existing package/nullability/XML-comment warnings remain.
 
 Command:
 
@@ -44,6 +44,8 @@ The narrow `NativeExternalOutputTests` set exercises:
 The isolated project is `tools/validation/native-overlays-64/FocusedTests/FocusedTests.csproj`; builds/tests explicitly use `-c Release -p:DocViewTiffBackend=Native`. It uses synthetic local/private artifacts only: no production SQL writes, SMTP, prints, scans or distribution publication.
 
 Output files are inspected while their owned leases are alive and removed through the existing provider/test cleanup after drain. The proof includes exact passthrough hash equality when preparing finished input with no captured raw overlays, independent LibTiff reading of stamped TIFF corners/true edges, and independent PdfPig reading of original PDF text/vector paths, a retained note's normal AP, stamp image presence and archive metadata. PDF glyph/path preservation is checked on a page whose existing Rotate90 and nonzero CropBox precede a further user crop/rotation.
+
+Review identified a lifetime assumption in sharing the immediate raster stamp drawer with a PDF canvas: `SKImage.FromPixels` borrows the short-lived pinned managed buffer, while a retained PDF canvas may serialize later. The follow-up explicitly selects `SKImage.FromPixelCopy` only for PDF. The canvas/document retains native-owned pixels through Close; normal raster preview/TIFF still uses the existing immediate borrowed path. Copied raster pixels are capped at 64 MiB per PDF canvas, with the existing 16 MiB single appearance and 64 MiB cumulative encoded PDF-appearance budget also enforced. The new test forces a blocking compacting GC after the first image is drawn and while the second is decoded, before EndPage/Close, then reads both actual PDF stamp positions. This is an ownership correction, not a claimed reproduced TIFF viewing-line fix.
 
 ## Limits
 

@@ -85,5 +85,68 @@
     ]
   },
   "SourcePayloadIncluded": false,
-  "RasterOrBase64Included": false
+  "RasterOrBase64Included": false,
+  "PdfPixelOwnershipFollowup": {
+    "ProductPin": "3af6073c",
+    "Passed": 6,
+    "Failed": 0,
+    "Tests": [
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.CapturedExternalOutputPreservesRealEdgesReorderAndStoredPlusUserRotation(pdf: True)",
+        "Outcome": "Passed",
+        "Duration": "00:00:01.8454005"
+      },
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.NativePdfExternalOutputRetainsVectorTextAndNoteThroughIntrinsicRotationAndCropBox",
+        "Outcome": "Passed",
+        "Duration": "00:00:01.6720100"
+      },
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.NativePdfOverlayOwnsPixelsAcrossCompactingGcBeforeDocumentClose",
+        "Outcome": "Passed",
+        "Duration": "00:00:01.1853495"
+      },
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.AnnulledExternalOutputSurvivesStampRemoveIndependently(pdf: True)",
+        "Outcome": "Passed",
+        "Duration": "00:00:03.6202565"
+      },
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.AnnulledExternalOutputSurvivesStampRemoveIndependently(pdf: False)",
+        "Outcome": "Passed",
+        "Duration": "00:00:01.2795032"
+      },
+      {
+        "Name": "DocView.Tests.NativeExternalOutputTests.CapturedExternalOutputPreservesRealEdgesReorderAndStoredPlusUserRotation(pdf: False)",
+        "Outcome": "Passed",
+        "Duration": "00:00:01.7328752"
+      }
+    ],
+    "CompactingGcBeforePdfDocumentClose": true,
+    "PdfUsesNativeOwnedPixelCopy": true,
+    "RasterDefaultStillBorrowed": true,
+    "MaximumRetainedPixelBytesPerPdfCanvas": 67108864,
+    "WorkerBinaries": [
+      {
+        "Role": "DocView.Imaging.Worker.exe",
+        "Sha256": "ADF2793AB3FB7AA3F122A3B07C425708648B1BFFDF7C0566C48CDCC6A8AC392A"
+      },
+      {
+        "Role": "DocView.Imaging.Worker.dll",
+        "Sha256": "F8451344A2E58C9EF84E2D7969A7CF1480015A3974C31659D386F553934D4E5F"
+      },
+      {
+        "Role": "DocView.Imaging.dll",
+        "Sha256": "513E5C7BE5CF55D7CC9ED68EB439D8A2BCDBC8BB3F15FB4E4A7FC2F02D904FA6"
+      },
+      {
+        "Role": "DocView.Imaging.Rasterization.dll",
+        "Sha256": "EB61DCE03D7B2D55FD81BB18CFF0642ADFE9963E681E03181ACB11FE07B16B31"
+      },
+      {
+        "Role": "DocView.Tiff.Native.dll",
+        "Sha256": "D16D04AE315F9CD079C17019F9E3114EA09A434DCF6E21F253CBD6CDFB90C9C3"
+      }
+    ]
+  }
 }
