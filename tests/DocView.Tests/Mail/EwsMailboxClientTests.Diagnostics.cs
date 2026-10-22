@@ -17,7 +17,9 @@ public sealed partial class EwsMailboxClientTests
     [InlineData("lost")]
     public async Task CommonJournalDistinguishesHttpProtocolAndLostDispatchWithoutLeakingProviderContent(string fault)
     {
-        using var directory = new LoggingTests.TemporaryLogs(); await using var sink = new JsonFileLoggerProvider(directory.Path);
+        using var directory = new LoggingTests.TemporaryLogs();
+        await using var sink = new JsonFileLoggerProvider(new DocViewLoggingOptions
+        { Directory = directory.Path, DisableAnonymization = false });
         using var factory = new LoggerFactory([sink]); var draft = MailWorkflowTests.Draft(); var wire = new Wire(draft.IntentId);
         switch (fault)
         {
