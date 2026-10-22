@@ -4,7 +4,7 @@ using DocView.Imaging.Contracts;
 
 namespace DocView.Tests.Imaging.TiffBackends;
 
-public sealed class TiffCoverageTests
+public sealed partial class TiffCoverageTests
 {
     [Theory]
     [InlineData(1, false, false)]

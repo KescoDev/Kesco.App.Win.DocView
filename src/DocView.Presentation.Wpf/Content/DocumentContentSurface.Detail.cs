@@ -13,6 +13,7 @@ internal sealed partial class DocumentContentSurface
     private readonly Canvas sourceDetailLayer = new() { IsHitTestVisible = false };
     private readonly Image sourceDetailImage = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private PageFrame? displayedDetail;
+    private DetailPublicationDiagnostics.EdgeGeometryState? detailEdgeGeometry;
     private DispatcherOperation? detailMeasure;
     internal void ResizeStateChanged(bool deferred)
     { if (deferred) { detailMeasure?.Abort(); detailMeasure = null; } else QueueSourceDetail(); }
@@ -44,6 +45,7 @@ internal sealed partial class DocumentContentSurface
             {
                 var bitmap = BitmapSource.Create(detail.Width, detail.Height, 96, 96, PixelFormats.Bgra32, null, detail.Pixels, detail.Width * 4);
                 bitmap.Freeze(); sourceDetailImage.Source = AnnulledPageImage.Apply(detail, bitmap);
+                DetailPublicationDiagnostics.WriteEdges(logger, "Detail", detail, (BitmapSource)sourceDetailImage.Source);
                 if (viewport is not null) DetailPublicationDiagnostics.Write(logger, "Main", new
                 { preview.SelectedVariant, preview.PageIndex, preview.QuarterTurns, preview.DetailGeneration, detail.SourceGeometry, detail.SourceEvidence },
                     bitmap, viewport, VisualTreeHelper.GetDpi(this), preview.DetailGeneration,
@@ -55,6 +57,9 @@ internal sealed partial class DocumentContentSurface
             sourceDetailLayer.Width = page.Width; sourceDetailLayer.Height = page.Width * frame.Height / frame.Width;
             sourceDetailImage.Width = viewport.Placement.Width; sourceDetailImage.Height = viewport.Placement.Height;
             Canvas.SetLeft(sourceDetailImage, viewport.Placement.X); Canvas.SetTop(sourceDetailImage, viewport.Placement.Y);
+            if (detail is not null && sourceDetailImage.Source is BitmapSource bitmap)
+                DetailPublicationDiagnostics.WriteEdgeGeometry(logger, "Detail", detail, bitmap, VisualTreeHelper.GetDpi(this),
+                    viewport.Placement.Width, viewport.Placement.Height, viewport, ref detailEdgeGeometry);
         }
         else { sourceDetailLayer.Width = 0; sourceDetailLayer.Height = 0; }
     }

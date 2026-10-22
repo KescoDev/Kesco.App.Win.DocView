@@ -101,6 +101,7 @@ internal static class Program
                 reply = new(0, 0, 0, 0, code, 0) { Failure = detail };
             }
             reply = reply with { SourceGeneration = sourceGeneration };
+            if (frame is not null) measurement.CaptureTransportFrame(frame);
             // Identity is probed separately if DLL loading itself failed; never mask a finite DecodeFailed reply.
             try { reply = reply with { TiffDiagnostics = measurement.Snapshot() }; }
             catch when (reply.Error is not null) { /* A missing codec must not mask the original refusal. */ }

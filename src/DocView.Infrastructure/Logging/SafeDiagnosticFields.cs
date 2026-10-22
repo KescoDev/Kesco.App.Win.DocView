@@ -18,6 +18,8 @@ internal static class SafeDiagnosticFields
         "ElapsedMs","CodecMs","LifetimeSeconds","CacheBytes","CacheEntries","RetentionDays","MissingContentCount","SignatureWithoutFormCount",
         "PeakWorkingSetBytes","PeakCommittedBytes","CpuMs","Bytes","Pages","RowCount",
         "StartTick","DurationTicks","Frequency",
+        "Stride","HorizontalSamples","VerticalSamples","TopDark","BottomDark","LeftDark","RightDark","MinimumAlpha","MaximumAlpha",
+        "TopObserved","BottomObserved","LeftObserved","RightObserved",
         "ActiveCount","PageCount","AdapterCount","FileBytes","Magic","FirstIfd","SelectedIfd","EntryCount","CapturedEntries","OmittedEntries",
         "TagId","TagType","TagCount","ValueOrOffset","ParserOffset","RemainingBytes","RecordKind","DescriptorBytes","DataBytes","ParsedRecords",
         "CodePage","EncodedFieldBytes","NativeAbi","Expected","Actual","MarkOrdinal","MarkKind","HResult",
@@ -28,9 +30,9 @@ internal static class SafeDiagnosticFields
     private static readonly HashSet<string> Flags = new(StringComparer.OrdinalIgnoreCase)
     {"Enabled","Matches","Reconcile","Degraded","SizeRolling","DebugConsole","ConsoleAvailable","MetricsAvailable",
      "IsWrite","DispatchAttempted","Closing","AllowClose","Cancelled","BigTiff","Truncated","Owned",
-     "SourceEvidencePresent","SourceGeometryPresent","StampViewPresent","InternalMark"}; // Closed lifecycle flags, never settings or parameter contents.
+     "SourceEvidencePresent","SourceGeometryPresent","StampViewPresent","InternalMark","Complete"}; // Closed lifecycle flags, never settings or parameter contents.
     private static readonly HashSet<string> Ids = new(StringComparer.OrdinalIgnoreCase)
-    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId","ConnectionIdentity","OwnerId","ScopeId","WorkerOperationId"}; // Opaque GUIDs, never credentials.
+    {"OperationId","DatabaseOperationId","ClientConnectionId","ReportId","SessionId","ItemId","RequestId","CommandId","ParentId","LifecycleId","ConnectionIdentity","OwnerId","ScopeId","WorkerOperationId","SourceGeneration"}; // Opaque GUIDs, never credentials.
     private static readonly HashSet<string> Codes = new(StringComparer.OrdinalIgnoreCase)
     {"Operation","Provider","Query","Outcome","IssueCode","Version","ExceptionType","ExceptionTypeName","ErrorType","Action","Command","Kind","Availability","MinimumLevel","Mode","Status","Step","CacheOutcome","DatabaseKey","FailureKind","CommandType","Stage","DiagnosticFingerprint","Phase","ConnectionStatus"};
     private static readonly Regex Code = new(@"\A[A-Za-z0-9_.+`-]{1,160}\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);

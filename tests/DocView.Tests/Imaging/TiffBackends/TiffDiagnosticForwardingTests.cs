@@ -8,6 +8,26 @@ namespace DocView.Tests;
 public sealed class TiffDiagnosticForwardingTests
 {
     [Fact]
+    public async Task PerimeterObservationsReachProtectedLogWithoutRasterOrPath()
+    {
+        using var directory = new LoggingTests.TemporaryLogs();
+        await using var provider = new JsonFileLoggerProvider(new DocViewLoggingOptions
+        { Directory = directory.Path, DisableAnonymization = false, Levels = new Dictionary<string, LogLevel> { ["Default"] = LogLevel.Debug } });
+        Guid generation = Guid.NewGuid();
+        var edges = new FrameEdgeAccumulator(43, 31, 172); edges.Observe(0, 0, 43, 31, (_, _) => 0xff000000);
+        var diagnostic = new TiffRequestDiagnostics(1, Guid.NewGuid().ToString("N"), 10_000_000,
+            new("Native", "test", 1, true, []), [], [])
+        { Edges = new(generation, 2, 1, new(0, 0, 43, 31), "Exact", false, [new("DecodedSourceRgba", edges.Snapshot())]) };
+        TiffDiagnosticLogging.Write(provider.CreateLogger("EdgeForwarding"), diagnostic);
+        await provider.DisposeAsync();
+        using var line = JsonDocument.Parse(Assert.Single(directory.Lines, value => value.Contains("TIFF edge aggregate", StringComparison.Ordinal)));
+        var fields = line.RootElement.GetProperty("Properties");
+        Assert.Equal(generation, fields.GetProperty("SourceGeneration").GetGuid());
+        Assert.Equal(43, fields.GetProperty("BottomDark").GetInt32()); Assert.Equal(31, fields.GetProperty("RightObserved").GetInt32());
+        Assert.True(fields.GetProperty("Complete").GetBoolean());
+        Assert.DoesNotContain(directory.Lines, value => value.Contains("base64", StringComparison.OrdinalIgnoreCase) || value.Contains("FilePath", StringComparison.Ordinal));
+    }
+    [Fact]
     public async Task FailurePassportReachesProtectedInformationJsonAsScalarsWithoutDocumentPayload()
     {
         using var directory = new LoggingTests.TemporaryLogs();

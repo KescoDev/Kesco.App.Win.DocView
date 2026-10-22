@@ -38,6 +38,15 @@ internal static class TiffDiagnosticLogging
             }
         }
         if (!logger.IsEnabled(LogLevel.Debug)) return;
+        if (diagnostics.Edges is { } edges)
+        {
+            if (edges.Stages.Length > 8 || edges.PageIndex < 0 || edges.QuarterTurns is < 0 or > 3)
+                throw new InvalidDataException("Invalid bounded edge capture.");
+            logger.LogDebug("TIFF edge context {WorkerOperationId}: source {SourceGeneration}, page {PageIndex}, rotation {Number}, {Mode}, annotations {Enabled}, truncated {Truncated}, ROI x {Offset}, y {State}, {Width}x{Height}",
+                Guid.ParseExact(diagnostics.OperationId, "N"), edges.SourceGeneration, edges.PageIndex, edges.QuarterTurns,
+                edges.Resampling, edges.SeparateAnnotations, edges.Truncated, edges.Region.X, edges.Region.Y, edges.Region.Width, edges.Region.Height);
+            foreach (var stage in edges.Stages) Edge(logger, stage.Stage, stage.Samples, edges.SourceGeneration, edges.PageIndex, Guid.ParseExact(diagnostics.OperationId, "N"));
+        }
         // Primitive bounded projections survive the existing protected file policy. The
         // worker CommandId joins these stages to the parent's inherited RequestId/OperationId.
         foreach (var stage in diagnostics.Stages)
@@ -83,6 +92,30 @@ internal static class TiffDiagnosticLogging
             logger.LogWarning(new EventId(2117, "SourceFramingIdentity"),
                 "Source refusal identity: Wang header {WangHeader}, integer width {WangIntegerWidth}, object {SourceObjectKind}, OS code {NativeErrorCode}",
                 failure.WangHeader, failure.WangIntegerWidth, failure.SourceObjectKind, failure.HResult is { } code ? code & 65535 : null);
+    }
+    internal static void ReceivedFrame(ILogger logger, PageReply reply, byte[] pixels, string stage = "IpcRead")
+    {
+        if (Environment.GetEnvironmentVariable("DOCVIEW_TIFF_EDGE_DIAGNOSTICS") != "1" || !logger.IsEnabled(LogLevel.Debug) || reply.TiffDiagnostics?.Edges is not { } context) return;
+        Edge(logger, stage, FrameEdgeSampling.Capture(pixels, reply.Width, reply.Height), reply.SourceGeneration,
+            context.PageIndex, Guid.ParseExact(reply.TiffDiagnostics.OperationId, "N"));
+    }
+    internal static void ComposedFrame(ILogger logger, PageFrame frame, byte[] pixels)
+    {
+        if (Environment.GetEnvironmentVariable("DOCVIEW_TIFF_EDGE_DIAGNOSTICS") != "1" || !logger.IsEnabled(LogLevel.Debug) || frame.SourceGeometry?.Space != "Pixels") return;
+        Edge(logger, "AfterDbStampComposition", FrameEdgeSampling.Capture(pixels, frame.Width, frame.Height), frame.SourceGeneration,
+            frame.SourceGeometry.PageIndex, Guid.Empty);
+    }
+    private static void Edge(ILogger logger, string stage, FrameEdgeSummary edge, Guid generation, int page, Guid worker)
+    {
+        if (stage.Length > 64 || edge.Width < 1 || edge.Height < 1 || edge.HorizontalSamples is < 1 or > 128 || edge.VerticalSamples is < 1 or > 128 ||
+            edge.TopObserved < 0 || edge.TopObserved > edge.HorizontalSamples || edge.BottomObserved < 0 || edge.BottomObserved > edge.HorizontalSamples ||
+            edge.LeftObserved < 0 || edge.LeftObserved > edge.VerticalSamples || edge.RightObserved < 0 || edge.RightObserved > edge.VerticalSamples ||
+            edge.TopDark < 0 || edge.TopDark > edge.TopObserved || edge.BottomDark < 0 || edge.BottomDark > edge.BottomObserved ||
+            edge.LeftDark < 0 || edge.LeftDark > edge.LeftObserved || edge.RightDark < 0 || edge.RightDark > edge.RightObserved ||
+            edge.MinimumAlpha is < -1 or > 255 || edge.MaximumAlpha is < -1 or > 255) throw new InvalidDataException("Invalid edge aggregate.");
+        logger.LogDebug("TIFF edge aggregate {WorkerOperationId}: {Stage}, source {SourceGeneration}, page {PageIndex}, {Width}x{Height}, stride {Stride}, selected {HorizontalSamples}/{VerticalSamples}, observed {TopObserved}/{BottomObserved}/{LeftObserved}/{RightObserved}, dark {TopDark}/{BottomDark}/{LeftDark}/{RightDark}, alpha {MinimumAlpha}..{MaximumAlpha}, complete {Complete}",
+            worker, stage, generation, page, edge.Width, edge.Height, edge.Stride, edge.HorizontalSamples, edge.VerticalSamples,
+            edge.TopObserved, edge.BottomObserved, edge.LeftObserved, edge.RightObserved, edge.TopDark, edge.BottomDark, edge.LeftDark, edge.RightDark, edge.MinimumAlpha, edge.MaximumAlpha, edge.Complete);
     }
     internal static void BinaryIdentity(ILogger logger, string executable)
     {

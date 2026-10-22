@@ -351,6 +351,7 @@ public sealed partial class ProcessPageRenderer(string executable, ILogger<Proce
                 logger.LogInformation("Page decoded: image {ImageId}, page {PageIndex}, {Width}x{Height}, codec {CodecMs} ms, total {ElapsedMs} ms",
                     imageId, request.PageIndex, reply.Width, reply.Height, reply.DecodeMilliseconds, watch.ElapsedMilliseconds);
                 TiffDiagnosticLogging.Write(logger, reply.TiffDiagnostics);
+                TiffDiagnosticLogging.ReceivedFrame(logger, reply, pixels);
                 if (reply.PdfDiagnostics is { } pdf)
                 {
                     pdf.Validate();

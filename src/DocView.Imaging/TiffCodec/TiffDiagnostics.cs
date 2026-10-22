@@ -15,6 +15,31 @@ public sealed class TiffDiagnostics : IDisposable
     private int directCalls, droppedCalls;
     private int libraryDepth;
     private TiffStructureDiagnostic? structure;
+    private readonly bool captureEdges = Environment.GetEnvironmentVariable("DOCVIEW_TIFF_EDGE_DIAGNOSTICS") == "1";
+    private TiffEdgeCapture? edges;
+    private FrameEdgeAccumulator? sourceEdges;
+    internal static bool CaptureEdges => current?.captureEdges == true;
+    internal static void EdgeContext(PageRequest request, PageRenderRegion region, string resampling, bool separateAnnotations)
+    {
+        if (current is { captureEdges: true } owner)
+            owner.edges = new(request.Snapshot?.Generation ?? Guid.Empty, request.PageIndex, request.QuarterTurns,
+                region, resampling, separateAnnotations, []);
+    }
+    internal static void EdgeStage(string stage, byte[] pixels, int width, int height)
+    {
+        if (current is not { captureEdges: true, edges: { } context } owner || context.Stages.Length >= 7) return;
+        owner.edges = context with { Stages = [.. context.Stages, new(stage, FrameEdgeSampling.Capture(pixels, width, height))] };
+    }
+    internal static void EdgeResampling(string mode)
+    { if (current is { edges: { } context } owner) owner.edges = context with { Resampling = mode }; }
+    /// <summary>Records the final worker buffer in the existing optional diagnostics immediately before transport.</summary>
+    public void CaptureTransportFrame(PageFrame frame) => EdgeStage("IpcWrite", frame.Pixels, frame.Width, frame.Height);
+    internal static void BeginSourceEdges(int width, int height, int stride)
+    {
+        if (current is { captureEdges: true } owner) owner.sourceEdges = new(width, height, stride);
+    }
+    internal static void ObserveSourceBlock(int x, int y, int width, int height, Func<int, int, uint> pixel) =>
+        current?.sourceEdges?.Observe(x, y, width, height, pixel);
     internal static void CaptureStructure(Stream source, int pageIndex, long? directory = null)
     { if (current is { } owner) owner.structure = TiffStructureReader.Read(source, pageIndex, directory); }
     private long libraryFirstStart, libraryRootStart, libraryUnionTicks;
@@ -43,13 +68,17 @@ public sealed class TiffDiagnostics : IDisposable
         var result = new TiffRequestDiagnostics(1, operationId, Stopwatch.Frequency, identity, measured.ToArray(), missing.ToArray())
         {
             Structure = structure,
+            Edges = edges is { } capture && sourceEdges is { } samples ? capture with
+                { Stages = [new("DecodedSourceRgba", samples.Snapshot()), .. capture.Stages] } : edges,
             LibraryCalls = libraryCalls is null ? null : new("Stopwatch", libraryCalls.ToArray(), directCalls, droppedCalls,
                 droppedCalls == 0, "SelectedTiffApiUntilSnapshotIncludingIoCallbacks.NotWholeAction")
         };
         // Share the existing 8 KiB reply with failure/geometry fields; optional capture never breaks IPC.
         while (System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result).Length > 4096)
         {
-            if (result.LibraryCalls is { Intervals.Length: > 0 } calls)
+            if (result.Edges is { } edgeCapture)
+                result = result with { Edges = edgeCapture.Stages.Length > 0 ? edgeCapture with { Stages = edgeCapture.Stages[..^1], Truncated = true } : null };
+            else if (result.LibraryCalls is { Intervals.Length: > 0 } calls)
                 result = result with { LibraryCalls = calls with { Intervals = calls.Intervals[..^1], DroppedEvents = calls.DroppedEvents + 1, Complete = false } };
             else if (result.Structure is { Tags.Length: > 0 } passport)
                 result = result with { Structure = passport with { Tags = passport.Tags[..^1], CapturedEntries = passport.CapturedEntries - 1,

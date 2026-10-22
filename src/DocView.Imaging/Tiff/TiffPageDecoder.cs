@@ -92,6 +92,9 @@ internal static class TiffPageDecoder
             byte gray = monochrome.MonochromePixel(x, y, request.Color, CancellationToken.None);
             return unchecked((int)(0xff000000u | (uint)gray * 0x010101u));
         }
+        TiffDiagnostics.EdgeContext(request, region, coverage is not null ? "AreaCoverageCandidate" :
+            rawWidth == sourceWidth && rawHeight == sourceHeight ? "Exact" : "Bilinear", annotations is not null);
+        if (TiffDiagnostics.CaptureEdges) TiffDiagnostics.BeginSourceEdges(width, height, file.ScanlineSize());
         // Decode in source row order even for a rotated view: column traversal repeatedly decompresses strips.
         bool areaRendered = false;
         if (coverage is not null)
@@ -100,8 +103,20 @@ internal static class TiffPageDecoder
             var area = new GrayAreaCoverage(sourceX, sourceY, sourceWidth, sourceHeight, rawWidth, rawHeight);
             try
             {
-                coverage.VisitBlocks(sourceX, sourceY, sourceWidth, sourceHeight,
-                    coverage.Channels == 3 ? area.AddRgbBlock : area.AddBlock, CancellationToken.None);
+                coverage.VisitBlocks(sourceX, sourceY, sourceWidth, sourceHeight, (bytes, x, y, bw, bh, stride, bits, msb, invert) =>
+                {
+                    if (TiffDiagnostics.CaptureEdges)
+                        TiffDiagnostics.ObserveSourceBlock(x, y, bw, bh, (px, py) =>
+                        {
+                            int offset = py * stride;
+                            if (coverage.Channels == 3) return 0xff000000u | (uint)(bytes[offset + px * 3] | bytes[offset + px * 3 + 1] << 8 | bytes[offset + px * 3 + 2] << 16);
+                            int gray = bits == 8 ? bytes[offset + px] : ((bytes[offset + px / 8] >> (msb ? 7 - px % 8 : px % 8)) & 1) * 255;
+                            if (invert) gray = 255 - gray;
+                            return 0xff000000u | (uint)gray * 0x010101u;
+                        });
+                    if (coverage.Channels == 3) area.AddRgbBlock(bytes, x, y, bw, bh, stride, bits, msb, invert);
+                    else area.AddBlock(bytes, x, y, bw, bh, stride, bits, msb, invert);
+                }, CancellationToken.None);
                 area.CopyTo(pixels); areaRendered = true;
             }
             catch (InvalidDataException) when (coverage.Channels == 3)
@@ -155,6 +170,9 @@ internal static class TiffPageDecoder
                 }
             }
         }
+        TiffDiagnostics.EdgeResampling(areaRendered ? coverage!.Channels == 3 ? "RgbAreaCoverage" : "GrayAreaCoverage" :
+            rawWidth == sourceWidth && rawHeight == sourceHeight ? "Exact" : "Bilinear");
+        TiffDiagnostics.EdgeStage(areaRendered ? "AreaCoverageBase" : "SampledBase", pixels, rawWidth, rawHeight);
         if (orientation != 1 || request.QuarterTurns != 0 || region.FlipX || region.FlipY)
         {
             if (accelerator?.TryTransform(pixels, rawWidth, rawHeight, orientation, request.QuarterTurns, region.FlipX, region.FlipY, out var accelerated) == true)
@@ -186,6 +204,7 @@ internal static class TiffPageDecoder
             }
         }
         var frame = new PageFrame(count, size.Width, size.Height, pixels, 0);
+        TiffDiagnostics.EdgeStage("TransformedBase", pixels, frame.Width, frame.Height);
         if (annotations is not null)
         {
             using var annotationTiming = TiffDiagnostics.Measure("AnnotationComposition", inclusive: true);
@@ -200,6 +219,7 @@ internal static class TiffPageDecoder
                 Dpi(TiffTag.XRESOLUTION), Dpi(TiffTag.YRESOLUTION));
             annotationRasterizer!.Draw(frame, viewport, WangAnnotationRasterSource.Layers(annotations, visible, preview, width, height, CancellationToken.None), CancellationToken.None);
         }
+        TiffDiagnostics.EdgeStage("SeparateAnnotations", pixels, frame.Width, frame.Height);
         return frame with { HasMissingRasterBlocks = monochrome?.HasMissingRasterBlocks == true || coverage?.HasMissingRasterBlocks == true || blocks?.HasMissingRasterBlocks == true,
             StampView = StampPageViewFactory.Tiff(file, orientation, width, height, request, frame),
             SourceGeometry = new(orientedWidth, orientedHeight, "Pixels", request.PageIndex, request.QuarterTurns) };
@@ -269,6 +289,10 @@ internal static class TiffPageDecoder
                 if (!ok && !tiled && compatibility?.RecoverShortRgbStrip(key.Y, data, actualHeight) == true)
                 { ok = true; HasMissingRasterBlocks = true; }
                 if (!ok) throw PageReadFailure.Invalid("TiffRaster", "BlockDecodeRejected");
+                if (TiffDiagnostics.CaptureEdges)
+                    TiffDiagnostics.ObserveSourceBlock(key.X * blockWidth, key.Y * blockHeight,
+                        Math.Min(blockWidth, width - key.X * blockWidth), Math.Min(blockHeight, height - key.Y * blockHeight),
+                        (px, py) => unchecked((uint)data[(actualHeight - 1 - py) * blockWidth + px]));
                 block = (data, 0); bytes += required;
             }
             cache[key] = (block.Pixels, ++clock);

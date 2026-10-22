@@ -57,6 +57,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
     private readonly DocumentEditorEntryViewModel? editingEntry;
     private readonly DocumentStampEntryViewModel? stamps;
     private PageFrame? displayed;
+    private DetailPublicationDiagnostics.EdgeGeometryState? edgeGeometry;
     private IReadOnlyList<DocumentVariantChoice>? displayedVariants;
     private DispatcherOperation? restoreScroll;
     private bool updating, closing, capturingScroll;
@@ -329,6 +330,7 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
                 {
                     var bitmap = BitmapSource.Create(frame.Width, frame.Height, 96, 96, PixelFormats.Bgra32, null, frame.Pixels, frame.Width * 4);
                     bitmap.Freeze(); page.Source = AnnulledPageImage.Apply(frame, bitmap); UpdateWidth(); var target = preview.ScrollPosition;
+                    DetailPublicationDiagnostics.WriteEdges(logger, "Overview", frame, (BitmapSource)page.Source);
                     // One owned deferred layout action per displayed frame; superseded frames abort it before applying.
                     restoreScroll = Dispatcher.InvokeAsync(() =>
                     {
@@ -379,6 +381,9 @@ internal sealed partial class DocumentContentSurface : DockPanel, IAsyncDisposab
         double width = layout.Width;
         if (pointer is not null && width != page.Width) pointer.Cancel();
         page.Width = width;
+        if (page.Source is BitmapSource bitmap)
+            DetailPublicationDiagnostics.WriteEdgeGeometry(logger, "Overview", frame, bitmap, dpi,
+                page.Width, page.Width * frame.Height / frame.Width, null, ref edgeGeometry);
         QueueSourceDetail();
     }
     /// <summary>Bounds only the upper visual section; source variants/signature actions scroll while the image retains a viewport.</summary>

@@ -15,6 +15,8 @@ public sealed record TiffRequestDiagnostics(int Version, string OperationId, lon
     public TiffLibraryCapture? LibraryCalls { get; init; }
     /// <summary>Actual bounded structure captured from the request-owned read handle.</summary>
     public TiffStructureDiagnostic? Structure { get; init; }
+    /// <summary>Explicitly enabled perimeter aggregates; never contains source pixels or paths.</summary>
+    public TiffEdgeCapture? Edges { get; init; }
 }
 
 /// <summary>One actual API/shim call wall interval, including library-owned IO callbacks; never exclusive CPU.</summary>

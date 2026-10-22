@@ -45,6 +45,7 @@ internal sealed partial class EditingWorkerTransport
             reply.ByteCount != (long)request.Width * request.Height * 4 || reply.ElapsedMilliseconds < 0)
             throw new InvalidDataException("Invalid stamp composition output.");
         byte[] pixels = new byte[reply.ByteCount]; await output.ReadExactlyAsync(pixels, ct).ConfigureAwait(false);
+        TiffDiagnosticLogging.ComposedFrame(logger, frame, pixels);
         logger.LogInformation("Stamp composition result {Width}x{Height}, pages {PageCount}, source evidence {SourceEvidencePresent}, source geometry {SourceGeometryPresent}, stamp view {StampViewPresent}",
             reply.Width, reply.Height, reply.PageCount, false, frame.SourceGeometry is not null, frame.StampView is not null);
         // A base file stamp does not describe DB overlays. Never forward base-only evidence into rendition reuse.

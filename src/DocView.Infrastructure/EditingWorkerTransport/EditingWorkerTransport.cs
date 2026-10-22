@@ -97,6 +97,7 @@ internal sealed partial class EditingWorkerTransport(string executable, ILogger 
                 pdf.DocumentOpens, pdf.DocumentOpenMilliseconds, pdf.PageOpenMilliseconds, pdf.RasterMilliseconds, request.PageIndex, request.Purpose);
         if (reply.SourceGeometry is { } geometry && (geometry.PageIndex != request.PageIndex || geometry.QuarterTurns != request.QuarterTurns))
             throw new InvalidDataException("Mismatched source render geometry.");
+        TiffDiagnosticLogging.ReceivedFrame(logger, reply, pixels);
         return new(reply.PageCount, reply.Width, reply.Height, pixels, reply.DecodeMilliseconds, StampView: reply.StampView)
         { SourceGeometry = reply.SourceGeometry, Purpose = reply.Purpose, PdfDiagnostics = reply.PdfDiagnostics, HasMissingRasterBlocks = reply.HasMissingRasterBlocks };
     }
