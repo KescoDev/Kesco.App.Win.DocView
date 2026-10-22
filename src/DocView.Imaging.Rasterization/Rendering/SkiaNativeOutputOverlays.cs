@@ -60,7 +60,7 @@ public sealed class SkiaNativeOutputOverlays(Func<ReadOnlyMemory<byte>, bool, Ca
         try
         {
             var canvas = document.BeginPage((float)width, (float)height) ?? throw new NotSupportedException("External overlay PDF page unavailable.");
-            SkiaStampRasterizer.DrawLayers(canvas, map, Layers(overlays, null, 0, 0, token), token);
+            SkiaStampRasterizer.DrawLayers(canvas, map, Layers(overlays, null, 0, 0, token), token, copyForRetainedCanvas: true);
             if (overlays.IsAnnulled) DrawTitle(canvas, overlays.Page, map, token);
             token.ThrowIfCancellationRequested(); document.EndPage(); document.Close();
         }

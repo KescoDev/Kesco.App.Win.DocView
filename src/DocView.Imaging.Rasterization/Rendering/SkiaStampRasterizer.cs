@@ -30,9 +30,9 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
 
     /// <summary>Shares exact stamp geometry/sampling with a transparent native PDF overlay canvas.</summary>
     internal static void DrawLayers(SKCanvas canvas, AnnotationRasterTransform pageToFrame,
-        IEnumerable<StampRasterLayer> layers, CancellationToken token, byte[]? destination = null)
+        IEnumerable<StampRasterLayer> layers, CancellationToken token, byte[]? destination = null, bool copyForRetainedCanvas = false)
     {
-            int count = 0;
+            int count = 0; long retainedBytes = 0;
             foreach (var layer in layers)
             {
                 token.ThrowIfCancellationRequested();
@@ -40,6 +40,8 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
                 ArgumentNullException.ThrowIfNull(layer); ArgumentNullException.ThrowIfNull(layer.Image);
                 layer.BitmapToPage.Validate(); var image = layer.Image; ValidatePixels(image.Width, image.Height, image.Pixels);
                 if (destination is not null && ReferenceEquals(destination, image.Pixels)) throw new ArgumentException("Stamp source must not alias destination.");
+                if (copyForRetainedCanvas && (retainedBytes += image.Pixels.LongLength) > IPdfAnnotationAppearance.MaximumRequestBytes)
+                    throw new NotSupportedException("Retained PDF stamp pixels exceed their byte budget.");
                 var matrix = Compose(layer.BitmapToPage, pageToFrame);
                 int save = canvas.Save(); var source = GCHandle.Alloc(image.Pixels, GCHandleType.Pinned);
                 try
@@ -47,7 +49,10 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
                     canvas.SetMatrix(matrix);
                     using var pixmap = new SKPixmap(new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul),
                         source.AddrOfPinnedObject(), checked(image.Width * 4));
-                    using var native = SKImage.FromPixels(pixmap) ?? throw new NotSupportedException("Stamp pixels unavailable.");
+                    // A PDF canvas can retain the image after DrawImage until serialization. Its native
+                    // copy must own those pixels independently of this short managed pin.
+                    using var native = (copyForRetainedCanvas ? SKImage.FromPixelCopy(pixmap) : SKImage.FromPixels(pixmap))
+                        ?? throw new NotSupportedException("Stamp pixels unavailable.");
                     canvas.DrawImage(native, new SKRect(0, 0, image.Width, image.Height), new SKSamplingOptions(SKFilterMode.Linear));
                 }
                 finally { source.Free(); canvas.RestoreToCount(save); }

@@ -156,6 +156,32 @@ public sealed class NativeExternalOutputTests : IDisposable
     }
 
     [Fact]
+    public void NativePdfOverlayOwnsPixelsAcrossCompactingGcBeforeDocumentClose()
+    {
+        int decoded = 0; bool compacted = false; var png = new SkiaPngRasterDecoder();
+        var renderer = new SkiaNativeOutputOverlays((encoded, internalMark, ct) =>
+        {
+            var bitmap = StampBitmapDecoder.Decode(encoded, internalMark, ct, png);
+            // Two preflight decodes, then first DrawImage; fourth decode occurs before EndPage/Close.
+            if (++decoded == 4)
+            {
+                var churn = Enumerable.Range(0, 2048).Select(_ => new byte[1024]).ToArray();
+                GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+                GC.KeepAlive(churn); compacted = true;
+            }
+            return bitmap;
+        });
+        var space = StampGeometry.PdfPageSpace(120, 80);
+        var overlays = new NativeExternalPageOverlays(space,
+            [new(new(50, 40, 0, 0), false, StampBmp()), new(new(150, 100, 0, 0), false, StampBmp())], false);
+        byte[] pdf = renderer.CreatePdf(overlays, 120, 80, default); Assert.True(compacted); Assert.Equal(4, decoded);
+        string path = Path.Combine(root, "gc-owned-overlay.pdf"); File.WriteAllBytes(path, pdf);
+        using var decoder = new PageDecoder(); var frame = decoder.Render(new(path, 0, 1200, 800));
+        Color(frame, 54.0 / space.Width, 42.5 / space.Height, 255, 0, 0);
+        Color(frame, 154.0 / space.Width, 102.5 / space.Height, 255, 0, 0);
+    }
+
+    [Fact]
     public void NativeExternalProtocolRejectsOversizedOrAmbiguousPayloadsBeforeReadingArtwork()
     {
         Assert.Throws<ArgumentException>(() => NativeOutputProtocol.Validate(new NativeOutputBegin(Path.Combine(root, "o.tif"), 1, 1, 100, "TIF")
