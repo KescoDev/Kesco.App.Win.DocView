@@ -1,0 +1,89 @@
+{
+  "ProductPin": "7497e37a",
+  "Backend": "Native",
+  "Configuration": "Release",
+  "ActualWorkerStdio": true,
+  "SyntheticLocalSourcesOnly": true,
+  "ProductionSql": false,
+  "RealSmtp": false,
+  "Gui": false,
+  "TiffViewingIncident": "OPEN_SEPARATE",
+  "Passed": 9,
+  "Failed": 0,
+  "Tests": [
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.NativeTiffExternalInternalMarkUsesTheCapturedFixedArtwork",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.5345036"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.CapturedExternalOutputPreservesRealEdgesReorderAndStoredPlusUserRotation(pdf: False)",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.6650050"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.CapturedExternalOutputPreservesRealEdgesReorderAndStoredPlusUserRotation(pdf: True)",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.5663320"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.NativePdfExternalOutputRetainsVectorTextAndNoteThroughIntrinsicRotationAndCropBox",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.5141694"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.NativeTiffExternalPreserveRefusesPrecisionLossBeforeOutputCreation(bits: 64)",
+      "Outcome": "Passed",
+      "Duration": "00:00:00.0073970"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.NativeTiffExternalPreserveRefusesPrecisionLossBeforeOutputCreation(bits: 16)",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.1394222"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.NativeExternalProtocolRejectsOversizedOrAmbiguousPayloadsBeforeReadingArtwork",
+      "Outcome": "Passed",
+      "Duration": "00:00:00.0095645"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.AnnulledExternalOutputSurvivesStampRemoveIndependently(pdf: True)",
+      "Outcome": "Passed",
+      "Duration": "00:00:03.4101856"
+    },
+    {
+      "Name": "DocView.Tests.NativeExternalOutputTests.AnnulledExternalOutputSurvivesStampRemoveIndependently(pdf: False)",
+      "Outcome": "Passed",
+      "Duration": "00:00:01.2357031"
+    }
+  ],
+  "WorkerBinaries": [
+    {
+      "Role": "DocView.Imaging.Worker.exe",
+      "Sha256": "AB11C9E3B01647FD979355E98FDDE27531AF28B8B1BB6251E9E05E8A4B4691D5"
+    },
+    {
+      "Role": "DocView.Imaging.Worker.dll",
+      "Sha256": "573994DAACE676F66CB7D2C7A74175056FF19123B3037BA0AFA685171297D1B5"
+    },
+    {
+      "Role": "DocView.Tiff.Native.dll",
+      "Sha256": "D16D04AE315F9CD079C17019F9E3114EA09A434DCF6E21F253CBD6CDFB90C9C3"
+    }
+  ],
+  "ResultInspection": {
+    "TiffIndependentDecoder": true,
+    "PdfIndependentStructureTextAndAp": true,
+    "RotatedStampQuadrantsAuthoredOracle": true,
+    "RealLastRowColumnContentPreserved": true,
+    "AnnulledIndependentOfStampRemove": true,
+    "CapturedArtworkDefensivelyCopied": true,
+    "FinishedArtifactNotLayeredTwice": true,
+    "HighPrecisionPreserveRefusedBeforeFileCreation": [
+      16,
+      64
+    ]
+  },
+  "SourcePayloadIncluded": false,
+  "RasterOrBase64Included": false
+}
