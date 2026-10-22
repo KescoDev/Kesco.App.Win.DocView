@@ -1,0 +1,404 @@
+{
+  "UserIssue": "OPEN_NOT_REPRODUCED",
+  "PixelCorrectiveFix": false,
+  "Baseline": {
+    "NativeRelease": {
+      "Passed": 23,
+      "Failed": 0
+    },
+    "ManagedRelease": {
+      "Passed": 23,
+      "Failed": 0
+    }
+  },
+  "Final": {
+    "NativeRelease": {
+      "Passed": 25,
+      "Failed": 0,
+      "IncludesOptionalCorpusNoOp": 1
+    },
+    "ManagedRelease": {
+      "Passed": 24,
+      "Failed": 0,
+      "OptionalCorpusExcluded": true
+    },
+    "ExplicitOptInNative": {
+      "Passed": 1,
+      "Failed": 0
+    },
+    "ExplicitOptInManaged": {
+      "Passed": 1,
+      "Failed": 0
+    },
+    "NativeWorkerReleaseBuild": {
+      "Errors": 0,
+      "Warnings": 36
+    },
+    "GuiIncidentAcceptance": "NOT_RUN"
+  },
+  "SyntheticDiagnosticReceipts": [
+    {
+      "Backend": "Native",
+      "NativeAbi": 1,
+      "CompactHeaderBytes": 3850,
+      "Truncated": false,
+      "Stages": [
+        {
+          "Stage": "DecodedSourceRgba",
+          "Samples": {
+            "Width": 43,
+            "Height": 31,
+            "Stride": 6,
+            "HorizontalSamples": 43,
+            "VerticalSamples": 31,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 43,
+            "BottomObserved": 43,
+            "LeftObserved": 31,
+            "RightObserved": 31,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "AreaCoverageBase",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "TransformedBase",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "SeparateAnnotations",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "IpcWrite",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        }
+      ],
+      "Resampling": "GrayAreaCoverage"
+    },
+    {
+      "Backend": "Managed",
+      "NativeAbi": null,
+      "CompactHeaderBytes": 3758,
+      "Truncated": false,
+      "Stages": [
+        {
+          "Stage": "DecodedSourceRgba",
+          "Samples": {
+            "Width": 43,
+            "Height": 31,
+            "Stride": 6,
+            "HorizontalSamples": 43,
+            "VerticalSamples": 31,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 43,
+            "BottomObserved": 43,
+            "LeftObserved": 31,
+            "RightObserved": 31,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "AreaCoverageBase",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "TransformedBase",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "SeparateAnnotations",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        },
+        {
+          "Stage": "IpcWrite",
+          "Samples": {
+            "Width": 17,
+            "Height": 12,
+            "Stride": 68,
+            "HorizontalSamples": 17,
+            "VerticalSamples": 12,
+            "TopDark": 0,
+            "BottomDark": 0,
+            "LeftDark": 0,
+            "RightDark": 0,
+            "MinimumAlpha": 255,
+            "MaximumAlpha": 255,
+            "TopObserved": 17,
+            "BottomObserved": 17,
+            "LeftObserved": 12,
+            "RightObserved": 12,
+            "Complete": true
+          }
+        }
+      ],
+      "Resampling": "GrayAreaCoverage"
+    }
+  ],
+  "BoundedCorpus": [
+    {
+      "Sample": 1,
+      "Bytes": 8678,
+      "Width": 532,
+      "Height": 688,
+      "ComparedPerimeterPixels": 2436,
+      "MaximumDifference": 255,
+      "HasMissingRasterBlocks": true,
+      "Compression": 8,
+      "Photometric": 2,
+      "SourceEdges": {
+        "Width": 532,
+        "Height": 688,
+        "Stride": 2128,
+        "HorizontalSamples": 128,
+        "VerticalSamples": 128,
+        "TopDark": 0,
+        "BottomDark": 0,
+        "LeftDark": 0,
+        "RightDark": 0,
+        "MinimumAlpha": 255,
+        "MaximumAlpha": 255,
+        "TopObserved": 128,
+        "BottomObserved": 128,
+        "LeftObserved": 128,
+        "RightObserved": 128,
+        "Complete": true
+      },
+      "Edges": {
+        "Width": 532,
+        "Height": 688,
+        "Stride": 2128,
+        "HorizontalSamples": 128,
+        "VerticalSamples": 128,
+        "TopDark": 0,
+        "BottomDark": 0,
+        "LeftDark": 0,
+        "RightDark": 0,
+        "MinimumAlpha": 255,
+        "MaximumAlpha": 255,
+        "TopObserved": 128,
+        "BottomObserved": 128,
+        "LeftObserved": 128,
+        "RightObserved": 128,
+        "Complete": true
+      }
+    },
+    {
+      "Sample": 2,
+      "Bytes": 181356,
+      "Width": 1654,
+      "Height": 2339,
+      "ComparedPerimeterPixels": 7982,
+      "MaximumDifference": 0,
+      "HasMissingRasterBlocks": true,
+      "Compression": 4,
+      "Photometric": 0,
+      "SourceEdges": {
+        "Width": 1654,
+        "Height": 2339,
+        "Stride": 6616,
+        "HorizontalSamples": 128,
+        "VerticalSamples": 128,
+        "TopDark": 0,
+        "BottomDark": 0,
+        "LeftDark": 0,
+        "RightDark": 0,
+        "MinimumAlpha": 255,
+        "MaximumAlpha": 255,
+        "TopObserved": 128,
+        "BottomObserved": 128,
+        "LeftObserved": 128,
+        "RightObserved": 128,
+        "Complete": true
+      },
+      "Edges": {
+        "Width": 1654,
+        "Height": 2339,
+        "Stride": 6616,
+        "HorizontalSamples": 128,
+        "VerticalSamples": 128,
+        "TopDark": 0,
+        "BottomDark": 0,
+        "LeftDark": 0,
+        "RightDark": 0,
+        "MinimumAlpha": 255,
+        "MaximumAlpha": 255,
+        "TopObserved": 128,
+        "BottomObserved": 128,
+        "LeftObserved": 128,
+        "RightObserved": 128,
+        "Complete": true
+      }
+    },
+    {
+      "Sample": 3,
+      "Bytes": 210986,
+      "Width": 532,
+      "Height": 688,
+      "Compression": 32946,
+      "Oracle": "Unavailable",
+      "ExceptionType": "NullReferenceException"
+    },
+    {
+      "Sample": 4,
+      "Bytes": 491890,
+      "Width": 1123,
+      "Height": 795,
+      "Compression": 8,
+      "Oracle": "Unavailable",
+      "ExceptionType": "NullReferenceException"
+    },
+    {
+      "Sample": 5,
+      "Bytes": 526400,
+      "Width": 1123,
+      "Height": 795,
+      "Compression": 8,
+      "Oracle": "Unavailable",
+      "ExceptionType": "NullReferenceException"
+    },
+    {
+      "Sample": 6,
+      "Bytes": 538426,
+      "Width": 795,
+      "Height": 1123,
+      "Compression": 8,
+      "Oracle": "Unavailable",
+      "ExceptionType": "NullReferenceException"
+    }
+  ],
+  "CorpusOriginalContentIncluded": false,
+  "PrivateSourcePathsIncluded": false,
+  "RasterOrBase64Included": false
+}
