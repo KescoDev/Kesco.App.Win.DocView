@@ -22,6 +22,16 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
         {
             using var surface = SKSurface.Create(new SKImageInfo(frame.Width, frame.Height, SKColorType.Bgra8888, SKAlphaType.Opaque),
                 pin.AddrOfPinnedObject(), checked(frame.Width * 4)) ?? throw new NotSupportedException("Stamp surface unavailable.");
+            DrawLayers(surface.Canvas, pageToFrame, layers, token, frame.Pixels);
+            surface.Canvas.Flush(); token.ThrowIfCancellationRequested();
+        }
+        finally { pin.Free(); }
+    }
+
+    /// <summary>Shares exact stamp geometry/sampling with a transparent native PDF overlay canvas.</summary>
+    internal static void DrawLayers(SKCanvas canvas, AnnotationRasterTransform pageToFrame,
+        IEnumerable<StampRasterLayer> layers, CancellationToken token, byte[]? destination = null)
+    {
             int count = 0;
             foreach (var layer in layers)
             {
@@ -29,22 +39,19 @@ public sealed class SkiaStampRasterizer : IStampRasterizer
                 if (++count > 4096) throw new NotSupportedException("Stamp layer limit exceeded.");
                 ArgumentNullException.ThrowIfNull(layer); ArgumentNullException.ThrowIfNull(layer.Image);
                 layer.BitmapToPage.Validate(); var image = layer.Image; ValidatePixels(image.Width, image.Height, image.Pixels);
-                if (ReferenceEquals(frame.Pixels, image.Pixels)) throw new ArgumentException("Stamp source must not alias destination.");
+                if (destination is not null && ReferenceEquals(destination, image.Pixels)) throw new ArgumentException("Stamp source must not alias destination.");
                 var matrix = Compose(layer.BitmapToPage, pageToFrame);
-                int save = surface.Canvas.Save(); var source = GCHandle.Alloc(image.Pixels, GCHandleType.Pinned);
+                int save = canvas.Save(); var source = GCHandle.Alloc(image.Pixels, GCHandleType.Pinned);
                 try
                 {
-                    surface.Canvas.SetMatrix(matrix);
+                    canvas.SetMatrix(matrix);
                     using var pixmap = new SKPixmap(new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul),
                         source.AddrOfPinnedObject(), checked(image.Width * 4));
                     using var native = SKImage.FromPixels(pixmap) ?? throw new NotSupportedException("Stamp pixels unavailable.");
-                    surface.Canvas.DrawImage(native, new SKRect(0, 0, image.Width, image.Height), new SKSamplingOptions(SKFilterMode.Linear));
+                    canvas.DrawImage(native, new SKRect(0, 0, image.Width, image.Height), new SKSamplingOptions(SKFilterMode.Linear));
                 }
-                finally { source.Free(); surface.Canvas.RestoreToCount(save); }
+                finally { source.Free(); canvas.RestoreToCount(save); }
             }
-            surface.Canvas.Flush(); token.ThrowIfCancellationRequested();
-        }
-        finally { pin.Free(); }
     }
 
     /// <summary>Composes affine axes directly to avoid subtraction loss for stamps with distant/offscreen anchors.</summary>

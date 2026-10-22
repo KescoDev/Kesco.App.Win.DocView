@@ -22,10 +22,12 @@ internal static class TiffPhysicalPageEncoder
             page.Page.Tiff!.Orientation != 1 &&
             page.Annotations != NativeAnnotationOutput.Remove && directory.Tags.Any(tag => tag.Number == 32932))
             throw new UnsupportedDocumentFeaturesException();
-        using var samples = new TiffNativeSamples(source, page.Page, directory);
-        if (page.Annotations == NativeAnnotationOutput.Burn)
+        using var samples = AdmitSamples(source, directory, page);
+        if (page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page))
         {
-            samples.ValidateBurn(page.Color);
+            try { samples.ValidateBurn(page.Color); }
+            catch (UnsupportedDocumentFeaturesException) when (NativeOutputOverlays.Has(page))
+            { throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.TiffSamples); }
             return new(8, 3, 2, 1, 1);
         }
         if (!NativePixelColorConversion.IsMonochrome(page.Color)) return samples.Layout;
@@ -35,15 +37,16 @@ internal static class TiffPhysicalPageEncoder
 
     /// <summary>Writes only transformed output samples into bounded tiled compressed ranges; caller writes their TIFF directory.</summary>
     internal static Chunks Write(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page,
-        Stream output, long maximumBytes, CancellationToken token, TiffBurnAnnotations? annotations = null)
+        Stream output, long maximumBytes, CancellationToken token, TiffBurnAnnotations? annotations = null,
+        INativeOutputOverlayRenderer? externalRenderer = null)
     {
         var size = Size(page); int across = (size.Width + TileSize - 1) / TileSize, down = (size.Height + TileSize - 1) / TileSize;
         if ((long)size.Width * size.Height > MaximumPagePixels) throw new UnsupportedDocumentFeaturesException();
         int count = checked(across * down); if (count > ClassicTiffOutputSource.MaximumChunks) throw new UnsupportedDocumentFeaturesException();
         var offsets = new uint[count]; var lengths = new uint[count];
         using var samples = new TiffNativeSamples(source, page.Page, directory);
-        bool burn = page.Annotations == NativeAnnotationOutput.Burn;
-        if (burn && annotations is null) throw new UnsupportedDocumentFeaturesException();
+        bool burn = page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page);
+        if (page.Annotations == NativeAnnotationOutput.Burn && annotations is null) throw new UnsupportedDocumentFeaturesException();
         if (burn) samples.ValidateBurn(page.Color);
         bool monochrome = NativePixelColorConversion.IsMonochrome(page.Color);
         if (monochrome) samples.ValidateMonochrome();
@@ -83,7 +86,8 @@ internal static class TiffPhysicalPageEncoder
             if (frame is not null)
             {
                 using var composition = TiffDiagnostics.Measure("AnnotationComposition");
-                annotations!.DrawTile(frame, left, top, columns, rows, token);
+                annotations?.DrawTile(frame, left, top, columns, rows, token);
+                NativeOutputOverlays.DrawTile(page, frame, left, top, externalRenderer, token);
                 for (int y = 0; y < rows; y++)
                 {
                     token.ThrowIfCancellationRequested();
@@ -114,11 +118,18 @@ internal static class TiffPhysicalPageEncoder
 
     /// <summary>Colour conversion requires decoding but does not authorize changing a separately retained Wang layer's coordinates.</summary>
     internal static bool NeedsEncoding(NativeOutputPage page) => GeometryChanged(page) || NativePixelColorConversion.IsMonochrome(page.Color) ||
-        page.Annotations == NativeAnnotationOutput.Burn;
+        page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page);
 
     /// <summary>True native spatial changes; unchanged source orientation by itself does not require rewriting compressed data.</summary>
     internal static bool GeometryChanged(NativeOutputPage page) => page.QuarterTurns != 0 || page.Crop.FlipX || page.Crop.FlipY ||
         page.Crop.X != 0 || page.Crop.Y != 0 || page.Crop.Width != page.Page.Width || page.Crop.Height != page.Page.Height;
+
+    private static TiffNativeSamples AdmitSamples(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
+    {
+        try { return new TiffNativeSamples(source, page.Page, directory); }
+        catch (UnsupportedDocumentFeaturesException) when (NativeOutputOverlays.Has(page))
+        { throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.TiffSamples); }
+    }
 
     private static (int Width, int Height) Size(NativeOutputPage page) => (page.QuarterTurns & 1) == 0
         ? (checked((int)page.Crop.Width), checked((int)page.Crop.Height)) : (checked((int)page.Crop.Height), checked((int)page.Crop.Width));

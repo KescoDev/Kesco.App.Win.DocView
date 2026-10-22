@@ -22,10 +22,11 @@ public static class PdfDocumentOutputWriter
     /// <remarks>A failed exclusive output remains caller-owned for finite cleanup; no arbitrary file deletion or
     /// automatic retry is attempted here. Source read guards stay alive until independent output inspection ends.</remarks>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IRasterPageDecoder? rasterDecoder = null,
-        IPdfAnnotationAppearance? pdfAppearance = null)
+        IPdfAnnotationAppearance? pdfAppearance = null, INativeOutputOverlayRenderer? externalRenderer = null)
     {
         bool streamingTiff = PdfTiffStreamingWriter.IsCandidate(plan);
         Validate(plan, streamingTiff); token.ThrowIfCancellationRequested();
+        NativeOutputOverlays.Validate(plan, externalRenderer, token);
         if (streamingTiff)
         {
             var streamed = PdfTiffStreamingWriter.TryPrepare(plan, token);
@@ -60,7 +61,7 @@ public static class PdfDocumentOutputWriter
                 if (copied != source.Guard.Length) throw new FileMetadataMismatchException();
                 output.Flush(flushToDisk: true);
             }
-            else WritePages(plan, Borrow, counts, authored, rasterProofs, resolved, pdfAppearance, token);
+            else WritePages(plan, Borrow, counts, authored, rasterProofs, resolved, pdfAppearance, externalRenderer, token);
             token.ThrowIfCancellationRequested();
             return Reopen(plan, counts, authored, rasterProofs, resolved, passthrough, buffer, token);
         }
@@ -156,14 +157,14 @@ public static class PdfDocumentOutputWriter
         plan.Pages.Select((page, index) => page.Page.Pdf is not null && page.Source == 0 && page.Page.SourcePageIndex == index && page.QuarterTurns == 0 &&
             !page.Crop.FlipX && !page.Crop.FlipY && page.Crop.X == 0 && page.Crop.Y == 0 && page.Crop.Width == page.Page.Width && page.Crop.Height == page.Page.Height &&
             page.Annotations == NativeAnnotationOutput.Keep && page.RemovedOrdinals.IsDefaultOrEmpty && !page.HasModifiedLayers &&
-            !NativePixelColorConversion.IsMonochrome(page.Color)).All(value => value);
+            !NativePixelColorConversion.IsMonochrome(page.Color) && !NativeOutputOverlays.Has(page)).All(value => value);
 
     /// <summary>Uses per-page temporary ownership to prevent native pattern edits from changing shared source/neighbor resources.</summary>
     private static void WritePages(NativeOutputPlan plan, Func<int, Source> borrow, int[] counts,
         ImmutableArray<PdfAnnotationAuthoring.ExpectedLayer>[] authored,
         PdfRasterSource.PixelProof?[] rasterProofs,
         NativeOutputPage?[] resolved,
-        IPdfAnnotationAppearance? pdfAppearance, CancellationToken token)
+        IPdfAnnotationAppearance? pdfAppearance, INativeOutputOverlayRenderer? externalRenderer, CancellationToken token)
     {
         var appearanceBudget = new PdfAnnotationAuthoring.Budget();
         var layerBudget = new NativeConvertedLayerBudget(plan);
@@ -195,6 +196,7 @@ public static class PdfDocumentOutputWriter
                         PdfAnnotationBurn.Apply(onePage, counts[index], token);
                         counts[index] = 0;
                     }
+                    PdfExternalOverlays.Apply(onePage, intent, externalRenderer, appearanceBudget, token);
                     PdfNativePageEditing.Apply(onePage, intent.Page, intent.Crop, intent.QuarterTurns, token);
                     int first = 0;
                     if (fpdf_ppo.FPDF_ImportPagesByIndex(outputDocument, onePage, ref first, 1, index) == 0)
@@ -284,9 +286,9 @@ public static class PdfDocumentOutputWriter
                     if (intent.Page.Pdf is null)
                     {
                         if (PdfNativeGeometry.Read(page).QuarterTurns != intent.QuarterTurns) throw new IOException("Prepared raster rotation differs.");
-                        if (rasterProofs[index] is { } proof) PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
+                        if (rasterProofs[index] is { } proof) PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn, NativeOutputOverlays.Has(intent));
                         else if (intent.Page.Raster is { } raster && NativeSourceFormat.FromPath(plan.Sources[intent.Source].FilePath) == "JPG")
-                            PdfJpegSource.Verify(page, plan.Sources[intent.Source], raster, token, intent.Annotations == NativeAnnotationOutput.Burn);
+                            PdfJpegSource.Verify(page, plan.Sources[intent.Source], raster, token, intent.Annotations == NativeAnnotationOutput.Burn, NativeOutputOverlays.Has(intent));
                         else throw new IOException("Prepared raster PDF sample evidence is missing.");
                     }
                     else if (NativePixelColorConversion.IsMonochrome(intent.Color))
@@ -295,7 +297,7 @@ public static class PdfDocumentOutputWriter
                             (intent.Page.Pdf!.QuarterTurns + intent.QuarterTurns) % 4;
                         if (PdfNativeGeometry.Read(page).QuarterTurns != expectedRotation || rasterProofs[index] is not { } proof)
                             throw new IOException("Prepared mono PDF evidence differs.");
-                        PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn);
+                        PdfRasterSource.Verify(page, proof, token, intent.Annotations == NativeAnnotationOutput.Burn, NativeOutputOverlays.Has(intent));
                     }
                     var layers = resolved[index] ?? intent;
                     if (layers.Annotations == NativeAnnotationOutput.Keep && !layers.Edits.IsDefaultOrEmpty)

@@ -22,7 +22,7 @@ internal static class PdfTiffStreamingWriter
 
     internal static bool IsCandidate(NativeOutputPlan plan) => plan is not null && !plan.Pages.IsDefaultOrEmpty &&
         plan.Pages.All(p => p is not null && p.Page?.Tiff is not null && p.Edits.IsDefaultOrEmpty &&
-            !p.HasModifiedLayers && p.RemovedOrdinals.IsDefaultOrEmpty);
+            !p.HasModifiedLayers && p.RemovedOrdinals.IsDefaultOrEmpty && !NativeOutputOverlays.Has(p));
 
     internal static PreparedNativeOutput? TryPrepare(NativeOutputPlan plan, CancellationToken token)
     {

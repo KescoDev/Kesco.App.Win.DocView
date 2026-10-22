@@ -100,10 +100,10 @@ internal static class PdfJpegSource
 
     /// <summary>Verifies closed-output encoded bytes rather than accepting a visually similar recompressed raster, including native note Burn.</summary>
     internal static void Verify(FpdfPageT page, NativeOutputSource source, NativeRasterPage expected, CancellationToken token,
-        bool allowFlattenedAppearance = false)
+        bool allowFlattenedAppearance = false, bool externalOverlay = false)
     {
         token.ThrowIfCancellationRequested();
-        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance);
+        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance, externalOverlay);
         var image = fpdf_edit.FPDFPageGetObject(page, index) ?? throw new IOException("Prepared JPEG PDF image missing.");
         uint width = 0, height = 0;
         if (fpdf_edit.FPDFImageObjGetImagePixelSize(image, ref width, ref height) == 0 || width != expected.RawWidth || height != expected.RawHeight)

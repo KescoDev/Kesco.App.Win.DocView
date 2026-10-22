@@ -37,7 +37,7 @@ public static partial class TiffDocumentOutputWriter
             var tag = intent.Annotations == NativeAnnotationOutput.Keep && !intent.Edits.IsDefaultOrEmpty
                 ? WangNativeOutput.PrepareNewRaster(RasterTiffDocumentOutputWriter.LayerIntent(intent), plan, token) : null;
             tagEvidence = tag is null ? null : new(tag.Length, Convert.ToHexString(SHA256.HashData(tag)));
-            var chunks = RasterTiffDocumentOutputWriter.WriteRaw(source, intent, plan, output, rasterizer, token, out var pixelDigest);
+            var chunks = RasterTiffDocumentOutputWriter.WriteRaw(source, intent, plan, output, rasterizer, externalRenderer, token, out var pixelDigest);
             digest = pixelDigest;
             var entries = new List<Entry>
             {

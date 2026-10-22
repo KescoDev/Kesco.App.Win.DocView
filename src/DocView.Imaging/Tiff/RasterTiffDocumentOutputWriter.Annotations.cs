@@ -52,8 +52,8 @@ public static partial class RasterTiffDocumentOutputWriter
     }
 
     /// <summary>Composes the current opaque tile only; source/global coordinates prevent seams and padding never becomes document content.</summary>
-    private static void BurnTile(TiffBurnAnnotations annotations, PageFrame frame, byte[] pixels,
-        int left, int top, int columns, int rows, CancellationToken token)
+    private static void BurnTile(TiffBurnAnnotations? annotations, PageFrame frame, byte[] pixels,
+        int left, int top, int columns, int rows, NativeOutputPage intent, INativeOutputOverlayRenderer? externalRenderer, CancellationToken token)
     {
         Array.Clear(frame.Pixels);
         for (int offset = 3; offset < frame.Pixels.Length; offset += 4) frame.Pixels[offset] = 255;
@@ -66,7 +66,8 @@ public static partial class RasterTiffDocumentOutputWriter
                 frame.Pixels[bgra] = pixels[rgb + 2]; frame.Pixels[bgra + 1] = pixels[rgb + 1]; frame.Pixels[bgra + 2] = pixels[rgb];
             }
         }
-        annotations.DrawTile(frame, left, top, columns, rows, token);
+        annotations?.DrawTile(frame, left, top, columns, rows, token);
+        NativeOutputOverlays.DrawTile(intent, frame, left, top, externalRenderer, token);
         for (int y = 0; y < rows; y++)
         {
             token.ThrowIfCancellationRequested();

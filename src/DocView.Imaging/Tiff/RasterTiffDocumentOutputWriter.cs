@@ -17,9 +17,10 @@ public static partial class RasterTiffDocumentOutputWriter
 
     /// <summary>Returns closed-output evidence after source admission, bounded writing and independent TIFF decoding.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
-        INativeRasterPixelDecoder? rasterPixels = null)
+        INativeRasterPixelDecoder? rasterPixels = null, INativeOutputOverlayRenderer? externalRenderer = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
+        NativeOutputOverlays.Validate(plan, externalRenderer, token);
         var sources = new IRasterTiffOutputSource?[plan.Sources.Length]; byte[] buffer = new byte[128 * 1024];
         using var scratch = new RasterTiffDecodeBuffer(plan);
         var pages = ImmutableArray.CreateBuilder<NativeEditingPage>(plan.Pages.Length); var digests = new byte[plan.Pages.Length][];
@@ -43,7 +44,7 @@ public static partial class RasterTiffDocumentOutputWriter
                         var layout = Layout(intent);
                         SetTags(tiff, geometry.Tiff!, layout, index, plan.Pages.Length);
                         tags[index] = WriteAnnotations(tiff, intent, plan, token);
-                        digests[index] = EncodeTiles(Borrow(intent.Source), intent, plan, window, pixels, rasterizer, token,
+                        digests[index] = EncodeTiles(Borrow(intent.Source), intent, plan, window, pixels, rasterizer, externalRenderer, token,
                             (tile, encoded) => { if (tiff.WriteEncodedTile(tile, encoded, encoded.Length) < 0) throw new IOException("TIFF conversion tile write failed."); });
                         if (!tiff.WriteDirectory()) throw new IOException("TIFF conversion directory write failed.");
                         pages.Add(geometry);

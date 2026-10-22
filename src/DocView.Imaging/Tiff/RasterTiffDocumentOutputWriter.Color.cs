@@ -7,7 +7,7 @@ public static partial class RasterTiffDocumentOutputWriter
 {
     /// <summary>Burn requires RGB8 to represent coloured layers after mono base conversion; unburned mono uses native gray/packed bits.</summary>
     private static TiffSampleLayout Layout(NativeOutputPage page) =>
-        page.Annotations == NativeAnnotationOutput.Burn || !NativePixelColorConversion.IsMonochrome(page.Color)
+        page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page) || !NativePixelColorConversion.IsMonochrome(page.Color)
             ? new(8, 3, 2, 1, 1) : new(page.Color == NativePixelColor.BlackWhite ? 1 : 8, 1, 1, 1, 1);
 
     /// <summary>Changes only admitted actual RGB pixels before drawing layers; zero tile padding is untouched.</summary>

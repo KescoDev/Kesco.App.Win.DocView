@@ -38,7 +38,8 @@ public sealed partial class ProcessEditingArtifactProvider
     /// cancellation drains readers before source deletion. No IO runs under resourcesSync. The provider owns
     /// output cleanup until a sealed lease transfers, and still owns registered cleanup if that lease later fails.</remarks>
     private async Task<IEditingArtifactLease> PrepareOutputCoreAsync(DocumentEditingSnapshot graph,
-        ImmutableArray<IEditingArtifactLease> supplied, CancellationToken token, NativeArchiveReleaseMark? releaseMark = null)
+        ImmutableArray<IEditingArtifactLease> supplied, CancellationToken token, NativeArchiveReleaseMark? releaseMark = null,
+        ImmutableDictionary<Guid, NativeExternalPageOverlays>? externalOverlays = null)
     {
         token.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(graph.Format)) throw new ArgumentException("Invalid native output format.");
@@ -107,7 +108,8 @@ public sealed partial class ProcessEditingArtifactProvider
                         EditingAnnotationOutput.Burn => NativeAnnotationOutput.Burn,
                         EditingAnnotationOutput.Remove => NativeAnnotationOutput.Remove,
                         _ => throw new ArgumentException("Invalid output layer policy.")
-                    }, removed, changedAppearance && page.AnnotationOutput != EditingAnnotationOutput.Remove, NativeColor(page.Color), edits));
+                    }, removed, changedAppearance && page.AnnotationOutput != EditingAnnotationOutput.Remove, NativeColor(page.Color), edits)
+                    { ExternalOverlays = externalOverlays?.GetValueOrDefault(page.Id) });
             }
             long budget;
             string format = graph.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF";

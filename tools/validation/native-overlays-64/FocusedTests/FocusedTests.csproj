@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable><GenerateDocumentationFile>false</GenerateDocumentationFile></PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" /><PackageReference Include="PdfPig" Version="0.1.16" />
+    <ProjectReference Include="../../../../src/DocView.Imaging/DocView.Imaging.csproj" /><ProjectReference Include="../../../../src/DocView.Imaging.Rasterization/DocView.Imaging.Rasterization.csproj" />
+    <ProjectReference Include="../../../../src/DocView.Infrastructure/DocView.Infrastructure.csproj" />
+    <ProjectReference Include="../../../../src/DocView.Imaging.Worker/DocView.Imaging.Worker.csproj" ReferenceOutputAssembly="false" />
+    <Compile Include="../../../../tests/DocView.Tests/Editing/NativeExternalOutputTests.cs" Link="NativeExternalOutputTests.cs" />
+  </ItemGroup>
+  <Target Name="CopyOverlayWorker" AfterTargets="Build"><ItemGroup><OverlayWorker Include="../../../../src/DocView.Imaging.Worker/bin/tiff/$(DocViewTiffBackend)/$(Configuration)/net10.0/win-x64/**/*" /></ItemGroup>
+    <Copy SourceFiles="@(OverlayWorker)" DestinationFiles="@(OverlayWorker->'$(OutDir)Worker/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

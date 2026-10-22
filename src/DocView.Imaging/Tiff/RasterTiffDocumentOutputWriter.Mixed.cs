@@ -47,12 +47,13 @@ public static partial class RasterTiffDocumentOutputWriter
     /// <remarks>The caller owns the output directory, source guard and final flush/disposal. No temporary container
     /// or whole page is created. Tile buffers are reused synchronously, and cancellation bounds every codec write.</remarks>
     internal static TiffPhysicalPageEncoder.Chunks WriteRaw(IRasterTiffOutputSource source, NativeOutputPage page,
-        NativeOutputPlan plan, Stream output, IAnnotationRasterizer? rasterizer, CancellationToken token, out byte[] digest)
+        NativeOutputPlan plan, Stream output, IAnnotationRasterizer? rasterizer, INativeOutputOverlayRenderer? externalRenderer,
+        CancellationToken token, out byte[] digest)
     {
         var geometry = OutputGeometry(page); int across = (geometry.RawWidth + Tile - 1) / Tile, down = (geometry.RawHeight + Tile - 1) / Tile;
         var offsets = new uint[checked(across * down)]; var bytes = new uint[offsets.Length];
         using var bounded = new BoundedTiffOutputStream(output, plan.MaximumBytes, token);
-        digest = EncodeTiles(source, page, plan, new byte[TileBytes], new byte[TileBytes], rasterizer, token, (tile, pixels) =>
+        digest = EncodeTiles(source, page, plan, new byte[TileBytes], new byte[TileBytes], rasterizer, externalRenderer, token, (tile, pixels) =>
         {
             if ((output.Position & 1) != 0) bounded.WriteByte(0);
             offsets[tile] = checked((uint)output.Position);
@@ -65,13 +66,14 @@ public static partial class RasterTiffDocumentOutputWriter
 
     /// <summary>Produces identical samples for both containers; the synchronous consumer must finish borrowing each tile before the next call.</summary>
     private static byte[] EncodeTiles(IRasterTiffOutputSource source, NativeOutputPage intent, NativeOutputPlan plan,
-        byte[] window, byte[] pixels, IAnnotationRasterizer? rasterizer, CancellationToken token, Action<int, byte[]> write)
+        byte[] window, byte[] pixels, IAnnotationRasterizer? rasterizer, INativeOutputOverlayRenderer? externalRenderer,
+        CancellationToken token, Action<int, byte[]> write)
     {
         var geometry = OutputGeometry(intent); var layout = Layout(intent);
         byte[] encoded = layout.Channels == 3 ? pixels : new byte[Tile * Tile * layout.Bits / 8];
         var burn = intent.Annotations == NativeAnnotationOutput.Burn && !intent.Edits.IsDefaultOrEmpty
             ? TiffBurnAnnotations.ForRaster(LayerIntent(intent), plan, rasterizer, token) : null;
-        var frame = burn is null ? null : new PageFrame(1, Tile, Tile, new byte[Tile * Tile * 4], 0);
+        var frame = burn is not null || NativeOutputOverlays.Has(intent) ? new PageFrame(1, Tile, Tile, new byte[Tile * Tile * 4], 0) : null;
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int across = (geometry.RawWidth + Tile - 1) / Tile, down = (geometry.RawHeight + Tile - 1) / Tile;
         try
@@ -82,7 +84,7 @@ public static partial class RasterTiffDocumentOutputWriter
                 int columns = Math.Min(Tile, geometry.RawWidth - left), rows = Math.Min(Tile, geometry.RawHeight - top);
                 FillTile(source, intent, left, top, geometry.RawWidth, geometry.RawHeight, window, pixels, token);
                 ConvertBase(pixels, intent.Color, columns, rows, token);
-                if (burn is not null) BurnTile(burn, frame!, pixels, left, top, columns, rows, token);
+                if (frame is not null) BurnTile(burn, frame, pixels, left, top, columns, rows, intent, externalRenderer, token);
                 if (layout.Channels == 1) PackMonochrome(pixels, encoded, layout.Bits, columns, rows, token);
                 digest.AppendData(encoded); write(tile, encoded);
             }

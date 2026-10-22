@@ -26,7 +26,12 @@ public enum NativeAnnotationOutput
 /// no view filter and explicit Remove carries no authoring edits.</remarks>
 public sealed record NativeOutputPage(int Source, NativeEditingPage Page, PageRenderRegion Crop, int QuarterTurns,
     NativeAnnotationOutput Annotations = NativeAnnotationOutput.Keep, ImmutableArray<int> RemovedOrdinals = default,
-    bool HasModifiedLayers = false, NativePixelColor Color = NativePixelColor.Preserve, ImmutableArray<NativeAnnotationEdit> Edits = default);
+    bool HasModifiedLayers = false, NativePixelColor Color = NativePixelColor.Preserve, ImmutableArray<NativeAnnotationEdit> Edits = default)
+{
+    /// <summary>Optional frozen external appearances; null means the original native behavior, including already baked editor inputs.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public NativeExternalPageOverlays? ExternalOverlays { get; init; }
+}
 
 /// <summary>Worker-only included-page preparation into a caller-reserved exclusive private output path.</summary>
 /// <remarks>Provider owns the parent deadline/job, source leases and every registered partial output. This

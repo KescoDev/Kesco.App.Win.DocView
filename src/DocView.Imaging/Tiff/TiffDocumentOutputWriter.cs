@@ -26,9 +26,11 @@ public static partial class TiffDocumentOutputWriter
 {
     /// <summary>Copies included unchanged raster pages or an exact original source; streams, closes and independently reopens output.</summary>
     public static PreparedNativeOutput Prepare(NativeOutputPlan plan, CancellationToken token = default, IAnnotationRasterizer? rasterizer = null,
-        INativeRasterPixelDecoder? rasterPixels = null, IPdfAnnotationAppearance? pdfAppearance = null)
+        INativeRasterPixelDecoder? rasterPixels = null, IPdfAnnotationAppearance? pdfAppearance = null,
+        INativeOutputOverlayRenderer? externalRenderer = null)
     {
         Validate(plan); token.ThrowIfCancellationRequested();
+        NativeOutputOverlays.Validate(plan, externalRenderer, token);
         bool passthrough = OriginalPassthrough(plan); var sources = new ClassicTiffOutputSource?[plan.Sources.Length];
         var rasterSources = new IRasterTiffOutputSource?[plan.Sources.Length]; using var scratch = new RasterTiffDecodeBuffer(plan);
         var pdfSources = new PdfTiffOutputSource?[plan.Sources.Length]; var resolved = plan.Pages.ToArray();
@@ -82,7 +84,7 @@ public static partial class TiffDocumentOutputWriter
                         _ = WangNativeOutput.Prepare(source, directory, page, plan, token);
                 }
                 using var output = new FileStream(plan.OutputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, buffer.Length);
-                var writer = new RawOutput(output, little, plan.MaximumBytes, buffer, token, plan, rasterizer);
+                var writer = new RawOutput(output, little, plan.MaximumBytes, buffer, token, plan, rasterizer, externalRenderer);
                 writer.Header(); long nextPointer = 4;
                 for (int index = 0; index < plan.Pages.Length; index++)
                 {
@@ -276,7 +278,7 @@ public static partial class TiffDocumentOutputWriter
     private sealed record TagEvidence(int Bytes, string Sha256);
 
     private sealed partial class RawOutput(Stream output, bool little, long maximum, byte[] buffer, CancellationToken token, NativeOutputPlan plan,
-        IAnnotationRasterizer? rasterizer)
+        IAnnotationRasterizer? rasterizer, INativeOutputOverlayRenderer? externalRenderer)
     {
         private sealed record Entry(ushort Tag, ushort Type, uint Count, byte[] Value);
         internal void Header()
@@ -311,10 +313,11 @@ public static partial class TiffDocumentOutputWriter
                 ? WangNativeOutput.Prepare(source, directory, intent, plan, token) : null;
             tagEvidence = rewrittenTag is null ? null : new(rewrittenTag.Length, Convert.ToHexString(SHA256.HashData(rewrittenTag)));
             bool transformed = TiffPhysicalPageEncoder.NeedsEncoding(intent);
-            bool burn = intent.Annotations == NativeAnnotationOutput.Burn;
+            bool annotationBurn = intent.Annotations == NativeAnnotationOutput.Burn;
+            bool burn = annotationBurn || NativeOutputOverlays.Has(intent);
             bool monochrome = !burn && NativePixelColorConversion.IsMonochrome(intent.Color);
-            var annotations = burn ? new TiffBurnAnnotations(source, directory, intent, plan, rasterizer, token) : null;
-            var encoded = transformed ? TiffPhysicalPageEncoder.Write(source, directory, intent, output, maximum, token, annotations) : null;
+            var annotations = annotationBurn ? new TiffBurnAnnotations(source, directory, intent, plan, rasterizer, token) : null;
+            var encoded = transformed ? TiffPhysicalPageEncoder.Write(source, directory, intent, output, maximum, token, annotations, externalRenderer) : null;
             var offsets = encoded?.Offsets ?? new uint[directory.ChunkOffsets.Length];
             for (int index = 0; !transformed && index < offsets.Length; index++)
             {

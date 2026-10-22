@@ -138,10 +138,10 @@ internal static class PdfRasterSource
     }
 
     /// <summary>Requires exact reopened base-image dimensions and decoded RGB identity; Burn may add only its separate native Form.</summary>
-    internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token, bool allowFlattenedAppearance = false)
+    internal static void Verify(FpdfPageT page, PixelProof proof, CancellationToken token, bool allowFlattenedAppearance = false, bool externalOverlay = false)
     {
         token.ThrowIfCancellationRequested();
-        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance);
+        int index = PdfRasterImageVerification.BaseImageIndex(page, allowFlattenedAppearance, externalOverlay);
         var image = fpdf_edit.FPDFPageGetObject(page, index) ?? throw new IOException("Prepared raster PDF image missing.");
         uint width = 0, height = 0;
         if (fpdf_edit.FPDFImageObjGetImagePixelSize(image, ref width, ref height) == 0 || width != proof.Width || height != proof.Height)
