@@ -43,7 +43,11 @@
 
 ## Доступность реального legacy GUI на стенде
 
-Compiled `Document.dll`, `DocumentImageEditorControl.dll` и `DocView.exe` присутствуют в `Kesco.App.Win.DocView/bin/Debug`. Полный legacy startup/`DocumentEnvironment.Init` в этой проверке не запускался. VM подтверждённо `PartOfDomain=false`, `WORKGROUP`.
+Compiled `Document.dll`, `DocumentImageEditorControl.dll` и `DocView.exe` присутствуют в `Kesco.App.Win.DocView/bin/Debug`. VM подтверждённо `PartOfDomain=false`, `WORKGROUP`.
+
+22.10.2026 выполнена ограниченная попытка запуска настоящего legacy `DocView.exe` без аргументов. Перед запуском проверены настроенные серверы SQL: только localhost; работающий DocView отсутствовал. Использованы собственные временные каталог и процесс (PID 2308, start UTC ticks 639282556705757102). За 20 секунд процесс не завершился, но `Process.MainWindowHandle` остался нулевым. Вызов проверочного UI Automation с нулевым handle выдал `ArgumentException` самого стендового сценария. Это не доказательство ошибки продукта и не доказательство отсутствия принадлежащего процессу диалогового окна. Снимки форм Email/Disk не получены; визуальная parity с legacy не подтверждена. В finally остановлен только собственный процесс, общий GUI-стенд явно освобождён. Никакие команды отправки или сохранения не выполнялись.
+
+Локальные сведения о владении процессом: `C:\docView_migration\artifacts\a64-current\legacy-reference\owned-context.json`. Сырой stdout остаётся вне Git: он может содержать строки подключения. Для повторной попытки следует перечислять только окна этого PID, а не считать `MainWindowHandle=0` окончательным диагнозом.
 
 Email-конструктор `CreateEmailControl.SetupSenders` вызывает `DocumentEnvironment.AllAllowedMailBoxes`; реализация `DocumentEnvironment.cs:1217` делает LDAP DirectorySearcher.FindOne текущего домена. Загрузка геометрии формы использует `DocumentEnvironment.Layout`, который без инициализации явно выдаёт `layout not initialized` (`:832`). Это реальные внешние предпосылки старого UI, а не доказательство визуальной parity. Источник проблемного пользовательского TIFF и production-почта для проверки формы не нужны.
 
