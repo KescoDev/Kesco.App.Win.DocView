@@ -34,6 +34,8 @@ internal static partial class Program
         string evidence=Path.GetFullPath(args[0]);Directory.CreateDirectory(evidence);
         string theme=args.Length>1?args[1]:"Legacy";
         string reviewCase=args.Length>2?args[2]:"All";
+        double ownedLayoutScale=args.Length>3?double.Parse(args[3],System.Globalization.CultureInfo.InvariantCulture):1;
+        if(ownedLayoutScale is not (1 or 1.5)) throw new ArgumentException("Only owned layout scales 1 and 1.5 are supported.");
         toolbarProbe = reviewCase=="Toolbar";
         var app=new System.Windows.Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};int code=1;string? failure=null;
         app.Startup+=async(_,_)=>
@@ -47,6 +49,7 @@ internal static partial class Program
                 wpf.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme",true)!.GetMethod("Initialize",Static)!.Invoke(null,[settings]);
                 proofRoot = evidence; CreateFolders(evidence); main=CreateMain();
                 if(reviewCase=="Discovery") InstallHeldDiscovery(main);
+                if(ownedLayoutScale!=1) ((FrameworkElement)main.Content).LayoutTransform=new ScaleTransform(ownedLayoutScale,ownedLayoutScale);
                 main.Show();await Wait(()=>!(bool)Field(main,"initializingWorkspace"));
                 Check(!((Task)Field(main,"scannerStartupTask")).IsCompleted && ((TreeView)Field(main,"navigationTree")).IsEnabled,"SlowScannerDiscoveryDoesNotHoldWorkspaceReadiness");
                 scannerResolution.SetResult();
@@ -70,7 +73,7 @@ internal static partial class Program
                 if(stampSessions is not null)await stampSessions.DisposeAsync();
                 File.WriteAllText(Path.Combine(evidence,"gui60.json"),JsonSerializer.Serialize(new{Passed=code==0,Failure=failure,Checks=checks,ActualWpf=true,
                     SyntheticArchive=true,ProductionSql=false,ProductionUnc=false,LocalUncStatus=uncStatus,LocalUncReason=uncReason,Dpi=main is null?null:(double?)VisualTreeHelper.GetDpi(main).DpiScaleX,
-                    Theme=theme,ReviewCase=reviewCase,TimeoutObservation=timeoutObservation,GuardObservation=guardObservation,Input=reviewCase=="Routing"?"Native injected keyboard to verified owned foreground; routed right-click/header; synthetic save/subset dispatch counters; no real output write":"Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
+                    Theme=theme,ReviewCase=reviewCase,OwnedLayoutScale=ownedLayoutScale,ScaleEvidence=ownedLayoutScale==1?"Physical monitor DPI":"Simulated 150% WPF layout; physical monitor DPI unchanged",TimeoutObservation=timeoutObservation,GuardObservation=guardObservation,Input=reviewCase=="Routing"?"Native injected keyboard to verified owned foreground; routed right-click/header; synthetic save/subset dispatch counters; no real output write":"Routed mouse/key events; explicit modifier helper calls; TreeView toggle/selection injection; no hardware input",
                     Pid=Environment.ProcessId,DatabaseActivity.ActiveCount,GlobalWait=Mouse.OverrideCursor?.ToString()},new JsonSerializerOptions{WriteIndented=true}));
                 app.Shutdown(code);
             }

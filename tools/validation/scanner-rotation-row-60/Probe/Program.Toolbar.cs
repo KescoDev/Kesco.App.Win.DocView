@@ -27,7 +27,7 @@ internal static partial class Program
         void Select(object? item) { grid.SelectedItems.Clear(); grid.SelectedItem = item; }
         async Task Settle() { await Task.Delay(100); main.UpdateLayout(); }
         async Task Ready() => await Wait(() => preview.IsImageReady && band.IsEnabled);
-        foreach (int width in new[] {720,1032,1280})
+        foreach (int width in new[] {720,1032,1280,1600,1920})
         {
             main.WindowState = WindowState.Normal; main.Width = width; main.Height = 700;
             Select(first); await Ready(); await Settle();
@@ -39,6 +39,12 @@ internal static partial class Program
                 Check(band.Visibility == Visibility.Visible && band.IsVisible, $"{width}:{state}:BandVisible");
                 Check(Math.Abs(body.TranslatePoint(new Point(),main).Y-top)<.1 && Math.Abs(row.ActualHeight-rowHeight)<.1,$"{width}:{state}:BodyTop={top}:RowHeight={rowHeight}");
                 Check(Math.Abs(tools.TranslatePoint(new Point(),main).Y-band.TranslatePoint(new Point(),main).Y)<.1,$"{width}:{state}:SameRow");
+                double groupGap=band.TranslatePoint(new Point(),main).X-tools.TranslatePoint(new Point(tools.ActualWidth,0),main).X;
+                Check(Math.Abs(groupGap)<1,$"{width}:{state}:AdjacentGroups:Gap={groupGap}");
+                var lastMain=tools.Items.OfType<FrameworkElement>().Last(x=>!ToolBar.GetIsOverflowItem(x));
+                double contentGap=band.TranslatePoint(new Point(),main).X-lastMain.TranslatePoint(new Point(lastMain.ActualWidth,0),main).X;
+                Check(contentGap>=-1 && contentGap<=(tools.HasOverflowItems?80:30),$"{width}:{state}:ContentGap={contentGap}");
+                Check(band.TranslatePoint(new Point(band.ActualWidth,0),row).X<=row.ActualWidth+1,$"{width}:{state}:BothGroupsInsideRow");
                 Check(Visuals(row).OfType<ScrollBar>().All(x=>!x.IsVisible),$"{width}:{state}:NoScrollBar");
             }
             Geometry("image");
@@ -70,8 +76,14 @@ internal static partial class Program
             heldToolbarFrame.SetResult(); heldToolbarFrame=null;
             await Ready(); await Settle(); Geometry("other-image");
             Check(preview.Frame!.PageCount==1000,$"{width}:FourDigitPageCountDisplayed");
+            if(width==1920) Check(!tools.HasOverflowItems && !band.HasOverflowItems,"Wide:FullContentIncludingFourDigitCountFitsWithoutUnnecessaryOverflow");
             Capture(main,System.IO.Path.Combine(evidence,$"toolbar-{width}.png"));
         }
+        double originalMainFont=tools.FontSize, originalPreviewFont=band.FontSize;
+        tools.FontSize=band.FontSize=16; main.Width=1920; main.UpdateLayout(); await Settle();
+        Check(!tools.HasOverflowItems && !band.HasOverflowItems,"Wide:ChangedFontMetricsMeasuredWithFreeSpaceAfterGroups");
+        Check(Math.Abs(band.TranslatePoint(new Point(),main).X-tools.TranslatePoint(new Point(tools.ActualWidth,0),main).X)<1,"Wide:ChangedFontGroupsStillAdjacent");
+        tools.FontSize=originalMainFont; band.FontSize=originalPreviewFont; await Settle();
         Select(first); await Ready(); await Settle();
         await preview.SelectVariantAsync(preview.Variants.First(x=>x.Image?.Format=="PDF").Key);
         await Ready(); await Settle();

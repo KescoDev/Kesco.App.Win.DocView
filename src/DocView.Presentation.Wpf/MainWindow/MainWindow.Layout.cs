@@ -88,15 +88,13 @@ internal sealed partial class MainWindow
         Add(output, "Отправить документы из архива"); Separate();
         linksButton = ActionButton("Связи документа", "Archive.Links", OpenLinksAsync); Add(linksButton, "Связи документа");
         Separate(); Add(undoWork, "Отменить последнее действие"); Add(redoWork, "Повторить действие");
-        // Independent overflow menus keep both command groups reachable without introducing
-        // another row as selection, page-count text or the available width changes.
-        var commandRow = new Grid { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
+        // Measure both groups by content, reserving a bounded share for each only when
+        // overflow is needed. Extra width belongs after the commands, never between them.
+        var commandRow = new AdjacentToolBarPanel { Background = InterfaceBrushes.Control, Margin = new Thickness(0, 5, 0, 0) };
         AutomationProperties.SetAutomationId(commandRow, "Archive.CommandRow");
-        commandRow.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-        commandRow.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         commandRow.Children.Add(tools);
         if (contentSurface?.HostCommandBand is { } viewerCommands)
-        { Grid.SetColumn(viewerCommands, 1); commandRow.Children.Add(viewerCommands); }
+            commandRow.Children.Add(viewerCommands);
         DockPanel.SetDock(commandRow, Dock.Top); root.Children.Add(commandRow);
         var bottom = new DockPanel { Height = 22, LastChildFill = true };
         cancel.Padding = new Thickness(3, 0, 3, 0); cancel.Margin = new Thickness(0); cancel.Content = "Отмена"; DockPanel.SetDock(cancel, Dock.Right); bottom.Children.Add(cancel);
