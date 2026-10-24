@@ -34,6 +34,8 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     private readonly TextBox name = new(), pages = new();
     private readonly ComboBox pageMode = new();
     private readonly DockPanel editorBody = new();
+    private FrameworkElement imageOptions = null!;
+    private FrameworkElement emptyEditor = null!;
     private bool changing, closing, allowClose;
     private Task shutdown = Task.CompletedTask;
     internal Func<Window, CancellationToken, Task<ScopedDocumentChoice?>>? ChooseDocument { get; set; }
@@ -70,7 +72,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); body.Children.Add(tabs); root.Children.Add(body);
         AutomationProperties.SetAutomationId(tabs, "Output.Tabs");
         var editTab = new TabItem { Header = "Редактирование", Content = editorBody }; tabs.Items.Add(editTab);
-        var options = new DockPanel { Margin = new Thickness(3) }; DockPanel.SetDock(options, Dock.Top); editorBody.Children.Add(options);
+        var options = new DockPanel { Margin = new Thickness(3) }; imageOptions = options; DockPanel.SetDock(options, Dock.Top); editorBody.Children.Add(options);
         var parameters = new StackPanel { Orientation = Orientation.Horizontal };
         parameters.Children.Add(Action("Применить к выбранным", "Output.ApplySelectedImages", () => ApplyParametersAsync(false)));
         parameters.Children.Add(Action("Применить ко всем", "Output.ApplyAllImages", () => ApplyParametersAsync(true)));
@@ -80,13 +82,14 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(name, "Output.Name"); name.MinWidth = 100; naming.Children.Add(name);
         name.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Name = name.Text; };
         var range = new DockPanel(); options.Children.Add(range);
-        pageMode.ItemsSource = new[] { new PageChoice(ImageOutputPageMode.All,"Все страницы"), new PageChoice(ImageOutputPageMode.Span,"Диапазон"), new PageChoice(ImageOutputPageMode.List,"Список страниц") };
+        pageMode.ItemsSource = new[] { new PageChoice(ImageOutputPageMode.All, "Все страницы"), new PageChoice(ImageOutputPageMode.Span, "Диапазон"), new PageChoice(ImageOutputPageMode.List, "Список страниц") };
         pageMode.DisplayMemberPath = nameof(PageChoice.Caption); pageMode.SelectedValuePath = nameof(PageChoice.Value);
         AutomationProperties.SetAutomationId(pageMode, "Output.PageMode"); pageMode.MinWidth = 140; DockPanel.SetDock(pageMode, Dock.Left); range.Children.Add(pageMode);
         pageMode.SelectionChanged += (_, _) => { if (!changing && model.Selected is { } row && pageMode.SelectedValue is ImageOutputPageMode value) { row.PageMode = value; pages.IsEnabled = model.CanEdit && value != ImageOutputPageMode.All; } };
         AutomationProperties.SetAutomationId(pages, "Output.Pages"); pages.ToolTip = "Диапазон: 2-4. Список: 1,3,5."; range.Children.Add(pages);
         pages.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Pages = pages.Text; };
         editorBody.Children.Add(editorHost);
+        editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable("Выберите изображение.");
         var transport = new DockPanel();
         var commands = new StackPanel { Orientation = Orientation.Horizontal };
         execute = Action(model.Mode == OutputTransport.Email ? "Отправить" : "Выгрузить", model.Mode == OutputTransport.Email ? "B15.Send" : "ArchiveOutput.Save", model.ExecuteAsync);
@@ -96,7 +99,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         if (model.Mode == OutputTransport.Email) BuildMail(transport); else BuildDisk(transport);
         tabs.Items.Add(new TabItem { Header = model.Mode == OutputTransport.Email ? "Отправка" : "Выгрузка", Content = transport });
         tabs.SelectedIndex = 1;
-        files.SelectionChanged += (_, _) => { if (!changing && files.SelectedItem is ImageOutputRow row) { model.Selected = row; ShowImage(row); tabs.SelectedIndex = 0; } };
+        files.SelectionChanged += (_, _) => { if (!changing && files.SelectedItem is ImageOutputRow row) { model.Selected = row; ShowImage(row); } };
         model.PropertyChanged += Changed; model.Items.CollectionChanged += (_, _) => RebuildTree();
         Loaded += async (_, _) => { await model.InitializeAsync(); RebuildTree(); UpdateState(); };
         Closed += (_, _) => completion.TrySetResult();
@@ -173,17 +176,46 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             var inherited = new ListBox { ItemsSource = response.OriginalAttachments, DisplayMemberPath = nameof(MailMessageAttachment.Name), MaxHeight = 70 };
             DockPanel.SetDock(inherited, Dock.Top); transport.Children.Add(inherited);
         }
-        var bodyEditor = new MailRichTextEditor(mail.HtmlBody, html => mail.HtmlBody = html); transportInputs.Add(bodyEditor); transport.Children.Add(bodyEditor);
+        var bodyEditor = new MailRichTextEditor(mail.HtmlBody, html => mail.HtmlBody = html, mail.InlineResources); transportInputs.Add(bodyEditor); transport.Children.Add(bodyEditor);
     }
     private void AddAttachmentList(DockPanel parent)
     {
         var caption = new TextBlock { Text = model.Mode == OutputTransport.Email ? "Вложения:" : "Файлы:", Margin = new Thickness(4) };
         DockPanel.SetDock(caption, Dock.Top); parent.Children.Add(caption);
-        var tools = new StackPanel { Orientation = Orientation.Horizontal };
-        tools.Children.Add(Action("Выше", "Output.MoveUp", () => { model.Move(-1); RefreshFiles(); return Task.CompletedTask; }));
-        tools.Children.Add(Action("Ниже", "Output.MoveDown", () => { model.Move(1); RefreshFiles(); return Task.CompletedTask; }));
-        DockPanel.SetDock(tools, Dock.Bottom); parent.Children.Add(tools);
         files.DisplayMemberPath = nameof(ImageOutputRow.AttachmentCaption); AutomationProperties.SetAutomationId(files, "Output.Attachments"); parent.Children.Add(files);
+        files.AllowDrop = true;
+        Point start = default; ImageOutputRow? dragged = null; bool dragGesture = false;
+        ImageOutputRow? RowAt(object? source)
+        {
+            var container = source is DependencyObject element ? ItemsControl.ContainerFromElement(files, element) as ListBoxItem : null;
+            return container?.Content as ImageOutputRow;
+        }
+        files.PreviewMouseLeftButtonDown += (_, args) => { start = args.GetPosition(files); dragged = RowAt(args.OriginalSource); dragGesture = false; };
+        files.PreviewMouseLeftButtonUp += (_, _) => { dragged = null; if (!dragGesture && files.SelectedItem is ImageOutputRow) tabs.SelectedIndex = 0; };
+        files.PreviewMouseMove += (_, args) =>
+        {
+            if (!model.CanEdit || dragged is null || args.LeftButton != MouseButtonState.Pressed) return;
+            var point = args.GetPosition(files);
+            if (Math.Abs(point.X - start.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(point.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+            var row = dragged; dragged = null; dragGesture = true;
+            DragDrop.DoDragDrop(files, new DataObject(typeof(ImageOutputRow), row), DragDropEffects.Move);
+        };
+        files.DragOver += (_, args) =>
+        {
+            args.Effects = model.CanEdit && args.Data.GetData(typeof(ImageOutputRow)) is ImageOutputRow row && model.Items.Contains(row)
+            ? DragDropEffects.Move : DragDropEffects.None; args.Handled = true;
+        };
+        files.Drop += (_, args) =>
+        {
+            if (args.Data.GetData(typeof(ImageOutputRow)) is not ImageOutputRow row) return;
+            model.MoveBefore(row, RowAt(args.OriginalSource)); RefreshFiles(); args.Handled = true;
+        };
+        files.KeyDown += (_, args) =>
+        {
+            if (args.Key == Key.Enter && files.SelectedItem is ImageOutputRow) { tabs.SelectedIndex = 0; args.Handled = true; return; }
+            if (Keyboard.Modifiers != ModifierKeys.Control || args.Key is not (Key.Up or Key.Down) || files.SelectedItem is not ImageOutputRow row) return;
+            model.Selected = row; model.Move(args.Key == Key.Up ? -1 : 1); RefreshFiles(); files.SelectedItem = row; args.Handled = true;
+        };
     }
     private async Task AddDocumentAsync()
     {
@@ -199,24 +231,35 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     }
     private void RebuildTree()
     {
+        bool restoreFocus = tree.IsKeyboardFocusWithin;
+        var oldFocus = Keyboard.FocusedElement;
+        bool restoreCheck = Keyboard.FocusedElement is CheckBox;
+        FrameworkElement? focusTarget = null;
         changing = true;
         try
         {
             tree.Items.Clear();
             foreach (string refusal in model.Refusals) tree.Items.Add(new TreeViewItem { Header = refusal, IsEnabled = false });
-            foreach (var group in model.Items.GroupBy(x => x.DocumentCaption))
+            foreach (var group in model.Items.GroupBy(x => x.DocumentIdentity))
             {
-                var document = new TreeViewItem { Header = group.Key, IsExpanded = true };
+                string caption = group.First().DocumentCaption;
+                if (model.Items.Any(x => x.DocumentCaption == caption && x.DocumentIdentity != group.Key))
+                    caption += group.Key.ArchiveDocumentId is { } id ? $" (#{id})" :
+                        $" ({model.Items.Select(x => x.DocumentIdentity).Distinct().ToList().IndexOf(group.Key) + 1})";
+                var document = new TreeViewItem { Header = caption, Tag = group.Key, IsExpanded = true };
                 foreach (var row in group)
                 {
                     row.PropertyChanged -= RowChanged; row.PropertyChanged += RowChanged;
                     var check = new CheckBox { Content = row.Caption, IsEnabled = row.Editor is not null };
                     check.SetBinding(CheckBox.IsCheckedProperty, Edit(nameof(row.Included), row));
                     var image = new TreeViewItem { Header = check, Tag = row, IsSelected = row == model.Selected }; document.Items.Add(image);
+                    if (row == model.Selected) focusTarget = restoreCheck ? check : image;
                 }
                 tree.Items.Add(document);
             }
             RefreshFiles(); if (model.Selected is { } selected) ShowImage(selected);
+            if (restoreFocus && focusTarget is { } target)
+                target.Loaded += (_, _) => { if (IsActive && (tree.IsKeyboardFocusWithin || Keyboard.FocusedElement is null || ReferenceEquals(Keyboard.FocusedElement, oldFocus))) target.Focus(); };
         }
         finally { changing = false; }
     }
@@ -229,7 +272,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         try
         {
             name.Text = row.Name; pages.Text = row.Pages; pageMode.SelectedValue = row.PageMode;
-            if (row.Editor is null) { editorHost.Content = new TextBlock { Text = row.Source.Refusal, TextWrapping = TextWrapping.Wrap }; return; }
+            if (row.Editor is null) { editorHost.Content = new OutputEditorChrome().Unavailable(row.Source.Refusal); return; }
             if (!imageSurfaces.TryGetValue(row, out var surface))
             {
                 surface = new DocumentEditorSurface(row.Editor, logging, outputCopy: true); imageSurfaces.Add(row, surface); surfaces.Add(surface);
@@ -242,12 +285,14 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     private void UpdateState()
     {
         status.Text = model.Status; tree.IsEnabled = editorBody.IsEnabled = model.CanEdit;
+        imageOptions.IsEnabled = model.CanEdit && model.Selected?.Editor is not null;
         files.IsEnabled = model.CanEdit; foreach (var input in transportInputs) input.IsEnabled = model.CanEdit;
         checkSend.Visibility = model.Mail?.Receipt?.State == DeliveryState.Unknown ? Visibility.Visible : Visibility.Collapsed;
         checkSend.IsEnabled = !model.IsBusy;
         receipts.Visibility = model.Receipts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         execute.IsEnabled = model.CanEdit; pages.IsEnabled = model.CanEdit && model.Selected?.PageMode != ImageOutputPageMode.All;
-        if (model.Selected is { } row && !ReferenceEquals(editorHost.Content, imageSurfaces.GetValueOrDefault(row))) ShowImage(row);
+        if (model.Selected is null) editorHost.Content = emptyEditor;
+        else if (model.Selected is { } row && !ReferenceEquals(editorHost.Content, imageSurfaces.GetValueOrDefault(row))) ShowImage(row);
     }
     /// <summary>Completes only after the actual window and its owned workflows close.</summary>
     public Task ShowAsync() { Show(); return completion.Task; }

@@ -109,29 +109,29 @@ public sealed partial class ImageOutputWorkspace(ProcessEditingArtifactProvider 
                     bool admitted = false;
                     try
                     {
-                    if (!await provider.IsCacheSourceCurrentAsync(lease, token).ConfigureAwait(false))
-                        throw new DocumentContentException("Исходное изображение изменилось.");
-                    if (lease.Bytes != image.Bytes || lease.NativePages.Length != image.Pages)
-                        refusals.Add($"Изображение {image.ImageId}: размер или число страниц в архивных данных устарели; просмотр копии доступен, выпуск требует подтверждения источника.");
-                    var confirmed = await properties.ReadAsync(origin, document, token).ConfigureAwait(false);
-                    if (confirmed is null || !after.HasSameRevision(confirmed)) throw new DocumentContentException("Документ изменился при подготовке.");
-                    IReadOnlyDictionary<int, int> rotations;
-                    if (content is IDocumentImageRotationReader imageRotations)
-                        rotations = await imageRotations.ReadImageRotationsAsync(origin, image, token).ConfigureAwait(false);
-                    else if (content is IDocumentPageRotationReader pageRotations)
-                    {
-                        var batch = new Dictionary<int, int>();
-                        foreach (var chunk in Enumerable.Range(0, lease.NativePages.Length).Chunk(ThumbnailImageLoad.MaximumBatch))
-                            foreach (var rotation in await pageRotations.ReadRotationsAsync(image.ImageId, chunk, token).ConfigureAwait(false)) batch.Add(rotation.Key, rotation.Value);
-                        rotations = batch;
-                    }
-                    else throw new DocumentContentException("Не подключено чтение исходных поворотов изображения.");
-                    rotations = rotations.Where(x => x.Key < lease.NativePages.Length).ToDictionary(x => x.Key, x => x.Value);
-                    var overlays = await CaptureOverlaysAsync(access, lease, rotations, token).ConfigureAwait(false);
-                    var final = await properties.ReadAsync(origin, document, token).ConfigureAwait(false);
-                    if (final is null || !after.HasSameRevision(final)) throw new DocumentContentException("Документ изменился при подготовке штампов.");
-                    await AddInspectedAsync(facts, name, included, lease, access, null, token, rotations, overlays).ConfigureAwait(false);
-                    admitted = true;
+                        if (!await provider.IsCacheSourceCurrentAsync(lease, token).ConfigureAwait(false))
+                            throw new DocumentContentException("Исходное изображение изменилось.");
+                        if (lease.Bytes != image.Bytes || lease.NativePages.Length != image.Pages)
+                            refusals.Add($"Изображение {image.ImageId}: размер или число страниц в архивных данных устарели; просмотр копии доступен, выпуск требует подтверждения источника.");
+                        var confirmed = await properties.ReadAsync(origin, document, token).ConfigureAwait(false);
+                        if (confirmed is null || !after.HasSameRevision(confirmed)) throw new DocumentContentException("Документ изменился при подготовке.");
+                        IReadOnlyDictionary<int, int> rotations;
+                        if (content is IDocumentImageRotationReader imageRotations)
+                            rotations = await imageRotations.ReadImageRotationsAsync(origin, image, token).ConfigureAwait(false);
+                        else if (content is IDocumentPageRotationReader pageRotations)
+                        {
+                            var batch = new Dictionary<int, int>();
+                            foreach (var chunk in Enumerable.Range(0, lease.NativePages.Length).Chunk(ThumbnailImageLoad.MaximumBatch))
+                                foreach (var rotation in await pageRotations.ReadRotationsAsync(image.ImageId, chunk, token).ConfigureAwait(false)) batch.Add(rotation.Key, rotation.Value);
+                            rotations = batch;
+                        }
+                        else throw new DocumentContentException("Не подключено чтение исходных поворотов изображения.");
+                        rotations = rotations.Where(x => x.Key < lease.NativePages.Length).ToDictionary(x => x.Key, x => x.Value);
+                        var overlays = await CaptureOverlaysAsync(access, lease, rotations, token).ConfigureAwait(false);
+                        var final = await properties.ReadAsync(origin, document, token).ConfigureAwait(false);
+                        if (final is null || !after.HasSameRevision(final)) throw new DocumentContentException("Документ изменился при подготовке штампов.");
+                        await AddInspectedAsync(facts, name, included, lease, access, null, token, rotations, overlays).ConfigureAwait(false);
+                        admitted = true;
                     }
                     finally
                     {
@@ -150,7 +150,9 @@ public sealed partial class ImageOutputWorkspace(ProcessEditingArtifactProvider 
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            RequireEditable(); if (items.Count >= 16) throw new DocumentContentException("Выберите не более 16 изображений.");
+            RequireEditable();
+            if (items.Any(item => item.Initial.CapturedFacts.Source is LocalOutputSource local && local.RegistrationId == source.Id)) return;
+            if (items.Count >= 16) throw new DocumentContentException("Выберите не более 16 изображений.");
             OutputRights rights = new(true, true, false);
             if (provenance == OutputLocalProvenance.ScanFolder)
             {
@@ -159,7 +161,7 @@ public sealed partial class ImageOutputWorkspace(ProcessEditingArtifactProvider 
                 rights = new(observed.Value!.CanDownload, observed.Value.CanEmail, false);
             }
             var lease = await provider.OpenImportAsync(source, token).ConfigureAwait(false); leases.Add(lease);
-            var facts = new OutputItemFacts(Guid.NewGuid(), new LocalOutputSource(Guid.NewGuid(), provenance), Guid.NewGuid(), 0, true, rights, new(true, true, false));
+            var facts = new OutputItemFacts(Guid.NewGuid(), new LocalOutputSource(source.Id, provenance), Guid.NewGuid(), 0, true, rights, new(true, true, false));
             await AddInspectedAsync(facts, new(name, null, true, LocalImageDiskOutput.AutomaticName(name), true, 0, ""), true,
                 lease, null, null, token).ConfigureAwait(false);
         }

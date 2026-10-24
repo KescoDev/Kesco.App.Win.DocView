@@ -17,6 +17,8 @@ public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
     ImmutableArray<MailRecipient> Recipients, string Subject, string HtmlBody, OutputSelection Attachments,
     string? ReplyItemId = null, bool Forward = false, MailResponseContext? ResponseContext = null, bool ConfirmedWithoutAttachments = false)
 {
+    /// <summary>Exact inline images referenced by this body's CID links; included in the same immutable send intent.</summary>
+    public ImmutableArray<MailInlineResource> InlineResources { get; init; } = [];
     /// <summary>Prevents body, addresses and selection metadata appearing in incidental diagnostics.</summary>
     public override string ToString() => nameof(MailDraft);
     /// <summary>Validates bounded legacy compose input without removing invalid recipients or attachments.</summary>
@@ -24,7 +26,7 @@ public sealed record MailDraft(Guid IntentId, int ActorId, MailRecipient Sender,
         !Recipients.IsDefaultOrEmpty && Recipients.Length <= 100 && Recipients.All(ValidAddress) &&
         Recipients.Select(x => x.Address).Distinct(StringComparer.OrdinalIgnoreCase).Count() == Recipients.Length &&
         Subject is not null && !string.IsNullOrWhiteSpace(Subject) && Subject.Length <= 998 &&
-        HtmlBody is not null && HtmlBody.Length <= 2 * 1024 * 1024 &&
+        HtmlBody is not null && HtmlBody.Length <= 2 * 1024 * 1024 && MailInlineResource.Validate(HtmlBody, InlineResources) &&
         Attachments is not null && Attachments.Transport == OutputTransport.Email && !Attachments.Items.IsDefault &&
         (!Attachments.Items.IsEmpty || ConfirmedWithoutAttachments) &&
         (!Forward || !string.IsNullOrWhiteSpace(ReplyItemId)) && (ReplyItemId is null || ReplyItemId.Length is > 0 and <= 2048) &&

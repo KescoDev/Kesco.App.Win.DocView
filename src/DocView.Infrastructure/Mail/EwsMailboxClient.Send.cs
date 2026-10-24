@@ -22,9 +22,9 @@ public sealed partial class EwsMailboxClient
             return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Unavailable);
         bool confirmedEmpty = !preparation.Attachments.IsDefault && preparation.Attachments.IsEmpty && draft.ConfirmedWithoutAttachments &&
             preparation.Preparation.Plan.Items.IsEmpty && !draft.Attachments.Items.Any(x => x.IsSelected);
-        if (preparation.Attachments.IsDefault || preparation.Attachments.IsEmpty && !confirmedEmpty || preparation.Attachments.Length > 100 ||
+        if (preparation.Attachments.IsDefault || preparation.Attachments.IsEmpty && !confirmedEmpty || preparation.Attachments.Length + draft.InlineResources.Length > 100 ||
             preparation.Attachments.Any(x => x.Length is <= 0 or > 128 * 1024 * 1024L) ||
-            preparation.Attachments.Sum(x => x.Length) > 512 * 1024 * 1024L)
+            preparation.Attachments.Sum(x => x.Length) + draft.InlineResources.Sum(x => (long)x.Bytes.Length) > 512 * 1024 * 1024L)
             return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Capacity);
         if (draft.ResponseContext is { } responseContext)
         {
@@ -35,8 +35,8 @@ public sealed partial class EwsMailboxClient
                 var current = await ReadMessageAsync(draft.ActorId, responseContext.Selection, token).ConfigureAwait(false);
                 if (current.ChangeKey != responseContext.ChangeKey || !current.Attachments.SequenceEqual(responseContext.OriginalAttachments))
                     return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.SourceChanged);
-                if (draft.Forward && (current.Attachments.Length + preparation.Attachments.Length > 100 ||
-                    current.Attachments.Sum(x => x.Length) + preparation.Attachments.Sum(x => x.Length) > 512L * 1024 * 1024))
+                if (draft.Forward && (current.Attachments.Length + preparation.Attachments.Length + draft.InlineResources.Length > 100 ||
+                    current.Attachments.Sum(x => x.Length) + preparation.Attachments.Sum(x => x.Length) + draft.InlineResources.Sum(x => (long)x.Bytes.Length) > 512L * 1024 * 1024))
                     return new(draft.IntentId, DeliveryState.NotStarted, DeliveryIssue.Capacity);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
@@ -119,7 +119,7 @@ public sealed partial class EwsMailboxClient
         await writer.WriteStartElementAsync("t", "Message", T.NamespaceName).ConfigureAwait(false);
         await new XElement(T + "Subject", draft.Subject).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "Body", new XAttribute("BodyType", "HTML"), draft.HtmlBody).WriteToAsync(writer, token).ConfigureAwait(false);
-        if (!preparation.Attachments.IsEmpty) await WriteAttachmentsAsync(writer, preparation, "t", T.NamespaceName, token).ConfigureAwait(false);
+        if (!preparation.Attachments.IsEmpty || !draft.InlineResources.IsEmpty) await WriteAttachmentsAsync(writer, preparation, "t", T.NamespaceName, token).ConfigureAwait(false);
         await new XElement(T + "ExtendedProperty", UidField(), new XElement(T + "Value", draft.IntentId.ToString())).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "From", Mailbox(draft.Sender)).WriteToAsync(writer, token).ConfigureAwait(false);
         await new XElement(T + "ToRecipients", draft.Recipients.Select(Mailbox)).WriteToAsync(writer, token).ConfigureAwait(false);
@@ -154,6 +154,20 @@ public sealed partial class EwsMailboxClient
             }
             if (await attachment.Content.ReadAsync(buffer.AsMemory(0, 1), token).ConfigureAwait(false) != 0)
                 throw new DeliveryRefusalException(DeliveryIssue.SourceChanged);
+            await writer.WriteEndElementAsync().ConfigureAwait(false);
+            await writer.WriteEndElementAsync().ConfigureAwait(false);
+        }
+        foreach (var resource in preparation.Preparation.Draft.InlineResources)
+        {
+            token.ThrowIfCancellationRequested();
+            await writer.WriteStartElementAsync("t", "FileAttachment", T.NamespaceName).ConfigureAwait(false);
+            await new XElement(T + "Name", resource.ContentId).WriteToAsync(writer, token).ConfigureAwait(false);
+            await new XElement(T + "ContentType", resource.ContentType).WriteToAsync(writer, token).ConfigureAwait(false);
+            await new XElement(T + "ContentId", resource.ContentId).WriteToAsync(writer, token).ConfigureAwait(false);
+            await new XElement(T + "IsInline", true).WriteToAsync(writer, token).ConfigureAwait(false);
+            await writer.WriteStartElementAsync("t", "Content", T.NamespaceName).ConfigureAwait(false);
+            var bytes = resource.Bytes.ToArray();
+            await writer.WriteBase64Async(bytes, 0, bytes.Length).ConfigureAwait(false);
             await writer.WriteEndElementAsync().ConfigureAwait(false);
             await writer.WriteEndElementAsync().ConfigureAwait(false);
         }

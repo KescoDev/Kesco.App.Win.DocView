@@ -21,23 +21,23 @@ public sealed partial class EwsMailboxClient
         var items = response.Descendants(M + "Items").Elements().ToArray();
         if (items.Length != 1 || items[0].Name != T + "Message") throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
         string id = Identifier(items[0].Element(T + "ItemId")), key = Identifier(items[0].Element(T + "ItemId"), "ChangeKey");
-        if (!preparation.Attachments.IsEmpty)
+        if (!preparation.Attachments.IsEmpty || !draft.InlineResources.IsEmpty)
         {
-        response = await CallAsync("CreateAttachment", async (writer, cancellation) =>
-        {
-            await writer.WriteStartElementAsync("m", "CreateAttachment", M.NamespaceName).ConfigureAwait(false);
-            await new XElement(M + "ParentItemId", new XAttribute("Id", id), new XAttribute("ChangeKey", key)).WriteToAsync(writer, cancellation).ConfigureAwait(false);
-            await WriteAttachmentsAsync(writer, preparation, "m", M.NamespaceName, cancellation).ConfigureAwait(false);
-            await writer.WriteEndElementAsync().ConfigureAwait(false);
-        }, token).ConfigureAwait(false);
-        var attachments = response.Descendants(M + "Attachments").Elements(T + "FileAttachment").ToArray();
-        if (attachments.Length != preparation.Attachments.Length) throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
-        foreach (var attachment in attachments)
-        {
-            var attached = attachment.Element(T + "AttachmentId");
-            if (Identifier(attached, "RootItemId") != id) throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
-            key = Identifier(attached, "RootItemChangeKey");
-        }
+            response = await CallAsync("CreateAttachment", async (writer, cancellation) =>
+            {
+                await writer.WriteStartElementAsync("m", "CreateAttachment", M.NamespaceName).ConfigureAwait(false);
+                await new XElement(M + "ParentItemId", new XAttribute("Id", id), new XAttribute("ChangeKey", key)).WriteToAsync(writer, cancellation).ConfigureAwait(false);
+                await WriteAttachmentsAsync(writer, preparation, "m", M.NamespaceName, cancellation).ConfigureAwait(false);
+                await writer.WriteEndElementAsync().ConfigureAwait(false);
+            }, token).ConfigureAwait(false);
+            var attachments = response.Descendants(M + "Attachments").Elements(T + "FileAttachment").ToArray();
+            if (attachments.Length != preparation.Attachments.Length + draft.InlineResources.Length) throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
+            foreach (var attachment in attachments)
+            {
+                var attached = attachment.Element(T + "AttachmentId");
+                if (Identifier(attached, "RootItemId") != id) throw new DeliveryRefusalException(DeliveryIssue.Unconfirmed);
+                key = Identifier(attached, "RootItemChangeKey");
+            }
         }
         response = await CallAsync("UpdateItem", new XElement(M + "UpdateItem", new XAttribute("ConflictResolution", "NeverOverwrite"),
             new XAttribute("MessageDisposition", "SaveOnly"), new XElement(M + "ItemChanges", new XElement(T + "ItemChange",

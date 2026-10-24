@@ -4,7 +4,23 @@ using DocView.Domain;
 namespace DocView.Application;
 
 /// <summary>One admitted image and its independent output editor, or an explicitly visible admission refusal.</summary>
-public sealed record ImageOutputWorkspaceItem(OutputSelectionItem Initial, OutputEditingOwner? Editor, string DocumentCaption, string Refusal);
+public sealed record ImageOutputWorkspaceItem(OutputSelectionItem Initial, OutputEditingOwner? Editor, string DocumentCaption, string Refusal)
+{
+    /// <summary>Stable document membership, independent of captions, output names and editor revisions.</summary>
+    public OutputDocumentIdentity DocumentIdentity => OutputDocumentIdentity.From(Initial.CapturedFacts.Source);
+}
+
+/// <summary>Archive documents and explicitly registered local files occupy separate identity namespaces.</summary>
+public sealed record OutputDocumentIdentity(int? ArchiveDocumentId, Guid? LocalRegistrationId)
+{
+    /// <summary>All images of one archive document share a group; each local registration owns its own group.</summary>
+    public static OutputDocumentIdentity From(OutputSource source) => source switch
+    {
+        ArchiveOutputSource archive => new(archive.DocumentId, null),
+        LocalOutputSource local => new(null, local.RegistrationId),
+        _ => throw new ArgumentException("A known output source is required.", nameof(source))
+    };
+}
 
 /// <summary>Shared image selection and private editing lifetime for Email and Disk release.</summary>
 public interface IImageOutputWorkspace : IMailPreparation, IAsyncDisposable

@@ -42,6 +42,8 @@ public sealed class ImageOutputRow : INotifyPropertyChanged, IAsyncDisposable
     public DocumentEditorViewModel? Editor { get; }
     /// <summary>Document grouping caption from the original source.</summary>
     public string DocumentCaption => Source.DocumentCaption;
+    /// <summary>Stable source membership; changing a display or attachment name never moves an image to another document.</summary>
+    public OutputDocumentIdentity DocumentIdentity => Source.DocumentIdentity;
     /// <summary>Image caption; admission refusals are visible beside the source.</summary>
     public string Caption => Source.Initial.CapturedFacts.Source is ArchiveOutputSource archive
         ? $"Изображение {archive.ImageId} — {Source.Initial.Editing?.Pages.Length ?? 0} стр. {Source.Refusal}" : Source.Initial.Name.RawDisplayName;
@@ -85,9 +87,12 @@ public sealed class ImageOutputRow : INotifyPropertyChanged, IAsyncDisposable
         }
         return Source.Initial with
         {
-            IsSelected = true, CapturedFacts = Source.Initial.CapturedFacts with { EditingRevision = graph.Revision }, Editing = graph,
+            IsSelected = true,
+            CapturedFacts = Source.Initial.CapturedFacts with { EditingRevision = graph.Revision },
+            Editing = graph,
             Name = Source.Initial.Name with { RawRequestedName = Name, UseAutomaticName = string.IsNullOrEmpty(Name) },
-            PageChoice = PageMode == ImageOutputPageMode.All ? OutputPageChoice.All : OutputPageChoice.Selected, SelectedPageIds = selected
+            PageChoice = PageMode == ImageOutputPageMode.All ? OutputPageChoice.All : OutputPageChoice.Selected,
+            SelectedPageIds = selected
         };
     }
     private void EditorChanged(object? sender, PropertyChangedEventArgs args)
@@ -183,6 +188,14 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
         int old = Items.IndexOf(Selected), target = old + direction;
         if (target >= 0 && target < Items.Count) { manualOrder = true; Items.Move(old, target); }
     }
+    /// <summary>Moves an existing attachment before another source, or to the end, without replacing its editor or membership.</summary>
+    public void MoveBefore(ImageOutputRow row, ImageOutputRow? before)
+    {
+        if (!CanEdit || row == before || !Items.Contains(row) || before is not null && !Items.Contains(before)) return;
+        int old = Items.IndexOf(row), target = before is null ? Items.Count : Items.IndexOf(before);
+        if (old < target) target--;
+        if (old != target) { manualOrder = true; Items.Move(old, target); }
+    }
     /// <summary>Applies captured active page settings to checked images or the complete admitted set.</summary>
     public ImageOutputParametersCapture CaptureParameters(bool allImages)
     {
@@ -249,8 +262,11 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
                 var row = Items.Single(x => x.Source.Initial.CapturedFacts.ItemId == item.ItemId);
                 string resultText = item.Publication.Status switch
                 {
-                    DiskOutputStatus.Published => "Сохранён", DiskOutputStatus.Unknown => "Результат не подтверждён; повтор не выполнялся",
-                    DiskOutputStatus.Skipped => "Пропущен", DiskOutputStatus.Cancelled => "Отменён", _ => "Не сохранён"
+                    DiskOutputStatus.Published => "Сохранён",
+                    DiskOutputStatus.Unknown => "Результат не подтверждён; повтор не выполнялся",
+                    DiskOutputStatus.Skipped => "Пропущен",
+                    DiskOutputStatus.Cancelled => "Отменён",
+                    _ => "Не сохранён"
                 };
                 Receipts.Add($"{row.AttachmentCaption}: {resultText}" + (item.Cleanup == DiskOutputCleanupStatus.Released ? "" : "; освобождение ресурсов не завершено"));
             }

@@ -14,9 +14,9 @@ internal sealed partial class DocumentEditorSurface
     private bool refreshPageRanges = true;
 
     /// <summary>Places the legacy editable page selector between the arrows; navigation stays in the borrowed Core command.</summary>
-    private void AddPageChoice(Panel parent)
+    private void AddPageChoice(Panel parent, ComboBox? existing = null, TextBlock? existingTotal = null)
     {
-        var number = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 52, Margin = new Thickness(2), MaxDropDownHeight = 250 };
+        var number = existing ?? new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 52, Margin = new Thickness(2), MaxDropDownHeight = 250 };
         number.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
         VirtualizingPanel.SetIsVirtualizing(number, true); ScrollViewer.SetCanContentScroll(number, true);
         AutomationProperties.SetAutomationId(number, "Editor.PageNumber");
@@ -32,16 +32,16 @@ internal sealed partial class DocumentEditorSurface
             if (!number.IsKeyboardFocusWithin) number.SelectedItem = editor.CurrentPageNumber;
             number.IsEnabled = editor.GoToPageCommand.CanExecute(null);
         });
-        parent.Children.Add(number);
-        var total = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
+        if (existing is null) parent.Children.Add(number);
+        var total = existingTotal ?? new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
         total.SetBinding(TextBlock.TextProperty, new Binding(nameof(editor.IncludedPageCount)) { Source = editor, StringFormat = "/ {0}" });
-        parent.Children.Add(total);
+        if (existingTotal is null) parent.Children.Add(total);
     }
 
     /// <summary>Combines fit modes and explicit percentages in the source toolbar's single scale selector.</summary>
-    private void AddScaleChoice(Panel parent)
+    private void AddScaleChoice(Panel parent, ComboBox? existing = null)
     {
-        var scale = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 135, Margin = new Thickness(2) };
+        var scale = existing ?? new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 135, Margin = new Thickness(2) };
         AutomationProperties.SetAutomationId(scale, "Editor.ZoomMode");
         var modes = new Dictionary<EditorDisplayMode, string>
         {
@@ -76,7 +76,7 @@ internal sealed partial class DocumentEditorSurface
                 scale.Text = modes.TryGetValue(editor.DisplayMode, out string? name) ? name : (editor.DisplayScale * 100).ToString("0.#", DesktopLanguagePresentation.Culture(Dispatcher)) + "%";
             scale.IsEnabled = !editor.IsClosed && editor.IncludedPageCount > 0;
         });
-        parent.Children.Add(scale);
+        if (existing is null) parent.Children.Add(scale);
     }
 
     /// <summary>Creates the compact range field/menu; Core parses ordinals without decoding offscreen pages or changing history.</summary>

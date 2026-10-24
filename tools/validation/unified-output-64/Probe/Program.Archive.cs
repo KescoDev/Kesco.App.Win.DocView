@@ -35,7 +35,8 @@ internal static partial class Program
             {
                 delivery = new(new SimulatedDeliveryAttemptStore());
                 mail = new(new(delivery, workspace, transport), 7, [new("sender@example.invalid", "Sender")], [new("recipient@example.invalid", "Recipient", 31, 32)],
-                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)])) { Subject = "Synthetic signed archive", HtmlBody = "<p>Native output proof</p>" };
+                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)]))
+                { Subject = "Synthetic signed archive", HtmlBody = "<p>Native output proof</p>" };
             }
             var ownedDelivery = delivery;
             var model = new ImageOutputViewModel(mode, workspace, NullLoggerFactory.Instance, mail, release: ownedDelivery is null ? null : () => ownedDelivery.DisposeAsync());
@@ -72,8 +73,17 @@ internal static partial class Program
             Check(mode == OutputTransport.Email ? ports.MailAudits == 1 && ports.DownloadAudits == 0 : ports.DownloadAudits == 1 && ports.MailAudits == 0,
                 mode + ":IndependentAuditOnlyOnceBeforeNativeOutput");
             Check(originalHash == Hash(ports.Path), mode + ":SignedArchiveOriginalUnchanged");
-            outputs.Add(new { Mode = mode + ":RawArchive", Output = output, Pixels = pixelProofs[mode], OriginalHash = originalHash,
-                ports.RotationReads, ports.OverlayReads, ports.MailAudits, ports.DownloadAudits });
+            outputs.Add(new
+            {
+                Mode = mode + ":RawArchive",
+                Output = output,
+                Pixels = pixelProofs[mode],
+                OriginalHash = originalHash,
+                ports.RotationReads,
+                ports.OverlayReads,
+                ports.MailAudits,
+                ports.DownloadAudits
+            });
             await window.CloseOwnedAsync(); await provider.DisposeAsync();
         }
         Check(pixelProofs[OutputTransport.Download].SequenceEqual(pixelProofs[OutputTransport.Email]), "SignedArchive:EmailAndDiskHaveIdenticalPixelsWithRawRotationStampAndAnnulment");
@@ -97,16 +107,38 @@ internal static partial class Program
             {
                 delivery = new(new SimulatedDeliveryAttemptStore());
                 mail = new(new(delivery, workspace, transport), 7, [new("sender@example.invalid", "Sender")], [new("recipient@example.invalid", "Recipient")],
-                    new(mode, "", [.. workspace.Items.Where(x => x.Editor is not null).Select(x => x.Initial)])) { Subject = "Approved plus denied" };
+                    new(mode, "", [.. workspace.Items.Where(x => x.Editor is not null).Select(x => x.Initial)]))
+                { Subject = "Approved plus denied" };
             }
             var owned = delivery;
             var model = new ImageOutputViewModel(mode, workspace, NullLoggerFactory.Instance, mail, release: owned is null ? null : () => owned.DisposeAsync());
-            var window = new ImageOutputWindow(model, NullLoggerFactory.Instance); window.Show();
+            var window = new ImageOutputWindow(model, NullLoggerFactory.Instance);
+            if (layoutScale != 1) { ((FrameworkElement)window.Content).LayoutTransform = new ScaleTransform(layoutScale, layoutScale); window.Height *= layoutScale; }
+            window.Show();
             try
             {
                 await Wait(() => model.Items.Count == 2 && model.Items.Single(x => x.Editor is not null).Editor!.CanEdit); await Settle(window);
                 Check(model.Items.Single(x => x.Editor is null).Source.Refusal.Length > 0 && !model.Items.Single(x => x.Editor is null).Included,
                     mode + ":DeniedImageRemainsVisibleWithoutFakeGraph");
+                var allowed = model.Items.Single(x => x.Editor is not null); var refused = model.Items.Single(x => x.Editor is null);
+                foreach (double width in suiteName == "Chrome" ? new double[] { 650, 700, 780, 900, 1050 } : new double[] { 800 })
+                {
+                    window.Width = width * layoutScale;
+                    Find<TabControl>(window, "Output.Tabs").SelectedIndex = 0; model.Selected = allowed; await Settle(window);
+                    var outputBar = Find<WrapPanel>(window, "Editor.OutputToolbar"); var viewBar = Find<WrapPanel>(window, "Editor.ViewToolbar");
+                    var originalChrome = (outputBar.ActualHeight, viewBar.ActualHeight);
+                    foreach (var selection in new ImageOutputRow?[] { refused, null })
+                    {
+                        model.Selected = selection; await Settle(window);
+                        var unavailableOutput = Find<WrapPanel>(window, "Editor.OutputToolbar"); var unavailableView = Find<WrapPanel>(window, "Editor.ViewToolbar");
+                        Check(Math.Abs(unavailableOutput.ActualHeight - originalChrome.Item1) < .1 && Math.Abs(unavailableView.ActualHeight - originalChrome.Item2) < .1,
+                            mode + $":UnavailableEditorRetainsBothToolbarRowHeights:{width}");
+                        Check(!unavailableOutput.IsEnabled && !unavailableView.IsEnabled && !Find<TextBox>(window, "Output.Name").IsEnabled &&
+                            !Visuals(window).Any(x => x.GetType().FullName == "DocView.Presentation.Wpf.DocumentEditorSurface"), mode + $":UnavailableEditorHasNoPreviousFrameOrEnabledEditingInputs:{width}");
+                    }
+                }
+                model.Selected = allowed; await Wait(() => allowed.Editor!.CanEdit); await Settle(window);
+                Find<TabControl>(window, "Output.Tabs").SelectedIndex = 1; await Settle(window);
                 string target = Path.Combine(directory, "target"); Directory.CreateDirectory(target); model.Directory = target; model.Reason = "partial admission proof";
                 await Click(window, mode == OutputTransport.Email ? "B15.Send" : "ArchiveOutput.Save"); await Wait(() => model.IsSealed && !model.IsBusy, 90000);
                 Check(mode == OutputTransport.Email ? mail!.Receipt?.State == DeliveryState.Accepted && transport.Files.Count == 1 : Directory.GetFiles(target).Length == 1,
@@ -205,7 +237,7 @@ internal static partial class Program
         internal DocumentImageMetadata Image = null!;
         internal int Reads, RotationReads, OverlayReads, DownloadAudits, MailAudits, Mask = 3;
         internal readonly List<int> MailImageIds = [], DownloadImageIds = [];
-        internal bool HasLayers = true, InvalidSecondStamp;
+        internal bool HasLayers = true, InvalidSecondStamp, SameCaptionDocuments;
         internal string Path => ArchiveImagePath.Resolve(System.IO.Path.Combine(directory, "archive"), 22, "TIF");
         private readonly DateTime time = new(2026, 10, 22, 0, 0, 0, DateTimeKind.Utc);
         private byte[] artwork = [];
@@ -224,25 +256,34 @@ internal static partial class Program
             secondRoot = root; string path = ArchiveImagePath.Resolve(root, 23, "TIF"); Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
             FixtureCorpus.WriteTiff(path, 64, 96, 3); secondImage = Image with { ImageId = 23, Bytes = new FileInfo(path).Length };
         }
+        internal void EnableDuplicateCaptions()
+        {
+            SameCaptionDocuments = true; HasLayers = false;
+            AddSecondImage(System.IO.Path.Combine(directory, "archive"));
+            File.Copy(Path, ArchiveImagePath.Resolve(System.IO.Path.Combine(directory, "archive"), 24, "TIF"));
+            File.Copy(Path, ArchiveImagePath.Resolve(System.IO.Path.Combine(directory, "archive"), 25, "TIF"));
+        }
         private ImmutableArray<DocumentPropertySignature> Signatures => !HasLayers ? [] :
-            InvalidSecondStamp ? [Stamp(1), Stamp(2) with { Page = 999 }, new(3, 22, 7, 0, time, 2, null, null, null, null, null, null)] :
-            [Stamp(1), new(3, 22, 7, 0, time, 2, null, null, null, null, null, null)];
-        private DocumentPropertySignature Stamp(int id) => new(id, 22, 7, 0, time, 100, 1, 1, 12, 10, 100, 0);
+            InvalidSecondStamp ? [Stamp(1), Stamp(2) with { Page = 999 }, new(3, 22, 7, 7, time, 2, null, null, null, null, null, null)] :
+            [Stamp(1), new(3, 22, 7, 7, time, 2, null, null, null, null, null, null)];
+        private DocumentPropertySignature Stamp(int id) => new(id, 22, 7, 7, time, 100, 1, 1, 12, 10, 100, 0);
         public Task<IReadOnlyList<ArchiveImageLocation>?> ReadAsync(DocumentReadContext context, int documentId, int imageId, CancellationToken token)
         { Reads++; return Task.FromResult<IReadOnlyList<ArchiveImageLocation>?>([new(1, "owned-fixture", imageId == 23 ? secondRoot! : System.IO.Path.Combine(directory, "archive"), true)]); }
         Task<DocumentContentSnapshot?> IDocumentContentReader.ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)
-        { Reads++; return Task.FromResult<DocumentContentSnapshot?>(documentId == 12 ? new(12, 24, false, [Image with { DocumentId = 12, ImageId = 24 }]) :
-            new(11, 22, false, secondImage is null ? [Image] : [Image, secondImage])); }
+        {
+            Reads++; return Task.FromResult<DocumentContentSnapshot?>(documentId == 12 ? new(12, 24, false, SameCaptionDocuments ? [Image with { DocumentId = 12, ImageId = 24 }, Image with { DocumentId = 12, ImageId = 25 }] : [Image with { DocumentId = 12, ImageId = 24 }]) :
+            new(11, 22, false, secondImage is null ? [Image] : [Image, secondImage]));
+        }
         public Task<DocumentImagePage?> ReadPageAsync(DocumentReadContext context, int documentId, int imageId, int pageIndex, CancellationToken token) => throw new InvalidOperationException("Output navigation cannot read SQL page facts");
         public Task<DocumentPropertySnapshot?> ReadAsync(DocumentReadContext context, int documentId, CancellationToken token)
         {
-            Reads++; return Task.FromResult<DocumentPropertySnapshot?>(new(documentId, 7, new(10, documentId == 12 ? "denied-fixture" : "signed-fixture", "1", null, false, ""), null, 7, 7,
+            Reads++; return Task.FromResult<DocumentPropertySnapshot?>(new(documentId, 7, new(10, documentId == 12 && !SameCaptionDocuments ? "denied-fixture" : "signed-fixture", "1", null, false, ""), null, 7, 7,
                 time, time, [], Signatures, false, true, 0, DocumentPropertyFields.None));
         }
         public Task<DocumentPropertyFacts?> ReadFactsAsync(DocumentReadContext context, int documentId, DocumentPropertyDraft draft, CancellationToken token) => throw new InvalidOperationException("No archive edit facts");
         public Task<DocumentPropertyWrite> SaveAsync(DocumentReadContext context, DocumentPropertyReview review, CancellationToken token) => throw new InvalidOperationException("No archive writes");
         public Task<DocumentReleaseReadResult<DocumentReleaseRightsObservation>> ReadAsync(int? documentId, CancellationToken token)
-        { Reads++; return Task.FromResult(DocumentReleaseReadResult<DocumentReleaseRightsObservation>.Completed(DocumentReleaseRightsObservation.FromMask(documentId == 12 ? 0 : Mask))); }
+        { Reads++; return Task.FromResult(DocumentReleaseReadResult<DocumentReleaseRightsObservation>.Completed(DocumentReleaseRightsObservation.FromMask(documentId == 12 && !SameCaptionDocuments ? 0 : Mask))); }
         public Task<DocumentReleaseReadResult<DocumentReleaseProjectedReason>> ProjectAsync(string rawReason, CancellationToken token)
             => Task.FromResult(DocumentReleaseReadResult<DocumentReleaseProjectedReason>.Completed(DocumentReleaseProjectedReason.FromProjection(rawReason, rawReason.Trim())));
         public Task<DocumentReleaseAuditResult> WriteAsync(DocumentReleaseAuditRequest request, CancellationToken token)

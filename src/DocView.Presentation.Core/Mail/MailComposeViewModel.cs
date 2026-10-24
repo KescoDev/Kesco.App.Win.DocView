@@ -23,6 +23,8 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     public string Subject { get; set; } = "";
     /// <summary>Local HTML body input; rich editor integration is separate from browser page execution.</summary>
     public string HtmlBody { get; set; } = "";
+    /// <summary>Immutable inline image resources captured with the edited HTML; never downloaded by the editor.</summary>
+    public ImmutableArray<MailInlineResource> InlineResources { get; set; } = [];
     /// <summary>Explicit current-form confirmation for a letter with no selected attachments.</summary>
     public bool ConfirmedWithoutAttachments { get; set; }
     /// <summary>Immutable B14 capture; selecting a different subset creates a replacement capture before send.</summary>
@@ -49,13 +51,15 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     public Task SendAsync()
     {
         if (IsBusy || captured is not null) return Task.CompletedTask;
+        if (!ValidateInlineResources()) return Task.CompletedTask;
         if (To is null || To.Length > 40000) { Status = "Проверьте адресатов."; Changed(); return Task.CompletedTask; }
         var recipients = To.Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Select(address => contacts.FirstOrDefault(x => x.Address.Equals(address, StringComparison.OrdinalIgnoreCase)) ?? new MailRecipient(address, ""))
             .ToImmutableArray();
         if (!Senders.Contains(Sender)) { Status = "Выберите разрешённого отправителя."; Changed(); return Task.CompletedTask; }
         var draft = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments,
-            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments);
+            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments)
+        { InlineResources = MailInlineResource.Capture(HtmlBody, InlineResources) };
         if (!draft.IsValid()) { Status = "Проверьте адресатов, тему и вложения."; Changed(); return Task.CompletedTask; }
         captured = draft;
         return RunAsync(async token => Display(await workflow.SendAsync(draft, token), "Почтовый сервер принял письмо."));
@@ -91,12 +95,20 @@ public sealed class MailComposeViewModel : OwnedFeatureViewModel
     /// <summary>Validates transport fields before sealing the shared image workspace; no attempt or audit is started.</summary>
     public bool ValidateInput()
     {
+        if (!ValidateInlineResources()) return false;
         if (To is null || To.Length > 40000 || !Senders.Contains(Sender)) { Status = "Проверьте отправителя и адресатов."; Changed(); return false; }
         var recipients = To.Split([';', ','], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Select(address => contacts.FirstOrDefault(x => x.Address.Equals(address, StringComparison.OrdinalIgnoreCase)) ?? new MailRecipient(address, "")).ToImmutableArray();
         bool valid = new MailDraft(Guid.NewGuid(), actorId, Sender, recipients, Subject, HtmlBody, Attachments,
-            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments).IsValid();
+            ResponseContext?.Selection.ItemId, ResponseContext?.Forward ?? false, ResponseContext, ConfirmedWithoutAttachments)
+        { InlineResources = MailInlineResource.Capture(HtmlBody, InlineResources) }.IsValid();
         if (!valid) { Status = "Проверьте адресатов, тему и вложения."; Changed(); }
         return valid;
+    }
+    private bool ValidateInlineResources()
+    {
+        if (HtmlBody is null || HtmlBody.Length > 2 * 1024 * 1024) return true;
+        if (MailInlineResource.Validate(HtmlBody, MailInlineResource.Capture(HtmlBody, InlineResources))) return true;
+        Status = "Встроенные изображения недоступны или превышают допустимый размер. Отправка не выполнена."; Changed(); return false;
     }
 }

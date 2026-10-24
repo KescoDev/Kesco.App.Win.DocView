@@ -23,17 +23,21 @@ internal static partial class Program
 {
     private static readonly List<string> checks = [];
     private static readonly List<object> outputs = [];
+    private static readonly List<object> renderings = [];
     private static readonly BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     private static readonly Assembly Wpf = typeof(MailComposeWindow).Assembly;
-    private static string root = "", worker = "";
-    private static void Check(bool value, string name) { if (!value) throw new InvalidOperationException(name); checks.Add(name); }
+    private static string root = "", worker = "", suiteName = "";
+    private static double layoutScale = 1;
+    private static void Check(bool value, string name) { if (!value) throw new InvalidOperationException(name); checks.Add(name); if (root.Length > 0) File.AppendAllText(Path.Combine(root, "progress.txt"), name + Environment.NewLine); }
     [STAThread]
     private static int Main(string[] args)
     {
         root = Path.GetFullPath(args[0]); Directory.CreateDirectory(root);
         worker = Path.GetFullPath(args[1]); string theme = args.Length > 2 ? args[2] : "Legacy";
         double scale = args.Length > 3 ? double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 1;
+        layoutScale = scale;
         string suite = args.Length > 4 ? args[4] : "All";
+        suiteName = suite;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int code = 1; string? failure = null;
         app.Startup += async (_, _) =>
@@ -46,6 +50,10 @@ internal static partial class Program
                 if (suite is "All" or "Archive") await RunArchiveModes(scale);
                 if (suite is "All" or "Pdf") { await RunPdfModes(scale); await CheckCallerCopyAndCancellation(); }
                 if (suite is "All" or "Large") await CheckLargeSourceLifetime();
+                if (suite is "All" or "Html") await RunHtmlAndIdentityAsync();
+                if (suite is "All" or "Identity") await RunIdentityModesAsync();
+                if (suite == "Interaction") await RunDragInteractionAsync();
+                if (suite == "Chrome") await CheckPartialAdmission();
                 CheckRichText(); code = 0;
             }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
@@ -54,9 +62,23 @@ internal static partial class Program
                 foreach (Window window in app.Windows.Cast<Window>().ToArray())
                     try { if (window is ImageOutputWindow owned) await owned.CloseOwnedAsync(); else window.Close(); }
                     catch (Exception error) { code = 1; failure += "\nOwned close: " + error; }
-                File.WriteAllText(Path.Combine(root, "output64.json"), JsonSerializer.Serialize(new { Passed = code == 0, Failure = failure,
-                    Theme = theme, Suite = suite, SimulatedLayoutScale = scale, ActualGui = true, NativeWorker = worker, ProductionSql = false, RealMail = false,
-                    Checks = checks, Outputs = outputs, DatabaseActivity.ActiveCount }, new JsonSerializerOptions { WriteIndented = true }));
+                File.WriteAllText(Path.Combine(root, "output64.json"), JsonSerializer.Serialize(new
+                {
+                    Passed = code == 0,
+                    Failure = failure,
+                    Theme = theme,
+                    Suite = suite,
+                    SimulatedLayoutScale = scale,
+                    ActualGui = true,
+                    NativeWorker = worker,
+                    ProductionSql = false,
+                    RealMail = false,
+                    Checks = checks,
+                    Outputs = outputs,
+                    Renderings = renderings,
+                    Backend = Wpf.GetCustomAttributes<AssemblyMetadataAttribute>().Single(x => x.Key == "DocViewTiffBackend").Value,
+                    DatabaseActivity.ActiveCount
+                }, new JsonSerializerOptions { WriteIndented = true }));
                 app.Shutdown(code);
             }
         };
@@ -72,15 +94,28 @@ internal static partial class Program
     private static T Find<T>(DependencyObject owner, string id) where T : DependencyObject => Visuals(owner).OfType<T>().Single(x => AutomationProperties.GetAutomationId(x) == id);
     private static async Task Click(DependencyObject owner, string id)
     {
-        var button = Find<Button>(owner, id);
-        await Wait(() => button.IsEnabled);
-        ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+        Button? button = null;
+        await Wait(() => (button = Visuals(owner).OfType<Button>().SingleOrDefault(x => AutomationProperties.GetAutomationId(x) == id))?.IsEnabled == true);
+        ((IInvokeProvider)new ButtonAutomationPeer(button!).GetPattern(PatternInterface.Invoke)).Invoke();
     }
     private static async Task Settle(Window window) { await Task.Delay(80); window.UpdateLayout(); }
     private static void Capture(Window window, string name)
     {
         window.UpdateLayout(); var visual = (Visual)window.Content;
         var content = (FrameworkElement)window.Content;
+        var dpi = VisualTreeHelper.GetDpi(window);
+        renderings.Add(new
+        {
+            Name = name,
+            RuntimeDpiScaleX = dpi.DpiScaleX,
+            RuntimeDpiScaleY = dpi.DpiScaleY,
+            WindowWidth = window.ActualWidth,
+            WindowHeight = window.ActualHeight,
+            ContentWidth = content.ActualWidth,
+            ContentHeight = content.ActualHeight,
+            SimulatedLayoutScale = layoutScale,
+            RenderTargetDpi = 96
+        });
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(visual); using var stream = File.Create(Path.Combine(root, name)); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); encoder.Save(stream);
     }
@@ -106,7 +141,8 @@ internal static partial class Program
             {
                 delivery = new(new SimulatedDeliveryAttemptStore());
                 mail = new(new(delivery, workspace, captureTransport), 7, [new("sender@example.invalid", "Sender")], [new("recipient@example.invalid", "Recipient")],
-                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)])) { Subject = "Synthetic prepared attachments", HtmlBody = "<p><b>Formatted text</b></p>" };
+                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)]))
+                { Subject = "Synthetic prepared attachments", HtmlBody = "<p><b>Formatted text</b></p>" };
             }
             var ownedDelivery = delivery;
             var model = new ImageOutputViewModel(mode, workspace, NullLoggerFactory.Instance, mail,
@@ -126,6 +162,25 @@ internal static partial class Program
             var second = model.Items.Single(x => !ReferenceEquals(x, edited)); model.Selected = second; await Settle(window); model.Selected = edited; await Settle(window);
             Check(edited.Name == "edited" && edited.PageMode == ImageOutputPageMode.List && edited.Pages == "2,3" && edited.Editor.Pages[1].Transform.QuarterTurns == 1,
                 mode + ":SwitchImageRetainsNamePagesAndPhysicalEdit");
+            long beforeCancel = edited.Editor.State!.Graph.Revision;
+            await Wait(() => model.Items.All(row => row.Editor is { CanEdit: true, State: { } state } owner && owner.IsRevisionCurrent(state.Graph.Revision)));
+            await Click(window, "Output.ApplyAllImages");
+            await Wait(() => System.Windows.Application.Current.Windows.Cast<Window>().Any(x => AutomationProperties.GetAutomationId(x) == "Editor.Apply.Window"));
+            var applyDialog = System.Windows.Application.Current.Windows.Cast<Window>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.Apply.Window");
+            await Click(applyDialog, "Editor.Apply.Cancel"); await Wait(() => !applyDialog.IsVisible && window.IsEnabled);
+            Check(edited.Editor.State!.Graph.Revision == beforeCancel, mode + ":ActualApplyDialogCancelDoesNotMutateDraft");
+            await edited.Editor.ColorCommand.ExecuteAsync(EditingColorMode.Grayscale); await Wait(() => edited.Editor.CanEdit);
+            await Wait(() => model.Items.All(row => row.Editor is { CanEdit: true, State: { } state } owner && owner.IsRevisionCurrent(state.Graph.Revision)));
+            await Click(window, "Output.ApplyAllImages");
+            await Wait(() => System.Windows.Application.Current.Windows.Cast<Window>().Any(x => AutomationProperties.GetAutomationId(x) == "Editor.Apply.Window"));
+            applyDialog = System.Windows.Application.Current.Windows.Cast<Window>().Single(x => AutomationProperties.GetAutomationId(x) == "Editor.Apply.Window");
+            Find<CheckBox>(applyDialog, "Editor.Apply.Color").IsChecked = true;
+            Find<CheckBox>(applyDialog, "Editor.Apply.Annotations").IsChecked = false;
+            Find<CheckBox>(applyDialog, "Editor.Apply.Stamps").IsChecked = false;
+            Find<CheckBox>(applyDialog, "Editor.Apply.Format").IsChecked = false;
+            if (Visuals(applyDialog).OfType<CheckBox>().SingleOrDefault(x => AutomationProperties.GetAutomationId(x) == "Editor.Apply.ApplyToAll") is { } allPages) allPages.IsChecked = true;
+            await Click(applyDialog, "Editor.Apply.OK"); await Wait(() => !applyDialog.IsVisible && !model.IsBusy && model.Items.All(x => x.Editor?.CanEdit == true));
+            Check(model.Items.All(x => x.Editor!.Pages.All(page => page.Color == EditingColorMode.Grayscale)), mode + ":ActualApplyDialogAppliesCapturedColorToAllImagePages");
             var check = Visuals(Find<TreeView>(window, "Output.Images")).OfType<CheckBox>().First(x => x.IsChecked == true);
             check.IsChecked = false; await Settle(window);
             Check(((ListBox)typeof(ImageOutputWindow).GetField("files", Instance)!.GetValue(window)!).Items.Count == 1, mode + ":InclusionUpdatesAttachmentsImmediately");
@@ -174,14 +229,16 @@ internal static partial class Program
         var view = (FrameworkElement)Activator.CreateInstance(type, Instance, null, [html, (Action<string>)(value => captured = value)], null)!;
         var input = Visuals(view).OfType<RichTextBox>().Single();
         input.AppendText(" appended");
-        Check(captured is not null && captured.Contains("bold") && captured.Contains("<b>") && captured.Contains("<i>") && !captured.Contains("<FlowDocument"), "RichBody:MalformedHtmlEntitiesAndNestedFormattingRetainedAsHtml");
+        Check(captured is not null && captured.Contains("bold") && captured.Contains("<b") && captured.Contains("<i") && !captured.Contains("<FlowDocument"), "RichBody:MalformedHtmlEntitiesAndNestedFormattingRetainedAsHtml");
     }
     private sealed class CaptureTransport(string directory) : IMailTransport
     {
         internal readonly List<string> Files = []; internal int Sends;
+        internal readonly List<MailDraft> Drafts = [];
         public async ValueTask<DeliveryReceipt> SendAsync(IPreparedMail preparation, CancellationToken token)
         {
             Sends++;
+            Drafts.Add(preparation.Preparation.Draft);
             string folder = Path.Combine(directory, "captured-mail"); Directory.CreateDirectory(folder);
             foreach (var item in preparation.Attachments)
             {

@@ -28,7 +28,8 @@ internal static partial class Program
             {
                 delivery = new(new SimulatedDeliveryAttemptStore());
                 mail = new(new(delivery, workspace, transport), 7, [new("sender@example.invalid", "Sender")], [new("recipient@example.invalid", "Recipient")],
-                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)])) { Subject = "Prepared PDF vector source" };
+                    new(mode, "", [.. workspace.Items.Select(x => x.Initial)]))
+                { Subject = "Prepared PDF vector source" };
             }
             var owned = delivery;
             var model = new ImageOutputViewModel(mode, workspace, NullLoggerFactory.Instance, mail, release: owned is null ? null : () => owned.DisposeAsync());
@@ -106,8 +107,9 @@ internal static partial class Program
     }
     private static async Task CheckLargeSourceLifetime()
     {
-        string original = @"C:\docView_migration\docview-img-perf-ce82781169ee4b4695c9bf9017a01208\corpus\vector-1000.pdf";
+        string original = Environment.GetEnvironmentVariable("DOCVIEW_A64_LARGE_SOURCE") ?? @"C:\docView_migration\corpus\vector-1000.pdf";
         Check(File.Exists(original), "LargeSource:ExistingReadOnlyBoundedCorpusPresent");
+        string originalHash = Hash(original);
         string directory = Path.Combine(root, "large"); Directory.CreateDirectory(directory);
         var provider = new ProcessEditingArtifactProvider(Path.Combine(directory, "work"), worker, new NoArchive(), NullLogger<ProcessEditingArtifactProvider>.Instance, 1251);
         var workspace = new ImageOutputWorkspace(provider, null!, null!, null!, new Authors(), 7, "large-fixture", NullLoggerFactory.Instance);
@@ -133,6 +135,7 @@ internal static partial class Program
         var cancelledWindow = new ImageOutputWindow(cancelledModel, NullLoggerFactory.Instance); cancelledWindow.Show(); await Task.Delay(40);
         watch.Restart(); await cancelledWindow.CloseOwnedAsync(); await cancelledProvider.DisposeAsync();
         Check(!cancelledWindow.IsVisible && watch.Elapsed < TimeSpan.FromSeconds(30), "LargeSource:CancelCloseDuringPreparationDrainsOwnerWithoutRelease");
+        Check(Hash(original) == originalHash, "LargeSource:ReadOnlyCorpusUnchangedAfterNavigationAndCancel");
     }
     private sealed class Discard : IEditingDraftInteraction
     { public Task<EditingDraftChoice> ReviewAsync(EditingDraftReview review, CancellationToken token) => Task.FromResult(EditingDraftChoice.Discard); }

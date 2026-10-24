@@ -95,48 +95,52 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
 
         // Legacy InitializeComponent: output settings, compact view tools, then 150-DIP lane and page.
         // Editing actions belong to the page/thumbnail context menus, as in the source control.
-        var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
-        AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
-        output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
-        Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
-        output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
-        Choice(output, "Editor.Color", editor.ColorCommand, () => editor.ActivePage?.Color, new Dictionary<EditingColorMode, string> { [EditingColorMode.Preserve] = "Исходный цвет", [EditingColorMode.Color] = "Цветная", [EditingColorMode.Grayscale] = "Оттенки серого", [EditingColorMode.BlackWhite] = "Чёрно-белая" });
-        Choice(output, "Editor.AnnotationOutput", editor.AnnotationOutputCommand, () => editor.ActivePage?.AnnotationOutput, new Dictionary<EditingAnnotationOutput, string> { [EditingAnnotationOutput.Keep] = "Сохранить заметки", [EditingAnnotationOutput.Burn] = "Внедрить заметки", [EditingAnnotationOutput.Remove] = "Убрать заметки" });
-        Choice(output, "Editor.StampOutput", editor.StampOutputCommand, () => editor.ActivePage?.StampOutput, new Dictionary<EditingStampOutput, string> { [EditingStampOutput.Burn] = "Внедрить штампы", [EditingStampOutput.Remove] = "Убрать штампы" });
-        Compact(output, "Применить к…", "Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
-
-        var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 }; SetDock(tools, Dock.Top); Children.Add(tools);
-        AutomationProperties.SetAutomationId(tools, "Editor.ViewToolbar");
-        Compact(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Compact(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
-        var show = showThumbnails;
-        show.Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true); show.ToolTip = "Миниатюры";
-        show.Width = 28; show.Height = 26; show.Margin = new Thickness(2, 0, 4, 0); show.VerticalAlignment = VerticalAlignment.Center;
-        AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); AutomationProperties.SetName(show, "Миниатюры"); tools.Children.Add(show);
-        void ChangeThumbnailVisibility(object sender, RoutedEventArgs args)
+        if (outputCopy) CreateOutputCopyChrome();
+        else
         {
-            UpdateThumbnailVisibility();
-            Demand();
-        }
-        show.Checked += ChangeThumbnailVisibility; show.Unchecked += ChangeThumbnailVisibility;
-        Compact(tools, "Предыдущая", "Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous);
-        AddPageChoice(tools);
-        Compact(tools, "Следующая", "Editor.Next", editor.NavigateCommand, EditorPageNavigation.Next);
-        AddScaleChoice(tools);
-        Compact(tools, "Увеличить", "Editor.ZoomIn", editor.ZoomInCommand); Compact(tools, "Уменьшить", "Editor.ZoomOut", editor.ZoomOutCommand);
-        Compact(tools, "Повернуть влево", "Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Compact(tools, "Повернуть вправо", "Editor.RotateRight", editor.RotateClockwiseCommand);
-        if (!outputCopy) { Compact(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Compact(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand); }
+            var output = new WrapPanel { Margin = new Thickness(3), MinHeight = 27 }; SetDock(output, Dock.Top); Children.Add(output);
+            AutomationProperties.SetAutomationId(output, "Editor.OutputToolbar");
+            output.Children.Add(new TextBlock { Text = "Документ:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });
+            Choice(output, "Editor.Format", editor.OutputCommand, () => editor.State?.Graph.Format, new Dictionary<EditingOutputFormat, string> { [EditingOutputFormat.Tiff] = "TIF", [EditingOutputFormat.Pdf] = "PDF" });
+            output.Children.Add(new TextBlock { Text = "Страница:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });
+            Choice(output, "Editor.Color", editor.ColorCommand, () => editor.ActivePage?.Color, new Dictionary<EditingColorMode, string> { [EditingColorMode.Preserve] = "Исходный цвет", [EditingColorMode.Color] = "Цветная", [EditingColorMode.Grayscale] = "Оттенки серого", [EditingColorMode.BlackWhite] = "Чёрно-белая" });
+            Choice(output, "Editor.AnnotationOutput", editor.AnnotationOutputCommand, () => editor.ActivePage?.AnnotationOutput, new Dictionary<EditingAnnotationOutput, string> { [EditingAnnotationOutput.Keep] = "Сохранить заметки", [EditingAnnotationOutput.Burn] = "Внедрить заметки", [EditingAnnotationOutput.Remove] = "Убрать заметки" });
+            Choice(output, "Editor.StampOutput", editor.StampOutputCommand, () => editor.ActivePage?.StampOutput, new Dictionary<EditingStampOutput, string> { [EditingStampOutput.Burn] = "Внедрить штампы", [EditingStampOutput.Remove] = "Убрать штампы" });
+            Compact(output, "Применить к…", "Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
 
-        if (!outputCopy) AddPageRanges(tools);
-        var fragment = new ToggleButton { Content = CommandIcons.Content("Editor.Fragment", "Выделить фрагмент", true), ToolTip = "Выделить фрагмент", Width = 28, Height = 26 };
-        AutomationProperties.SetAutomationId(fragment, "Editor.Fragment"); AutomationProperties.SetName(fragment, "Выделить фрагмент"); tools.Children.Add(fragment);
-        void FragmentChanged(object sender, RoutedEventArgs args)
-        {
-            bool enabled = fragment.IsChecked == true;
-            if (page.FragmentMode == enabled) return;
-            page.FragmentMode = enabled; page.CancelGesture();
+            var tools = new WrapPanel { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 }; SetDock(tools, Dock.Top); Children.Add(tools);
+            AutomationProperties.SetAutomationId(tools, "Editor.ViewToolbar");
+            Compact(tools, "Отменить", "Editor.Undo", editor.UndoCommand); Compact(tools, "Повторить", "Editor.Redo", editor.RedoCommand);
+            var show = showThumbnails;
+            show.Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true); show.ToolTip = "Миниатюры";
+            show.Width = 28; show.Height = 26; show.Margin = new Thickness(2, 0, 4, 0); show.VerticalAlignment = VerticalAlignment.Center;
+            AutomationProperties.SetAutomationId(show, "Editor.ShowThumbnails"); AutomationProperties.SetName(show, "Миниатюры"); tools.Children.Add(show);
+            void ChangeThumbnailVisibility(object sender, RoutedEventArgs args)
+            {
+                UpdateThumbnailVisibility();
+                Demand();
+            }
+            show.Checked += ChangeThumbnailVisibility; show.Unchecked += ChangeThumbnailVisibility;
+            Compact(tools, "Предыдущая", "Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous);
+            AddPageChoice(tools);
+            Compact(tools, "Следующая", "Editor.Next", editor.NavigateCommand, EditorPageNavigation.Next);
+            AddScaleChoice(tools);
+            Compact(tools, "Увеличить", "Editor.ZoomIn", editor.ZoomInCommand); Compact(tools, "Уменьшить", "Editor.ZoomOut", editor.ZoomOutCommand);
+            Compact(tools, "Повернуть влево", "Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Compact(tools, "Повернуть вправо", "Editor.RotateRight", editor.RotateClockwiseCommand);
+            if (!outputCopy) { Compact(tools, "Отразить по горизонтали", "Editor.FlipHorizontal", editor.FlipHorizontalCommand); Compact(tools, "Отразить по вертикали", "Editor.FlipVertical", editor.FlipVerticalCommand); }
+
+            if (!outputCopy) AddPageRanges(tools);
+            var fragment = new ToggleButton { Content = CommandIcons.Content("Editor.Fragment", "Выделить фрагмент", true), ToolTip = "Выделить фрагмент", Width = 28, Height = 26 };
+            AutomationProperties.SetAutomationId(fragment, "Editor.Fragment"); AutomationProperties.SetName(fragment, "Выделить фрагмент"); tools.Children.Add(fragment);
+            void FragmentChanged(object sender, RoutedEventArgs args)
+            {
+                bool enabled = fragment.IsChecked == true;
+                if (page.FragmentMode == enabled) return;
+                page.FragmentMode = enabled; page.CancelGesture();
+            }
+            fragment.Checked += FragmentChanged; fragment.Unchecked += FragmentChanged;
+            refreshers.Add(() => { fragment.IsChecked = page.FragmentMode; fragment.IsEnabled = editor.CanEdit; });
         }
-        fragment.Checked += FragmentChanged; fragment.Unchecked += FragmentChanged;
-        refreshers.Add(() => { fragment.IsChecked = page.FragmentMode; fragment.IsEnabled = editor.CanEdit; });
         var area = new Grid { Margin = new Thickness(3, 0, 3, 0) }; area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
         var footer = new DockPanel { LastChildFill = true, MinHeight = 28 };
