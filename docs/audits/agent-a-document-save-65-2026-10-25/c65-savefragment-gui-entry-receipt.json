@@ -1,0 +1,273 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C65-05-SaveFragment-hybrid-GUI",
+  "Status": "PASS_SCOPED_C65_05_SAVEFRAGMENT_AND_REPRESENTATIVE_GROUPS_LIFETIME",
+  "ProductCommit": "d9dace1add14533c417e652d1314502b1ea24732",
+  "ProductReceipt": "c65-05-dialog-lifetime-product-receipt.json",
+  "QaDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609",
+  "Writer": {
+    "ProcessId": 18248,
+    "WpfSha256": "7FA4675495B50E03239A692F2F6E5EFDFD6926FCE2DAE2C9BBCD11907B9FA710",
+    "NativeArchive": true,
+    "Route": "Actual Main Work editor → page1 fragment selection → context SaveFragment → archive chooser → new-document form",
+    "RootCUACommands": true,
+    "HookFieldsOnly": true,
+    "Submit": {
+      "ReadyUtc": "2026-10-25T21:05:35.404Z",
+      "BeforeSubmitElapsedSeconds": 144.634,
+      "SubmitUtc": "2026-10-25T21:08:08.449Z",
+      "RootCUA": true,
+      "FinalSubmitClicks": 1
+    },
+    "NativePhase": "Completed",
+    "RequiredActions": "All completed",
+    "TargetDate": "2026-10-26",
+    "TypeId": 2,
+    "Persons": [
+      {
+        "PersonId": 1,
+        "Position": 0
+      },
+      {
+        "PersonId": 2,
+        "Position": 0
+      }
+    ],
+    "WorkRoot": true,
+    "MainImage": true
+  },
+  "Source": {
+    "DocumentId": 37322,
+    "ImageId": 443,
+    "Pages": 3,
+    "Bytes": 174466,
+    "Sha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+    "Unchanged": true,
+    "DraftId": "974c7f3f-1888-4336-ad82-a32d7b238bda",
+    "Revision": 1,
+    "Dirty": false,
+    "WholeGraphRetained": true,
+    "AfterResultAvailable": true,
+    "TransientCropIntentClearedByPresentation": true,
+    "ImmutableCapturedBoundsStillPinned": true
+  },
+  "FreshVerification": {
+    "Case": "C65GuiFragmentVerify",
+    "EntryRoute": "SaveFragment",
+    "ProcessId": 6116,
+    "WriterProcessId": 18248,
+    "OperationId": "03e1e000-8bae-40de-9e42-008a8f85f936",
+    "DocumentId": 37325,
+    "ImageId": 446,
+    "SourceDocumentId": 37322,
+    "SourceImageId": 443,
+    "SourcePageNumber": 1,
+    "Crop": {
+      "X": 409,
+      "Y": 122,
+      "Width": 457,
+      "Height": 229
+    },
+    "Pages": 1,
+    "Bytes": 2694,
+    "CanonicalSha256": "92A21BA74707FFC3EF25DCE0208D7FECD3A0C4C8E98B7A2F80C21D76C7E4045A",
+    "Width": 457,
+    "Height": 229,
+    "NativeRgba8Sha256": "102CE3C51BB7F69E70F6047280CB909D58FE71AC73535A099D29A19620D98D97",
+    "FramePixelSha256": "C7D1D1CD24F2BA7CF54AAC35DC0D174DD117A027AF321298AC70C3AA37A5772C",
+    "HasMissingRasterBlocks": false,
+    "WriterProductCommit": "d9dace1add14533c417e652d1314502b1ea24732",
+    "WriterWpfSha256": "7FA4675495B50E03239A692F2F6E5EFDFD6926FCE2DAE2C9BBCD11907B9FA710",
+    "WriterSourceImagingSha256": "DCFD23F10BD03FC65AAB37DDB3D019BF6EAF0F859E661C485E99FE31C2F7D9E5",
+    "VerifierImagingSha256": "82080D48910E6033D51A9B6440479A2BB558801E36EFFB29ABBC55C539D8C9AD",
+    "ImagingCodeUnchangedPerRootPin": true,
+    "NativeArchiveRpc": false,
+    "SaveCalled": false,
+    "DiscoverCalled": false,
+    "RecoveryCalled": false,
+    "RealSql": true,
+    "FreshRam": true,
+    "ActualGuiInputPerformedByVerifier": false,
+    "WriterGuiAndOriginalDraftEvidence": "SeparateRootCuaAndReadonlyHookReceipts"
+  },
+  "FreshResult": {
+    "Suite": "Save65GuiFragmentVerify",
+    "Passed": true,
+    "Checks": 19,
+    "ExitCode": 0,
+    "ActiveCount": 0,
+    "ProcessId": 6116,
+    "WriterProcessId": 18248,
+    "Sql0AfterAdmission": true,
+    "OutputDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-success-26-fresh-readonly-proof"
+  },
+  "CountsAfter": {
+    "Documents": 163,
+    "BaseImages": 174,
+    "VisibleImages": 172
+  },
+  "Cancel": {
+    "Status": "PASS",
+    "WriterProcessId": 324,
+    "Route": "Actual SaveFragment archive chooser Cancel",
+    "SourceDraftGraphAndCanonicalUnchanged": true,
+    "NoSaveForm": true,
+    "NoDispatch": true,
+    "NormalExit": {
+      "ProcessId": 324,
+      "TimedOut": false,
+      "ExitCode": 0
+    }
+  },
+  "RepresentativeHumanDialog": {
+    "Route": "Annotation Groups",
+    "Receipt": {
+      "OpenedUtc": "2026-10-25T20:58:48.836Z",
+      "ObservedElapsedSeconds": 151.726,
+      "GroupsWindowSurvived": true,
+      "CancelByRootCUA": true,
+      "NoAcceptOrSave": true,
+      "GroupsWindowAfterCancel": false,
+      "EditorUnchanged": true
+    },
+    "AcceptanceScope": "Lifetime >120 seconds then actual root CUA Cancel; no real print/scan/mail."
+  },
+  "OrdinaryGuiReopen": {
+    "Status": "PASS",
+    "EvidenceKind": "Root CUA ordinary reopen with screenshot and UIA capture",
+    "Fragment": {
+      "DocumentId": 37325,
+      "ImageId": 446,
+      "Pages": 1,
+      "Bytes": 2694,
+      "DisplayedFrame": "1600x801 scaled UI frame",
+      "AuthoritativeNativePixelGeometry": "457x229 verified by fresh raw oracle"
+    },
+    "Source": {
+      "DocumentId": 37322,
+      "ImageId": 443,
+      "Pages": 3,
+      "NativePageGeometry": "1200x1600"
+    },
+    "WriterNormalExit": {
+      "ProcessId": 18248,
+      "MenuExitByRoot": true,
+      "TimedOut": false,
+      "ExitCode": 0
+    }
+  },
+  "Scope": {
+    "HybridGui": true,
+    "HookNeverInvokedSave": true,
+    "VerifierReadOnly": true,
+    "VerifierNoGuiInput": true,
+    "FullManualFieldEntryOrVisualParityClaimed": false,
+    "FullA65ClosureClaimed": false,
+    "HistoricalPdfIncidentClosed": false,
+    "All15CommandsIndividuallyGuiTested": false
+  },
+  "Evidence": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-success-26-target-verify-manifest.json",
+      "Sha256": "4D01C00C1DCBF5EE2A154EFA81E1D3C173CEE53434F41C8DA2AAF5613C739A4A"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-success-26-verify-wrapper.json",
+      "Sha256": "13FE747E90B09B678E0055742E11DD78E3EC05FFCAE552D6163CEE6620B968B5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-writer-pin.json",
+      "Sha256": "6246AD4EE22D728FA40A8ACE1B90B976EB02589D894A5A9756F1FB735FBC252C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-verifier-worker-pin.json",
+      "Sha256": "59EB8ED7B333B0B3D9EF10706AC2BE152C139012AF061AFC5A9BBF4BD8FB8E8D"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\savefragment-original-editor-pinned.json",
+      "Sha256": "4379EBFB5EB9DC780C7DDBBD5719A2AB0D4B08BC9874B210068957DB59DFEFC9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\root-single-submit.json",
+      "Sha256": "3EEE5C0A043655EC15AFA8174D63051CBD19501C8D242C60CC485087783E5389"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\savefragment-completed-source-retained.json",
+      "Sha256": "903DBC32C476400CA617BE5D0542D154E2883FAE1767A8C56819F9414DB87DDA"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\savefragment-readonly-guard-004.json",
+      "Sha256": "C6E820509E3328B03EE4B245E4159710076416A7E611547118F05DFE4926A3A5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v3\\savefragment-root-archive-cancel-observed.json",
+      "Sha256": "D8D76996F257A5F387C36AC580580EAC1DAA7FC68CA2BAA61862978D4E5B67FB"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v3\\groups-cancel-receipt.json",
+      "Sha256": "F9BBE5B26E87972CF1D229A4EF39779408527E1487FBDCFE0D5B121A61B9C374"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-success-26-fresh-readonly-proof\\c65-gui-fragment-fresh-verification.json",
+      "Sha256": "CF556D22F1EA7CA89F83532829DB0B5119D8899703D1577D0F3A71C02271E2B9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savefragment-success-26-fresh-readonly-proof\\supervisor.json",
+      "Sha256": "E45CC4F4548020AB2AA9320DFBC3EFD1909E85508553B8C452194BB504865936"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\ordinary-reopen-fragment.png",
+      "Sha256": "D0911B9838ABEDB7E3AF8C10E34BBA5B3F85F68F211C278B4395F16E6364138E"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\ordinary-reopen-fragment.txt",
+      "Sha256": "AEF16ED00A8276E85C26A04920110C7DA0444019B8509BC55CB69F252EFEF079"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\ordinary-reopen-source.png",
+      "Sha256": "3589A358B8C9B2E8ACBF08ACC426EFD1FB10595DBAFA91BEBCA7F1B2BE8F8C36"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\ordinary-reopen-source.txt",
+      "Sha256": "A990301337353E987064BB22958EB11C6FB7903E08AB9586F8B405233B34977A"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-success-26\\supervisor.json",
+      "Sha256": "207E4EA1BCFBB4A6734D906645B7D2F4B48E54D55E88BA703376C281FE1FE144"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v3\\supervisor.json",
+      "Sha256": "6602D0A43FA727974CB6AFA588938D74F70C8C5D7E4ABB05C598D5A493AA8155"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v2\\supervisor.json",
+      "Sha256": "C656E06427749F99C4C22395F81F1426747ACFC81638BB6A06702D4DC955E0D0"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel\\hook-failure.json",
+      "Sha256": "F08051B01A1FE1663C582C1023EFD48DAB155C5B82356DA8F332AA2B012AAAF9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel\\supervisor.json",
+      "Sha256": "AB5FAB29D6EEFE776D81B78101E801DE1431CC208C087842E2D65128B9064430"
+    }
+  ],
+  "HistoricalAttempts": [
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel",
+      "Classification": "Initial overly strict QA hook required transient view selection after entry",
+      "ProductFailure": false,
+      "FailureReceiptPreserved": true,
+      "ProcessId": 15896,
+      "ExitCode": 0
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v2",
+      "Classification": "Desktop GetCursorPos access denied before fragment selection or dispatch",
+      "ProductFailure": false,
+      "ProcessId": 17076,
+      "TimedOut": false,
+      "ExitCode": 0
+    }
+  ]
+}

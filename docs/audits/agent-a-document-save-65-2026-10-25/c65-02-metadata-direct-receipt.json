@@ -1,0 +1,1712 @@
+{
+  "ProductCommit": "66dc23e1",
+  "Scope": "Bounded isolated public API native preparation; no Worker/Probe/SQL/archive",
+  "LogicalCases": 10,
+  "HistoricalFailedOracleCase": 1,
+  "CurrentSuccessfulDiagnostics": 10,
+  "HistoricalFailureMeaning": "Case001 requested4096 and failed strict full-native geometry assertion because PageDecoder upscales/clamps preview; productfile/rawchunks/independentfullpixels alreadycorrect; retained unchanged",
+  "Correction": "Case011 requests exact793x1123 native extent under4096/4M cap, no product/tolerance change",
+  "FinalHelperProgramSha256": "E31D543BB920C02730556616F5244B9BF627F82DB4CC5B78609E449DD400D1AE",
+  "PriorHelperProgramSha256": "8063AB68371329AED47D90B564B8BA7C4B52E9F6D450182EEE04A66905490D47",
+  "FinalHelperDllSha256": "A8B023F9D5BB80F578BA0EAE1286056F44FA2AB251ECB03DC7C344565AFF2BE0",
+  "CodeReview": "Astra reviewed finalE31D exact-native-bounds delta noP1/P2; earlierP2 deadline guard corrected beforeallruns",
+  "ActualClaims": [
+    "11555 source2pages selectedlast q0 native subset: exactcompressedchunk/color/JPEGtables bytes; independentfullRGBA source/output equality; currentNativefull793x1123BGRA source/output equality; noMissingRasterBlocks",
+    "11556 is singlepage opaqueoriginal q0 copy: byteexact; notsecondsubsetproof",
+    "11555/11556 q90 remainTypedUnsupported Unspecified, noartifact",
+    "06328 invaliddeclaredchunks remainInvalidData, noartifact",
+    "FouractualzeroDPI/missingpalette q90 remainTypedUnsupported TiffSamples, noartifact; fourpaths shareoneSHA",
+    "06197 q0 wholeoriginal remainsopaque byteexact; no palette validity or pixel fidelity claim"
+  ],
+  "NativeAndIndependentHashRepresentations": "NativeBGRA32 and independentnormalizedRGBA32 hashes separately; crossconsumerhash equality notclaimed",
+  "SourceShaUnchangedAll11": true,
+  "NoDeadlineMemoryTimeouts": true,
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "WorkerStarted": false,
+  "Cases": [
+    {
+      "Case": 1,
+      "Source": "00011555.TIF",
+      "QuarterTurns": 0,
+      "DiagnosticCompleted": false,
+      "Outcome": {
+        "Outcome": "Prepared",
+        "Bytes": 102446,
+        "Sha256": "8475A1C81C2E98D471C3FCBCC1DD6DFE9CD28AF8DFC5F455FB8E0C7CB38B3D9C",
+        "PageCount": 1,
+        "OriginalPassthrough": false,
+        "Pages": [
+          {
+            "SourcePageIndex": 0,
+            "Width": 793,
+            "Height": 1123,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 793,
+              "RawHeight": 1123,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        ]
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "NoUnexpectedPhysicalTransformAdmission",
+        "EveryDeclaredCompressedChunkSha256ExactlyPreserved",
+        "ExactColorInterpretationAndJpegTableTagBytesPreserved",
+        "FullIndependentNormalizedRgba8SourceOutputPixelsExactlyEqual",
+        "BothActualNativeFramesHaveNoMissingRasterBlocks"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 2,
+          "SelectedLastDirectory": 1,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 752,
+              "Height": 989,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            },
+            {
+              "Index": 1,
+              "Width": 793,
+              "Height": 1123,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 2,
+          "SelectedIndex": 1,
+          "Page": {
+            "SourcePageIndex": 1,
+            "Width": 793,
+            "Height": 1123,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 793,
+              "RawHeight": 1123,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        },
+        {
+          "Stage": "IndependentRawPayloadAndMetadata",
+          "SourceCompressedChunkSha256": [
+            "581858E3548A3C967D1167ED867FC842B8A72A599D50B4757B05FE1397CDEA76"
+          ],
+          "OutputCompressedChunkSha256": [
+            "581858E3548A3C967D1167ED867FC842B8A72A599D50B4757B05FE1397CDEA76"
+          ],
+          "SourceColorTags": [
+            "347:7:574:F9BD3E4A4A74607A4345A1444C91E7594F967A85DD18A6BBB8285F01F724B19D",
+            "529:Absent",
+            "530:3:2:C2FCCBDC04912DE5A5E307C069B89E62D95EEA555902D54461B3ED7F21067C21",
+            "531:Absent",
+            "532:5:6:C5A7522E001CB535EC480207F2745FA645EB0FAABDB001442CDAEB3EDD2B8D0A"
+          ],
+          "OutputColorTags": [
+            "347:7:574:F9BD3E4A4A74607A4345A1444C91E7594F967A85DD18A6BBB8285F01F724B19D",
+            "529:Absent",
+            "530:3:2:C2FCCBDC04912DE5A5E307C069B89E62D95EEA555902D54461B3ED7F21067C21",
+            "531:Absent",
+            "532:5:6:C5A7522E001CB535EC480207F2745FA645EB0FAABDB001442CDAEB3EDD2B8D0A"
+          ]
+        }
+      ],
+      "OriginalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "FinalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "SourceUnchanged": true,
+      "FailureStage": "CompleteIndependentAndNativePixels",
+      "Failure": "BothNativeFramesCoverCompleteSelectedGeometryWithoutPreviewDownsampling",
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 92532736,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 987,
+      "ExitCode": 1,
+      "TimedOut": false,
+      "ReceiptSha256": "EE7DB867A1464F8509C6F92D05480E79BC22ED8CEB882310004852372A7B6880"
+    },
+    {
+      "Case": 2,
+      "Source": "00011556.TIF",
+      "QuarterTurns": 0,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "Prepared",
+        "Bytes": 492232,
+        "Sha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+        "PageCount": 1,
+        "OriginalPassthrough": true,
+        "Pages": [
+          {
+            "SourcePageIndex": 0,
+            "Width": 2480,
+            "Height": 3507,
+            "DpiX": 300,
+            "DpiY": 300,
+            "Tiff": {
+              "RawWidth": 2480,
+              "RawHeight": 3507,
+              "Orientation": 1,
+              "XResolution": 300,
+              "YResolution": 300,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        ]
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "NoUnexpectedPhysicalTransformAdmission",
+        "WholeOriginalOpaquePassthroughByteExact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 2480,
+              "Height": 3507,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": 2,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 629145600,
+                "Denominator": 2097152,
+                "Value": 300
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 629145600,
+                "Denominator": 2097152,
+                "Value": 300
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                266,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                296,
+                297,
+                305,
+                306,
+                347,
+                530,
+                531,
+                532
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 2480,
+            "Height": 3507,
+            "DpiX": 300,
+            "DpiY": 300,
+            "Tiff": {
+              "RawWidth": 2480,
+              "RawHeight": 3507,
+              "Orientation": 1,
+              "XResolution": 300,
+              "YResolution": 300,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        },
+        {
+          "Stage": "OpaqueOriginal",
+          "PaletteValidity": "NotClaimed",
+          "IndependentPixelFidelity": "NotExamined"
+        }
+      ],
+      "OriginalSourceSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "FinalSourceSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27893760,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 73,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "999BCC45FA99C0AF5E04392D4618FDAECBA62714EB6542749F230F5C8D550E26"
+    },
+    {
+      "Case": 3,
+      "Source": "00011555.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "Unspecified",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 2,
+          "SelectedLastDirectory": 1,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 752,
+              "Height": 989,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            },
+            {
+              "Index": 1,
+              "Width": 793,
+              "Height": 1123,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 2,
+          "SelectedIndex": 1,
+          "Page": {
+            "SourcePageIndex": 1,
+            "Width": 793,
+            "Height": 1123,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 793,
+              "RawHeight": 1123,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "FinalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27906048,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 69,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "4047294786F9D8A47BC91456C846186994A387E73D64345B753D54FDC63C74BC"
+    },
+    {
+      "Case": 4,
+      "Source": "00011556.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "Unspecified",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 2480,
+              "Height": 3507,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": 2,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 629145600,
+                "Denominator": 2097152,
+                "Value": 300
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 629145600,
+                "Denominator": 2097152,
+                "Value": 300
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                266,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                296,
+                297,
+                305,
+                306,
+                347,
+                530,
+                531,
+                532
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 2480,
+            "Height": 3507,
+            "DpiX": 300,
+            "DpiY": 300,
+            "Tiff": {
+              "RawWidth": 2480,
+              "RawHeight": 3507,
+              "Orientation": 1,
+              "XResolution": 300,
+              "YResolution": 300,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "FinalSourceSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27959296,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 76,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "FB6B39EFC09ED1F8EF643D47A060838574B894952F6EF41EF2D48EDA5C6BD234"
+    },
+    {
+      "Case": 5,
+      "Source": "tiff_problem\\00006328.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "InvalidData",
+        "FailureType": "InvalidDataException",
+        "Failure": "Invalid TIFF chunk range.",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 532,
+              "Height": 688,
+              "Orientation": null,
+              "BitsPerSample": [
+                1
+              ],
+              "Compression": 4,
+              "Photometric": 0,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 96,
+                "Denominator": 1,
+                "Value": 96
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 96,
+                "Denominator": 1,
+                "Value": 96
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 43,
+              "DeclaredByteCountCount": 43,
+              "InvalidDeclaredChunkCount": 43,
+              "FirstInvalidChunks": [
+                {
+                  "Index": 0,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 1,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 2,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 3,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 4,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 5,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 6,
+                  "Offset": 0,
+                  "Bytes": 0
+                },
+                {
+                  "Index": 7,
+                  "Offset": 0,
+                  "Bytes": 0
+                }
+              ],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 532,
+            "Height": 688,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 532,
+              "RawHeight": 688,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "9B39CAE635449CEEDEB50DC32F8F2957DC8648B0C4B6884A6D2FFA197174535A",
+      "FinalSourceSha256": "9B39CAE635449CEEDEB50DC32F8F2957DC8648B0C4B6884A6D2FFA197174535A",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27844608,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 65,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "F6504CAD74B63D56323855993E781EE016D205E418431358C2C0576AA546E508"
+    },
+    {
+      "Case": 6,
+      "Source": "tiff_problem\\00006197.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "TiffSamples",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "MissingPaletteRemainsTypedTiffSamplesRefusal",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 32,
+              "Height": 32,
+              "Orientation": null,
+              "BitsPerSample": [
+                8
+              ],
+              "Compression": 5,
+              "Photometric": 3,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 32,
+              "DeclaredByteCountCount": 32,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                317
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "FinalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27852800,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 59,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "C104ABCE18E337E2093E445688157DF9D9F7B2019E92D5533CF2F163578089EB"
+    },
+    {
+      "Case": 7,
+      "Source": "tiff_problem\\00006198.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "TiffSamples",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "MissingPaletteRemainsTypedTiffSamplesRefusal",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 32,
+              "Height": 32,
+              "Orientation": null,
+              "BitsPerSample": [
+                8
+              ],
+              "Compression": 5,
+              "Photometric": 3,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 32,
+              "DeclaredByteCountCount": 32,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                317
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "FinalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27791360,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 62,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "4C8A91F30171729100E73A27F88642CFEE83B1DA698D2005354C77A8F5889A76"
+    },
+    {
+      "Case": 8,
+      "Source": "tiff_problem\\00006200.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "TiffSamples",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "MissingPaletteRemainsTypedTiffSamplesRefusal",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 32,
+              "Height": 32,
+              "Orientation": null,
+              "BitsPerSample": [
+                8
+              ],
+              "Compression": 5,
+              "Photometric": 3,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 32,
+              "DeclaredByteCountCount": 32,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                317
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "FinalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27885568,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 58,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "0F931CC97A91E806C37A68790B4B88C8D1DB1509313232D2ECFD4E0094D1D663"
+    },
+    {
+      "Case": 9,
+      "Source": "tiff_problem\\00006201.TIF",
+      "QuarterTurns": 1,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "TypedUnsupported",
+        "Reason": "TiffSamples",
+        "FailureType": "UnsupportedDocumentFeaturesException",
+        "ArtifactReturned": false,
+        "PrivateOutputExists": false
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "MissingPaletteRemainsTypedTiffSamplesRefusal",
+        "RefusalPublishedNoPrivateArtifact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 32,
+              "Height": 32,
+              "Orientation": null,
+              "BitsPerSample": [
+                8
+              ],
+              "Compression": 5,
+              "Photometric": 3,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 32,
+              "DeclaredByteCountCount": 32,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                317
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        }
+      ],
+      "OriginalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "FinalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27910144,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 63,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "634DB455337FA088248E4058D0F5AB8D69A678395FF8EA4346C85E5526D4B037"
+    },
+    {
+      "Case": 10,
+      "Source": "tiff_problem\\00006197.TIF",
+      "QuarterTurns": 0,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "Prepared",
+        "Bytes": 1154,
+        "Sha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+        "PageCount": 1,
+        "OriginalPassthrough": true,
+        "Pages": [
+          {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        ]
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "NoUnexpectedPhysicalTransformAdmission",
+        "WholeOriginalOpaquePassthroughByteExact",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 1,
+          "SelectedLastDirectory": 0,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 32,
+              "Height": 32,
+              "Orientation": null,
+              "BitsPerSample": [
+                8
+              ],
+              "Compression": 5,
+              "Photometric": 3,
+              "SamplesPerPixel": 1,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 0,
+                "Denominator": 1,
+                "Value": 0
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 32,
+              "DeclaredByteCountCount": 32,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                256,
+                257,
+                258,
+                259,
+                262,
+                273,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                317
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 1,
+          "SelectedIndex": 0,
+          "Page": {
+            "SourcePageIndex": 0,
+            "Width": 32,
+            "Height": 32,
+            "DpiX": null,
+            "DpiY": null,
+            "Tiff": {
+              "RawWidth": 32,
+              "RawHeight": 32,
+              "Orientation": 1,
+              "XResolution": null,
+              "YResolution": null,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        },
+        {
+          "Stage": "OpaqueOriginal",
+          "PaletteValidity": "NotClaimed",
+          "IndependentPixelFidelity": "NotExamined"
+        }
+      ],
+      "OriginalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "FinalSourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 27897856,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 59,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "FC3184270ACAE43D12B86550834E2D8041CB03DD6352B9EF68F13A659EEA90AD"
+    },
+    {
+      "Case": 11,
+      "Source": "00011555.TIF",
+      "QuarterTurns": 0,
+      "DiagnosticCompleted": true,
+      "Outcome": {
+        "Outcome": "Prepared",
+        "Bytes": 102446,
+        "Sha256": "8475A1C81C2E98D471C3FCBCC1DD6DFE9CD28AF8DFC5F455FB8E0C7CB38B3D9C",
+        "PageCount": 1,
+        "OriginalPassthrough": false,
+        "Pages": [
+          {
+            "SourcePageIndex": 0,
+            "Width": 793,
+            "Height": 1123,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 793,
+              "RawHeight": 1123,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        ]
+      },
+      "Checks": [
+        "ImmutableImportedBytesMatchSource",
+        "ExpectedBoundedPreparationOutcomeObserved",
+        "NoUnexpectedPhysicalTransformAdmission",
+        "EveryDeclaredCompressedChunkSha256ExactlyPreserved",
+        "ExactColorInterpretationAndJpegTableTagBytesPreserved",
+        "FullIndependentNormalizedRgba8SourceOutputPixelsExactlyEqual",
+        "FullNativeOracleFitsUnchangedPageProtocolBudget",
+        "BothActualNativeFramesHaveNoMissingRasterBlocks",
+        "BothNativeFramesCoverCompleteSelectedGeometryWithoutPreviewDownsampling",
+        "FullNativeBgra8SourceOutputPixelsExactlyEqual",
+        "OriginalSourceSha256Unchanged"
+      ],
+      "Facts": [
+        {
+          "Stage": "OriginalRawIfdMetadata",
+          "DirectoryCount": 2,
+          "SelectedLastDirectory": 1,
+          "Directories": [
+            {
+              "Index": 0,
+              "Width": 752,
+              "Height": 989,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610394496,
+                "Denominator": 16777216,
+                "Value": 95.98699188232422
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            },
+            {
+              "Index": 1,
+              "Width": 793,
+              "Height": 1123,
+              "Orientation": 1,
+              "BitsPerSample": [
+                8,
+                8,
+                8
+              ],
+              "Compression": 7,
+              "Photometric": 6,
+              "SamplesPerPixel": 3,
+              "PlanarConfiguration": 1,
+              "ResolutionUnit": null,
+              "DpiX": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "DpiY": {
+                "Valid": true,
+                "Numerator": 1610612736,
+                "Denominator": 16777216,
+                "Value": 96
+              },
+              "HasColorMap320": false,
+              "ColorMapType": null,
+              "ColorMapCount": null,
+              "Tiled": false,
+              "DeclaredOffsetCount": 1,
+              "DeclaredByteCountCount": 1,
+              "InvalidDeclaredChunkCount": 0,
+              "FirstInvalidChunks": [],
+              "TagIds": [
+                254,
+                256,
+                257,
+                258,
+                259,
+                262,
+                270,
+                273,
+                274,
+                277,
+                278,
+                279,
+                282,
+                283,
+                284,
+                297,
+                305,
+                347,
+                530,
+                532
+              ]
+            }
+          ],
+          "Repaired": false
+        },
+        {
+          "Stage": "ActualImportedSelectedPage",
+          "SourcePages": 2,
+          "SelectedIndex": 1,
+          "Page": {
+            "SourcePageIndex": 1,
+            "Width": 793,
+            "Height": 1123,
+            "DpiX": 96,
+            "DpiY": 96,
+            "Tiff": {
+              "RawWidth": 793,
+              "RawHeight": 1123,
+              "Orientation": 1,
+              "XResolution": 96,
+              "YResolution": 96,
+              "Unit": 2
+            },
+            "Pdf": null,
+            "Raster": null
+          }
+        },
+        {
+          "Stage": "IndependentRawPayloadAndMetadata",
+          "SourceCompressedChunkSha256": [
+            "581858E3548A3C967D1167ED867FC842B8A72A599D50B4757B05FE1397CDEA76"
+          ],
+          "OutputCompressedChunkSha256": [
+            "581858E3548A3C967D1167ED867FC842B8A72A599D50B4757B05FE1397CDEA76"
+          ],
+          "SourceColorTags": [
+            "347:7:574:F9BD3E4A4A74607A4345A1444C91E7594F967A85DD18A6BBB8285F01F724B19D",
+            "529:Absent",
+            "530:3:2:C2FCCBDC04912DE5A5E307C069B89E62D95EEA555902D54461B3ED7F21067C21",
+            "531:Absent",
+            "532:5:6:C5A7522E001CB535EC480207F2745FA645EB0FAABDB001442CDAEB3EDD2B8D0A"
+          ],
+          "OutputColorTags": [
+            "347:7:574:F9BD3E4A4A74607A4345A1444C91E7594F967A85DD18A6BBB8285F01F724B19D",
+            "529:Absent",
+            "530:3:2:C2FCCBDC04912DE5A5E307C069B89E62D95EEA555902D54461B3ED7F21067C21",
+            "531:Absent",
+            "532:5:6:C5A7522E001CB535EC480207F2745FA645EB0FAABDB001442CDAEB3EDD2B8D0A"
+          ]
+        },
+        {
+          "Stage": "ActualNativeFrameGeometry",
+          "RequestedWidth": 793,
+          "RequestedHeight": 1123,
+          "SourceWidth": 793,
+          "SourceHeight": 1123,
+          "OutputWidth": 793,
+          "OutputHeight": 1123
+        },
+        {
+          "Stage": "CompleteIndependentAndNativePixels",
+          "IndependentSource": {
+            "Width": 793,
+            "Height": 1123,
+            "Sha256": "70B736214A45D4975B01138CD7189D25BBA39A611238F974DD694CA72B84E88E"
+          },
+          "IndependentOutput": {
+            "Width": 793,
+            "Height": 1123,
+            "Sha256": "70B736214A45D4975B01138CD7189D25BBA39A611238F974DD694CA72B84E88E"
+          },
+          "NativeSourceSha256": "6275B7B7209C987B2728B37D758980A756001BD75DC813AE8B160E250C1EF4F6",
+          "NativeOutputSha256": "6275B7B7209C987B2728B37D758980A756001BD75DC813AE8B160E250C1EF4F6",
+          "Width": 793,
+          "Height": 1123,
+          "CrossConsumerPixelEquality": "NotClaimedDifferentRGBA_BGRARepresentations"
+        }
+      ],
+      "OriginalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "FinalSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "SourceUnchanged": true,
+      "FailureStage": null,
+      "Failure": null,
+      "ImagingSha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0",
+      "PeakWorkingSetBytes": 54792192,
+      "DeadlineExceeded": false,
+      "MemoryExceeded": false,
+      "ElapsedMs": 325,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "ReceiptSha256": "DE1B0089C3C541B13EE6DA0FA96BC9264D4842F4CF6159DC2EAA4A20A644E691"
+    }
+  ]
+}

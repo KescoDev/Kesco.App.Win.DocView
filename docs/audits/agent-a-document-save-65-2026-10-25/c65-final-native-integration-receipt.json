@@ -1,0 +1,37 @@
+{
+  "SchemaVersion": 1,
+  "SourceCommit": "66dc23e1836f3d99f3de0002a18715bfb0d49f9d",
+  "Backend": "Native",
+  "BuildExitCode": 0,
+  "Warnings": 429,
+  "Errors": 0,
+  "BuildDurationSeconds": 61.33,
+  "BuildIncludesWorkerAndBrowserProjects": true,
+  "NoPublish": true,
+  "NoGuiOrSql": true,
+  "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-final-native-5a22f0715ada4ceca20268b3aef73ffa",
+  "BuildLogSha256": "B40D564AE1F634EC8757AFA680DD60A50CB2C193C7393932915F120052243639",
+  "PostMetadataNativeDensityPalette": {
+    "Skipped": 0,
+    "Passed": 70,
+    "Failed": 0,
+    "Total": 70,
+    "TrxSha256": "C10E09CB0022B65B9D81F2838EFD441BE9BCCCB03FC998E36EA880777CFF0703"
+  },
+  "BinaryPins": [
+    {
+      "Path": "src/DocView.Imaging/bin/tiff/Native/Release/net10.0/DocView.Imaging.dll",
+      "Sha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/bin/tiff/Native/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+      "Sha256": "DE76A3311AB8CA291847EB176578F46A620EBA5B670561DE9D57BDB2BCD84DE7"
+    }
+  ],
+  "GuiWriterIsSeparateFrozenComposition": true,
+  "GuiAcceptanceReceipt": "c65-savefragment-gui-entry-receipt.json",
+  "Limitations": [
+    "Build warnings include compiler/documentation and NuGet PKCS8.0.1 advisories; dependencies unchanged in this checkpoint.",
+    "Final combined build was not used to repeat GUI archive writes. Frozen writer and fresh verifier pins remain separate immutable evidence."
+  ]
+}
