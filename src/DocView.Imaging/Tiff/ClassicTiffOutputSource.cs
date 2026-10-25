@@ -91,6 +91,15 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         uint width = Scalar(256), height = Scalar(257), planes = Scalar(284, 1), samples = Scalar(277, 1);
         if (width is < 1 or > 200000 || height is < 1 or > 200000 || planes is < 1 or > 2 || samples is < 1 or > 64)
             throw new UnsupportedDocumentFeaturesException();
+        if (Scalar(262, 0) == 3)
+        {
+            uint bits = Scalar(258, 1);
+            var colorMap = tags.SingleOrDefault(tag => tag.Number == 320);
+            // A palette index has no defined color without all three SHORT lookup tables.
+            // Validate the selected directory before any rewritten output is created; opaque whole-file copying is separate.
+            if (bits is < 1 or > 16 || colorMap is null || colorMap.Type != 3 || colorMap.Count != 3u * (1u << (int)bits))
+                throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.TiffSamples);
+        }
         bool tiled = numbers.Contains(324) || numbers.Contains(325);
         if (tiled && (numbers.Contains(273) || numbers.Contains(279))) throw new UnsupportedDocumentFeaturesException();
         ushort offsetsTag = (ushort)(tiled ? 324 : 273), bytesTag = (ushort)(tiled ? 325 : 279);

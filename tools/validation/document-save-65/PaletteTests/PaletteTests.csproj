@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable><GenerateDocumentationFile>false</GenerateDocumentationFile><DocViewSkipPublishedWorkers>true</DocViewSkipPublishedWorkers></PropertyGroup>
+  <ItemGroup><Using Include="Xunit" /><PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" /><PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
+    <ProjectReference Include="../../../../src/DocView.Imaging/DocView.Imaging.csproj" />
+    <Compile Include="../../../../tests/DocView.Tests/Editing/TiffPaletteAdmissionTests.cs" Link="TiffPaletteAdmissionTests.cs" />
+  </ItemGroup>
+</Project>
