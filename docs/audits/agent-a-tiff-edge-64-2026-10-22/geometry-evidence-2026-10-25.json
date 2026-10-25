@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "sourceHead": "2631bcb7abca6d8a948891eb4a8847c9ede91bca",
+  "productModified": false,
+  "incidentStatus": "OPEN",
+  "newFixtureStatus": "PASS",
+  "commandTemplate": "dotnet test tools/validation/tiff-edge-64/FocusedTests/FocusedTests.csproj -c Release -p:DocViewTiffBackend={Native|Managed} --filter 'FullyQualifiedName~OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels|FullyQualifiedName~TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks' --logger 'trx;LogFileName=geometry-{backend}.trx' --results-directory C:/Temp/docview-tiff-edge-20261025",
+  "initialAttempt": {
+    "status": "BUILD_FAILED_BEFORE_TESTS",
+    "reason": "Windows PowerShell child could not discover Get-FileHash with inherited PowerShell7 PSModulePath",
+    "resolution": "Process-local PSModulePath set to Windows PowerShell module directories; no source changes"
+  },
+  "files": [
+    {
+      "path": "tests/DocView.Tests/Imaging/TiffBackends/TiffCoverageTests.Edges.cs",
+      "sha256": "9E27C00750825859B7EF9A11B33739D84D415FB2F0F3BD60A3A8871B37D89523"
+    },
+    {
+      "path": "tests/DocView.Tests/Imaging/TiffBackends/TiffCoverageTests.GeometryEdges.cs",
+      "sha256": "F74EACE832E2B718090AE55FB574F77698FD4D234A1FC6C0A5FFA91E2C8D3FEF"
+    },
+    {
+      "path": "tools/validation/tiff-edge-64/FocusedTests/FocusedTests.csproj",
+      "sha256": "516C4910AF8BAE7AA2E81AECA692578DEF121D8F960056C4752E2F51FB1151EE"
+    },
+    {
+      "path": "src/DocView.Imaging/Tiff/TiffPageDecoder.cs",
+      "sha256": "3868E3ED2614DCF669B4593A79F3A97DA8E6188F1F4A40E6DD2C87422A36668E"
+    },
+    {
+      "path": "src/DocView.Imaging/Tiff/TiffNativeSamples.cs",
+      "sha256": "CE68DBC7C31E1A161DD5ADB7AD6FC938305BD9D9596590E860C01C13DFC2C03F"
+    },
+    {
+      "path": "native/docview-tiff/docview_tiff.c",
+      "sha256": "10E5857CD1B866675FC07DBA4DD9F0FA5F651493641CEBD899729460759D1254"
+    }
+  ],
+  "runs": [
+    {
+      "backend": "Native",
+      "status": "Completed",
+      "counters": "<Counters total=\"12\" executed=\"12\" passed=\"12\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "testResults": [
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 8)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2794608"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: True, associated: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0122570"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: True, associated: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0191786"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 7)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7786851"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 2)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2399239"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 5)",
+          "outcome": "Passed",
+          "duration": "00:00:00.3132628"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 6)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7262750"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 3)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7828060"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 4)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2431929"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: False, associated: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0232151"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.6589382"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: False, associated: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0088015"
+        }
+      ],
+      "binarySha256": "D4CB03DCCDFA9BBC0D408F3FF99E9BF9DAE076D5F6CEABFE4B0D340DC4C0E49C",
+      "imagingSha256": "EF9FF492792BD58EA6B84B887A65B9B41AB5DC3F0B65695FCC4F8612A5F4B6A0",
+      "trxSha256": "DB86172020012C7DC408819A8966FD7CCABE6F0B0B2FE71056A674B0C183FE50",
+      "nativeShimSha256": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF"
+    },
+    {
+      "backend": "Managed",
+      "status": "Completed",
+      "counters": "<Counters total=\"12\" executed=\"12\" passed=\"12\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "testResults": [
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 2)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2381720"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: False, associated: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0216194"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: True, associated: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0195092"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: False, associated: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0104911"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.TransparentAndRealOpaqueEdgesSurvivePartialRgbaBlocks(tiled: True, associated: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0114346"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5306655"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 5)",
+          "outcome": "Passed",
+          "duration": "00:00:00.6365632"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 7)",
+          "outcome": "Passed",
+          "duration": "00:00:00.6385975"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 4)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2276123"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 6)",
+          "outcome": "Passed",
+          "duration": "00:00:00.6696947"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 3)",
+          "outcome": "Passed",
+          "duration": "00:00:00.6013412"
+        },
+        {
+          "name": "DocView.Tests.Imaging.TiffBackends.TiffCoverageTests.OrientedPartialBlocksAndEdgeRoiMatchAuthoredPixels(orientation: 8)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2372475"
+        }
+      ],
+      "binarySha256": "5FE71DADF557DEF72EF9A3265FAAD4913D3DF417B50D5D2F5284B69094484FDB",
+      "imagingSha256": "452A086D8A5C129B362DE34A4208885DF3F2FB86318BD06FCF983173DAFC0405",
+      "trxSha256": "3321E5C45AF0B7BB40EBE999EC122EF7C7A6CD1024D9F8B23C139C1EC5A1F760"
+    }
+  ]
+}
