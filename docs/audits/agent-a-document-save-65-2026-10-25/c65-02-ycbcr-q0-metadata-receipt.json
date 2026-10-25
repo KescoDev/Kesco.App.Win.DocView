@@ -1,0 +1,124 @@
+{
+  "Scope": "Typed self-contained YCbCr metadata and unchanged full-page q0 subset copying only",
+  "SourcePins": [
+    {
+      "Path": "src/DocView.Imaging/Tiff/ClassicTiffOutputSource.cs",
+      "Sha256": "419963468CE5F9313FBDE0322DF52681F2EE48B00A104AE16C015BB3DCFECF63"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/ClassicTiffOutputSource.YCbCr.cs",
+      "Sha256": "77DB81D13E99C8A9B82243EAA38F513911031922EBE54063A1C8DDE6621E7725"
+    },
+    {
+      "Path": "tools/validation/document-save-65/MetadataTests/MetadataTests.csproj",
+      "Sha256": "F990600C8291184F36F7239FA2115F2E9A4B2C1DFC0BA15B6886981853A27E1D"
+    },
+    {
+      "Path": "tools/validation/document-save-65/MetadataTests/YcbcrMetadataTests.cs",
+      "Sha256": "D090CDFA0F68E60D869A165E3F0EF470B541012D7262C318D9EE6FFAA8FC3110"
+    }
+  ],
+  "Runs": [
+    {
+      "Name": "ycbcr-native-red.trx",
+      "Sha256": "C8F0DAA558BB95284FC3265E7217B67FE44990675903E934B974BC36B03CC53B",
+      "Total": "15",
+      "Passed": "10",
+      "Failed": "5"
+    },
+    {
+      "Name": "ycbcr-native-green.trx",
+      "Sha256": "BDF0C4C48AB41D09E8B47CFAAE814925302C19B4B7EFBF63EA27AA92FF2D3B74",
+      "Total": "15",
+      "Passed": "13",
+      "Failed": "2"
+    },
+    {
+      "Name": "ycbcr-native-green-final.trx",
+      "Sha256": "3E06619FEFD468E07AB9E9DFFA9B36EFD726934F58EA2782623293BD2E914A34",
+      "Total": "15",
+      "Passed": "13",
+      "Failed": "2"
+    },
+    {
+      "Name": "ycbcr-native-green-declared-chunks.trx",
+      "Sha256": "8E7F5D9BB4387FCF08A59E2EFB5DDA484F920CA9BEFBC18FFCC10F2ACCDBFDA0",
+      "Total": "15",
+      "Passed": "14",
+      "Failed": "1"
+    },
+    {
+      "Name": "ycbcr-native-green-complete-chunks.trx",
+      "Sha256": "B33C2EE2DD4B65F41BD7B5AC6BC98FF9D441E82CC2654BE416267AAF44AC24AE",
+      "Total": "17",
+      "Passed": "16",
+      "Failed": "1"
+    },
+    {
+      "Name": "ycbcr-native-final18.trx",
+      "Sha256": "6FDF04F3B6E9A0CA5D3EC66B0529B98EC66F2E86C25E6837D03E73D66879A41D",
+      "Total": "18",
+      "Passed": "18",
+      "Failed": "0"
+    },
+    {
+      "Name": "ycbcr-native-final22.trx",
+      "Sha256": "360CCB603B17D55340D642683ACB3D063B5FF72117240BFF7B12D6C5C88B061E",
+      "Total": "22",
+      "Passed": "22",
+      "Failed": "0"
+    },
+    {
+      "Name": "ycbcr-managed-final22.trx",
+      "Sha256": "D9467D6D076A9EEB2B9F608541F7A1235C910825D60F5D33AA63817CF1E83FE5",
+      "Total": "22",
+      "Passed": "22",
+      "Failed": "0"
+    }
+  ],
+  "FinalSets": "Same22 Native/Managed cases; no sum of overlapping historical sets",
+  "SupportedProfile": "Photo6,3 unsigned8bit channels,Planar1,Orientation1,no ExtraSamples,Compression1or7; explicit530 and532",
+  "TypedFields": [
+    "529 RATIONAL3, optional default by omission",
+    "530 SHORT2, explicit1/2/4 factors,v<=h",
+    "531 SHORT1, optional default1 by omission",
+    "532 RATIONAL6, explicitcoding ranges with nonzero denominators and ordered0..255 pairs"
+  ],
+  "CoefficientArithmetic": "Exact integer rational sum check within1ppm only accommodates independent float-written coefficient rounding; original field bytes unchanged; no pixel tolerance",
+  "UncompressedCompleteness": "Integral sample-group geometry AND exact declared strip/tile byte counts; unchanged bounds and range checks",
+  "JpegScope": "Exact selected compressed chunks plus JPEGTables/color tags preserved; own actual selected page decoded completely by independentBitMiracle and currentpublicPageDecoder on bothbackends; no universal damaged-JPEG completeness claim",
+  "ActualJpegSource": {
+    "InputPages": 2,
+    "SelectedZeroBasedPage": 1,
+    "Path": "C:\\Dev\\corpus\\Files\\00011555.TIF",
+    "Sha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+    "OutputPages": 1,
+    "PixelScope": "Full793x1123 normalizedRGBA8; missingRasterBlocks false",
+    "SourceUnchanged": true
+  },
+  "HistoricalFailures": [
+    "InitialRED5positive subset refusals at oldmetadata gate,10existingclosed/wholecases passed",
+    "2x2 raw-oracle error read past declared96byte strip into IFD due independentRawStripSize192; fixed to strict273/279 declared-range byte comparison, no product payload/pixel relaxation",
+    "Omitted530 documenteddefault makes independentBitMiracleNullReference; root narrowed admission to explicit530, preserving529/531omission; no sourcefieldinsertion"
+  ],
+  "Excluded": [
+    "orientation rewrite",
+    "crop/flip/rotation conversion",
+    "oldJPEG6",
+    "YCbCr-to-RGB reencoding",
+    "alpha",
+    "missing530 compatibility profile",
+    "generalfullcorpus support",
+    "cryptographicPDFsignature validity"
+  ],
+  "Spec": "TIFF6.0 sections20/21 https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf",
+  "Review": "Astra no P1/P2 on exact frozen source/tests; authored1x1/2x2 and actualJPEG11555 scoped acceptance only; not general JPEG stream/component validity or full interoperability",
+  "WorkerBuiltOrRestaged": false,
+  "WorkerImagingHashes": {
+    "Private": "DCFD23F10BD03FC65AAB37DDB3D019BF6EAF0F859E661C485E99FE31C2F7D9E5",
+    "Repository": "82080D48910E6033D51A9B6440479A2BB558801E36EFFB29ABBC55C539D8C9AD"
+  },
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "GuiStarted": false
+}

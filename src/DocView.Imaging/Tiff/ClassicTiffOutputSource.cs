@@ -9,7 +9,7 @@ namespace DocView.Imaging;
 /// directory retains at most 4096 small tag descriptors. Native pointers, unknown offset graphs and old JPEG are
 /// explicitly unsupported for rewriting. Whole-source passthrough does not interpret/drop their payloads.
 /// No filename/link metadata is opened; borrowed metadata/chunk offsets must remain inside this sealed file.</remarks>
-internal sealed class ClassicTiffOutputSource : IDisposable
+internal sealed partial class ClassicTiffOutputSource : IDisposable
 {
     internal const int MaximumEntries = 4096, MaximumChunks = 1000000;
     internal const long MaximumValueBytes = 16 * 1024 * 1024, MaximumMetadataBytes = 32 * 1024 * 1024;
@@ -17,7 +17,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
     [
         254,255,256,257,258,259,262,263,264,265,266,269,270,271,272,273,274,277,278,279,280,281,282,283,284,
         285,286,287,290,291,292,293,296,297,301,305,306,315,316,317,318,319,320,321,322,323,324,325,326,327,
-        332,333,334,336,337,338,339,340,341,342,343,344,345,347,700,32932,34675,40091,40092,40093,40094,40095
+        332,333,334,336,337,338,339,340,341,342,343,344,345,347,529,530,531,532,700,32932,34675,40091,40092,40093,40094,40095
     ];
     internal sealed record Tag(ushort Number, ushort Type, uint Count, long Position, long Bytes);
     internal sealed record Directory(Tag[] Tags, uint[] ChunkOffsets, uint[] ChunkBytes, ushort OffsetsTag);
@@ -70,6 +70,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         {
             token.ThrowIfCancellationRequested(); long position = start + 2 + index * 12L; ReadAt(Guard, position, record);
             ushort number = U16(record, LittleEndian), type = U16(record[2..], LittleEndian); uint items = U32(record[4..], LittleEndian);
+            ValidateYCbCrTagShape(number, type, items);
             int size = type switch { 1 or 2 or 6 or 7 => 1, 3 or 8 => 2, 4 or 9 or 11 => 4, 5 or 10 or 12 => 8, _ => 0 };
             long bytes = (long)items * size;
             if (!numbers.Add(number) || !SelfContainedTags.Contains(number) || size == 0 || bytes > MaximumValueBytes ||
@@ -91,6 +92,7 @@ internal sealed class ClassicTiffOutputSource : IDisposable
         uint width = Scalar(256), height = Scalar(257), planes = Scalar(284, 1), samples = Scalar(277, 1);
         if (width is < 1 or > 200000 || height is < 1 or > 200000 || planes is < 1 or > 2 || samples is < 1 or > 64)
             throw new UnsupportedDocumentFeaturesException();
+        ValidateYCbCrMetadata(tags, width, height, samples, planes, Scalar(259, 1), Scalar(262, 0), Scalar(274, 1), token);
         if (Scalar(262, 0) == 3)
         {
             uint bits = Scalar(258, 1);
@@ -127,7 +129,11 @@ internal sealed class ClassicTiffOutputSource : IDisposable
             if (offsets[index] < 8 || sizes[index] == 0 || offsets[index] > Guard.Length - sizes[index])
                 throw new InvalidDataException("Invalid TIFF chunk range.");
         }
-        return new(tags, offsets, sizes, offsetsTag);
+        var directory = new Directory(tags, offsets, sizes, offsetsTag);
+        if (Scalar(262, 0) == 6 && Scalar(259, 1) == 1)
+            ValidateUncompressedYCbCrChunks(directory, width, height, Scalar(278, uint.MaxValue),
+                tiled ? Scalar(322) : 0, tiled ? Scalar(323) : 0, token);
+        return directory;
     }
 
     /// <summary>Reads at most two bounded primitive chunk arrays per selected page; no chunk's compressed bytes are allocated here.</summary>
