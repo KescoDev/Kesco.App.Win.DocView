@@ -28,8 +28,9 @@ internal sealed class TiffNativeSamples : IDisposable
     internal int Channels { get; }
 
     /// <summary>Checks source facts/representation/block bounds before any output creation or sample allocation.</summary>
-    internal TiffNativeSamples(ClassicTiffOutputSource source, NativeEditingPage expected, ClassicTiffOutputSource.Directory directory)
-        : this(OpenSource(source, expected), ownsFile: true)
+    internal TiffNativeSamples(ClassicTiffOutputSource source, NativeEditingPage expected, ClassicTiffOutputSource.Directory directory,
+        bool allowVerifiedGrayJpeg = false, CancellationToken token = default)
+        : this(OpenSource(source, expected, directory, allowVerifiedGrayJpeg, token), ownsFile: true)
     {
         try { VerifyUniform(source, directory, 258, Bits); VerifyUniform(source, directory, 339, 1); }
         catch { Dispose(); throw; }
@@ -75,7 +76,8 @@ internal sealed class TiffNativeSamples : IDisposable
     }
 
     /// <summary>Owns source selection/fact checking; failure closes the native reader without touching the sealed caller guard.</summary>
-    private static Tiff OpenSource(ClassicTiffOutputSource source, NativeEditingPage expected)
+    private static Tiff OpenSource(ClassicTiffOutputSource source, NativeEditingPage expected, ClassicTiffOutputSource.Directory directory,
+        bool allowVerifiedGrayJpeg, CancellationToken token)
     {
         var file = Tiff.Open(source.Guard.Name, "r") ?? throw new InvalidDataException("Native TIFF samples cannot be opened.");
         try
@@ -85,6 +87,8 @@ internal sealed class TiffNativeSamples : IDisposable
             int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt(), unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
             if (new NativeTiffPage(width, height, orientation, TiffDensity.Read(file, TiffTag.XRESOLUTION), TiffDensity.Read(file, TiffTag.YRESOLUTION), unit) != expected.Tiff)
                 throw new FileMetadataMismatchException();
+            if (allowVerifiedGrayJpeg && TiffGrayJpegCompatibility.IsMislabeled(source,directory))
+                TiffGrayJpegCompatibility.Normalize(file,source,directory,expected,token);
             return file;
         }
         catch { file.Dispose(); throw; }

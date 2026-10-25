@@ -46,6 +46,8 @@ internal sealed class Tiff : IDisposable
  internal bool ReadRGBAStrip(int row,int[] pixels) => Timed("ReadDecodeCombined",()=>file.ReadRGBAStrip(row,pixels));
  internal bool ReadRGBATile(int x,int y,int[] pixels) => Timed("ReadDecodeCombined",()=>file.ReadRGBATile(x,y,pixels));
  internal int ReadEncodedStrip(int strip,byte[] bytes,int offset,int count) => Timed("ReadDecodeCombined",()=>file.ReadEncodedStrip(strip,bytes,offset,count));
+ // No per-handle warning-complete contract exists in this compatibility adapter.
+ internal int ReadEncodedStripStrict(int strip,byte[] bytes,int count) => throw new DocView.Imaging.UnsupportedDocumentFeaturesException(DocView.Imaging.Contracts.NativeOutputRefusal.TiffSamples);
  internal int ReadEncodedTile(int tile,byte[] bytes,int offset,int count) => Timed("ReadDecodeCombined",()=>file.ReadEncodedTile(tile,bytes,offset,count));
  internal int WriteEncodedTile(int tile,byte[] bytes,int count) => Timed("Encode",()=>file.WriteEncodedTile(tile,bytes,count));
  internal bool WriteDirectory() => Timed("Encode",()=>file.WriteDirectory());

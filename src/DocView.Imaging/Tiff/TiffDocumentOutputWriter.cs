@@ -76,7 +76,7 @@ public static partial class TiffDocumentOutputWriter
                     if (source.LittleEndian != little) throw new UnsupportedDocumentFeaturesException();
                     var directory = source.ReadDirectory(page.Page.SourcePageIndex, token);
                     layouts[index] = TiffPhysicalPageEncoder.NeedsEncoding(page)
-                        ? TiffPhysicalPageEncoder.Validate(source, directory, page)
+                        ? TiffPhysicalPageEncoder.Validate(source, directory, page, token)
                         : TiffSampleLayout.ReadSource(source, page.Page.SourcePageIndex);
                     if (page.Annotations == NativeAnnotationOutput.Burn)
                         new TiffBurnAnnotations(source, directory, page, plan, rasterizer, token).Preflight(token);
@@ -99,7 +99,7 @@ public static partial class TiffDocumentOutputWriter
                     else
                     {
                         var source = Borrow(page.Source);
-                        nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, index, plan.Pages.Length, nextPointer, out tags[index]);
+                        nextPointer = writer.Page(source, source.ReadDirectory(page.Page.SourcePageIndex, token), page, layouts[index]!, index, plan.Pages.Length, nextPointer, out tags[index]);
                     }
                 }
                 output.Flush(true);
@@ -299,7 +299,7 @@ public static partial class TiffDocumentOutputWriter
         }
 
         /// <summary>Copies one page's chunks/known tag data and rewrites offsets/PageNumber, without including any unselected source range.</summary>
-        internal long Page(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage intent,
+        internal long Page(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage intent, TiffSampleLayout outputLayout,
             int page, int count, long previousPointer, out TagEvidence? tagEvidence)
         {
             var rewrittenTag = WangNativeOutput.NeedsRewrite(intent, directory) && intent.Annotations == NativeAnnotationOutput.Keep
@@ -309,6 +309,8 @@ public static partial class TiffDocumentOutputWriter
             bool annotationBurn = intent.Annotations == NativeAnnotationOutput.Burn;
             bool burn = annotationBurn || NativeOutputOverlays.Has(intent);
             bool monochrome = !burn && NativePixelColorConversion.IsMonochrome(intent.Color);
+            bool canonicalGray = transformed && !burn && !monochrome && outputLayout.Bits==8 && outputLayout.Channels==1 && outputLayout.Photometric==1 &&
+                TiffGrayJpegCompatibility.IsMislabeled(source,directory);
             var annotations = annotationBurn ? new TiffBurnAnnotations(source, directory, intent, plan, rasterizer, token) : null;
             var encoded = transformed ? TiffPhysicalPageEncoder.Write(source, directory, intent, output, maximum, token, annotations, externalRenderer) : null;
             var offsets = encoded?.Offsets ?? new uint[directory.ChunkOffsets.Length];
@@ -325,6 +327,7 @@ public static partial class TiffDocumentOutputWriter
                     transformed && (tag.Number is 256 or 257 or 259 or 266 or 273 or 274 or 278 or 279 or 317 or 322 or 323 or 324 or 325 or 347) ||
                     (monochrome || burn) && (tag.Number is 258 or 262 or 263 or 264 or 265 or 277 or 280 or 281 or 284 or 290 or 291 or 301 or
                         318 or 319 or 320 or 321 or 338 or 339 or 340 or 341 or 342 or 343) ||
+                    canonicalGray && (tag.Number is 258 or 262 or 277 or 284 or 339) ||
                     tag.Number == 32932 && (intent.Annotations != NativeAnnotationOutput.Keep || rewrittenTag is not null)) continue;
                 byte[] value = new byte[4];
                 if (tag.Bytes <= 4) ClassicTiffOutputSource.ReadAt(source.Guard, tag.Position, value.AsSpan(0, (int)tag.Bytes));
@@ -361,6 +364,11 @@ public static partial class TiffDocumentOutputWriter
                 entries.Add(new(262, 3, 1, ShortValue(1))); entries.Add(new(277, 3, 1, ShortValue(1)));
                 entries.Add(new(284, 3, 1, ShortValue(1))); entries.Add(new(339, 3, 1, ShortValue(1)));
                 if (intent.Color == NativePixelColor.BlackWhite) entries.Add(new(263, 3, 1, ShortValue(1)));
+            }
+            else if (canonicalGray)
+            {
+                entries.Add(new(258,3,1,ShortValue(8)));entries.Add(new(262,3,1,ShortValue(1)));entries.Add(new(277,3,1,ShortValue(1)));
+                entries.Add(new(284,3,1,ShortValue(1)));entries.Add(new(339,3,1,ShortValue(1)));
             }
             if (rewrittenTag is not null)
             {

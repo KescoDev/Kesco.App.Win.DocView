@@ -107,6 +107,13 @@ internal sealed unsafe class Tiff : IDisposable
     internal bool ReadRGBATile(int x, int y, int[] pixels) { using var timing = TiffDiagnostics.Measure("ReadDecodeCombined"); fixed (int* p = pixels) return Result(Native.dv_rgba_tile(handle, x, y, p, pixels.Length)) != 0; }
  internal int ReadEncodedStrip(int index, byte[] bytes, int offset, int count) => Timed("ReadDecodeCombined",()=>ReadEncoded(0, index, bytes, offset, count));
  internal int ReadEncodedTile(int index, byte[] bytes, int offset, int count) => Timed("ReadDecodeCombined",()=>ReadEncoded(1, index, bytes, offset, count));
+    internal int ReadEncodedStripStrict(int index, byte[] bytes, int count)
+    {
+        if (count < 0 || count > bytes.Length) throw new ArgumentOutOfRangeException(nameof(count));
+        using var timing = TiffDiagnostics.Measure("ReadDecodeCombined");
+        try { fixed (byte* p = bytes) { long result = Native.dv_read_encoded_strict(handle, index, p, count); state.ThrowPending(); return checked((int)result); } }
+        catch (EntryPointNotFoundException) { throw new UnsupportedDocumentFeaturesException(DocView.Imaging.Contracts.NativeOutputRefusal.TiffSamples); }
+    }
     private int ReadEncoded(int tiled, int index, byte[] bytes, int offset, int count)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset); ArgumentOutOfRangeException.ThrowIfNegative(count);
@@ -449,6 +456,13 @@ internal sealed unsafe class Tiff : IDisposable
         {
             using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
             try { return Call_dv_rgba_tile(handle, x, y, pixels, capacity); }
+            catch { interval?.Failed(); throw; }
+        }
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_read_encoded_strict")] private static extern long Call_dv_read_encoded_strict(Handle handle, int index, byte* bytes, int count);
+        internal static long dv_read_encoded_strict(Handle handle, int index, byte* bytes, int count)
+        {
+            using var interval = TiffDiagnostics.MeasureLibrary("NativeLibtiffShim");
+            try { return Call_dv_read_encoded_strict(handle, index, bytes, count); }
             catch { interval?.Failed(); throw; }
         }
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl, EntryPoint = "dv_read_encoded")] private static extern long Call_dv_read_encoded(Handle handle, int tiled, int index, byte* bytes, int count);

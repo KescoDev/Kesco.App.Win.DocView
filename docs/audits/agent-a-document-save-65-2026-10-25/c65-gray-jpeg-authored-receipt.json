@@ -1,0 +1,109 @@
+{
+  "Scope": "Native complete mono-JPEG RGB-label compatibility for full-page Preserve physical TIFF quarter turns1..3, no layers/crop/flips",
+  "SourcePins": [
+    {
+      "Path": "native/docview-tiff/docview_tiff.c",
+      "Sha256": "5039DC185435FBC1BF3AC0BBF288426CAB087D5AC861600DC84727B999F6BA27"
+    },
+    {
+      "Path": "src/DocView.Imaging/TiffCodec/Tiff.Native.cs",
+      "Sha256": "E192ABD49D76FB705641333BCEBEB4467CA4DBA6FD8F68E843284BD596EE9F98"
+    },
+    {
+      "Path": "src/DocView.Imaging/TiffCodec/Tiff.Managed.cs",
+      "Sha256": "5751339DB4F3CE08D7569EBE65E543282FEC7ABD162833C89691A80812DC0620"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffGrayJpegCompatibility.cs",
+      "Sha256": "32D4C13A22F89FDC7B2D49CE0871C7E4354432A0E817D1EAE6967FEAD7B88BB1"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffNativeSamples.cs",
+      "Sha256": "06A720B1F740F9A5202507AE285B16FA6B98E48A42D35D45704D9794A4D8CBAF"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffPhysicalPageEncoder.cs",
+      "Sha256": "2BD5C38F215F9E1EC96BA2B9BE7E28604E5D44A1CF2CFC98441374032B868BDC"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffDocumentOutputWriter.cs",
+      "Sha256": "44F982F2060D006EE40D49A45C6A6FA588D2DAB60F5ADCB41339857E50618A09"
+    },
+    {
+      "Path": "tools/validation/document-save-65/GrayJpegTests/GrayJpegTests.csproj",
+      "Sha256": "AE49E779BBE1CD360291E70991F75C9D17BF46D442B7AA29786617CF117C471E"
+    },
+    {
+      "Path": "tools/validation/document-save-65/GrayJpegTests/GrayJpegCompatibilityTests.cs",
+      "Sha256": "814EF632646254018DA1D96A88DF7FBE4374F5AFBE01DD2BD9A368FEA66AD924"
+    }
+  ],
+  "Runs": [
+    {
+      "Name": "gray-jpeg-native-red-final.trx",
+      "Sha256": "A737B2DDDFF5007E2A12CA04F70DE786CD6219518C8A2A9153C9BFB3489CC533",
+      "Total": "10",
+      "Passed": "7",
+      "Failed": "3"
+    },
+    {
+      "Name": "gray-jpeg-native-green-compiled.trx",
+      "Sha256": "ADD6E1801BFBFF5C953FDA1DDD679D38FF9AAA7C5A6D847D78FB0DA85DD450D8",
+      "Total": "10",
+      "Passed": "10",
+      "Failed": "0"
+    },
+    {
+      "Name": "gray-jpeg-native-frozen15.trx",
+      "Sha256": "BD2FE910A4790F65C903EF7E53AF3042168D52A43350B7533126CC1AEDD5FFBF",
+      "Total": "15",
+      "Passed": "15",
+      "Failed": "0"
+    },
+    {
+      "Name": "gray-jpeg-managed-frozen15.trx",
+      "Sha256": "94C3AB5A68DA31EE565222580AEDA87F4432647DE35A5B4621ADF5B110FFAE3C",
+      "Total": "15",
+      "Passed": "15",
+      "Failed": "0"
+    }
+  ],
+  "FinalTests": "Same15 selfcontainedcases per backend; overlapping runs not summed",
+  "NativeNewCapability": "Three verified mislabeledMonoJPEG q90/q180/q270 positives; independent decodedGray8 exactCPUrotation, properGray1/Samples1/Bits8/Deflate8/DPI, sourceimmutable",
+  "ManagedNewCapability": "NOT SUPPORTED: those3cases explicitly require typedUnsupported/TiffSamples and noartifact/sourceunchanged; passing tests prove safe refusal only",
+  "Other12Cases": "Existingcorrectgraycontrol;6badlaststripcases inclvalidEOI/prematureentropy;opaqueoriginalSHAexact;4unprovenintentsrefuse",
+  "StrictEntropyEvidence": "Native entropy-last case must fail with Incomplete or recovered mono JPEG strip. after structurally validSOF/SOS/terminalEOI; assertion proves strictcodec boundary catches recovery, beforeoutputcreation",
+  "NativeAbi": {
+    "ExportVerifiedPresent": true,
+    "AdditiveExport": "dv_read_encoded_strict",
+    "DllSha256": "513A2BA834B9E044F4D3F9D9E665C9B40F0CC21E93541F77DE958257AC14E647",
+    "Scope": "Per-handle strict warning/error flag only during encoded strip decode; ordinarypreview/read behavior unchanged",
+    "Version": 1,
+    "MissingExport": "C# wrapper gates typedTiffSamples; deploymentmix proof pending"
+  },
+  "PrivateOldWorkerNativeSha256AtProof": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF",
+  "WorkerBuiltOrRestaged": false,
+  "Review": "Astra CODEONLY exactC/C#andtests hashes matched, noP1/P2",
+  "HistoricalValidationCorrections": [
+    "Initialauthoredencoder inserted irrelevantRGB/YCbCrfields; controlledgrayfixture omits529..532, matchingactualprofile; product neverdropsrealcolorfields",
+    "Independentgrayreader initially attemptedscanlines on tiledoutput; correctedtofullRGBA8graychannel reader; meaningfulRED3fail7pass capturedbeforeproduct"
+  ],
+  "Actual10383": "PENDING targeted corpus proof; not claimed fixed by authored tests",
+  "NewWorkerIpc": "PENDING root build/pin and realProcessEditingArtifactProvider proof",
+  "OrdinaryGui": "NOT RUN in this independent lane",
+  "NotClaimed": [
+    "JPEGcompressedstreamidentity",
+    "genericRGBconversion",
+    "graycrop/flip/layers",
+    "Managedgraycapability",
+    "YCbCrorientationenable",
+    "full85support"
+  ],
+  "PrimaryReferences": [
+    "https://libtiff.gitlab.io/libtiff/functions/TIFFOpenOptions.html",
+    "https://libtiff.gitlab.io/libtiff/libtiff.html"
+  ],
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "ProductionDataAccess": false
+}

@@ -13,7 +13,8 @@ if ($Suite -eq 'CorpusIntegration') {
 } elseif ($CorpusFixturePath) { throw 'Synthetic does not accept a corpus fixture.' }
 $jobs=if ($Suite -eq 'Synthetic') {
  @(@{Project='DensityTests/DensityTests.csproj';Filter='FullyQualifiedName~TiffDensityTests|FullyQualifiedName~TiffPaletteAdmissionTests';Expected=70},
-   @{Project='MetadataTests/MetadataTests.csproj';Filter='FullyQualifiedName~YcbcrMetadataTests';Expected=21})
+   @{Project='MetadataTests/MetadataTests.csproj';Filter='FullyQualifiedName~YcbcrMetadataTests';Expected=21},
+   @{Project='GrayJpegTests/GrayJpegTests.csproj';Filter='FullyQualifiedName~GrayJpegCompatibilityTests';Expected=15})
 } else { @(@{Project='CorpusIntegrationTests/CorpusIntegrationTests.csproj';Filter='Category=C65CorpusIntegration';Expected=1}) }
 $null=New-Item -ItemType Directory -Path $OutputDirectory
 $results=@()

@@ -1,0 +1,68 @@
+{
+  "SchemaVersion": 1,
+  "Suite": "Synthetic",
+  "CasesPerBackend": 106,
+  "BackendsAreSameCasesNotSummed": true,
+  "GrayManagedTransformsAreExpectedTypedRefusals": true,
+  "Summary": {
+    "Suite": "Synthetic",
+    "Passed": true,
+    "CorpusRequired": false,
+    "CorpusFixturePath": "",
+    "CorpusSha256": null,
+    "Jobs": [
+      {
+        "Backend": "Native",
+        "Project": "DensityTests/DensityTests.csproj",
+        "Passed": 70,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\DensityTests-Native\\results.trx"
+      },
+      {
+        "Backend": "Native",
+        "Project": "MetadataTests/MetadataTests.csproj",
+        "Passed": 21,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\MetadataTests-Native\\results.trx"
+      },
+      {
+        "Backend": "Native",
+        "Project": "GrayJpegTests/GrayJpegTests.csproj",
+        "Passed": 15,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\GrayJpegTests-Native\\results.trx"
+      },
+      {
+        "Backend": "Managed",
+        "Project": "DensityTests/DensityTests.csproj",
+        "Passed": 70,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\DensityTests-Managed\\results.trx"
+      },
+      {
+        "Backend": "Managed",
+        "Project": "MetadataTests/MetadataTests.csproj",
+        "Passed": 21,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\MetadataTests-Managed\\results.trx"
+      },
+      {
+        "Backend": "Managed",
+        "Project": "GrayJpegTests/GrayJpegTests.csproj",
+        "Passed": 15,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-combined-regression-80c28d522c6f4b67bc40d20cdf6ad2cb\\GrayJpegTests-Managed\\results.trx"
+      }
+    ]
+  },
+  "SummarySha256": "524ED63188190666E51C5EF8DD59D6948D32ED0B640C86B14F5812D9D8EF30EF",
+  "RunnerSha256": "CA69A000A057822D674047C24FEA027D0EE4208EC6DB29244141A913B01711DD",
+  "NoSqlOrGui": true,
+  "NoWorkerBuild": true
+}

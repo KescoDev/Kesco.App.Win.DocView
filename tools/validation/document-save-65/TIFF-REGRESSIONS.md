@@ -12,7 +12,7 @@ is the additional compatibility check. It never runs the general test suite.
   -OutputDirectory C:\Dev\StandRecovery-2026-10-25\tiff-regressions-synthetic-unique
 ```
 
-Use a new absolute output directory each time. Each of the four sequential jobs
+Use a new absolute output directory each time. Each of the six sequential jobs
 has a 180-second process-tree deadline. The directory contains stdout/stderr,
 the exact arguments and outcome in `supervisor.json`, and `results.trx`; the final
 `summary.json` is written only if all expected cases passed without skips.
@@ -23,12 +23,20 @@ distribution content. No worker staging/build or database operation is involved.
 | --- | --- | ---: |
 | DensityTests | `FullyQualifiedName~TiffDensityTests\|FullyQualifiedName~TiffPaletteAdmissionTests` | 70 |
 | MetadataTests | `FullyQualifiedName~YcbcrMetadataTests` | 21 |
+| GrayJpegTests | `FullyQualifiedName~GrayJpegCompatibilityTests` | 15 |
 
 The 70-case density set includes the existing linked palette-admission tests.
 Metadata's 21 authored cases cover typed YCbCr metadata, q0 subset payload and
 independent pixels, malformed metadata/chunks, whole passthrough and retained
 transform refusals. All inputs are authored beneath each test's owned temporary
 directory and cleaned up on disposal. The default projects contain no corpus test.
+
+Gray JPEG's 15 authored cases cover the narrow Native full-page grayscale
+normalization, complete strict strip decoding, damaged entropy and excluded
+crop/flip/layer profiles. Managed tests explicitly expect typed refusal for the
+three new transform cases; their PASS does not claim Managed gray-JPEG support.
+The synthetic total is 106 cases per backend, with overlapping backend runs
+reported separately rather than counted as distinct inputs.
 
 For one backend, use `-Backends Native` or `-Backends Managed`. Equivalent direct
 commands (replace `Native` with `Managed` for compatibility) are:
@@ -71,7 +79,7 @@ dotnet test tools/validation/document-save-65/CorpusIntegrationTests/CorpusInteg
 Remove-Item Env:\DOCVIEW_C65_YCBCR_FIXTURE
 ```
 
-The runner records exact expected test counts (70/21/1) to fail on empty discovery
+The runner records exact expected test counts (70/21/15/1) to fail on empty discovery
 or unintended selection. Update the count and this table together when adding
 tests. Passing these regressions does not claim native archive-save acceptance,
 arbitrary JPEG-stream completeness, YCbCr rotation/crop support or full A65 closure.

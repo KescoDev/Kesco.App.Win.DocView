@@ -15,14 +15,14 @@ internal static class TiffPhysicalPageEncoder
     internal sealed record Chunks(uint[] Offsets, uint[] Bytes, int Width, int Height);
 
     /// <summary>Checks CPU/sample/source-orientation compatibility; the owning writer separately preflights all Wang geometry before output creation.</summary>
-    internal static TiffSampleLayout Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
+    internal static TiffSampleLayout Validate(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page, CancellationToken token = default)
     {
         var size = Size(page);
         if ((long)size.Width * size.Height > MaximumPagePixels ||
             page.Page.Tiff!.Orientation != 1 &&
             page.Annotations != NativeAnnotationOutput.Remove && directory.Tags.Any(tag => tag.Number == 32932))
             throw new UnsupportedDocumentFeaturesException();
-        using var samples = AdmitSamples(source, directory, page);
+        using var samples = AdmitSamples(source, directory, page, token);
         if (page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page))
         {
             try { samples.ValidateBurn(page.Color); }
@@ -44,7 +44,7 @@ internal static class TiffPhysicalPageEncoder
         if ((long)size.Width * size.Height > MaximumPagePixels) throw new UnsupportedDocumentFeaturesException();
         int count = checked(across * down); if (count > ClassicTiffOutputSource.MaximumChunks) throw new UnsupportedDocumentFeaturesException();
         var offsets = new uint[count]; var lengths = new uint[count];
-        using var samples = new TiffNativeSamples(source, page.Page, directory);
+        using var samples = new TiffNativeSamples(source, page.Page, directory, AllowVerifiedGrayJpeg(page), token);
         bool burn = page.Annotations == NativeAnnotationOutput.Burn || NativeOutputOverlays.Has(page);
         if (page.Annotations == NativeAnnotationOutput.Burn && annotations is null) throw new UnsupportedDocumentFeaturesException();
         if (burn) samples.ValidateBurn(page.Color);
@@ -124,12 +124,17 @@ internal static class TiffPhysicalPageEncoder
     internal static bool GeometryChanged(NativeOutputPage page) => page.QuarterTurns != 0 || page.Crop.FlipX || page.Crop.FlipY ||
         page.Crop.X != 0 || page.Crop.Y != 0 || page.Crop.Width != page.Page.Width || page.Crop.Height != page.Page.Height;
 
-    private static TiffNativeSamples AdmitSamples(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page)
+    private static TiffNativeSamples AdmitSamples(ClassicTiffOutputSource source, ClassicTiffOutputSource.Directory directory, NativeOutputPage page, CancellationToken token)
     {
-        try { return new TiffNativeSamples(source, page.Page, directory); }
+        try { return new TiffNativeSamples(source, page.Page, directory, AllowVerifiedGrayJpeg(page), token); }
         catch (UnsupportedDocumentFeaturesException) when (NativeOutputOverlays.Has(page))
         { throw new UnsupportedDocumentFeaturesException(NativeOutputRefusal.TiffSamples); }
     }
+
+    private static bool AllowVerifiedGrayJpeg(NativeOutputPage page) => page.Page.Tiff!.Orientation == 1 && page.QuarterTurns is >= 1 and <= 3 &&
+        page.Crop.X==0 && page.Crop.Y==0 && page.Crop.Width==page.Page.Width && page.Crop.Height==page.Page.Height && !page.Crop.FlipX && !page.Crop.FlipY &&
+        page.Color is NativePixelColor.Preserve or NativePixelColor.Color && page.Annotations==NativeAnnotationOutput.Keep &&
+        !page.HasModifiedLayers && page.Edits.IsDefaultOrEmpty && page.RemovedOrdinals.IsDefaultOrEmpty && !NativeOutputOverlays.Has(page);
 
     private static (int Width, int Height) Size(NativeOutputPage page) => (page.QuarterTurns & 1) == 0
         ? (checked((int)page.Crop.Width), checked((int)page.Crop.Height)) : (checked((int)page.Crop.Height), checked((int)page.Crop.Width));

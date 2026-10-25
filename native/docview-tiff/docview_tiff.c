@@ -26,6 +26,8 @@ typedef struct dv_tiff {
  size_fn size;
  char error[1024];
  int invalid_directory_graph;
+ int strict_decode;
+ int strict_decode_diagnostic;
  HANDLE read_file;
 } dv_tiff;
 static tmsize_t read_bridge(thandle_t h,void* b,tmsize_t n) {
@@ -49,11 +51,13 @@ static int map_bridge(thandle_t h,void** b,toff_t* n) { (void)h;(void)b;(void)n;
 static void unmap_bridge(thandle_t h,void* b,toff_t n) { (void)h;(void)b;(void)n; }
 static int error_bridge(TIFF* t,void* user,const char* module,const char* format,va_list args) {
  dv_tiff* s=(dv_tiff*)user;(void)t;(void)module;
+ if(s->strict_decode)s->strict_decode_diagnostic=1;
  vsnprintf(s->error,sizeof(s->error),format,args);s->error[sizeof(s->error)-1]=0;return 1;
 }
 static int warning_bridge(TIFF* t,void* user,const char* module,const char* format,va_list args) {
  dv_tiff* s=(dv_tiff*)user;
  (void)t;(void)module;(void)args;
+ if(s->strict_decode)s->strict_decode_diagnostic=1;
  /* libtiff 4.7.2 heals an IFD loop and reports it as a per-handle warning.
     DocView must reject the malformed graph instead of advertising a partial document. */
  if(strstr(format,"IFD loop"))s->invalid_directory_graph=1;
@@ -131,6 +135,16 @@ API int dv_rgba_tile(dv_tiff* s,int x,int y,uint32_t* pixels,int capacity) {
 API int64_t dv_read_encoded(dv_tiff* s,int tiled,int index,void* bytes,int count) {
  if(index<0||count<0||(uint64_t)count>LIMIT)return -1;
  return tiled?TIFFReadEncodedTile(s->tif,(uint32_t)index,bytes,count):TIFFReadEncodedStrip(s->tif,(uint32_t)index,bytes,count);
+}
+/* Additive ABI1 operation: strict output admission must not accept codec warning recovery.
+   Ordinary preview/read operations retain their existing behavior. State belongs to one TIFF handle. */
+API int64_t dv_read_encoded_strict(dv_tiff* s,int index,void* bytes,int count) {
+ tmsize_t result;
+ if(!s||index<0||count<0||(uint64_t)count>LIMIT)return -1;
+ s->strict_decode_diagnostic=0;s->strict_decode=1;
+ result=TIFFReadEncodedStrip(s->tif,(uint32_t)index,bytes,count);
+ s->strict_decode=0;
+ return s->strict_decode_diagnostic?-1:(int64_t)result;
 }
 API int64_t dv_write_tile(dv_tiff* s,int index,void* bytes,int count) {
  if(index<0||count<0||(uint64_t)count>LIMIT)return -1;
