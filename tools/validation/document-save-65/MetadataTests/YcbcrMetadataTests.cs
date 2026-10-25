@@ -5,20 +5,13 @@ using BitMiracle.LibTiff.Classic;
 using DocView.Imaging;
 using DocView.Imaging.Contracts;
 
-public sealed class YcbcrMetadataTests:IDisposable
+public sealed partial class YcbcrMetadataTests:IDisposable
 {
  readonly string root=Path.Combine(Path.GetTempPath(),"DocView-Ycbcr-"+Guid.NewGuid().ToString("N"));
  public YcbcrMetadataTests()=>System.IO.Directory.CreateDirectory(root);
  [Theory][InlineData(false,1,1)][InlineData(true,1,1)][InlineData(false,2,2)][InlineData(true,2,2)]
  public void AuthoredSubsetRetainsAllMetadataPayloadAndIndependentPixels(bool defaults,int horizontal,int vertical)
  {string source=Write(defaults,horizontal,vertical);if(defaults){Assert.False(Directory(source,1).ContainsKey(529));Assert.False(Directory(source,1).ContainsKey(531));}VerifySubset(source,1);}
- [Fact]
- public void ActualPinnedJpegSubsetRetainsCompressedBytesAndIndependentConsumerPixels()
- {
-  const string source=@"C:\Dev\corpus\Files\00011555.TIF";
-  Assert.Equal("6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",Hash(source));
-  VerifySubset(source,1);
- }
  [Theory][InlineData("missing-reference")][InlineData("subsampling-type")][InlineData("subsampling-count")]
  [InlineData("subsampling-value")][InlineData("positioning")][InlineData("reference-denominator")][InlineData("coefficients-count")]
  public void MalformedColorInterpretationCannotPublishSubset(string defect)
@@ -86,7 +79,7 @@ public sealed class YcbcrMetadataTests:IDisposable
  }
  NativeOutputPlan Plan(string source,int selected,string output)
  {
-  if(Path.GetFileName(source)=="authored.tif")
+  if(Path.GetFullPath(source).Equals(Path.Combine(root,"authored.tif"),StringComparison.OrdinalIgnoreCase))
   {var authored=new NativeEditingPage(selected,8,8,300,300,Tiff:new(8,8,1,300,300,2));return new([new(source,new FileInfo(source).Length,2,Hash(source))],[new(0,authored,new(0,0,8,8),0)],output,Format:"TIF");}
   var replies=new List<NativeEditingPage>();string imported=Path.Combine(root,Guid.NewGuid().ToString("N")+".tif");
   using(var decoder=new SourcePreparationDecoder())decoder.Prepare(new(source,imported,ExpectedFormat:"TIF"),r=>{if(r.Kind=="Pages")replies.AddRange(r.Pages);});

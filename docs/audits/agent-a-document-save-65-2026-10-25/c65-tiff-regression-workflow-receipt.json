@@ -1,0 +1,114 @@
+{
+  "SchemaVersion": 1,
+  "CoordinatorReviewCommit": "769f1c22",
+  "SourcePins": [
+    {
+      "Sha256": "110D3B50CF495104DCDA51004386BFAB386896F0970B964E0F59AB851FEC0597",
+      "Path": "tools/validation/document-save-65/MetadataTests/YcbcrMetadataTests.cs"
+    },
+    {
+      "Sha256": "EB8E2A905B52FB7EEBC5761C9C5FEE80355C34917183F69EC6D3AF25E6FDB68B",
+      "Path": "tools/validation/document-save-65/CorpusIntegrationTests/CorpusIntegrationTests.csproj"
+    },
+    {
+      "Sha256": "EEB27AA76FADFF9C753162A991B5FC53FD4D5B94DF4ED2EF45A0541201A4BCB4",
+      "Path": "tools/validation/document-save-65/CorpusIntegrationTests/YcbcrCorpusIntegrationTests.cs"
+    },
+    {
+      "Sha256": "2EDC9828AF0D1D8871DBD45E0D7BA6172B73616A8BC2E766F16899F4BDDFF078",
+      "Path": "tools/validation/document-save-65/Run-TiffRegressions.ps1"
+    },
+    {
+      "Sha256": "31E840A643DE6CCDFC7C1CFE1A8CBD9B29E04DDDDE813139DB3A5CA9039D90E5",
+      "Path": "tools/validation/document-save-65/TIFF-REGRESSIONS.md"
+    }
+  ],
+  "Evidence": [
+    {
+      "SummarySha256": "049646ED717688E855E17F807B9E1D2E5735FF490D097D571EA7FC89AA4F410C",
+      "Suite": "synthetic-final",
+      "Results": {
+        "Suite": "Synthetic",
+        "Passed": true,
+        "CorpusRequired": false,
+        "CorpusFixturePath": "",
+        "CorpusSha256": null,
+        "Jobs": [
+          {
+            "Backend": "Native",
+            "Project": "DensityTests/DensityTests.csproj",
+            "Passed": 70,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-synthetic-final-240b91edff2249dd9c0e44b21c0c3f5e\\DensityTests-Native\\results.trx"
+          },
+          {
+            "Backend": "Native",
+            "Project": "MetadataTests/MetadataTests.csproj",
+            "Passed": 21,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-synthetic-final-240b91edff2249dd9c0e44b21c0c3f5e\\MetadataTests-Native\\results.trx"
+          },
+          {
+            "Backend": "Managed",
+            "Project": "DensityTests/DensityTests.csproj",
+            "Passed": 70,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-synthetic-final-240b91edff2249dd9c0e44b21c0c3f5e\\DensityTests-Managed\\results.trx"
+          },
+          {
+            "Backend": "Managed",
+            "Project": "MetadataTests/MetadataTests.csproj",
+            "Passed": 21,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-synthetic-final-240b91edff2249dd9c0e44b21c0c3f5e\\MetadataTests-Managed\\results.trx"
+          }
+        ]
+      },
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-synthetic-final-240b91edff2249dd9c0e44b21c0c3f5e"
+    },
+    {
+      "SummarySha256": "31A66CB247B8D4938B83D7625698DAF7B6BB3D4850FAD2E57690BB501F6F2CE6",
+      "Suite": "corpus-final",
+      "Results": {
+        "Suite": "CorpusIntegration",
+        "Passed": true,
+        "CorpusRequired": true,
+        "CorpusFixturePath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-workflow-portable-fixture-d2dea470a20a4e3587e981c98018797c\\authored.tif",
+        "CorpusSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+        "Jobs": [
+          {
+            "Backend": "Native",
+            "Project": "CorpusIntegrationTests/CorpusIntegrationTests.csproj",
+            "Passed": 1,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-corpus-final-f19787dc1f494a30a17bf438088917e9\\CorpusIntegrationTests-Native\\results.trx"
+          },
+          {
+            "Backend": "Managed",
+            "Project": "CorpusIntegrationTests/CorpusIntegrationTests.csproj",
+            "Passed": 1,
+            "Failed": 0,
+            "Skipped": 0,
+            "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-corpus-final-f19787dc1f494a30a17bf438088917e9\\CorpusIntegrationTests-Managed\\results.trx"
+          }
+        ]
+      },
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-corpus-final-f19787dc1f494a30a17bf438088917e9"
+    }
+  ],
+  "NegativeEvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-tiff-regression-missing-642f9b7b657c45d3bdbf433fa06d815b",
+  "NegativeOutcome": "Absent fixture runner rejected before dotnet; direct missing-env corpus test fails, never skips.",
+  "CodeReview": "Astra low: P2 basename routing fixed, size guard before hash; final source no P1/P2.",
+  "PrivateCorpusCommitted": false,
+  "SyntheticCorpusDependency": false,
+  "NativeAndManagedSameCasesNotSummed": true,
+  "Sql": 0,
+  "Gui": 0,
+  "WorkerBuild": false,
+  "ProductionProductChanged": false
+}
