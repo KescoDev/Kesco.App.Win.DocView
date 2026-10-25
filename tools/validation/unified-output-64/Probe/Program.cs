@@ -45,10 +45,10 @@ internal static partial class Program
             "Interaction" or "AttachmentClicks" or "AttachmentEscape" or "CallerEntry" or "Save65" or
             "Save65Rendition" or "Save65Keyboard" or "Save65CancelRace" or "Chrome" or "Save65NativePrinted" or "Save65NativeVerify" or
             "Save65NativeNewPdf" or "Save65NativeNewPdfVerify" or "Save65NativeEditor" or "Save65NativeEditorBaseline" or "Save65NativePrintedRecovery" or "Save65NativeLocalNewImage" or
-            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal" or "Save65GuiEntryVerify" or "Save65GuiPartVerify" or "Save65GuiFragmentVerify"))
+            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal" or "Save65GuiEntryVerify" or "Save65GuiPartVerify" or "Save65GuiFragmentVerify" or "Save65NativeCapabilityAuthor" or "Save65NativeCapability" or "Save65NativeCapabilityVerify"))
         { Console.Error.WriteLine("Unknown probe suite."); return 2; }
         bool nativeSuite = suite is "Save65NativePrinted" or "Save65NativeVerify" or "Save65NativeNewPdf" or "Save65NativeNewPdfVerify" or "Save65NativeEditor" or "Save65NativeEditorBaseline" or "Save65NativePrintedRecovery" or "Save65NativeLocalNewImage" or
-            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal" or "Save65GuiEntryVerify" or "Save65GuiPartVerify" or "Save65GuiFragmentVerify";
+            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal" or "Save65GuiEntryVerify" or "Save65GuiPartVerify" or "Save65GuiFragmentVerify" or "Save65NativeCapabilityAuthor" or "Save65NativeCapability" or "Save65NativeCapabilityVerify";
         string? manifest = nativeSuite && args.Length > 5 ? args[5] : null;
         if (nativeSuite && (manifest is null || !Path.IsPathFullyQualified(manifest) || !File.Exists(manifest)))
         { Console.Error.WriteLine("An existing absolute manifest path at args[5] is mandatory for native suites."); return 2; }
@@ -98,6 +98,9 @@ internal static partial class Program
                 if (suite == "Save65GuiEntryVerify") await RunSave65GuiEntryVerifyAsync(manifest!);
                 if (suite == "Save65GuiPartVerify") await RunSave65GuiPartVerifyAsync(manifest!);
                 if (suite == "Save65GuiFragmentVerify") await RunSave65GuiFragmentVerifyAsync(manifest!);
+                if (suite == "Save65NativeCapabilityAuthor") await RunSave65NativeCapabilityAsync(manifest!, "Author");
+                if (suite == "Save65NativeCapability") await RunSave65NativeCapabilityAsync(manifest!, "Save");
+                if (suite == "Save65NativeCapabilityVerify") await RunSave65NativeCapabilityAsync(manifest!, "Verify");
                 if (suite == "Chrome") await CheckPartialAdmission();
                 if (!nativeSuite) CheckRichText();
                 code = 0;

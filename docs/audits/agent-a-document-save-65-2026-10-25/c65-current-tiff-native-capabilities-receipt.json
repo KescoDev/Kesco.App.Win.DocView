@@ -1,0 +1,559 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C65-current-TIFF-native-capabilities",
+  "Status": "PUBLIC_WPF_QA_ACTOR_NATIVE_SAVE_AND_FRESH_PASS_MAIN_GUI_PENDING",
+  "EvidencePointer": "C:\\Dev\\StandRecovery-2026-10-25\\current-c65-capabilities-run.txt",
+  "QaDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f",
+  "ProductCommit": "66dc23e1836f3d99f3de0002a18715bfb0d49f9d",
+  "PrivateNativeBuild": {
+    "SchemaVersion": 1,
+    "ProductCommit": "66dc23e1836f3d99f3de0002a18715bfb0d49f9d",
+    "CoordinatorReviewCommit": "769f1c22",
+    "ApplicationDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\current-native-app",
+    "Pins": [
+      {
+        "Path": "DocView.Presentation.Wpf.dll",
+        "Sha256": "DE76A3311AB8CA291847EB176578F46A620EBA5B670561DE9D57BDB2BCD84DE7"
+      },
+      {
+        "Path": "ImagingWorker/DocView.Imaging.Worker.exe",
+        "Sha256": "BE970D9D7CB5929CCE9AC04D6E7B6647C37D98F33A7F590D8A028DC68B62AD7B"
+      },
+      {
+        "Path": "ImagingWorker/DocView.Imaging.Worker.dll",
+        "Sha256": "0FB0B3A55795CEDEFE267CE79823B387771488BF9CE14B5F133B4786CC543064"
+      },
+      {
+        "Path": "ImagingWorker/DocView.Imaging.dll",
+        "Sha256": "05CAF0D1C3398915D7AD539F74A45A79FF0AF4FAE8ED68FCC07406BB25F1D6E0"
+      },
+      {
+        "Path": "ImagingWorker/DocView.Imaging.Contracts.dll",
+        "Sha256": "7867F3075C4A0973FE8B9CA7A3334875EF4B65E6381B6A8386E0AF87E7B5CA66"
+      },
+      {
+        "Path": "ImagingWorker/DocView.Tiff.Native.dll",
+        "Sha256": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF"
+      }
+    ],
+    "ImagingInMainProcess": false,
+    "InputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\inputs\\DOCVIEW-TEST-v1-C65-CAP-YCBCR-11555.tif",
+    "InputSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+    "PreviousPinNotRunnable": "current-native-pin.json includes nonexistent main-process Imaging; use this complete v2 only.",
+    "NoWritesYet": true
+  },
+  "ProbeDllSha256": "3E97908C36773129B8AB5D58AFA46FB6718A1E0D49B3DF6F6309006456736E31",
+  "ExactBoundPrivateWorkerFiles": 78,
+  "HelperPins": [
+    {
+      "Path": "tools/validation/unified-output-64/Probe/Program.Save65NativeCapability.cs",
+      "Sha256": "42FB3FEC68ADA1137EA1956E814FFEC7FF649F66EF8253F768C9E87E4B517C93"
+    },
+    {
+      "Path": "tools/validation/unified-output-64/Probe/Program.cs",
+      "Sha256": "9FA6D2E77DE7633396A8BDCBEB94B052A1D034289C8F997BFDAF166D22A506FD"
+    },
+    {
+      "Path": "tools/validation/unified-output-64/Run-DocumentSave65.ps1",
+      "Sha256": "665C7602B3DDD7D5E10A1D3783C08E8773D3017CBC58DA2C40C07D79E0A2EA53"
+    }
+  ],
+  "SourceReview": {
+    "Reviewer": "Astra",
+    "Kind": "Code only, parent-reviewed",
+    "Outcome": "No concrete P1/P2",
+    "RunnerDelta": "Capability-specific supervisor tightened from generic240 to180seconds; older suite deadlines unchanged."
+  },
+  "Preflight": {
+    "CheckedUtc": "2026-10-25T21:27:30.8884579Z",
+    "Server": "OTR-AGENT-W-DEV",
+    "Edition": "Developer Edition (64-bit)",
+    "SqlMaxMb": 4096,
+    "OleAutomation": 1,
+    "XpCmdshell": 0,
+    "Documents": 163,
+    "MarkedDocuments": 163,
+    "BaseImages": 174,
+    "ExpectedVisibleImages": 172,
+    "VisibleImagesCheckedBySubsequentCaseGuard": true,
+    "ActorId": 4,
+    "ActorLabel": "Тестов А.",
+    "ActorMarker": "DOCVIEW-TEST-v1",
+    "ArchiveId": 1,
+    "ArchiveRoot": "C:\\docView_migration\\TestArchive\\v1",
+    "ScannerRoot": "C:\\docView_migration\\TestScan",
+    "SqlMutations": 0,
+    "Evidence": "Root sqlcmd read-only preflight; subsequent capability guard rechecks at dispatch."
+  },
+  "Runs": [
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-proof",
+      "ProcessId": 13324,
+      "Passed": true,
+      "Checks": 2,
+      "ActiveCount": 0,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "NativeArchiveRpc": false,
+      "RealSql": false,
+      "OwnedWorkerIds": [
+        null
+      ],
+      "AllObservedWorkersExitedZero": true,
+      "ActiveOwnedWorkerIds": [],
+      "PeakWorkingSetBytes": 62316544,
+      "PeakPrivateBytes": 20807680,
+      "MemoryBudgetBytes": 2147483648,
+      "SamplingMs": 100
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof",
+      "ProcessId": 4792,
+      "Passed": true,
+      "Checks": 31,
+      "ActiveCount": 0,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "NativeArchiveRpc": true,
+      "RealSql": true,
+      "OwnedWorkerIds": [
+        14460,
+        3736,
+        15448,
+        17928,
+        18116,
+        6776,
+        13412,
+        13000,
+        15792,
+        6276,
+        16736,
+        8696,
+        12716,
+        15260,
+        11072,
+        12860,
+        14744,
+        10440,
+        11600,
+        6916,
+        15136,
+        15304,
+        17224,
+        8812,
+        6828,
+        3544,
+        6196,
+        17136,
+        4288,
+        10040,
+        12224,
+        17376,
+        16248,
+        6328,
+        12256,
+        13968,
+        15380,
+        11276,
+        12528
+      ],
+      "AllObservedWorkersExitedZero": true,
+      "ActiveOwnedWorkerIds": [],
+      "PeakWorkingSetBytes": 235917312,
+      "PeakPrivateBytes": 103157760,
+      "MemoryBudgetBytes": 2147483648,
+      "SamplingMs": 100
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-fresh-verify-proof",
+      "ProcessId": 11240,
+      "Passed": true,
+      "Checks": 28,
+      "ActiveCount": 0,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "NativeArchiveRpc": false,
+      "RealSql": true,
+      "OwnedWorkerIds": [
+        13688,
+        9648,
+        15860,
+        13948
+      ],
+      "AllObservedWorkersExitedZero": true,
+      "ActiveOwnedWorkerIds": [],
+      "PeakWorkingSetBytes": 156631040,
+      "PeakPrivateBytes": 71921664,
+      "MemoryBudgetBytes": 2147483648,
+      "SamplingMs": 100
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof",
+      "ProcessId": 9580,
+      "Passed": true,
+      "Checks": 16,
+      "ActiveCount": 0,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "NativeArchiveRpc": true,
+      "RealSql": true,
+      "OwnedWorkerIds": [
+        13604,
+        5708,
+        12372,
+        11416,
+        10852,
+        12336,
+        13120,
+        18136,
+        17960,
+        15296,
+        5952,
+        12100,
+        8756,
+        18140,
+        7288,
+        16880,
+        4672,
+        13224,
+        12960,
+        10132,
+        9184,
+        17724,
+        12744,
+        11376,
+        17328,
+        16500,
+        13544,
+        11532,
+        9836,
+        14692,
+        14036,
+        11088,
+        17316,
+        12080,
+        17216,
+        6696,
+        16688,
+        5996,
+        6800,
+        16976,
+        7284,
+        17632,
+        9380,
+        13656
+      ],
+      "AllObservedWorkersExitedZero": true,
+      "ActiveOwnedWorkerIds": [],
+      "PeakWorkingSetBytes": 207433728,
+      "PeakPrivateBytes": 74092544,
+      "MemoryBudgetBytes": 2147483648,
+      "SamplingMs": 100
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-fresh-verify-proof",
+      "ProcessId": 16888,
+      "Passed": true,
+      "Checks": 13,
+      "ActiveCount": 0,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "NativeArchiveRpc": false,
+      "RealSql": true,
+      "OwnedWorkerIds": [
+        12788,
+        14292,
+        12720,
+        13308
+      ],
+      "AllObservedWorkersExitedZero": true,
+      "ActiveOwnedWorkerIds": [],
+      "PeakWorkingSetBytes": 128212992,
+      "PeakPrivateBytes": 41017344,
+      "MemoryBudgetBytes": 2147483648,
+      "SamplingMs": 100
+    }
+  ],
+  "Capabilities": [
+    {
+      "Capability": "YcbcrQ0Subset",
+      "CaseId": "d101e4002d9b469f9d79b0857074cdf7",
+      "OperationId": "39fa671a-24c4-4038-abd2-de452012a8ee",
+      "DocumentId": 37326,
+      "ImageId": 447,
+      "WriterProcessId": 4792,
+      "FreshProcessId": 11240,
+      "SourcePath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\inputs\\DOCVIEW-TEST-v1-C65-CAP-YCBCR-11555.tif",
+      "SourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "SourceUnchanged": true,
+      "SourcePages": 2,
+      "SelectedSourcePage": 2,
+      "QuarterTurns": 0,
+      "OutputPages": 1,
+      "Bytes": 102446,
+      "Width": 793,
+      "Height": 1123,
+      "CanonicalSha256": "8475A1C81C2E98D471C3FCBCC1DD6DFE9CD28AF8DFC5F455FB8E0C7CB38B3D9C",
+      "FullNativeRgba8Sha256": "70B736214A45D4975B01138CD7189D25BBA39A611238F974DD694CA72B84E88E",
+      "OrdinaryBgraFrameSha256": "6275B7B7209C987B2728B37D758980A756001BD75DC813AE8B160E250C1EF4F6",
+      "HasMissingRasterBlocks": false,
+      "PostAdmissionPageSql": 0,
+      "WriterImageRpcCount": 1,
+      "FreshImageRpcCount": 0,
+      "TrustedNativePhase": "Completed",
+      "AllRequiredActionsConfirmed": true,
+      "ArchiveId": 1,
+      "ActorId": 4,
+      "Properties": {
+        "TypeId": 2,
+        "Name": "DOCVIEW-TEST-v1-C65-CAP-d101e4002d9b469f9d79b0857074cdf7",
+        "Description": "DOCVIEW-TEST-v1:C65-CAP-d101e4002d9b469f9d79b0857074cdf7",
+        "Date": "2026-10-26",
+        "Persons": [
+          1,
+          2
+        ],
+        "PersonPositions": 0,
+        "WorkRoot": true,
+        "Main": true
+      },
+      "PayloadPolicy": "Selected-last-page q0 subset: compressed strips and typed color/JPEG metadata exact; independent full native source/output pixels equal.",
+      "OriginalDirtyOwner": "Two-page undo graph retained unchanged through creation result; no checkpoint; explicit own QA discard at cleanup.",
+      "ActualPublicLocalEditorAndWpfControls": true,
+      "QaActorInvokedCommands": true,
+      "RootCuaEntryClaimed": false,
+      "ReplayOrRecovery": false
+    },
+    {
+      "Capability": "ZeroDpiRgbRotate90",
+      "CaseId": "c5e6fda1278b4622a83c1fbed01671cb",
+      "OperationId": "ae0a2c44-980a-467c-a80e-acb3e09bb427",
+      "DocumentId": 37327,
+      "ImageId": 448,
+      "WriterProcessId": 9580,
+      "FreshProcessId": 16888,
+      "SourcePath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\inputs\\DOCVIEW-TEST-v1-C65-CAP-ZERODPI-RGB.tif",
+      "SourceSha256": "3F6852E06CB1430D5D60FA95627C97197367C2ABBE1ABCADFBAEBF6C8EB03026",
+      "SourceUnchanged": true,
+      "SourcePages": 2,
+      "SelectedSourcePage": 2,
+      "QuarterTurns": 1,
+      "OutputPages": 1,
+      "Bytes": 20186,
+      "Width": 64,
+      "Height": 96,
+      "CanonicalSha256": "D05A4188FF13AA9CF40534082F56A9C0DA3B3E91890CE8E42C45CECE8AF62AE6",
+      "FullNativeRgba8Sha256": "485364CF503B3D7ADC139082C0EEA87647BE96A7BB2C95BF8526732D9D378CA4",
+      "OrdinaryBgraFrameSha256": "4A8A8319B309B4634C4FE58E85B7A89558DC07536920DB0FA02D9F5453AADCA8",
+      "HasMissingRasterBlocks": false,
+      "PostAdmissionPageSql": 0,
+      "WriterImageRpcCount": 1,
+      "FreshImageRpcCount": 0,
+      "TrustedNativePhase": "Completed",
+      "AllRequiredActionsConfirmed": true,
+      "ArchiveId": 1,
+      "ActorId": 4,
+      "Properties": {
+        "TypeId": 2,
+        "Name": "DOCVIEW-TEST-v1-C65-CAP-c5e6fda1278b4622a83c1fbed01671cb",
+        "Description": "DOCVIEW-TEST-v1:C65-CAP-c5e6fda1278b4622a83c1fbed01671cb",
+        "Date": "2026-10-26",
+        "Persons": [
+          1,
+          2
+        ],
+        "PersonPositions": 0,
+        "WorkRoot": true,
+        "Main": true
+      },
+      "PayloadPolicy": "Valid authored RGB literal zero-DPI; selected-last-page physical q90 output, independent CPU rotated full pixels exact; zero DPI retained, no invented density.",
+      "OriginalDirtyOwner": "Two-page undo graph retained unchanged through creation result; no checkpoint; explicit own QA discard at cleanup.",
+      "ActualPublicLocalEditorAndWpfControls": true,
+      "QaActorInvokedCommands": true,
+      "RootCuaEntryClaimed": false,
+      "ReplayOrRecovery": false
+    }
+  ],
+  "Author": {
+    "InputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\inputs\\DOCVIEW-TEST-v1-C65-CAP-ZERODPI-RGB.tif",
+    "InputSha256": "3F6852E06CB1430D5D60FA95627C97197367C2ABBE1ABCADFBAEBF6C8EB03026",
+    "Pages": 2,
+    "SourceWidth": 96,
+    "SourceHeight": 64,
+    "ExpectedWidth": 64,
+    "ExpectedHeight": 96,
+    "ExpectedRgba8Sha256": "485364CF503B3D7ADC139082C0EEA87647BE96A7BB2C95BF8526732D9D378CA4",
+    "DpiX": 0,
+    "DpiY": 0,
+    "DescriptionMarker": "DOCVIEW-TEST-v1:C65-CAP",
+    "Sql": false
+  },
+  "CountsAfter": {
+    "Documents": 165,
+    "BaseImages": 176,
+    "VisibleImages": 174,
+    "Provenance": "Root actual post-case count report; each dispatch/fresh case checked exact baseline plus one."
+  },
+  "OrdinaryMainGui": {
+    "Status": "PENDING",
+    "ProcessId": 5084,
+    "NoStartupHook": true,
+    "RootCuaReopenIntended": true,
+    "Block": "CuaCaptureMonitor/GetCursorPos desktop access denied; user unlock requested by root.",
+    "ProductFailureClaimed": false
+  },
+  "Limitations": [
+    "Public production local editor and actual WPF control commands invoked by QA actor; no claim of root CUA entry/navigation.",
+    "Fresh ordinary content pipeline reopen PASS; ordinary Main GUI reopen not yet observed.",
+    "RGBA8 physical oracle and BGRA ordinary-frame hashes are distinct representations, compared within each representation.",
+    "No general YCbCr rotation/crop, arbitrary damaged raster recovery, legacy consumer interoperability or full A65 closure claimed.",
+    "Both native operations are Completed; do not replay or archive-clean up."
+  ],
+  "Evidence": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-proof\\output64.json",
+      "Sha256": "5513B6EA9708D069DD64F7D9162059287A2E2F3A1E9321187B424305E0293904"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-proof\\supervisor.json",
+      "Sha256": "00587575853200714E39CC9A467CD9D137B1FA73AC134770928C708BF36B12C3"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-proof\\capability-lifetime.json",
+      "Sha256": "8AED71DDC36287627EEDAB54044A0241425BF3718B028C43A350D43ED321F95E"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\output64.json",
+      "Sha256": "F7A28D7C472F6CAED4C2C775723511887A85D40CB161CFD863B5F3D53D9A57BB"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\supervisor.json",
+      "Sha256": "43C226591E4CE1FB9FDCEB1929BA85DC5C4B0F073A1420E3B86C5F6BAC0711AD"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\capability-lifetime.json",
+      "Sha256": "EA227ED4E620662B508772143334354B027E9C452FB466B46DC637D23293B401"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-fresh-verify-proof\\output64.json",
+      "Sha256": "FA5191EC613C21C800728A194D593DCB9224D5F6F26ED0647BDB85E24543874C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-fresh-verify-proof\\supervisor.json",
+      "Sha256": "F1B7FB4828DFC28A8205F0FA433B07C4A6B7963A3452F7180CD0D253B00F4273"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-fresh-verify-proof\\capability-lifetime.json",
+      "Sha256": "B13BC63C90F9C00623F847DCA51BBA776BE1AA2EE624F63FEAD6A5614FFBF1CE"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\output64.json",
+      "Sha256": "2558480D22AB651238FF791BA1709A14E824202322C3F938CB774F4329D79711"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\supervisor.json",
+      "Sha256": "7A0C3CFD871CC1C817D5DC50FFC98876D62D8989C6B9C8A53F0C020CFEF24A6D"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\capability-lifetime.json",
+      "Sha256": "9EA84A728691331828CD28DB4805B6CF3815B1AAF70191D3EEA0ECD83C9BAD07"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-fresh-verify-proof\\output64.json",
+      "Sha256": "3A9515632F27E79A15187A4104B8A9DFDEBE50B6C5E97D7171F101E966171D65"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-fresh-verify-proof\\supervisor.json",
+      "Sha256": "7B2D200863D6EB2DF064CC925202484C76FD1EE084B8F5DA7DDC609A0767DC3E"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-fresh-verify-proof\\capability-lifetime.json",
+      "Sha256": "0E2593FEF8C189C736A46B05C16427218AA15C5CEC56A1EE82064A68EC6BC6A0"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\capability-physical-proof.json",
+      "Sha256": "0D57A0B0EAC90EF9CDD23D510A85AB2478A3061AAF315EEA31A1F359FCC8F14F"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\capability-writer-receipt.json",
+      "Sha256": "6C71A04CE17D6504292D9A4B27944D43975425269927814655DB58D41D7A124A"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\capability-native-result.json",
+      "Sha256": "F05E05851C7CA43B55E08D1238596A01C806DC61288C126C7F89924E3A0D6C77"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-proof\\capability-before-dispatch.json",
+      "Sha256": "CDC1ABF18F59CCD2B72E091DEA202064E828AF0DB435CEC1E154384EFF33BE00"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-fresh-verify-proof\\capability-physical-proof.json",
+      "Sha256": "DCB905E899C4F469E5980265C57DEE3A2154E12AE4DEDBAF10FE9B396C16B4F3"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-save-manifest.json",
+      "Sha256": "EA87ED66871AA83F7A06DA7CDA3A3199BF69B8392038CD0CDAA708BBE0404934"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ycbcr-verify-manifest.json",
+      "Sha256": "BE405705C4D427A2F6C865FCD14207C96BC3584423E5F7A088308CA1A4CDB8FF"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\capability-physical-proof.json",
+      "Sha256": "3B7D04786C5037171896B7F437D826DDBBF295D2541FB5F80C6DB0BE6D905163"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\capability-writer-receipt.json",
+      "Sha256": "4BDEDEB2D72D0D02723EE8D5D29C889BD8DEA971B5847F7496B8DCE78956F5B6"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\capability-native-result.json",
+      "Sha256": "1FA4432E9E045F057884CC221231496000114C3A0C8E3760E62B5205106CCA6C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-proof\\capability-before-dispatch.json",
+      "Sha256": "138DD68A8A1EE8A3C56E07C57A8F014013E1A58852637C0AE2FCA7AE52582168"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-fresh-verify-proof\\capability-physical-proof.json",
+      "Sha256": "DBB026097C8A242C09C330577021DD41EC8DB1B3885053D5242CD461F989580A"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-save-manifest.json",
+      "Sha256": "1FD77076A3889658B6F2863051656A8B5E016164C106AD60A96AEF1A59D5D8B7"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-verify-manifest.json",
+      "Sha256": "D2677BDAA4972D5233146F42D58CD805F3EBB6C24B6F478967610659FC1CC6C9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\current-native-pin-v2.json",
+      "Sha256": "EBD4021C72F6046A49297143900455363A120D2634588774C527AD4FA45EBCAF"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\stand-preflight.json",
+      "Sha256": "6B157E373258E73EE8FAF75C03D03EBCFBE239E59DFEC8999512C0406492500F"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-manifest.json",
+      "Sha256": "E26E52BEF356E8957BED9018532DD922CFE078E9834F20589D39DA68EA8D7B35"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\zero-author-proof\\capability-authored-fixture.json",
+      "Sha256": "6B0A5A3FC0918174A6D8F4D6E227666818AE87DC9FD4B10AB9941B22937A6002"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\ordinary-main-reopen\\owned-process.json",
+      "Sha256": "C94C983FE56A2F6DACE228B8E59FFBD12408BB45D788AC26FB6E58107BEEB3DD"
+    }
+  ],
+  "ThisReceiptTask": {
+    "Sql": false,
+    "Gui": false,
+    "Build": false,
+    "Rerun": false,
+    "ProductEdited": false,
+    "ProtectedHostAccessed": false,
+    "CommitOrPush": false
+  }
+}
