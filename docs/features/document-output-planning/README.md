@@ -1,5 +1,7 @@
 # Independent B14.01 output planning
 
+Current integrated form: [unified Email / Disk](../unified-image-output.md). The historical planning material below describes the original portable contract; executed checks and remaining acceptance gates are linked from the current feature page.
+
 Read [legacy analysis](legacy-analysis.md), then
 [implementation assignment](implementation-assignment.md) for the source-backed
 `OutputSelection -> OutputPlan` contract. Production code is confined to the
