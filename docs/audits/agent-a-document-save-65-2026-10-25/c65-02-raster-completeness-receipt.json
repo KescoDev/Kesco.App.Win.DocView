@@ -1,0 +1,485 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C65-02-raster-completeness-baseline",
+  "Status": "DIAGNOSTIC_BASELINE_ONLY",
+  "Evidence": {
+    "Pointer": "C:\\Dev\\StandRecovery-2026-10-25\\current-a65-corpus-run.txt",
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8",
+    "SummaryPath": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\raster-completeness-baseline-summary.json",
+    "SummarySha256": "C266AFBE531AB7814067C817930D59DC6BB6E6BECD57EE0496A27EE6D43D13D8",
+    "HistoricalSummarySha256": "C779C7AAFE05F429F6ED05715361E85798A6587B36026A3252EEEB1E05115064",
+    "SummaryRevision": "Aggregate9/18 fields added after prior summary pin; individual raw result receipts unchanged. Updated SHA explicitly supplied by root.",
+    "IndividualResultSha256Validated": 9
+  },
+  "HelperPins": {
+    "Program": "A3DD67DB334D02879E048E798F0BFC12454959889463928803DC83F7B3C3E718",
+    "RawIfd": "DB738F98C3DE4258DC3A6B915D3EA89D3C398BAA30F008D5BD745773BD36B2FE",
+    "Dll": "84EE7AAD26B91B45214728D35961966792175AFD8C37AA6C30AF6F8FBBB0A130",
+    "CurrentSourceAndDllMatch": true
+  },
+  "WorkerBinding": {
+    "DocView.Imaging.Worker.exe": "991CAF7F27D37B9F3E028CB39CFA510630E27217582716241AE8423E20A7E2CF",
+    "DocView.Imaging.Worker.dll": "92925699E26BB93C11071908D6B408D6A05805FFAC4827163A9FB476E6214757",
+    "DocView.Imaging.dll": "DCFD23F10BD03FC65AAB37DDB3D019BF6EAF0F859E661C485E99FE31C2F7D9E5",
+    "DocView.Imaging.Contracts.dll": "BEECC8E72DBD159CA3AB1A28C460BC403977F9F7903F24AF7AE516A8D0FECDF0",
+    "DocView.Tiff.Native.dll": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF"
+  },
+  "NativeBackendAttribute": "Native",
+  "InventorySha256": "D8C257A8F555F8A2CC2F81440828E230E23DC940C961FD440D31485C71B17C1C",
+  "Review": {
+    "Reviewer": "Astra",
+    "Evidence": "Parent-reported source review after generic-catch fix A3DD67",
+    "Outcome": "No P1/P2",
+    "StandaloneArtifact": null
+  },
+  "DiagnosticCases": 9,
+  "DiagnosticCompleted": 9,
+  "ActualFramesExamined": 18,
+  "ActualFramesMissingRasterBlocksTrue": 2,
+  "ActualFramesMissingRasterBlocksFalse": 16,
+  "ActualFramesNotExamined": 0,
+  "AllSourceShaUnchanged": true,
+  "NoDeadlineOrMemoryFailure": true,
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "FullPixelFidelity": "NotExamined",
+  "PreparationFailedIsTypedCompatibilityRefusal": false,
+  "Interpretation": [
+    "00006328 selected-last-page Page and Thumbnail both report missing raster blocks.",
+    "Other16 examined frames report false; false does not prove full native pixel fidelity or valid conversion.",
+    "PreparationFailed remains a neutral generic preparation outcome. Logger stable facts are retained separately and do not reclassify the generic catch.",
+    "This receipt adds no TIFF compatibility support and does not close C65-02."
+  ],
+  "Cases": [
+    {
+      "Case": 1,
+      "Source": "00011538.TIF",
+      "SourceSha256": "2A65A85B18459186DB05FE3B324BB3983F92E21BD9881829179DA7FED247D8F7",
+      "ReceiptSha256": "D453EDCE8F76326ECA9F1D36BFEE6244AB99A24D36B2ED35828C1CC6F6B74387",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "8A2366AEAD22B9A3EE3E4D63E6E3525ACDB4FBFDF1554A7EC9EC11595121338F"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "8A2366AEAD22B9A3EE3E4D63E6E3525ACDB4FBFDF1554A7EC9EC11595121338F"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "Prepared",
+        "Bytes": 96194,
+        "Sha256": "0EE1995D5CE65B85D27A38384CF61A7F153BDF8414B2598F92800B2E726FD74C",
+        "Pages": 1,
+        "FullPixelFidelity": "NotExamined",
+        "Diagnostics": []
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 2,
+      "Source": "00011555.TIF",
+      "SourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "ReceiptSha256": "E0FFAE3B232B933646F247F8E628FF18985CCDAD938E3D8FC67A5D13DFBEC111",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 723,
+          "Height": 1024,
+          "PixelSha256": "477A0ED0F4243AEE9CDEC1194BA0AC8F143D8398F014CF8EEFF59FA7FE123111"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 723,
+          "Height": 1024,
+          "PixelSha256": "477A0ED0F4243AEE9CDEC1194BA0AC8F143D8398F014CF8EEFF59FA7FE123111"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Выбранное преобразование или дополнительные объекты пока не поддерживаются при подготовке файла. Черновик сохранён.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "Unspecified"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 3,
+      "Source": "tiff_problem\\00006328.TIF",
+      "SourceSha256": "9B39CAE635449CEEDEB50DC32F8F2957DC8648B0C4B6884A6D2FFA197174535A",
+      "ReceiptSha256": "3EA5A8F4F6E44FBB8982CB8F2EF5ECC8AAE020C0122A09C5DAEFC36148CCEE81",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": true,
+          "Width": 791,
+          "Height": 1024,
+          "PixelSha256": "BCB64B4049DEB38BC8345E700846B883CEC720A4B2E4FD4F11E738C5BB3ECD43"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": true,
+          "Width": 791,
+          "Height": 1024,
+          "PixelSha256": "BCB64B4049DEB38BC8345E700846B883CEC720A4B2E4FD4F11E738C5BB3ECD43"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Не удалось подготовить исходный файл изображения.",
+        "Diagnostics": [
+          {
+            "Level": "Error",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "PreparationFailed",
+              "OutputRefusal": null
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 4,
+      "Source": "tiff_problem\\00006795.TIF",
+      "SourceSha256": "7F541F5276E6543B4316325523B647479B001D1C5CBECA3E15E4C0489CF5F07E",
+      "ReceiptSha256": "B5D2277CD9278BAD2F2BD51DEDA90C7901D89616E3365C5E5AD55492296F8BB7",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "0CA58A37F78013D8BD21C17D2975D0F8C3DDD0981DC851350F082FA1007BA162"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "0CA58A37F78013D8BD21C17D2975D0F8C3DDD0981DC851350F082FA1007BA162"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 5,
+      "Source": "tiff_problem\\00010383.TIF",
+      "SourceSha256": "E6B3CBD2D248F278E81B2F75EE76878707E3CF422C942BB2DD6139A8EDC389BD",
+      "ReceiptSha256": "70ACEC33128A4DAF82819F1C6BE038E56AAA481D9BB1913B0157D06EA1DF84FF",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "F539C008D9EF422C034F36822282B0DCE77B6F84509E4383A0C1F0B179582131"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 724,
+          "Height": 1024,
+          "PixelSha256": "F539C008D9EF422C034F36822282B0DCE77B6F84509E4383A0C1F0B179582131"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Выбранное преобразование или дополнительные объекты пока не поддерживаются при подготовке файла. Черновик сохранён.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "Unspecified"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 6,
+      "Source": "tiff_problem\\00006197.TIF",
+      "SourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "ReceiptSha256": "A9D35195BE9861B6124F261FA6AC69ECDA56311E7636454E0404F7FE8284C26F",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 7,
+      "Source": "tiff_problem\\00006198.TIF",
+      "SourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "ReceiptSha256": "AFE28AC64A54D1B9BF42A0ACC9AAC36FD49722A4BA95F2E32591CA41967882D8",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 8,
+      "Source": "tiff_problem\\00006200.TIF",
+      "SourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "ReceiptSha256": "4A54FCDEE52B660B7E9428A76B20A760AEBC62A06EF330FF16877B98C773A990",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    },
+    {
+      "Case": 9,
+      "Source": "tiff_problem\\00006201.TIF",
+      "SourceSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "ReceiptSha256": "18875610609CE9A85C1B7589DC8231C9ADBAF9614651C4A7B23A28A81C7EF076",
+      "SourceUnchanged": true,
+      "DiagnosticCompleted": true,
+      "Frames": [
+        {
+          "Purpose": "Page",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        },
+        {
+          "Purpose": "Thumbnail",
+          "Outcome": "Examined",
+          "HasMissingRasterBlocks": false,
+          "Width": 1024,
+          "Height": 1024,
+          "PixelSha256": "4E9F856B94694F7B2858EB368040F09587CE76ECE83F7DD47E5AFA07FC278F60"
+        }
+      ],
+      "Preparation": {
+        "Outcome": "PreparationFailed",
+        "TypedAdmissionRefusal": "NotClassified",
+        "FailureType": "DocumentContentException",
+        "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+        "Diagnostics": [
+          {
+            "Level": "Warning",
+            "EventId": 2426,
+            "EventName": "EditingSourceFileFailure",
+            "ExceptionType": "SourcePreparationFailureException",
+            "StableFacts": {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            },
+            "FormattedMessage": "NotCaptured"
+          }
+        ]
+      },
+      "ActiveOwnedWorkers": [],
+      "ExitCode": 0,
+      "TimedOut": false
+    }
+  ],
+  "ValidationOnly": {
+    "Rerun": false,
+    "Build": false,
+    "Sql": false,
+    "Gui": false,
+    "ProductEdited": false,
+    "ProtectedHostAccessed": false,
+    "CommitOrPush": false
+  }
+}

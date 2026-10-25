@@ -25,7 +25,7 @@ public static class StartupHook
             using var startup = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             while (Application.Current is null) await Task.Delay(50,startup.Token);
             var application = Application.Current;
-            var operation = application.Dispatcher.InvokeAsync(() => manifest.EntryRoute=="SavePart" ? new SavePartFieldDriver(manifest).RunAsync() : new MainFieldDriver(manifest).RunAsync());
+            var operation = application.Dispatcher.InvokeAsync(() => manifest.EntryRoute switch { "SavePart"=>new SavePartFieldDriver(manifest).RunAsync(), "SaveFragment"=>new SaveFragmentFieldDriver(manifest).RunAsync(), _=>new MainFieldDriver(manifest).RunAsync() });
             await (await operation);
         }
         catch(Exception error)
@@ -41,7 +41,7 @@ internal sealed record HookManifest
     public bool ReadonlyGuard {get;init;}
     public bool FillFieldsOnly {get;init;}
     public bool AutoSave {get;init;}
-    public string EntryRoute {get;init;}="Scanner";
+    public string EntryRoute {get;init;}="Scanner"; public bool ScenarioCancelBeforeSubmit {get;init;}
     public string ApplicationDirectory {get;init;}="";
     public string ExpectedWpfSha256 {get;init;}="";
     public string InputPath {get;init;}="";
@@ -66,13 +66,15 @@ internal sealed record HookManifest
         {
             "Scanner"=>@"C:\docView_migration\TestScan\DOCVIEW-TEST-v1-C65-a451f74b90b34470a25e734dcadae609\DOCVIEW-TEST-v1-C65-SCANNER.tif",
             "ExternalFolder"=>external+"DOCVIEW-TEST-v1-C65-EXTERNAL.tif",
+            "SaveFragment"=>external+"DOCVIEW-TEST-v1-C65-EXTERNAL.tif",
             "DiskPdf"=>external+"DOCVIEW-TEST-v1-C65-DISK.pdf",
             "SavePart"=>@"C:\docView_migration\TestScan\DOCVIEW-TEST-v1-C65-a451f74b90b34470a25e734dcadae609\DOCVIEW-TEST-v1-C65-SCANNER.tif",
-            _=>throw new InvalidDataException("Only explicit Scanner, ExternalFolder, DiskPdf or SavePart QA routes are allowed.")
+            _=>throw new InvalidDataException("Only explicit Scanner, ExternalFolder, DiskPdf, SavePart or SaveFragment QA routes are allowed.")
         };
-        string kind=value.EntryRoute switch{"Scanner"=>"SCANNER","ExternalFolder"=>"EXTERNAL","SavePart"=>"SAVEPART",_=>"DISK"};
+        string kind=value.EntryRoute switch{"Scanner"=>"SCANNER","ExternalFolder"=>"EXTERNAL","SavePart"=>"SAVEPART","SaveFragment"=>"SAVEFRAGMENT",_=>"DISK"};
+        if(value.EntryRoute=="SaveFragment" && value.ScenarioCancelBeforeSubmit) kind+="-CANCEL";
         string expectedSha=value.IsDiskPdf?"F5F8C352C9099FF6E08D53E4BCF870271C054298B2FC02DDA8135069A536490B":"C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C";
-        if(value.SchemaVersion!=1||!value.ReadonlyGuard||!value.FillFieldsOnly||value.AutoSave||value.ExpectedDocumentCount<=0||value.ExpectedImageCount<=0||value.ExpectedVisibleImageCount<=0||
+        if(value.SchemaVersion!=1||!value.ReadonlyGuard||!value.FillFieldsOnly||value.AutoSave||value.ScenarioCancelBeforeSubmit&&value.EntryRoute!="SaveFragment"||value.ExpectedDocumentCount<=0||value.ExpectedImageCount<=0||value.ExpectedVisibleImageCount<=0||
             !Sha(value.ExpectedWpfSha256)||!Sha(value.InputSha256)||value.DocumentDate!=DateOnly.FromDateTime(DateTime.Today)||
             value.CaseName!="DOCVIEW-TEST-v1-C65-"+kind+"-"+nonce||
             !Path.IsPathFullyQualified(value.InputPath)||!File.Exists(value.InputPath)||new FileInfo(value.InputPath).Length is <=0 or >64L*1024*1024||

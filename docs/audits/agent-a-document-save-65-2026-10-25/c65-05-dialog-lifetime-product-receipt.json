@@ -1,0 +1,166 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C65-05-dialog-lifetime-product",
+  "RecordedUtc": "2026-10-25T20:49:41.4053137Z",
+  "Status": "PRODUCT_FIXED_BUILD_TEST_REVIEW_PASS_GUI_ACCEPTANCE_PENDING",
+  "ProductCommit": "d9dace1add14533c417e652d1314502b1ea24732",
+  "CoordinatorReview": "docs/audits/agent-a-document-save-65-2026-10-25/coordinator-review-gui-2026-10-25.md",
+  "ProductSourcePins": [
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+      "Sha256": "6F60BBFF6038790CF1E0865B37CDADE2A74DDF6573960327D0913A605123C7A0"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+      "Sha256": "0CCCA66E0883A624657C70E8D55DAB5C8A0D1F65F4122CC29822238A37D49445"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+      "Sha256": "26D40274788EC9EA1EFF8257047A8028AA760C1E24B3361827569F5847EBD398"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Preferences.cs",
+      "Sha256": "7D5117F7EA2EE9B8708748AEB54B77361003752E7A2DF7E533FC77BD4EF21E82"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Dialogs.cs",
+      "Sha256": "50168C9BEC562A05F2AFA1765393D3733AD256089DD6140689D9E301F4DF69BF"
+    }
+  ],
+  "Change": {
+    "Behavior": "Confirmed human-dialog commands explicitly use finiteAction:false, so owner lifetime remains active while the user decides.",
+    "Registrations": 9,
+    "CommandsIncludingAnnotationKinds": 15,
+    "Map": [
+      {
+        "File": "DocumentEditorSurface.Menus.cs",
+        "Commands": [
+          "Create annotation (four kinds)",
+          "Edit annotation",
+          "Annotation groups",
+          "Save selected as stamp",
+          "Save fragment",
+          "Import"
+        ]
+      },
+      {
+        "File": "DocumentEditorSurface.cs",
+        "Commands": [
+          "Apply toolbar dialog"
+        ]
+      },
+      {
+        "File": "DocumentEditorSurface.OutputChrome.cs",
+        "Commands": [
+          "Output-copy Apply dialog"
+        ]
+      },
+      {
+        "File": "DocumentEditorSurface.Preferences.cs",
+        "Commands": [
+          "Note-bar annotation dialog (four kinds)"
+        ]
+      },
+      {
+        "File": "DocumentEditorSurface.Dialogs.cs",
+        "Commands": [],
+        "PurposeOnlySummaryUpdate": true
+      }
+    ],
+    "Preserved": [
+      "Owner cancellation and child-window drain",
+      "Default finite deadline for other Local actions",
+      "Individual SQL/discovery/worker deadlines",
+      "One-dispatch and unknown-result handling"
+    ]
+  },
+  "Build": {
+    "Backend": "Native",
+    "Configuration": "Release",
+    "ExitCode": 0,
+    "DurationSeconds": 8.34,
+    "Warnings": 412,
+    "Errors": 0,
+    "WpfSha256": "7FA4675495B50E03239A692F2F6E5EFDFD6926FCE2DAE2C9BBCD11907B9FA710",
+    "EvidencePointer": "C:\\Dev\\StandRecovery-2026-10-25\\current-c65-05-product-validation.txt",
+    "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\c65-05-product-validation-e32aee4ac9b94adc8c9b719b641e5f05",
+    "Log": "native-wpf-build.log",
+    "SourceAndBuildPin": "c65-05-source-and-native-build-pin.json",
+    "PowerShellModulePath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules"
+  },
+  "Tests": {
+    "Backend": "Native",
+    "Classes": [
+      "OwnedWindowLifetimeTests",
+      "DocumentEditorViewModelTests"
+    ],
+    "Passed": 60,
+    "Failed": 0,
+    "Skipped": 0,
+    "DurationSeconds": 1,
+    "Trx": "c65-05-owner-editor-native.trx",
+    "Log": "native-owner-editor-tests.log",
+    "Scope": "Existing owner/drain and editor regressions; no compiled-flag/reflection policy tests added."
+  },
+  "CodeReview": {
+    "Reviewer": "Astra",
+    "EvidenceKind": "Parent-reported source review",
+    "Outcome": "No P1/P2 reported; exact five source pins matched.",
+    "StandaloneArtifact": null
+  },
+  "QaHook": {
+    "ProductChange": false,
+    "CurrentSource": "tools/validation/document-save-65/NormalMainHook/SaveFragmentFieldDriver.cs",
+    "CurrentSourceSha256": "455AE7BC391CB67D69908915A22FA088A4B65C50F0C26563AC2461E878AA7725",
+    "CurrentCompiledDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hook-savefragment-transfer-v2",
+    "TransientCropIntentPolicy": "Check live view selection before archive entry only. After entry, presentation may clear transient CropIntent; validate captured immutable rectangle, selected page, revision, same owner and graph instead.",
+    "FailedInitialReceipt": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel\\hook-failure.json",
+    "FailedInitialReceiptPreserved": true,
+    "FailedInitialClassification": "Overly strict QA hook expected transient view selection to survive entry; not evidence of a product lifetime failure.",
+    "InitialProcessId": 15896,
+    "InitialProcessExitCode": 0,
+    "InitialHookInvokedSave": false,
+    "CurrentAttemptDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savefragment-cancel-v2",
+    "CurrentAttemptProcessId": 17076,
+    "CurrentAttemptStatus": "Pending; no fragment selection or dispatch reported."
+  },
+  "ActualAcceptance": {
+    "FragmentDialogWaitOver120Seconds": "PENDING",
+    "FragmentNativeSaveAndFreshReopen": "PENDING",
+    "FragmentCancelSourceDraftPreservedNoSubmit": "PENDING",
+    "RepresentativeAnnotationOrGroupsDialogWaitOver120SecondsAndCancel": "PENDING",
+    "CurrentBlock": {
+      "Category": "Desktop access",
+      "Observation": "Root CUA GetCursorPos returned access denied.",
+      "IsProductFailure": false
+    },
+    "Baseline": {
+      "SourceDocumentId": 37322,
+      "SourceImageId": 443,
+      "SourcePages": 3,
+      "SourceSha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+      "DocumentCount": 162,
+      "ImageCount": 173,
+      "VisibleImageCount": 171
+    },
+    "NoFragmentDispatchReported": true,
+    "FullC6505ClosureClaimed": false,
+    "FullA65ClosureClaimed": false
+  },
+  "FrozenReadonlyVerifier": {
+    "Suite": "Save65GuiFragmentVerify",
+    "Source": "tools/validation/unified-output-64/Probe/Program.Save65GuiFragmentVerify.cs",
+    "SourceSha256": "D721EAEAF7752119A2017700CD1FF2DCF7115E9ACE254341D9337CD23A73EC12",
+    "CompileErrors": 0,
+    "Executed": false,
+    "Reason": "Waiting actual GUI target operation/identities and crop receipt."
+  },
+  "Boundaries": {
+    "ProtectedHostAccessed": false,
+    "ProductionWrites": false,
+    "GuiAutomationByThisExecutor": false,
+    "DatabaseWritesByThisExecutor": false,
+    "CommitOrPushByThisExecutor": false,
+    "DistributionPublished": false
+  }
+}

@@ -1,5 +1,17 @@
 # A65 — actual Native save и boundary corpus, текущий отчёт
 
+## Продолжение после review 58b60cbf — работа выполняется
+
+Coordinator review `58b60cbf` принимает C65-01 в опубликованном hybrid GUI scope и C65-04; назначает C65-05 и адресную реализацию первых TIFF compatibility пунктов. А66 остаётся приостановленным. Нижний checkpoint на `b6df926f` исторический; этот раздел не означает новую полную сдачу.
+
+Product `d9dace1a` убирает двухминутный внешний deadline только у девяти подтверждённых пользовательских dialog routes, включая SaveFragment. Owner cancellation/drain и отдельные IO deadlines сохранены. Native WPF build без ошибок, targeted owner/editor tests: 60 PASS. Astra source review: P1/P2 не найдено. Actual SaveFragment >120с → native save → fresh reopen и отдельная отмена ещё не завершены; они обязательны для закрытия C65-05.
+
+Для девяти allowlisted TIFF выполнена отдельная bounded диагностика Page/Thumbnail до подготовки output: 9 diagnostic runs завершены, все 18 кадров исследованы, source hashes неизменны, SQL/archive writes — 0. У `00006328.TIF` оба кадра имеют HasMissingRasterBlocks=true; false у остальных не доказывает полную валидность исходного raster. Generic PreparationFailed не объявляется typed compatibility refusal. Receipt: `raster-completeness-baseline-summary.json` в сохранённом corpus run, SHA256 `C266AFBE531AB7814067C817930D59DC6BB6E6BECD57EE0496A27EE6D43D13D8`.
+
+Следующая узкая product-правка унифицирует absent/zero DPI как unknown при import, sample reopen и output reopen. Native и Managed: по 70 PASS одного набора; это не 140 разных тестов. Native RED до правки: 36 FAIL/22 PASS. Запись tags и palette/chunk/geometry guards не ослаблены; четыре corpus zero-DPI файла одновременно имеют missing ColorMap и исправленными этим не считаются. Astra source review: P1/P2 не найдено. Malformed on-disk rational coverage этими тестами не заявляется. Product commit `3f14b089`; [квитанция](c65-02-zero-dpi-normalization-receipt.json).
+
+Текущий внешний блокер actual GUI: Computer Use вернул `GetCursorPos failed: Отказано в доступе (0x80070005)` после отказа активации тестового окна. Cancel-v2 writer PID17076 находится до выбора фрагмента/dispatch; повторная запись не запускалась. Независимая TIFF работа продолжается. Статус не является ни PASS GUI, ни установленным дефектом приложения.
+
 25.10.2026. **A65: дополнение после review7a346fc3 готово на coordinator review; A66 приостановлен.** Product pin `5c19b69e` исправляет таймаут обычного SavePart поверх `35dab9e4`, `4a95726c`, `00d02f1b` и `52e74f99`. Validation helpers и компактные receipts сдаются вместе с этим отчётом; exact source SHA и команды указаны в receipts. Это сдача проверенного Native объёма, не объявление полной приёмки A65. GPT-6.1 Sol medium исполняет; Astra low только code review. Ветка `codex/docview-rewrite`, дистрибутив не публикуется.
 
 Этот отчёт заменяет прежний simulator-only статус. Историческая сдача доступна в commit `0709fab0544d5fb525ad33e0f20fcd2668095b6b`; первоначальные ошибки и промежуточные запуски сохранены в [хронологии](r65-native-completion-progress.md). Предыдущие запреты native fixture/discovery и ожидание выбора replacement больше не действуют: пользователь разрешил выделенный стенд и вариант B.
