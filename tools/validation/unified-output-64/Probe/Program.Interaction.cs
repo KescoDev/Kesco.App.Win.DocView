@@ -36,6 +36,14 @@ internal static partial class Program
             Capture(window, "actual-drag-result.png");
             await Wait(() => tabs.SelectedIndex == 0, 120000);
             Check(model.Selected?.DocumentIdentity.LocalRegistrationId == secondId, "Interaction:SingleClickAfterDragReturnsToCorrectEditor");
+            tabs.SelectedIndex = 1; await Settle(window);
+            var files = Find<ListBox>(window, "Output.Attachments");
+            files.SelectedItem = model.Selected; files.Focus();
+            Check(files.SelectedItem is ImageOutputRow, "Interaction:ReadyForRealCtrlDownThenEnter");
+            await Wait(() => model.Items[1].DocumentIdentity.LocalRegistrationId == secondId, 120000);
+            Check(tabs.SelectedIndex == 1, "Interaction:RealKeyboardMoveRetainsOutputTab");
+            await Wait(() => tabs.SelectedIndex == 0, 120000);
+            Check(model.Selected?.DocumentIdentity.LocalRegistrationId == secondId, "Interaction:RealEnterReturnsToSameEditor");
         }
         finally { await window.CloseOwnedAsync(); await provider.DisposeAsync(); }
     }

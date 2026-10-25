@@ -210,7 +210,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             if (args.Data.GetData(typeof(ImageOutputRow)) is not ImageOutputRow row) return;
             model.MoveBefore(row, RowAt(args.OriginalSource)); RefreshFiles(); args.Handled = true;
         };
-        files.KeyDown += (_, args) =>
+        files.PreviewKeyDown += (_, args) =>
         {
             if (args.Key == Key.Enter && files.SelectedItem is ImageOutputRow) { tabs.SelectedIndex = 0; args.Handled = true; return; }
             if (Keyboard.Modifiers != ModifierKeys.Control || args.Key is not (Key.Up or Key.Down) || files.SelectedItem is not ImageOutputRow row) return;
