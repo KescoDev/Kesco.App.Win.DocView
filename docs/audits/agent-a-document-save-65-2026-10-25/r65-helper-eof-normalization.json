@@ -1,0 +1,23 @@
+{
+  "Scope": "Only EOF blank lines removed after frozen source validation; no tokens or executable behavior changed",
+  "Files": [
+    {
+      "File": "tools/validation/unified-output-64/Probe/Program.Save65NativeCorpus.cs",
+      "TestedSourceSha256": "DD5442343C2A35D314B5D0EC3AE203578ADD7861C7F9EEDFBE93098B65289CE9",
+      "CommittedSourceSha256": "E825D6BD584747DFA495F7D2BCFCA5249AF6B8EA02E4B7602E5443071AAD0571",
+      "OnlyTrailingNewlinesNormalized": true
+    },
+    {
+      "File": "tools/validation/unified-output-64/Probe/Program.Save65NativeRefusal.cs",
+      "TestedSourceSha256": "418A4F2FA2FE279ECA390AD857D414A999F431E58768D9A944C578A68D3C414F",
+      "CommittedSourceSha256": "81405AD3C7D7BBA21BBAC3D59F9A9B57A634E8CEAE1F3A106B34E46155F4045B",
+      "OnlyTrailingNewlinesNormalized": true
+    },
+    {
+      "File": "tools/validation/unified-output-64/Probe/Program.Save65NativeRemainderVerify.cs",
+      "TestedSourceSha256": "983200AC4C7821BF4B83651A9140D5E59C46A4934ECF852C70CD0BDD37E87EA4",
+      "CommittedSourceSha256": "0C7778B5689645B7DFC969FAEDC6818B98C7DA6008FAEC9538A4D156DA2655FD",
+      "OnlyTrailingNewlinesNormalized": true
+    }
+  ]
+}

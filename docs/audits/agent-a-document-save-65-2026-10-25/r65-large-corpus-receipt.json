@@ -1,0 +1,291 @@
+{
+  "Cases": [
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\large-vector-1000",
+      "File": "vector-1000.pdf",
+      "Passed": true,
+      "Checks": 21,
+      "Pid": 17440,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "Bytes": 50829781,
+      "Metadata": {
+        "Phase": "MetadataAdmission",
+        "Ms": 6778,
+        "Bytes": 50829781,
+        "Pages": 1000,
+        "MaxWidth": 600,
+        "MaxHeight": 800,
+        "CoordinateSpaces": [
+          "PdfPoints"
+        ]
+      },
+      "Preparation": {
+        "Phase": "SelectedOnePagePreparation",
+        "Outcome": "Prepared",
+        "Bytes": 8029,
+        "Sha256": "659BC2305FBDDC6B567953268BB24A2892C2FFB43F25288B9A23A5A074E1ADAF",
+        "Ms": 296
+      },
+      "Cancellation": [
+        {
+          "Phase": "CancelSelectedOnePagePreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 87
+        },
+        {
+          "Phase": "CancelImportPreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 97
+        }
+      ],
+      "Release": {
+        "Phase": "Release",
+        "PrivateMarkerFiles": 0,
+        "RetainedContentFiles": 0
+      },
+      "OriginalUnchanged": true,
+      "ElapsedMs": 7935,
+      "PeakOwnedWorkingSetMiB": 117.2,
+      "MemoryBudgetExceeded": false,
+      "DeadlineExceeded": false
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\large-scan-200",
+      "File": "scan-200.tif",
+      "Passed": true,
+      "Checks": 21,
+      "Pid": 1452,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "Bytes": 116737622,
+      "Metadata": {
+        "Phase": "MetadataAdmission",
+        "Ms": 396,
+        "Bytes": 116737622,
+        "Pages": 200,
+        "MaxWidth": 1200,
+        "MaxHeight": 1600,
+        "CoordinateSpaces": [
+          "Pixels"
+        ]
+      },
+      "Preparation": {
+        "Phase": "SelectedOnePagePreparation",
+        "Outcome": "Prepared",
+        "Bytes": 583556,
+        "Sha256": "8504B3CF09428253C7DC3F4B85B55ACA4965CFDF7B3BA77601E6B03651D8F25F",
+        "Ms": 308
+      },
+      "Cancellation": [
+        {
+          "Phase": "CancelSelectedOnePagePreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 86
+        },
+        {
+          "Phase": "CancelImportPreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 88
+        }
+      ],
+      "Release": {
+        "Phase": "Release",
+        "PrivateMarkerFiles": 0,
+        "RetainedContentFiles": 0
+      },
+      "OriginalUnchanged": true,
+      "ElapsedMs": 1742,
+      "PeakOwnedWorkingSetMiB": 137.2,
+      "MemoryBudgetExceeded": false,
+      "DeadlineExceeded": false
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\large-scan-1000",
+      "File": "scan-1000.tif",
+      "Passed": true,
+      "Checks": 21,
+      "Pid": 13000,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "Bytes": 583949642,
+      "Metadata": {
+        "Phase": "MetadataAdmission",
+        "Ms": 1165,
+        "Bytes": 583949642,
+        "Pages": 1000,
+        "MaxWidth": 1200,
+        "MaxHeight": 1600,
+        "CoordinateSpaces": [
+          "Pixels"
+        ]
+      },
+      "Preparation": {
+        "Phase": "SelectedOnePagePreparation",
+        "Outcome": "Prepared",
+        "Bytes": 584128,
+        "Sha256": "8B31DE1A6D5825A3EA3629A595F691AE74CA71566713DE9BB0C16F71FACBABFA",
+        "Ms": 599
+      },
+      "Cancellation": [
+        {
+          "Phase": "CancelSelectedOnePagePreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 89
+        },
+        {
+          "Phase": "CancelImportPreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 85
+        }
+      ],
+      "Release": {
+        "Phase": "Release",
+        "PrivateMarkerFiles": 0,
+        "RetainedContentFiles": 0
+      },
+      "OriginalUnchanged": true,
+      "ElapsedMs": 3992,
+      "PeakOwnedWorkingSetMiB": 147.8,
+      "MemoryBudgetExceeded": false,
+      "DeadlineExceeded": false
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\large-mega-8-tif",
+      "File": "mega-8.tif",
+      "Passed": true,
+      "Checks": 21,
+      "Pid": 16528,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "Bytes": 458490818,
+      "Metadata": {
+        "Phase": "MetadataAdmission",
+        "Ms": 951,
+        "Bytes": 458490818,
+        "Pages": 8,
+        "MaxWidth": 12000,
+        "MaxHeight": 16000,
+        "CoordinateSpaces": [
+          "Pixels"
+        ]
+      },
+      "Preparation": {
+        "Phase": "SelectedOnePagePreparation",
+        "Outcome": "Prepared",
+        "Bytes": 57311104,
+        "Sha256": "93CE677D3813CE805C321AC67D8A2E582BAD1A896CB1B7EB407DE3A58A457900",
+        "Ms": 647
+      },
+      "Cancellation": [
+        {
+          "Phase": "CancelSelectedOnePagePreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 91
+        },
+        {
+          "Phase": "CancelImportPreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 89
+        }
+      ],
+      "Release": {
+        "Phase": "Release",
+        "PrivateMarkerFiles": 0,
+        "RetainedContentFiles": 0
+      },
+      "OriginalUnchanged": true,
+      "ElapsedMs": 10176,
+      "PeakOwnedWorkingSetMiB": 148.3,
+      "MemoryBudgetExceeded": false,
+      "DeadlineExceeded": false
+    },
+    {
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\large-mega-8-pdf",
+      "File": "mega-8.pdf",
+      "Passed": true,
+      "Checks": 21,
+      "Pid": 16532,
+      "ExitCode": 0,
+      "TimedOut": false,
+      "Bytes": 877338012,
+      "Metadata": {
+        "Phase": "MetadataAdmission",
+        "Ms": 1878,
+        "Bytes": 877338012,
+        "Pages": 8,
+        "MaxWidth": 600,
+        "MaxHeight": 800,
+        "CoordinateSpaces": [
+          "PdfPoints"
+        ]
+      },
+      "Preparation": {
+        "Phase": "SelectedOnePagePreparation",
+        "Outcome": "Prepared",
+        "Bytes": 109665592,
+        "Sha256": "129C97F4187B1B16FA12409DB0F7141E706C1211AA4570FACF1C0FC6546A8181",
+        "Ms": 1068
+      },
+      "Cancellation": [
+        {
+          "Phase": "CancelSelectedOnePagePreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 93
+        },
+        {
+          "Phase": "CancelImportPreparation",
+          "OwnedWorkerObserved": true,
+          "FinishedBeforeCancel": false,
+          "CancellationObserved": true,
+          "Outcome": "Cancelled",
+          "DrainMs": 94
+        }
+      ],
+      "Release": {
+        "Phase": "Release",
+        "PrivateMarkerFiles": 0,
+        "RetainedContentFiles": 0
+      },
+      "OriginalUnchanged": true,
+      "ElapsedMs": 9959,
+      "PeakOwnedWorkingSetMiB": 342.9,
+      "MemoryBudgetExceeded": false,
+      "DeadlineExceeded": false
+    }
+  ],
+  "HelperSourceSHA": "172529410D53CB7D6F6217CD98C476846ED01734E3DEBF6231CD05106FD945A4",
+  "NoSql": true,
+  "NoArchiveWrites": true,
+  "NoFullExport": true,
+  "SelectedOutputFidelity": "Pagecount only; no pixel fidelity claim",
+  "MemoryLimit": "2GiB sampled soft cancel, not hard cap",
+  "PreviewLimit": "At most five distinct sparse pages, sequential 110px thumbnails and1024px previews"
+}

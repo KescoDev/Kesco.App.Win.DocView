@@ -1,0 +1,170 @@
+{
+  "SchemaVersion": 1,
+  "RecordedUtc": "2026-10-25T14:13:24.4549927Z",
+  "ProductCommit": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "Status": "Native evidence ready for coordinator review in explicit scope; corpus checks complete; A65 full acceptance not claimed",
+  "Environment": {
+    "NativeBackend": true,
+    "RealMail": false,
+    "ArchiveRoot": "C:\\docView_migration\\TestArchive\\v1",
+    "Database": "Документы",
+    "PrinterDispatch": false,
+    "ActorId": 4,
+    "Server": "OTR-AGENT-W-DEV",
+    "ProductionDataAccess": false,
+    "Documents": 158,
+    "AllSynthetic": true,
+    "ArchiveId": 1,
+    "FullPageCacheEnabled": false,
+    "ScannerDispatch": false,
+    "CountEvidence": "Latest per-case guard in r65-small-corpus-native-save-receipt.json; all synthetic"
+  },
+  "NewPdf": {
+    "OnlyPage2QuarterTurns": 1,
+    "WriterProcessId": 17988,
+    "SourceBytesUnchanged": true,
+    "WriterLifetimePassed": false,
+    "WriterLifetimeFailure": "240-second supervisor; dirty fixture disposal waited for explicit decision after successful save",
+    "Result": {
+      "OperationId": "233e7ca3-76bf-47da-ac2f-f22af7ddf878",
+      "Outcome": 2,
+      "Phase": 7,
+      "Identities": {
+        "DocumentId": 37318,
+        "ImageId": 429
+      },
+      "Required": 1,
+      "Completed": 1,
+      "Issue": 0,
+      "FollowUpIssues": [],
+      "CleanupRequired": false,
+      "Backend": 0,
+      "IsComplete": true,
+      "CanCheckpointNativeSource": true
+    },
+    "Bytes": 2677,
+    "Lane": "Actual in-process WPF controls/public local editor ShowNewAsync and original native SQL-master-COM",
+    "SourceDirtyGraphPreserved": true,
+    "ReadonlyDifferentProcess": {
+      "ActiveCount": 0,
+      "NativeArchiveRpc": false,
+      "Passed": true,
+      "Checks": 14
+    },
+    "Pages": 3,
+    "PhysicalVectorPixelAndSql0ChecksPassed": true,
+    "CanonicalSha256": "1DBD8BAA84B1AEE245B86E40FE90AA6D648777B84B4D464676E690F7701210D4"
+  },
+  "OrdinaryGuiReplacement": {
+    "CanonicalSha256": "F9E86A2FF2643D76007DEE5866B33DDC8BB3094F964D6A92A25585C74F7BC504",
+    "MainThumbnailError": "Не удалось загрузить миниатюры. Обновите документ.",
+    "ImageId": 429,
+    "Required": "PropertiesAndPersons",
+    "Pages": 3,
+    "DocumentId": 37318,
+    "Lane": "Actual ordinary DocView main embedded editor Editor.Save; root observer and live CtrlW",
+    "Phase": "Completed",
+    "CtrlWLivePageAndThumbnailsUpdated": true,
+    "Bytes": 2678,
+    "ReadonlyDifferentProcess": {
+      "ActiveCount": 0,
+      "NativeArchiveRpc": false,
+      "Passed": true,
+      "Checks": 14
+    },
+    "MainThumbnailsPassed": false,
+    "MainFrameUpdated": true,
+    "GuiShutdownCause": "Not established; UI close delivery not confirmed before 900-second deadline",
+    "SourceEditorClean": true,
+    "Completed": "PropertiesAndPersons",
+    "MainImageId": 429,
+    "GuiSupervisorTimedOut": true,
+    "Mode": "ReplaceImage",
+    "OperationId": "3cf6daa5-5bb6-44ac-8ab1-45bec775246f"
+  },
+  "PrintedFirst": {
+    "Lane": "Synthetic completed callback admission, actual WPF review and original native SQL-master-COM",
+    "Output": {
+      "Case": "Save65NativePrinted",
+      "Action": "CreateFirstPrintedForm",
+      "Admission": "AuthoredSyntheticCompletedCallback",
+      "ProcessId": 17540,
+      "ActualNativeSql": true,
+      "ActualOriginalMasterCom": true,
+      "HardwareProfile": "NOT_RUN",
+      "SpoolerJob": "NOT_RUN",
+      "PrinterDispatch": false,
+      "OperationId": "c30c3840-9f13-4146-b185-938029603126",
+      "Identities": {
+        "DocumentId": 37318,
+        "ImageId": 430
+      },
+      "PriorImageIds": [],
+      "MainImageId": 429,
+      "AllImageIds": [
+        429,
+        430
+      ],
+      "PrintedImageIds": [
+        430
+      ],
+      "Pages": 3,
+      "Bytes": 3796,
+      "Format": "TIF",
+      "Canonical": "C:\\docView_migration\\TestArchive\\v1\\0000\\00000430.tif",
+      "CanonicalSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "OriginalCallbackPath": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-completion\\A65-NATIVEPDF-7c0555eb5d344004ba0cc824b74fc6ec\\native-printed-create-proof-2\\#37318(50767036785364048066476266645128755264)#65065.tif",
+      "OriginalCallbackSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8"
+    },
+    "HardwareAndSpooler": "NOT_RUN",
+    "Passed": true,
+    "Checks": 17
+  },
+  "PrintedReplacement": {
+    "CanonicalBytes": 2536,
+    "ObservedMainImageId": 429,
+    "State": "Completed after readonly reconciliation and original required finalization; no repeated image RPC; separate fresh verifier10 PASS",
+    "WriteRepeated": false,
+    "ObservedCurrentPrintedImageIds": [
+      431
+    ],
+    "PriorPrintedImageIds": [
+      430
+    ],
+    "CanonicalSha256": "ABEB8A75EB55273186C42326A2524B0CAA42B20BDC01AA155A157375C1E63325",
+    "HistoricalInitialUnknownResponse": {
+      "OperationId": "6311bec8-5f0d-4f45-a88c-9fb313dbe696",
+      "Outcome": 3,
+      "Phase": 4,
+      "Identities": {
+        "DocumentId": 37318,
+        "ImageId": 431
+      },
+      "Required": 1,
+      "Completed": 0,
+      "Issue": 3,
+      "FollowUpIssues": [],
+      "CleanupRequired": true,
+      "Backend": 0,
+      "IsComplete": false,
+      "CanCheckpointNativeSource": false
+    },
+    "CurrentPhase": "Completed",
+    "FreshReadonlyChecks": 10
+  },
+  "LocalEvidenceRoot": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-completion\\A65-NATIVEPDF-7c0555eb5d344004ba0cc824b74fc6ec",
+  "OverlappingTestRunsAreNotSummed": true,
+  "LatestReceipts": [
+    "r65-native-remainder-receipt.json",
+    "r65-native-raster-receipt.json",
+    "r65-native-main-ctrlw-receipt.json",
+    "r65-large-corpus-receipt.json",
+    "r65-additional-corpus-readonly-receipt.json",
+    "r65-small-corpus-native-save-receipt.json",
+    "r65-live-owner-remainder-receipt.json",
+    "r65-palette-fix-receipt.json",
+    "r65-additional-corpus-refusal-map.json",
+    "r65-corpus-final-immutability.json"
+  ],
+  "HistoricalOperationDigestsMayHaveLaterReplacements": true
+}

@@ -6,7 +6,7 @@
 Прежний запрет native replacement отменён. Клиент реализует явную capability
 `LegacyNonAtomicReplacementAvailable`; `AtomicReplacementAvailable=false` для Native.
 Это решение разрешает реализацию и целевые native tests, но **не подтверждает
-native save→SQL/master/COM→file→reopen**: runtime-приёмка трёх замен пока PENDING.
+native save→SQL/master/COM→file→reopen** автоматически. На product `52e74f99` настоящие ordinary/printed/remainder replacements проверены на собственных помеченных fixture выделенного стенда: ordinary GUI + fresh readonly, printed reconciliation/finalization без повторного RPC + fresh readonly, remainder continuation одного уже завершённого first save + отдельный fresh readonly. См. [текущий отчёт A65](../audits/agent-a-document-save-65-2026-10-25/r65-native-completion-progress.md). Live-original-owner remainder UI acceptance, исходный PDF incident и corpus boundary проверки остаются отдельными gates; полной приёмки A65 это не означает.
 
 12.10.2026 исходный контракт повторно сопоставлен в
 [decision47](../features/archive-replacement-47/decision.md): установленная процедура

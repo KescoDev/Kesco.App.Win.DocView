@@ -1,0 +1,146 @@
+{
+  "ProductCommit": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "ProductFile": "src/DocView.Imaging/Tiff/ClassicTiffOutputSource.cs",
+  "ProductSourceSha256": "0B12F1461CC518D811D0BC2B72789DB782132EC39107382ACE3B0181A8A0D9EA",
+  "Review": "Astra product+tests review: no new P1/P2",
+  "Fix": "Selected transformed/subset palette TIFF requires complete SHORT ColorMap320 of3*(1<<Bits), Bits1..16. Rejects asTiffSamples before rewriteoutput. Whole-file passthrough unchanged; no palette synthesis or color conversion.",
+  "GenuineNativeRed": {
+    "File": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-native-real-red.trx",
+    "Sha256": "BFC1A2CAE254CCFC454C2249CBA997011C2DD5724CB55B13C3FD384B0930B92D",
+    "Total": 8,
+    "Passed": 0,
+    "Failed": 8
+  },
+  "NativeGreen": {
+    "File": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-native-related-final.trx",
+    "Sha256": "51D64E52EFE1F5C7FF16BB07D7094C202FCC66990867F44A04B2749A3B3044A1",
+    "Total": 15,
+    "Passed": 15,
+    "Failed": 0
+  },
+  "ManagedGreen": {
+    "File": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-managed-reviewed-final.trx",
+    "Sha256": "B7B8C7467FDB366EB5B98E602BC7E52246D18FB5B4052D5851AA79E7338CA0DB",
+    "Total": 12,
+    "Passed": 12,
+    "Failed": 0
+  },
+  "OverlappingTests": "Native15includesnew12+3existing; focusedNative12overlaps; do not sum",
+  "ExistingNativeRegressionNames": [
+    "NativeTiffPreparationReopensEditedGeometryAndRetainsSource",
+    "IndependentWicReaderConfirmsOutputPageOrderCropRotationPixelsAndDensity",
+    "OpaqueTiffAnnotationPassesThroughExactlyButCannotBeSilentlyRotated"
+  ],
+  "PostCommitTargeted": [
+    {
+      "RelativePath": "tiff_problem\\00006197.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": true,
+      "ControlPassed": false,
+      "FailureStage": "NativeOnePageRotatedPreparation",
+      "NativeDiagnostics": [
+        {
+          "IssueCode": "Unsupported",
+          "OutputRefusal": "TiffSamples"
+        }
+      ],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-01"
+    },
+    {
+      "RelativePath": "tiff_problem\\00006198.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": true,
+      "ControlPassed": false,
+      "FailureStage": "NativeOnePageRotatedPreparation",
+      "NativeDiagnostics": [
+        {
+          "IssueCode": "Unsupported",
+          "OutputRefusal": "TiffSamples"
+        }
+      ],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-02"
+    },
+    {
+      "RelativePath": "tiff_problem\\00006200.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": true,
+      "ControlPassed": false,
+      "FailureStage": "NativeOnePageRotatedPreparation",
+      "NativeDiagnostics": [
+        {
+          "IssueCode": "Unsupported",
+          "OutputRefusal": "TiffSamples"
+        }
+      ],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-03"
+    },
+    {
+      "RelativePath": "tiff_problem\\00006201.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": true,
+      "ControlPassed": false,
+      "FailureStage": "NativeOnePageRotatedPreparation",
+      "NativeDiagnostics": [
+        {
+          "IssueCode": "Unsupported",
+          "OutputRefusal": "TiffSamples"
+        }
+      ],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-04"
+    },
+    {
+      "RelativePath": "tiff_problem\\00006795.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": true,
+      "ControlPassed": false,
+      "FailureStage": "NativeOnePageRotatedPreparation",
+      "NativeDiagnostics": [
+        {
+          "IssueCode": "Unsupported",
+          "OutputRefusal": "TiffSamples"
+        }
+      ],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-05"
+    },
+    {
+      "RelativePath": "00011538.TIF",
+      "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+      "SafePaletteRefusal": false,
+      "ControlPassed": true,
+      "FailureStage": null,
+      "NativeDiagnostics": [],
+      "OriginalShaUnchanged": true,
+      "RetainedPrivateFiles": 0,
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-06"
+    }
+  ],
+  "SafeRefusals": 5,
+  "PositiveControlPass": 1,
+  "SourceHashesUnchanged": true,
+  "NoArtifactReturnedForRefusals": true,
+  "NoSqlOrArchiveRpc": true,
+  "PreFix055": {
+    "PreparedMissingColorMap320": true,
+    "SourcePhotometric": 3,
+    "PreparedSha256": "797BE7E44F6AECC695FB4468037FCE0B6CE3608D437AB3D850BBDD228E08D609",
+    "IndependentSourceAndOutputDecoder": "Refused",
+    "SourceDirectories": 1,
+    "NativeBoundedComparison": "1024x724 exact SHA022B0B5178C20EFE63739E60651CB313E5D8984B0FCAA36A1E188559C7CE1FEB; does not prove defined original palette or valid export",
+    "SourceMissingColorMap320": true,
+    "SourceSha256": "7F541F5276E6543B4316325523B647479B001D1C5CBECA3E15E4C0489CF5F07E",
+    "ReceiptDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\additional055-output-metadata-diagnostic",
+    "PreparedBytes": 354016
+  },
+  "Historical85": "23fidelityPASS/61prepRefused/1invalidPaletteOracleUnavailable beforefix; whole85 not rerun",
+  "HistoricalFailures": "Early syntheticcleanup-prefix error and initialWICprocesspolicy failure retained; not counted as regressionproof. CorrectedrealRED/green receipts above."
+}

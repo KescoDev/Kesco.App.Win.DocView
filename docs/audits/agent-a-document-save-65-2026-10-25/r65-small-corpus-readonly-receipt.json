@@ -1,0 +1,92 @@
+{
+  "SchemaVersion": 1,
+  "Backend": "Native",
+  "Corpus": "C:\\Dev\\corpus\\small",
+  "ValidLoaded": 5,
+  "RenderedPages": 12,
+  "MalformedRejectedBeforeSave": true,
+  "NoSql": true,
+  "NoArchiveWrites": true,
+  "SourceMutated": false,
+  "WorkerSha256": "4D9879A098B2A589CC973CBDB1DAB04530CB18333813D3944BA21442E278482E",
+  "Files": [
+    {
+      "File": "bilevel.tif",
+      "Format": "TIF",
+      "Bytes": 32072,
+      "Sha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+      "Pages": 2,
+      "RenderedPages": 2,
+      "Outcome": "Loaded",
+      "Stage": "Complete",
+      "Error": null,
+      "SourceUnchanged": true,
+      "ElapsedMs": 765
+    },
+    {
+      "File": "color.tif",
+      "Format": "TIF",
+      "Bytes": 174466,
+      "Sha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+      "Pages": 3,
+      "RenderedPages": 3,
+      "Outcome": "Loaded",
+      "Stage": "Complete",
+      "Error": null,
+      "SourceUnchanged": true,
+      "ElapsedMs": 861
+    },
+    {
+      "File": "document.pdf",
+      "Format": "PDF",
+      "Bytes": 6565,
+      "Sha256": "F5F8C352C9099FF6E08D53E4BCF870271C054298B2FC02DDA8135069A536490B",
+      "Pages": 3,
+      "RenderedPages": 3,
+      "Outcome": "Loaded",
+      "Stage": "Complete",
+      "Error": null,
+      "SourceUnchanged": true,
+      "ElapsedMs": 659
+    },
+    {
+      "File": "large.tif",
+      "Format": "TIF",
+      "Bytes": 842520,
+      "Sha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+      "Pages": 2,
+      "RenderedPages": 2,
+      "Outcome": "Loaded",
+      "Stage": "Complete",
+      "Error": null,
+      "SourceUnchanged": true,
+      "ElapsedMs": 754
+    },
+    {
+      "File": "malformed.tif",
+      "Format": "TIF",
+      "Bytes": 8,
+      "Sha256": "A0EFE1BD51FE8F4CC8B75F221DF5889A3DEDEB5DFED38B993C1C801D8FA0E72C",
+      "Pages": 0,
+      "RenderedPages": 0,
+      "Outcome": "Refused",
+      "Stage": "PrepareAndInspect",
+      "Error": "DocumentContentException: Не удалось подготовить исходный файл изображения.",
+      "SourceUnchanged": true,
+      "ElapsedMs": 224
+    },
+    {
+      "File": "tiled.tif",
+      "Format": "TIF",
+      "Bytes": 16508,
+      "Sha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+      "Pages": 2,
+      "RenderedPages": 2,
+      "Outcome": "Loaded",
+      "Stage": "Complete",
+      "Error": null,
+      "SourceUnchanged": true,
+      "ElapsedMs": 536
+    }
+  ]
+}

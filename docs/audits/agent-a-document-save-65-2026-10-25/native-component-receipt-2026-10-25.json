@@ -1,0 +1,41 @@
+{
+  "SchemaVersion": 1,
+  "Task": "A65 R65-01",
+  "Scope": "Dedicated stand registered SQL/COM file-read probe, not archive-save acceptance",
+  "Server": "OTR-AGENT-W-DEV",
+  "Database": "Документы",
+  "SqlService": "NT Service\\MSSQLSERVER",
+  "UserApproved": true,
+  "AppliedUtc": "2026-10-25T12:56:44.8629888Z",
+  "InstalledPath": "C:\\SCRIPTS\\KescoDocs.wsc",
+  "BeforeSha256": "385AC34AB44C379A049AA4E58F4C7AC2BC72ECBDC96B02BFFEC956B271D49E42",
+  "AfterSha256": "D34B182DC7A55B6BC6DDE4DA037A1A8F3CB22184048686AEA96192FE2DB13880",
+  "Change": "Three WMI call sites use local-only StandWmi, impersonation=3; remote/FQDN/aliases refused",
+  "Before": {
+    "Hr": -2147024891,
+    "Hex": "0x80070005",
+    "Source": "SWbemServicesEx"
+  },
+  "After": {
+    "SourceSha256": "F5F8C352C9099FF6E08D53E4BCF870271C054298B2FC02DDA8135069A536490B",
+    "SyntheticImageId": 413,
+    "Hr": 0,
+    "SourceBytes": 6565,
+    "Method": "KescoDocs.TestImage",
+    "Result": "OK6565 20261024225251.834296+180"
+  },
+  "SqlConfig": {
+    "OleAutomationProcedures": 1,
+    "MaxServerMemoryMiB": 4096,
+    "XpCmdShell": 0
+  },
+  "Documents": 155,
+  "SyntheticDocuments": 155,
+  "RegistrationChanged": false,
+  "RestartPerformed": false,
+  "RightsChanged": false,
+  "SqlSchemaChanged": false,
+  "ProductionDataAccess": false,
+  "ActualArchiveSaveConfirmed": false,
+  "LocalRollback": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-completion\\server-component-proposal\\KescoDocs.before.wsc"
+}

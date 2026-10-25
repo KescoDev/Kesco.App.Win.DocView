@@ -6,7 +6,7 @@ replacement for all three branches**, coordinator assignment `89c1e430`.
 Native `LegacyNonAtomicReplacementAvailable` is distinct from atomic capability;
 `AtomicReplacementAvailable=false`. Source implementation and targeted unit/worker
 checks do not establish actual native save acceptance: three-branch SQL/master/COM/file/reopen
-acceptance is **PENDING**. New document, new rendition/copy and durable retained
+acceptance is recorded per branch in the [A65 runtime progress](../../audits/agent-a-document-save-65-2026-10-25/r65-native-completion-progress.md): actual ordinary replacement and fresh reopen; existing printed replacement followed by reconciliation/original finalization without image replay and fresh reopen; exact existing-first remainder continuation with one second RPC and separate fresh readonly verification. Product pin `52e74f99`. Live-original-owner remainder UI acceptance, original user PDF incident and corpus boundary acceptance remain separate gates. This is scoped evidence, not full A65 acceptance. New document, new rendition/copy and durable retained
 remainder remain separate operations.
 
 Historical source review, 12.10.2026:

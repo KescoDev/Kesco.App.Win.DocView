@@ -1,0 +1,147 @@
+{
+  "ProductPin": "52e74f99560958e60b59f5d8ec391944f5f25445",
+  "Backend": "Native",
+  "Cases": [
+    {
+      "Kind": "Tiff",
+      "AuthorChecks": 2,
+      "CreateChecks": 16,
+      "VerifyChecks": 11,
+      "AllPassed": true,
+      "ActiveCounts": [
+        0,
+        0,
+        0
+      ],
+      "WriterPid": 4916,
+      "WriterExit": 0,
+      "WriterTimedOut": false,
+      "VerificationPid": 15924,
+      "ExpectedCountBefore": 156,
+      "GuardedCountAfter": 157,
+      "Result": {
+        "Case": "Save65NativeNewRaster",
+        "InputKind": "Tiff",
+        "SourceDirectory": "C:\\docView_migration\\TestScan",
+        "HardwareScan": false,
+        "ActualTreeClick": false,
+        "ProcessId": 4916,
+        "Lane": "ActualPublicLocalEditorShowNewAsync",
+        "RealSql": true,
+        "NativeArchiveRpc": true,
+        "DedicatedTestStand": true,
+        "ProductionDataAccess": false,
+        "OperationId": "8ed6c5ea-f07e-4c48-bda4-8c28743b031a",
+        "Identities": {
+          "DocumentId": 37319,
+          "ImageId": 434
+        },
+        "Marker": "DOCVIEW-TEST-v1:A65-NATIVERASTER-18ef3768600648f2922b7494803d6859",
+        "Pages": 3,
+        "Bytes": 3994,
+        "Format": "TIF",
+        "Canonical": "C:\\docView_migration\\TestArchive\\v1\\0000\\00000434.tif",
+        "CanonicalSha256": "9BB389D8BD27969A53FA0846CC5CECBED7772DC8573E3BA1FEC3DBE28C54C41D",
+        "SourcePath": "C:\\docView_migration\\TestScan\\DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+        "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+        "AllImageIds": [
+          434
+        ],
+        "MainImageId": 434,
+        "SourceDirty": true,
+        "AddToWork": true
+      },
+      "CreateDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\Tiff-create",
+      "VerifyDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\Tiff-verify",
+      "VerificationSaveRpc": false
+    },
+    {
+      "Kind": "Rgb8Png",
+      "AuthorChecks": 2,
+      "CreateChecks": 14,
+      "VerifyChecks": 9,
+      "AllPassed": true,
+      "ActiveCounts": [
+        0,
+        0,
+        0
+      ],
+      "WriterPid": 14432,
+      "WriterExit": 0,
+      "WriterTimedOut": false,
+      "VerificationPid": 9996,
+      "ExpectedCountBefore": 157,
+      "GuardedCountAfter": 158,
+      "Result": {
+        "Case": "Save65NativeNewRaster",
+        "InputKind": "Rgb8Png",
+        "SourceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\ExternalFixture",
+        "HardwareScan": false,
+        "ActualTreeClick": false,
+        "ProcessId": 14432,
+        "Lane": "ActualPublicLocalEditorShowNewAsync",
+        "RealSql": true,
+        "NativeArchiveRpc": true,
+        "DedicatedTestStand": true,
+        "ProductionDataAccess": false,
+        "OperationId": "537286cb-9a7d-4b54-b40b-656b11a3fbf5",
+        "Identities": {
+          "DocumentId": 37320,
+          "ImageId": 435
+        },
+        "Marker": "DOCVIEW-TEST-v1:A65-NATIVERASTER-f7b953300ef1471b99de0b533a32521a",
+        "Pages": 1,
+        "Bytes": 872,
+        "Format": "TIF",
+        "Canonical": "C:\\docView_migration\\TestArchive\\v1\\0000\\00000435.tif",
+        "CanonicalSha256": "0ACD0BB3E162D42B15816EB128075F04177E4DEC52856C256BA0B4404888D17F",
+        "SourcePath": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\ExternalFixture\\DOCVIEW-TEST-v1-A65-efc1440e87c0452bbbfd8899a50051ff.png",
+        "SourceSha256": "C55820A91864D878103153B813C2896DBF786845106962B66DB61132F4A28CA1",
+        "AllImageIds": [
+          435
+        ],
+        "MainImageId": 435,
+        "SourceDirty": true,
+        "AddToWork": true
+      },
+      "CreateDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\Rgb8Png-create",
+      "VerifyDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-native-raster-626559a0c00d4f3c840ae68c38a0c1a1\\Rgb8Png-verify",
+      "VerificationSaveRpc": false
+    }
+  ],
+  "WorkerBinding": {
+    "SourceCount": 78,
+    "TargetCount": 78,
+    "Mismatches": [],
+    "ProductPin": "52e74f99560958e60b59f5d8ec391944f5f25445",
+    "ProbeSha": "B9358A43BD433D87CAD5972EE9808FE80751C80422A425FF6333DD9C36037A2D"
+  },
+  "HelperHashes": [
+    {
+      "File": "C:\\Dev\\DocView\\tools\\validation\\unified-output-64\\Probe\\Program.Save65NativeNewPdf.cs",
+      "SHA256": "234EB6D910232095D7C40D1B3030D25FC8D0D263159395DC9E314F9426A0C7B4"
+    },
+    {
+      "File": "C:\\Dev\\DocView\\tools\\validation\\unified-output-64\\Probe\\Program.Save65NativeNewPdfVerify.cs",
+      "SHA256": "8ADE6EED139F8D54863DB8CE8B0BC580277CC929C9BC893D0E7E78FB279D4C67"
+    },
+    {
+      "File": "C:\\Dev\\DocView\\tools\\validation\\unified-output-64\\Probe\\Program.Save65NativeNewRaster.cs",
+      "SHA256": "B16E913C478BC23D570596035B5D8F9E8121507282703F19653FAAC3F426F7CF"
+    },
+    {
+      "File": "C:\\Dev\\DocView\\tools\\validation\\unified-output-64\\Probe\\Program.cs",
+      "SHA256": "91D3830203C02617C1582E23D997AE17757EA67E8FB8C3F6EA793D05CBD808ED"
+    },
+    {
+      "File": "C:\\Dev\\DocView\\tools\\validation\\unified-output-64\\Probe\\Native65Runtime.cs",
+      "SHA256": "C16F1BD257C045FF9C7649F4F0C6FF0DC3517116E6CE848802D1D8526FA63A86"
+    }
+  ],
+  "Limitations": [
+    "Physical scanner-directory fixture; no hardware scanning or scanner-tree click.",
+    "Public local-editor NewDocument route; no claim of ordinary folder picker navigation.",
+    "TIFF canonical hash is historical before root separate GUI replacement; never rerun this verifier against changed canonical.",
+    "Native lossless raster pixels checked at original pixel bounds; PDF vector-text checks apply only to unchanged Pdf branch."
+  ]
+}

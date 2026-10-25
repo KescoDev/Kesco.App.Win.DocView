@@ -1,0 +1,2403 @@
+{
+  "SourceBatch": "additional-preparation-fixed-001..085 ONLY",
+  "TotalFiles": 85,
+  "SuccessfulPreparation": 23,
+  "NativePreparationRefusals": 61,
+  "RefusedTiff": 58,
+  "RefusedPdf": 3,
+  "OracleUnavailableAfterPreparation": 1,
+  "Groups": [
+    {
+      "Classification": "Pdf.InteractiveSignedOrEncryptedEditingGuard",
+      "Count": 3,
+      "ActualDiagnosticCases": 3,
+      "MetadataPredicateCases": 0
+    },
+    {
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Count": 23,
+      "ActualDiagnosticCases": 2,
+      "MetadataPredicateCases": 21
+    },
+    {
+      "Classification": "Tiff.MislabeledRgbSingleChannel",
+      "Count": 1,
+      "ActualDiagnosticCases": 1,
+      "MetadataPredicateCases": 0
+    },
+    {
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Count": 24,
+      "ActualDiagnosticCases": 5,
+      "MetadataPredicateCases": 19
+    },
+    {
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Count": 6,
+      "ActualDiagnosticCases": 1,
+      "MetadataPredicateCases": 5
+    },
+    {
+      "Classification": "Tiff.ZeroDpiInconsistentNormalization",
+      "Count": 4,
+      "ActualDiagnosticCases": 1,
+      "MetadataPredicateCases": 3
+    }
+  ],
+  "Cases": [
+    {
+      "CaseKey": "additional-preparation-fixed-003",
+      "InputSha256": "C3EC46F85558F15A5DAFA7584377BD820BDD20567B4816C37979466213173D8C",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "C641A9848D088A61169E8AD6289727A3C8BABD222F4128596325E3D851750B5F",
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-009",
+      "InputSha256": "561607501CE5F42E3275F438BA8845A6DB12D9AD391D20581B1C5E60F9D52E7F",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-010",
+      "InputSha256": "561607501CE5F42E3275F438BA8845A6DB12D9AD391D20581B1C5E60F9D52E7F",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-012",
+      "InputSha256": "4E0E1CE553982D14039FC960C80B0B7DBF47B2D65A31D6D08F0B1DDF0FB51BCF",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-013",
+      "InputSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "2C72718E8AC80DE126301E936CDD96E80066B8AF25C2FCFE6B276FE9FD5C46E1",
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-014",
+      "InputSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "340777CB0CF1103336E9081447BD212CB54D771872F45645E226CBB50454C756",
+      "UnknownTagIds": [
+        530,
+        531,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-015",
+      "InputSha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "B82679F73734B3995385789B0099502BCAE6CF1D1B46055759D69FB9E27A6F8C",
+      "UnknownTagIds": [
+        530,
+        531,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-020",
+      "InputSha256": "93EA617EC78465F0B191923921D01F6BF4334263BFC0EFB08CBE98555EBCF7E2",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-025",
+      "InputSha256": "C3EC46F85558F15A5DAFA7584377BD820BDD20567B4816C37979466213173D8C",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-026",
+      "InputSha256": "B453F07A2B374B8D5BA317C15747D52C1D78ED59720B324DC169DEA786CA3637",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-027",
+      "InputSha256": "B453F07A2B374B8D5BA317C15747D52C1D78ED59720B324DC169DEA786CA3637",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-028",
+      "InputSha256": "B453F07A2B374B8D5BA317C15747D52C1D78ED59720B324DC169DEA786CA3637",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-029",
+      "InputSha256": "03766A1555855632B935BE30242CE8360814010795016D79F14116C99C5665E3",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-030",
+      "InputSha256": "120C85598587457A506049B67CAB7EACB3DE13C3BDBC7DF042DB2A2B5FE27706",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-031",
+      "InputSha256": "CDBA0BCD3F49DEB75C9444CCE875E3840AF377195578B1306C781A5BDA652B6D",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-032",
+      "InputSha256": "120C85598587457A506049B67CAB7EACB3DE13C3BDBC7DF042DB2A2B5FE27706",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-033",
+      "InputSha256": "C3EC46F85558F15A5DAFA7584377BD820BDD20567B4816C37979466213173D8C",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-034",
+      "InputSha256": "91E92969F629DC39913F2AC81A8B05405B3C2528E611513E027C419843565019",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-035",
+      "InputSha256": "C3EC46F85558F15A5DAFA7584377BD820BDD20567B4816C37979466213173D8C",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-036",
+      "InputSha256": "5FEF537F9372497B535B39493DB7854F94EB9EDE0849D03280DB0AE71CBE82A5",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-039",
+      "InputSha256": "2B15E4E436F3F9510AD7243350A9B7CB2871E5AC2C9C646C688DEA84CD3AE237",
+      "Profile": "PDF",
+      "Classification": "Pdf.InteractiveSignedOrEncryptedEditingGuard",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.PdfDocumentOutputWriter.Source.Open(NativeOutputSource descriptor, Byte[] buffer, CancellationToken token, Boolean passthrough, NativeEditingPage expected, IRasterPageDecoder rasterDecoder, RasterTiffDecodeBuffer scratch)",
+      "DiagnosticReceiptSha256": "AF2269EFA91857A804FDC655EAA4C553A8FF457EDE90057E66F0F424B71C5695",
+      "UnknownTagIds": null,
+      "Photometric": null,
+      "Samples": null,
+      "BitsPerSample": null,
+      "ZeroDpi": null,
+      "MissingColorMap": null,
+      "InvalidDeclaredChunkCount": null,
+      "FirstInvalidChunks": null,
+      "PdfCapabilityFacts": {
+        "FormType": 1,
+        "SignatureCount": 1,
+        "SecurityHandlerRevision": -1,
+        "CryptographicSignatureValidity": "NOT_VERIFIED"
+      },
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-040",
+      "InputSha256": "326DABBD7BE0B5429D28F242035CAF793CDA266B9B9AC8A0D57141C4170501D9",
+      "Profile": "PDF",
+      "Classification": "Pdf.InteractiveSignedOrEncryptedEditingGuard",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.PdfDocumentOutputWriter.Source.Open(NativeOutputSource descriptor, Byte[] buffer, CancellationToken token, Boolean passthrough, NativeEditingPage expected, IRasterPageDecoder rasterDecoder, RasterTiffDecodeBuffer scratch)",
+      "DiagnosticReceiptSha256": "2556FEF685EBF206B38BD33C3D471747C51A95FDFB76B3C3DCF3FBC5B311CBFD",
+      "UnknownTagIds": null,
+      "Photometric": null,
+      "Samples": null,
+      "BitsPerSample": null,
+      "ZeroDpi": null,
+      "MissingColorMap": null,
+      "InvalidDeclaredChunkCount": null,
+      "FirstInvalidChunks": null,
+      "PdfCapabilityFacts": {
+        "FormType": 1,
+        "SignatureCount": 1,
+        "SecurityHandlerRevision": 4,
+        "CryptographicSignatureValidity": "NOT_VERIFIED"
+      },
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-042",
+      "InputSha256": "58640AD736DCA0126D9BE87234E3784B9CDB8F0C7F1772B70B02260B4ECA9AC7",
+      "Profile": "PDF",
+      "Classification": "Pdf.InteractiveSignedOrEncryptedEditingGuard",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.PdfDocumentOutputWriter.Source.Open(NativeOutputSource descriptor, Byte[] buffer, CancellationToken token, Boolean passthrough, NativeEditingPage expected, IRasterPageDecoder rasterDecoder, RasterTiffDecodeBuffer scratch)",
+      "DiagnosticReceiptSha256": "0C4859FA17F145EE68263E6A9F29BB4FBB94A04131AEB6559BC29817B404542C",
+      "UnknownTagIds": null,
+      "Photometric": null,
+      "Samples": null,
+      "BitsPerSample": null,
+      "ZeroDpi": null,
+      "MissingColorMap": null,
+      "InvalidDeclaredChunkCount": null,
+      "FirstInvalidChunks": null,
+      "PdfCapabilityFacts": {
+        "FormType": 1,
+        "SignatureCount": 0,
+        "SecurityHandlerRevision": -1,
+        "CryptographicSignatureValidity": "NOT_VERIFIED"
+      },
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-045",
+      "InputSha256": "467063F4BE2A5C2AB8AB5401CAF7B4AED1D8BF80A399FFCC4F770D6A08C50032",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "E3DEDAD8407E7F39EABBC5F7EA29947A324C560C0A512E4CE2DA3F48471A94A0",
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 146,
+      "FirstInvalidChunks": [
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 4,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-046",
+      "InputSha256": "467063F4BE2A5C2AB8AB5401CAF7B4AED1D8BF80A399FFCC4F770D6A08C50032",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 146,
+      "FirstInvalidChunks": [
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 4,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-047",
+      "InputSha256": "467063F4BE2A5C2AB8AB5401CAF7B4AED1D8BF80A399FFCC4F770D6A08C50032",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 146,
+      "FirstInvalidChunks": [
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 4,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 2580,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-048",
+      "InputSha256": "18A08B82A939774C6A7457997B9268817066317457DE4D19D00B8433A1BDD47C",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrMetadataNotWhitelisted",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [
+        530,
+        532
+      ],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 219,
+      "FirstInvalidChunks": [
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 6798,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 6798,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 6798,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 4,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 6798,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-049",
+      "InputSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "Profile": "TIFF",
+      "Classification": "Tiff.ZeroDpiInconsistentNormalization",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Refused",
+        "WireCode": "PreparationFailed",
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "IntegrityViolation",
+        "OutputRefusal": null
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.TiffNativeSamples.OpenSource(ClassicTiffOutputSource source, NativeEditingPage expected)",
+      "DiagnosticReceiptSha256": "240B8269F58FE3643180BF63FCA63632E330B471E676C238C33B479899A46DD8",
+      "UnknownTagIds": [],
+      "Photometric": 3,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": true,
+      "MissingColorMap": true,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-050",
+      "InputSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "Profile": "TIFF",
+      "Classification": "Tiff.ZeroDpiInconsistentNormalization",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 3,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": true,
+      "MissingColorMap": true,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-051",
+      "InputSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "Profile": "TIFF",
+      "Classification": "Tiff.ZeroDpiInconsistentNormalization",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 3,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": true,
+      "MissingColorMap": true,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-052",
+      "InputSha256": "530637490DBEE14C9626DEF85D4D2F0813EE6E9A7BF1AB37189CAA2BFF7D8063",
+      "Profile": "TIFF",
+      "Classification": "Tiff.ZeroDpiInconsistentNormalization",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 3,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": true,
+      "MissingColorMap": true,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-053",
+      "InputSha256": "78495D431C910CCD4F4342D5C43C8B1135E0B61C18EAFEC6FA09BAD8ED26A0BA",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.TiffNativeSamples..ctor(Tiff file, Boolean ownsFile, Boolean recoverMissingPreviewBlocks)",
+      "DiagnosticReceiptSha256": "8ACE09392995C960D24E979E568BD8F38DD20C91E160554972745857214D95EA",
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-054",
+      "InputSha256": "9B39CAE635449CEEDEB50DC32F8F2957DC8648B0C4B6884A6D2FFA197174535A",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "PreparationFailed",
+        "OutputRefusal": null
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "77BCEA702745976617B8CCCEC7CC2042099300C2E310A5F69323A8D9BF3A4BCA",
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 43,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 518,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 518,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 518,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 518,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-056",
+      "InputSha256": "F147424E8CAB53B848B441ACD3F63F3B8E7AA8A413925FE8BD6AC9A101D036AD",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 162,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-057",
+      "InputSha256": "BDB845446E4733526B3C3B7F5581629A9AFBC27993348998E950001406C909D8",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 162,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-058",
+      "InputSha256": "635F3F5B4518E6B6E41003F3D960945482719DC6D7314947D23D888F13D64CF7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 470,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-059",
+      "InputSha256": "4E96CEE1488AEA7C61A2A0BAD1E86FA6D4FAFD73DCA2609CC2EFA2B9EEDC9FD9",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "PreparationFailed",
+        "OutputRefusal": null
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.ClassicTiffOutputSource.ReadDirectory(Int32 page, CancellationToken token)",
+      "DiagnosticReceiptSha256": "46D62F85636219BF4F0B2DBFFC53A91CA6C32D43C60EB41C5EEA95B517549C96",
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 71,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-060",
+      "InputSha256": "4E96CEE1488AEA7C61A2A0BAD1E86FA6D4FAFD73DCA2609CC2EFA2B9EEDC9FD9",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 71,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 1049,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-061",
+      "InputSha256": "F147424E8CAB53B848B441ACD3F63F3B8E7AA8A413925FE8BD6AC9A101D036AD",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 162,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-062",
+      "InputSha256": "F147424E8CAB53B848B441ACD3F63F3B8E7AA8A413925FE8BD6AC9A101D036AD",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 162,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-063",
+      "InputSha256": "F147424E8CAB53B848B441ACD3F63F3B8E7AA8A413925FE8BD6AC9A101D036AD",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 162,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-064",
+      "InputSha256": "BDB07753D52274A568E8077D4CAD1C2A39559ED5F63D432D689B67F652C114E5",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 316,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-065",
+      "InputSha256": "69371166FA67A7CC5F749689AC7C8E1FA576479C34FABA8E5501A9A90A885F3F",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-066",
+      "InputSha256": "4D54E6EC0330CB14A0C1A6667BD3EB698E394B5C93A6685E13F6B9C67FA8700F",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-067",
+      "InputSha256": "245860D56359FE30CCD79BE33E42D2D25D6FDF60A9C3AD81F1FE7C31A037D5CA",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-068",
+      "InputSha256": "A94821C8B415684EBE826DCC9EB77EFFA69A0E0B211DD09D21A59946662D7B1D",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-069",
+      "InputSha256": "4E970D1DF1E9E221E401E2C920C539075F6E8208F13959407478764E96B1E526",
+      "Profile": "TIFF",
+      "Classification": "Tiff.YCbCrSamplesUnsupported",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 6,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-070",
+      "InputSha256": "877C0DC2E6D8F589F35E56A709D0784B445557118CF8B97944098E74AB7B6FC1",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 39,
+      "FirstInvalidChunks": [
+        {
+          "Index": 99,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 100,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 101,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 102,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-071",
+      "InputSha256": "877C0DC2E6D8F589F35E56A709D0784B445557118CF8B97944098E74AB7B6FC1",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 39,
+      "FirstInvalidChunks": [
+        {
+          "Index": 99,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 100,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 101,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 102,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-072",
+      "InputSha256": "877C0DC2E6D8F589F35E56A709D0784B445557118CF8B97944098E74AB7B6FC1",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 39,
+      "FirstInvalidChunks": [
+        {
+          "Index": 99,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 100,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 101,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 102,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-073",
+      "InputSha256": "877C0DC2E6D8F589F35E56A709D0784B445557118CF8B97944098E74AB7B6FC1",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 39,
+      "FirstInvalidChunks": [
+        {
+          "Index": 99,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 100,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 101,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 102,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-074",
+      "InputSha256": "877C0DC2E6D8F589F35E56A709D0784B445557118CF8B97944098E74AB7B6FC1",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 39,
+      "FirstInvalidChunks": [
+        {
+          "Index": 99,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 100,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 101,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 102,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 8678,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-076",
+      "InputSha256": "0C4BA52ECFDC5FF074FAE424F4505B2CC7569AE7A6134CA8C01CB1C769F4DC6D",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 60,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-078",
+      "InputSha256": "0C4BA52ECFDC5FF074FAE424F4505B2CC7569AE7A6134CA8C01CB1C769F4DC6D",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 60,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 654,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-079",
+      "InputSha256": "5F92672610A8D1D066CD0DF5B9B760311F6B41B4D41DE2D28D94376BA6BAED6B",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 0,
+      "Samples": 1,
+      "BitsPerSample": [
+        1
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 60,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 181356,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 1,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 181356,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 2,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 181356,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        },
+        {
+          "Index": 3,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 181356,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-080",
+      "InputSha256": "6B1292B12AA7AF15990ED261893C655C27E37FA5A71B41CBA824FE350ADF71B7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 481,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-081",
+      "InputSha256": "6B1292B12AA7AF15990ED261893C655C27E37FA5A71B41CBA824FE350ADF71B7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 481,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-082",
+      "InputSha256": "6B1292B12AA7AF15990ED261893C655C27E37FA5A71B41CBA824FE350ADF71B7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 481,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-083",
+      "InputSha256": "6B1292B12AA7AF15990ED261893C655C27E37FA5A71B41CBA824FE350ADF71B7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 481,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-084",
+      "InputSha256": "6B1292B12AA7AF15990ED261893C655C27E37FA5A71B41CBA824FE350ADF71B7",
+      "Profile": "TIFF",
+      "Classification": "Tiff.InvalidDeclaredStripRanges",
+      "Evidence": "PinnedSelectedIFDMetadataAndExplicitSourcePredicateWithActualRepresentative",
+      "NativeQ0": null,
+      "NativeQ1": null,
+      "ActualFirstThrowSite": null,
+      "DiagnosticReceiptSha256": null,
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 3,
+      "BitsPerSample": [
+        8,
+        8,
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 1,
+      "FirstInvalidChunks": [
+        {
+          "Index": 0,
+          "Offset": 0,
+          "Bytes": 0,
+          "FileBytes": 481,
+          "ZeroOffset": true,
+          "ZeroBytes": true,
+          "OutsideEof": false
+        }
+      ],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    },
+    {
+      "CaseKey": "additional-preparation-fixed-085",
+      "InputSha256": "E6B3CBD2D248F278E81B2F75EE76878707E3CF422C942BB2DD6139A8EDC389BD",
+      "Profile": "TIFF",
+      "Classification": "Tiff.MislabeledRgbSingleChannel",
+      "Evidence": "ActualIsolatedWorkerAndSameEngineFirstException",
+      "NativeQ0": {
+        "Outcome": "Ready",
+        "WireCode": null,
+        "OutputRefusal": null
+      },
+      "NativeQ1": {
+        "Outcome": "Refused",
+        "WireCode": "Unsupported",
+        "OutputRefusal": "Unspecified"
+      },
+      "ActualFirstThrowSite": "   at DocView.Imaging.TiffNativeSamples..ctor(Tiff file, Boolean ownsFile, Boolean recoverMissingPreviewBlocks)",
+      "DiagnosticReceiptSha256": "DDAA75B544AEBE5C5FFAF760FB1A382EBBA80E31A4C2FEC2FB403154EC436551",
+      "UnknownTagIds": [],
+      "Photometric": 2,
+      "Samples": 1,
+      "BitsPerSample": [
+        8
+      ],
+      "ZeroDpi": false,
+      "MissingColorMap": false,
+      "InvalidDeclaredChunkCount": 0,
+      "FirstInvalidChunks": [],
+      "PdfCapabilityFacts": null,
+      "SourceUnchanged": true
+    }
+  ],
+  "AdditionalSqlCalls": 0,
+  "ArchiveWrites": 0,
+  "SourceConverted": false,
+  "CryptographicSignatureValidity": "NOT_VERIFIED",
+  "ZeroDpiStatus": "Confirmed inconsistent zero-to-null handling and erroneous IntegrityViolation on unchanged bytes; four files also lack palette ColorMap; no product fix in this audit",
+  "InvalidChunkMeaning": "Declared compressed strip bytes unavailable at advertised ranges. Display recovery does not prove original logical content or authorize lossless rewrite.",
+  "RefusalDiagnostics": "Actual wire Unsupported/Unspecified, IntegrityViolation or PreparationFailed are recorded separately; finer source first-throw classification is not exposed by current wire reply",
+  "HelperSourceSha256": "418A4F2FA2FE279ECA390AD857D414A999F431E58768D9A944C578A68D3C414F",
+  "FullLocalReasonMapSha256": "528026DF054C517B56E1F0554C337A3E99C754D7086F8293B683549D4F88263E"
+}

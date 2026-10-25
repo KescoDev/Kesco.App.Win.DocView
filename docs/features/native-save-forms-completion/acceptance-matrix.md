@@ -1,3 +1,4 @@
+> Актуализация 25.10.2026, product35dab9e4: пользователь разрешил dedicated native fixture и вариант B. Actual Native PDF/TIFF/PNG creation, ordinary/printed/remainder replacement, local-existing и Main/Ctrl+W invalidation проверены в точном scope [A65 report](../../audits/agent-a-document-save-65-2026-10-25/report.md). Same-live-owner backend84/fresh33PASS; actual SavePart UI-gate отдельно. Corpus выявил writer palette guard, исправленный и проверенный; остальные explicit refusal profiles не объявляются поддержанными. Прежние simulator-only/fixture/OLE BLOCKED строки ниже являются историей и не заменяют свежие receipts. Native non-atomic, без CAS; полной приёмки A65 и исходного PDF incident этот update не объявляет.
 # Native save/forms acceptance matrix
 
 Statuses below describe available independent code and controlled evidence, not full native/domain/production acceptance. Exact final source/tree/check counts live in the final audit report.

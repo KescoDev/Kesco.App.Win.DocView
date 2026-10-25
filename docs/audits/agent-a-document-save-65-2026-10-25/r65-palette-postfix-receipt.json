@@ -1,0 +1,93 @@
+[
+  {
+    "RelativePath": "tiff_problem\\00006197.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": true,
+    "ControlPassed": false,
+    "FailureStage": "NativeOnePageRotatedPreparation",
+    "NativeDiagnostics": [
+      {
+        "IssueCode": "Unsupported",
+        "OutputRefusal": "TiffSamples"
+      }
+    ],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-01"
+  },
+  {
+    "RelativePath": "tiff_problem\\00006198.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": true,
+    "ControlPassed": false,
+    "FailureStage": "NativeOnePageRotatedPreparation",
+    "NativeDiagnostics": [
+      {
+        "IssueCode": "Unsupported",
+        "OutputRefusal": "TiffSamples"
+      }
+    ],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-02"
+  },
+  {
+    "RelativePath": "tiff_problem\\00006200.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": true,
+    "ControlPassed": false,
+    "FailureStage": "NativeOnePageRotatedPreparation",
+    "NativeDiagnostics": [
+      {
+        "IssueCode": "Unsupported",
+        "OutputRefusal": "TiffSamples"
+      }
+    ],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-03"
+  },
+  {
+    "RelativePath": "tiff_problem\\00006201.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": true,
+    "ControlPassed": false,
+    "FailureStage": "NativeOnePageRotatedPreparation",
+    "NativeDiagnostics": [
+      {
+        "IssueCode": "Unsupported",
+        "OutputRefusal": "TiffSamples"
+      }
+    ],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-04"
+  },
+  {
+    "RelativePath": "tiff_problem\\00006795.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": true,
+    "ControlPassed": false,
+    "FailureStage": "NativeOnePageRotatedPreparation",
+    "NativeDiagnostics": [
+      {
+        "IssueCode": "Unsupported",
+        "OutputRefusal": "TiffSamples"
+      }
+    ],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-05"
+  },
+  {
+    "RelativePath": "00011538.TIF",
+    "ProductPin": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+    "SafePaletteRefusal": false,
+    "ControlPassed": true,
+    "FailureStage": null,
+    "NativeDiagnostics": [],
+    "OriginalShaUnchanged": true,
+    "RetainedPrivateFiles": 0,
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a65-corpus-boundary-af655d68499f44a08cf645c5138248f8\\palette-postcommit-target-06"
+  }
+]

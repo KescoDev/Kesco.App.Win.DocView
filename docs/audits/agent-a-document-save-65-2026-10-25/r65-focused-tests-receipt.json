@@ -1,0 +1,66 @@
+{
+  "SchemaVersion": 1,
+  "ProductCommit": "4a95726c5a0fe1d24e515f1fba4d6db6e29bc39c",
+  "RecordedUtc": "2026-10-25T13:16:50.7284965Z",
+  "ProductSourceWorktreeClean": true,
+  "Scope": "Targeted unit/integration tests only; no actual native archive save acceptance",
+  "OverlappingRunsAreNotSummed": true,
+  "Review": "Astra low: cleanup lifetime P2 fixed and reviewed; no new concrete P1/P2",
+  "Tests": [
+    {
+      "NotExecuted": 0,
+      "Failed": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-25\\a65\\native-completion\\r65-native-combined.trx",
+      "Total": 113,
+      "Passed": 113,
+      "Scope": "Pre-final-cleanup-fix combined regressions",
+      "Finish": "2026-10-25T15:15:39.6932983+03:00",
+      "Backend": "Native",
+      "Sha256": "E140D838867676DB57CCFB3574A1B30BB7609D36A7B6EAEB6361A1F7A676396F"
+    },
+    {
+      "NotExecuted": 0,
+      "Failed": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-25\\a65\\managed-completion\\r65-managed-combined.trx",
+      "Total": 113,
+      "Passed": 113,
+      "Scope": "Pre-final-cleanup-fix combined compatibility",
+      "Finish": "2026-10-25T15:13:07.8477388+03:00",
+      "Backend": "Managed",
+      "Sha256": "A9ED8E1B6961BDF8BF092AEE52ED0FC84822EFDF37F674BA259C99107EFC149F"
+    },
+    {
+      "NotExecuted": 0,
+      "Failed": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-25\\a65-backend-recovery\\r65-completion-hold-final.trx",
+      "Total": 33,
+      "Passed": 33,
+      "Scope": "Final cleanup-sensitive completion and owner regressions",
+      "Finish": "2026-10-25T15:27:36.3641725+03:00",
+      "Backend": "Native",
+      "Sha256": "10DE3D7EFCEE6A5586912D1B2C6B3915C8835A0EE0D16A15B96729A6396CE398"
+    },
+    {
+      "NotExecuted": 0,
+      "Failed": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-25\\a65-backend-recovery\\r65-completion-hold-managed.trx",
+      "Total": 11,
+      "Passed": 11,
+      "Scope": "Final whole CompletedRecovery class",
+      "Finish": "2026-10-25T15:31:30.1176003+03:00",
+      "Backend": "Managed",
+      "Sha256": "0A37FAC03BAA0A34FE8DCB1392BED02F7D86FC230188FF22B045FF1A7A6233F9"
+    },
+    {
+      "NotExecuted": 0,
+      "Failed": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-25\\a65-backend-recovery\\r65-completion-submit-managed.trx",
+      "Total": 1,
+      "Passed": 1,
+      "Scope": "Final initial Submit completion-recovery class",
+      "Finish": "2026-10-25T16:16:21.7397979+03:00",
+      "Backend": "Managed",
+      "Sha256": "CC3BD868D7834C95F45D1F3A6CCF19F6E7E049C2E154ACFC07623D5379FB6088"
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "First four observed additional TIFF preparation refusals; no product fix claim",
+  "NoSql": true,
+  "ArchiveWrites": false,
+  "ReadNativePass": true,
+  "WriteNativeRefused": true,
+  "SourceConfirmedFirstGate": "ClassicTiffOutputSource.ReadDirectory rejects non-allowlisted YCbCr530/531/532",
+  "SourceConfirmedSecondGate": "TiffNativeSamples rejects Photometric6YCbCr; adding tags alone is insufficient",
+  "RuntimeExactReason": "Actual worker Unsupported/Unspecified; public same writer first throws ClassicTiffOutputSource.ReadDirectory. Whole unedited one-page q0 passthrough retains bytes; q1 and multi-page subset rejected.",
+  "Files": [
+    {
+      "File": "00011545.TIF",
+      "Sha256": "C3EC46F85558F15A5DAFA7584377BD820BDD20567B4816C37979466213173D8C",
+      "IFDCount": 1,
+      "SelectedTags": [
+        {
+          "Id": 256,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            752
+          ]
+        },
+        {
+          "Id": 257,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            989
+          ]
+        },
+        {
+          "Id": 258,
+          "Type": 3,
+          "Count": 3,
+          "Value": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "Id": 259,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            7
+          ]
+        },
+        {
+          "Id": 262,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            6
+          ]
+        },
+        {
+          "Id": 274,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 277,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3
+          ]
+        },
+        {
+          "Id": 282,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 1610394496,
+              "Denominator": 16777216,
+              "Value": 95.98699188232422
+            }
+          ]
+        },
+        {
+          "Id": 283,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 1610394496,
+              "Denominator": 16777216,
+              "Value": 95.98699188232422
+            }
+          ]
+        },
+        {
+          "Id": 284,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 530,
+          "Type": 3,
+          "Count": 2,
+          "Value": [
+            4,
+            2
+          ]
+        },
+        {
+          "Id": 532,
+          "Type": 5,
+          "Count": 6,
+          "Value": null
+        }
+      ]
+    },
+    {
+      "File": "00011555.TIF",
+      "Sha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+      "IFDCount": 2,
+      "SelectedTags": [
+        {
+          "Id": 256,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            793
+          ]
+        },
+        {
+          "Id": 257,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1123
+          ]
+        },
+        {
+          "Id": 258,
+          "Type": 3,
+          "Count": 3,
+          "Value": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "Id": 259,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            7
+          ]
+        },
+        {
+          "Id": 262,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            6
+          ]
+        },
+        {
+          "Id": 274,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 277,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3
+          ]
+        },
+        {
+          "Id": 282,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 1610612736,
+              "Denominator": 16777216,
+              "Value": 96.0
+            }
+          ]
+        },
+        {
+          "Id": 283,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 1610612736,
+              "Denominator": 16777216,
+              "Value": 96.0
+            }
+          ]
+        },
+        {
+          "Id": 284,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 530,
+          "Type": 3,
+          "Count": 2,
+          "Value": [
+            4,
+            2
+          ]
+        },
+        {
+          "Id": 532,
+          "Type": 5,
+          "Count": 6,
+          "Value": null
+        }
+      ]
+    },
+    {
+      "File": "00011556.TIF",
+      "Sha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "IFDCount": 1,
+      "SelectedTags": [
+        {
+          "Id": 256,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            2480
+          ]
+        },
+        {
+          "Id": 257,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3507
+          ]
+        },
+        {
+          "Id": 258,
+          "Type": 3,
+          "Count": 3,
+          "Value": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "Id": 259,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            7
+          ]
+        },
+        {
+          "Id": 262,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            6
+          ]
+        },
+        {
+          "Id": 274,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 277,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3
+          ]
+        },
+        {
+          "Id": 282,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 629145600,
+              "Denominator": 2097152,
+              "Value": 300.0
+            }
+          ]
+        },
+        {
+          "Id": 283,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 629145600,
+              "Denominator": 2097152,
+              "Value": 300.0
+            }
+          ]
+        },
+        {
+          "Id": 284,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 530,
+          "Type": 3,
+          "Count": 2,
+          "Value": [
+            2,
+            2
+          ]
+        },
+        {
+          "Id": 531,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 532,
+          "Type": 5,
+          "Count": 6,
+          "Value": null
+        }
+      ]
+    },
+    {
+      "File": "00011557.TIF",
+      "Sha256": "B2C4D2E82630E2505C5A2444658CAC42F31AC90C84D8BD9C648AFDD140E9F588",
+      "IFDCount": 1,
+      "SelectedTags": [
+        {
+          "Id": 256,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            2480
+          ]
+        },
+        {
+          "Id": 257,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3507
+          ]
+        },
+        {
+          "Id": 258,
+          "Type": 3,
+          "Count": 3,
+          "Value": [
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "Id": 259,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            7
+          ]
+        },
+        {
+          "Id": 262,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            6
+          ]
+        },
+        {
+          "Id": 274,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 277,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            3
+          ]
+        },
+        {
+          "Id": 282,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 629145600,
+              "Denominator": 2097152,
+              "Value": 300.0
+            }
+          ]
+        },
+        {
+          "Id": 283,
+          "Type": 5,
+          "Count": 1,
+          "Value": [
+            {
+              "Numerator": 629145600,
+              "Denominator": 2097152,
+              "Value": 300.0
+            }
+          ]
+        },
+        {
+          "Id": 284,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 530,
+          "Type": 3,
+          "Count": 2,
+          "Value": [
+            2,
+            2
+          ]
+        },
+        {
+          "Id": 531,
+          "Type": 3,
+          "Count": 1,
+          "Value": [
+            1
+          ]
+        },
+        {
+          "Id": 532,
+          "Type": 5,
+          "Count": 6,
+          "Value": null
+        }
+      ]
+    }
+  ]
+}

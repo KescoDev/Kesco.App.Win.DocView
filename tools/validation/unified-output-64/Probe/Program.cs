@@ -27,16 +27,35 @@ internal static partial class Program
     private static readonly BindingFlags Instance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     private static readonly Assembly Wpf = typeof(MailComposeWindow).Assembly;
     private static string root = "", worker = "", suiteName = "";
+    private static int native65SqlObserved, native65RpcObserved, native65TargetVerified, native65UiShown;
+    internal static void RecordNative65Sql(SqlCommandObservation command)
+    {
+        Interlocked.Exchange(ref native65SqlObserved, 1);
+        if (command.Operation == "Save.Native.Image") Interlocked.Exchange(ref native65RpcObserved, 1);
+    }
+    internal static void RecordNative65TargetVerified() => Interlocked.Exchange(ref native65TargetVerified, 1);
     private static double layoutScale = 1;
     private static void Check(bool value, string name) { if (!value) throw new InvalidOperationException(name); checks.Add(name); if (root.Length > 0) File.AppendAllText(Path.Combine(root, "progress.txt"), name + Environment.NewLine); }
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Length < 2) { Console.Error.WriteLine("Output directory and worker executable are required."); return 2; }
+        string suite = args.Length > 4 ? args[4] : "All";
+        if (suite is not ("All" or "Local" or "Archive" or "Pdf" or "Large" or "Html" or "Identity" or
+            "Interaction" or "AttachmentClicks" or "AttachmentEscape" or "CallerEntry" or "Save65" or
+            "Save65Rendition" or "Save65Keyboard" or "Save65CancelRace" or "Chrome" or "Save65NativePrinted" or "Save65NativeVerify" or
+            "Save65NativeNewPdf" or "Save65NativeNewPdfVerify" or "Save65NativeEditor" or "Save65NativeEditorBaseline" or "Save65NativePrintedRecovery" or "Save65NativeLocalNewImage" or
+            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal"))
+        { Console.Error.WriteLine("Unknown probe suite."); return 2; }
+        bool nativeSuite = suite is "Save65NativePrinted" or "Save65NativeVerify" or "Save65NativeNewPdf" or "Save65NativeNewPdfVerify" or "Save65NativeEditor" or "Save65NativeEditorBaseline" or "Save65NativePrintedRecovery" or "Save65NativeLocalNewImage" or
+            "Save65NativeNewRaster" or "Save65NativeNewRasterVerify" or "Save65NativeRasterAuthor" or "Save65NativeRemainderReview" or "Save65NativeRemainderResume" or "Save65NativeRemainderVerify" or "Save65NativeCorpus" or "Save65NativeRefusal";
+        string? manifest = nativeSuite && args.Length > 5 ? args[5] : null;
+        if (nativeSuite && (manifest is null || !Path.IsPathFullyQualified(manifest) || !File.Exists(manifest)))
+        { Console.Error.WriteLine("An existing absolute manifest path at args[5] is mandatory for native suites."); return 2; }
         root = Path.GetFullPath(args[0]); Directory.CreateDirectory(root);
         worker = Path.GetFullPath(args[1]); string theme = args.Length > 2 ? args[2] : "Legacy";
         double scale = args.Length > 3 ? double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 1;
         layoutScale = scale;
-        string suite = args.Length > 4 ? args[4] : "All";
         suiteName = suite;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         int code = 1; string? failure = null;
@@ -60,8 +79,25 @@ internal static partial class Program
                 if (suite == "Save65Rendition") await RunSave65RenditionAsync();
                 if (suite == "Save65Keyboard") await RunSave65ArchiveKeyboardAsync();
                 if (suite == "Save65CancelRace") await RunSave65CancelRaceAsync();
+                if (suite == "Save65NativePrinted") await RunSave65NativePrintedAsync(manifest!);
+                if (suite == "Save65NativeVerify") await RunSave65NativeVerifyAsync(manifest!);
+                if (suite == "Save65NativeNewPdf") await RunSave65NativeNewPdfAsync(manifest!);
+                if (suite == "Save65NativeNewPdfVerify") await RunSave65NativeNewPdfVerifyAsync(manifest!);
+                if (suite == "Save65NativeEditor") await RunSave65NativeEditorAsync(manifest!);
+                if (suite == "Save65NativeEditorBaseline") await RunSave65NativeEditorBaselineAsync(manifest!);
+                if (suite == "Save65NativeRemainderReview") await RunSave65NativeRemainderReviewAsync(manifest!);
+                if (suite == "Save65NativeRemainderResume") await RunSave65NativeRemainderResumeAsync(manifest!);
+                if (suite == "Save65NativePrintedRecovery") await RunSave65NativePrintedRecoveryAsync(manifest!);
+                if (suite == "Save65NativeLocalNewImage") await RunSave65NativeLocalNewImageAsync(manifest!);
+                if (suite == "Save65NativeNewRaster") await RunSave65NativeNewRasterAsync(manifest!);
+                if (suite == "Save65NativeNewRasterVerify") await RunSave65NativeNewRasterVerifyAsync(manifest!);
+                if (suite == "Save65NativeRasterAuthor") await RunSave65NativeRasterAuthorAsync(manifest!);
+                if (suite == "Save65NativeRemainderVerify") await RunSave65NativeRemainderVerifyAsync(manifest!);
+                if (suite == "Save65NativeCorpus") await RunSave65NativeCorpusAsync(manifest!);
+                if (suite == "Save65NativeRefusal") await RunSave65NativeRefusalAsync(manifest!);
                 if (suite == "Chrome") await CheckPartialAdmission();
-                CheckRichText(); code = 0;
+                if (!nativeSuite) CheckRichText();
+                code = 0;
             }
             catch (Exception error) { failure = error.ToString(); Console.Error.WriteLine(failure); }
             finally
@@ -76,9 +112,14 @@ internal static partial class Program
                     Theme = theme,
                     Suite = suite,
                     SimulatedLayoutScale = scale,
-                    ActualGui = true,
+                    ActualGui = !nativeSuite || Volatile.Read(ref native65UiShown) != 0,
                     NativeWorker = worker,
                     ProductionSql = false,
+                    RealSql = Volatile.Read(ref native65SqlObserved) != 0,
+                    NativeArchiveRpc = Volatile.Read(ref native65RpcObserved) != 0,
+                    DedicatedTestStand = Volatile.Read(ref native65TargetVerified) != 0,
+                    ProductionDataAccess = false,
+                    NativeFixtureSuite = nativeSuite,
                     RealMail = false,
                     Checks = checks,
                     Outputs = outputs,

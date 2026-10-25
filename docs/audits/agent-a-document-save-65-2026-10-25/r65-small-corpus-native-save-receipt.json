@@ -1,0 +1,188 @@
+{
+  "NativePrimary": true,
+  "HelperSourceSha256": "DD5442343C2A35D314B5D0EC3AE203578ADD7861C7F9EEDFBE93098B65289CE9",
+  "DocumentId": 37318,
+  "MainImageId": 429,
+  "NewImageIds": [
+    436,
+    437,
+    438,
+    439,
+    440
+  ],
+  "ActualNativeImageRpcs": 5.0,
+  "Cases": [
+    {
+      "File": "document.pdf",
+      "OperationId": "83030031-2e16-4406-9ba3-e713f6b0cd98",
+      "ImageId": 436,
+      "SourcePages": 3,
+      "SavedPages": 1,
+      "SelectedPage": 2,
+      "QuarterTurns": 1,
+      "Bytes": 1193,
+      "CanonicalSha256": "B096AA72A45BE3D1A373CF31D9ACE6FEDBE65546A854AA07B144ADFE3264C397",
+      "PreviewGeometry": [
+        800,
+        600
+      ],
+      "PreviewPixelSha256": "22CADE8747E807E7158620630F9424B2F879E32AD03ADB36067F1C35C8FD0EB2",
+      "PhysicalRgba8Geometry": [
+        800,
+        600
+      ],
+      "PhysicalRgba8Sha256": null,
+      "SaveChecks": 22,
+      "VerifyChecks": 12,
+      "WriterProcessId": 15568,
+      "VerifierProcessId": 13716,
+      "SaveParentPeakWorkingSetBytes": null,
+      "NativeImageRpcs": 1,
+      "ActiveCount": 0,
+      "SourceSha256": "F5F8C352C9099FF6E08D53E4BCF870271C054298B2FC02DDA8135069A536490B",
+      "SourceUnchanged": true,
+      "Pass": true
+    },
+    {
+      "File": "color.tif",
+      "OperationId": "62175b20-339f-4f19-ae5e-4bc857048a22",
+      "ImageId": 437,
+      "SourcePages": 3,
+      "SavedPages": 1,
+      "SelectedPage": 2,
+      "QuarterTurns": 1,
+      "Bytes": 34906,
+      "CanonicalSha256": "1163EE59D71CC311FF9B0F2BC5B1CF09B74B255DBEEAE4640E8C7B9A9058DFE8",
+      "PreviewGeometry": [
+        1600,
+        1200
+      ],
+      "PreviewPixelSha256": "5BB95845419B110C313A5B41750C90C7F8350CE7BCF5362F82335D70BD124FA3",
+      "PhysicalRgba8Geometry": [
+        1600,
+        1200
+      ],
+      "PhysicalRgba8Sha256": null,
+      "SaveChecks": 24,
+      "VerifyChecks": 13,
+      "WriterProcessId": 6940,
+      "VerifierProcessId": 15284,
+      "SaveParentPeakWorkingSetBytes": null,
+      "NativeImageRpcs": 1,
+      "ActiveCount": 0,
+      "SourceSha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+      "SourceUnchanged": true,
+      "Pass": true
+    },
+    {
+      "File": "bilevel.tif",
+      "OperationId": "906221ed-7bee-49e9-9640-f54a4ed86bf4",
+      "ImageId": 438,
+      "SourcePages": 2,
+      "SavedPages": 1,
+      "SelectedPage": 2,
+      "QuarterTurns": 1,
+      "Bytes": 22624,
+      "CanonicalSha256": "97EBB5DBB836D65E334DF99DA0ABFB0A380CE9741D68F68D960098A8B55FD570",
+      "PreviewGeometry": [
+        2309,
+        1732
+      ],
+      "PreviewPixelSha256": "D06297455DEA92469B5576AE19697A0087CB1B7499DA7D9A21DECBF4AD408282",
+      "PhysicalRgba8Geometry": [
+        3200,
+        2400
+      ],
+      "PhysicalRgba8Sha256": "EBE3963A28368FE00FEA8FEED0FFCC63546C5CBB95D01C8FB17DAC6E29AA1B31",
+      "SaveChecks": 27,
+      "VerifyChecks": 15,
+      "WriterProcessId": 2308,
+      "VerifierProcessId": 14932,
+      "SaveParentPeakWorkingSetBytes": 263409664,
+      "NativeImageRpcs": 1,
+      "ActiveCount": 0,
+      "SourceSha256": "C5E43582D3740F7C6B72FD62B17E3B0ED34A5CC49E88784AE98303F28ED948DC",
+      "SourceUnchanged": true,
+      "Pass": true
+    },
+    {
+      "File": "large.tif",
+      "OperationId": "62cc4f21-c8c6-4e2f-bc3d-13eecc356361",
+      "ImageId": 439,
+      "SourcePages": 2,
+      "SavedPages": 1,
+      "SelectedPage": 2,
+      "QuarterTurns": 1,
+      "Bytes": 343944,
+      "CanonicalSha256": "5B6054B5D95F6F58A697CBD758671E70E62A2D7098D197A3D581A78FE7F04756",
+      "PreviewGeometry": [
+        2449,
+        1632
+      ],
+      "PreviewPixelSha256": "043B19CB9E90B6EA99ED1984AA11BCE83B1A0E9545376994C130AFBE3A6EEBF8",
+      "PhysicalRgba8Geometry": [
+        6144,
+        4096
+      ],
+      "PhysicalRgba8Sha256": "E2121C0E18E32E9AD625DFD5D7B38BAA545F8FF89EC9B5D1165EE308541341B1",
+      "SaveChecks": 29,
+      "VerifyChecks": 16,
+      "WriterProcessId": 15952,
+      "VerifierProcessId": 11992,
+      "SaveParentPeakWorkingSetBytes": 569831424,
+      "NativeImageRpcs": 1,
+      "ActiveCount": 0,
+      "SourceSha256": "C2BB06D05E0A92C6CC8615B402850F1A396310C989ED47360DAC4427A4E3C814",
+      "SourceUnchanged": true,
+      "Pass": true
+    },
+    {
+      "File": "tiled.tif",
+      "OperationId": "9a7e72ab-1587-4a45-97cc-52e40926dec2",
+      "ImageId": 440,
+      "SourcePages": 2,
+      "SavedPages": 1,
+      "SelectedPage": 2,
+      "QuarterTurns": 1,
+      "Bytes": 5700,
+      "CanonicalSha256": "4A63C01D40103E1872FA59B2F1E6045CF956C289F2EFF26F689117AF817836E2",
+      "PreviewGeometry": [
+        288,
+        384
+      ],
+      "PreviewPixelSha256": "60CE68E2D9201D60CA8E5FA5706DB8EF747CDF55D5EF9221B9CFC9DC188C9E76",
+      "PhysicalRgba8Geometry": [
+        288,
+        384
+      ],
+      "PhysicalRgba8Sha256": "47016D73582A623539FBBFFA70DFCED1CE382095636027483A552814738A9163",
+      "SaveChecks": 31,
+      "VerifyChecks": 17,
+      "WriterProcessId": 16136,
+      "VerifierProcessId": 6568,
+      "SaveParentPeakWorkingSetBytes": 122073088,
+      "NativeImageRpcs": 1,
+      "ActiveCount": 0,
+      "SourceSha256": "A71DDB0B4A6C85684DDE450248E75685FA90D5A500DA3A7CF1AE8E3632E1D109",
+      "SourceUnchanged": true,
+      "Pass": true
+    }
+  ],
+  "Malformed": [
+    {
+      "Case": "Save65NativeCorpusMalformed",
+      "FileName": "malformed.tif",
+      "Refusal": "DocumentContentException",
+      "SaveCalled": false,
+      "NativeImageRpcs": 0
+    }
+  ],
+  "MalformedChecks": 11,
+  "MalformedPass": true,
+  "PhysicalOracleScope": "Normalized RGBA8 content and geometry, not original encoded bitdepth/tags",
+  "ActualWpfCommands": false,
+  "BilevelEarlierFailure": "BeforeSubmit preview4M budget oracle mismatch; zero RPC; preserved separately",
+  "SQLPageAfterAdmission": 0,
+  "UnknownOperations": 0,
+  "ReplayedOperations": 0
+}
