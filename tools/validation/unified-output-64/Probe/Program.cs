@@ -53,6 +53,9 @@ internal static partial class Program
                 if (suite is "All" or "Html") await RunHtmlAndIdentityAsync();
                 if (suite is "All" or "Identity") await RunIdentityModesAsync();
                 if (suite == "Interaction") await RunDragInteractionAsync();
+                if (suite == "AttachmentClicks") await RunAttachmentClicksAsync();
+                if (suite == "AttachmentEscape") await RunAttachmentClicksAsync(true);
+                if (suite == "CallerEntry") await RunCallerEntryAsync();
                 if (suite == "Chrome") await CheckPartialAdmission();
                 CheckRichText(); code = 0;
             }

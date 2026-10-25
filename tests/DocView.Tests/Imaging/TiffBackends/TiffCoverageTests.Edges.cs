@@ -111,7 +111,7 @@ public sealed partial class TiffCoverageTests
         finally { Directory.Delete(root, true); }
     }
 
-    private static void WriteEdgeFixture(string path, int width, int height, int bits, bool minisWhite, bool tiled, Func<int, int, int, byte> sample)
+    private static void WriteEdgeFixture(string path, int width, int height, int bits, bool minisWhite, bool tiled, Func<int, int, int, byte> sample, int orientation = 1)
     {
         int channels = bits == 24 ? 3 : 1, precision = bits == 24 ? 8 : bits;
         using var file = Tiff.Open(path, "w")!;
@@ -119,7 +119,7 @@ public sealed partial class TiffCoverageTests
         file.SetField(TiffTag.BITSPERSAMPLE, precision); file.SetField(TiffTag.SAMPLESPERPIXEL, channels);
         file.SetField(TiffTag.PHOTOMETRIC, channels == 3 ? Photometric.RGB : minisWhite ? Photometric.MINISWHITE : Photometric.MINISBLACK);
         file.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG); file.SetField(TiffTag.FILLORDER, FillOrder.MSB2LSB);
-        file.SetField(TiffTag.ORIENTATION, Orientation.TOPLEFT);
+        file.SetField(TiffTag.ORIENTATION, (Orientation)orientation);
         file.SetField(TiffTag.COMPRESSION, bits == 1 && !tiled ? Compression.CCITTFAX4 : tiled ? Compression.ADOBE_DEFLATE : Compression.PACKBITS);
         int blockWidth = tiled ? 16 : width, blockHeight = tiled ? 16 : 5;
         if (tiled) { file.SetField(TiffTag.TILEWIDTH, blockWidth); file.SetField(TiffTag.TILELENGTH, blockHeight); }

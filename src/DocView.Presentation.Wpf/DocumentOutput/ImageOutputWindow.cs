@@ -184,20 +184,30 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         DockPanel.SetDock(caption, Dock.Top); parent.Children.Add(caption);
         files.DisplayMemberPath = nameof(ImageOutputRow.AttachmentCaption); AutomationProperties.SetAutomationId(files, "Output.Attachments"); parent.Children.Add(files);
         files.AllowDrop = true;
-        Point start = default; ImageOutputRow? dragged = null; bool dragGesture = false;
+        Point start = default; ImageOutputRow? dragged = null, pressed = null; bool dragGesture = false;
         ImageOutputRow? RowAt(object? source)
         {
             var container = source is DependencyObject element ? ItemsControl.ContainerFromElement(files, element) as ListBoxItem : null;
             return container?.Content as ImageOutputRow;
         }
-        files.PreviewMouseLeftButtonDown += (_, args) => { start = args.GetPosition(files); dragged = RowAt(args.OriginalSource); dragGesture = false; };
-        files.PreviewMouseLeftButtonUp += (_, _) => { dragged = null; if (!dragGesture && files.SelectedItem is ImageOutputRow) tabs.SelectedIndex = 0; };
+        files.PreviewMouseLeftButtonDown += (_, args) =>
+        {
+            start = args.GetPosition(files); dragGesture = false;
+            pressed = args.ClickCount == 1 ? RowAt(files.InputHitTest(start)) : null; dragged = pressed;
+        };
+        files.PreviewMouseLeftButtonUp += (_, args) =>
+        {
+            var clicked = pressed; pressed = dragged = null;
+            if (model.CanEdit && !dragGesture && clicked is not null && model.Items.Contains(clicked) &&
+                ReferenceEquals(files.SelectedItem, clicked) && ReferenceEquals(RowAt(files.InputHitTest(args.GetPosition(files))), clicked))
+                tabs.SelectedIndex = 0;
+        };
         files.PreviewMouseMove += (_, args) =>
         {
             if (!model.CanEdit || dragged is null || args.LeftButton != MouseButtonState.Pressed) return;
             var point = args.GetPosition(files);
             if (Math.Abs(point.X - start.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(point.Y - start.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-            var row = dragged; dragged = null; dragGesture = true;
+            var row = dragged; pressed = dragged = null; dragGesture = true;
             DragDrop.DoDragDrop(files, new DataObject(typeof(ImageOutputRow), row), DragDropEffects.Move);
         };
         files.DragOver += (_, args) =>
