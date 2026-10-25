@@ -1,7 +1,15 @@
 # Archive replacement47 — source decision, agent A, 12.10.2026
 
-Status: **ADR decision required for all three native replacements**. New document,
-new rendition/copy and durable retained remainder are separate supported paths.
+Status, 25.10.2026: **user approved option B, explicit legacy-compatible non-atomic
+replacement for all three branches**, coordinator assignment `89c1e430`.
+[ADR0007](../../adr/0007-document-save-protocol.md) records the updated decision.
+Native `LegacyNonAtomicReplacementAvailable` is distinct from atomic capability;
+`AtomicReplacementAvailable=false`. Source implementation and targeted unit/worker
+checks do not establish actual native save acceptance: three-branch SQL/master/COM/file/reopen
+acceptance is **PENDING**. New document, new rendition/copy and durable retained
+remainder remain separate operations.
+
+Historical source review, 12.10.2026:
 Baseline d39c8cd35c4390089772b71376e85e2453d15c8a; coordinator assignment601acad2.
 Source inventory under docs/audits/agent-b-native-contracts-fax-2026-10-10/source
 was read, not installed or invoked. No DDL/options/permission changes or user writes.
@@ -30,7 +38,11 @@ type. SQL checks document/type/signatures and removes prior matching images insi
 its metadata transaction **before** replacement file publication. COMMIT precedes
 the external file helper here too. A later file error/unknown outcome can leave a
 partially changed form set. There is no original version token spanning the old
-set and publication. Current CheckAsync therefore refuses matching existing forms.
+set and publication. Before the 25.10 decision, CheckAsync refused matching existing
+forms. It now requires explicit typed full-set replacement inventory and validates
+every prior matching image revision, signatures and original main pointer with fresh
+bracketed reads. After RPC, prior IDs must be absent and exactly the new matching
+form image must be present; physical bytes remain independently verified.
 
 ## Retained page remainder
 
@@ -40,25 +52,38 @@ date, protected0, Main, format/pages; storage/printed-form fields omitted.
 Current BuildRemainder already preserves it. Reduced DocImageFileUpdate is not a
 substitute. First SavePart success and retained remainder have independent durable
 journal/artifact ownership. Second save requires its own explicit review/identity.
-It has the same uncovered concurrent-writer/file-commit window. Native replacement
-remains refused; the UI now says the first save succeeded and archived source was
-not replaced. Copy/discard is not claimed as replacement.
+It has the same uncovered concurrent-writer/file-commit window. The approved native
+second operation now uses this full matrix, with captured original Main/local date,
+its own durable second fence and exact independent recovery. Unknown second results
+retain companion ownership; native persistence independently refuses release before
+both first and second terminal evidence. Genuine observed pre-admission rejection
+uses a conditional private no-dispatch allocation fence, not a missing-journal guess.
+First success remains separate; copy/discard is not claimed as replacement.
 
-## Recommended decision and exact next edits
+## Approved decision and implementation boundary
 
-Recommend **explicit legacy-compatible replacement**, after coordinator amendment
-of ADR0007 to accept the actual original concurrency/partial-effect limitations.
+The user approved **explicit legacy-compatible replacement** on 25.10.2026;
+ADR0007 accepts the actual original concurrency/partial-effect limitations.
 Retain exact wire matrices, immutable capture, fresh rights/signatures/revision,
 one dispatch, durable journal, metadata **and actual file/pages** reconciliation,
 no retry on unknown, no schema or pseudo-CAS/session lock. Do not claim atomicity.
 
-Then narrowly implement SqlNativeDocumentSaveRepository ReplaceImage and existing
-PrintedForm branches; compose native second remainder through BuildRemainder;
+`SqlNativeDocumentSaveRepository` implements ReplaceImage and existing PrintedForm
+branches; native second remainder selects `BuildRemainder`, never reduced FileUpdate.
+Fresh image/property rights/signatures include internal-use kind101 and later
+document signatures (`SignedAt > image.ModifiedAt`) for every physically affected
+image. Existing signatures of unrelated images do not grant an invented whole-document
+physical-write prohibition. Main observations are carried in the durable intent and
+compared again in the repository's final pre-RPC check and exact content receipt.
+
+Required acceptance still must
 review exact old IDs/form/pages; retain first success if second fails; reconcile
 unknown results before a distinct user-requested attempt. B's imaging integrity
 evidence remains independent; A does not merge its branch.
 
-Until the ADR decision, these three refusals are **not task completion**. A
-disposable authorized native-write fixture and actual reopen are additional gates;
-user documents119/37315 were not changed. master.sp_CopyDocImage replication is
+The former ADR-decision gate is resolved. Disposable authorized native-write fixtures
+and actual reopen remain runtime evidence requirements, not refusal of the approved
+work; see current [A65 assignment](../../tasks/agent-a-document-save-65-2026-10-25.md).
+No actual native PASS is asserted by this decision. Historical review did not change
+user documents119/37315. master.sp_CopyDocImage replication is
 neither conditional replacement nor a substitute for the new-rendition command.

@@ -18,6 +18,8 @@ public sealed partial class DocumentSaveCoordinator
             return MissingJournal(operationId) with { Issue = DocumentSaveIssue.Denied };
         if (entry.Phase == DocumentSavePhase.Completed)
         {
+            await NotifyContentAsync(entry).ConfigureAwait(false);
+            await CompleteEditorAsync(entry).ConfigureAwait(false);
             // This is the original durable completion receipt, not a fresh read/file capability.
             // Cleanup can already have removed the private stage/evidence needed by ProbeAsync.
             // Only retry the outstanding owned cleanup; never repeat content or finalization.
@@ -51,6 +53,7 @@ public sealed partial class DocumentSaveCoordinator
                         Phase = DocumentSavePhase.ContentConfirmed,
                         Completed = probe!.Completed
                     }, recordDeadline.Token).ConfigureAwait(false);
+                await NotifyContentAsync(entry).ConfigureAwait(false);
                 if (entry.Completed != entry.Required)
                     return FromEntry(entry, DocumentSaveIssue.FinalizationIncomplete);
                 if (entry.Phase != DocumentSavePhase.Completed)
@@ -60,6 +63,7 @@ public sealed partial class DocumentSaveCoordinator
                     entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.Completed }, recordDeadline.Token).ConfigureAwait(false);
                 }
             }
+            await CompleteEditorAsync(entry).ConfigureAwait(false);
             (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
             return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
         }
@@ -74,6 +78,11 @@ public sealed partial class DocumentSaveCoordinator
     /// <summary>Releases original owners first, then durably removes the discovery obligation under the same journal identity.</summary>
     private async Task<(DocumentSaveJournalEntry Entry, bool CleanupRequired)> ReleaseAndRecordAsync(DocumentSaveJournalEntry entry)
     {
+        // Native editor adoption independently verifies the current physical artifact against this
+        // owned evidence. A transient failure must retain that evidence for explicit completion retry.
+        // Durable Completed remains authoritative; neither save dispatch nor finalization is repeated.
+        if (entry.Phase == DocumentSavePhase.Completed && editorCompletionFailures.Contains(entry.OperationId))
+            return (entry, entry.CleanupPending);
         if (!await ReleaseOwnedAsync(entry.OperationId).ConfigureAwait(false)) return (entry, true);
         if (!entry.CleanupPending) return (entry, false);
         try

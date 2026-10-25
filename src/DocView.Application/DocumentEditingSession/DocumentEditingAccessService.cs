@@ -63,6 +63,18 @@ public sealed class DocumentEditingAccessService(DocumentPropertyService propert
         return ReadCoreAsync(expected.Origin, expected.Image, expected.Properties, token);
     }
 
+    /// <summary>Reads a confirmed replacement's actual metadata before applying the normal fresh access policy.</summary>
+    internal async Task<DocumentEditingAccessCheck> ReadSavedReplacementAsync(DocumentEditingAccess previous,
+        DocumentSaveArtifact artifact, CancellationToken token)
+    {
+        var catalog = await content.ReadAsync(previous.Origin, previous.Image.DocumentId, token).ConfigureAwait(false);
+        var image = catalog?.Images.SingleOrDefault(image => image.DocumentId == previous.Image.DocumentId && image.ImageId == previous.Image.ImageId);
+        if (image is null || image.Pages != artifact.Pages || image.Bytes != artifact.Bytes ||
+            image.Format != (artifact.Format == EditingOutputFormat.Pdf ? "PDF" : "TIF"))
+            return new(DocumentEditingAvailability.Conflict);
+        return await ReadAsync(previous.Origin, image, token).ConfigureAwait(false);
+    }
+
     // Nonmutating inspection/render admission only. The session performs the full
     // fresh recheck after the inspection/render before publishing any new result.
     internal Task<DocumentEditingAccessCheck> RecheckForPreviewAsync(DocumentEditingAccess expected, CancellationToken token)

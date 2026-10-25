@@ -1,3 +1,5 @@
+using DocView.Domain;
+
 namespace DocView.Application;
 
 /// <summary>Current private-edit authority for a registered unarchived fax, distinct from archive metadata/write rights.</summary>
@@ -38,7 +40,12 @@ internal interface IDocumentEditingSourceAuthority
 internal sealed class ArchivedEditingSourceAuthority(DocumentEditingAccess access, DocumentEditingAccessService authorization)
     : IDocumentEditingSourceAuthority
 {
-    public DocumentEditingAccess ArchiveAccess { get; } = access ?? throw new ArgumentNullException(nameof(access));
+    public DocumentEditingAccess ArchiveAccess { get; private set; } = access ?? throw new ArgumentNullException(nameof(access));
+    internal Task<DocumentEditingAccessCheck> ReadSavedReplacementAsync(DocumentSaveArtifact artifact, CancellationToken token)
+        => authorization.ReadSavedReplacementAsync(ArchiveAccess, artifact, token);
+    internal void AdoptSavedReplacement(DocumentEditingAccess current) => ArchiveAccess = current;
+    internal Task<DocumentEditingAccessCheck> RecheckReviewedAsync(DocumentEditingAccess current, CancellationToken token)
+        => authorization.RecheckAsync(current, token);
     public AcquiredFaxDocumentSaveSource? Acquisition => null;
     public Task<IReadOnlyDictionary<int, int>> ReadThumbnailRotationsAsync(IReadOnlyList<int> pages, CancellationToken token)
         => authorization.ReadThumbnailRotationsAsync(ArchiveAccess, pages, token);

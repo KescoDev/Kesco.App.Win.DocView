@@ -12,7 +12,7 @@ internal static partial class SqlArchiveImageProcedure
     /// type zero, empty requisites, DateTime.Now and original main choice. The wrapper omits storage/printed
     /// parameters for zero and never sends scanDate. Caller captures the local date without truncating time
     /// and resolves an owned stage. No permission, execution, transaction, person update, audit assignment,
-    /// conditional replacement or successful receipt is provided. The unavailable native remainder stays gated.</remarks>
+    /// atomic replacement or successful receipt is provided. Native admission, durable intent and physical confirmation are separate.</remarks>
     internal static ImmutableArray<DatabaseProcedureParameter> BuildRemainder(int documentId, int imageId,
         bool isMain, DateTime capturedLocalDate, DocumentSaveStage stage, string basename)
     {

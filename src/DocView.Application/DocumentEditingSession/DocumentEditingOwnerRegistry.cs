@@ -12,13 +12,13 @@ public sealed record DocumentEditingOwnerKey(DocumentReadContext Origin, Documen
 public sealed class DocumentEditingOwner : IDocumentEditingDraftOwner
 {
     internal DocumentEditingSession Session { get; }
-    /// <summary>Original captured authority/revision, not proof of present access or a database save receipt.</summary>
-    public DocumentEditingOwnerKey Key { get; }
+    /// <summary>Current acknowledged archive baseline; possession never proves present access or permits a write.</summary>
+    public DocumentEditingOwnerKey Key => new(Session.Baseline.Origin, Session.Baseline.Image);
     /// <summary>Shared owner lifetime for borrowed visible render requests; presentation also links its own view lifetime.</summary>
     public CancellationToken Lifetime => Session.Lifetime;
     /// <summary>Stable private draft identity for exact B13 capture, without exposing graph/resource ownership.</summary>
     public Guid DraftId => Session.DraftId;
-    internal DocumentEditingOwner(DocumentEditingOwnerKey key, DocumentEditingSession session) { Key = key; Session = session; }
+    internal DocumentEditingOwner(DocumentEditingOwnerKey key, DocumentEditingSession session) { Session = session; }
     /// <summary>Runs a captured typed action through the shared permission-checking queue; caller observes completion.</summary>
     public Task<EditingRequestResult> ExecuteAsync(EditingRequest request, CancellationToken token) => Session.ExecuteAsync(request, token);
     /// <summary>Lends a latest-state stream; only its registration belongs to the requesting view.</summary>
@@ -84,7 +84,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                     throw new DocumentContentException("Установка штампа ещё выполняется или требует проверки результата. Редактор пока недоступен.");
                 if (owners.TryGetValue(key.Image.ImageId, out var existing))
                 {
-                    if (existing.Key != key) throw new DocumentContentException("Изображение уже открыто в редакторе для другой версии или области доступа. Разрешите существующий черновик.");
+                    if ((existing.Handle?.Key ?? existing.Key) != key) throw new DocumentContentException("Изображение уже открыто в редакторе для другой версии или области доступа. Разрешите существующий черновик.");
                     entry = existing; retiring = entry.Retiring?.Task;
                 }
                 else
@@ -117,6 +117,9 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                     token.ThrowIfCancellationRequested();
                     ObjectDisposedException.ThrowIf(Volatile.Read(ref closing) != 0 || disposed || entry.Retiring is not null ||
                         owners.GetValueOrDefault(key.Image.ImageId) != entry || session.Lifetime.IsCancellationRequested, this);
+                    if (!entry.OpenedKeys.Contains(key) && entry.OpenedKeys.Count >= 128)
+                        throw new DocumentContentException("Закройте старые окна редактора перед открытием нового.");
+                    entry.OpenedKeys.Add(key);
                     entry.Published = true; entry.Handle ??= new(key, session); return new(DocumentEditingAvailability.Available, entry.Handle);
                 }
                 finally { gate.Release(); }
@@ -141,7 +144,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
                 if (stampReservations.ContainsKey(key.Image.ImageId) || savePreparations.ContainsKey(key.Image.ImageId) ||
                     archiveMutationReservations.ContainsKey(key.Image.ImageId)) return new(EditingRequestOutcome.Busy);
                 if (!owners.TryGetValue(key.Image.ImageId, out entry)) return new(EditingRequestOutcome.Closed);
-                if (entry.Key != key) throw new DocumentContentException("Редактор принадлежит другой версии или области доступа.");
+                if (entry.Key != key && entry.Handle?.Key != key && !entry.OpenedKeys.Contains(key)) throw new DocumentContentException("Редактор принадлежит другой версии или области доступа.");
                 retiring = entry.Retiring?.Task;
                 if (retiring is null) entry.Retiring = new(TaskCreationOptions.RunContinuationsAsynchronously);
             }
@@ -211,6 +214,7 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
         {
             completion = entry.Retiring!;
             if (remove && owners.GetValueOrDefault(entry.Key.Image.ImageId) == entry) owners.Remove(entry.Key.Image.ImageId);
+            if (remove) foreach (var operation in savedTickets.Where(pair => ReferenceEquals(pair.Value.Entry, entry)).Select(pair => pair.Key).ToArray()) savedTickets.Remove(operation);
             entry.Retiring = null;
         }
         finally { gate.Release(); }
@@ -293,7 +297,8 @@ public sealed partial class DocumentEditingOwnerRegistry(DocumentEditingSessionF
     /// <summary>Owns one bounded creation task and its retirement publication; protected by the registry gate.</summary>
     private sealed class Entry(DocumentEditingOwnerKey key, CancellationToken lifetime)
     {
-        internal DocumentEditingOwnerKey Key { get; } = key;
+        internal DocumentEditingOwnerKey Key => Handle?.Key ?? key;
+        internal HashSet<DocumentEditingOwnerKey> OpenedKeys { get; } = [];
         internal CancellationTokenSource Lifetime { get; } = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         internal Task<DocumentEditingOpenResult>? Opening { get; set; }
         internal TaskCompletionSource? Retiring { get; set; }

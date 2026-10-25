@@ -51,6 +51,13 @@ internal sealed partial class DocumentEditorSurface
                 DesktopLanguagePresentation.Mark(group, HeaderedItemsControl.HeaderProperty); parent.Items.Add(group);
             }
         }
+        var saveCurrent = Local(ct => nativeSave!(editor, ct), () => Current() && editor.ArchiveKey is not null &&
+            nativeSave is not null && editor.CanEdit && editor.State?.Graph.IsDirty == true, finiteAction: false);
+        foreach (var parent in new[] { menu, rows })
+        {
+            var item = new MenuItem { Header = "Сохранить", Icon = CommandIcons.Create("Menu.Save"), Command = saveCurrent };
+            AutomationProperties.SetAutomationId(item, "Editor.Save"); parent.Items.Add(item);
+        }
         Output("Выгрузить", "Menu.DiskFolder", "Editor.Download", download);
         Output("Сохранить как новый документ", "Menu.Save", "Editor.NativeSave", saveAs);
         Output("Отправить по почте", "Menu.Email", "Editor.Mail", mail, transport: true);

@@ -157,7 +157,7 @@ public sealed partial class DocumentSaveRemainders
     /// <summary>Preserves the original submitted token and full reviewed source revision across renewed working leases.</summary>
     private static bool SameSecondCapture(DocumentSaveRemainderSecondCapture x, DocumentSaveRemainderSecondCapture y) =>
         x.OperationId == y.OperationId && x.Artifact == y.Artifact && x.Baseline.Origin == y.Baseline.Origin &&
-        x.Baseline.Image == y.Baseline.Image && x.Baseline.Properties.HasSameRevision(y.Baseline.Properties);
+        x.Baseline.Image == y.Baseline.Image && x.NativeParameters == y.NativeParameters && x.Baseline.Properties.HasSameRevision(y.Baseline.Properties);
     /// <summary>Compares exact closed actual responses without immutable-array reference equality.</summary>
     private static bool SameRejection(DocumentSaveResult x, DocumentSaveResult y) =>
         x.OperationId == y.OperationId && x.Outcome == y.Outcome && x.Phase == y.Phase && x.Identities == y.Identities &&

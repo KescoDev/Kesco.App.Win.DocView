@@ -2,6 +2,7 @@ using System.ComponentModel;
 using DocView.Application;
 using DocView.Domain;
 using Microsoft.Extensions.Logging;
+using System.Text.Json.Serialization;
 
 namespace DocView.Presentation.Core;
 
@@ -33,6 +34,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     private CancellationTokenSource? active;
     private Task? shutdown;
     private bool closing, submitted;
+    private Func<bool>? isLocalSourceCurrent;
 
     /// <summary>Captures one existing-target action without IO; a valid local registration transfers to this owner.</summary>
     public DocumentRenditionSaveViewModel(DocumentSaveRequest captured, DocumentSaveBackend backend,
@@ -73,6 +75,18 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
     public DocumentSaveRequest Captured { get; private set; }
     /// <summary>Reviewed borrowed acquisition request; only the outer source owner may submit it and release its registration.</summary>
     public DocumentSaveRequest? CapturedRequest { get; private set; }
+    /// <summary>Optional exact caller-revision guard for a transferred local import; no archive authority or persistence capability.</summary>
+    [JsonIgnore]
+    public Func<bool>? IsLocalSourceCurrent
+    {
+        private get => isLocalSourceCurrent;
+        init
+        {
+            if (value is not null && (Captured.Source is not LocalDocumentSaveSource || sourceRegistration is null || captureOnly))
+                throw new ArgumentException("Local revision guard requires an owned local import.");
+            isLocalSourceCurrent = value;
+        }
+    }
     /// <summary>Explicit original-storage choice for a new image; null preserves the original RPC default. Frozen before admission.</summary>
     public int? OriginalStorageId
     {
@@ -124,6 +138,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
         Set(DocumentSaveDialogState.Reviewing, "Проверка условий сохранения…");
         try
         {
+            RequireLocalSourceCurrent();
             var candidate = Captured with { Confirmations = [] };
             var first = await admission.CheckAsync(candidate, request.Token);
             candidate = candidate with { Confirmations = first.RequiredConfirmations };
@@ -143,7 +158,7 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
             if (current.Backend != backend || current.Check(candidate) != DocumentSaveIssue.None ||
                 !current.RequiredConfirmations.SequenceEqual(candidate.Confirmations))
             { Set(DocumentSaveDialogState.Editing, "Условия изменились. Заново откройте сохранение изображения."); return; }
-            request.Token.ThrowIfCancellationRequested(); candidate.Validate();
+            request.Token.ThrowIfCancellationRequested(); RequireLocalSourceCurrent(); candidate.Validate();
             if (captureOnly)
             {
                 CapturedRequest = candidate; submitted = true;
@@ -155,6 +170,8 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
         }
         catch (OperationCanceledException)
         { if (submitted) Unknown(); else Set(DocumentSaveDialogState.Editing, "Сохранение отменено."); }
+        catch (DocumentSaveOperationException error) when (!submitted && error.Issue == DocumentSaveIssue.Conflict)
+        { Set(DocumentSaveDialogState.Editing, "Редакция изображения изменилась. Закройте форму и повторите сохранение из редактора."); }
         catch (Exception error)
         { Failure(error); if (submitted) Unknown(); else Set(DocumentSaveDialogState.Editing, "Не удалось проверить условия сохранения."); }
         finally
@@ -162,6 +179,12 @@ public sealed class DocumentRenditionSaveViewModel : INotifyPropertyChanged, IAs
             try { if (submitted) { sourceRegistration?.Dispose(); sourceRegistration = null; } }
             finally { active = null; Changed(); }
         }
+    }
+
+    private void RequireLocalSourceCurrent()
+    {
+        if (IsLocalSourceCurrent is { } current && !current())
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
 
     private async Task RecoverAsync(CancellationToken token)

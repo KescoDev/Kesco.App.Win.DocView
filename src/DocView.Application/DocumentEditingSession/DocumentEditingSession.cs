@@ -18,14 +18,14 @@ namespace DocView.Application;
 /// prevents mutation; after apply the actual Applied result survives cancellation/cleanup trouble.
 /// Dispose closes admission, cancels dependencies, completes all accepted requests and drains the consumer
 /// before disposing leases. Artifact adapters must have finite cancellation/cleanup contracts.
-/// There is intentionally no save/reset-dirty API until B13 supplies a confirmed content receipt.</remarks>
+/// Checkpoint adoption requires a registry-minted exact preparation and independently verified native completion.</remarks>
 public sealed partial class DocumentEditingSession : IAsyncDisposable
 {
     /// <summary>Maximum retained initial/imported artifacts, including references in both history branches.</summary>
     public const int MaximumArtifacts = 16;
     /// <summary>Maximum waiting operations; one additional operation can be executing.</summary>
     public const int QueueCapacity = 8;
-    private readonly DocumentEditingAccess? access;
+    private DocumentEditingAccess? access;
     private readonly IDocumentEditingSourceAuthority sourceAuthority;
     private readonly IEditingArtifactProvider provider;
     private readonly IEditingArtifactRenderer renderer;
@@ -193,6 +193,13 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
         {
             pending.Token.ThrowIfCancellationRequested();
             if (pending.Request is ReadEditingState) { outcome = "Unchanged"; return new(EditingRequestOutcome.Unchanged, Capture()); }
+            if (pending.Request is BeginRemainderReplacementFence beginFence) return await BeginRemainderFenceAsync(beginFence, pending.Token).ConfigureAwait(false);
+            if (pending.Request is EndRemainderReplacementFence endFence) return await EndRemainderFenceAsync(endFence, pending.Token).ConfigureAwait(false);
+            if (remainderFence is not null && pending.Request is not (RenderEditingPage or PrepareEditingThumbnails or RevalidateEditing))
+                return new(EditingRequestOutcome.Busy, Capture(), "Сохранение остатка ещё выполняется. Черновик сохранён.");
+            if (remainderSourceStale && pending.Request is not (RenderEditingPage or PrepareEditingThumbnails or CloseEditingOwner))
+                return new(EditingRequestOutcome.Unavailable, Capture(), "Исходное изображение заменено или требует проверки. Черновик сохранён.");
+            if (pending.Request is AdoptSavedArchiveBaseline saved) return await AdoptSavedArchiveBaselineAsync(saved, pending.Token).ConfigureAwait(false);
             if (pending.Request is IEditingRevisionRequest { ExpectedRevision: < 0 }) throw new ArgumentException("Invalid editing revision.");
             if (pending.Request is IEditingRevisionRequest requested && requested.ExpectedRevision != graph.Revision)
             { outcome = "StateChanged"; return new(EditingRequestOutcome.StateChanged, Capture()); }
@@ -223,7 +230,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 outcome = "ThumbnailPrepared"; return new(EditingRequestOutcome.Unchanged, Capture());
             }
             bool thumbnail = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Thumbnail };
-            if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { thumbnailRotations.Clear(); renditionCache.RemoveThumbnails(renditionOwner); }
+            if (pending.Request is RevalidateEditing { RefreshThumbnails: true }) { if (!savedSourceRotationsFrozen) thumbnailRotations.Clear(); renditionCache.RemoveThumbnails(renditionOwner); }
             bool previewRead = pending.Request is RenderEditingPage { Purpose: DocumentRenderPurpose.Page };
             var check = thumbnail || previewRead && access is not null ? availability : previewRead
                 ? await sourceAuthority.RecheckForPreviewAsync(pending.Token).ConfigureAwait(false)
@@ -237,7 +244,7 @@ public sealed partial class DocumentEditingSession : IAsyncDisposable
                 return new(EditingRequestOutcome.Unavailable, Capture(), AvailabilityMessage());
             }
             bool applied;
-            if(pending.Request is RevalidateEditing { RefreshThumbnails: true } && access is not null)
+            if(pending.Request is RevalidateEditing { RefreshThumbnails: true } && access is not null && !savedSourceRotationsFrozen)
                 InstallDisplayRotations(await sourceAuthority.ReadDisplayRotationsAsync(pending.Token).ConfigureAwait(false));
             if (pending.Request is ReadEditingStampCrop stampCrop)
             {

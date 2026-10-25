@@ -25,7 +25,7 @@ internal sealed class HostedEditorViewLifetime(DocumentEditingViewLease view) : 
 {
     public IDocumentEditingDraftOwner DraftOwner => view.DraftOwner;
     public DocumentEditingSubscription Subscription => view.Subscription;
-    public DocumentEditingOwnerKey? ArchiveKey => view.ArchiveKey;
+    public DocumentEditingOwnerKey? ArchiveKey => view.DraftOwner is DocumentEditingOwner owner ? owner.Key : view.ArchiveKey;
     public AcquiredFaxDocumentSaveSource? Acquisition => view.Acquisition;
     public bool IsReleased => view.IsReleased;
     public Task<EditingHostDecision> PrepareLeaveAsync(EditingLeaveReason reason, CancellationToken token) => view.PrepareLeaveAsync(reason, token);

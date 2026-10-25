@@ -2,7 +2,7 @@ using DocView.Domain;
 
 namespace DocView.Application;
 
-/// <summary>Fresh source review for a distinct stand-only remainder replacement, separate from the first saved document.</summary>
+/// <summary>Fresh source review for a distinct remainder replacement, separate from the first saved document.</summary>
 /// <remarks>Private current/source facts remain UI review data, never operational log content or server authority.
 /// ChangedRequisites calls for explicit review; preparation still lends only the owner's exact pinned request.</remarks>
 public sealed record DocumentSaveRemainderReplacementReview(DocumentSaveRemainder Remainder,
@@ -12,19 +12,21 @@ public sealed record DocumentSaveRemainderReplacementReview(DocumentSaveRemainde
     public override string ToString() => nameof(DocumentSaveRemainderReplacementReview);
 }
 
-/// <summary>Original-image review, one second submit and exact recovery for an explicitly isolated stand archive.</summary>
-/// <remarks>Created only by StandDocumentSaveRuntime after coordinator construction. Native/local source writes
-/// remain unavailable: this cannot select the reduced native RPC instead of the full remainder matrix.
+/// <summary>Original-image review, one second submit and exact recovery in the captured backend namespace.</summary>
+/// <remarks>Native captures the original main flag and local timestamp for the full remainder RPC;
+/// it cannot silently select the reduced ordinary-image file update. A local path grants no archive authority.
 /// Fresh access requires the original exact image revision; a changed document gets a new immutable review.
-/// Root's actual registry reserves absence of an editor(DIV-130) through the observed write outcome.
+/// The registry reserves the unchanged captured editor or its atomic absence through the observed write outcome;
+/// a retained live graph is never closed or checkpointed by this subset replacement.
 /// One decision gate/five-minute deadline is shared with remainder discard/copy; no automatic second retry,
 /// source checkpoint, acquisition cleanup or first-save resubmission. Cancellation after submit keeps exact
 /// reconciliation ownership. The caller owns awaited tasks; the runtime owns/drains coordinator and remainder services.</remarks>
-public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext origin, DocumentSaveRemainders remainders,
+public sealed class DocumentSaveRemainderReplacement(DocumentReadContext origin, DocumentSaveRemainders remainders,
     DocumentEditingAccessService access, IDocumentSaveAdmission admission, DocumentSaveCoordinator saves,
-    DocumentEditingOwnerRegistry editingOwners)
+    DocumentEditingOwnerRegistry editingOwners, IDocumentContentReader? content = null)
 {
-    private readonly SimulatorDocumentContext context = origin ?? throw new ArgumentNullException(nameof(origin));
+    private readonly DocumentReadContext context = origin ?? throw new ArgumentNullException(nameof(origin));
+    private readonly DocumentSaveBackend backend = origin is SimulatorDocumentContext ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive;
     private readonly DocumentSaveRemainders ownership = remainders ?? throw new ArgumentNullException(nameof(remainders));
     private readonly DocumentEditingAccessService currentAccess = access ?? throw new ArgumentNullException(nameof(access));
     private readonly IDocumentSaveAdmission targetAdmission = admission ?? throw new ArgumentNullException(nameof(admission));
@@ -35,11 +37,21 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     public async Task<DocumentSaveRemainderReplacementReview> ReviewAsync(Guid firstOperationId, CancellationToken token)
     {
         var remainder = await ownership.ReadConfirmedAsync(firstOperationId, token).ConfigureAwait(false);
-        if (remainder.Backend != DocumentSaveBackend.SimulatorArchive || remainder.Source.Baseline.Origin != context)
+        if (remainder.Backend != backend || remainder.Source.Baseline.Origin != context)
             throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var checkedAccess = await currentAccess.ReadAsync(context, remainder.Source.Baseline.Image, token).ConfigureAwait(false);
         var current = Available(checkedAccess);
-        var request = await ownership.CaptureReplacementAsync(firstOperationId, current, token).ConfigureAwait(false);
+        NativeRemainderParameters? native = null;
+        if (backend == DocumentSaveBackend.NativeArchive)
+        {
+            if (content is null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+            var images = await content.ReadAsync(context, current.Image.DocumentId, token).ConfigureAwait(false);
+            if (images is null || images.Images.SingleOrDefault(image => image.ImageId == current.Image.ImageId) != current.Image)
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            _ = Available(await currentAccess.RecheckAsync(current, token).ConfigureAwait(false));
+            native = new(images.MainImageId == current.Image.ImageId, DateTime.Now);
+        }
+        var request = await ownership.CaptureReplacementAsync(firstOperationId, current, token, native).ConfigureAwait(false);
         await CheckAdmissionAsync(request, token).ConfigureAwait(false);
         return new(remainder, request, !remainder.Source.Baseline.Properties.HasSameRevision(current.Properties));
     }
@@ -57,18 +69,34 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
         ArgumentNullException.ThrowIfNull(review); review.Request.Validate();
         if (review.Request.Source is not PreparedRemainderDocumentSaveSource source ||
             source.FirstOperationId != review.Remainder.FirstOperationId || source.Baseline.Origin != context ||
-            review.Remainder.Backend != DocumentSaveBackend.SimulatorArchive)
+            review.Remainder.Backend != backend)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return ownership.RunReplacementAsync(source.FirstOperationId, async ct =>
         {
-            await using var reservation = await owners.ReserveRemainderReplacementAsync(source.Baseline, ct).ConfigureAwait(false);
-            _ = Available(await currentAccess.RecheckAsync(source.Baseline, ct).ConfigureAwait(false));
-            await CheckAdmissionAsync(review.Request, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
-            await ownership.MarkReplacementSubmittedAsync(review.Request, ct).ConfigureAwait(false);
-            var result = await coordinator.SubmitAsync(review.Request, ct).ConfigureAwait(false);
-            ValidateResult(review.Request, result);
-            await ownership.ObserveReplacementResultAsync(review.Request, result, ct).ConfigureAwait(false);
-            return result;
+            await using var reservation = await owners.ReserveCapturedRemainderReplacementAsync(review.Remainder.Source, source.Baseline, ct).ConfigureAwait(false);
+            var disposition = EditingRemainderReplacementOutcome.ProvenNoWrite;
+            try
+            {
+                _ = Available(await currentAccess.RecheckAsync(source.Baseline, ct).ConfigureAwait(false));
+                await CheckAdmissionAsync(review.Request, ct).ConfigureAwait(false); ct.ThrowIfCancellationRequested();
+                await ownership.MarkReplacementSubmittedAsync(review.Request, ct).ConfigureAwait(false);
+                // From this point an interrupted coordinator observation cannot prove that source bytes stayed unchanged.
+                disposition = EditingRemainderReplacementOutcome.OutcomeUnknown;
+                var result = await coordinator.SubmitAsync(review.Request, ct).ConfigureAwait(false);
+                ValidateResult(review.Request, result);
+                disposition = result.Phase is DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed
+                    ? EditingRemainderReplacementOutcome.ContentConfirmed
+                    : result.Phase == DocumentSavePhase.Aborted || result.Phase == DocumentSavePhase.Accepted &&
+                        result.Outcome is DocumentSaveOutcome.Rejected or DocumentSaveOutcome.NotStarted
+                        ? EditingRemainderReplacementOutcome.ProvenNoWrite : EditingRemainderReplacementOutcome.OutcomeUnknown;
+                await ownership.ObserveReplacementResultAsync(review.Request, result, ct).ConfigureAwait(false);
+                return result;
+            }
+            finally
+            {
+                // Caller cancellation cannot discard a physical confirmation or release a live source as editable.
+                await reservation.FinishAsync(disposition, CancellationToken.None).ConfigureAwait(false);
+            }
         }, token);
     }
 
@@ -91,7 +119,7 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     private async Task CheckAdmissionAsync(DocumentSaveRequest request, CancellationToken token)
     {
         var result = await targetAdmission.CheckAsync(request, token).ConfigureAwait(false);
-        if (result.Backend != DocumentSaveBackend.SimulatorArchive)
+        if (result.Backend != backend)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         var issue = result.Check(request);
         if (issue != DocumentSaveIssue.None || !result.RequiredConfirmations.IsEmpty)
@@ -107,7 +135,9 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     /// <summary>Checks actual second result identity/provenance; a returned ID alone can never clear the remainder.</summary>
     private static void ValidateResult(DocumentSaveRequest request, DocumentSaveResult result)
     {
-        if (result.OperationId != request.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive || result.Required != request.Required ||
+        if (result.OperationId != request.OperationId || result.Backend != BackendFor(request.Source.CapturedEditingBaseline()!.Origin) || result.Required != request.Required ||
+            result.Phase is DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed &&
+                (result.Identities?.DocumentId != request.Intent.DocumentId || result.Identities?.ImageId != request.Intent.ImageId) ||
             result.IsComplete && (result.Issue != DocumentSaveIssue.None || result.Completed != result.Required ||
                 result.Identities?.DocumentId != request.Intent.DocumentId || result.Identities?.ImageId != request.Intent.ImageId))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
@@ -116,10 +146,12 @@ public sealed class DocumentSaveRemainderReplacement(SimulatorDocumentContext or
     /// <summary>Checks observation-only restart capture, including actual saved targets, without manufacturing an executable request.</summary>
     private static void ValidateRecoveredResult(DocumentSaveRemainderSecondCapture capture, DocumentSaveResult result)
     {
-        if (result.OperationId != capture.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+        if (result.OperationId != capture.OperationId || result.Backend != capture.Backend ||
             result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons || result.IsComplete &&
             (result.Issue != DocumentSaveIssue.None || result.Completed != result.Required ||
              result.Identities?.DocumentId != capture.Baseline.Image.DocumentId || result.Identities?.ImageId != capture.Baseline.Image.ImageId))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
     }
+    private static DocumentSaveBackend BackendFor(DocumentReadContext origin) => origin is SimulatorDocumentContext
+        ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive;
 }

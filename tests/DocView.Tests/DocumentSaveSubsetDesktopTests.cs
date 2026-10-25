@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DocView.Tests;
 
 /// <summary>Portable subset composition checks, with real Application graph/preparation/copy ownership and deterministic dependency faults.</summary>
-public sealed class DocumentSaveSubsetDesktopTests
+public sealed partial class DocumentSaveSubsetDesktopTests
 {
     [Fact]
     public async Task NativeWorkerJournalPreservesFailedCopyIntentAcrossRestartWithoutReplayingOrPollutingSaveInventory()
@@ -617,11 +617,12 @@ public sealed class DocumentSaveSubsetDesktopTests
             Preparation = new(Data, Data, NullLogger<DocumentSavePreparation>.Instance, Registry, Remainders);
         }
         internal static async Task<PreparedSubset> OpenAsync(bool stand = false, bool releasePreparation = true, bool retainRemainder = true,
-            IDocumentSaveRemainderPersistence? persistence = null)
+            IDocumentSaveRemainderPersistence? persistence = null, bool dirtySource = false)
         {
             var fixture = new PreparedSubset(stand, persistence);
             var opened = await fixture.Registry.GetOrOpenAsync(new(fixture.Origin, fixture.Data.Image), default);
             var owner = opened.Owner!; var graph = (await owner.ExecuteAsync(new ReadEditingState(), default)).State!.Graph;
+            if (dirtySource) graph = (await owner.ExecuteAsync(new RotateEditingPages([graph.Pages[0].Id], 1), default)).State!.Graph;
             var access = new DocumentEditingAccessService(DocumentPropertyServiceTests.Service(fixture.Data.Properties), fixture.Data.Content,
                 NullLogger<DocumentEditingAccessService>.Instance);
             var baseline = (await access.ReadAsync(fixture.Origin, fixture.Data.Image, default)).Access!;
@@ -648,7 +649,8 @@ public sealed class DocumentSaveSubsetDesktopTests
     private sealed class Journal : IDocumentSaveJournal
     {
         internal DocumentSaveJournalEntry? Entry;
-        public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(Entry);
+        internal Func<Guid, DocumentSaveJournalEntry?>? ReadOverride;
+        public Task<DocumentSaveJournalEntry?> ReadAsync(Guid operationId, CancellationToken token) => Task.FromResult(ReadOverride is null ? Entry : ReadOverride(operationId));
         public Task<ImmutableArray<DocumentSaveJournalEntry>> ReadPendingAsync(int limit, CancellationToken token) => throw new NotSupportedException();
         public Task WriteAsync(DocumentSaveJournalEntry entry, long? expectedRevision, CancellationToken token) => throw new NotSupportedException();
     }

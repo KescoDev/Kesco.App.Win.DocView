@@ -10,15 +10,50 @@ public sealed record EditingDocumentSaveSource(Guid DraftId, long GraphRevision,
 /// <summary>Explicit registered client file; choosing it grants no archive authority or permission to delete it.</summary>
 public sealed record LocalDocumentSaveSource(EditingImportSelection Selection) : DocumentSaveSource;
 
-/// <summary>Borrowed immutable remainder artifact for a distinct stand-only conditional second save.</summary>
+/// <summary>Borrowed immutable remainder artifact for a distinct explicitly reviewed second save.</summary>
 /// <remarks>Only the actual remainder owner can lend the file to its pinned request. These scalar fields
-/// grant no lease, native RPC, source cleanup or checkpoint authority; native/local replacement is rejected.</remarks>
+/// grant no lease, dispatch, source cleanup or checkpoint authority. Native uses its separate full legacy RPC.</remarks>
 public sealed record PreparedRemainderDocumentSaveSource(Guid FirstOperationId, DocumentSaveArtifact Artifact,
     DocumentEditingAccess Baseline) : DocumentSaveSource
 {
+    /// <summary>Captured original main flag and local timestamp for the distinct legacy full remainder RPC.</summary>
+    public NativeRemainderParameters? NativeParameters { get; init; }
     /// <summary>Keeps source metadata and integrity fingerprints out of incidental diagnostics.</summary>
     public override string ToString() => nameof(PreparedRemainderDocumentSaveSource);
 }
+
+/// <summary>Legacy remainder wire facts; local time intentionally preserves the original time of day.</summary>
+public sealed record NativeRemainderParameters(bool IsMain, DateTime CapturedLocalDate);
+
+/// <summary>Explicit observed main pointer, including a genuinely absent pointer.</summary>
+public sealed record DocumentSaveExpectedMain(int? ImageId);
+
+/// <summary>Confirmed identities for idempotent RAM invalidation, separate from draft checkpoint or metadata completion.</summary>
+public sealed record DocumentSaveContentChange(Guid OperationId, DocumentSaveBackend Backend, DocumentSaveMode Mode,
+    DocumentSaveIdentities Identities, ImmutableArray<int> ReplacedPrintedImageIds);
+
+/// <summary>Awaited finite RAM-only invalidation after physical confirmation, including partial completion.</summary>
+/// <remarks>No SQL, dispatch, dirty-state mutation or source cleanup. Must be idempotent: explicit readonly recovery
+/// repeats notification after failure or restart, including durable Completed receipts whose stage is already released.</remarks>
+public interface IDocumentSaveContentObserver
+{
+    /// <summary>Invalidates affected source/view/thumbnail snapshots without checkpointing an editor.</summary>
+    Task InvalidateAsync(DocumentSaveContentChange change, CancellationToken token);
+}
+
+/// <summary>Exact in-memory editor completion after durable save completion, separate from RAM invalidation.</summary>
+/// <remarks>The owner must require its actual preparation ticket, native exact replacement, full-page selection,
+/// exact artifact and source revision plus fresh authorized canonical access. It independently rereads its trusted
+/// journal and matches the actual Completed record; scalar arguments alone grant no adoption authority. Missing/consumed tickets are no-ops.
+/// Recovery may repeat this hook; it never reconstructs source authority or clears later dirty edits.</remarks>
+public interface IDocumentSaveEditorCompletion
+{
+    /// <summary>Adopts only the ticket's saved revision before preparation ownership is released.</summary>
+    Task CompleteAsync(DocumentSaveJournalEntry completed, CancellationToken token);
+}
+
+/// <summary>Whole prior printed-form image set captured at review, including main-image identity.</summary>
+public sealed record PrintedReplacementInventory(int? MainImageId, ImmutableArray<DocumentImageMetadata> Images);
 
 /// <summary>Neutral captured source-baseline mapping for save admission/allocation, without reopening an editor or granting file access.</summary>
 public static class DocumentSaveSources
@@ -53,6 +88,8 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
     DocumentSaveSource Source, DocumentSaveIntent Intent, DocumentSaveSelection Selection, ImmutableArray<DocumentSaveLink> Links,
     DocumentSaveFax? Fax, ImmutableArray<DocumentPropertyIssue> Confirmations)
 {
+    /// <summary>Explicit replacement review; absent inventory grants only a new printed-form insert.</summary>
+    public PrintedReplacementInventory? PrintedReplacementInventory { get; init; }
     /// <summary>Optional exact acquisition digest persisted in the existing journal before dispatch; not a permission token.</summary>
     public string? AcquisitionFingerprint { get; init; }
     /// <summary>Optional bounded protected capture for original-owner restart; never plaintext source names or contents.</summary>
@@ -74,6 +111,12 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
             throw new ArgumentException("Invalid protected acquisition capture.");
         ArgumentNullException.ThrowIfNull(Selection); Selection.Validate();
         PostSave?.Validate();
+        if (PrintedReplacementInventory is { } prior &&
+            (Intent.Mode != DocumentSaveMode.PrintedForm || prior.Images.IsDefaultOrEmpty || prior.Images.Length > 10000 ||
+             prior.MainImageId is <= 0 || prior.Images.Any(image => image is null || image.ImageId <= 0 ||
+                 image.DocumentId != Intent.DocumentId || image.PrintedFormId != Intent.PrintedFormId) ||
+             prior.Images.Select(image => image.ImageId).Distinct().Count() != prior.Images.Length))
+            throw new ArgumentException("Invalid printed replacement inventory.");
         if (Selection.RetainPageRemainder && (Source is not EditingDocumentSaveSource ||
             Intent.Mode is DocumentSaveMode.ReplaceImage or DocumentSaveMode.CopyImage))
             throw new ArgumentException("This save route cannot own a page remainder.");
@@ -123,9 +166,12 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
                 if (Intent.Mode == DocumentSaveMode.ReplaceImage) throw new ArgumentException("Replacement needs a full captured archive baseline.");
                 break;
             case PreparedRemainderDocumentSaveSource prepared when prepared.FirstOperationId != Guid.Empty &&
-                prepared.FirstOperationId != OperationId && prepared.Baseline is { Origin: SimulatorDocumentContext, Image: not null, Properties: not null } baseline:
+                prepared.FirstOperationId != OperationId && prepared.Baseline is { Origin: not null, Image: not null, Properties: not null } baseline:
                 ArgumentNullException.ThrowIfNull(prepared.Artifact);
                 prepared.Artifact.Validate();
+                if (baseline.Origin is SimulatorDocumentContext ? prepared.NativeParameters is not null :
+                    prepared.NativeParameters is not { CapturedLocalDate.Kind: not DateTimeKind.Utc, CapturedLocalDate.Year: >= 1753 })
+                    throw new ArgumentException("Invalid remainder protocol facts.");
                 if (Intent.Mode != DocumentSaveMode.ReplaceImage || DestinationOrigin != baseline.Origin ||
                     baseline.Properties.ActorId != ActorId || baseline.Image.DocumentId != Intent.DocumentId ||
                     baseline.Image.ImageId != Intent.ImageId || baseline.Properties.DocumentId != baseline.Image.DocumentId ||
@@ -143,13 +189,18 @@ public sealed record DocumentSaveRequest(Guid OperationId, int ActorId, Document
 public sealed record DocumentSaveAdmission(DocumentSaveIssue Issue, bool ServerFileAvailable, bool AtomicReplacementAvailable,
     ImmutableArray<DocumentPropertyIssue> RequiredConfirmations, DocumentSaveBackend Backend)
 {
+    /// <summary>Explicit legacy overwrite capability; fresh client checks are not server atomic CAS.</summary>
+    public bool LegacyNonAtomicReplacementAvailable { get; init; }
+    /// <summary>Fresh native replacement observation, compared again before dispatch and during content confirmation.</summary>
+    public DocumentSaveExpectedMain? ReplacementMain { get; init; }
     /// <summary>Checks the explicit capabilities and confirmations for exactly the reviewed immutable request.</summary>
     public DocumentSaveIssue Check(DocumentSaveRequest request)
     {
         if (!Enum.IsDefined(Issue) || !Enum.IsDefined(Backend) || RequiredConfirmations.IsDefault || RequiredConfirmations.Any(x => !Enum.IsDefined(x)))
             throw new InvalidDataException("Invalid save admission.");
         if (Issue != DocumentSaveIssue.None) return Issue;
-        if (!ServerFileAvailable || request.Intent.Mode == DocumentSaveMode.ReplaceImage && !AtomicReplacementAvailable)
+        if (!ServerFileAvailable || (request.Intent.Mode == DocumentSaveMode.ReplaceImage || request.PrintedReplacementInventory is not null) &&
+            !AtomicReplacementAvailable && !(Backend == DocumentSaveBackend.NativeArchive && LegacyNonAtomicReplacementAvailable))
             return DocumentSaveIssue.CapabilityUnavailable;
         return RequiredConfirmations.All(request.Confirmations.Contains) ? DocumentSaveIssue.None : DocumentSaveIssue.ReviewRequired;
     }
@@ -209,6 +260,12 @@ public sealed record DocumentSaveJournalEntry(Guid OperationId, long Revision, i
     DocumentSaveArtifact? Artifact, Guid? StageToken, DocumentSaveIdentities? Identities,
     DocumentSaveRequiredSteps Required, DocumentSaveRequiredSteps Completed)
 {
+    /// <summary>Non-PII prior printed IDs whose absence must be independently observed after replacement.</summary>
+    public ImmutableArray<int> ReplacedPrintedImageIds { get; init; } = [];
+    /// <summary>Durable private allocation fence published only from an actual observed pre-admission rejection.</summary>
+    public bool NoDispatchRejection { get; init; }
+    /// <summary>Exact native ordinary/remainder main pointer; absent on older journals.</summary>
+    public DocumentSaveExpectedMain? ReplacementMain { get; init; }
     /// <summary>Immutable private acquisition correlation; absent on historical/non-acquisition operations.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? AcquisitionFingerprint { get; init; }
@@ -259,12 +316,15 @@ public sealed record DocumentSaveProbe(DocumentSaveIdentities Identities, int Ar
 
 /// <summary>Original nontransactional archive-file boundary and exact-identity recovery.</summary>
 /// <remarks>SQL adapter uses DataAccess INonTransactionalDatabaseExecutor once, without outer transaction/retry.
-/// master/native implementation and atomic replacement must be proven before admission. Simulator is explicit.
+/// Native advertises its explicit legacy non-atomic replacement separately from simulator atomic capability.
 /// All operations own finite dependency deadlines; cancellation/error after dispatch never proves no effects.</remarks>
 public interface IDocumentSaveServer
 {
     /// <summary>Dispatches exactly once after durable intent; result IDs still require an authorized physical probe.</summary>
     Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage, CancellationToken token);
+    /// <summary>Carries durable intent facts to the final provider check; existing non-native adapters retain their original dispatch.</summary>
+    Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        DocumentSaveJournalEntry expected, CancellationToken token) => DispatchAsync(request, stage, token);
     /// <summary>Probes only known IDs with exact staged-content evidence; never searches by title, date or similar size.</summary>
     /// <remarks>Completed bits require exact confirmed completion evidence, never inference from the presence
     /// of arbitrary persons/links/fax rows. Restart without the private candidate requires a separately reviewed

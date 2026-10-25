@@ -50,9 +50,13 @@ public enum DocumentSaveRemainderPersistenceState
 /// <summary>Durably pinned second identity/source/artifact; restart may reconcile it but can never resubmit it.</summary>
 public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, DocumentSaveArtifact Artifact, DocumentEditingAccess Baseline)
 {
+    /// <summary>Original native full-RPC facts, retained for exact recovery without granting replay.</summary>
+    public NativeRemainderParameters? NativeParameters { get; init; }
+    /// <summary>Backend follows the real captured namespace; native never impersonates a simulator.</summary>
+    public DocumentSaveBackend Backend => Baseline.Origin is SimulatorDocumentContext ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive;
     /// <summary>Actual coordinator rejection observed before acceptance; missing journal or guessed absence cannot populate it.</summary>
     public DocumentSaveResult? PreAdmissionRejection { get; init; }
-    /// <summary>Checks a distinct stand replacement barrier against immutable first-source/content facts; renewed lease tokens are allowed.</summary>
+    /// <summary>Checks a distinct replacement barrier against immutable first-source/content facts; renewed lease tokens are allowed.</summary>
     /// <remarks>Document requisites may have changed after first completion and need fresh review. The original
     /// image revision, namespace and remainder content cannot change. This validation grants no submit authority.</remarks>
     public void Validate(DocumentSaveRemainderPersistenceCapture capture)
@@ -60,6 +64,9 @@ public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, Docume
         ArgumentNullException.ThrowIfNull(capture); capture.Validate();
         ArgumentNullException.ThrowIfNull(Artifact); ArgumentNullException.ThrowIfNull(Baseline);
         Artifact.Validate();
+        if (Backend == DocumentSaveBackend.SimulatorArchive ? NativeParameters is not null :
+            NativeParameters is not { CapturedLocalDate.Kind: not DateTimeKind.Utc, CapturedLocalDate.Year: >= 1753 })
+            throw new ArgumentException("Invalid native second-save facts.");
         if (OperationId == Guid.Empty || OperationId == capture.First.OperationId || OperationId == capture.RetentionOperationId ||
             Baseline.Origin != capture.Source.Baseline.Origin || Baseline.Image != capture.Source.Baseline.Image ||
             Baseline.Properties is null || Baseline.Properties.ActorId != capture.First.ActorId ||
@@ -73,7 +80,7 @@ public sealed record DocumentSaveRemainderSecondCapture(Guid OperationId, Docume
     public void ValidateRejection(DocumentSaveResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        if (result.OperationId != OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+        if (result.OperationId != OperationId || result.Backend != Backend ||
             result.Outcome != DocumentSaveOutcome.Rejected || result.Phase != DocumentSavePhase.Accepted ||
             result.Identities is not null || result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons ||
             result.Completed != DocumentSaveRequiredSteps.None || result.Issue == DocumentSaveIssue.None || !Enum.IsDefined(result.Issue) ||

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using DocView.Application;
@@ -59,7 +60,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
     {
         var pending = (await journal.ReadRemaindersAsync(ct).ConfigureAwait(false)).Where(x => x.ActorId == actorId).ToArray();
         if (pending.Length > 16) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-        return pending.Select(x => new DocumentSaveRemainderPersistenceRecord(Recover(x), x.State)).ToImmutableArray();
+        return pending.Select(x => new DocumentSaveRemainderPersistenceRecord(Recover(x), x.State, RecoverSecond(x))).ToImmutableArray();
     }, token);
 
     public Task<DocumentSaveRemainderPersistenceRecord> VerifyAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token) =>
@@ -80,7 +81,7 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
                 await journal.WriteRemainderAsync(sealedEntry, entry.Revision, token).ConfigureAwait(false); entry = sealedEntry;
             }
         }
-        return new(capture, entry.State);
+        return new(capture, entry.State, RecoverSecond(entry));
     }
 
     public Task<IEditingArtifactLease> OpenAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token) => RunAsync(async ct =>
@@ -90,11 +91,79 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
         return await artifacts.OpenCompanionAsync(capture.RetentionOperationId, capture.Remainder, ct).ConfigureAwait(false);
     }, token);
 
-    // ADR-0007: retaining/reviewing a native remainder grants no source replacement authority.
-    public Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token) =>
-        Task.FromException(new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable));
+    public Task PinSecondAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second, CancellationToken token) => RunAsync(async ct =>
+    {
+        Validate(capture); second.Validate(capture);
+        if (second.PreAdmissionRejection is not null) throw new ArgumentException("A pin cannot create a rejection.");
+        var observed = await VerifyOwnedAsync(capture, ct).ConfigureAwait(false);
+        if (observed.State != DocumentSaveRemainderPersistenceState.Sealed) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        var entry = (await journal.ReadRemainderAsync(capture.RetentionOperationId, ct).ConfigureAwait(false))!;
+        if (RecoverSecond(entry) is { } existing)
+        {
+            if (!SameSecond(existing, second)) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            return true;
+        }
+        var first = await journal.ReadAsync(capture.First.OperationId, ct).ConfigureAwait(false);
+        if (first is not { Phase: DocumentSavePhase.Completed } || first.Artifact != capture.First.Artifact ||
+            first.ActorId != actorId || first.Backend != DocumentSaveBackend.NativeArchive || first.Completed != first.Required ||
+            first.Mode != capture.First.Mode || first.ArchiveId != capture.First.ArchiveId || first.TargetDocumentId != capture.First.TargetDocumentId ||
+            first.TargetImageId != capture.First.TargetImageId || first.Required != capture.First.Required || first.ExpectedImage != capture.First.ExpectedImage ||
+            !first.ReplacedPrintedImageIds.SequenceEqual(capture.First.ReplacedPrintedImageIds))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        byte[] plain = JsonSerializer.SerializeToUtf8Bytes(second, Json); byte[] encrypted = [];
+        try
+        {
+            if (plain.Length > 8192) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
+            using var compressed = new MemoryStream();
+            using (var encode = new BrotliStream(compressed, CompressionLevel.SmallestSize, true)) encode.Write(plain);
+            byte[] bytes = compressed.ToArray();
+            try { encrypted = ProtectedAcquisitionCapture.Transform(bytes, true); }
+            finally { CryptographicOperations.ZeroMemory(bytes); CryptographicOperations.ZeroMemory(compressed.GetBuffer()); }
+            await journal.WriteRemainderAsync(entry with { Revision = checked(entry.Revision + 1),
+                SecondCaptureHash = Convert.ToHexString(SHA256.HashData(plain)), ProtectedSecondCapture = Convert.ToBase64String(encrypted) }, entry.Revision, ct).ConfigureAwait(false);
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); CryptographicOperations.ZeroMemory(encrypted); }
+        return true;
+    }, token);
     public Task ObserveSecondRejectionAsync(DocumentSaveRemainderPersistenceCapture capture, DocumentSaveRemainderSecondCapture second,
-        DocumentSaveResult rejection, CancellationToken token) => Task.FromException(new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable));
+        DocumentSaveResult rejection, CancellationToken token) => RunAsync(async ct =>
+    {
+        Validate(capture); second.Validate(capture); second.ValidateRejection(rejection);
+        var entry = await journal.ReadRemainderAsync(capture.RetentionOperationId, ct).ConfigureAwait(false) ??
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+        Match(entry, capture);
+        if (entry.State != DocumentSaveRemainderPersistenceState.Sealed || RecoverSecond(entry) is not { } pinned || !SameSecond(pinned, second))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        // Actual observed rejection plus conditional journal allocation creates a durable no-dispatch tombstone.
+        // A racing accepted operation wins the same identity and forces reconciliation; absence alone never suffices.
+        var closed = new DocumentSaveJournalEntry(second.OperationId, 0, actorId, DocumentSaveMode.ReplaceImage,
+            capture.First.ArchiveId, second.Baseline.Image.DocumentId, second.Baseline.Image.ImageId, DocumentSavePhase.Accepted,
+            null, null, null, DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.None)
+        { Backend = DocumentSaveBackend.NativeArchive, NoDispatchRejection = true,
+            ExpectedImage = new(second.Baseline.Image.PrintedFormId, second.Baseline.Image.OriginalStorageId, second.NativeParameters?.IsMain == true) };
+        var current = await journal.ReadAsync(second.OperationId, ct).ConfigureAwait(false);
+        if (current is null) { await journal.WriteAsync(closed, null, ct).ConfigureAwait(false); current = closed; }
+        if (!current.NoDispatchRejection || current.Backend != closed.Backend || current.ActorId != closed.ActorId ||
+            current.Mode != closed.Mode || current.ArchiveId != closed.ArchiveId || current.TargetDocumentId != closed.TargetDocumentId ||
+            current.TargetImageId != closed.TargetImageId || current.Required != closed.Required || current.ExpectedImage != closed.ExpectedImage)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        if (current.Phase == DocumentSavePhase.Accepted)
+        {
+            current = closed with { Revision = 1, Phase = DocumentSavePhase.Aborted, AbortIssue = rejection.Issue };
+            await journal.WriteAsync(current, 0, ct).ConfigureAwait(false);
+        }
+        if (current.Phase != DocumentSavePhase.Aborted || current.AbortIssue != rejection.Issue || current.Artifact is not null ||
+            current.ActorId != actorId || current.TargetImageId != second.Baseline.Image.ImageId || current.TargetDocumentId != second.Baseline.Image.DocumentId)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        if (entry.SecondRejection is not null)
+        {
+            if (JsonSerializer.Serialize(entry.SecondRejection, Json) != JsonSerializer.Serialize(rejection, Json))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
+            return true;
+        }
+        await journal.WriteRemainderAsync(entry with { Revision = checked(entry.Revision + 1), SecondRejection = rejection }, entry.Revision, ct).ConfigureAwait(false);
+        return true;
+    }, token);
 
     public Task ReleaseAsync(DocumentSaveRemainderPersistenceCapture capture, CancellationToken token) => RunAsync(async ct =>
     {
@@ -115,6 +184,20 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
         if (entry.State == DocumentSaveRemainderPersistenceState.Intent)
             throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        // Enforced independently of Application: a pinned unknown second operation always retains its companion.
+        if (RecoverSecond(entry) is { } second)
+        {
+            var terminal = await journal.ReadAsync(second.OperationId, ct).ConfigureAwait(false);
+            if (terminal is null || terminal.ActorId != actorId || terminal.Backend != DocumentSaveBackend.NativeArchive ||
+                terminal.Mode != DocumentSaveMode.ReplaceImage || terminal.ArchiveId != capture.First.ArchiveId ||
+                terminal.TargetDocumentId != second.Baseline.Image.DocumentId || terminal.TargetImageId != second.Baseline.Image.ImageId ||
+                terminal.Required != DocumentSaveRequiredSteps.PropertiesAndPersons ||
+                terminal.ExpectedImage != new DocumentSaveExpectedImage(second.Baseline.Image.PrintedFormId, second.Baseline.Image.OriginalStorageId, second.NativeParameters?.IsMain == true) ||
+                terminal.Phase is not (DocumentSavePhase.Completed or DocumentSavePhase.Aborted) ||
+                terminal.Phase == DocumentSavePhase.Completed && (terminal.Artifact != second.Artifact || terminal.Completed != terminal.Required ||
+                    terminal.Identities?.DocumentId != terminal.TargetDocumentId || terminal.Identities?.ImageId != terminal.TargetImageId))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
+        }
         if (entry.State == DocumentSaveRemainderPersistenceState.Sealed)
         {
             var requested = entry with { Revision = checked(entry.Revision + 1), State = DocumentSaveRemainderPersistenceState.ReleaseRequested };
@@ -132,6 +215,38 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
         if (capture.First.Backend != DocumentSaveBackend.NativeArchive || capture.First.ActorId != actorId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
     }
+    private static bool SameSecond(DocumentSaveRemainderSecondCapture x, DocumentSaveRemainderSecondCapture y) =>
+        x.OperationId == y.OperationId && x.Artifact == y.Artifact && x.Baseline.Origin == y.Baseline.Origin &&
+        x.Baseline.Image == y.Baseline.Image && x.Baseline.Properties.HasSameRevision(y.Baseline.Properties) && x.NativeParameters == y.NativeParameters;
+    private DocumentSaveRemainderSecondCapture? RecoverSecond(ProcessDocumentSaveJournal.RemainderEntry entry)
+    {
+        if (entry.ProtectedSecondCapture is null) return null;
+        byte[] encrypted = Convert.FromBase64String(entry.ProtectedSecondCapture); byte[] plain = []; byte[] compressed = [];
+        try
+        {
+            compressed = ProtectedAcquisitionCapture.Transform(encrypted, false);
+            using var source = new MemoryStream(compressed, false);
+            using var decode = new BrotliStream(source, CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            byte[] buffer = new byte[1024];
+            try
+            {
+                for (int read; (read = decode.Read(buffer)) > 0;)
+                {
+                    if (output.Length + read > 8192) throw new InvalidDataException("Unbounded second capture.");
+                    output.Write(buffer, 0, read);
+                }
+                plain = output.ToArray();
+            }
+            finally { CryptographicOperations.ZeroMemory(buffer); CryptographicOperations.ZeroMemory(output.GetBuffer()); }
+            if (plain.Length > 8192 || Convert.ToHexString(SHA256.HashData(plain)) != entry.SecondCaptureHash)
+                throw new InvalidDataException("Invalid second capture integrity.");
+            var second = JsonSerializer.Deserialize<DocumentSaveRemainderSecondCapture>(plain, Json) ?? throw new InvalidDataException("Missing second capture.");
+            second = second with { PreAdmissionRejection = entry.SecondRejection };
+            second.Validate(Recover(entry)); return second;
+        }
+        finally { CryptographicOperations.ZeroMemory(encrypted); CryptographicOperations.ZeroMemory(plain); CryptographicOperations.ZeroMemory(compressed); }
+    }
     private static byte[] Serialize(DocumentSaveRemainderPersistenceCapture capture)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(capture, Json);
@@ -141,9 +256,14 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
     private void Match(ProcessDocumentSaveJournal.RemainderEntry entry, DocumentSaveRemainderPersistenceCapture capture)
     {
         if (entry.ActorId != actorId || entry.OperationId != capture.RetentionOperationId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        var bytes = Serialize(capture);
-        try { if (entry.CaptureHash != Convert.ToHexString(SHA256.HashData(bytes))) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict); }
-        finally { CryptographicOperations.ZeroMemory(bytes); }
+        // Compare recovered facts, not a reserialized hash: additive schema defaults must preserve historical v1 captures.
+        var actual = Recover(entry);
+        if (actual.RetentionOperationId != capture.RetentionOperationId || actual.Remainder != capture.Remainder ||
+            actual.Source.DraftId != capture.Source.DraftId || actual.Source.GraphRevision != capture.Source.GraphRevision ||
+            actual.Source.Baseline.Origin != capture.Source.Baseline.Origin || actual.Source.Baseline.Image != capture.Source.Baseline.Image ||
+            !actual.Source.Baseline.Properties.HasSameRevision(capture.Source.Baseline.Properties) ||
+            JsonSerializer.Serialize(actual.First, Json) != JsonSerializer.Serialize(capture.First, Json))
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
     private DocumentSaveRemainderPersistenceCapture Recover(ProcessDocumentSaveJournal.RemainderEntry entry)
     {
@@ -151,9 +271,12 @@ public sealed class NativeDocumentSaveRemainderPersistence : IDocumentSaveRemain
         try
         {
             plain = ProtectedAcquisitionCapture.Transform(encrypted, false);
-            if (plain.Length > 8192) throw new InvalidDataException("Unbounded remainder capture.");
+            if (plain.Length > 8192 || entry.CaptureHash != Convert.ToHexString(SHA256.HashData(plain))) throw new InvalidDataException("Invalid remainder capture integrity.");
             var capture = JsonSerializer.Deserialize<DocumentSaveRemainderPersistenceCapture>(plain, Json) ?? throw new InvalidDataException("Missing remainder capture.");
-            Validate(capture); Match(entry, capture); return capture;
+            Validate(capture);
+            if (capture.RetentionOperationId != entry.OperationId || capture.First.ActorId != entry.ActorId)
+                throw new InvalidDataException("Cross-owner remainder capture.");
+            return capture;
         }
         finally { CryptographicOperations.ZeroMemory(encrypted); CryptographicOperations.ZeroMemory(plain); }
     }

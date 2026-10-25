@@ -23,6 +23,7 @@ internal sealed class DocumentEditorWindow : Window, IOwnedLookupWindow
     private bool closing, allowClose;
     private Task<bool>? closeAttempt;
     internal DocumentEditorViewModel ViewModel { get; }
+    internal void ConfigureNativeSave(Func<DocumentEditorViewModel, CancellationToken, Task> save) => surface.ConfigureNativeSave(save);
 
     internal DocumentEditorWindow(DocumentEditorViewModel model, ILoggerFactory logging, SelectedImageFileObserver? files,
         Func<string, IEditingImportRegistration>? registerImport = null,

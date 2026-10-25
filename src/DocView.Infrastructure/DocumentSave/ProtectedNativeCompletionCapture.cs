@@ -71,7 +71,7 @@ public sealed class ProtectedNativeCompletionCapture : INativeDocumentSaveComple
             Type[]? types = info.Type == typeof(DocumentReadContext)
                 ? [typeof(WorkDocumentContext), typeof(CatalogDocumentContext), typeof(DocumentNodeContext), typeof(SharedDocumentContext), typeof(FaxAcquisitionContext), typeof(AdHocQueryDocumentContext), typeof(SavedQueryDocumentContext), typeof(SearchLinkedPreviewContext)]
                 : info.Type == typeof(DocumentSaveSource)
-                    ? [typeof(LocalDocumentSaveSource), typeof(EditingDocumentSaveSource), typeof(AcquiredFaxDocumentSaveSource), typeof(EditedAcquiredFaxDocumentSaveSource)] : null;
+                    ? [typeof(LocalDocumentSaveSource), typeof(EditingDocumentSaveSource), typeof(PreparedRemainderDocumentSaveSource), typeof(AcquiredFaxDocumentSaveSource), typeof(EditedAcquiredFaxDocumentSaveSource)] : null;
             if (types is null) return;
             info.PolymorphismOptions = new JsonPolymorphismOptions { TypeDiscriminatorPropertyName = "sourceKind", IgnoreUnrecognizedTypeDiscriminators = false };
             foreach (var type in types) info.PolymorphismOptions.DerivedTypes.Add(new(type, type.Name));

@@ -16,8 +16,13 @@ namespace DocView.Presentation.Wpf;
 /// durable evidence. Unknown outcomes survive restart without replay; native archive data never goes to JSON catalogs.</remarks>
 internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
     CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
-    Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders = null, IManagementDiagnostics? management = null) : IAsyncDisposable
+    Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders = null, IManagementDiagnostics? management = null,
+    IDocumentSaveContentObserver? contentObserver = null) : IAsyncDisposable
 {
+    internal NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
+        CatalogBrowser catalog, DocumentEditingRuntime editing, ILoggerFactory logging,
+        Func<int, IDocumentSavePostSaveActions> actions, NativeCopyCaptureProviders? copyProviders, IManagementDiagnostics? management)
+        : this(database, authors, catalog, editing, logging, actions, copyProviders, management, null) { }
     // Retain the exact pre-diagnostics constructor for existing reflection-based
     // controlled ports; normal production composition supplies the borrowed observer.
     internal NativeDocumentSaveDesktop(SqlDatabaseExecutor database, IEditingAnnotationAuthorReader authors,
@@ -199,34 +204,40 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
             new DocumentPropertyService(new SqlDocumentPropertyStore(database), logging.CreateLogger<DocumentPropertyService>()), review,
             logging.CreateLogger<NativeDocumentSaveCompletion>());
         var followups = new DocumentSaveFollowUps(templates, preferences, actions(currentActor), logging.CreateLogger<DocumentSaveFollowUps>());
-        saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>(), management: management);
+        saves = new(boundary, preparation, staging, journal, boundary, finalization, followups, logging.CreateLogger<DocumentSaveCoordinator>(),
+            management: management, contentObserver: contentObserver, editorCompletion: editing.Owners.CreateSaveCompletion(journal, boundary.ProbeAsync));
     }
 
     /// <summary>Captures an existing native target and imports a distinct new image; replacement remains a separate capability.</summary>
     private async Task ShowRenditionAsync(Window owner, DocumentReadContext context, int documentId, int archiveId,
-        CancellationToken token, EditorArchiveSaveIntent? copy = null)
+        CancellationToken token, EditorArchiveSaveIntent? copy = null, LocalEditorDocumentSaveImport? initial = null)
     {
-        var propertyReader = new SqlDocumentPropertyStore(database);
-        var contentReader = new SqlDocumentContentReader(database, Environment.MachineName);
-        DocumentMergeFacts target;
-        using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
-        {
-            deadline.CancelAfter(TimeSpan.FromMinutes(1));
-            var before = await propertyReader.ReadAsync(context, documentId, deadline.Token);
-            var content = await contentReader.ReadAsync(context, documentId, deadline.Token);
-            var after = await propertyReader.ReadAsync(context, documentId, deadline.Token);
-            if (before is null || after is null || content is null || before.ActorId != actorId || before.AllowedFields != DocumentPropertyFields.All || !before.HasSameRevision(after))
-                throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-            target = new(context, after, [.. content.Images], content.MainImageId); target.Validate();
-        }
-        var inputs = new List<LocalEditorDocumentSaveImport>();
-        var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, editing.Artifacts.RegisterImport,
-            (source, ct) => CorrectPickedSourceAsync(owner, source, actorId, inputs, ct));
-        var picked = copy is null ? await picker.PickSourceAsync(token) : null; if (copy is null && picked is null) return;
+        var inputs = initial is null ? new List<LocalEditorDocumentSaveImport>() : [initial];
+        DocumentSavePickedSource? picked = null;
         DocumentRenditionSaveWindow? window = null;
         DocumentRenditionSaveViewModel? model = null;
         try
         {
+            if (copy is not null && initial is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            initial?.RequireCurrent();
+            var propertyReader = new SqlDocumentPropertyStore(database);
+            var contentReader = new SqlDocumentContentReader(database, Environment.MachineName);
+            DocumentMergeFacts target;
+            using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                deadline.CancelAfter(TimeSpan.FromMinutes(1));
+                var before = await propertyReader.ReadAsync(context, documentId, deadline.Token);
+                var content = await contentReader.ReadAsync(context, documentId, deadline.Token);
+                var after = await propertyReader.ReadAsync(context, documentId, deadline.Token);
+                if (before is null || after is null || content is null || before.ActorId != actorId || before.AllowedFields != DocumentPropertyFields.All || !before.HasSameRevision(after))
+                    throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+                target = new(context, after, [.. content.Images], content.MainImageId); target.Validate();
+            }
+            var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, editing.Artifacts.RegisterImport,
+                (source, ct) => CorrectPickedSourceAsync(owner, source, actorId, inputs, ct));
+            picked = initial is not null ? new(initial.Registration, initial.Format) : copy is null ? await picker.PickSourceAsync(token) : null;
+            if (copy is null && picked is null) return;
+            initial?.RequireCurrent();
             var properties = target.Properties;
             var input = new DocumentPropertyDraft(properties.Values, !string.IsNullOrEmpty(properties.Values.Name),
                 string.IsNullOrEmpty(properties.Values.Number), [.. properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId)]);
@@ -237,9 +248,11 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
                 selection, [], null, []);
             var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
             model = new(request, DocumentSaveBackend.NativeArchive, boundary!, saves!, interaction,
-                logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked?.Registration);
+                logging.CreateLogger<DocumentRenditionSaveViewModel>(), picked?.Registration)
+            { IsLocalSourceCurrent = initial is null ? null : () => initial.IsCurrent };
             var rows = await directories.ResolveSelectedAsync(target.Properties.Values.TypeId,
                 [.. target.Properties.Persons.Select(person => person.PersonId)], token);
+            initial?.RequireCurrent();
             window = new(model, target, logging, rows.Types, rows.Persons, nativeDirectories: true,
                 directories: directories)
             { Owner = owner };

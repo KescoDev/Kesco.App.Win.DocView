@@ -122,7 +122,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
             DocumentSaveJournalRules.Validate(observed);
             var expected = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } baseline
-                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false)
+                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId,
+                    request.Source is PreparedRemainderDocumentSaveSource { NativeParameters.IsMain: true })
                 : new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
                     request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
             if (observed.OperationId != request.OperationId || observed.ActorId != request.ActorId ||
@@ -164,7 +165,8 @@ public sealed class DocumentSavePreparation(IEditingArtifactProvider artifacts, 
                 throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
             DocumentSaveJournalRules.Validate(observed);
             var expected = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } baseline
-                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false)
+                ? new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId,
+                    request.Source is PreparedRemainderDocumentSaveSource { NativeParameters.IsMain: true })
                 : new DocumentSaveExpectedImage(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
                     request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument);
             if (observed.Backend != DocumentSaveBackend.NativeArchive || observed.ActorId != request.ActorId ||

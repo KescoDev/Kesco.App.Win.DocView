@@ -22,6 +22,8 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposable
 {
     private readonly DocumentEditorViewModel editor;
+    private Func<DocumentEditorViewModel, CancellationToken, Task>? nativeSave;
+    internal void ConfigureNativeSave(Func<DocumentEditorViewModel, CancellationToken, Task> save) => nativeSave = save;
     private readonly bool outputCopy;
     private readonly ILogger logger;
     private readonly Func<string, IEditingImportRegistration>? registerImport;

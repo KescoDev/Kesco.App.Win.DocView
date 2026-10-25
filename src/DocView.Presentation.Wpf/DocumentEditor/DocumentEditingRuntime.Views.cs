@@ -18,6 +18,8 @@ internal sealed partial class DocumentEditingRuntime
     private Func<SelectedImageFileObserver?>? fileObserver;
     private bool reviewingShutdown;
     private Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task>? nativeSaveAs;
+    private Func<Window, DocumentEditorViewModel, CancellationToken, Task>? nativeSave;
+    internal void ConfigureNativeSave(Func<Window, DocumentEditorViewModel, CancellationToken, Task> save) => nativeSave = save;
     private Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task>? nativeSelectionSave;
     /// <summary>Binds the native fragment/SavePart route without replacing the ordinary SaveAs contract.</summary>
     internal void ConfigureNativeSelectionSave(Func<Window, DocumentEditorViewModel, EditorArchiveCopyCapture, DocumentSaveSelection, CancellationToken, Task> save) => nativeSelectionSave = save;
@@ -35,7 +37,7 @@ internal sealed partial class DocumentEditingRuntime
     internal void ConfigureNativeSaveAs(Func<Window, DocumentEditorViewModel, bool, CancellationToken, Task> save) => nativeSaveAs = save;
     internal event EventHandler? ViewsChanged;
     /// <summary>Bounded captured origins for notification subscriptions; they never grant present access.</summary>
-    internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Keys.Concat(opening.Keys).Concat(embedded.Keys.Select(model => model.Key))
+    internal IEnumerable<DocumentEditingOwnerKey> ViewKeys => windows.Values.Select(window => window.ViewModel.Key).Concat(opening.Keys).Concat(embedded.Keys.Select(model => model.Key))
         .Concat(panes.Select(pane => pane.OpeningKey).OfType<DocumentEditingOwnerKey>()).Distinct();
 
     /// <summary>Registers borrowed desktop context without starting the host before Dispatcher synchronization is installed.</summary>
@@ -80,7 +82,8 @@ internal sealed partial class DocumentEditingRuntime
     {
         VerifyDesktop(); token.ThrowIfCancellationRequested();
         if (reviewingShutdown || disposed) throw new InvalidOperationException("Editor runtime is closing.");
-        if (windows.TryGetValue(key, out var displayed))
+        var displayed = windows.Values.FirstOrDefault(window => window.ViewModel.ArchiveKey == key);
+        if (displayed is not null)
         {
             if (!displayed.ViewModel.IsClosed) { Activate(displayed); return; }
             await displayed.CloseOwnedAsync();

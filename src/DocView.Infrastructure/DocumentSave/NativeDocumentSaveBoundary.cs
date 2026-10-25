@@ -28,10 +28,23 @@ public sealed class NativeDocumentSaveBoundary(INativeDocumentSaveRepository rep
     /// <inheritdoc />
     public async Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage, CancellationToken token)
     {
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage || request.PrintedReplacementInventory is not null)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         if (request.ActorId != actorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
         await staging.VerifyAsync(request.OperationId, stage, token).ConfigureAwait(false);
         string basename = PrivateArchiveStageProtocol.Basename(stage.Token, NativeDocumentSaveStaging.Describe(stage.Artifact));
         return await repository.DispatchAsync(request, stage, basename, token).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        DocumentSaveJournalEntry expected, CancellationToken token)
+    {
+        DocumentSaveJournalRules.RequireNativeDispatch(request, stage, expected);
+        if (request.ActorId != actorId) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
+        await staging.VerifyAsync(request.OperationId, stage, token).ConfigureAwait(false);
+        string basename = PrivateArchiveStageProtocol.Basename(stage.Token, NativeDocumentSaveStaging.Describe(stage.Artifact));
+        return await repository.DispatchAsync(request, stage, basename, expected, token).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

@@ -63,6 +63,8 @@ internal sealed partial class DocumentEditingRuntime
             nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(window ?? applicationOwner!, editor, capture, selection, ct),
             stampMaintenance is null ? null : (editor, capture, crop, ct) => OpenStampMaintenanceAsync(window ?? applicationOwner!, editor, capture, crop, ct))
         { Owner = applicationOwner };
+        if (model.ArchiveKey is not null && nativeSave is not null)
+            window.ConfigureNativeSave((editor, ct) => nativeSave(window, editor, ct));
         return window;
     }
 }

@@ -43,7 +43,7 @@ public sealed class DocumentViewLease : IAsyncDisposable
 /// it must not synchronously open files or start a blocking native UI/runtime on the caller thread.
 /// Registry operations are asynchronous on any context, no Dispatcher/timer and no fire-and-forget tasks.
 /// Shutdown cancels all leases and drains every renderer; callers first close their presentation controllers.</remarks>
-public sealed class DocumentSessionRegistry : IAsyncDisposable
+public sealed partial class DocumentSessionRegistry : IAsyncDisposable
 {
     private readonly IDocumentContentReader reader;
     private readonly IArchiveLocationProvider locations;

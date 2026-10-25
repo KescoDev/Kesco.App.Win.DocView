@@ -267,9 +267,17 @@ internal static partial class Program
             new ProcessPageRenderer(Path.Combine(AppContext.BaseDirectory, "ImagingWorker", "DocView.Imaging.Worker.exe"),
                 logging.CreateLogger<ProcessPageRenderer>(), annotationOptions.SourceCodePage, management), logging.CreateLogger<DocumentContentCatalog>(),
             fullPageCacheOptions: new(Enabled: documentViewOptions.FullPageCacheEnabled), overlays: editingRuntime?.PageOverlays, management: management);
+        var contentViews = new List<WeakReference<PreviewViewModel>>();
+        IReadOnlyList<PreviewViewModel> LiveContentViews()
+        {
+            contentViews.RemoveAll(reference => !reference.TryGetTarget(out _));
+            return contentViews.Select(reference => reference.TryGetTarget(out var view) ? view : null).OfType<PreviewViewModel>().ToArray();
+        }
         PreviewViewModel CreateContentPreview()
         {
             var view = new PreviewViewModel(documentSessions, logging.CreateLogger<PreviewViewModel>());
+            contentViews.RemoveAll(reference => !reference.TryGetTarget(out _));
+            contentViews.Add(new(view));
             if (copyDestination is { } destination) view.ConfigureArchiveCopies(copyWorkflow, destination);
             return view;
         }
@@ -456,7 +464,9 @@ internal static partial class Program
                         composer.ConfigurePersonalMessages(main!.LocalDisplayPreferences.Current.Layout.PersonMessage); return composer;
                     },
                     () => main!.CreateConfiguredMailingList(), main!.OpenSavedNativeAsync, main!.RefreshSavedNativeAsync,
-                    main!.OpenSavedFormNativeAsync)), management: management);
+                    main!.OpenSavedFormNativeAsync)), management: management,
+            contentObserver: new NativeDocumentSaveContentObserver(documentSessions, application.Dispatcher, LiveContentViews,
+                documentId => main?.PublishDocumentMutation(documentId)));
         string? incomingRoot = Environment.GetEnvironmentVariable("DOCVIEW_INCOMING_ROOT");
         var externalProfiles = new JsonExternalListProfileStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DocView", "ExternalDisplay"));
         FeatureEntryPoints? nativeFeatures = nativeSave is not null && !string.IsNullOrWhiteSpace(incomingRoot)
@@ -728,6 +738,8 @@ internal static partial class Program
         }
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSaveAs((owner, editor, selected, token) =>
             nativeSave.ShowNewAsync(owner, editor.ArchiveKey?.Origin, token, editor: editor, selectedOnly: selected));
+        if (nativeSave is not null) editingRuntime!.ConfigureNativeSave((owner, editor, token) =>
+            nativeSave.ShowEditorReplacementAsync(owner, editor, token));
         if (nativeSave is not null) editingRuntime!.ConfigureNativeSelectionSave((owner, editor, capture, selection, token) =>
             nativeSave.ShowSelectionAsync(owner, editor, capture, selection, token));
         if (database is not null) editingRuntime!.ConfigureNativeDownload(async (owner, editor, selected, token) =>

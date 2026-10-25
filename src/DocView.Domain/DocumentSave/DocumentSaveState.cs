@@ -19,7 +19,7 @@ public enum DocumentSaveMode
     NewDocument,
     /// <summary>Add another rendition to an existing authorized document.</summary>
     NewImage,
-    /// <summary>Conditionally replace the exact existing rendition; requires proven server CAS.</summary>
+    /// <summary>Replace the captured rendition using the backend's explicit atomic or legacy non-atomic capability.</summary>
     ReplaceImage,
     /// <summary>Add an image associated with the selected current printed form.</summary>
     PrintedForm,

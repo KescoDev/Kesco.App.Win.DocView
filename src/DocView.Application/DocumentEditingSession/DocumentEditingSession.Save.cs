@@ -109,6 +109,11 @@ public sealed partial class DocumentEditingSession
             action.Receiver.SealRemainder(remainder,
                 new(candidate.Id, candidate.PreferredOutput, candidate.NativePages.Length, candidate.Bytes, candidate.Sha256),
                 new(remainder.Id, remainder.PreferredOutput, remainder.NativePages.Length, remainder.Bytes, remainder.Sha256));
+        if (action.Request.Intent.Mode == DocumentSaveMode.ReplaceImage)
+        {
+            preparedCheckpoints.Clear();
+            preparedCheckpoints[action.Request.OperationId] = (graph.Revision, graph.CaptureCheckpoint(), new(thumbnailRotations));
+        }
         return candidate;
     }
 }

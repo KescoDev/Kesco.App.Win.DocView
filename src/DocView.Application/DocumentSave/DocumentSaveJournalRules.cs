@@ -6,6 +6,19 @@ namespace DocView.Application;
 /// <remarks>A valid record proves recorded observations only; it does not grant current access or server idempotency.</remarks>
 public static class DocumentSaveJournalRules
 {
+    /// <summary>Binds one executable native dispatch to the already durable exact intent, never a guessed main pointer.</summary>
+    public static void RequireNativeDispatch(DocumentSaveRequest request, DocumentSaveStage stage, DocumentSaveJournalEntry expected)
+    {
+        request.Validate(); Validate(expected);
+        if (expected.Backend != DocumentSaveBackend.NativeArchive || expected.Phase != DocumentSavePhase.DispatchIntent ||
+            expected.OperationId != request.OperationId || expected.ActorId != request.ActorId || expected.Mode != request.Intent.Mode ||
+            expected.ArchiveId != request.Intent.ArchiveId || expected.ArchiveId != stage.ArchiveId || expected.StageToken != stage.Token ||
+            expected.Artifact != stage.Artifact || expected.TargetDocumentId != request.Intent.DocumentId ||
+            expected.TargetImageId != request.Intent.ImageId || expected.Required != request.Required ||
+            request.Intent.Mode == DocumentSaveMode.ReplaceImage && expected.ReplacementMain is null ||
+            !expected.ReplacedPrintedImageIds.SequenceEqual((request.PrintedReplacementInventory?.Images ?? []).Select(image => image.ImageId).Order()))
+            throw new InvalidDataException("Native dispatch differs from durable intent.");
+    }
     /// <summary>Whether the record crosses the durable dispatch barrier and forbids automatic resubmission.</summary>
     public static bool MayHaveDispatched(DocumentSaveJournalEntry entry) => entry.Phase is
         DocumentSavePhase.DispatchIntent or DocumentSavePhase.ServerReturned or DocumentSavePhase.ContentConfirmed or
@@ -43,6 +56,16 @@ public static class DocumentSaveJournalRules
             throw new InvalidDataException("Invalid save recovery record.");
         entry.Artifact?.Validate(); entry.Identities?.Validate();
         entry.ExpectedImage.Validate();
+        if (entry.ReplacementMain is { } main && (main.ImageId is <= 0 || entry.Mode != DocumentSaveMode.ReplaceImage ||
+            entry.Backend != DocumentSaveBackend.NativeArchive)) throw new InvalidDataException("Invalid replacement main observation.");
+        if (entry.NoDispatchRejection && (entry.Phase is not (DocumentSavePhase.Accepted or DocumentSavePhase.Aborted) ||
+            entry.Artifact is not null || entry.StageToken is not null || entry.Identities is not null || entry.CleanupPending))
+            throw new InvalidDataException("Invalid no-dispatch allocation fence.");
+        if (entry.ReplacedPrintedImageIds.IsDefault || entry.ReplacedPrintedImageIds.Length > 10000 ||
+            entry.ReplacedPrintedImageIds.Any(id => id <= 0) ||
+            entry.ReplacedPrintedImageIds.Distinct().Count() != entry.ReplacedPrintedImageIds.Length ||
+            !entry.ReplacedPrintedImageIds.IsEmpty && (entry.Mode != DocumentSaveMode.PrintedForm || entry.ExpectedImage.PrintedFormId is null))
+            throw new InvalidDataException("Invalid printed replacement journal facts.");
         // Preserve even unexpected positive response IDs as observations for reconciliation.
         // Only ConfirmsContent may bind them to the approved destination/source.
     }
@@ -66,6 +89,7 @@ public static class DocumentSaveJournalRules
             probe.Properties.DocumentId == probe.Identities.DocumentId && probe.Properties.ActorId == entry.ActorId &&
             probe.Image.PrintedFormId == entry.ExpectedImage.PrintedFormId && probe.Image.OriginalStorageId == entry.ExpectedImage.OriginalStorageId &&
             (!entry.ExpectedImage.MustBeMain || probe.MainImageId == probe.Image.ImageId) &&
+            (entry.ReplacementMain is null || probe.MainImageId == entry.ReplacementMain.ImageId) &&
             (probe.Completed & ~entry.Required) == 0 && (probe.Completed & entry.Completed) == entry.Completed;
     }
 
@@ -104,6 +128,9 @@ public static class DocumentSaveJournalRules
             before.CleanupPending != next.CleanupPending && !(before.CleanupPending && !next.CleanupPending &&
                 before.Phase == next.Phase && next.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted) ||
             before.ActorId != next.ActorId || before.Backend != next.Backend || before.Mode != next.Mode || before.ExpectedImage != next.ExpectedImage ||
+            !before.ReplacedPrintedImageIds.SequenceEqual(next.ReplacedPrintedImageIds) ||
+            before.NoDispatchRejection != next.NoDispatchRejection ||
+            before.ReplacementMain != next.ReplacementMain ||
             before.ArchiveId != next.ArchiveId || before.TargetDocumentId != next.TargetDocumentId ||
             before.TargetImageId != next.TargetImageId || before.Required != next.Required ||
             (before.Completed & ~next.Completed) != 0 ||

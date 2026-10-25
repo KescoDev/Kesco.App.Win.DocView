@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Explicit fresh stand-only replacement approval; source editor review follows separately before submit.</summary>
+/// <summary>Explicit confirmation of a captured original-image remainder replacement in its actual backend.</summary>
 internal sealed class DocumentSaveRemainderConfirmationWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);

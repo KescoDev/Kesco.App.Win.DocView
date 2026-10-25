@@ -1,13 +1,20 @@
 # ADR 0007 — сохранение документа, файла и восстановление
 
-12.10.2026: исходный контракт replacement повторно сопоставлен в
-[decision47](../features/archive-replacement-47/decision.md). Установленная исходная
-процедура не предоставляет conditional revision guarantee для файла/metadata.
-До отдельного изменения этого решения native replacement остаётся отказом;
-поддержанные first save/copy/retention не считаются выполнением replacement.
+25.10.2026: пользователь утвердил **вариант B — legacy-compatible non-atomic replacement**
+для обычного image, существующей печатной формы и SavePart remainder; назначение
+координатора `89c1e430`, [А65 R65-03](../tasks/agent-a-document-save-65-2026-10-25.md).
+Прежний запрет native replacement отменён. Клиент реализует явную capability
+`LegacyNonAtomicReplacementAvailable`; `AtomicReplacementAvailable=false` для Native.
+Это решение разрешает реализацию и целевые native tests, но **не подтверждает
+native save→SQL/master/COM→file→reopen**: runtime-приёмка трёх замен пока PENDING.
 
-Статус: B13.01/a, решение Codex по согласованному плану и делегированию DIV,
-03.10.2026. Контракт перед B12; production save adapter пока не реализован.
+12.10.2026 исходный контракт повторно сопоставлен в
+[decision47](../features/archive-replacement-47/decision.md): установленная процедура
+не предоставляет conditional revision guarantee для файла/metadata. Этот факт
+сохраняется после решения пользователя; first save/copy/retention не заменяют replacement.
+
+Статус: действует с уточнением пользователя 25.10.2026; исходное решение Codex по
+согласованному плану и делегированию DIV от 03.10.2026 сохранено как происхождение.
 Связанное изменение пользовательской обработки ошибок — DIV-080.
 Полное задание: [Document save assignment](../features/document-save-assignment.md).
 
@@ -67,7 +74,7 @@ Infrastructure владеет working/staged files и private journal. SQL provi
 | Client preparation | Изолированный imaging worker пишет новый принадлежащий операции файл; independent inspection: format/pages/bytes, hash | Отмена до dispatch оставляет исходник и dirty session; удаляется только собственный incomplete output |
 | Archive staging | Infrastructure: exclusive-create `Temp/~operationGUID.PDF/TIF`, bounded streaming copy, fully closed verified output | Только собственный partial file можно удалить до dispatch; архив/root выбирается по trusted ID |
 | Dispatch journal | Infrastructure атомарно сохраняет запись о намерении отправить; нет SQL без доступного journal | Journal содержит operation/token/IDs/revision hash/phase, без document bodies/passwords/URL; journal failure запрещает dispatch |
-| Server procedure | SQL adapter выполняет `ExecuteNonAtomicAsync` ровно один раз, без outer transaction/retry; finite connection/command deadlines | После dispatch cancellation/timeout/disconnect означает возможные effects. Нельзя удалить staging или вернуть NotStarted без доказательства |
+| Server procedure | SQL adapter выполняет исходный nonquery RPC через `ExecuteProcedureAsync` ровно один раз, без outer transaction/retry; finite connection/command deadlines | После dispatch cancellation/timeout/disconnect означает возможные effects. Нельзя удалить staging или вернуть NotStarted без доказательства |
 | Receipt + inspection | Actual returned IDs + authorized exact metadata; source format/pages/bytes/archive membership и physical output независимо проверяются | ID сам по себе не доказывает успешный file save. Явные частичные факты сохраняются, результат остаётся OutcomeUnknown до подтверждения |
 | Required finalization | Исходные отдельные операции реквизитов/лиц/связей/fax, их SQL parameters/results и transaction/effect boundaries; exact receipts; source triggers/rights сохраняются | Уточнение пользователя 05.10.2026 запрещает объединять операции в новую transaction решением агента. Подтверждённые partial steps остаются в receipt/journal; content не повторяется, recovery не становится implicit undo |
 | Optional follow-ups | Work/message/navigation/editor handoffs через существующие use cases, после подтверждённого save | Ошибка наблюдается отдельно; не повторяет content write, не подделывает новый ID и не отправляет сообщение автоматически |
@@ -87,15 +94,49 @@ repair-needed; created row ID не превращает его в валидны
 
 ## Probe и восстановление без изменения схемы
 
-Conditional replacement — отдельная capability: исходная procedure не принимает
-expected revision и выполняет file phase после metadata COMMIT. Один client
-recheck перед EXEC не доказывает atomic CAS до замены файла. Production adapter
-должен показать, как baseline защищён весь этот промежуток, включая concurrent
-legacy writers; session/application lock, которому legacy не подчиняется, такой
-гарантией не является. До подтверждения этого контракта in-place replace сообщает
-Unsupported до dispatch. Новая версия возможна только как отдельный явно выбранный
-режим, без скрытого изменения пользовательского replace request. Simulator
-должен проверять тот же контракт; его CAS не доказывает production CAS.
+Atomic replacement и разрешённый legacy non-atomic overwrite — разные capability.
+Исходная procedure не принимает expected revision и выполняет file phase после
+metadata COMMIT. Повторные client checks не доказывают CAS: concurrent legacy writer
+может изменить данные после последнего чтения, во время RPC либо после подтверждения.
+Client/session lock, которому legacy не подчиняется, этой гарантии не даёт.
+Пользователь принял это ограничение для варианта B; native replacement допускается
+через исходный протокол со свежими проверками, одним dispatch и явным partial/unknown.
+Новая версия остаётся отдельным намерением. Simulator CAS не доказывает native CAS.
+
+### Три разрешённые ветви replacement
+
+| Ветвь | Сохранённый исходный протокол | Клиентская защита и подтверждение |
+| --- | --- | --- |
+| Обычное image | `SqlArchiveImageProcedure.Build`: reduced FileUpdate, положительные исходные document/image INOUT, Main=0; без реквизитов/type/storage/printed defaults | Exact source image/property revision, fresh права и подписи; observed main pointer из admission фиксируется в durable journal, сравнивается при повторном admission и последнем repository check перед RPC, затем в content receipt |
+| Существующая печатная форма | Full insert с положительным document ID, новым image INOUT и printed-form ID; сервер удаляет прежний matching set до file phase | Явный `PrintedReplacementInventory`: весь matching set с полной image metadata и исходным MainImageId. Fresh bracketed reads сверяют весь set и подписи всех удаляемых images. Journal хранит только prior image IDs; readback требует их отсутствия и единственного нового matching image |
+| SavePart remainder | `BuildRemainder`: исходные положительные document/image INOUT, type=0, пустые реквизиты, local DateTime **с временем**, protected=0, захваченный исходный Main; storage/printed omitted | Отдельные review/operation ID/dispatch, exact first completion, fresh source/signature/main checks. До второго submit durable DPAPI capture закрепляет second identity/artifact/baseline. Unknown второго не разрешает release companion и не отменяет успех первого |
+
+Подпись любого вида, включая 101, запрещает физическое изменение своего image;
+document signature запрещает изменение image, если `SignedAt > image.ModifiedAt`.
+Подпись другого image сама по себе не запрещает unaffected image; изменившаяся
+полная property revision всё равно требует нового review. Эти проверки не заменяют
+серверных проверок и не закрывают concurrent-writer window.
+
+`NativeDocumentSaveBoundary` сохраняет независимый physical digest inspection между
+двумя exact metadata reads. INOUT IDs даже при ошибке RPC — наблюдение для reconciliation,
+а не доказательство записи. Native destructive dispatch получает exact durable
+`DispatchIntent`; последний уже обнаруженный main conflict запрещает RPC.
+
+Для remainder genuine pre-admission rejection публикует conditional private
+no-dispatch allocation fence под second operation ID; отсутствие journal само по
+себе не считается отсутствием effects. Native persistence независимо проверяет
+первый и второй terminal fences до release. Historical v1 captures читаются с
+проверкой hash исходного decrypted payload, без требования пересериализовать старую схему.
+
+После durable `ContentConfirmed` отдельный idempotent RAM observer инвалидирует
+affected views/thumbnails даже при incomplete finalization; он не меняет dirty state.
+После durable `Completed`, **до release preparation ownership**, отдельный editor
+completion hook может принять только minted preparation ticket, exact artifact,
+native full-image replacement, свежий canonical access и точную saved revision.
+Поздние dirty edits не очищаются. Hook независимо сверяет trusted journal;
+ошибка обоих hooks — отдельный follow-up issue, не отмена content и не новый dispatch.
+Explicit readonly recovery безопасно повторяет hooks; отсутствующий/consumed editor
+ticket — no-op. Фактическая UI-интеграция и native acceptance требуют отдельных receipts.
 
 - Request/journal operation ID обеспечивает **локальную** последовательность,
   не server idempotency. Ровно одна отправка защищает текущую owned operation;

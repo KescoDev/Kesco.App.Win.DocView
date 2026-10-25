@@ -12,6 +12,123 @@ namespace DocView.Tests;
 public sealed class SqlNativeDocumentSaveRepositoryTests
 {
     [Theory]
+    [InlineData(false, 12, 1, true)]
+    [InlineData(false, null, 1, true)]
+    [InlineData(false, 99, 1, false)]
+    [InlineData(false, null, -1, false)]
+    [InlineData(true, 12, 1, true)]
+    [InlineData(true, 13, 1, true)]
+    [InlineData(true, null, 1, true)]
+    [InlineData(true, 99, 1, false)]
+    public async Task InitiallySignedPhysicallyAffectedImagesAreDeniedIncludingKind101(bool printed, int? signatureImage, int signedOffset, bool denied)
+    {
+        var ports = new Ports { Printed = printed, AdditionalPrinted = printed, HaveSignature = true,
+            SignatureImage = signatureImage, SignedOffset = signedOffset };
+        var repository = new SqlNativeDocumentSaveRepository(ports, ports, ports, Environment.MachineName);
+        var origin = new WorkDocumentContext(new(1));
+        var properties = (await new SqlDocumentPropertyStore(ports).ReadAsync(origin, 11, default))!;
+        var images = (await new SqlDocumentContentReader(ports, Environment.MachineName).ReadAsync(origin, 11, default))!;
+        var request = Request() with { DestinationOrigin = origin, DestinationBaseline = properties,
+            Source = printed ? Request().Source : new EditingDocumentSaveSource(Guid.NewGuid(), 1, new(origin, images.Images[0], properties)),
+            Intent = Request().Intent with { Mode = printed ? DocumentSaveMode.PrintedForm : DocumentSaveMode.ReplaceImage,
+                DocumentId = 11, ImageId = printed ? null : 12, PrintedFormId = printed ? 7 : null, MakeMain = false },
+            PrintedReplacementInventory = printed ? new(images.MainImageId, images.Images.ToImmutableArray()) : null };
+        var admission = await repository.CheckAsync(request, default);
+        Assert.Equal(denied ? DocumentSaveIssue.Denied : DocumentSaveIssue.None, admission.Issue);
+        if (denied)
+        {
+            var stage = Stage(); Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), default)).ProvenNoEffects);
+            Assert.Equal(0, ports.Dispatches);
+        }
+    }
+
+    [Fact]
+    public async Task NativeLastRecheckRejectsObservedMainOnlyChangeBeforeExecutingRpc()
+    {
+        var ports = new Ports(); var repository = new SqlNativeDocumentSaveRepository(ports, ports, ports, Environment.MachineName);
+        var origin = new WorkDocumentContext(new(1));
+        var properties = (await new SqlDocumentPropertyStore(ports).ReadAsync(origin, 11, default))!;
+        var images = (await new SqlDocumentContentReader(ports, Environment.MachineName).ReadAsync(origin, 11, default))!;
+        var request = Request() with { DestinationOrigin = origin, DestinationBaseline = properties,
+            Source = new EditingDocumentSaveSource(Guid.NewGuid(), 1, new(origin, images.Images[0], properties)),
+            Intent = Request().Intent with { Mode = DocumentSaveMode.ReplaceImage, DocumentId = 11, ImageId = 12, MakeMain = false } };
+        var reviewed = await repository.CheckAsync(request, default);
+        Assert.Equal(new DocumentSaveExpectedMain(12), reviewed.ReplacementMain);
+        var stage = Stage();
+        var expected = new DocumentSaveJournalEntry(request.OperationId, 3, 1, DocumentSaveMode.ReplaceImage, 1, 11, 12,
+            DocumentSavePhase.DispatchIntent, stage.Artifact, stage.Token, null, request.Required, DocumentSaveRequiredSteps.None)
+        { Backend = DocumentSaveBackend.NativeArchive, ExpectedImage = new(null, 0, false), ReplacementMain = reviewed.ReplacementMain };
+        Assert.Equal(reviewed.ReplacementMain, (await repository.CheckAsync(request, default)).ReplacementMain);
+        ports.MainImage = 13; // Changes only after the coordinator's second admission.
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), expected, default)).ProvenNoEffects);
+        Assert.Equal(0, ports.Dispatches);
+        ports.MainImage = 12;
+        ports.HaveSignature = true; ports.SignatureImage = null; // Fresh document signature after the captured image modification.
+        Assert.Equal(DocumentSaveIssue.Denied, (await repository.CheckAsync(request, default)).Issue);
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), expected, default)).ProvenNoEffects);
+        Assert.Equal(0, ports.Dispatches);
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NativeReplacementUsesExplicitLegacyCapabilityAndDistinctOriginalWireMatrix(bool remainder)
+    {
+        var ports = new Ports(); var repository = new SqlNativeDocumentSaveRepository(ports, ports, ports, Environment.MachineName);
+        var origin = new WorkDocumentContext(new(1));
+        var baseline = new DocumentEditingAccess(origin, (await new SqlDocumentContentReader(ports, Environment.MachineName).ReadAsync(origin, 11, default))!.Images[0],
+            (await new SqlDocumentPropertyStore(ports).ReadAsync(origin, 11, default))!);
+        var stage = Stage(); var localDate = new DateTime(2026, 10, 25, 13, 14, 15, DateTimeKind.Local);
+        DocumentSaveSource source = remainder
+            ? new PreparedRemainderDocumentSaveSource(Guid.NewGuid(), stage.Artifact, baseline) { NativeParameters = new(true, localDate) }
+            : new EditingDocumentSaveSource(Guid.NewGuid(), 2, baseline);
+        var request = Request() with { Source = source, DestinationOrigin = origin, DestinationBaseline = baseline.Properties,
+            Intent = Request().Intent with { Mode = DocumentSaveMode.ReplaceImage, DocumentId = 11, ImageId = 12, MakeMain = false } };
+        var admission = await repository.CheckAsync(request, default);
+        Assert.Equal(DocumentSaveIssue.None, admission.Check(request)); Assert.False(admission.AtomicReplacementAvailable);
+        Assert.True(admission.LegacyNonAtomicReplacementAvailable);
+        await repository.DispatchAsync(request, stage, Basename(stage), default);
+        Assert.Equal(1, ports.Dispatches);
+        Assert.Equal(11, ports.Parameters.Single(p => p.Name == "@КодДокумента").Value);
+        Assert.Equal(12, ports.Parameters.Single(p => p.Name == "@КодИзображенияДокумента").Value);
+        Assert.Equal(remainder ? 1 : 0, ports.Parameters.Single(p => p.Name == "@ОсновноеИзображение").Value);
+        if (remainder)
+        {
+            Assert.Equal(localDate, ports.Parameters.Single(p => p.Name == "@ДатаДокумента").Value);
+            Assert.Equal(0, ports.Parameters.Single(p => p.Name == "@КодТипаДокумента").Value);
+            Assert.Equal("", ports.Parameters.Single(p => p.Name == "@НазваниеДокумента").Value);
+        }
+        else Assert.DoesNotContain(ports.Parameters, p => p.Name is "@ДатаДокумента" or "@НазваниеДокумента" or "@КодТипаДокумента");
+        Assert.DoesNotContain(ports.Parameters, p => p.Name is "@КодХранилища" or "@КодПечатнойФормы");
+        ports.ChangedSource = true;
+        Assert.Equal(DocumentSaveIssue.Conflict, (await repository.CheckAsync(request, default)).Issue);
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), default)).ProvenNoEffects);
+        Assert.Equal(1, ports.Dispatches);
+    }
+
+    [Fact]
+    public async Task PrintedReplacementRequiresExplicitEntireFreshPriorSetAndUsesFullInsert()
+    {
+        var ports = new Ports { Printed = true, AdditionalPrinted = true };
+        var repository = new SqlNativeDocumentSaveRepository(ports, ports, ports, Environment.MachineName);
+        var origin = new WorkDocumentContext(new(1));
+        var properties = (await new SqlDocumentPropertyStore(ports).ReadAsync(origin, 11, default))!;
+        var images = (await new SqlDocumentContentReader(ports, Environment.MachineName).ReadAsync(origin, 11, default))!;
+        var request = Request() with { DestinationOrigin = origin, DestinationBaseline = properties,
+            Intent = Request().Intent with { Mode = DocumentSaveMode.PrintedForm, DocumentId = 11, PrintedFormId = 7, MakeMain = false } };
+        Assert.Equal(DocumentSaveIssue.ReviewRequired, (await repository.CheckAsync(request, default)).Issue);
+        request = request with { PrintedReplacementInventory = new(images.MainImageId, images.Images.ToImmutableArray()) };
+        var admission = await repository.CheckAsync(request, default);
+        Assert.Equal(DocumentSaveIssue.None, admission.Check(request)); Assert.False(admission.AtomicReplacementAvailable);
+        var stage = Stage(); await repository.DispatchAsync(request, stage, Basename(stage), default);
+        Assert.Equal(DBNull.Value, ports.Parameters.Single(p => p.Name == "@КодИзображенияДокумента").Value);
+        Assert.Equal(7, ports.Parameters.Single(p => p.Name == "@КодПечатнойФормы").Value);
+        Assert.Contains(ports.Parameters, p => p.Name == "@НазваниеДокумента");
+        ports.AdditionalPrinted = false;
+        Assert.Equal(DocumentSaveIssue.Conflict, (await repository.CheckAsync(request, default)).Issue);
+        Assert.True((await repository.DispatchAsync(request, stage, Basename(stage), default)).ProvenNoEffects);
+        Assert.Equal(1, ports.Dispatches);
+    }
+    [Theory]
     [InlineData(11)]
     [InlineData(41)]
     public async Task CapturedEditorCopyUsesNewRenditionMatrixForSameOrDifferentDocument(int destination)
@@ -138,7 +255,9 @@ public sealed class SqlNativeDocumentSaveRepositoryTests
 
     private sealed class Ports : INonTransactionalDatabaseExecutor, INonQueryDatabaseExecutor, IOriginalArchiveDiscoveryExecutor
     {
-        internal bool Local = true, LateFault, DiscoveryFailure, FaxAssociated, FaxRenamed, ChangedSource, RevokedSource;
+        internal bool Local = true, LateFault, DiscoveryFailure, FaxAssociated, FaxRenamed, ChangedSource, RevokedSource, Printed, AdditionalPrinted, HaveSignature;
+        internal int? SignatureImage = 12;
+        internal int SignedOffset = 1, MainImage = 12;
         internal string? InvalidOutputs, Procedure;
         internal int Dispatches, Discoveries;
         internal ImmutableArray<DatabaseProcedureParameter> Parameters;
@@ -155,15 +274,21 @@ public sealed class SqlNativeDocumentSaveRepositoryTests
                     Outcome = 1, DocumentId = id, ActorId = 1, TypeId = 1, Name = "fixture", Number = "", Description = "",
                     PersistedDate = DateTime.Today, Protected = false, SavedBy = 1, SavedAt = time, ModifiedBy = 1, ModifiedAt = time,
                     HasElectronicData = false, HasCustomName = true, AllowedFields = (int)DocumentPropertyFields.All,
-                    PersonsXml = "<Persons />", SignaturesXml = "<Signatures />"
+                    PersonsXml = "<Persons />", SignaturesXml = HaveSignature
+                        ? $"<Signatures><S Id=\"1\"{(SignatureImage is { } signedImage ? $" ImageId=\"{signedImage}\"" : "")} ActorId=\"1\" EmployeeForId=\"1\" SignedAt=\"{time.AddSeconds(SignedOffset):O}\" Kind=\"101\" /></Signatures>"
+                        : "<Signatures />"
                 } : (object)new
                 {
-                    DocumentId = id, MainImageId = 12, HasElectronicData = false, ImageId = 12, SavedAt = time, SavedBy = 1,
+                    DocumentId = id, MainImageId = MainImage, HasElectronicData = false, ImageId = 12, SavedAt = time, SavedBy = 1,
                     ModifiedAt = id == 11 && ChangedSource ? time.AddSeconds(1) : time, ModifiedBy = 1, OriginalStorageId = 0,
-                    StorageModifiedAt = time, StorageModifiedBy = 1, Format = "PDF", Pages = 2, Bytes = 100L, PrintedFormId = (int?)null,
+                    StorageModifiedAt = time, StorageModifiedBy = 1, Format = "PDF", Pages = 2, Bytes = 100L, PrintedFormId = Printed ? (int?)7 : null,
                     PrintedFormName = "", Rotation = 0
                 };
-                return Task.FromResult<IReadOnlyList<T>>([JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(projection))!]);
+                string serialized = JsonSerializer.Serialize(projection);
+                if (operationName == "Content.Catalog" && AdditionalPrinted)
+                    return Task.FromResult<IReadOnlyList<T>>([JsonSerializer.Deserialize<T>(serialized)!,
+                        JsonSerializer.Deserialize<T>(serialized.Replace("\"ImageId\":12", "\"ImageId\":13", StringComparison.Ordinal))!]);
+                return Task.FromResult<IReadOnlyList<T>>([JsonSerializer.Deserialize<T>(serialized)!]);
             }
             if (operationName == "Save.Fax.Recipient") return Task.FromResult<IReadOnlyList<T>>([]);
             object row = operationName switch

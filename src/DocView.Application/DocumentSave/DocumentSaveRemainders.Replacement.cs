@@ -5,8 +5,9 @@ namespace DocView.Application;
 
 public sealed partial class DocumentSaveRemainders
 {
-    /// <summary>Pins a distinct stand replacement request after exact first completion and fresh original-image access.</summary>
-    internal Task<DocumentSaveRequest> CaptureReplacementAsync(Guid operationId, DocumentEditingAccess current, CancellationToken token) =>
+    /// <summary>Pins a distinct replacement request after exact first completion and fresh original-image access.</summary>
+    internal Task<DocumentSaveRequest> CaptureReplacementAsync(Guid operationId, DocumentEditingAccess current, CancellationToken token,
+        NativeRemainderParameters? native = null) =>
         RunAsync(operationId, "ReviewRemainderReplacement", async ct =>
         {
             var slot = Find(operationId);
@@ -16,7 +17,7 @@ public sealed partial class DocumentSaveRemainders
             lock (sync)
             {
                 var original = slot.Source.Baseline;
-                if (current.Origin is not SimulatorDocumentContext || current.Origin != original.Origin || current.Image != original.Image ||
+                if (current.Origin != original.Origin || current.Image != original.Image ||
                     current.Properties.ActorId != slot.ExpectedFirst.ActorId || current.Properties.DocumentId != original.Image.DocumentId ||
                     current.Properties.AllowedFields != DocumentPropertyFields.All)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
@@ -25,7 +26,7 @@ public sealed partial class DocumentSaveRemainders
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
                 var draft = new DocumentPropertyDraft(current.Properties.Values, false, string.IsNullOrEmpty(current.Properties.Values.Number),
                     current.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId).ToImmutableArray());
-                var source = new PreparedRemainderDocumentSaveSource(operationId, slot.Remainder, current);
+                var source = new PreparedRemainderDocumentSaveSource(operationId, slot.Remainder, current) { NativeParameters = native };
                 var intent = new DocumentSaveIntent(DocumentSaveMode.ReplaceImage, slot.ExpectedFirst.ArchiveId,
                     current.Image.DocumentId, current.Image.ImageId, null, false, null, draft);
                 var request = new DocumentSaveRequest(Guid.NewGuid(), slot.ExpectedFirst.ActorId, current.Origin, current.Properties,
@@ -47,7 +48,7 @@ public sealed partial class DocumentSaveRemainders
             slot = Find(source.FirstOperationId);
             if (slot.ReplacementRequest != request || slot.ReplacementSubmitted || slot.Lease is null || slot.Remainder != source.Artifact)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
-            second = new(request.OperationId, source.Artifact, source.Baseline);
+            second = new(request.OperationId, source.Artifact, source.Baseline) { NativeParameters = source.NativeParameters };
             slot.SecondCapture = second; slot.ReplacementSubmitted = true;
         }
         if (slot.DurableCapture is { } capture)
@@ -86,7 +87,7 @@ public sealed partial class DocumentSaveRemainders
     internal async Task ObserveReplacementResultAsync(DocumentSaveRequest request, DocumentSaveResult result, CancellationToken token)
     {
         if (request.Source is not PreparedRemainderDocumentSaveSource source || result.OperationId != request.OperationId ||
-            result.Backend != DocumentSaveBackend.SimulatorArchive || result.Required != request.Required)
+            result.Backend != (source.Baseline.Origin is SimulatorDocumentContext ? DocumentSaveBackend.SimulatorArchive : DocumentSaveBackend.NativeArchive) || result.Required != request.Required)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         lock (sync)
         {
@@ -144,7 +145,7 @@ public sealed partial class DocumentSaveRemainders
         {
             var slot = Find(firstOperationId);
             if (!slot.ReplacementSubmitted || slot.SecondCapture is null || !SameSecondCapture(slot.SecondCapture, second) ||
-                result.OperationId != second.OperationId || result.Backend != DocumentSaveBackend.SimulatorArchive ||
+                result.OperationId != second.OperationId || result.Backend != second.Backend ||
                 result.Required != DocumentSaveRequiredSteps.PropertiesAndPersons)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
             slot.ReplacementResult = result;
@@ -166,11 +167,11 @@ public sealed partial class DocumentSaveRemainders
         if (second is null) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
         DocumentSaveJournalRules.Validate(second);
         var baseline = capture.Baseline;
-        var expected = new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, false);
+        var expected = new DocumentSaveExpectedImage(baseline.Image.PrintedFormId, baseline.Image.OriginalStorageId, capture.NativeParameters?.IsMain == true);
         if (second.OperationId != capture.OperationId || second.ActorId != slot.ExpectedFirst.ActorId || second.Mode != DocumentSaveMode.ReplaceImage ||
             second.ArchiveId != slot.ExpectedFirst.ArchiveId || second.TargetDocumentId != baseline.Image.DocumentId ||
             second.TargetImageId != baseline.Image.ImageId || second.Required != DocumentSaveRequiredSteps.PropertiesAndPersons ||
-            second.ExpectedImage != expected || second.Backend != DocumentSaveBackend.SimulatorArchive)
+            second.ExpectedImage != expected || second.Backend != capture.Backend)
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         if (second.Phase == DocumentSavePhase.Aborted) return;
         if (second.Phase != DocumentSavePhase.Completed || second.Completed != second.Required || second.Artifact != capture.Artifact ||

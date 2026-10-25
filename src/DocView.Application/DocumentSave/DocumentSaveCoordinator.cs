@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DocView.Application;
 
-/// <summary>One owned B13 save/recovery queue with durable dispatch barriers and exact physical receipts.</summary>
+/// <summary>One owned save/recovery queue with durable dispatch barriers and exact physical receipts.</summary>
 /// <remarks>Presentation awaits each admitted task without a Dispatcher dependency. One consumer preserves
 /// phase ordering, sixteen waiting jobs bound admission, and at most128 completed task references support
 /// in-process duplicate detection; the durable journal remains authoritative after eviction/restart.
@@ -25,6 +25,10 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     private readonly IDocumentSaveFollowUps followUps;
     private readonly ILogger<DocumentSaveCoordinator> logger;
     private readonly IManagementDiagnostics? management;
+    private readonly IDocumentSaveContentObserver? contentObserver;
+    private readonly HashSet<Guid> contentObserverFailures = [];
+    private readonly IDocumentSaveEditorCompletion? editorCompletion;
+    private readonly HashSet<Guid> editorCompletionFailures = [];
     private readonly TimeSpan timeout;
     private readonly Channel<Job> queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(16)
     { SingleReader = true, FullMode = BoundedChannelFullMode.Wait, AllowSynchronousContinuations = false });
@@ -39,7 +43,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     public DocumentSaveCoordinator(IDocumentSaveAdmission admission, IDocumentSavePreparation preparation,
         IDocumentSaveStaging staging, IDocumentSaveJournal journal, IDocumentSaveServer server,
         IDocumentSaveFinalization finalization, IDocumentSaveFollowUps followUps,
-        ILogger<DocumentSaveCoordinator> logger, TimeSpan? timeout = null, IManagementDiagnostics? management = null)
+        ILogger<DocumentSaveCoordinator> logger, TimeSpan? timeout = null, IManagementDiagnostics? management = null,
+        IDocumentSaveContentObserver? contentObserver = null, IDocumentSaveEditorCompletion? editorCompletion = null)
     {
         this.admission = admission ?? throw new ArgumentNullException(nameof(admission));
         this.preparation = preparation ?? throw new ArgumentNullException(nameof(preparation));
@@ -50,6 +55,8 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         this.followUps = followUps ?? throw new ArgumentNullException(nameof(followUps));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.management = management; this.timeout = timeout ?? TimeSpan.FromMinutes(5);
+        this.contentObserver = contentObserver;
+        this.editorCompletion = editorCompletion;
         if (this.timeout <= TimeSpan.Zero || this.timeout > TimeSpan.FromMinutes(10))
             throw new ArgumentOutOfRangeException(nameof(timeout));
         consumer = Task.Run(ConsumeAsync);
@@ -200,10 +207,12 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             null, null, null, request.Required, DocumentSaveRequiredSteps.None)
         {
             Backend = DocumentSaveBackend.NativeArchive,
+            ReplacedPrintedImageIds = request.PrintedReplacementInventory?.Images.Select(image => image.ImageId).Order().ToImmutableArray() ?? [],
             AcquisitionFingerprint = request.AcquisitionFingerprint,
             AcquisitionRecoveryEnvelope = request.AcquisitionRecoveryEnvelope,
             ExpectedImage = request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is { } replacement
-                ? new(replacement.Image.PrintedFormId, replacement.Image.OriginalStorageId, false)
+                ? new(replacement.Image.PrintedFormId, replacement.Image.OriginalStorageId,
+                    request.Source is PreparedRemainderDocumentSaveSource { NativeParameters.IsMain: true })
                 : new(request.Intent.PrintedFormId, request.Intent.OriginalStorageId ?? 0,
                     request.Intent.MakeMain || request.Intent.Mode == DocumentSaveMode.NewDocument)
         };
@@ -212,7 +221,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
         {
             var admitted = await admission.CheckAsync(request, token).ConfigureAwait(false);
             var check = admitted.Check(request);
-            entry = entry with { Backend = admitted.Backend };
+            entry = entry with { Backend = admitted.Backend, ReplacementMain = admitted.ReplacementMain };
             if (check != DocumentSaveIssue.None) return FromEntry(entry, check, DocumentSaveOutcome.Rejected);
             if (admitted.Backend == DocumentSaveBackend.NativeArchive && finalization is IDocumentSaveCompletionRetention retention)
                 entry = entry with { CompletionRecoveryEnvelope = await retention.RetainCompletionAsync(request, token).ConfigureAwait(false) };
@@ -229,13 +238,14 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 throw new InvalidDataException("Staging differs from inspected output.");
             entry = await AdvanceAsync(entry, entry with { StageToken = stage.Token, Phase = DocumentSavePhase.Staged }, token).ConfigureAwait(false);
             admitted = await admission.CheckAsync(request, token).ConfigureAwait(false);
-            check = admitted.Backend == entry.Backend ? admitted.Check(request) : DocumentSaveIssue.Conflict;
+            check = admitted.Backend == entry.Backend && admitted.ReplacementMain == entry.ReplacementMain
+                ? admitted.Check(request) : DocumentSaveIssue.Conflict;
             if (check != DocumentSaveIssue.None) return await AbortAsync(entry, check, DocumentSaveOutcome.Rejected).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.DispatchIntent }, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             dispatched = true;
-            var returned = await ManagementOperationSpan.RunAsync(management, "DocumentSave", "ServerDispatch", () => server.DispatchAsync(request, stage, token)).ConfigureAwait(false);
+            var returned = await ManagementOperationSpan.RunAsync(management, "DocumentSave", "ServerDispatch", () => server.DispatchAsync(request, stage, entry, token)).ConfigureAwait(false);
             if (returned.ProvenNoEffects)
             {
                 if (returned.Identities is not null) throw new InvalidDataException("Rejection cannot include effect identities.");
@@ -250,6 +260,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
             var probe = await server.ProbeAsync(entry, token).ConfigureAwait(false);
             if (!DocumentSaveJournalRules.ConfirmsContent(entry, probe)) return FromEntry(entry, DocumentSaveIssue.InvalidReceipt);
             entry = await AdvanceAsync(entry, entry with { Phase = DocumentSavePhase.ContentConfirmed, Completed = probe!.Completed }, token).ConfigureAwait(false);
+            await NotifyContentAsync(entry).ConfigureAwait(false);
             DocumentSaveRequiredSteps completed;
             var finalizationIssue = DocumentSaveIssue.None;
             try { completed = await finalization.CompleteAsync(request, probe!, token).ConfigureAwait(false); }
@@ -297,6 +308,7 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 return FromEntry(entry with { Completed = completed }, DocumentSaveIssue.JournalUnavailable,
                     DocumentSaveOutcome.OutcomeUnknown);
             }
+            await CompleteEditorAsync(entry).ConfigureAwait(false);
             (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
             ImmutableArray<DocumentSaveIssue> optional;
             try
@@ -310,7 +322,9 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
                 DiagnosticFailure(entry.OperationId, entry.Phase, error);
                 optional = [error is OperationCanceledException ? DocumentSaveIssue.Cancelled : DocumentSaveIssue.DependencyFailed];
             }
-            return FromEntry(entry, DocumentSaveIssue.None) with { FollowUpIssues = optional, CleanupRequired = cleanupRequired };
+            return FromEntry(entry, DocumentSaveIssue.None) with
+            { FollowUpIssues = HasCompletionFollowUpFailure(entry.OperationId) ? optional.Add(DocumentSaveIssue.DependencyFailed).Distinct().ToImmutableArray() : optional,
+                CleanupRequired = cleanupRequired };
         }
         catch (Exception error)
         {
@@ -403,11 +417,53 @@ public sealed partial class DocumentSaveCoordinator : IAsyncDisposable
     }
 
     /// <summary>Maps recorded evidence without inventing IDs or completing missing required steps.</summary>
-    private static DocumentSaveResult FromEntry(DocumentSaveJournalEntry entry, DocumentSaveIssue issue, DocumentSaveOutcome? outcome = null) =>
+    private DocumentSaveResult FromEntry(DocumentSaveJournalEntry entry, DocumentSaveIssue issue, DocumentSaveOutcome? outcome = null) =>
         new(entry.OperationId, outcome ?? (entry.Phase is DocumentSavePhase.ContentConfirmed or DocumentSavePhase.Finalized or DocumentSavePhase.Completed
             ? DocumentSaveOutcome.Committed : entry.Phase == DocumentSavePhase.Aborted ? DocumentSaveOutcome.NotStarted : DocumentSaveOutcome.OutcomeUnknown),
-            entry.Phase, entry.Identities, entry.Required, entry.Completed, issue, [])
+            entry.Phase, entry.Identities, entry.Required, entry.Completed, issue,
+            HasCompletionFollowUpFailure(entry.OperationId) ? [DocumentSaveIssue.DependencyFailed] : [])
         { Backend = entry.Backend, CleanupRequired = entry.CleanupPending };
+
+    private bool HasCompletionFollowUpFailure(Guid operationId) => contentObserverFailures.Contains(operationId) || editorCompletionFailures.Contains(operationId);
+
+    private async Task CompleteEditorAsync(DocumentSaveJournalEntry entry)
+    {
+        if (editorCompletion is null) return;
+        try
+        {
+            DocumentSaveJournalRules.Validate(entry);
+            if (entry.Phase != DocumentSavePhase.Completed) throw new InvalidDataException("Editor completion requires a durable completed receipt.");
+            using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, lifetime.Token);
+            await editorCompletion.CompleteAsync(entry, linked.Token).ConfigureAwait(false);
+            editorCompletionFailures.Remove(entry.OperationId);
+        }
+        catch (Exception error)
+        {
+            DiagnosticFailure(entry.OperationId, entry.Phase, error);
+            if (editorCompletionFailures.Count == 128) editorCompletionFailures.Remove(editorCompletionFailures.First());
+            editorCompletionFailures.Add(entry.OperationId);
+        }
+    }
+
+    private async Task NotifyContentAsync(DocumentSaveJournalEntry entry)
+    {
+        if (contentObserver is null) return;
+        try
+        {
+            using var deadline = new DatabaseAwareDeadline(TimeSpan.FromSeconds(10));
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, lifetime.Token);
+            await contentObserver.InvalidateAsync(new(entry.OperationId, entry.Backend, entry.Mode, entry.Identities!,
+                entry.ReplacedPrintedImageIds), linked.Token).ConfigureAwait(false);
+            contentObserverFailures.Remove(entry.OperationId);
+        }
+        catch (Exception error)
+        {
+            DiagnosticFailure(entry.OperationId, entry.Phase, error);
+            if (contentObserverFailures.Count == 128) contentObserverFailures.Remove(contentObserverFailures.First());
+            contentObserverFailures.Add(entry.OperationId);
+        }
+    }
 
     /// <summary>Reports an absent recovery journal without inferring that a previous operation never dispatched.</summary>
     private static DocumentSaveResult MissingJournal(Guid id) =>

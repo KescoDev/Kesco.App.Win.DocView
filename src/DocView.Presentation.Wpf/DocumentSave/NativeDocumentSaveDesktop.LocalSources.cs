@@ -19,7 +19,6 @@ internal sealed partial class NativeDocumentSaveDesktop
     private async Task ShowLocalEditorAsync(Window owner, DocumentReadContext? origin, DocumentEditorViewModel editor,
         bool selectedOnly, int? existingDocument, CancellationToken token)
     {
-        if (existingDocument is not null) throw new DocumentSaveOperationException(DocumentSaveIssue.CapabilityUnavailable);
         var capture = await editor.CaptureOutputCopyAsync(selectedOnly, token);
         var source = new LocalEditorDocumentSaveImport(editing.Artifacts, capture); retainedLocalSources.Add(source);
         bool handedOff = false;
@@ -38,7 +37,9 @@ internal sealed partial class NativeDocumentSaveDesktop
             var context = origin ?? new WorkDocumentContext(new WorkFolderKey(actor, null));
             if (context is SimulatorDocumentContext) throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             handedOff = true;
-            await ShowNewDocumentDialogAsync(owner, actor, archive.ArchiveId, context, token, initial: source);
+            if (existingDocument is { } documentId)
+                await ShowRenditionAsync(owner, context, documentId, archive.ArchiveId, token, initial: source);
+            else await ShowNewDocumentDialogAsync(owner, actor, archive.ArchiveId, context, token, initial: source);
         }
         finally { if (!handedOff) await ReleaseLocalSourceAsync(source); }
     }

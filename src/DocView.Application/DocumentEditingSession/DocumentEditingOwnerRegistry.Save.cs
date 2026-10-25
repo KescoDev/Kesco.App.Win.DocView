@@ -25,7 +25,7 @@ public sealed partial class DocumentEditingOwnerRegistry
                 stampReservations.ContainsKey(imageId) || uncertainStamps.ContainsKey(imageId) || archiveMutationReservations.ContainsKey(imageId))
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             if (!owners.TryGetValue(imageId, out entry!) || !entry.Published || entry.Key.Origin != source.Baseline.Origin ||
-                entry.Key.Image != source.Baseline.Image)
+                (entry.Handle?.Key ?? entry.Key).Image != source.Baseline.Image)
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             if (entry.Retiring is not null || entry.Waiters >= 16) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -38,7 +38,25 @@ public sealed partial class DocumentEditingOwnerRegistry
             var session = opened.Session;
             if (session is null || session.DraftId != source.DraftId) throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
             var result = await session.ExecuteAsync(new PrepareEditingSave(request, receiver), token).ConfigureAwait(false);
-            if (result.SavePrepared is { } output && result.Outcome == EditingRequestOutcome.Unchanged) return output;
+            if (result.SavePrepared is { } output && result.Outcome == EditingRequestOutcome.Unchanged)
+            {
+                if (request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Selection.Fragment is null &&
+                    !request.Selection.RetainPageRemainder && request.Selection.Options is null &&
+                    result.State?.Graph is { } graph && request.Selection.Format == graph.Format &&
+                    request.Selection.ClientPageIndices.IsEmpty &&
+                    (request.Selection.EditingPages.IsEmpty || request.Selection.EditingPages.SequenceEqual(graph.Pages.Where(page => page.IsIncluded).Select(page => page.Id))))
+                {
+                    await gate.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        foreach (var prior in savedTickets.Where(pair => pair.Value.Source.DraftId == source.DraftId).Select(pair => pair.Key).ToArray()) savedTickets.Remove(prior);
+                        savedTickets[request.OperationId] = new(entry, source, request.ActorId, request.Intent.ArchiveId, request.Required,
+                            new(output.Id, output.PreferredOutput, output.NativePages.Length, output.Bytes, output.Sha256));
+                    }
+                    finally { gate.Release(); }
+                }
+                return output;
+            }
             throw new DocumentSaveOperationException(result.SaveIssue ?? result.Outcome switch
             {
                 EditingRequestOutcome.Busy => DocumentSaveIssue.Busy,

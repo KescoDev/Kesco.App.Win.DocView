@@ -119,9 +119,14 @@ internal sealed partial class NativeDocumentSaveDesktop
         var properties = facts.Properties;
         var draft = new DocumentPropertyDraft(properties.Values, !string.IsNullOrEmpty(properties.Values.Name),
             string.IsNullOrEmpty(properties.Values.Number), [.. properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId)]);
+        var previousPrintedImages = facts.Images.Where(image => callback.TypeId != 0 && image.PrintedFormId == callback.TypeId)
+            .OrderBy(image => image.ImageId).ToArray();
         var request = new DocumentSaveRequest(callback.IntentId, callback.ActorId, context, properties, source,
             new(callback.TypeId == 0 ? DocumentSaveMode.NewImage : DocumentSaveMode.PrintedForm, archive.ArchiveId, callback.DocumentId, null,
-                callback.TypeId == 0 ? null : callback.TypeId, false, null, draft), new(EditingOutputFormat.Tiff, [], []), [], null, []);
+                callback.TypeId == 0 ? null : callback.TypeId, false, null, draft), new(EditingOutputFormat.Tiff, [], []), [], null, [])
+        {
+            PrintedReplacementInventory = previousPrintedImages.Length == 0 ? null : new(facts.MainImageId, [.. previousPrintedImages])
+        };
         DocumentRenditionSaveWindow? window = null;
         var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
         var model = new DocumentRenditionSaveViewModel(request, DocumentSaveBackend.NativeArchive, boundary!, saves!, interaction,

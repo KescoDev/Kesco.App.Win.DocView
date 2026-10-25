@@ -75,7 +75,7 @@ public sealed partial class DocumentEditingState
     private readonly LinkedList<Action> undo = new(), redo = new();
     private readonly int maximumActions, maximumEntries;
     private int retainedEntries;
-    private long revision, marker, nextMarker;
+    private long revision, marker, nextMarker, savedMarker;
     private EditingOutputFormat format;
     private bool truncated;
 
@@ -98,8 +98,33 @@ public sealed partial class DocumentEditingState
         format = outputFormat; this.maximumActions = maximumActions; maximumEntries = maximumChangeEntries;
     }
 
-    /// <summary>Whether current content differs by accepted actions from the initial checkpoint, even after history eviction.</summary>
-    public bool IsDirty => marker != 0;
+    /// <summary>Whether current content differs by accepted actions from its saved checkpoint, even after history eviction.</summary>
+    public bool IsDirty => marker != savedMarker;
+    /// <summary>Opaque checkpoint from this graph; it contains no database or save authority.</summary>
+    public sealed class Checkpoint
+    {
+        internal readonly DocumentEditingState Owner;
+        internal readonly long Marker;
+        private Checkpoint(DocumentEditingState owner, long marker) { Owner = owner; Marker = marker; }
+        internal static Checkpoint Create(DocumentEditingState owner, long marker) => new(owner, marker);
+    }
+    /// <summary>Captures the current history position while an Application queue prepares immutable output.</summary>
+    public Checkpoint CaptureCheckpoint() => Checkpoint.Create(this, marker);
+    /// <summary>Records the actual saved history position while preserving later edits and both history branches.</summary>
+    public void AdoptCheckpoint(Checkpoint checkpoint)
+    {
+        ArgumentNullException.ThrowIfNull(checkpoint);
+        if (!ReferenceEquals(checkpoint.Owner, this)) throw new ArgumentException("Checkpoint belongs to another graph.", nameof(checkpoint));
+        savedMarker = checkpoint.Marker; revision++;
+    }
+    /// <summary>Records exactly the confirmed current graph without discarding its undo history or pages.</summary>
+    public bool TryCheckpoint(long expectedRevision)
+    {
+        if (expectedRevision < 0 || revision != expectedRevision) return false;
+        savedMarker = marker;
+        revision++;
+        return true;
+    }
     /// <summary>Local invalidation version, read by the sole Application owner to reuse unchanged immutable snapshots.</summary>
     public long Revision => revision;
     /// <summary>Current ordered metadata snapshot, allocated only for an explicit consumer request.</summary>

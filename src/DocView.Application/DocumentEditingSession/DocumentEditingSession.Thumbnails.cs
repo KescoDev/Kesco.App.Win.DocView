@@ -9,7 +9,7 @@ public sealed partial class DocumentEditingSession
     private bool completeDisplayRotations;
     internal void InstallDisplayRotations(IReadOnlyDictionary<int,int> rotations)
     {
-        if(access is null) return;
+        if(access is null || savedSourceRotationsFrozen) return;
         if(rotations.Any(x => x.Key < 0 || x.Key >= access.Image.Pages || x.Value is < 0 or > 3)) throw new InvalidDataException("Invalid editor display rotations.");
         thumbnailRotations.Clear();
         foreach(var row in rotations) thumbnailRotations.Add(row.Key,row.Value);

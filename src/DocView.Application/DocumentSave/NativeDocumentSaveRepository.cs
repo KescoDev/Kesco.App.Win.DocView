@@ -35,6 +35,9 @@ public interface INativeDocumentSaveRepository
     /// <summary>Executes one original image RPC using an independently sealed stage's trusted basename.</summary>
     Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
         string ownedBasename, CancellationToken token);
+    /// <summary>Compares the final native observation with exact durable coordinator intent before the sole RPC.</summary>
+    Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        string ownedBasename, DocumentSaveJournalEntry expected, CancellationToken token) => DispatchAsync(request, stage, ownedBasename, token);
     /// <summary>Reads only the journal's actual known IDs and current rights; no mutation or fabricated receipt.</summary>
     Task<NativeDocumentSaveMetadata?> ReadCommittedAsync(DocumentSaveJournalEntry entry, CancellationToken token);
 }

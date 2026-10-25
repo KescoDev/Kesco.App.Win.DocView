@@ -26,13 +26,19 @@ internal sealed partial class DocumentEditingRuntime
         new(preview, pane.OpenAsync, logging.CreateLogger<DocumentEditorEntryViewModel>(), pane);
 
     /// <summary>Constructs only a View for the already acquired common model; its consumer lifetime belongs to the content surface.</summary>
-    internal DocumentEditorSurface CreateEmbeddedSurface(DocumentEditorViewModel model) => new(model, logging,
+    internal DocumentEditorSurface CreateEmbeddedSurface(DocumentEditorViewModel model)
+    {
+        var surface = new DocumentEditorSurface(model, logging,
         artifacts.RegisterImport, editor => new(editor, authors, logging.CreateLogger<EditorAnnotationGroupsViewModel>()), physicalDisplay,
         nativeSaveAs is null ? null : (editor, selected, ct) => nativeSaveAs(applicationOwner!, editor, selected, ct),
         nativeDownload is null ? null : (editor, selected, ct) => nativeDownload(applicationOwner!, editor, selected, ct),
         nativeEditorMail is null ? null : (editor, selected, ct) => nativeEditorMail(applicationOwner!, editor, selected, ct),
         nativeEditorPrint is null ? null : (editor, selected, ct) => nativeEditorPrint(applicationOwner!, editor, selected, ct),
         nativeSelectionSave is null ? null : (editor, capture, selection, ct) => nativeSelectionSave(applicationOwner!, editor, capture, selection, ct), CreateStampMaintenanceAction(applicationOwner!));
+        if (model.ArchiveKey is not null && nativeSave is not null)
+            surface.ConfigureNativeSave((editor, ct) => nativeSave(applicationOwner!, editor, ct));
+        return surface;
+    }
 
     private async Task<DocumentEditorViewModel> AcquireEmbeddedAsync(DocumentEditingOwnerKey key, CancellationToken token)
     {

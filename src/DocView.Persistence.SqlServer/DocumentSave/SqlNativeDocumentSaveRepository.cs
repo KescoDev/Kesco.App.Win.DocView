@@ -4,7 +4,7 @@ using DocView.Domain;
 
 namespace DocView.Persistence.SqlServer;
 
-/// <summary>Executable original B13 image RPC and authorized reads, with no filesystem writes or simulator fallback.</summary>
+/// <summary>Executable original image RPC and authorized reads, with no client filesystem writes or simulator fallback.</summary>
 /// <remarks>DataAccess owns finite connection/command lifetimes. Each dispatch rechecks current facts, then calls
 /// the original unqualified procedure exactly once without an enclosing transaction. Server-owned timestamps,
 /// audit, replication, notifications and master file movement remain in the original procedure.</remarks>
@@ -88,10 +88,10 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
     {
         ArgumentNullException.ThrowIfNull(request); request.Validate(); token.ThrowIfCancellationRequested();
         DocumentSaveAdmission Refuse(DocumentSaveIssue issue) => new(issue, false, false, [], DocumentSaveBackend.NativeArchive);
+        DocumentSaveExpectedMain? replacementMain = null;
         if (request.DestinationOrigin is SimulatorDocumentContext ||
             request.Source.CapturedEditingBaseline()?.Origin is SimulatorDocumentContext ||
-            request.Source.CapturedAcquisition()?.Capture.Facts.Origin is SimulatorDocumentContext ||
-            request.Source is PreparedRemainderDocumentSaveSource)
+            request.Source.CapturedAcquisition()?.Capture.Facts.Origin is SimulatorDocumentContext)
             return Refuse(DocumentSaveIssue.Denied);
         if (request.Source.CapturedEditingBaseline() is { } source)
         {
@@ -101,15 +101,26 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
             var after = await properties.ReadAsync(source.Origin, source.Image.DocumentId, token).ConfigureAwait(false);
             if (before is null || after is null || images is null || after.ActorId != request.ActorId)
                 return Refuse(DocumentSaveIssue.Denied);
+            if (request.Intent.Mode == DocumentSaveMode.ReplaceImage &&
+                (before.AllowedFields != DocumentPropertyFields.All || after.AllowedFields != DocumentPropertyFields.All ||
+                    SignedImage(before, source.Image) || SignedImage(after, source.Image))) return Refuse(DocumentSaveIssue.Denied);
             if (!before.HasSameRevision(after) || !after.HasSameRevision(source.Properties) ||
                 images.Images.SingleOrDefault(image => image.ImageId == source.Image.ImageId) != source.Image)
                 return Refuse(DocumentSaveIssue.Conflict);
+            if (request.Source is PreparedRemainderDocumentSaveSource remainder &&
+                remainder.NativeParameters!.IsMain != (images.MainImageId == source.Image.ImageId))
+                return Refuse(DocumentSaveIssue.Conflict);
+            if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) replacementMain = new(images.MainImageId);
         }
         if (request.Intent.Mode == DocumentSaveMode.CopyImage && request.Source is not EditingDocumentSaveSource)
             return Refuse(DocumentSaveIssue.CapabilityUnavailable);
         // ADR0007: original file-update has no expected revision argument; client reads do not establish CAS.
         // Native copy is a distinct new-rendition insert, never an in-place replacement or replication request.
-        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage) return Refuse(DocumentSaveIssue.CapabilityUnavailable);
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage && request.Source.CapturedEditingBaseline() is not
+            { Properties.AllowedFields: DocumentPropertyFields.All }) return Refuse(DocumentSaveIssue.Denied);
+        if (request.Intent.Mode == DocumentSaveMode.ReplaceImage &&
+            (request.Intent.MakeMain || request.Intent.PrintedFormId is not null || request.Intent.OriginalStorageId is not null))
+            return Refuse(DocumentSaveIssue.CapabilityUnavailable);
         if (request.Source.CapturedAcquisition() is { } acquisition)
         {
             // Same original row/default query as capture: association can change during the review or codec work.
@@ -135,8 +146,17 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
                 // Existing printed replacement needs its own captured inventory, not new-image authority.
                 var imageSet = await content.ReadAsync(request.DestinationOrigin!, documentId, token).ConfigureAwait(false);
                 if (imageSet is null) return Refuse(DocumentSaveIssue.Denied);
-                if (imageSet.Images.Any(image => image.PrintedFormId == request.Intent.PrintedFormId))
-                    return Refuse(DocumentSaveIssue.CapabilityUnavailable);
+                var matches = imageSet.Images.Where(image => image.PrintedFormId == request.Intent.PrintedFormId).OrderBy(image => image.ImageId).ToArray();
+                var afterInventory = await properties.ReadAsync(request.DestinationOrigin!, documentId, token).ConfigureAwait(false);
+                if (matches.Any(image => SignedImage(current, image) || afterInventory is not null && SignedImage(afterInventory, image)))
+                    return Refuse(DocumentSaveIssue.Denied);
+                if (afterInventory is null || !current.HasSameRevision(afterInventory)) return Refuse(DocumentSaveIssue.Conflict);
+                if (request.PrintedReplacementInventory is { } captured)
+                {
+                    if (captured.MainImageId != imageSet.MainImageId || !matches.SequenceEqual(captured.Images.OrderBy(image => image.ImageId)))
+                        return Refuse(DocumentSaveIssue.Conflict);
+                }
+                else if (matches.Length != 0) return Refuse(DocumentSaveIssue.ReviewRequired);
             }
         }
         var facts = await creation.ReadAsync(request.ActorId, request.Intent.Properties, token).ConfigureAwait(false);
@@ -144,16 +164,36 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         var review = DocumentCreationRules.Review(request.Intent.Properties, facts, DateOnly.FromDateTime(DateTime.Now));
         if (!review.IsValid || review.Candidate.Values != request.Intent.Properties.Values)
             return Refuse(DocumentSaveIssue.ReviewRequired);
-        return new(DocumentSaveIssue.None, true, false, review.Confirmations, DocumentSaveBackend.NativeArchive);
+        return new(DocumentSaveIssue.None, true, false, review.Confirmations, DocumentSaveBackend.NativeArchive)
+        { LegacyNonAtomicReplacementAvailable = request.Intent.Mode == DocumentSaveMode.ReplaceImage || request.PrintedReplacementInventory is not null,
+            ReplacementMain = replacementMain };
     }
 
     /// <inheritdoc />
-    public async Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
-        string ownedBasename, CancellationToken token)
+    public Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        string ownedBasename, CancellationToken token) => DispatchCoreAsync(request, stage, ownedBasename, null, token);
+
+    /// <inheritdoc />
+    public Task<DocumentSaveDispatchResult> DispatchAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        string ownedBasename, DocumentSaveJournalEntry expected, CancellationToken token)
     {
-        var parameters = SqlArchiveImageProcedure.Build(request, stage, ownedBasename);
+        DocumentSaveJournalRules.RequireNativeDispatch(request, stage, expected);
+        return DispatchCoreAsync(request, stage, ownedBasename, expected, token);
+    }
+
+    private async Task<DocumentSaveDispatchResult> DispatchCoreAsync(DocumentSaveRequest request, DocumentSaveStage stage,
+        string ownedBasename, DocumentSaveJournalEntry? expected, CancellationToken token)
+    {
+        request.Validate();
+        if (stage.ArchiveId != request.Intent.ArchiveId || stage.Artifact.Format != request.Selection.Format)
+            throw new ArgumentException("Stage differs from captured native request.");
+        var parameters = request.Source is PreparedRemainderDocumentSaveSource { NativeParameters: { } remainder }
+            ? SqlArchiveImageProcedure.BuildRemainder(request.Intent.DocumentId!.Value, request.Intent.ImageId!.Value,
+                remainder.IsMain, remainder.CapturedLocalDate, stage, ownedBasename)
+            : SqlArchiveImageProcedure.Build(request, stage, ownedBasename);
         var admission = await CheckAsync(request, token).ConfigureAwait(false);
         if (admission.Check(request) != DocumentSaveIssue.None) return new(null, true);
+        if (expected is not null && admission.ReplacementMain != expected.ReplacementMain) return new(null, true);
         try
         {
             var result = await procedures.ExecuteProcedureAsync("Save.Native.Image", SqlArchiveImageProcedure.Name, parameters, token).ConfigureAwait(false);
@@ -189,6 +229,9 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
         var image = images?.Images.SingleOrDefault(value => value.ImageId == ids.ImageId);
         if (image is null || image.DocumentId != ids.DocumentId || image.Pages != entry.Artifact.Pages || image.Bytes != entry.Artifact.Bytes)
             return null;
+        if (!entry.ReplacedPrintedImageIds.IsEmpty && (images!.Images.Any(value => entry.ReplacedPrintedImageIds.Contains(value.ImageId)) ||
+            images.Images.Count(value => value.PrintedFormId == entry.ExpectedImage.PrintedFormId) != 1 ||
+            image.PrintedFormId != entry.ExpectedImage.PrintedFormId)) return null;
         var copies = await ((IArchiveLocationProvider)content).ReadAsync(scope, ids.DocumentId, ids.ImageId, token).ConfigureAwait(false);
         if (copies is null || !copies.Any(copy => copy.ArchiveId == entry.ArchiveId)) return null;
         var after = await properties.ReadAsync(scope, ids.DocumentId, token).ConfigureAwait(false);
@@ -198,4 +241,7 @@ public sealed class SqlNativeDocumentSaveRepository(INonTransactionalDatabaseExe
 
     /// <summary>Small trusted catalog projection; no properties, document content or diagnostics.</summary>
     private sealed record ArchiveRow(int ArchiveId, int ActorId, string Server, string LocalRoot, string NetworkRoot, bool LocalNetworkMatched);
+    private static bool SignedImage(DocumentPropertySnapshot properties, DocumentImageMetadata image) =>
+        properties.Signatures.Any(signature => signature.ImageId == image.ImageId ||
+            signature.ImageId is null && signature.SignedAt > image.ModifiedAt);
 }

@@ -7,6 +7,64 @@ public sealed partial class DocumentEditingOwnerRegistry
     // Protects absence of the exact image's draft while deletion is awaited; admissions use the same registry gate.
     private readonly Dictionary<int, TaskCompletionSource> archiveMutationReservations = [];
 
+    /// <summary>Reserves an unchanged captured draft, or atomically reserves its absence, for the distinct remainder replacement.</summary>
+    public async Task<DocumentEditingRemainderReservation> ReserveCapturedRemainderReplacementAsync(
+        EditingDocumentSaveSource original, DocumentEditingAccess current, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(original); ArgumentNullException.ThrowIfNull(current);
+        if (original.DraftId == Guid.Empty || original.GraphRevision < 0 || original.Baseline.Origin != current.Origin ||
+            original.Baseline.Image != current.Image)
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+        int imageId = current.Image.ImageId;
+        var marker = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Entry? entry;
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            if (disposed || Volatile.Read(ref closing) != 0 || archiveMutationReservations.Count >= MaximumOwners ||
+                archiveMutationReservations.ContainsKey(imageId) || stampReservations.ContainsKey(imageId) ||
+                uncertainStamps.ContainsKey(imageId) || savePreparations.ContainsKey(imageId))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
+            if (owners.TryGetValue(imageId, out entry) && (!entry.Published || entry.Retiring is not null ||
+                entry.Handle?.DraftId != original.DraftId || (entry.Handle?.Key ?? entry.Key).Origin != original.Baseline.Origin ||
+                (entry.Handle?.Key ?? entry.Key).Image != original.Baseline.Image))
+                throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+            archiveMutationReservations.Add(imageId, marker);
+        }
+        finally { gate.Release(); }
+        DocumentEditingSession? session = null;
+        Guid fence = Guid.NewGuid();
+        try
+        {
+            if (entry is not null)
+            {
+                var opened = await entry.Opening!.WaitAsync(token).ConfigureAwait(false);
+                session = opened.Session ?? throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+                var result = await session.ExecuteAsync(new BeginRemainderReplacementFence(fence, original, current), token).ConfigureAwait(false);
+                if (result.Outcome != EditingRequestOutcome.Applied)
+                    throw new DocumentSaveOperationException(result.Outcome == EditingRequestOutcome.Busy ? DocumentSaveIssue.Busy : DocumentSaveIssue.Conflict);
+            }
+            return new(async outcome =>
+            {
+                try
+                {
+                    if (session is not null)
+                    {
+                        var result = await session.FinishRemainderFenceAsync(fence, outcome).ConfigureAwait(false);
+                        if (result.Outcome is not (EditingRequestOutcome.Applied or EditingRequestOutcome.Closed))
+                            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
+                    }
+                }
+                finally { await ReleaseImageDeletionAsync(imageId, marker).ConfigureAwait(false); }
+            });
+        }
+        catch
+        {
+            await ReleaseImageDeletionAsync(imageId, marker).ConfigureAwait(false);
+            throw;
+        }
+    }
+
     /// <summary>Protects only the exact published source draft during standalone full-image replacement dispatch.</summary>
     /// <remarks>The immutable output has already transferred to save preparation. The stand boundary owns
     /// this finite lease until its actual dispatch outcome; source dirty/history state is retained, never
