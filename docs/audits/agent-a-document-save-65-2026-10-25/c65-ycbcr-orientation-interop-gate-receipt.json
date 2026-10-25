@@ -1,0 +1,149 @@
+{
+  "Scope": "Controlled orientation-tag candidates, not product prepared transforms",
+  "ProductChanged": false,
+  "ProductOrientationEnabled": false,
+  "DiagnosticCompleted": true,
+  "InteropGateSatisfied": false,
+  "CandidateMatrices": 128,
+  "ConsumerChecks": 516,
+  "ExactConsumerMatches": 193,
+  "CountsAreNotConversions": true,
+  "ConsumerOutcomes": [
+    {
+      "ConsumerOutcome": "IndependentBitMiracle, Exact",
+      "Count": 64
+    },
+    {
+      "ConsumerOutcome": "IndependentBitMiracle, InteropMismatch",
+      "Count": 65
+    },
+    {
+      "ConsumerOutcome": "LegacyWicBmpStage, InteropMismatch",
+      "Count": 1
+    },
+    {
+      "ConsumerOutcome": "LegacyWicBmpStage, OracleUnavailable",
+      "Count": 128
+    },
+    {
+      "ConsumerOutcome": "Native, Exact",
+      "Count": 129
+    },
+    {
+      "ConsumerOutcome": "WindowsWIC, InteropMismatch",
+      "Count": 1
+    },
+    {
+      "ConsumerOutcome": "WindowsWIC, OracleUnavailable",
+      "Count": 128
+    }
+  ],
+  "ActualJpeg": {
+    "Profile": "ActualJPEG7",
+    "RawWidth": 793,
+    "RawHeight": 1123,
+    "OriginalOrientation": 1,
+    "EditorQuarterTurns": 1,
+    "CandidateOrientation": 6,
+    "OnlyOrientation274Changed": true,
+    "CompressedChunksAndEveryOtherTagByteUnchanged": true,
+    "ConsumerFacts": [
+      {
+        "Consumer": "Native",
+        "Outcome": "Exact",
+        "Width": 1123,
+        "Height": 793,
+        "DpiX": 96,
+        "DpiY": 96,
+        "PixelsEqual": true,
+        "DensityEqual": true,
+        "Expected": {
+          "Width": 1123,
+          "Height": 793,
+          "DpiX": 96,
+          "DpiY": 96
+        },
+        "ActualPixelSha256": "CBC332F2478833C0B1AF6BBB9B15C4B3BE962779F5B27A636B2FDC34025848FF",
+        "ExpectedPixelSha256": "CBC332F2478833C0B1AF6BBB9B15C4B3BE962779F5B27A636B2FDC34025848FF"
+      },
+      {
+        "Consumer": "IndependentBitMiracle",
+        "Outcome": "InteropMismatch",
+        "Width": 793,
+        "Height": 1123,
+        "DpiX": 96,
+        "DpiY": 96,
+        "PixelsEqual": false,
+        "DensityEqual": true,
+        "Expected": {
+          "Width": 1123,
+          "Height": 793,
+          "DpiX": 96,
+          "DpiY": 96
+        },
+        "ActualPixelSha256": "74EF5A3B0A9665EF0BC0E85C2DBBBAE61A314BE9897E5950F32C631FF52019E0",
+        "ExpectedPixelSha256": "EE1719F94184E44676BDFD55A21FC12F6AD4A237B0FCBF20E14B3071E6892B54"
+      },
+      {
+        "Consumer": "WindowsWIC",
+        "Outcome": "InteropMismatch",
+        "Width": 793,
+        "Height": 1123,
+        "DpiX": 96,
+        "DpiY": 96,
+        "PixelsEqual": false,
+        "DensityEqual": true,
+        "Expected": {
+          "Width": 1123,
+          "Height": 793,
+          "DpiX": 96,
+          "DpiY": 96
+        },
+        "ActualPixelSha256": "6275B7B7209C987B2728B37D758980A756001BD75DC813AE8B160E250C1EF4F6",
+        "ExpectedPixelSha256": "CBC332F2478833C0B1AF6BBB9B15C4B3BE962779F5B27A636B2FDC34025848FF"
+      },
+      {
+        "Consumer": "LegacyWicBmpStage",
+        "Outcome": "InteropMismatch",
+        "Width": 793,
+        "Height": 1123,
+        "DpiX": 96.01200103759766,
+        "DpiY": 96.01200103759766,
+        "PixelsEqual": false,
+        "DensityEqual": true,
+        "Expected": {
+          "Width": 1123,
+          "Height": 793,
+          "DpiX": 96.01200103759766,
+          "DpiY": 96.01200103759766
+        },
+        "ActualPixelSha256": "6275B7B7209C987B2728B37D758980A756001BD75DC813AE8B160E250C1EF4F6",
+        "ExpectedPixelSha256": "CBC332F2478833C0B1AF6BBB9B15C4B3BE962779F5B27A636B2FDC34025848FF"
+      }
+    ],
+    "CandidateNotProductOutput": true
+  },
+  "ActualSourceSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+  "ActualSelectedQ0BaseSha256": "8475A1C81C2E98D471C3FCBCC1DD6DFE9CD28AF8DFC5F455FB8E0C7CB38B3D9C",
+  "Orientation6CandidateSha256": "1C844D68C77B48E46FAA30E8A821BB1947F33B2E7E021B240C62B00532B170B1",
+  "RawReceiptSha256": "94F383A036EA0756CC28EF2D315B26B4690A3101F84CB78F220F20DADB9072E5",
+  "Supervisor": {
+    "Pid": 6972,
+    "ExitCode": 0,
+    "TimedOut": false,
+    "DeadlineSeconds": 90,
+    "KillScope": "Only owned diagnostic process tree",
+    "NoApplicationLaunched": true
+  },
+  "PeakWorkingSetBytes": 115367936,
+  "LegacyScope": "Exact documented TiffBitmapDecoder DelayCreation/None then BmpBitmapEncoder stage; final System.Drawing Bitmap not invoked. A mismatch at this real stage prevents legacy acceptance.",
+  "LegacySourcePath": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.DocumentImageEditor\\Tools\\ReadWriteDrawExtensions.cs",
+  "LegacySourceSha256": "5C32A08D55B42923A5AE956FF8D5226865FB4BB086B4F688CE8D5711B508636D",
+  "HelperProgramSha256": "466C64744748BFB9BF8ACF4C1D10FCBB2C3CCB22D441BD99E1AC8F155D358465",
+  "HelperSourceCodeReview": "Astra CODEONLY no P1/P2 on466C64744748BFB9BF8ACF4C1D10FCBB2C3CCB22D441BD99E1AC8F155D358465; execution byexecutor",
+  "Alternative": "Keep current typed Unsupported. Future physical Y/Cb/Cr sample transform or JPEG coefficient transform needs strict MCU/edge/chroma-grid/layers/fullconsumer proof without resampling; neither a silent RGB fallback nor an approved conversion policy",
+  "Spec": "https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf Orientation274: non1 is not BaselineTIFF requirement",
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "WorkerStarted": false
+}

@@ -1,0 +1,7 @@
+param([Parameter(Mandatory)][string]$OutputDirectory)
+$ErrorActionPreference='Stop'
+if(![IO.Path]::IsPathFullyQualified($OutputDirectory)-or(Test-Path -LiteralPath $OutputDirectory)){throw 'Fresh absolute QA output required.'}
+$exe=Join-Path $PSScriptRoot 'bin/tiff/Native/Release/net10.0-windows/RotationTests.exe'
+$start=[Diagnostics.ProcessStartInfo]::new($exe);$start.UseShellExecute=$false;$start.CreateNoWindow=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true;$start.ArgumentList.Add($OutputDirectory)
+$process=[Diagnostics.Process]::new();$process.StartInfo=$start
+try{$null=$process.Start();$pidOwned=$process.Id;$stdout=$process.StandardOutput.ReadToEndAsync();$stderr=$process.StandardError.ReadToEndAsync();$timeout=!$process.WaitForExit(90000);if($timeout){$process.Kill($true);$process.WaitForExit()};[IO.Directory]::CreateDirectory($OutputDirectory)|Out-Null;[IO.File]::WriteAllText((Join-Path $OutputDirectory stdout.txt),$stdout.GetAwaiter().GetResult());[IO.File]::WriteAllText((Join-Path $OutputDirectory stderr.txt),$stderr.GetAwaiter().GetResult());[ordered]@{Pid=$pidOwned;ExitCode=$process.ExitCode;TimedOut=$timeout;DeadlineSeconds=90;KillScope='Only owned diagnostic process tree';NoApplicationLaunched=$true}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $OutputDirectory supervisor.json);if($timeout-or$process.ExitCode-ne 0){throw 'Orientation diagnostic failed; retained evidence.'}}finally{$process.Dispose()}
