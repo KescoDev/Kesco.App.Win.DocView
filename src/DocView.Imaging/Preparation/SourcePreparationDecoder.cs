@@ -160,7 +160,7 @@ public sealed class SourcePreparationDecoder : IDisposable
             int unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
             if (width is < 1 or > 200000 || height is < 1 or > 200000 || orientation is < 1 or > 8 || unit is < 1 or > 3)
                 throw new InvalidDataException("Invalid native TIFF geometry.");
-            double? x = Resolution(file, TiffTag.XRESOLUTION), y = Resolution(file, TiffTag.YRESOLUTION);
+            double? x = TiffDensity.Read(file, TiffTag.XRESOLUTION), y = TiffDensity.Read(file, TiffTag.YRESOLUTION);
             double? dpiX = unit == 1 ? null : unit == 3 ? x * 2.54 : x;
             double? dpiY = unit == 1 ? null : unit == 3 ? y * 2.54 : y;
             bool transpose = orientation >= 5;
@@ -172,16 +172,6 @@ public sealed class SourcePreparationDecoder : IDisposable
         }
         return count;
     }
-    /// <summary>Missing/zero source density is unknown, not a reason to reject valid pixels; no DPI is invented.</summary>
-    private static double? Resolution(Tiff file, TiffTag tag)
-    {
-        var values = file.GetField(tag); if (values is null) return null;
-        double value = values[0].ToDouble();
-        if (value == 0) return null;
-        if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Invalid TIFF resolution.");
-        return value;
-    }
-
     /// <summary>Inspects strict native boxes/rotation with one document lifetime per page.</summary>
     /// <remarks>PDFium retains parsed image resources on the document after ClosePage. Closing the document
     /// bounds cumulative native retention under the unchanged worker quota, including image-heavy sources.

@@ -1,0 +1,80 @@
+{
+  "Scope": "Consistent absent/zero TIFF density normalization across native inspection, sample admission and finished-output reopen",
+  "ProductFiles": [
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffDensity.cs",
+      "Sha256": "2C12390AE3EBAE5FEBFD8CFFCD983BD8F0339BEE1460600B55CBBDCE64F67EB2"
+    },
+    {
+      "Path": "src/DocView.Imaging/Preparation/SourcePreparationDecoder.cs",
+      "Sha256": "AAE5DE7B9708E2826F05FDB571E2D99D6D80B6A20994110D71A617D33A237348"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffNativeSamples.cs",
+      "Sha256": "76F11BDB0946885E56B98011D2C6390F3334F4ED541EE9EA048785AB6E55D517"
+    },
+    {
+      "Path": "src/DocView.Imaging/Tiff/TiffDocumentOutputWriter.cs",
+      "Sha256": "7295485AC8A18280816617FF84CBB3521E5DBA77D9D5170AA69B105E73005B72"
+    },
+    {
+      "Path": "tools/validation/document-save-65/DensityTests/TiffDensityTests.cs",
+      "Sha256": "EEC6884A90C59CAC8AE3512F174C3D6FC9353EFBBFF4E22F241EE0D329D68D55"
+    },
+    {
+      "Path": "tools/validation/document-save-65/DensityTests/DensityTests.csproj",
+      "Sha256": "E4EFE7B71DE53AA5D041B28B8F6E4076C6C62F8FBA00C42D5A80D86651BC9E69"
+    }
+  ],
+  "Runs": [
+    {
+      "Name": "zero-dpi-native-red.trx",
+      "Sha256": "00EBEC6D93A8EAD87D7CD5BD6AB14AA1CBFE55A91A2B26BD1DF914BE8320DF52",
+      "Total": "58",
+      "Passed": "22",
+      "Failed": "36"
+    },
+    {
+      "Name": "zero-dpi-native-green.trx",
+      "Sha256": "1E945ED599B98D98D515F3D91B5A8436279D3E291556BC0D14A50A6A68694D99",
+      "Total": "58",
+      "Passed": "46",
+      "Failed": "12"
+    },
+    {
+      "Name": "zero-dpi-native-green-final.trx",
+      "Sha256": "DC222FCD55826D59049F7C9ED8EB05E91DC533C801A4B2171CD21437387E57D5",
+      "Total": "70",
+      "Passed": "70",
+      "Failed": "0"
+    },
+    {
+      "Name": "zero-dpi-managed-green-final.trx",
+      "Sha256": "BC51679CBF6BC0D0BF730524D67319F66053130CC1CEB8192D525A36A7868A16",
+      "Total": "70",
+      "Passed": "70",
+      "Failed": "0"
+    }
+  ],
+  "FinalCoverage": "54 authored gray/RGB/validpalette matrix +4 invalid supplied facts +12 existing palette cases, same70 tests per backend; overlapping sets are not summed",
+  "HistoricalFailure": "First green attempt failed12 stored-tag test assumptions: existing q90 retains raw zero tags and swaps axes; no product tag rewrite or pixel tolerance change",
+  "Assertions": [
+    "Independent complete normalizedRGBA8 exact pixels",
+    "Stored density values/unit and q90 axis swap inclzero",
+    "Normalized facts report zero as null; no invented DPI",
+    "Whole original passthrough SHA exact",
+    "Sources immutable",
+    "Invalid supplied negative/NaN/Infinity facts reject before artifact"
+  ],
+  "CoverageBoundary": "Invalid supplied facts are checked; malformed raw signed/nonfinite rational or zero-denominator parsing not claimed",
+  "Review": "Astra no P1/P2 on exact frozen source/tests",
+  "FrozenWorkerImaging": {
+    "BuiltOrRestaged": false,
+    "Repository": "82080D48910E6033D51A9B6440479A2BB558801E36EFFB29ABBC55C539D8C9AD",
+    "Private": "DCFD23F10BD03FC65AAB37DDB3D019BF6EAF0F859E661C485E99FE31C2F7D9E5"
+  },
+  "ActualFourMissingPalette": "No post-fix worker IPC yet; previous frozen baseline actual safe Unsupported/TiffSamples retained; density fix does not create missing ColorMap",
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "GuiStarted": false
+}

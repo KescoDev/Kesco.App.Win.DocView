@@ -243,7 +243,7 @@ public static partial class TiffDocumentOutputWriter
                 TiffPhysicalPageEncoder.NeedsEncoding(intent) ? TiffPhysicalPageEncoder.OutputGeometry(intent) : intent.Page.Tiff!;
             int width = file.GetField(TiffTag.IMAGEWIDTH)?[0].ToInt() ?? 0, height = file.GetField(TiffTag.IMAGELENGTH)?[0].ToInt() ?? 0;
             int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt(), unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
-            double? x = Resolution(file, TiffTag.XRESOLUTION), y = Resolution(file, TiffTag.YRESOLUTION);
+            double? x = TiffDensity.Read(file, TiffTag.XRESOLUTION), y = TiffDensity.Read(file, TiffTag.YRESOLUTION);
             var tiff = new NativeTiffPage(width, height, orientation, x, y, unit);
             double? dx = unit == 1 ? null : unit == 3 ? x * 2.54 : x, dy = unit == 1 ? null : unit == 3 ? y * 2.54 : y;
             bool transpose = orientation >= 5;
@@ -265,13 +265,6 @@ public static partial class TiffDocumentOutputWriter
             if (index < plan.Pages.Length - 1 && !file.ReadDirectory()) throw new FileMetadataMismatchException();
         }
         return new(guard.Length, hash, pages.Count, passthrough, pages.MoveToImmutable());
-    }
-
-    private static double? Resolution(Tiff file, TiffTag tag)
-    {
-        var value = file.GetField(tag); if (value is null) return null;
-        double result = value[0].ToDouble();
-        if (!double.IsFinite(result) || result <= 0) throw new InvalidDataException("Invalid TIFF output resolution."); return result;
     }
 
     /// <summary>Borrows the exclusive output and one copy buffer; writes only selected payloads and its own sorted directory links.</summary>

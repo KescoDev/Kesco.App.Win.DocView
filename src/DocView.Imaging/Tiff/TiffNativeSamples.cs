@@ -83,8 +83,7 @@ internal sealed class TiffNativeSamples : IDisposable
             if (!file.SetSubDirectory(source.DirectoryOffset(expected.SourcePageIndex))) throw new FileMetadataMismatchException();
             int width = file.GetField(TiffTag.IMAGEWIDTH)[0].ToInt(), height = file.GetField(TiffTag.IMAGELENGTH)[0].ToInt();
             int orientation = file.GetFieldDefaulted(TiffTag.ORIENTATION)[0].ToInt(), unit = file.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT)[0].ToInt();
-            double? Resolution(TiffTag tag) => file.GetField(tag) is { } value ? value[0].ToDouble() : null;
-            if (new NativeTiffPage(width, height, orientation, Resolution(TiffTag.XRESOLUTION), Resolution(TiffTag.YRESOLUTION), unit) != expected.Tiff)
+            if (new NativeTiffPage(width, height, orientation, TiffDensity.Read(file, TiffTag.XRESOLUTION), TiffDensity.Read(file, TiffTag.YRESOLUTION), unit) != expected.Tiff)
                 throw new FileMetadataMismatchException();
             return file;
         }
