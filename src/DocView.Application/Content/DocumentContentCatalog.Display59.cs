@@ -47,6 +47,30 @@ public sealed partial class DocumentContentCatalog
     public const long MaximumDisplayArtworkBytes = 128L * 1024 * 1024;
     public const int MaximumDisplayRotationRows = DocumentEditingState.MaximumPages * 4;
 
+    /// <summary>Borrows only an already admitted exact source generation, without creating a load or reading metadata/files.</summary>
+    public bool TryGetCurrentThumbnailImage(DocumentReadContext context, DocumentImageMetadata image, out ThumbnailImageLoad? loaded)
+    {
+        lock (displaySync)
+        {
+            if (!displayClosed && displayLoads.TryGetValue((context, image), out var entry) &&
+                entry.Completion.Task.IsCompletedSuccessfully && entry.Completion.Task.Result.IsCurrent)
+            { loaded = entry.Completion.Task.Result; return true; }
+        }
+        loaded = null; return false;
+    }
+
+    /// <summary>Lends an existing source admission's completion, including in-flight work; never starts a read or creates an entry.</summary>
+    public bool TryGetCurrentThumbnailPreparation(DocumentReadContext context, DocumentImageMetadata image, out Task<ThumbnailImageLoad>? preparation)
+    {
+        lock (displaySync)
+        {
+            if (!displayClosed && displayLoads.TryGetValue((context, image), out var entry) &&
+                (!entry.Completion.Task.IsCompletedSuccessfully || entry.Completion.Task.Result.IsCurrent))
+            { preparation = entry.Completion.Task; return true; }
+        }
+        preparation = null; return false;
+    }
+
     /// <summary>Explicit image-load admission. Concurrent consumers await one complete metadata/artwork snapshot.</summary>
     public Task<ThumbnailImageLoad> PrepareThumbnailsAsync(DocumentReadContext context, DocumentImageMetadata expected, CancellationToken token)
     {

@@ -54,7 +54,8 @@ internal sealed partial class NativeDocumentSaveDesktop
         await OwnedWindowRequest.ObserveAsync(chooser, chooser.ShowAsync(), token);
         if (chooser.Selected is not { } original) return true;
         var fresh = await journal.ReadAsync(original.OperationId, token);
-        if (fresh is null || fresh != original || fresh.ActorId != current || fresh.Backend != DocumentSaveBackend.NativeArchive)
+        if (fresh is null || !DocumentSaveJournalRules.HasSameRecord(fresh, original) ||
+            fresh.ActorId != current || fresh.Backend != DocumentSaveBackend.NativeArchive)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         DocumentSaveRecoveryWindow? window = null;
         var interaction = new DocumentSaveCompletionInteraction(owner.Dispatcher, () => window ?? throw new InvalidOperationException("Recovery view unavailable."));

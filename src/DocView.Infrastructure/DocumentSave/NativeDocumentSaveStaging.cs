@@ -71,7 +71,7 @@ public sealed class NativeDocumentSaveStaging : IDocumentSaveStaging, IDocumentS
         if (entry.ActorId != actorId || entry.Backend != DocumentSaveBackend.NativeArchive || entry.Identities is null ||
             entry.Artifact is null || entry.StageToken is null || archive.ActorId != actorId || archive.ArchiveId != entry.ArchiveId)
             throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
-        if (await OriginalEntryAsync(entry.OperationId, ct).ConfigureAwait(false) != entry)
+        if (!DocumentSaveJournalRules.HasSameRecord(await OriginalEntryAsync(entry.OperationId, ct).ConfigureAwait(false), entry))
             throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
         var receipt = await transport.NativeArchiveStageAsync(new(artifacts.PrivateRoot, Root(archive), entry.ArchiveId,
             "Inspect", entry.OperationId, Describe(entry.Artifact), ImageId: entry.Identities.ImageId), ct).ConfigureAwait(false);

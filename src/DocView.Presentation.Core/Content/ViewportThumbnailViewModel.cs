@@ -50,35 +50,78 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     private SourceKey? source;
     private ThumbnailImageLoad? loadedImage;
     private Task<ThumbnailImageLoad>? imagePreparation;
+    private bool awaitingAdmittedImage;
+    private bool requiresOwnedAdmission;
+    private sealed class ImageAdmissionRetired : OperationCanceledException { }
     private long imageGeneration;
     /// <summary>Prepares the source at selection time, independently of the number of visible thumbnails.</summary>
     public async Task PrepareImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
         => _ = await PrepareImageLoadAsync(context, image, token);
     /// <summary>Whether this exact image source was already prepared; long-lived knowledge is only for base thumbnails.</summary>
     public bool HasPreparedImage(DocumentReadContext context, DocumentImageMetadata image) =>
-        source?.Context == context && source.Image == image && loadedImage is not null;
+        source?.Context == context && source.Image == image && loadedImage is { IsCurrent: true };
     /// <summary>Returns the selected image load; initial full-page reuse requires its original request token.</summary>
-    public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+    public Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+        => PrepareImageLoadAsync(context, image, token, allowSourceAdmission: true);
+    /// <summary>Page navigation may borrow current/pending admitted RAM only; explicit source selection permits fresh admission.</summary>
+    public async Task<ThumbnailImageLoad> PrepareImageLoadAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token,
+        bool allowSourceAdmission)
     {
         ObjectDisposedException.ThrowIf(closed, this); ownerLifetime.ThrowIfCancellationRequested();
-        if (source?.Context != context || source.Image != image) { Clear(); source = new(context, image, 0); sourceIdentity = Guid.NewGuid(); }
-        return await EnsureImageAsync(context, image, token);
+        if (source?.Context != context || source.Image != image)
+        {
+            Clear(waitForOwnedAdmission: requiresOwnedAdmission || !allowSourceAdmission);
+            source = new(context, image, 0); sourceIdentity = Guid.NewGuid();
+        }
+        return await EnsureImageAsync(context, image, token, allowReadmission: allowSourceAdmission, allowInitialAdmission: allowSourceAdmission);
     }
-    private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token)
+    private async Task<ThumbnailImageLoad> EnsureImageAsync(DocumentReadContext context, DocumentImageMetadata image, CancellationToken token,
+        bool allowReadmission = false, bool allowInitialAdmission = true)
     {
         using var panelRoute = DatabaseActivity.RoutePanel(this, "Thumbnails");
+        token.ThrowIfCancellationRequested();
+        RetireInvalidatedImage();
         if (loadedImage is { } existing) return existing;
+        if (content.TryGetCurrentThumbnailImage(context, image, out var admitted))
+        { loadedImage = admitted!; awaitingAdmittedImage = requiresOwnedAdmission = false; ImageLoadCount++; return admitted!; }
+        if (imagePreparation is null && content.TryGetCurrentThumbnailPreparation(context, image, out var existingAdmission))
+            imagePreparation = existingAdmission!.WaitAsync(sourceLifetime.Token);
+        // A viewport is not a fresh read capability. After another view retires our generation,
+        // only an owned image refresh may admit its replacement; do not turn layout/page demand into SQL.
+        if (imagePreparation is null && (((awaitingAdmittedImage || requiresOwnedAdmission) && !allowReadmission) || !allowInitialAdmission))
+            throw new ImageAdmissionRetired();
         long epoch = imageGeneration;
-        var pending = imagePreparation ??= content.PrepareThumbnailsAsync(context, image, token);
+        // Shared preparation belongs to the source, while each caller owns only its cancellable wait.
+        var pending = imagePreparation ??= content.PrepareThumbnailsAsync(context, image, sourceLifetime.Token);
         try
         {
-            var prepared = await pending;
+            var prepared = await pending.WaitAsync(token);
             token.ThrowIfCancellationRequested();
-            if (closed || epoch != imageGeneration) throw new OperationCanceledException("Thumbnail image load was superseded.");
-            if (loadedImage is null) { loadedImage = prepared; ImageLoadCount++; }
+            if (closed || epoch != imageGeneration) throw new ImageAdmissionRetired();
+            if (!prepared.IsCurrent)
+            {
+                if (ReferenceEquals(imagePreparation, pending)) imagePreparation = null;
+                awaitingAdmittedImage = true; throw new ImageAdmissionRetired();
+            }
+            if (loadedImage is null) { loadedImage = prepared; awaitingAdmittedImage = requiresOwnedAdmission = false; ImageLoadCount++; }
             return prepared;
         }
-        catch { if (ReferenceEquals(imagePreparation, pending)) imagePreparation = null; throw; }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested && pending.IsCanceled)
+        {
+            if (epoch == imageGeneration && ReferenceEquals(imagePreparation, pending))
+            { imagePreparation = null; awaitingAdmittedImage = true; }
+            throw new ImageAdmissionRetired();
+        }
+        catch { if ((pending.IsCanceled || pending.IsFaulted) && ReferenceEquals(imagePreparation, pending)) imagePreparation = null; throw; }
+    }
+
+    private void RetireInvalidatedImage()
+    {
+        if (loadedImage is not { IsCurrent: false }) return;
+        loadedImage = null; imagePreparation = null; awaitingAdmittedImage = true; imageGeneration++; generation++;
+        cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null; error = "";
+        foreach (var row in visible) row.Apply(null);
+        currentRead?.Cancel();
     }
     /// <summary>Actual prepared source loads, independent of visible page count.</summary>
     public long ImageLoadCount { get; private set; }
@@ -127,6 +170,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         IReadOnlyDictionary<int,int>? pageViewRotations = null)
     {
         ObjectDisposedException.ThrowIf(closed, this); ownerLifetime.ThrowIfCancellationRequested();
+        RetireInvalidatedImage();
         int displayPages = content.DisplayPageCount(context, image);
         if (pages.Count > 128 || pages.Any(x => x < 0 || displayPages > 0 && x >= displayPages) || pages.Distinct().Count() != pages.Count
             || viewQuarterTurns is < 0 or > 3 || prefetch?.Count > 2 || prefetch?.Any(x => x < 0 || displayPages > 0 && x >= displayPages) == true)
@@ -137,7 +181,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
         if (offsets.Values.Any(value => value is < 0 or > 3)) throw new ArgumentException("Invalid page rotation.");
         var nextSource = new SourceKey(context, image, viewQuarterTurns);
         CancellationTokenSource? retiredSource = null;
-        if (source?.Context != context || source.Image != image || forceRefresh) { retiredSource = ReplaceSourceLifetime(); loadedImage = null; imagePreparation = null; imageGeneration++; }
+        if (source?.Context != context || source.Image != image || forceRefresh) { retiredSource = ReplaceSourceLifetime(); loadedImage = null; imagePreparation = null; awaitingAdmittedImage = false; imageGeneration++; }
         bool sameSource = source == nextSource; source = nextSource;
         if (!sameSource || forceRefresh) sourceIdentity = Guid.NewGuid();
         var supersededRead = currentRead;
@@ -226,6 +270,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 long sourceGeneration = generation;
                 using var reading = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, ownerLifetime, sourceLifetime.Token);
                 currentRead = reading; currentPage = page;
+                ThumbnailImageLoad? readingImage = null;
                 try
                 {
                     var prepared = loadedImage;
@@ -235,6 +280,7 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                         reading.Token.ThrowIfCancellationRequested();
                         if (sourceGeneration != generation) continue;
                     }
+                    readingImage = prepared;
                     var group = visible.Where(value => value.Frame is null && value.Error.Length == 0).Select(value => value.PageIndex).Concat(captured.Ahead).Distinct().ToArray();
                     try { await content.PrepareThumbnailRotationsAsync(prepared, group, reading.Token); }
                     catch (Exception failure) when (failure is not OperationCanceledException) { throw new RotationBatchFailure(failure, group); }
@@ -251,6 +297,20 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
                 {
                     if (ownerLifetime.IsCancellationRequested || lifetime.IsCancellationRequested)
                     { completion?.TrySetCanceled(ownerLifetime.IsCancellationRequested ? ownerLifetime : lifetime.Token); break; }
+                }
+                catch (ImageAdmissionRetired)
+                {
+                    if (sourceGeneration != generation) continue;
+                    completion?.TrySetResult(); break;
+                }
+                catch (OperationCanceledException) when (readingImage is { IsCurrent: false } || awaitingAdmittedImage)
+                {
+                    RetireInvalidatedImage();
+                    if (content.TryGetCurrentThumbnailImage(captured.Context, captured.Image, out var admitted))
+                    { loadedImage = admitted!; awaitingAdmittedImage = requiresOwnedAdmission = false; ImageLoadCount++; continue; }
+                    // Superseded shared authority is not a page failure. Remain empty until a current
+                    // admitted source is available; never spin or initiate IO from this viewport.
+                    completion?.TrySetResult(); break;
                 }
                 catch (Exception failure)
                 {
@@ -328,13 +388,16 @@ public sealed class ViewportThumbnailViewModel(DocumentContentCatalog content, I
     /// <summary>Preempts pending decode/prefetch while retaining already authorized visible/cache frames.</summary>
     public void CancelPending() { generation++; demand = null; completion?.TrySetResult(); currentRead?.Cancel(); }
     /// <summary>Clears old authority's display/cache immediately, before any new selection can complete.</summary>
-    public void Clear()
+    public void Clear() => Clear(waitForOwnedAdmission: false);
+    /// <summary>Confirmed mutation can require an owned refresh before any viewport may create another source load.</summary>
+    public void Clear(bool waitForOwnedAdmission)
     {
         var retiredSource = ReplaceSourceLifetime();
         generation++; demand = null; completion?.TrySetResult();
         foreach (var row in visible) row.Apply(null);
         visible = []; cache.Clear(); prefetched.Clear(); failures.Clear(); imageFailure = null;
-        source = null; loadedImage = null; imagePreparation = null; imageGeneration++; error = "";
+        source = null; loadedImage = null; imagePreparation = null; awaitingAdmittedImage = false;
+        requiresOwnedAdmission = waitForOwnedAdmission; imageGeneration++; error = "";
         retiredSource.Cancel(); retiredSource.Dispose(); Changed();
     }
     /// <summary>Cancels and observes every owned operation before releasing cached pixels.</summary>

@@ -23,7 +23,8 @@ internal sealed class NativeDocumentSaveContentObserver(DocumentSessionRegistry 
         await dispatcher.InvokeAsync(() =>
         {
             token.ThrowIfCancellationRequested();
-            foreach (var view in views()) view.ClearSavedContent(change.Identities.DocumentId, images);
+            foreach (var view in views()) view.ClearSavedContent(change.Identities.DocumentId, images,
+                sharedCatalogAlreadyInvalidated: true);
             publish(change.Identities.DocumentId);
         }, DispatcherPriority.Normal, token).Task.ConfigureAwait(false);
     }

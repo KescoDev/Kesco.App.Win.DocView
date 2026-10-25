@@ -16,6 +16,64 @@ namespace DocView.Tests;
 public sealed class NativeDocumentSaveStagingTests
 {
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReloadedPrintedReplacementInventoryRetainsExactJournalIdentityBeforePhysicalInspection(bool pdf)
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync(pdf, printedReplacement: true);
+        var stage = await scope.StageAsync();
+        string canonical = PrivateArchiveStageProtocol.ResolveNativeImage(scope.ArchiveRoot, 12345, scope.Descriptor);
+        Directory.CreateDirectory(Path.GetDirectoryName(canonical)!);
+        File.Move(PrivateArchiveStageProtocol.ResolveNative(scope.ArchiveRoot, stage.Token, scope.Descriptor), canonical);
+        await scope.AdvanceAsync(DocumentSavePhase.DispatchIntent);
+        await scope.AdvanceAsync(DocumentSavePhase.ServerReturned, new(71, 12345));
+        var reloaded = await scope.ReloadAsync();
+        Assert.NotEqual(scope.Entry, reloaded); // The original generated record comparison rejects equivalent nonempty arrays.
+        Assert.Equal(new[] { 430 }, reloaded.ReplacedPrintedImageIds);
+        Assert.True(DocumentSaveJournalRules.HasSameRecord(scope.Entry, reloaded));
+        var probe = await scope.Boundary().ProbeAsync(reloaded, scope.Token);
+        Assert.NotNull(probe); Assert.True(DocumentSaveJournalRules.ConfirmsContent(reloaded, probe));
+        Assert.Equal(2, scope.Repository.MetadataReads); Assert.Equal(0, scope.Repository.Dispatches);
+        Assert.Equal(scope.Artifact.Sha256, Hash(canonical)); Assert.Equal(scope.SourceHash, Hash(scope.Original));
+        // Physical inspection remains mandatory even though equivalent journal collection instances are accepted.
+        using (var tamper = new FileStream(canonical, FileMode.Append, FileAccess.Write)) tamper.WriteByte(1);
+        var error = await Assert.ThrowsAsync<DocumentSaveOperationException>(() => scope.Boundary().ProbeAsync(reloaded, scope.Token));
+        Assert.Equal(DocumentSaveIssue.InvalidReceipt, error.Issue); Assert.Equal(0, scope.Repository.Dispatches);
+    }
+
+    [Theory]
+    [InlineData("PrintedIds")]
+    [InlineData("Revision")]
+    [InlineData("Artifact")]
+    [InlineData("StageToken")]
+    [InlineData("ExpectedImage")]
+    [InlineData("Required")]
+    public async Task ReloadedPrintedReplacementStillRejectsChangedIntentOrEvidenceBeforeInspect(string changedField)
+    {
+        await using var scope = new Scope(); await scope.InitializeAsync(false, printedReplacement: true);
+        var stage = await scope.StageAsync();
+        string canonical = PrivateArchiveStageProtocol.ResolveNativeImage(scope.ArchiveRoot, 12345, scope.Descriptor);
+        Directory.CreateDirectory(Path.GetDirectoryName(canonical)!);
+        File.Move(PrivateArchiveStageProtocol.ResolveNative(scope.ArchiveRoot, stage.Token, scope.Descriptor), canonical);
+        await scope.AdvanceAsync(DocumentSavePhase.DispatchIntent);
+        await scope.AdvanceAsync(DocumentSavePhase.ServerReturned, new(71, 12345));
+        var original = await scope.ReloadAsync();
+        var changed = changedField switch
+        {
+            "PrintedIds" => original with { ReplacedPrintedImageIds = [431] },
+            "Revision" => original with { Revision = original.Revision + 1 },
+            "Artifact" => original with { Artifact = original.Artifact! with { Sha256 = new string('B', 64) } },
+            "StageToken" => original with { StageToken = Guid.NewGuid() },
+            "ExpectedImage" => original with { ExpectedImage = new(8, 0, false) },
+            "Required" => original with { Required = original.Required | DocumentSaveRequiredSteps.Links },
+            _ => throw new InvalidOperationException()
+        };
+        Assert.False(DocumentSaveJournalRules.HasSameRecord(original, changed));
+        var error = await Assert.ThrowsAsync<DocumentSaveOperationException>(() => scope.Boundary().ProbeAsync(changed, scope.Token));
+        Assert.Equal(DocumentSaveIssue.Conflict, error.Issue); Assert.Equal(0, scope.Repository.Dispatches);
+        Assert.Equal(scope.Artifact.Sha256, Hash(canonical));
+    }
+    [Theory]
     [InlineData("обычный документ.pdf")]
     [InlineData("source with spaces.pdf")]
     public async Task LocalPdfNewDocumentStageAndReadbackPreserveSourceWithUnicodePaths(string sourceName)
@@ -191,15 +249,16 @@ public sealed class NativeDocumentSaveStagingTests
         }
         internal NativeDocumentSaveBoundary Boundary() => new(Repository,
             new(Repository, durable, journal, worker, 1, NullLogger<NativeDocumentSaveStaging>.Instance), 1);
-        internal async Task InitializeAsync(bool pdf, bool prepare = false, string? sourceFileName = null)
+        internal async Task InitializeAsync(bool pdf, bool prepare = false, string? sourceFileName = null, bool printedReplacement = false)
         {
             Directory.CreateDirectory(Path.Combine(ArchiveRoot, "Temp")); File.WriteAllText(Foreign, "foreign synthetic file"); ForeignHash = Hash(Foreign);
             Original = Path.Combine(root, sourceFileName ?? (pdf ? "original.pdf" : "original.tif"));
             if (pdf) FixtureCorpus.WritePdf(Original); else FixtureCorpus.WriteTiff(Original, 64, 96, 3);
             SourceHash = Hash(Original);
-            Entry = new(Guid.NewGuid(), 0, 1, DocumentSaveMode.NewDocument, 1, null, null, DocumentSavePhase.Accepted, null, null, null,
+            Entry = new(Guid.NewGuid(), 0, 1, printedReplacement ? DocumentSaveMode.PrintedForm : DocumentSaveMode.NewDocument, 1, printedReplacement ? 71 : null, null, DocumentSavePhase.Accepted, null, null, null,
                 DocumentSaveRequiredSteps.PropertiesAndPersons, DocumentSaveRequiredSteps.None)
-            { Backend = DocumentSaveBackend.NativeArchive, ExpectedImage = new(null, 0, true), CleanupPending = true };
+            { Backend = DocumentSaveBackend.NativeArchive, ExpectedImage = new(printedReplacement ? 7 : null, 0, !printedReplacement),
+                ReplacedPrintedImageIds = printedReplacement ? [430] : [], CleanupPending = true };
             await journal.WriteAsync(Entry, null, Token);
             if (prepare)
             {
@@ -219,10 +278,11 @@ public sealed class NativeDocumentSaveStagingTests
             }
             await AdvanceAsync(DocumentSavePhase.Prepared, artifact: Artifact);
             var instant = new DateTime(2026, 10, 8, 0, 0, 0, DateTimeKind.Utc);
-            var image = new DocumentImageMetadata(12345, 71, instant, 1, instant, 1, 0, instant, 1, pdf ? "PDF" : "TIF", Artifact.Pages, Artifact.Bytes, null, "");
+            var image = new DocumentImageMetadata(12345, 71, instant, 1, instant, 1, 0, instant, 1, pdf ? "PDF" : "TIF", Artifact.Pages, Artifact.Bytes, printedReplacement ? 7 : null, "");
             var properties = new DocumentPropertySnapshot(71, 1, new(1, "fixture", "", new(2026, 10, 8), false, ""), instant, 1, 1, instant, instant, [], [], false, true, 0, DocumentPropertyFields.All);
             Repository.Metadata = new(Repository.Archive, image, image.ImageId, properties);
         }
+        internal async Task<DocumentSaveJournalEntry> ReloadAsync() => await journal.ReadAsync(Entry.OperationId, Token) ?? throw new InvalidDataException("Missing test journal.");
         internal async Task<DocumentSaveStage> StageAsync()
         {
             var stage = await Staging.StageAsync(Entry.OperationId, 1, Artifact, Token);

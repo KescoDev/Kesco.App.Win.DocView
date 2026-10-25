@@ -182,7 +182,7 @@ public sealed partial class PreviewViewModel : INotifyPropertyChanged, IAsyncDis
                 {
                     long prepareAt = Stopwatch.GetTimestamp();
                     bool initial = page == 0 && !lane.HasPreparedImage(key, selectedImage);
-                    var prepared = await lane.PrepareImageLoadAsync(key, selectedImage, linked.Token);
+                    var prepared = await lane.PrepareImageLoadAsync(key, selectedImage, linked.Token, allowSourceAdmission: prepareImage);
                     navigationLogger.LogDebug("Page lane prepared: generation {RequestGeneration}, page {PageIndex}, elapsed {PrepareMs} ms",
                         generation, page, Stopwatch.GetElapsedTime(prepareAt).TotalMilliseconds);
                     if (initial) return await catalog.RenderPreparedInitialPageAsync(key, selectedImage, page, detail, detail, rotation, prepared, linked.Token);

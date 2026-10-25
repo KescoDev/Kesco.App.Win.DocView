@@ -150,7 +150,7 @@ public sealed partial class DocumentSaveRemainders
     private static bool OwnsTemporaryFiles(Slot value) => !value.PreparationEnded || value.Lease is not null || value.CopyCandidates.Count != 0;
     /// <summary>Compares immutable first/source/content facts without record equality on property arrays or any replay request.</summary>
     private static bool SameDurableCapture(DocumentSaveRemainderPersistenceCapture x, DocumentSaveRemainderPersistenceCapture y) =>
-        x.RetentionOperationId == y.RetentionOperationId && x.First == y.First && x.Remainder == y.Remainder &&
+        x.RetentionOperationId == y.RetentionOperationId && DocumentSaveJournalRules.HasSameRecord(x.First, y.First) && x.Remainder == y.Remainder &&
         x.Source.DraftId == y.Source.DraftId && x.Source.GraphRevision == y.Source.GraphRevision &&
         x.Source.Baseline.Origin == y.Source.Baseline.Origin && x.Source.Baseline.Image == y.Source.Baseline.Image &&
         x.Source.Baseline.Properties.HasSameRevision(y.Source.Baseline.Properties);

@@ -92,9 +92,9 @@ public sealed partial class DocumentSaveCoordinator
         var current = await journal.ReadAsync(entry.OperationId, token).ConfigureAwait(false)
             ?? throw new DocumentSaveOperationException(DocumentSaveIssue.JournalUnavailable);
         DocumentSaveJournalRules.Validate(current);
-        if (current.Revision < entry.Revision || (entry.Completed & ~current.Completed) != 0 || current with
+        if (current.Revision < entry.Revision || (entry.Completed & ~current.Completed) != 0 || !DocumentSaveJournalRules.HasSameRecord(current with
             { Revision = entry.Revision, Completed = entry.Completed, CompletionAttemptId = entry.CompletionAttemptId,
-                CompletionAttemptClosed = entry.CompletionAttemptClosed } != entry)
+                CompletionAttemptClosed = entry.CompletionAttemptClosed }, entry))
             throw new DocumentSaveOperationException(DocumentSaveIssue.InvalidReceipt);
         return current;
     }

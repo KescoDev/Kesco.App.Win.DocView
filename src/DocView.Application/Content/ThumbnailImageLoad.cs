@@ -34,6 +34,8 @@ public sealed class ThumbnailImageLoad
     internal IDocumentImageDisplayOverlays? Overlays { get; set; }
     private readonly CancellationTokenSource displayLifetime = new();
     internal CancellationToken Lifetime => displayLifetime.Token;
+    /// <summary>Whether this admitted RAM snapshot remains current; inspecting it never performs IO.</summary>
+    public bool IsCurrent => !displayLifetime.IsCancellationRequested;
     internal void Invalidate() => displayLifetime.Cancel();
     private readonly object creator;
     private readonly CancellationToken initialToken;

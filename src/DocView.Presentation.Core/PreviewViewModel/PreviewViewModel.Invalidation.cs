@@ -3,7 +3,7 @@ namespace DocView.Presentation.Core;
 public sealed partial class PreviewViewModel
 {
     /// <summary>Clears affected pixels and cancels stale publications using RAM only, without readmission or SQL.</summary>
-    public void ClearSavedContent(int changedDocumentId, IReadOnlyCollection<int> imageIds)
+    public void ClearSavedContent(int changedDocumentId, IReadOnlyCollection<int> imageIds, bool sharedCatalogAlreadyInvalidated = false)
     {
         ArgumentNullException.ThrowIfNull(imageIds);
         if (folder is null || documentId != changedDocumentId) return;
@@ -11,10 +11,13 @@ public sealed partial class PreviewViewModel
             return;
         variantTransition.Cancel(); contentLoading.Cancel(); loading.Cancel();
         pageRequestGeneration++; variantRequestGeneration++;
-        Frame = null; InvalidatePreviewDetail(); thumbnails?.Clear();
+        Frame = null; InvalidatePreviewDetail(); thumbnails?.Clear(waitForOwnedAdmission: true);
         renderedMetadata = null; renderedContext = null; renderedDocumentId = 0;
-        if (imageIds.Count == 0) content?.InvalidateDisplay(folder, documentId, "ConfirmedSave");
-        else foreach (int imageId in imageIds.Distinct()) content?.InvalidateDisplay(folder, documentId, "ConfirmedSave", imageId);
+        if (!sharedCatalogAlreadyInvalidated)
+        {
+            if (imageIds.Count == 0) content?.InvalidateDisplay(folder, documentId, "ConfirmedSave");
+            else foreach (int imageId in imageIds.Distinct()) content?.InvalidateDisplay(folder, documentId, "ConfirmedSave", imageId);
+        }
         preview?.InvalidateDisplay(folder, documentId);
         Status = "Изображение изменилось. Загрузка текущей редакции…";
     }

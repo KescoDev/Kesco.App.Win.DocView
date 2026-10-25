@@ -6,6 +6,16 @@ namespace DocView.Application;
 /// <remarks>A valid record proves recorded observations only; it does not grant current access or server idempotency.</remarks>
 public static class DocumentSaveJournalRules
 {
+    /// <summary>Compares every durable field, including printed IDs by value after independent journal reads.</summary>
+    public static bool HasSameRecord(DocumentSaveJournalEntry first, DocumentSaveJournalEntry second)
+    {
+        ArgumentNullException.ThrowIfNull(first); ArgumentNullException.ThrowIfNull(second);
+        // ImmutableArray record equality compares its backing storage. Normalize only that one field,
+        // after checking its full ordered content; generated record equality still covers every other field.
+        return !first.ReplacedPrintedImageIds.IsDefault && !second.ReplacedPrintedImageIds.IsDefault &&
+            first.ReplacedPrintedImageIds.SequenceEqual(second.ReplacedPrintedImageIds) &&
+            first == second with { ReplacedPrintedImageIds = first.ReplacedPrintedImageIds };
+    }
     /// <summary>Binds one executable native dispatch to the already durable exact intent, never a guessed main pointer.</summary>
     public static void RequireNativeDispatch(DocumentSaveRequest request, DocumentSaveStage stage, DocumentSaveJournalEntry expected)
     {
