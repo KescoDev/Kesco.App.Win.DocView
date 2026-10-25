@@ -91,9 +91,9 @@ internal sealed partial class DocumentEditorSurface
         Action(menu, "Повернуть влево", "Editor.Menu.RotateLeft", editor.RotateCounterclockwiseCommand); Action(menu, "Повернуть вправо", "Editor.Menu.RotateRight", editor.RotateClockwiseCommand);
         Action(menu, "Отразить по горизонтали", "Editor.Menu.FlipHorizontal", editor.FlipHorizontalCommand); Action(menu, "Отразить по вертикали", "Editor.Menu.FlipVertical", editor.FlipVerticalCommand);
         menu.Items.Add(new Separator());
-        void ViewAction(string caption, string id, Func<CancellationToken, Task> action, Func<bool> enabled)
+        void ViewAction(string caption, string id, Func<CancellationToken, Task> action, Func<bool> enabled, bool finiteAction = true)
         {
-            var item = new MenuItem { Header = caption, Command = Local(action, () => Current() && enabled()) };
+            var item = new MenuItem { Header = caption, Command = Local(action, () => Current() && enabled(), finiteAction) };
             if (id is "Editor.Menu.ZoomSelection" or "Editor.Menu.SaveFragment" or "Editor.Menu.SavePart" or "Editor.Menu.SaveSelectedAsStamp")
                 DesktopLanguagePresentation.Mark(item, HeaderedItemsControl.HeaderProperty);
             AutomationProperties.SetAutomationId(item, id); menu.Items.Add(item);
@@ -130,7 +130,7 @@ internal sealed partial class DocumentEditorSurface
             token.ThrowIfCancellationRequested();
             if (window.Selection is { } choice)
                 await nativeSelectionSave(editor, expected, choice, token);
-        }, () => editor.CanEdit && editor.ActivePage is not null && editor.Pages.Count(value => value.IsIncluded) > 1);
+        }, () => editor.CanEdit && editor.ActivePage is not null && editor.Pages.Count(value => value.IsIncluded) > 1, finiteAction: false);
         ViewAction("Обновить отображение", "Editor.Menu.Refresh", RetryViewportAsync, () => !editor.IsClosed);
         menu.Items.Add(new Separator());
         Action(menu, "Подготовить файл", "Editor.Prepare", editor.PrepareOutputCommand);
