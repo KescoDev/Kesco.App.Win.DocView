@@ -24,7 +24,7 @@ public sealed partial class DocumentSaveRemainders
                 if (slot.ReplacementSubmitted) throw new DocumentSaveOperationException(DocumentSaveIssue.ReconciliationRequired);
                 if (!slot.PreparationEnded || slot.Lease is null || slot.Remainder is null)
                     throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-                var draft = new DocumentPropertyDraft(current.Properties.Values, false, string.IsNullOrEmpty(current.Properties.Values.Number),
+                var draft = new DocumentPropertyDraft(current.Properties.Values, !string.IsNullOrEmpty(current.Properties.Values.Name), string.IsNullOrEmpty(current.Properties.Values.Number),
                     current.Properties.Persons.Where(person => person.Position == 0).Select(person => person.PersonId).ToImmutableArray());
                 var source = new PreparedRemainderDocumentSaveSource(operationId, slot.Remainder, current) { NativeParameters = native };
                 var intent = new DocumentSaveIntent(DocumentSaveMode.ReplaceImage, slot.ExpectedFirst.ArchiveId,
