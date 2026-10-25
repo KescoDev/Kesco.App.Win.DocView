@@ -29,7 +29,7 @@ internal sealed partial class DocumentEditorSurface
         Choice<EditingColorMode>("Editor.Color", editor.ColorCommand, () => editor.ActivePage?.Color);
         Choice<EditingAnnotationOutput>("Editor.AnnotationOutput", editor.AnnotationOutputCommand, () => editor.ActivePage?.AnnotationOutput);
         Choice<EditingStampOutput>("Editor.StampOutput", editor.StampOutputCommand, () => editor.ActivePage?.StampOutput);
-        Button("Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit));
+        Button("Editor.Apply", Local(token => ApplyAsync(false, token), () => editor.CanEdit, finiteAction: false));
         Button("Editor.Undo", editor.UndoCommand); Button("Editor.Redo", editor.RedoCommand);
         showThumbnails.Checked += ChangeVisibility; showThumbnails.Unchecked += ChangeVisibility;
         void ChangeVisibility(object sender, RoutedEventArgs args) { UpdateThumbnailVisibility(); Demand(); }

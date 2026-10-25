@@ -79,10 +79,10 @@ internal sealed partial class DocumentEditorSurface
                 using var model = EditorAnnotationDialogViewModel.Create(editor, kind, captured.SourceBounds);
                 var window = new EditorAnnotationWindow(model); await ShowChildAsync(window, window.PickAsync, token);
                 if (window.Result is { } intent) await editor.AddAnnotationCommand.ExecuteAsync(intent);
-            }, () => Current() && editor.CanEdit && fragment is not null && editor.ActiveAnnotations is not null);
+            }, () => Current() && editor.CanEdit && fragment is not null && editor.ActiveAnnotations is not null, finiteAction: false);
             var item = new MenuItem { Header = caption, Command = command, Icon = CommandIcons.Create("Editor.Menu.Create." + kind) }; AutomationProperties.SetAutomationId(item, "Editor.Menu.Create." + kind); menu.Items.Add(item);
         }
-        var edit = new MenuItem { Header = "Изменить заметку…", Command = Local(EditAnnotationAsync, () => Current() && editor.CanEdit && editor.SelectedAnnotation?.CanEdit == true) };
+        var edit = new MenuItem { Header = "Изменить заметку…", Command = Local(EditAnnotationAsync, () => Current() && editor.CanEdit && editor.SelectedAnnotation?.CanEdit == true, finiteAction: false) };
         AutomationProperties.SetAutomationId(edit, "Editor.Menu.Annotation.Edit"); menu.Items.Add(edit);
         Action(menu, "Удалить заметку", "Editor.Menu.Annotation.Delete", editor.RemoveAnnotationCommand); menu.Items.Add(new Separator());
         var cropCommand = Local(_ => editor.CropCommand.ExecuteAsync(fragment), () => Current() && fragment is not null && editor.CropCommand.CanExecute(fragment));
@@ -102,7 +102,7 @@ internal sealed partial class DocumentEditorSurface
         ViewAction("Выбрать фрагмент", "Editor.Menu.Fragment", _ => { page.FragmentMode = true; page.CancelGesture(); return Task.CompletedTask; }, () => editor.CanEdit);
         ViewAction("Показать все заметки", "Editor.Menu.Annotation.Show", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.All)); return Task.CompletedTask; }, () => !editor.IsClosed);
         ViewAction("Скрыть заметки", "Editor.Menu.Annotation.Hide", _ => { editor.SetAnnotationView(new(EditingAnnotationViewMode.Hidden)); return Task.CompletedTask; }, () => !editor.IsClosed);
-        if (createGroups is not null) ViewAction("Группы заметок…", "Editor.Menu.Annotation.Groups", GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null);
+        if (createGroups is not null) ViewAction("Группы заметок…", "Editor.Menu.Annotation.Groups", GroupsAsync, () => !editor.IsClosed && editor.ActiveAnnotations is not null, finiteAction: false);
         ViewAction("Масштаб по выделению", "Editor.Menu.ZoomSelection", _ => editor.FitSelectionCommand.ExecuteAsync(fragment), () => fragment is not null && editor.FitSelectionCommand.CanExecute(fragment));
         if (nativeStampMaintenance is not null) ViewAction("Сохранить выделение как штамп…", "Editor.Menu.SaveSelectedAsStamp", async token =>
         {
@@ -110,7 +110,7 @@ internal sealed partial class DocumentEditorSurface
             var expected = editor.CaptureArchiveCopy(false);
             if (expected.Revision != captured.Revision) throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.Conflict);
             await nativeStampMaintenance(editor, expected, captured, token);
-        }, () => editor.CanEdit && fragment is not null);
+        }, () => editor.CanEdit && fragment is not null, finiteAction: false);
         if (nativeSelectionSave is not null) ViewAction("Сохранить выделенный фрагмент…", "Editor.Menu.SaveFragment", async token =>
         {
             if (fragment is not { } captured) return;
@@ -118,7 +118,7 @@ internal sealed partial class DocumentEditorSurface
             if (expected.Revision != captured.Revision) throw new DocView.Application.DocumentSaveOperationException(DocView.Domain.DocumentSaveIssue.Conflict);
             var choice = new DocumentSaveSelection(editor.State!.Graph.Format, [captured.Page], [], Fragment: captured.SourceBounds);
             await nativeSelectionSave(editor, expected, choice, token);
-        }, () => editor.CanEdit && fragment is not null);
+        }, () => editor.CanEdit && fragment is not null, finiteAction: false);
         if (nativeSelectionSave is not null) ViewAction("Сохранить часть…", "Editor.Menu.SavePart", async token =>
         {
             var expected = editor.CaptureArchiveCopy(false);
@@ -138,7 +138,7 @@ internal sealed partial class DocumentEditorSurface
         Action(rows, "Удалить страницу", "Editor.Menu.Delete", editor.DeleteCommand); Action(rows, "Восстановить страницу", "Editor.Menu.Restore", editor.RestoreCommand);
         if (registerImport is not null)
         {
-            var import = new MenuItem { Header = "Добавить страницы…", Command = Local(ImportAsync, () => Current() && editor.CanEdit) };
+            var import = new MenuItem { Header = "Добавить страницы…", Command = Local(ImportAsync, () => Current() && editor.CanEdit, finiteAction: false) };
             AutomationProperties.SetAutomationId(import, "Editor.Menu.Import"); rows.Items.Add(import);
         }
         if (outputCopy)

@@ -4,7 +4,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Owned modeless style/output requests; the main surface supplies finite, observed local commands.</summary>
+/// <summary>Owned style/output dialogs follow caller cancellation; dependency operations retain their own deadlines.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private async Task GroupsAsync(CancellationToken token)

@@ -7,7 +7,7 @@ using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>B19 owned presentation extension; existing editor handlers, output and rendition code are untouched.</summary>
+/// <summary>Owns the persisted TIFF note-bar visibility and captured annotation dialog commands.</summary>
 internal sealed partial class DocumentEditorSurface
 {
     private WorkspaceDisplayViewModel? annotationPreferences;
@@ -34,7 +34,7 @@ internal sealed partial class DocumentEditorSurface
                 using var model = EditorAnnotationDialogViewModel.Create(editor, kind, capture.SourceBounds);
                 var window = new EditorAnnotationWindow(model); await ShowChildAsync(window, window.PickAsync, token);
                 if (window.Result is { } intent) await editor.AddAnnotationCommand.ExecuteAsync(intent);
-            }, () => editor.CanEdit && editor.ActiveAnnotations is not null && page.Selection.CropIntent is not null);
+            }, () => editor.CanEdit && editor.ActiveAnnotations is not null && page.Selection.CropIntent is not null, finiteAction: false);
             var button = Add(bar, caption, "Editor.NoteBar." + kind, command); button.Content = caption;
             DesktopLanguagePresentation.Mark(button, ContentControl.ContentProperty); DesktopLanguagePresentation.Mark(button, ToolTipProperty);
             DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
