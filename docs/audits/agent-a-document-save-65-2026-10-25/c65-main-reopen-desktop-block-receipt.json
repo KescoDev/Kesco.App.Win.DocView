@@ -1,0 +1,18 @@
+{
+  "MainProcessId": 5084,
+  "CurrentNativeProduct": "66dc23e1",
+  "ActualGuiInputPerformed": false,
+  "OrdinaryMainReopen": "PENDING",
+  "CaptureError": "IGraphicsCaptureItemInterop.CreateForMonitor 0x80070057",
+  "RecoveryError": "GetCursorPos AccessDenied 0x80070005",
+  "UserUnlockRequested": true,
+  "Supervisor": {
+    "Pid": 5084,
+    "TimedOut": true,
+    "ExitCode": -1,
+    "KillScope": "Only owned process tree after deadline"
+  },
+  "NoNativeOperationReplay": true,
+  "NativeWritersAndFreshVerifiersExitedCleanly": true,
+  "MainNormalShutdownNotProven": true
+}

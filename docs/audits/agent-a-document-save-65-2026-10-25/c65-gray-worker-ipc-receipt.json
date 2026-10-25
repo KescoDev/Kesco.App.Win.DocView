@@ -1,0 +1,494 @@
+{
+  "ProductCommit": "11b1344f",
+  "Scope": "Four bounded real ProcessEditingArtifactProvider/new-private-worker IPC diagnostics; no SQL/archive",
+  "Cases": [
+    {
+      "Directory": "gray-ipc-authored-good-001",
+      "ReceiptSha256": "03EBF74C2A07FE597CF8A3193E0623DCE0F44EC1FDAC295DC7C0E3AC290803DA",
+      "Result": {
+        "DiagnosticCompleted": true,
+        "Case": "authored-good",
+        "SourceSha256": "81AFA1DF1C0FB8E4EB813E3FABABA80D2D1F0F03EA828C4EB560681D0202CFA8",
+        "FinalSourceSha256": "81AFA1DF1C0FB8E4EB813E3FABABA80D2D1F0F03EA828C4EB560681D0202CFA8",
+        "WorkerPinSha256": "BF039A0254B341BDE82C9DB11BC5245A92C56D650559FE142438B4160BCB5AD4",
+        "Purpose": "GrayJpegWorkerIPC",
+        "ExpectedSafeRefusal": false,
+        "Preparation": {
+          "Outcome": "Prepared",
+          "ArtifactReturned": true,
+          "Bytes": 842,
+          "Sha256": "F85C64606AEC447C92E0C639DB797644955A16C6A5AC7FC5790F0C46917B7508",
+          "Pages": [
+            {
+              "Width": 19,
+              "Height": 17,
+              "DpiX": 200,
+              "DpiY": 300,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 19,
+                "Height": 17,
+                "Right": 19,
+                "Bottom": 17,
+                "IsFinite": true
+              }
+            }
+          ]
+        },
+        "Checks": [
+          "WorkerImportedExactPinnedSource",
+          "ActualWorkerOutcomeMatchesExplicitCase",
+          "WorkerReturnedOneNativeTiffPage",
+          "OwnedFinishedCopyMatchesExactSealedBytesAndSha",
+          "PhysicalGrayOutputHasExactRotatedNativeGeometry",
+          "IndependentFullDecodedGray8SamplesExactlyPreservedByClockwiseRotation",
+          "PhysicalOutputIsCanonicalGray8",
+          "IndependentStoredDpiAxesMatchClockwiseRotation",
+          "PreparedWorkerPreviewHasNoMissingRasterBlocks",
+          "AllOwnedWorkerProcessesReleased",
+          "AllPrivateProviderArtifactsReleased",
+          "OriginalSourceSha256Unchanged",
+          "WorkerManifestSha256Unchanged"
+        ],
+        "Facts": [
+          {
+            "SourcePages": 1,
+            "SelectedPage": 0,
+            "Geometry": {
+              "Width": 17,
+              "Height": 19,
+              "DpiX": 300,
+              "DpiY": 200,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 17,
+                "Height": 19,
+                "Right": 17,
+                "Bottom": 19,
+                "IsFinite": true
+              }
+            }
+          },
+          {
+            "Stage": "FullIndependentGraySamples",
+            "SourceGraySha256": "39DDD2403F85878E7173AF29AB2EBA8EDEE89C085A9C1719B1AFA226D7F3E3AF",
+            "OutputGraySha256": "2295E1371EA3F337E3139389B29FB28DBBBB05A38A5AB94EC058F00FFD8DE598",
+            "SourceWidth": 17,
+            "SourceHeight": 19,
+            "OutputWidth": 19,
+            "OutputHeight": 17,
+            "OutputSha256": "F85C64606AEC447C92E0C639DB797644955A16C6A5AC7FC5790F0C46917B7508",
+            "OutputBytes": 842,
+            "JpegStreamIdentity": "NotClaimed"
+          },
+          {
+            "Stage": "OrdinaryWorkerBoundedPreview",
+            "Width": 1024,
+            "Height": 916,
+            "SourceGeometry": {
+              "Width": 19,
+              "Height": 17,
+              "Space": "Pixels",
+              "PageIndex": 0,
+              "QuarterTurns": 0
+            },
+            "HasMissingRasterBlocks": false,
+            "PixelSha256": "23DAD89487C8815FB7154786B55496E0A7339C0251627751AE8906964CC850C4",
+            "FullNativePixels": "IndependentOracleAbove_NotPreview"
+          }
+        ],
+        "StableDiagnostics": [],
+        "FailureStage": null,
+        "FailureType": null,
+        "Failure": null,
+        "DeadlineExceeded": false,
+        "MemoryExceeded": false,
+        "ElapsedMs": 2816,
+        "Memory": {
+          "MaximumConcurrentOwnedWorkingSetBytes": 109449216,
+          "MaximumConcurrentOwnedPrivateBytes": 47267840,
+          "ObservedWorkerIds": [
+            2616,
+            3264,
+            12252
+          ],
+          "SamplingMs": 250
+        },
+        "ActiveOwnedWorkers": [],
+        "SqlCalls": 0,
+        "ArchiveWrites": 0,
+        "ImagingWorkerIpcUsed": true,
+        "PrivateFinishedOracleCopyRetained": true
+      },
+      "Supervisor": {
+        "Pid": 11432,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "KillScope": "Only owned diagnostic process tree",
+        "WorkerPin": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\gray-worker-pin.json",
+        "Case": "authored-good",
+        "SqlCalls": 0,
+        "ArchiveWrites": 0
+      }
+    },
+    {
+      "Directory": "gray-ipc-actual-10383-001",
+      "ReceiptSha256": "52924E9E5E349EC752AF6A4D376CD7D1142106E1D16CAF72BB55FE6BEA6B35E1",
+      "Result": {
+        "DiagnosticCompleted": true,
+        "Case": "actual",
+        "SourceSha256": "E6B3CBD2D248F278E81B2F75EE76878707E3CF422C942BB2DD6139A8EDC389BD",
+        "FinalSourceSha256": "E6B3CBD2D248F278E81B2F75EE76878707E3CF422C942BB2DD6139A8EDC389BD",
+        "WorkerPinSha256": "BF039A0254B341BDE82C9DB11BC5245A92C56D650559FE142438B4160BCB5AD4",
+        "Purpose": "GrayJpegWorkerIPC",
+        "ExpectedSafeRefusal": false,
+        "Preparation": {
+          "Outcome": "Prepared",
+          "ArtifactReturned": true,
+          "Bytes": 1003614,
+          "Sha256": "DEF14DDEED06D379A0E462A5181E905473A9854806CBDBF95617D2F91A7C3BC3",
+          "Pages": [
+            {
+              "Width": 3507,
+              "Height": 2480,
+              "DpiX": 300,
+              "DpiY": 300,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 3507,
+                "Height": 2480,
+                "Right": 3507,
+                "Bottom": 2480,
+                "IsFinite": true
+              }
+            }
+          ]
+        },
+        "Checks": [
+          "WorkerImportedExactPinnedSource",
+          "ActualWorkerOutcomeMatchesExplicitCase",
+          "WorkerReturnedOneNativeTiffPage",
+          "OwnedFinishedCopyMatchesExactSealedBytesAndSha",
+          "PhysicalGrayOutputHasExactRotatedNativeGeometry",
+          "IndependentFullDecodedGray8SamplesExactlyPreservedByClockwiseRotation",
+          "PhysicalOutputIsCanonicalGray8",
+          "IndependentStoredDpiAxesMatchClockwiseRotation",
+          "PreparedWorkerPreviewHasNoMissingRasterBlocks",
+          "AllOwnedWorkerProcessesReleased",
+          "AllPrivateProviderArtifactsReleased",
+          "OriginalSourceSha256Unchanged",
+          "OwnedSourceProvenanceAndReadonlyCorpusOriginalStillMatch",
+          "WorkerManifestSha256Unchanged"
+        ],
+        "Facts": [
+          {
+            "SourcePages": 2,
+            "SelectedPage": 1,
+            "Geometry": {
+              "Width": 2480,
+              "Height": 3507,
+              "DpiX": 300,
+              "DpiY": 300,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 2480,
+                "Height": 3507,
+                "Right": 2480,
+                "Bottom": 3507,
+                "IsFinite": true
+              }
+            }
+          },
+          {
+            "Stage": "FullIndependentGraySamples",
+            "SourceGraySha256": "8481679BB68E0FDBA39F952D2A267FB12543B35BCED2803572D0D6FA5A66AD90",
+            "OutputGraySha256": "BB802AAF6D1037F05DAD326646A823BC2715282C276617000828DE27A6504FC2",
+            "SourceWidth": 2480,
+            "SourceHeight": 3507,
+            "OutputWidth": 3507,
+            "OutputHeight": 2480,
+            "OutputSha256": "DEF14DDEED06D379A0E462A5181E905473A9854806CBDBF95617D2F91A7C3BC3",
+            "OutputBytes": 1003614,
+            "JpegStreamIdentity": "NotClaimed"
+          },
+          {
+            "Stage": "OrdinaryWorkerBoundedPreview",
+            "Width": 1024,
+            "Height": 724,
+            "SourceGeometry": {
+              "Width": 3507,
+              "Height": 2480,
+              "Space": "Pixels",
+              "PageIndex": 0,
+              "QuarterTurns": 0
+            },
+            "HasMissingRasterBlocks": false,
+            "PixelSha256": "4F4ECCEDAD9BCD9211973612D7D4917EE382CA5C9482B8ED9BCC95907C466720",
+            "FullNativePixels": "IndependentOracleAbove_NotPreview"
+          }
+        ],
+        "StableDiagnostics": [],
+        "FailureStage": null,
+        "FailureType": null,
+        "Failure": null,
+        "DeadlineExceeded": false,
+        "MemoryExceeded": false,
+        "ElapsedMs": 1615,
+        "Memory": {
+          "MaximumConcurrentOwnedWorkingSetBytes": 238755840,
+          "MaximumConcurrentOwnedPrivateBytes": 162234368,
+          "ObservedWorkerIds": [
+            2880,
+            5484,
+            17768
+          ],
+          "SamplingMs": 250
+        },
+        "ActiveOwnedWorkers": [],
+        "SqlCalls": 0,
+        "ArchiveWrites": 0,
+        "ImagingWorkerIpcUsed": true,
+        "PrivateFinishedOracleCopyRetained": true
+      },
+      "Supervisor": {
+        "Pid": 12108,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "KillScope": "Only owned diagnostic process tree",
+        "WorkerPin": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\gray-worker-pin.json",
+        "Case": "actual",
+        "SqlCalls": 0,
+        "ArchiveWrites": 0
+      }
+    },
+    {
+      "Directory": "gray-ipc-truncated-001",
+      "ReceiptSha256": "FB118D1CC8C384CDCEB490DCFA6B6E117CADDC1F8E18C94C65C2FA0E5F8922BD",
+      "Result": {
+        "DiagnosticCompleted": true,
+        "Case": "authored-truncated",
+        "SourceSha256": "9042FC33BEB1146541635F681EF89F0FA2014FD086AA9D06C0A1B65278E33A27",
+        "FinalSourceSha256": "9042FC33BEB1146541635F681EF89F0FA2014FD086AA9D06C0A1B65278E33A27",
+        "WorkerPinSha256": "BF039A0254B341BDE82C9DB11BC5245A92C56D650559FE142438B4160BCB5AD4",
+        "Purpose": "GrayJpegWorkerIPC",
+        "ExpectedSafeRefusal": false,
+        "Preparation": {
+          "Outcome": "PreparationFailed",
+          "ArtifactReturned": false,
+          "FailureType": "DocumentContentException",
+          "Failure": "Не удалось подготовить исходный файл изображения.",
+          "StableDiagnostics": [
+            {
+              "IssueCode": "PreparationFailed",
+              "OutputRefusal": null
+            }
+          ]
+        },
+        "Checks": [
+          "WorkerImportedExactPinnedSource",
+          "ActualWorkerOutcomeMatchesExplicitCase",
+          "ActualWorkerReportedPreparationFailedWithoutUnsupportedProfileRefusal",
+          "AllOwnedWorkerProcessesReleased",
+          "AllPrivateProviderArtifactsReleased",
+          "OriginalSourceSha256Unchanged",
+          "WorkerManifestSha256Unchanged"
+        ],
+        "Facts": [
+          {
+            "SourcePages": 1,
+            "SelectedPage": 0,
+            "Geometry": {
+              "Width": 17,
+              "Height": 19,
+              "DpiX": 300,
+              "DpiY": 200,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 17,
+                "Height": 19,
+                "Right": 17,
+                "Bottom": 19,
+                "IsFinite": true
+              }
+            }
+          },
+          {
+            "Stage": "TruncatedFixtureWireOutcome",
+            "ObservedPreparationDiagnostics": [
+              {
+                "IssueCode": "PreparationFailed",
+                "OutputRefusal": null
+              }
+            ],
+            "ExactStrictStripCauseOnWire": "NotIdentified",
+            "Claim": "Expected preparation-failure signature, not arbitrary import/protocol/unsupported failure"
+          }
+        ],
+        "StableDiagnostics": [
+          {
+            "IssueCode": "PreparationFailed",
+            "OutputRefusal": null
+          }
+        ],
+        "FailureStage": null,
+        "FailureType": null,
+        "Failure": null,
+        "DeadlineExceeded": false,
+        "MemoryExceeded": false,
+        "ElapsedMs": 622,
+        "Memory": {
+          "MaximumConcurrentOwnedWorkingSetBytes": 64360448,
+          "MaximumConcurrentOwnedPrivateBytes": 22691840,
+          "ObservedWorkerIds": [
+            5420,
+            11260
+          ],
+          "SamplingMs": 250
+        },
+        "ActiveOwnedWorkers": [],
+        "SqlCalls": 0,
+        "ArchiveWrites": 0,
+        "ImagingWorkerIpcUsed": true,
+        "PrivateFinishedOracleCopyRetained": true
+      },
+      "Supervisor": {
+        "Pid": 17996,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "KillScope": "Only owned diagnostic process tree",
+        "WorkerPin": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\gray-worker-pin.json",
+        "Case": "authored-truncated",
+        "SqlCalls": 0,
+        "ArchiveWrites": 0
+      }
+    },
+    {
+      "Directory": "gray-ipc-negative-abi-001",
+      "ReceiptSha256": "1580B7AEBE471EB7508DEA3D799AEC5B30EB52643DBEDF634966BB7FCBB08BBD",
+      "Result": {
+        "DiagnosticCompleted": true,
+        "Case": "authored-good",
+        "SourceSha256": "81AFA1DF1C0FB8E4EB813E3FABABA80D2D1F0F03EA828C4EB560681D0202CFA8",
+        "FinalSourceSha256": "81AFA1DF1C0FB8E4EB813E3FABABA80D2D1F0F03EA828C4EB560681D0202CFA8",
+        "WorkerPinSha256": "06A7A0E22509B2B944E0692E4D0A708D5FE90F82B6DE50C0F1BE5EFC5761D60A",
+        "Purpose": "NegativeAbiMismatch",
+        "ExpectedSafeRefusal": true,
+        "Preparation": {
+          "Outcome": "PreparationFailed",
+          "ArtifactReturned": false,
+          "FailureType": "DocumentContentException",
+          "Failure": "Кодирование или глубина цвета этой TIFF-страницы пока не поддерживаются для преобразования в PDF без потери данных. Исходник и черновик сохранены.",
+          "StableDiagnostics": [
+            {
+              "IssueCode": "Unsupported",
+              "OutputRefusal": "TiffSamples"
+            }
+          ]
+        },
+        "Checks": [
+          "WorkerImportedExactPinnedSource",
+          "ActualWorkerOutcomeMatchesExplicitCase",
+          "MissingStrictExportProducedTypedTiffSamplesRefusal",
+          "AllOwnedWorkerProcessesReleased",
+          "AllPrivateProviderArtifactsReleased",
+          "OriginalSourceSha256Unchanged",
+          "WorkerManifestSha256Unchanged"
+        ],
+        "Facts": [
+          {
+            "SourcePages": 1,
+            "SelectedPage": 0,
+            "Geometry": {
+              "Width": 17,
+              "Height": 19,
+              "DpiX": 300,
+              "DpiY": 200,
+              "Space": 0,
+              "Bounds": {
+                "X": 0,
+                "Y": 0,
+                "Width": 17,
+                "Height": 19,
+                "Right": 17,
+                "Bottom": 19,
+                "IsFinite": true
+              }
+            }
+          }
+        ],
+        "StableDiagnostics": [
+          {
+            "IssueCode": "Unsupported",
+            "OutputRefusal": "TiffSamples"
+          }
+        ],
+        "FailureStage": null,
+        "FailureType": null,
+        "Failure": null,
+        "DeadlineExceeded": false,
+        "MemoryExceeded": false,
+        "ElapsedMs": 862,
+        "Memory": {
+          "MaximumConcurrentOwnedWorkingSetBytes": 76972032,
+          "MaximumConcurrentOwnedPrivateBytes": 25841664,
+          "ObservedWorkerIds": [
+            9612,
+            11808,
+            13840
+          ],
+          "SamplingMs": 250
+        },
+        "ActiveOwnedWorkers": [],
+        "SqlCalls": 0,
+        "ArchiveWrites": 0,
+        "ImagingWorkerIpcUsed": true,
+        "PrivateFinishedOracleCopyRetained": true
+      },
+      "Supervisor": {
+        "Pid": 17404,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "KillScope": "Only owned diagnostic process tree",
+        "WorkerPin": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\gray-worker-negative-abi-pin.json",
+        "Case": "authored-good",
+        "SqlCalls": 0,
+        "ArchiveWrites": 0
+      }
+    }
+  ],
+  "SuccessMeaning": "Two verified preparations plus two expected refusal diagnostics, not four transformations",
+  "Actual10383": "Owned copy of exact corpus SHA E6B3...89BD; selectedlastpage of2; full2480x3507 decodedGray8 rotated to3507x2480 exactly; storedDPI300/300 and boundedactualworkerpreview noMissing",
+  "PrimaryWorkerPinSha256": "BF039A0254B341BDE82C9DB11BC5245A92C56D650559FE142438B4160BCB5AD4",
+  "NegativeWorkerPinSha256": "06A7A0E22509B2B944E0692E4D0A708D5FE90F82B6DE50C0F1BE5EFC5761D60A",
+  "SourceCopyPinSha256": "ADC0BC2A3C5AF76E40C36CEDD6B080A4B3505BB73679F405804769D49905406D",
+  "StrictExportPositive": "Verified present Native513A; primary authored-good succeeded BEFORE intentional mismatch",
+  "NegativeAbi": "New other4 binaries identical toprimary; oldNative2FCEF/exportabsent; typedUnsupported/TiffSamples/noartifact; oldprivate66worker untouched",
+  "TruncatedWireScope": "Only PreparationFailed/nullOutputRefusal from THIS preparation proven on wire; exactstripcause NotIdentified there. Exactstrictdecodecause is authoredNativeunitassert, not wire receipt",
+  "Lifetime": "OwnedWorkerProcesses0 and all nonmarker provider-privatefiles0 after leases/provider disposal and ownprocessExit0; ActiveArtifactCount publiccounter is not exposed by this provider, not invented",
+  "HelperProgramSha256": "0015300CC1FAE812222AAAC6640EB6EF4C202554C47E91ABFDB51D3F7DCA10E8",
+  "HelperFixtureSha256": "49940368D5037694A2BC08DE665CA86B8C90AA15C50BAD564CA5F58887EDD5B7",
+  "HelperCodeReview": "Astra CODEONLY P2closed on0015300CC1FAE812222AAAC6640EB6EF4C202554C47E91ABFDB51D3F7DCA10E8; no remainingP1/P2",
+  "NoDeadlineMemoryFailure": true,
+  "AllSourcesUnchanged": true,
+  "SqlCalls": 0,
+  "ArchiveWrites": 0,
+  "PrivateFinishedOracleCopiesRetained": true,
+  "NoAdditionalNativeArchiveWrite": true,
+  "ManagedGrayCapability": "Unsupported, per authoredrefusaltests",
+  "OrientationRoute": "Not enabled, interoperability gate failed",
+  "FullCorpusSupport": "NotClaimed"
+}

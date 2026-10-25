@@ -1,0 +1,34 @@
+{
+  "SchemaVersion": 1,
+  "ProductCommit": "11b1344f",
+  "Suite": "CorpusIntegration",
+  "SourcePath": "C:\\Dev\\corpus\\Files\\00011555.TIF",
+  "Summary": {
+    "Suite": "CorpusIntegration",
+    "Passed": true,
+    "CorpusRequired": true,
+    "CorpusFixturePath": "C:/Dev/corpus/Files/00011555.TIF",
+    "CorpusSha256": "6240849D56ECF666C0F9B661037944E89FC7B5B8F8FDB0659D1FE617D4CACFBA",
+    "Jobs": [
+      {
+        "Backend": "Native",
+        "Project": "CorpusIntegrationTests/CorpusIntegrationTests.csproj",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-corpus-regression-971720a1aca24c38addb4e69772fc3d3\\CorpusIntegrationTests-Native\\results.trx"
+      },
+      {
+        "Backend": "Managed",
+        "Project": "CorpusIntegrationTests/CorpusIntegrationTests.csproj",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0,
+        "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-corpus-regression-971720a1aca24c38addb4e69772fc3d3\\CorpusIntegrationTests-Managed\\results.trx"
+      }
+    ]
+  },
+  "SummarySha256": "107D50099B43CC3DA216AA4B62E4142CF39DC563B9C21908C15FFCB456D18E5B",
+  "NoSqlGuiWorkerBuild": true,
+  "Meaning": "Separate existing YCbCr q0 subset regression after gray writer change; one case per backend."
+}

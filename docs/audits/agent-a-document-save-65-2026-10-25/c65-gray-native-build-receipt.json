@@ -1,0 +1,20 @@
+{
+  "SchemaVersion": 1,
+  "SourceCommit": "11b1344f41135f5cfc197b43da3fdba6fdb0eec8",
+  "Backend": "Native",
+  "BuildExitCode": 0,
+  "Warnings": 479,
+  "Errors": 0,
+  "DurationSeconds": 13.43,
+  "NoPublish": true,
+  "BuildIncludesWorkerBrowser": true,
+  "BuildEvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\c65-gray-native-build-df05f82287044418bcdee945b50696f2",
+  "BuildLogSha256": "7E596944E0A0E171916EEDE0457022B56B6ABD5444A0FFD8B7E06AC8D3140500",
+  "NewPrivateGrayWorkerPin": "C:\\Dev\\StandRecovery-2026-10-25\\c65-capabilities-07b4cb3e7ec84ce590dcb6d63212109f\\gray-worker-pin.json",
+  "NewPrivateGrayWorkerPinSha256": "BF039A0254B341BDE82C9DB11BC5245A92C56D650559FE142438B4160BCB5AD4",
+  "TestedAndWorkerNativeDllSha256": "513A2BA834B9E044F4D3F9D9E665C9B40F0CC21E93541F77DE958257AC14E647",
+  "PreviousPrivate66NativeDllSha256": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF",
+  "WarningsScope": "Compiler/documentation and existing dependency advisory warnings retained; no dependency changes.",
+  "WorkerIPCProof": "Completed separately: c65-gray-worker-ipc-receipt.json, two prepared cases and two expected refusals; no archive writes.",
+  "SqlOrGui": false
+}

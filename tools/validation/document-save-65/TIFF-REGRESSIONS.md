@@ -45,6 +45,7 @@ commands (replace `Native` with `Managed` for compatibility) are:
 $env:PSModulePath="$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules"
 dotnet test tools/validation/document-save-65/DensityTests/DensityTests.csproj -c Release -p:DocViewTiffBackend=Native -p:DocViewSkipPublishedWorkers=true --filter 'FullyQualifiedName~TiffDensityTests|FullyQualifiedName~TiffPaletteAdmissionTests' --logger 'trx;LogFileName=density-native.trx' --results-directory C:\Dev\StandRecovery-2026-10-25\density-native-unique --verbosity quiet
 dotnet test tools/validation/document-save-65/MetadataTests/MetadataTests.csproj -c Release -p:DocViewTiffBackend=Native -p:DocViewSkipPublishedWorkers=true --filter 'FullyQualifiedName~YcbcrMetadataTests' --logger 'trx;LogFileName=metadata-native.trx' --results-directory C:\Dev\StandRecovery-2026-10-25\metadata-native-unique --verbosity quiet
+dotnet test tools/validation/document-save-65/GrayJpegTests/GrayJpegTests.csproj -c Release -p:DocViewTiffBackend=Native -p:DocViewSkipPublishedWorkers=true --filter 'FullyQualifiedName~GrayJpegCompatibilityTests' --logger 'trx;LogFileName=gray-native.trx' --results-directory C:\Dev\StandRecovery-2026-10-25\gray-native-unique --verbosity quiet
 ```
 
 ## Explicit private corpus integration
