@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "productAndHelperPin": "23873871fb41d423c0142666be9a3fbb7936cf75",
+  "note": "Runs overlap; do not sum counts. Initial regression-before intentionally failed. Focused Native/Managed run the same 21 cases.",
+  "runs": [
+    {
+      "name": "native-focused",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "notExecuted": 0,
+      "rawTrxSha256": "16C7AA3E82751F3713F3A19FF77CFB0B48E4AAED072206DDC07C0DEE3A0A2AE0",
+      "cases": [
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateCaptureRejectsStaleRevisionWithoutPreparingLatestGraph",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ServerReturned)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ContentConfirmed)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateEditorCanCaptureExactEditedSubsetWithoutCheckpointOrArchiveAuthority",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.AcceptedHeldCaptureRemainsImportableAfterPrivateEditorOwnerCloses",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialPdfIsAvailableBeforeInitializationCannotBeRepickedAndOnlyRegistrationIsDisposed",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: CopyImage)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: Finalized)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.PrivateOutputCopyRetainsRealArchiveIdentityWithoutArchiveEditPermissionOrWriteCommands",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: NewDocument)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.PreCancelledInitializationCanRetryAndRegistrationDisposalDoesNotReleaseHeldCapture",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialSourceValidationRejectsGuardWithoutSourceAndCaptureOnlyMix",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.LockedCaptureCleanupRetainsOwnerUntilExplicitRetryAfterLockRelease",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: True)",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    {
+      "name": "managed-focused",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "notExecuted": 0,
+      "rawTrxSha256": "4591BA88F5C99D8344599D5B4F4D5428149A11CD1CA84CDF5CF4D03F4BCB8B96",
+      "cases": [
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialSourceValidationRejectsGuardWithoutSourceAndCaptureOnlyMix",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.PrivateOutputCopyRetainsRealArchiveIdentityWithoutArchiveEditPermissionOrWriteCommands",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: NewDocument)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateCaptureRejectsStaleRevisionWithoutPreparingLatestGraph",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.PreCancelledInitializationCanRetryAndRegistrationDisposalDoesNotReleaseHeldCapture",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.LockedCaptureCleanupRetainsOwnerUntilExplicitRetryAfterLockRelease",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: Finalized)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ContentConfirmed)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ServerReturned)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialPdfIsAvailableBeforeInitializationCannotBeRepickedAndOnlyRegistrationIsDisposed",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.AcceptedHeldCaptureRemainsImportableAfterPrivateEditorOwnerCloses",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateEditorCanCaptureExactEditedSubsetWithoutCheckpointOrArchiveAuthority",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: CopyImage)",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    {
+      "name": "completed-recovery-before",
+      "total": 5,
+      "passed": 3,
+      "failed": 2,
+      "notExecuted": 0,
+      "rawTrxSha256": "931362BF4E0798457C7BC5CF2191349B16B092B5FA552FDF5DA8B5C98303BF01",
+      "cases": [
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ContentConfirmed)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: CopyImage)",
+          "outcome": "Failed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: Finalized)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: NewDocument)",
+          "outcome": "Failed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ServerReturned)",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    {
+      "name": "completed-recovery-after-related",
+      "total": 46,
+      "passed": 46,
+      "failed": 0,
+      "notExecuted": 0,
+      "rawTrxSha256": "01751EE7B323BF16D0826AD9A853F2B5B2554A81E46FEF8B021FC42926979ACE",
+      "cases": [
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: NotStarted)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalDoesNotMakeRetainedCompleteReceiptACurrentSuccessfulCheck",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ServerReturned)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"identity\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: NewDocument)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ConfirmationListsExactMissingTargetsWithoutRawPrivateRequisitesOrConfirmedGroups",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"identity\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"operation\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ContentConfirmed)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.OriginalAbortedB13AuthorityPreservesNoEffectAcrossRepeatedCleanupAndDeliveryRestart",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"operation\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootKeepsHistoricalCompleteHandleWithoutClaimingFailedOrCancelledCheckSucceeded",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"backend\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.DuplicateSubmitJoinsOneDispatchAndCannotRetargetTheCapturedAction",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.SqlBudgets53QueueConsumerSuspendsSubmittingOwnersBudgetAndRestoresIt",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.LateObservedIdentitiesCannotRetargetAndConfirmedPrefixCannotRegress",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.LostOrCancelledDispatchRetainsBarrierAndNeverResendsOnRecoveryOrRestart(cancel: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"backend\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: Rejected)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"content\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.CancelledActiveReadDrainsWithoutDiscardingOriginalHandle",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.FaultyPresentationSubscribersCannotOrphanBusyStateOrOwnedClose",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootCloseCancelsAndJoinsActiveRecoveryThenFailedDisposalAllowsRetry",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.RejectionAfterPreparationAbortsBeforeDispatchAndReleasesOnlyOwnedArtifacts",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.Logic09RecoveryPreservesKnownAbortIssueAcrossRestartAndCleanup(failCleanup: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ReadonlyRecoveryThenCancelledFreshPromptCannotDispatchContentOrCompletion",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ApprovedFreshReviewCarriesCurrentCountryWarnings",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"missing\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalAfterPartialCheckClearsApprovalWithoutRelabellingKnownContent",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.Logic09RecoveryPreservesKnownAbortIssueAcrossRestartAndCleanup(failCleanup: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ClosingDuringSubmittedCompletionRetainsLateActualCompleteObservation",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: Finalized)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.ActualSaveQueueMeasuresPortsAndRetainsLostDispatchResponseWithoutRetry",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.AbortedCleanupRemainsExplicitAndRecoveryRetriesBothOwnersWithoutDispatch",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: CopyImage)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.SaveAndRecoveryShareOriginalCorrelationWithNestedProvidersWithoutAnotherDispatch",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.AcquisitionRecoveryNeverSharesAnUnvalidatedInflightResult",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRetainsUnknownHandleAcrossCancelAndReopenAndNeverStartsAnotherSaveForRecovery",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.NativeCapabilityRemainsReadonlyAndDoesNotCallOptionalPorts",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveDispatchBoundaryTests.PostCommitFinalizationFailureRetainsConfirmedPrefixAndSafeCauseWithoutTreatingTheSaveAsRolledBack(expected: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.FreshApprovedAttemptIsSingleFlightAndTerminalResultPreventsReplay",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.PromptCloseCancelsAndDrainsBeforeClosedAndCoordinatorRemainsBorrowed",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    {
+      "name": "initial-source-related",
+      "total": 41,
+      "passed": 41,
+      "failed": 0,
+      "notExecuted": 0,
+      "rawTrxSha256": "070E0D9E47F5A58220094C710E2CB48B47A2730398B9AFF69CA75BEC3DF1033A",
+      "cases": [
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.NativeCapabilityRemainsReadonlyAndDoesNotCallOptionalPorts",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalAfterPartialCheckClearsApprovalWithoutRelabellingKnownContent",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootCloseCancelsAndJoinsActiveRecoveryThenFailedDisposalAllowsRetry",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"operation\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.StaleInitialRevisionBeforeOrDuringAsyncReviewCannotSubmitOrReplaceCapturedSource(changeDuringReview: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.MissingJournalDoesNotMakeRetainedCompleteReceiptACurrentSuccessfulCheck",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"identity\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: Finalized)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"backend\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.FaultyPresentationSubscribersCannotOrphanBusyStateOrOwnedClose",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ApprovedFreshReviewCarriesCurrentCountryWarnings",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.CancelledActiveReadDrainsWithoutDiscardingOriginalHandle",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: Rejected)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ServerReturned)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: False)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveUiChoiceTests.AcquisitionMessageRequirementSurvivesWorkToggleAndDisabledInput",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootKeepsHistoricalCompleteHandleWithoutClaimingFailedOrCancelledCheckSucceeded",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.NonterminalRecoveryStillRequiresPhysicalProbeAndRetainsEvidenceOnFailure(phase: ContentConfirmed)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ClosingDuringSubmittedCompletionRetainsLateActualCompleteObservation",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ConfirmationListsExactMissingTargetsWithoutRawPrivateRequisitesOrConfirmedGroups",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"operation\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.FreshApprovedAttemptIsSingleFlightAndTerminalResultPreventsReplay",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: NewDocument)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveCompletedRecoveryTests.CompletedCleanupCanResumeAfterStageEvidenceWasRemovedWithoutReprobingOrReplaying(mode: CopyImage)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.LateObservedIdentitiesCannotRetargetAndConfirmedPrefixCannotRegress",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveUiChoiceTests.SourceOnlyReturnAndDisposedReviewCannotIntroduceNewWindowActions",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"missing\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRejectsForeignRecoveryWithoutReplacingOriginal(mismatch: \"identity\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"content\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialPdfIsAvailableBeforeInitializationCannotBeRepickedAndOnlyRegistrationIsDisposed",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.PromptCloseCancelsAndDrainsBeforeClosedAndCoordinatorRemainsBorrowed",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootDoesNotLabelProvenNoEffectRejectionAsPartialSave(outcome: NotStarted)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.ReadonlyRecoveryThenCancelledFreshPromptCannotDispatchContentOrCompletion",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.RootRetainsUnknownHandleAcrossCancelAndReopenAndNeverStartsAnotherSaveForRecovery",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveUiChoiceTests.ReviewedUiChoicesCaptureOnceWithoutRestoringOldPreferencesOrDispatchingSave",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.InitialSourceValidationRejectsGuardWithoutSourceAndCaptureOnlyMix",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.InvalidRecoveryProvenanceRetainsTrustedUnknownAndDisablesContinuation(mismatch: \"backend\")",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveInitialSourceTests.CurrentInitialOrOrdinaryPickedPdfSubmitsExactRegistrationAndSuggestedFormat(initial: True)",
+          "outcome": "Passed"
+        },
+        {
+          "name": "DocView.Tests.DocumentSaveRecoveryDesktopTests.StaleOrRevokedReviewCannotApplyGroupsAndRequiresNewReview(revoked: False)",
+          "outcome": "Passed"
+        }
+      ]
+    }
+  ]
+}

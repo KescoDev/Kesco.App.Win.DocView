@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "sourceHead": "d965ffaa1d18878204d19752f9eb97434e0954d7",
+  "backend": "Native",
+  "configuration": "Release",
+  "command": "dotnet test tests/DocView.Tests/DocView.Tests.csproj -c Release -p:DocViewTiffBackend=Native --filter 'FullyQualifiedName~LocalEditorDocumentSaveImportTests' --logger trx --results-directory C:/Dev/StandRecovery-2026-10-25/a65/native-preparation",
+  "productFiles": [
+    {
+      "path": "src/DocView.Infrastructure/DocumentSave/LocalEditorDocumentSaveImport.cs",
+      "sha256": "D60146F218A5F139CC0801729C963C8C2C9FD0A927A6870A28238FD88511915F"
+    },
+    {
+      "path": "tests/DocView.Tests/LocalEditorDocumentSaveImportTests.cs",
+      "sha256": "BF7640CC44E43550B4AD2A24AE56F0CC4582E9048F0EB5E8055B455178D0B97C"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "DocView.Tests.dll",
+      "sha256": "A9EF7B5B65475B8B2374AB284A3ECD5251D03F7040CD3325D26D8AF2D02B799C"
+    },
+    {
+      "path": "DocView.Infrastructure.dll",
+      "sha256": "CC70DF728CD7A78E65CDD22ACA335D8C511B23D8F8886DC1BBC08C2C5532CD0F"
+    },
+    {
+      "path": "DocView.Application.dll",
+      "sha256": "7A95CCABBB2706FAAE92108489C46A24556E23C905BB44A636DCC974D04CD9A3"
+    },
+    {
+      "path": "Worker/DocView.Imaging.Worker.dll",
+      "sha256": "5471F0BB78595304DB1BB1A687C8BD0D11F010C82EA95CF911F4723A3A02F1B9"
+    },
+    {
+      "path": "Worker/DocView.Imaging.dll",
+      "sha256": "42644755DC589A43B194522973580773D362BB7773DD1673956D929F8188A56D"
+    },
+    {
+      "path": "Worker/DocView.Tiff.Native.dll",
+      "sha256": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF"
+    }
+  ],
+  "runs": [
+    {
+      "name": "local-editor-save-import-native",
+      "outcome": "Failed",
+      "counters": "<Counters total=\"7\" executed=\"7\" passed=\"2\" failed=\"5\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "trxSha256": "7A103F50A8C47CF32E15BA34E36A1D18DA7168076CEBE3CBF57E2587A40C8758",
+      "cases": [
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.PreCancelledInitializationCanRetryAndRegistrationDisposalDoesNotReleaseHeldCapture",
+          "outcome": "Failed",
+          "duration": "00:00:00.5376446",
+          "reason": "Authored fixture helper used workspaceRoot without provider per-instance GUID; wrong expected fixture path"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: False)",
+          "outcome": "Failed",
+          "duration": "00:00:01.0485040",
+          "reason": "Authored fixture helper used workspaceRoot without provider per-instance GUID; wrong expected fixture path"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5565657"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: True)",
+          "outcome": "Failed",
+          "duration": "00:00:01.0910802",
+          "reason": "Authored fixture helper used workspaceRoot without provider per-instance GUID; wrong expected fixture path"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5381769"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.AcceptedHeldCaptureRemainsImportableAfterPrivateEditorOwnerCloses",
+          "outcome": "Failed",
+          "duration": "00:00:12.3846975",
+          "reason": "Authored fixture helper used workspaceRoot without provider per-instance GUID; wrong expected fixture path"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.LockedCaptureCleanupRetainsOwnerUntilExplicitRetryAfterLockRelease",
+          "outcome": "Failed",
+          "duration": "00:00:00.5301302",
+          "reason": "Authored fixture helper used workspaceRoot without provider per-instance GUID; wrong expected fixture path"
+        }
+      ]
+    },
+    {
+      "name": "local-editor-save-import-native-final",
+      "outcome": "Completed",
+      "counters": "<Counters total=\"7\" executed=\"7\" passed=\"7\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "trxSha256": "65CE3EC1C94509CFBF78857604AC7B1F4E6E1A85DC9F8C6E93A7AB2F8744C0B3",
+      "cases": [
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5493877"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.ChangedCallerRevisionRefusesCurrentGuardAndDisposalPreservesLaterDirtyDraft(pdf: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5543413"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.AcceptedHeldCaptureRemainsImportableAfterPrivateEditorOwnerCloses",
+          "outcome": "Passed",
+          "duration": "00:00:02.0347933"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.LockedCaptureCleanupRetainsOwnerUntilExplicitRetryAfterLockRelease",
+          "outcome": "Passed",
+          "duration": "00:00:00.6351372"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.4421061"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.PreCancelledInitializationCanRetryAndRegistrationDisposalDoesNotReleaseHeldCapture",
+          "outcome": "Passed",
+          "duration": "00:00:00.5522037"
+        },
+        {
+          "name": "DocView.Tests.LocalEditorDocumentSaveImportTests.DirtySelectedLocalCapturePreparesExactTiffOrPdfWithoutArchiveIdentityOrDirtyReset(pdf: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0806129"
+        }
+      ]
+    }
+  ],
+  "sqlDispatches": 0,
+  "guiRun": false,
+  "managedCompatibility": "NOT_RUN in this scoped execution",
+  "notes": [
+    "Initial test helper assumed workspaceRoot directly; provider appends per-instance GUID. Corrected only authored-test path lookup under own root/exact token.",
+    "Initialization requires a current capture. After initialization accepted immutable held bytes remain usable if its private editor closes; IsCurrent becomes false.",
+    "Registration disposal unregisters only. Async owner disposal is required to release stream, hold and capture.",
+    "No native server procedure or actual archive save receipt is claimed."
+  ]
+}

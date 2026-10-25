@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "sourceHead": "d965ffaa1d18878204d19752f9eb97434e0954d7",
+  "scope": "Existing Native worker preparation and mocked-SQL native staging tests; no build by this executor",
+  "productModifiedByThisExecutor": false,
+  "backend": "Native",
+  "configuration": "Release",
+  "noBuild": true,
+  "noRestore": true,
+  "processEnvironment": {
+    "PSModulePath": "Windows PowerShell system/program-files module directories",
+    "retryPSExecutionPolicyPreference": "Bypass",
+    "globalPolicyChanged": false
+  },
+  "runs": [
+    {
+      "name": "native-preparation-staging",
+      "outcome": "Failed",
+      "counters": "<Counters total=\"15\" executed=\"15\" passed=\"10\" failed=\"5\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "trxSha256": "3B0192C896CDA938A82240C870C7157F60F7912A57813D00482583737BBDF2FF",
+      "cases": [
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.NativeTiffPreparationReopensEditedGeometryAndRetainsSource",
+          "outcome": "Passed",
+          "duration": "00:00:00.8258062"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.MixedBmpTiffAndVectorPdfProduceOrderedNativeOutput(format: Tiff)",
+          "outcome": "Failed",
+          "duration": "00:00:01.2337708",
+          "reason": "Windows PowerShell refused WIC helper script under inherited execution policy"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.MalformedPdfRefusesAndCleansPartialBeforeAnotherOrdinaryImport",
+          "outcome": "Passed",
+          "duration": "00:00:00.4516857"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.LocalPdfNewDocumentStageAndReadbackPreserveSourceWithUnicodePaths(sourceName: \"source with spaces.pdf\")",
+          "outcome": "Passed",
+          "duration": "00:00:02.0408410"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.ExactObservedImageIsVerifiedAfterServerMoveAndRestartWithoutDispatch(pdf: False)",
+          "outcome": "Passed",
+          "duration": "00:00:05.1636933"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: False, format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5710281"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.IndependentWicReaderConfirmsOutputPageOrderCropRotationPixelsAndDensity",
+          "outcome": "Failed",
+          "duration": "00:00:00.3111811",
+          "reason": "Windows PowerShell refused WIC helper script under inherited execution policy"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: False, format: Tiff)",
+          "outcome": "Failed",
+          "duration": "00:00:00.8848663",
+          "reason": "Windows PowerShell refused WIC helper script under inherited execution policy"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.ExactObservedImageIsVerifiedAfterServerMoveAndRestartWithoutDispatch(pdf: True)",
+          "outcome": "Failed",
+          "duration": "00:00:18.9815933",
+          "reason": "Editing worker deadline exceeded"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.IndependentPdfReaderConfirmsOrderCropRotationAndPreservedTextVectorFontResources",
+          "outcome": "Passed",
+          "duration": "00:00:00.5642791"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.MixedBmpTiffAndVectorPdfProduceOrderedNativeOutput(format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0834509"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: True, format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:01.1346407"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: True, format: Tiff)",
+          "outcome": "Failed",
+          "duration": "00:00:00.7756640",
+          "reason": "Windows PowerShell refused WIC helper script under inherited execution policy"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.PdfPreparationRetainsDistinctBoxesRotationAndSourceSealAcrossReopenedPages",
+          "outcome": "Passed",
+          "duration": "00:00:00.2434108"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.LocalPdfNewDocumentStageAndReadbackPreserveSourceWithUnicodePaths(sourceName: \"обычный документ.pdf\")",
+          "outcome": "Passed",
+          "duration": "00:00:02.9124106"
+        }
+      ]
+    },
+    {
+      "name": "native-preparation-staging-retry",
+      "outcome": "Completed",
+      "counters": "<Counters total=\"9\" executed=\"9\" passed=\"9\" failed=\"0\" error=\"0\" timeout=\"0\" aborted=\"0\" inconclusive=\"0\" passedButRunAborted=\"0\" notRunnable=\"0\" notExecuted=\"0\" disconnected=\"0\" warning=\"0\" completed=\"0\" inProgress=\"0\" pending=\"0\" xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\" />",
+      "trxSha256": "B2BD5202EE3A3B874EB1EA33E05AC3958439AFF9E46ED895257F3B5A2E60699B",
+      "cases": [
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.MixedBmpTiffAndVectorPdfProduceOrderedNativeOutput(format: Tiff)",
+          "outcome": "Passed",
+          "duration": "00:00:01.3131544"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: False, format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:00.5656662"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: True, format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:00.7615720"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: True, format: Tiff)",
+          "outcome": "Passed",
+          "duration": "00:00:00.8157141"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.ExactObservedImageIsVerifiedAfterServerMoveAndRestartWithoutDispatch(pdf: True)",
+          "outcome": "Passed",
+          "duration": "00:00:02.8821765"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.ClientPngAndJpegWithExplicitDensityConvertOnlyToTiffOrPdf(jpeg: False, format: Tiff)",
+          "outcome": "Passed",
+          "duration": "00:00:00.8132026"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.IndependentWicReaderConfirmsOutputPageOrderCropRotationPixelsAndDensity",
+          "outcome": "Passed",
+          "duration": "00:00:01.2736297"
+        },
+        {
+          "name": "DocView.Tests.EditingNativeWorkerTests.MixedBmpTiffAndVectorPdfProduceOrderedNativeOutput(format: Pdf)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0520127"
+        },
+        {
+          "name": "DocView.Tests.NativeDocumentSaveStagingTests.ExactObservedImageIsVerifiedAfterServerMoveAndRestartWithoutDispatch(pdf: False)",
+          "outcome": "Passed",
+          "duration": "00:00:02.7088270"
+        }
+      ]
+    }
+  ],
+  "binaries": [
+    {
+      "path": "DocView.Tests.dll",
+      "sha256": "BE8E888443DE21F784EC78A5B4FD1C15594EE13A64A7693242CEB3F1D016A2D2"
+    },
+    {
+      "path": "DocView.Infrastructure.dll",
+      "sha256": "7BCE582A991867789E7E8C207552E93474B1C184D5A01330A5672BE380C8B44E"
+    },
+    {
+      "path": "DocView.Application.dll",
+      "sha256": "1EF3FABEF990E1329ED2DB3F460559A7AB4FDBA0CDC97D8DEB83D6F7D2905D4C"
+    },
+    {
+      "path": "Worker/DocView.Imaging.Worker.dll",
+      "sha256": "559171BCBDD1E51CFCD36003D3A20EDE2331AA790254B14F541C1A4DDA3E9EF0"
+    },
+    {
+      "path": "Worker/DocView.Imaging.dll",
+      "sha256": "32CF6157B77E90BFA18E22B107BAC0BE13A9F87D2D801371E447032470885E0D"
+    },
+    {
+      "path": "Worker/DocView.Tiff.Native.dll",
+      "sha256": "2FCEF89A06E44C400BD9E7B8BD7A9CBE36AEABE8FDC35481DB6C28C387D6DBAF"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/DocView.Imaging.Worker/Output/NativeOutputHost.cs",
+      "sha256": "62C5AB007AC9F9967D77EBD5EA968CC6F2F9149F47909FAC313973CB84C5AB15"
+    },
+    {
+      "path": "src/DocView.Imaging/Preparation/SourcePreparationDecoder.cs",
+      "sha256": "6EDF97175AA1FA9AC627296E19489EE5D06E2C2AF626C3B47B475C08B1CD5F72"
+    },
+    {
+      "path": "src/DocView.Imaging/Pdf/PdfDocumentOutputWriter.cs",
+      "sha256": "917C25AB2053BFAB43D8F279F74C8D98DE6195B81CE45C31855A31EC971AD485"
+    },
+    {
+      "path": "tests/DocView.Tests/NativeDocumentSaveStagingTests.cs",
+      "sha256": "183661ECE0A33FE442094BE1F9841C654F1C8D69ADF0C27BF79B045721B98A9C"
+    },
+    {
+      "path": "tests/DocView.Tests/Editing/EditingNativeWorkerTests.PdfPreparation.cs",
+      "sha256": "8A2946BF250DBBD311B3B19F79D613903C7F577B470744C352869D1D1973C44D"
+    },
+    {
+      "path": "tests/DocView.Tests/Editing/EditingNativeWorkerTests.IndependentPdf.cs",
+      "sha256": "6E0411220588A8262644290790F92FEAB5A5ECC4D6A3C581C807911D19EAA2E7"
+    },
+    {
+      "path": "tests/DocView.Tests/Editing/EditingNativeWorkerTests.ClientRasters.cs",
+      "sha256": "C07008D58BC5F7DD32EC9BE1302E176C683A006B0C338FD3BC76C8835FDD4720"
+    },
+    {
+      "path": "tests/DocView.Tests/Editing/EditingNativeWorkerTests.Mixed.cs",
+      "sha256": "8142E7B50FA9C5504535FF96C4C56AB08A7A640AF9A69F8AE1E30E19B33F29AF"
+    }
+  ],
+  "limitations": [
+    "No actual SQL dispatch/master procedure",
+    "Controlled canonical move and mocked SQL repository",
+    "Historical user PDF-save incident remains unreproduced",
+    "One initial worker timeout did not repeat; no product fix claimed",
+    "No actual GUI or Managed execution in this scoped run"
+  ]
+}

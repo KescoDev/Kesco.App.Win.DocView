@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-25",
+  "sourceHead": "813bf0035d246e958988d914721a155f736c7cf3",
+  "server": "OTR-AGENT-W-DEV",
+  "method": "sqlcmd -S localhost -E -C -l 5 -t 15; SELECT-only master metadata and sys.configurations",
+  "exitCode": 0,
+  "maxServerMemoryMB": 4096,
+  "oleAutomationProcedures": 0,
+  "xpCmdshell": 0,
+  "createDocImage": {
+    "object": "master.dbo.sp_CreateDocImage",
+    "state": "PRESENT",
+    "definitionCharacters": 1746,
+    "definitionReferencesSpOACreate": true
+  },
+  "discoveryInvoked": false,
+  "saveInvoked": false,
+  "configurationChanged": false,
+  "interpretation": "Metadata only. COM activation, file publication and native save/reopen remain unproven; xp_cmdshell=0 does not establish failure of the custom GetIP implementation."
+}
