@@ -36,8 +36,9 @@ internal sealed partial class DocumentEditorSurface
         {
             if (operation is null) return;
             // Both menus borrow the same guarded commands; only visual MenuItems are duplicated.
-            var all = Local(ct => operation(editor, false, ct), () => Current() && (transport ? CanTransport(false) : editor.CanEdit), finiteAction: !transport);
-            var chosen = Local(ct => operation(editor, true, ct), () => Current() && (transport ? CanTransport(true) : editor.CanEdit && editor.SelectedPages.Any(id => editor.FindPage(id)?.IsIncluded == true)), finiteAction: !transport);
+            // Output callbacks include owned review dialogs; individual IO remains bounded by its adapters.
+            var all = Local(ct => operation(editor, false, ct), () => Current() && (transport ? CanTransport(false) : editor.CanEdit), finiteAction: false);
+            var chosen = Local(ct => operation(editor, true, ct), () => Current() && (transport ? CanTransport(true) : editor.CanEdit && editor.SelectedPages.Any(id => editor.FindPage(id)?.IsIncluded == true)), finiteAction: false);
             foreach (var parent in new[] { menu, rows })
             {
                 var group = new MenuItem { Header = caption, Icon = CommandIcons.Create(icon) };

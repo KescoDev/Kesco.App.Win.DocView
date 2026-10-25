@@ -56,6 +56,10 @@ internal static partial class Program
                 if (suite == "AttachmentClicks") await RunAttachmentClicksAsync();
                 if (suite == "AttachmentEscape") await RunAttachmentClicksAsync(true);
                 if (suite == "CallerEntry") await RunCallerEntryAsync();
+                if (suite == "Save65") await RunSave65Async();
+                if (suite == "Save65Rendition") await RunSave65RenditionAsync();
+                if (suite == "Save65Keyboard") await RunSave65ArchiveKeyboardAsync();
+                if (suite == "Save65CancelRace") await RunSave65CancelRaceAsync();
                 if (suite == "Chrome") await CheckPartialAdmission();
                 CheckRichText(); code = 0;
             }

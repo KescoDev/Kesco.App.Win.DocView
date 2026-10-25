@@ -42,7 +42,8 @@ public sealed class OutputEditingOwner : IDocumentEditingDraftOwner, IAsyncDispo
     {
         // Explicit allowlist: callers cannot acquire archive save/stamp/download authority
         // by retaining the real baseline or by invoking a hidden command directly.
-        return request is ReadEditingState or RevalidateEditing or RenderEditingPage or PrepareEditingThumbnails or
+        return request is CaptureEditingOutputCopy && Archive is null ||
+            request is ReadEditingState or RevalidateEditing or RenderEditingPage or PrepareEditingThumbnails or
             ReadEditingAnnotations or ReadEditingAnnotationGroups or RotateEditingPages or ColorEditingPages or
             ChangeEditingOutput or ApplyEditingOutputOptions or ChangeEditingAnnotationOutput or ChangeEditingStampOutput or ShiftEditingPage or
             AddEditingAnnotation or EditEditingAnnotation or MoveEditingAnnotation or RemoveEditingAnnotations or UndoEditing or RedoEditing

@@ -94,6 +94,13 @@ internal sealed partial class MainWindow
             if (rendition && workspace.Details is null) return;
             await nativeSave.ShowNewAsync(this, workspace.ReadContext, startupLifetime.Token, rendition ? workspace.Details!.DocumentId : null);
         }
+        catch (DatabaseArchiveDiscoveryCanceledException error) when (error.DispatchAttempted)
+        {
+            logger.LogWarning(new EventId(2443, "NativeSaveEntryFailure"),
+                "Native archive discovery {OperationId} was cancelled after dispatch; preliminary effects remain unconfirmed", error.OperationId);
+            nativeSaveFeedback.Text = "Выбор архива прерван. Возможны действия предварительной репликации; автоматический повтор не выполнялся.";
+            nativeSaveFeedback.Visibility = Visibility.Visible;
+        }
         catch (OperationCanceledException) { }
         catch (Exception error)
         {

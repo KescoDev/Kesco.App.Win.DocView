@@ -16,6 +16,18 @@ public sealed partial class DocumentSaveCoordinator
         if (acquisition is not null && (entry.ActorId != acquisition.ActorId || entry.Backend != acquisition.Backend ||
             entry.AcquisitionFingerprint != acquisition.Fingerprint))
             return MissingJournal(operationId) with { Issue = DocumentSaveIssue.Denied };
+        if (entry.Phase == DocumentSavePhase.Completed)
+        {
+            // This is the original durable completion receipt, not a fresh read/file capability.
+            // Cleanup can already have removed the private stage/evidence needed by ProbeAsync.
+            // Only retry the outstanding owned cleanup; never repeat content or finalization.
+            if (entry.CleanupPending)
+            {
+                (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);
+                return FromEntry(entry, DocumentSaveIssue.None) with { CleanupRequired = cleanupRequired };
+            }
+            return FromEntry(entry, DocumentSaveIssue.None);
+        }
         if (entry.Phase == DocumentSavePhase.Aborted)
         {
             (entry, bool cleanupRequired) = await ReleaseAndRecordAsync(entry).ConfigureAwait(false);

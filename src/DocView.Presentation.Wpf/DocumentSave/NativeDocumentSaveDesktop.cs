@@ -58,9 +58,11 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         owner.Dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (disposed || queueStopped) throw new ObjectDisposedException(nameof(NativeDocumentSaveDesktop));
         if (entry is { IsCompleted: false }) throw new DocumentSaveOperationException(DocumentSaveIssue.Busy);
-        var source = editor?.CaptureArchiveCopy(selectedOnly);
+        var source = editor?.ArchiveKey is not null ? editor.CaptureArchiveCopy(selectedOnly) : null;
         entryCancellation?.Dispose(); entryCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
-        entry = ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, false, source);
+        entry = editor is { ArchiveKey: null }
+            ? ShowLocalEditorAsync(owner, origin, editor, selectedOnly, existingDocument, entryCancellation.Token)
+            : ShowOwnedAsync(owner, origin, entryCancellation.Token, existingDocument, editor, false, source);
         return entry;
     }
 
@@ -135,11 +137,25 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         {
             await ShowRenditionAsync(owner, context, documentId, selected.ArchiveId, token, editingSource); return;
         }
+        await ShowNewDocumentDialogAsync(owner, currentActor, selected.ArchiveId, context, token, editingSource, chosen);
+    }
+
+    private async Task ShowNewDocumentDialogAsync(Window owner, int currentActor, int archiveId, DocumentReadContext context,
+        CancellationToken token, EditorArchiveSaveIntent? editingSource = null, DocumentSaveSelection? chosen = null,
+        LocalEditorDocumentSaveImport? initial = null)
+    {
+        var inputs = new List<LocalEditorDocumentSaveImport>();
+        if (initial is not null) inputs.Add(initial);
         DocumentSaveWindow? window = null;
-        var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport);
+        var interaction = new DocumentSaveInteraction(owner.Dispatcher, () => window ?? owner, editing.Artifacts.RegisterImport,
+            (source, ct) => CorrectPickedSourceAsync(window ?? owner, source, currentActor, inputs, ct));
         var input = new DocumentPropertyDraft(new(0, "", "", null, false, ""), false, false, []);
-        var defaults = new DocumentSaveDialogServices(types, preferences, templates.Snapshot, similar);
-        var model = new DocumentSaveViewModel(review, saves!, interaction, currentActor, selected.ArchiveId, context,
+        var defaults = new DocumentSaveDialogServices(types, preferences, templates.Snapshot, similar)
+        {
+            InitialSource = initial is null ? null : new(initial.Registration, initial.Format),
+            IsInitialSourceCurrent = initial is null ? null : () => initial.IsCurrent
+        };
+        var model = new DocumentSaveViewModel(review, saves!, interaction, currentActor, archiveId, context,
             DocumentSaveBackend.NativeArchive, input, defaults, logging.CreateLogger<DocumentSaveViewModel>(), editingSource);
         try
         {
@@ -154,6 +170,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         finally
         {
             if (window is not null) await window.CloseOwnedAsync(); else await model.DisposeAsync();
+            if (model.Result is null || model.Result.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted)
+                foreach (var held in inputs) await ReleaseLocalSourceAsync(held);
         }
     }
 
@@ -201,7 +219,9 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
                 throw new DocumentSaveOperationException(DocumentSaveIssue.Denied);
             target = new(context, after, [.. content.Images], content.MainImageId); target.Validate();
         }
-        var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, editing.Artifacts.RegisterImport);
+        var inputs = new List<LocalEditorDocumentSaveImport>();
+        var picker = new DocumentSaveInteraction(owner.Dispatcher, () => owner, editing.Artifacts.RegisterImport,
+            (source, ct) => CorrectPickedSourceAsync(owner, source, actorId, inputs, ct));
         var picked = copy is null ? await picker.PickSourceAsync(token) : null; if (copy is null && picked is null) return;
         DocumentRenditionSaveWindow? window = null;
         DocumentRenditionSaveViewModel? model = null;
@@ -228,6 +248,8 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         finally
         {
             if (window is not null) await window.CloseOwnedAsync(); else if (model is not null) await model.DisposeAsync(); else picked?.Registration.Dispose();
+            if (model?.Result is null || model.Result.Phase is DocumentSavePhase.Completed or DocumentSavePhase.Aborted)
+                foreach (var held in inputs) await ReleaseLocalSourceAsync(held);
         }
     }
 
@@ -258,6 +280,7 @@ internal sealed partial class NativeDocumentSaveDesktop(SqlDatabaseExecutor data
         if (saves is not null && !queueStopped) { await saves.DisposeAsync(); queueStopped = true; }
         await ReleaseUdcAsync();
         if (preparation is not null) await preparation.TransferNativeForShutdownAsync(journal!, durable!, CancellationToken.None);
+        foreach (var held in retainedLocalSources.ToArray()) await ReleaseLocalSourceAsync(held);
         if (remainders is not null)
         {
             await remainders.TransferForShutdownAsync(CancellationToken.None);

@@ -1,5 +1,6 @@
 using DocView.Application;
 using DocView.Domain;
+using System.Text.Json.Serialization;
 
 namespace DocView.Presentation.Core;
 
@@ -21,11 +22,20 @@ public sealed record DocumentSaveDialogServices(DocumentCreationTypeService Type
     public Guid? CaptureFaxOperationId { get; init; }
     /// <summary>Exact registered unmodified fax source for this review; no picker substitution or owned file lease.</summary>
     public AcquiredFaxDocumentSaveSource? AcquiredFaxSource { get; init; }
+    /// <summary>Exact preselected local registration transferred to the dialog; the outer owner retains any capture lifetime.</summary>
+    public DocumentSavePickedSource? InitialSource { get; init; }
+    /// <summary>Optional in-process revision guard for InitialSource; grants no file or archive authority and is never persisted.</summary>
+    [JsonIgnore]
+    public Func<bool>? IsInitialSourceCurrent { get; init; }
     /// <summary>Rejects mixed native/simulator composition before any preference, file or provider operation.</summary>
     public void Validate(DocumentSaveBackend backend)
     {
         ArgumentNullException.ThrowIfNull(Types); Template?.Validate(); StandChoices?.Validate();
         AcquiredFaxSource?.Validate();
+        if (IsInitialSourceCurrent is not null && InitialSource is null || InitialSource is { } initial &&
+            (initial.Registration?.Selection.Id is not { } initialId || initialId == Guid.Empty || !Enum.IsDefined(initial.SuggestedFormat) ||
+                CaptureSource is not null || CaptureFaxOperationId is not null || AcquiredFaxSource is not null))
+            throw new ArgumentException("Invalid preselected save source.");
         if (CaptureFaxOperationId is { } faxOperation && (faxOperation == Guid.Empty || AcquiredFaxSource is null || CaptureSource is not null))
             throw new ArgumentException("Invalid requisites-only fax source.");
         if (CaptureSource is { } captured && (captured.OperationId == Guid.Empty || captured.Source?.Selection.Id is not { } id ||

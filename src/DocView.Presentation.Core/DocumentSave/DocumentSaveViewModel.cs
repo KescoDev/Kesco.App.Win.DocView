@@ -48,6 +48,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         this.backend = backend; this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         Input = initial ?? throw new ArgumentNullException(nameof(initial));
         this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults)); defaults.Validate(backend);
+        if (defaults.InitialSource is not null && (editingSource is not null || acquisitionEditingSource is not null))
+            throw new ArgumentException("Preselected local source cannot replace an editing source.");
         if ((defaults.CaptureSource is not null || defaults.CaptureFaxOperationId is not null) && (editingSource is not null || acquisitionEditingSource is not null))
             throw new ArgumentException("Capture-only review cannot replace an editing source.");
         if (defaults.AcquiredFaxSource is { } acquisition && (editingSource is not null ||
@@ -70,13 +72,15 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         { Format = faxSource.Artifact.Format; Status = "Заполните реквизиты сохранения факса."; }
         if (acquisitionEditingSource is not null) Format = acquisitionEditingSource.Selection.Format;
         if (defaults.CaptureSource is { } captured) { Format = captured.Format; Status = "Проверьте реквизиты выбранного входящего файла."; }
+        if (defaults.InitialSource is { } initialSource)
+        { picked = initialSource; Format = initialSource.SuggestedFormat; Status = "Файл выбран. Проверьте реквизиты."; }
         LoadDefaultsCommand = new((_, ct) => LoadDefaultsAsync(ct), logger,
             _ => !closing && !DefaultsLoaded && State == DocumentSaveDialogState.Editing && !IsBusy);
         RefreshTypeCommand = new((_, ct) => RefreshTypeAsync(ct), logger, _ => CanEditRequisites && Input.Values.TypeId > 0);
         ReviewRequisitesCommand = new((_, ct) => ReviewRequisitesAsync(ct), logger, _ => CanEditRequisites);
         FindSimilarCommand = new((_, ct) => FindSimilarAsync(ct), logger,
             _ => CanEdit && RequisitesAccepted && defaults.Similar is not null);
-        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit && editingSource is null && defaults.AcquiredFaxSource is null && defaults.CaptureSource is null);
+        PickSourceCommand = new((_, ct) => PickAsync(ct), logger, _ => CanEdit && editingSource is null && defaults.AcquiredFaxSource is null && defaults.CaptureSource is null && defaults.InitialSource is null);
         SaveCommand = new((_, ct) => SaveAsync(ct), logger, _ => CanEdit && HasSource && RequisitesAccepted);
         RecoverCommand = new((_, ct) => RecoverAsync(ct), logger,
             _ => !closing && State == DocumentSaveDialogState.ReconciliationRequired && Result is not null && !IsBusy);
@@ -173,8 +177,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
 
     private async Task PickAsync(CancellationToken token)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        using var request = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token); active = request;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(token); active = request;
         Set(DocumentSaveDialogState.ChoosingSource, "Выбор файла…");
         try
         {
@@ -210,6 +213,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
         Set(DocumentSaveDialogState.Reviewing, "Проверка реквизитов…");
         try
         {
+            RequireInitialSourceCurrent();
             var type = await defaults.Types.ReadAsync(actorId, input.Values.TypeId, request.Token);
             if (type is null || type != reviewedType)
             { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Настройки типа изменились. Проверьте реквизиты ещё раз."); return; }
@@ -223,6 +227,7 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             if (!current.IsApproved || current.Review is null)
             { ClearRequisites(); Set(DocumentSaveDialogState.Editing, "Условия изменились. Проверьте реквизиты ещё раз."); return; }
             request.Token.ThrowIfCancellationRequested();
+            RequireInitialSourceCurrent();
             var intent = new DocumentSaveIntent(DocumentSaveMode.NewDocument, archiveId, null, null, null, true, storage,
                 current.Review.Validation.Candidate);
             DocumentSaveSource source = (DocumentSaveSource?)acquisitionEditingSource?.Source ??
@@ -251,6 +256,8 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             if (submitted) Unknown(operation);
             else Set(DocumentSaveDialogState.Editing, "Сохранение отменено.");
         }
+        catch (DocumentSaveOperationException error) when (!submitted && error.Issue == DocumentSaveIssue.Conflict)
+        { Set(DocumentSaveDialogState.Editing, "Редакция изображения изменилась. Закройте форму и повторите сохранение из редактора."); }
         catch (Exception error)
         {
             Failure(error);
@@ -262,6 +269,12 @@ public sealed partial class DocumentSaveViewModel : INotifyPropertyChanged, IAsy
             if (submitted) { choice?.Registration.Dispose(); picked = null; editingSourceConsumed = true; }
             active = null; Changed();
         }
+    }
+
+    private void RequireInitialSourceCurrent()
+    {
+        if (defaults.IsInitialSourceCurrent is { } current && !current())
+            throw new DocumentSaveOperationException(DocumentSaveIssue.Conflict);
     }
 
     /// <summary>Observes the same known operation only; no original user request is reconstructed or resent.</summary>

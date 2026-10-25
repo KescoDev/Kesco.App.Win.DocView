@@ -11,29 +11,30 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Finite owned WPF picker/confirmation adapter for the portable new-document save dialog.</summary>
 /// <remarks>The view's commands call on their serialized Dispatcher context. Only this request's native
 /// dialog chain or modeless warning window is cancelled. A selected path goes straight to an injected
-/// metadata-only registration; no decoding, SQL, file copy or path logging takes place. Actual close is
-/// observed before completion. The caller owns an accepted registration until submission or disposal.</remarks>
+/// metadata-only registration. An optional owned source-review callback may prepare an independent
+/// editing copy through the existing services; this picker does not implement a codec or archive write.
+/// Actual close is observed before completion. The caller owns the accepted opaque registration.</remarks>
 internal sealed class DocumentSaveInteraction(Dispatcher dispatcher, Func<Window> owner,
-    Func<string, IEditingImportRegistration> register) : IDocumentSaveInteraction
+    Func<string, IEditingImportRegistration> register,
+    Func<DocumentSavePickedSource, CancellationToken, Task<DocumentSavePickedSource?>>? correct = null) : IDocumentSaveInteraction
 {
     // Accessed on the owning Dispatcher only; protects one UI interaction chain from overlapping calls.
     private bool active;
 
     /// <inheritdoc />
-    public Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token)
+    public async Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token)
     {
         dispatcher.VerifyAccess(); token.ThrowIfCancellationRequested();
         if (active) throw new InvalidOperationException("Save interaction is already active.");
         active = true;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
         IEditingImportRegistration? selection = null;
         try
         {
             var parent = owner();
             if (!parent.IsVisible) throw new InvalidOperationException("Save dialog is no longer visible.");
             var path = CancellableEditorFilePicker.Select(parent, linked.Token, "Сохранить документ в архив");
-            if (path is null) return Task.FromResult<DocumentSavePickedSource?>(null);
+            if (path is null) return null;
             linked.Token.ThrowIfCancellationRequested();
             selection = register(path);
             if (selection is null || selection.Selection.Id == Guid.Empty)
@@ -41,8 +42,11 @@ internal sealed class DocumentSaveInteraction(Dispatcher dispatcher, Func<Window
             linked.Token.ThrowIfCancellationRequested();
             var format = Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)
                 ? EditingOutputFormat.Pdf : EditingOutputFormat.Tiff;
-            var result = new DocumentSavePickedSource(selection, format); selection = null;
-            return Task.FromResult<DocumentSavePickedSource?>(result);
+            var result = new DocumentSavePickedSource(selection, format);
+            if (correct is null) { selection = null; return result; }
+            var accepted = await correct(result, linked.Token);
+            if (ReferenceEquals(accepted?.Registration, selection)) selection = null;
+            return accepted;
         }
         finally { try { selection?.Dispose(); } finally { active = false; } }
     }

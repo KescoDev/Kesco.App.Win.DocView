@@ -79,7 +79,7 @@ public sealed partial class DocumentSaveViewModel
             Input = input; TypeOptions = type;
             PostSave = choices is null ? null : new(choices, defaults.Template is not null, false, false, false);
             DefaultsLoaded = true;
-            Set(DocumentSaveDialogState.Editing, "Выберите файл и заполните реквизиты документа.");
+            Set(DocumentSaveDialogState.Editing, HasSource ? "Файл выбран. Заполните реквизиты документа." : "Выберите файл и заполните реквизиты документа.");
         }
         catch (OperationCanceledException) { Set(DocumentSaveDialogState.Editing, "Загрузка параметров отменена."); }
         catch (Exception error) { Failure(error); Set(DocumentSaveDialogState.Editing, "Не удалось загрузить параметры сохранения."); }
