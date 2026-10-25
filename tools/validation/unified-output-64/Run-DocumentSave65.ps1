@@ -1,13 +1,13 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [ValidateSet('Save65','Save65Rendition','Save65CancelRace','Save65Keyboard','Save65NativePrinted','Save65NativeVerify','Save65NativeNewPdf','Save65NativeEditor','Save65NativeEditorBaseline','Save65NativeNewPdfVerify','Save65NativePrintedRecovery','Save65NativeLocalNewImage','Save65NativeRemainderReview','Save65NativeRemainderResume','Save65NativeRemainderVerify','Save65NativeCorpus','Save65NativeRefusal','Save65NativeNewRaster','Save65NativeNewRasterVerify','Save65NativeRasterAuthor')][string]$Suite = 'Save65',
+    [ValidateSet('Save65','Save65Rendition','Save65CancelRace','Save65Keyboard','Save65NativePrinted','Save65NativeVerify','Save65NativeNewPdf','Save65NativeEditor','Save65NativeEditorBaseline','Save65NativeNewPdfVerify','Save65NativePrintedRecovery','Save65NativeLocalNewImage','Save65NativeRemainderReview','Save65NativeRemainderResume','Save65NativeRemainderVerify','Save65NativeCorpus','Save65GuiEntryVerify','Save65GuiPartVerify','Save65NativeRefusal','Save65NativeNewRaster','Save65NativeNewRasterVerify','Save65NativeRasterAuthor')][string]$Suite = 'Save65',
     [ValidateSet('Native','Managed')][string]$Backend = 'Native',
     [string]$ManifestPath
 )
 $ErrorActionPreference = 'Stop'
 $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $output = [IO.Path]::GetFullPath($OutputDirectory)
-$nativeFixture = $Suite -in @('Save65NativePrinted','Save65NativeVerify','Save65NativeNewPdf','Save65NativeEditor','Save65NativeEditorBaseline','Save65NativeNewPdfVerify','Save65NativePrintedRecovery','Save65NativeLocalNewImage','Save65NativeRemainderReview','Save65NativeRemainderResume','Save65NativeRemainderVerify','Save65NativeCorpus','Save65NativeRefusal','Save65NativeNewRaster','Save65NativeNewRasterVerify','Save65NativeRasterAuthor')
+$nativeFixture = $Suite -in @('Save65NativePrinted','Save65NativeVerify','Save65NativeNewPdf','Save65NativeEditor','Save65NativeEditorBaseline','Save65NativeNewPdfVerify','Save65NativePrintedRecovery','Save65NativeLocalNewImage','Save65NativeRemainderReview','Save65NativeRemainderResume','Save65NativeRemainderVerify','Save65NativeCorpus','Save65GuiEntryVerify','Save65GuiPartVerify','Save65NativeRefusal','Save65NativeNewRaster','Save65NativeNewRasterVerify','Save65NativeRasterAuthor')
 if ($nativeFixture) {
     if ($Backend -ne 'Native' -or !$ManifestPath -or ![IO.Path]::IsPathFullyQualified($ManifestPath) -or
         !(Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { throw 'Native fixture suites require Native and an explicit existing absolute manifest.' }

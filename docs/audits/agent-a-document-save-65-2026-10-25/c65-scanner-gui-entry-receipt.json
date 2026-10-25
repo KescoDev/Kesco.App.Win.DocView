@@ -1,0 +1,55 @@
+{
+  "SchemaVersion": 1,
+  "CoordinatorCommit": "7a346fc3",
+  "ProductCommit": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "Route": "Root CUA ordinary Main Scanner -> folder -> file -> context SaveAsNew/current -> archive1 -> type/persons -> first Accept -> final Save",
+  "Hybrid": "Root CUA navigation, chooser and both accept buttons; QA-only in-process requisite text/checkbox/date fill. Not pure CUA.",
+  "Save": {
+    "OperationId": "9c3675b3-8b79-4348-a104-8da309fc72b3",
+    "Outcome": "Committed",
+    "Phase": "Completed",
+    "Backend": "NativeArchive",
+    "Identities": {
+      "DocumentId": 37321,
+      "ImageId": 442
+    },
+    "Required": "PropertiesAndPersons",
+    "Completed": "PropertiesAndPersons",
+    "IsComplete": true,
+    "SourceUnchanged": true
+  },
+  "FreshVerification": {
+    "Passed": true,
+    "Checks": [
+      "C65GuiEntryVerify:ExactNative35WorkerImagingBinding",
+      "C65GuiEntryVerify:FreshExactRequisitesPersonsPermissionsAndStableMetadata",
+      "C65GuiEntryVerify:ExactNewDocumentSingleImageAndMainIdentity",
+      "C65GuiEntryVerify:TrustedCompletedNativeJournalAndAllRequiredActionsNoRecovery",
+      "Native65Editor:ExactOwnedArchiveMembershipBeforeSourceRead442",
+      "C65GuiEntryVerify:ExactArchive1CanonicalMembershipMetadataBytesAndJournalSha",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage1",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage2",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage3",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks1",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks2",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks3",
+      "C65GuiEntryVerify:AllPagesSql0AfterAdmissionNoNativeRpcAndActive0",
+      "C65GuiEntryVerify:OriginalQaCanonicalAndManifestUnchangedNoMismatchNotice"
+    ],
+    "ActiveCount": 0,
+    "OutputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\scanner-fresh-readonly-proof",
+    "ReceiptSha256": "2F2DE384F34327E2F417C260F658035E9E8B36AB1EB8C3E0D504E683695026BE"
+  },
+  "OrdinaryReopen": "Root CUA Work tree -> new top row37321; actualmain3thumbnails/page1 andpage2 rendering; screenshots+UIA retained in private QA evidence",
+  "SavePartCancel": "Root CUA Preview.Edit -> actual editor context SavePart -> actualpagechooser -> Cancel. No second save. Full SavePart still OPEN.",
+  "GuardCorrection": "169base/167visible beforewrite; helper now validates both independently; afterwrite159docs/170base/168visible",
+  "WriterLifetime": "Root normal-close input attempts minimized window; stopped exact owned11276 after successful save+verification; Exit-1 TimedOutfalse. No normal-exit PASS.",
+  "Remaining": [
+    "ExternalFolder full route",
+    "DiskPdf ordinarypicker full route",
+    "SavePart first/remainder fullGUI"
+  ],
+  "ProtectedTouched": false,
+  "RealMail": false,
+  "ProductionWrites": false
+}

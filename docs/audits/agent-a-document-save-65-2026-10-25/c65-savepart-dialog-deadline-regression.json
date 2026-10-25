@@ -1,0 +1,45 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C65-01 ordinary SavePart dialog lifetime regression",
+  "BeforeProduct": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "WriterPid": 16640,
+  "SourceDocumentId": 37321,
+  "SourceImageId": 442,
+  "Route": "Root CUA Work -> Preview.Edit -> page2 -> rotate90 -> context SavePart -> pagechooser2 -> archive1 -> NewDocument requisites/persons",
+  "Failure": "SavePart ViewAction inherited Local finiteAction=true with two-minute whole-flow CTS; actual first form closed before submit and editor showed action failure/draft retained",
+  "BeforeSubmit": true,
+  "FirstSaveResult": null,
+  "DocumentCount": 161,
+  "ImageCount": 172,
+  "SourceCanonicalSha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+  "DraftPreserved": {
+    "SourceDocument": 37321,
+    "SourceImage": 442,
+    "DraftId": "c766cefc-8d29-49fb-983b-13caec2fd18b",
+    "Revision": 3,
+    "Dirty": true,
+    "IsClosed": false,
+    "Availability": "Available",
+    "CanEdit": true,
+    "PageIds": [
+      "a63d3e59-0025-4bae-b7fb-46bf8bfb898e",
+      "cac23e27-5105-43b4-ad37-37e8db4fc89c",
+      "efae276d-18c2-44e7-9039-dc7d0bc3e804"
+    ],
+    "PageCount": 3,
+    "CanUndo": true,
+    "CanRedo": false,
+    "WholeGraphMatchesPinned": true
+  },
+  "Cleanup": "Root CUA ReturnToPreview -> explicit do-not-save own test rotation -> ordinary Menu.Exit",
+  "WriterSupervisor": {
+    "Pid": 16640,
+    "TimedOut": false,
+    "ExitCode": 0,
+    "KillScope": "Only this owned process tree if deadline exceeded"
+  },
+  "Fix": "Only SavePart ViewAction finiteAction:false; owner command lifetime cancellation and bounded adapters preserved",
+  "Review": "Astra low B1F9780D16F8D56DA59E7F2FECDCC11EA48468D05A9AB03E1C4DD5F6BC939418 no P1/P2",
+  "AfterRuntime": "PASS actual form149.719sec afterfirstready, firstsave0a0c6ef2 andsecond310f7470Completed; fresh23PASS, ordinaryreopenboth, MenuExit0. See c65-savepart-gui-entry-receipt.json",
+  "ProtectedTouched": false
+}

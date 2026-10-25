@@ -1,0 +1,98 @@
+{
+  "SchemaVersion": 1,
+  "CoordinatorCommit": "7a346fc3",
+  "ProductCommit": "5c19b69e944692e1cddad1132269944ff54ad688",
+  "WriterPin": {
+    "ProductCommit": "5c19b69e944692e1cddad1132269944ff54ad688",
+    "WpfSha256": "78607D7B2F5924959A1710D6DC63B63ED325507A6D15EADA65F27FB9413F20F1",
+    "MenuSourceSha256": "B1F9780D16F8D56DA59E7F2FECDCC11EA48468D05A9AB03E1C4DD5F6BC939418",
+    "PrivateApp": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\hybrid-savepart-fixed-app",
+    "BuiltBeforeProductCommit": true,
+    "BuildSourceRevision": "7a346fc3",
+    "ImagingUnchanged": true
+  },
+  "Route": "RootCUA Work37321 -> Preview.Edit -> page2+90 -> context SavePart -> actual pagechooser2 -> archive1 -> real type/person lookups -> first/finalAccept -> actual Remainder.Save/Accept -> actual target Confirmation.Accept",
+  "Hybrid": "QA-only requisite text/date/checkbox fill and readonly source/editor observations; every menu/choice/submit RootCUA; no automatic save",
+  "First": {
+    "OperationId": "0a0c6ef2-6a70-48f6-9d42-8b8f97aa5688",
+    "Outcome": "Committed",
+    "Phase": "Completed",
+    "Backend": "NativeArchive",
+    "Identities": {
+      "DocumentId": 37324,
+      "ImageId": 445
+    },
+    "Required": "PropertiesAndPersons",
+    "Completed": "PropertiesAndPersons",
+    "IsComplete": true
+  },
+  "BothCompletedLiveOwner": {
+    "FirstOperationId": "0a0c6ef2-6a70-48f6-9d42-8b8f97aa5688",
+    "FirstDocumentId": 37324,
+    "FirstImageId": 445,
+    "FirstCanonicalSha256": "1163EE59D71CC311FF9B0F2BC5B1CF09B74B255DBEEAE4640E8C7B9A9058DFE8",
+    "SecondOperationId": "310f7470-fe55-4d81-8dff-ac216c3295c1",
+    "SourceDocument": 37321,
+    "SourceImage": 442,
+    "SourceCanonicalBefore": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+    "SourceCanonicalAfter": "35B0389ED4FE7CC5EC876CFF61C4F05A07BA622A7D7712866BA92858858C9B36",
+    "FirstResultRetained": true,
+    "WholeDraftCheckpointed": false,
+    "RootConfirmationObserved": true,
+    "Editor": {
+      "SourceDocument": 37321,
+      "SourceImage": 442,
+      "DraftId": "f3e3de7b-d500-48ad-98dd-9bc7f1b4925b",
+      "Revision": 3,
+      "Dirty": true,
+      "IsClosed": false,
+      "Availability": "Conflict",
+      "CanEdit": false,
+      "PageIds": [
+        "eb314bac-0191-40e4-9759-86c49b23d579",
+        "b849d491-585d-44bc-ad49-995e8f0ba330",
+        "712476b5-696a-4af5-95f3-2ca063d2a46d"
+      ],
+      "PageCount": 3,
+      "CanUndo": true,
+      "CanRedo": false,
+      "WholeGraphMatchesPinned": true
+    },
+    "RootMustCloseRemainderAndExplicitlyResolveOwnDirtyDraft": true
+  },
+  "DialogWaitRegression": {
+    "ProductCommit": "5c19b69e944692e1cddad1132269944ff54ad688",
+    "ElapsedSeconds": 149.7194728,
+    "FormAliveEnabled": "Observed screenshot after pause; UIA unavailable. Root final click accepted and form entered Saving status; no earlier submit.",
+    "DocumentCountBeforeSubmit": 161,
+    "ImageCountBeforeSubmit": 172,
+    "FirstResultExists": false,
+    "SourceCanonicalSha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C"
+  },
+  "FreshVerification": {
+    "Passed": true,
+    "Checks": 23,
+    "ActiveCount": 0,
+    "Pid": 13000,
+    "OutputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\savepart-fixed-fresh-readonly-proof",
+    "ReceiptSha256": "C00D49C7810C458F4F3ABD0D6BCF5D7A93D57F64416D9907C50C53AD91A928F9",
+    "FullNativePixelsAndTiffDensitySampleGeometry": "first page2q90; remainderpages1,3",
+    "PageSql0PerImage": true,
+    "HasMissingRasterBlocks": false,
+    "NoNativeRpcSaveDiscoveryRecovery": true
+  },
+  "OrdinaryReopen": "RootCUA first37324/image445TIF1page34906/1600x1200; source37321/image442TIF2pages116404/1200x1600; exact screenshots/UIA retained",
+  "OwnDraftCleanup": "After first/result retained and StickyConflict proved, rootReturnToPreview -> explicitDoNotSave ownfixture dirtydraft; no additional archivewrite",
+  "WriterSupervisor": {
+    "Pid": 13144,
+    "TimedOut": false,
+    "ExitCode": 0,
+    "KillScope": "Only this owned process tree if deadline exceeded"
+  },
+  "CurrentSource442Sha256": "35B0389ED4FE7CC5EC876CFF61C4F05A07BA622A7D7712866BA92858858C9B36",
+  "HistoricalScanner442": "Earlier Scanner fresh14 proof was atC1053pages, before this explicit replacement. Do not rerun the old verifier against current2page image.",
+  "StandAfter": "162documents173baseimages171visibleimages",
+  "ProtectedTouched": false,
+  "RealMailPrintScan": false,
+  "ProductionWrites": false
+}

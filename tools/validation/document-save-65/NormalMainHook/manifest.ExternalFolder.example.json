@@ -1,0 +1,17 @@
+{
+  "SchemaVersion": 1,
+  "ReadonlyGuard": true,
+  "FillFieldsOnly": true,
+  "AutoSave": false,
+  "ApplicationDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\ROOT_SUPPLIES_PRIVATE_QA_DIRECTORY",
+  "ExpectedWpfSha256": "ROOT_SUPPLIES_EXACT_64_HEX_WPF_ASSEMBLY_SHA256",
+  "InputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\external\\DOCVIEW-TEST-v1-C65-EXTERNAL.tif",
+  "InputSha256": "C105406A8D38A50A998EC4630F7F71D8D12C34E4089171740032F509118D024C",
+  "CaseName": "DOCVIEW-TEST-v1-C65-EXTERNAL-a451f74b90b34470a25e734dcadae609",
+  "ReceiptDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\ROOT_SUPPLIES_FRESH_HYBRID_RECEIPT_DIRECTORY",
+  "ExpectedDocumentCount": 159,
+  "ExpectedImageCount": 170,
+  "ExpectedVisibleImageCount": 168,
+  "DocumentDate": "2026-10-25",
+  "EntryRoute": "ExternalFolder"
+}

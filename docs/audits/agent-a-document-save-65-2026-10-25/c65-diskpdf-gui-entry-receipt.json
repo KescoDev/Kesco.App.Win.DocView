@@ -1,0 +1,52 @@
+{
+  "SchemaVersion": 1,
+  "CoordinatorCommit": "7a346fc3",
+  "ProductCommit": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "Route": "Root CUA ordinary Main F2 with no opened source -> archive1 -> type/person lookup -> requisite Accept -> PickSource actual OS dialog own PDF -> actual SourceReview Accept unchanged all3pages -> finalSave",
+  "Hybrid": "Root CUA navigation, chooser and both accept buttons; QA-only in-process requisite text/checkbox/date fill. Not pure CUA.",
+  "Save": {
+    "OperationId": "effc248c-4c22-458e-afa4-24a927fdeb57",
+    "Outcome": "Committed",
+    "Phase": "Completed",
+    "Backend": "NativeArchive",
+    "Identities": {
+      "DocumentId": 37323,
+      "ImageId": 444
+    },
+    "Required": "PropertiesAndPersons",
+    "Completed": "PropertiesAndPersons",
+    "IsComplete": true,
+    "SourceUnchanged": true
+  },
+  "FreshVerification": {
+    "Passed": true,
+    "Checks": [
+      "C65GuiEntryVerify:ExactNative35WorkerImagingBinding",
+      "C65GuiEntryVerify:FreshExactRequisitesPersonsPermissionsAndStableMetadata",
+      "C65GuiEntryVerify:ExactNewDocumentSingleImageAndMainIdentity",
+      "C65GuiEntryVerify:TrustedCompletedNativeJournalAndAllRequiredActionsNoRecovery",
+      "Native65Editor:ExactOwnedArchiveMembershipBeforeSourceRead444",
+      "C65GuiEntryVerify:ExactArchive1CanonicalMembershipMetadataBytesAndJournalSha",
+      "C65GuiEntryVerify:AllThreePhysicalPdfTextPagesAndOrderMatchSource",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks1",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks2",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks3",
+      "C65GuiEntryVerify:AllPagesSql0AfterAdmissionNoNativeRpcAndActive0",
+      "C65GuiEntryVerify:OriginalQaCanonicalAndManifestUnchangedNoMismatchNotice"
+    ],
+    "ActiveCount": 0,
+    "OutputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\diskpdf-fresh-readonly-proof",
+    "ReceiptSha256": "81521530402515ED4BE5E29434C73E872044C3D55D348A9C205E4889808E510C"
+  },
+  "OrdinaryReopen": "Root CUA Work top row37323; image444 PDF3pages6565 three thumbnails/page1render; screenshots+UIA private QA",
+  "SavePartCancel": "Not part of this route",
+  "GuardCorrection": "Before160docs171base169visible; after161docs172base170visible",
+  "WriterLifetime": "RootCUA Doc menu Menu.Exit; TimedOutfalse Exit0",
+  "Remaining": [
+    "SavePart first/remainder fullGUI",
+    "Original historical PDF incident OPEN; this different file does not establish cause"
+  ],
+  "ProtectedTouched": false,
+  "RealMail": false,
+  "ProductionWrites": false
+}

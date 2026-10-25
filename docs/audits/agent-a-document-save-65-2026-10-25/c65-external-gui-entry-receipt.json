@@ -1,0 +1,54 @@
+{
+  "SchemaVersion": 1,
+  "CoordinatorCommit": "7a346fc3",
+  "ProductCommit": "35dab9e4a660690ef2eafad7c3e62f6d12396d8f",
+  "Route": "Root CUA ordinary Main External folder -> actual OS folder picker -> exact QA directory -> selected TIFF -> context SaveAsNew/current -> archive1 -> real type/person lookup -> first/final Accept",
+  "Hybrid": "Root CUA navigation, chooser and both accept buttons; QA-only in-process requisite text/checkbox/date fill. Not pure CUA.",
+  "Save": {
+    "OperationId": "07534c89-0eba-47cd-ac41-3c21f3de889d",
+    "Outcome": "Committed",
+    "Phase": "Completed",
+    "Backend": "NativeArchive",
+    "Identities": {
+      "DocumentId": 37322,
+      "ImageId": 443
+    },
+    "Required": "PropertiesAndPersons",
+    "Completed": "PropertiesAndPersons",
+    "IsComplete": true,
+    "SourceUnchanged": true
+  },
+  "FreshVerification": {
+    "Passed": true,
+    "Checks": [
+      "C65GuiEntryVerify:ExactNative35WorkerImagingBinding",
+      "C65GuiEntryVerify:FreshExactRequisitesPersonsPermissionsAndStableMetadata",
+      "C65GuiEntryVerify:ExactNewDocumentSingleImageAndMainIdentity",
+      "C65GuiEntryVerify:TrustedCompletedNativeJournalAndAllRequiredActionsNoRecovery",
+      "Native65Editor:ExactOwnedArchiveMembershipBeforeSourceRead443",
+      "C65GuiEntryVerify:ExactArchive1CanonicalMembershipMetadataBytesAndJournalSha",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage1",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage2",
+      "C65GuiEntryVerify:FullNativeRgba8PixelsAndStoredTiffGeometryDensitySampleMetadataPage3",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks1",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks2",
+      "C65GuiEntryVerify:FreshOrdinaryPageExactNativePixelsGeometryNoMissingBlocks3",
+      "C65GuiEntryVerify:AllPagesSql0AfterAdmissionNoNativeRpcAndActive0",
+      "C65GuiEntryVerify:OriginalQaCanonicalAndManifestUnchangedNoMismatchNotice"
+    ],
+    "ActiveCount": 0,
+    "OutputPath": "C:\\Dev\\StandRecovery-2026-10-25\\c65-01-gui-a451f74b90b34470a25e734dcadae609\\external-fresh-readonly-proof",
+    "ReceiptSha256": "956922AB4B5A9FB46FADCB681311ACE0BEE8EA0E0572CEE39580528E628139CF"
+  },
+  "OrdinaryReopen": "Root CUA Work tree -> new top row37322; image443 TIF3pages174466 three thumbnails/page1render; screenshots+UIA private QA",
+  "SavePartCancel": "Not part of this route",
+  "GuardCorrection": "Before159docs170base168visible; after160docs171base169visible",
+  "WriterLifetime": "RootCUA Doc menu Menu.Exit; TimedOutfalse Exit0",
+  "Remaining": [
+    "DiskPdf ordinarypicker full route",
+    "SavePart first/remainder fullGUI"
+  ],
+  "ProtectedTouched": false,
+  "RealMail": false,
+  "ProductionWrites": false
+}

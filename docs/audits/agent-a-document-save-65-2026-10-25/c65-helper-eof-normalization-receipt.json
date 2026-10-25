@@ -1,0 +1,24 @@
+{
+  "SchemaVersion": 1,
+  "Normalization": [
+    {
+      "Path": "docs/audits/agent-a-document-save-65-2026-10-25/c65-02-tiff-compatibility-plan.md",
+      "ReviewedAndTestedSha256": "0768A2F7C36FE6BB7E3540DF7C90BD39DCF2F33B9DB8A52B51B7A5994F429B0F",
+      "CommittedWorkingCopySha256": "1CAB3197EEDECF8C3EDA9289C35D64BFC94D89F0B1EF155AB9D2886F6303982E",
+      "Change": "Only extra blank lines at EOF removed; no executable tokens changed. Git may normalize line endings."
+    },
+    {
+      "Path": "tools/validation/document-save-65/NormalMainHook/SavePartFieldDriver.cs",
+      "ReviewedAndTestedSha256": "07AF290E2F1529E52B943BE3327E6C7645A61DE546B08747659056D11B6175EF",
+      "CommittedWorkingCopySha256": "7EB6E05C6061E0646DE3972DC672D6574B0F506FB865CDE51AE1ED58E63D2836",
+      "Change": "Only extra blank lines at EOF removed; no executable tokens changed. Git may normalize line endings."
+    },
+    {
+      "Path": "tools/validation/unified-output-64/Probe/Program.Save65GuiEntryVerify.cs",
+      "ReviewedAndTestedSha256": "CD40ADA4D0122B52557CFF0571EF71AC9A5D3C3D28FFA051CBF3E539688B36A3",
+      "CommittedWorkingCopySha256": "8A4B5EA12FC4D3FABF5A91187DDD3974EEAB1632B14449494370A61308F27504",
+      "Change": "Only extra blank lines at EOF removed; no executable tokens changed. Git may normalize line endings."
+    }
+  ],
+  "BuildAndRuntime": "Existing Native builds and actual receipts precede EOF whitespace normalization; no new product/helper behavior change"
+}
