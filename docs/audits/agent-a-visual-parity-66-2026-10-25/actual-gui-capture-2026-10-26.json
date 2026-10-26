@@ -1,0 +1,142 @@
+{
+  "Time": "2026-10-26T17:36:42.8504509+03:00",
+  "Task": "A66",
+  "Status": "ACTUAL_CAPTURE_COMPLETED_REQUIRED_DPI_OPEN",
+  "ProductEvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877",
+  "LegacyEvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017",
+  "ProductRawSmoke": {
+    "ActualDesktopCapture": true,
+    "ActualProductView": true,
+    "NormalApplicationComposition": false,
+    "IdenticalChangedPixels": 0,
+    "ShiftedChangedPixels": 729,
+    "ButtonDeltaPixels": 12,
+    "DeliberateShiftDip": 6,
+    "PhysicalDpi": "UNKNOWN",
+    "TargetWindowDpi": 192,
+    "Required100150": "NOT_RUN",
+    "VisualParityAcceptance": false
+  },
+  "LegacySupervisor": {
+    "SchemaVersion": 1,
+    "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+    "NormalAppBaseline": false,
+    "ProcessId": 16752,
+    "TimedOut": false,
+    "DeadlineSeconds": 90,
+    "ExitCode": 0,
+    "FixtureSha256": "DE85F64B7BCD7AB07E978A134179E901C1767D9748B73B2C93C8E8E5229F53BB",
+    "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+    "SourceBinaryEquivalence": "UNKNOWN",
+    "CollectionCompleted": true,
+    "RuntimeBaselineAccepted": false,
+    "SearchSaveInvokedBySupervisor": false
+  },
+  "ScaleBlocker": "Windows Display Settings: display settings cannot be changed during remote session; scale control disabled",
+  "Physical100Percent": "NOT_RUN",
+  "Physical150Percent": "NOT_RUN",
+  "FullA66Acceptance": false,
+  "FixtureDiscoverabilityOverride": "ShowInTaskbar=true, diagnostic host only",
+  "EvidencePins": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\actual-shift-diff.png",
+      "Sha256": "D300AC2944A33DF1E29D0EA40F67949F563A98FD6C9E416A251CBA768ECF52BF"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\raw-physical-smoke.json",
+      "Sha256": "4FD91AB06EF2C6ED4AED0BF3B568A6BE8327348FE418ACFB4DFAEAAD0EFBB692"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\baseline\\client.png",
+      "Sha256": "A63D10B2FFD2FB6547EF188097A327902996831BCE668A54F306453D0A1F06E1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\baseline\\passport.json",
+      "Sha256": "DD85C8841D9456F107B4FC33E1A471EBEED841F00AF084E66E864FC56B33F1A3"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\baseline\\window.png",
+      "Sha256": "148428A027786CA79D3A4B2B4AD537679E97BA35531F71F837C2625099C79808"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\baseline-host\\ready.json",
+      "Sha256": "928AA848DA880F7AEB14EF904452F019C5C8923DC6145F983D02764F6BB3012E"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\baseline-host\\theme.json",
+      "Sha256": "194D5F67F1D066E128BCFEB38E6EE0E5FD9A830E273311260EA7F0C7F22BEDF1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\repeat\\client.png",
+      "Sha256": "A63D10B2FFD2FB6547EF188097A327902996831BCE668A54F306453D0A1F06E1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\repeat\\passport.json",
+      "Sha256": "799AE7A5A6E21060EE14D0DF53FAD38986B9F612CA1954BBB189607E7123E30C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\repeat\\window.png",
+      "Sha256": "148428A027786CA79D3A4B2B4AD537679E97BA35531F71F837C2625099C79808"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\shifted\\client.png",
+      "Sha256": "B8ED86614D916DDB0D08E80D9A55AB7DE7BCE91284720E479A8B073233097173"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\shifted\\passport.json",
+      "Sha256": "38541282E6ABE2FE9116B99AE1ACC98E06FDEE8C4338D8826F9ABE6CEEB3D4CB"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\shifted\\window.png",
+      "Sha256": "9C0CA63786E795854F6DF14746D166B78E8ECD11D6435C0E752556F3AC08042C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\visible-baseline-host\\ready.json",
+      "Sha256": "F17188E6BCA9D8FF20A7CDD3A96211883C298B37FDF131CAEB211028A009DDD9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\visible-baseline-host\\theme.json",
+      "Sha256": "194D5F67F1D066E128BCFEB38E6EE0E5FD9A830E273311260EA7F0C7F22BEDF1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\visible-shifted-host\\ready.json",
+      "Sha256": "4EA9B9DA66A6EE668AA6435228478D147239D549C83AD0224E2DA2A53219EC3A"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-interactive-47671acf7446487c8d7f8be813021877\\visible-shifted-host\\theme.json",
+      "Sha256": "194D5F67F1D066E128BCFEB38E6EE0E5FD9A830E273311260EA7F0C7F22BEDF1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\runtime.txt",
+      "Sha256": "60A2176F0F95774BCEC48545FE75B0F470FB9C1FD543847A7BB9E164281882D4"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\supervisor.json",
+      "Sha256": "FAF10858035D10E057092EE8B3FD3730187349487873B5348F12A54ADB92380F"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\inspection\\client.png",
+      "Sha256": "20EB5CDC6FDAE88486932B2A1CDFD2406098E4F55D82BAC4B98571B3D13B96C9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\inspection\\passport.json",
+      "Sha256": "81D9B8192891630B167235018A32CC678A3E79351E9865548436D57125DFA3E5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\inspection\\window.png",
+      "Sha256": "6B1EB3E05710A1524E58F4C891EBD5878414D88B78B8D7635E2F3EEA243859C8"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\repeat\\client.png",
+      "Sha256": "20EB5CDC6FDAE88486932B2A1CDFD2406098E4F55D82BAC4B98571B3D13B96C9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\repeat\\passport.json",
+      "Sha256": "61F545768C7A475AD4CA096456BE97105F94C323F5E83191D9CA1582A234C751"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-runtime-a58ad8b0541f4c2693473363bba77017\\repeat\\window.png",
+      "Sha256": "6B1EB3E05710A1524E58F4C891EBD5878414D88B78B8D7635E2F3EEA243859C8"
+    }
+  ]
+}
