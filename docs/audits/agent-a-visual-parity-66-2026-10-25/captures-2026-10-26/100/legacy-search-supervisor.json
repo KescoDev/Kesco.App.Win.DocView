@@ -1,0 +1,15 @@
+{
+  "SchemaVersion": 1,
+  "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+  "NormalAppBaseline": false,
+  "ProcessId": 1756,
+  "TimedOut": false,
+  "DeadlineSeconds": 90,
+  "ExitCode": 0,
+  "FixtureSha256": "DE85F64B7BCD7AB07E978A134179E901C1767D9748B73B2C93C8E8E5229F53BB",
+  "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+  "SourceBinaryEquivalence": "UNKNOWN",
+  "CollectionCompleted": true,
+  "RuntimeBaselineAccepted": false,
+  "SearchSaveInvokedBySupervisor": false
+}

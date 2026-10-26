@@ -1,0 +1,183 @@
+{
+  "Status": "DIAGNOSTIC_ACTUAL_CAPTURES_NOT_FULL_PARITY",
+  "Date": "2026-10-26",
+  "Provenance": "Byte-for-byte copies of actual Inspector desktop captures from referenced stand receipts; original pixels and rawpassports unchanged",
+  "ScaleEvidence": "User confirmed session100/150 after reconnect; actual WPF scale1/1.5 and TargetWindowDpi96/144 corroborate; raw Inspector PhysicalMonitorDpi remains UNKNOWN by design; see actual-gui-100-percent and150-percent receipts",
+  "Legacy": "Actual original binary Search initial form through isolated diagnosticfixture, normalappentry false, sourcebinaryequivalence UNKNOWN",
+  "Wpf": "Actual NativeSaveArchiveWindow choice view with synthetic archive choices, normalappentry false; this is not full AddDBDocDialog pilot",
+  "DeliberateShift": "archive-choice-shift6dip contains controlled diagnostic6DIP Accept button RenderTransform",
+  "ImageProcessing": "NONE: noresize/crop/mask/resample",
+  "FullA66Acceptance": false,
+  "Files": [
+    {
+      "Path": "100/archive-choice-smoke.json",
+      "Bytes": 646,
+      "Sha256": "DA4042CCF34D776E0DAF851EFBD2A88AF3A23D370F2EAC4ECB7956A7D2D88049"
+    },
+    {
+      "Path": "100/legacy-search-supervisor.json",
+      "Bytes": 523,
+      "Sha256": "65E0441AC3D7836C45D7FAE419DCECD6AAD3EAAA6C37026A7BEBDA4B36396625"
+    },
+    {
+      "Path": "100/archive-choice-initial/client.png",
+      "Bytes": 13008,
+      "Sha256": "3ED2E3C8A7DBF2D09B086E06C9F03503BD025C1E8E17FB857FE3C4690AA7D178"
+    },
+    {
+      "Path": "100/archive-choice-initial/passport.json",
+      "Bytes": 5686,
+      "Sha256": "302634CF5390797C3A7E8A1C4AFA407A109691C3EE8F5EDD70B1AA4580A1F196"
+    },
+    {
+      "Path": "100/archive-choice-initial/window.png",
+      "Bytes": 17140,
+      "Sha256": "1D3EFB8EA924C6198E7AB814BF4C5788A607EB44B1570C5FE907F28C7F782949"
+    },
+    {
+      "Path": "100/archive-choice-repeat/client.png",
+      "Bytes": 13008,
+      "Sha256": "3ED2E3C8A7DBF2D09B086E06C9F03503BD025C1E8E17FB857FE3C4690AA7D178"
+    },
+    {
+      "Path": "100/archive-choice-repeat/passport.json",
+      "Bytes": 5686,
+      "Sha256": "A290B008517B8921A54E140CDD4F45B8925F028A9845F2C907E88239FFAFA1DF"
+    },
+    {
+      "Path": "100/archive-choice-repeat/window.png",
+      "Bytes": 17140,
+      "Sha256": "1D3EFB8EA924C6198E7AB814BF4C5788A607EB44B1570C5FE907F28C7F782949"
+    },
+    {
+      "Path": "100/archive-choice-shift6dip/client.png",
+      "Bytes": 12977,
+      "Sha256": "7B7FB7316DB06E270DBC8B30FAAA2ACC6914FCD044599E537F84FD3CE05D53BF"
+    },
+    {
+      "Path": "100/archive-choice-shift6dip/passport.json",
+      "Bytes": 5686,
+      "Sha256": "6BFD41115EB09D5EBBEE063E96DE8F4EFC7E048B0C22A2C9732326117D0F87CA"
+    },
+    {
+      "Path": "100/archive-choice-shift6dip/window.png",
+      "Bytes": 16887,
+      "Sha256": "D55CF81C6BAE231DD661F93DFAD8E2D108AAC727939294BE8596990A2473C4AA"
+    },
+    {
+      "Path": "100/legacy-search-initial/client.png",
+      "Bytes": 25387,
+      "Sha256": "D3BCF797D48D2F3F927955D33B4487327B5E09188E200153DA913EB79FD6CA08"
+    },
+    {
+      "Path": "100/legacy-search-initial/passport.json",
+      "Bytes": 22655,
+      "Sha256": "D985F226A0F4775B372FB6964D18D270B6A77AEF6E83F30EC766DD1A249218E8"
+    },
+    {
+      "Path": "100/legacy-search-initial/window.png",
+      "Bytes": 28117,
+      "Sha256": "31D535B3BFC66E354457DF06A31BEEFF038A2963F9101CA34A7A86A4D2EE8DE6"
+    },
+    {
+      "Path": "100/legacy-search-repeat/client.png",
+      "Bytes": 25387,
+      "Sha256": "D3BCF797D48D2F3F927955D33B4487327B5E09188E200153DA913EB79FD6CA08"
+    },
+    {
+      "Path": "100/legacy-search-repeat/passport.json",
+      "Bytes": 22655,
+      "Sha256": "F6F8C0115FD3E97A6871A760309BCE52BC49E22B51547625F5F0E10D72DA8EDE"
+    },
+    {
+      "Path": "100/legacy-search-repeat/window.png",
+      "Bytes": 28117,
+      "Sha256": "31D535B3BFC66E354457DF06A31BEEFF038A2963F9101CA34A7A86A4D2EE8DE6"
+    },
+    {
+      "Path": "150/archive-choice-smoke.json",
+      "Bytes": 649,
+      "Sha256": "D4FA570C0BCAAB315764D076C2FCA8684B25917B68BEA9E680C91AE09BA7E0DD"
+    },
+    {
+      "Path": "150/legacy-search-supervisor.json",
+      "Bytes": 524,
+      "Sha256": "44289E4600EB5A1091967A0AF32C76EDCC80A653AF2D74689D9F0B02DC24F83F"
+    },
+    {
+      "Path": "150/archive-choice-initial/client.png",
+      "Bytes": 21988,
+      "Sha256": "E92CBF22A385AACD641F2DC350A1C87285DF89BD23E4B970C6BE0123DA4D6C55"
+    },
+    {
+      "Path": "150/archive-choice-initial/passport.json",
+      "Bytes": 5694,
+      "Sha256": "83A9B42E1EBCF4959ADE8C10D7CF1C001A56BD2BEAAB47FF2C30D5549AEAEA8E"
+    },
+    {
+      "Path": "150/archive-choice-initial/window.png",
+      "Bytes": 28731,
+      "Sha256": "299CF89C23FFFE557864C9F08EE8C6650B14FC0648082CC47B6E375EC837AAED"
+    },
+    {
+      "Path": "150/archive-choice-repeat/client.png",
+      "Bytes": 21988,
+      "Sha256": "E92CBF22A385AACD641F2DC350A1C87285DF89BD23E4B970C6BE0123DA4D6C55"
+    },
+    {
+      "Path": "150/archive-choice-repeat/passport.json",
+      "Bytes": 5693,
+      "Sha256": "1D12B5D1B1F122361F19E96F60D1915277E4ECB34D87A100BF631D7F746E0729"
+    },
+    {
+      "Path": "150/archive-choice-repeat/window.png",
+      "Bytes": 28731,
+      "Sha256": "299CF89C23FFFE557864C9F08EE8C6650B14FC0648082CC47B6E375EC837AAED"
+    },
+    {
+      "Path": "150/archive-choice-shift6dip/client.png",
+      "Bytes": 22001,
+      "Sha256": "B160A87B8F8DDF0C8F5E99A1A5AFDEE7907EDCCE9274AFD6BBB6225FBCEB273E"
+    },
+    {
+      "Path": "150/archive-choice-shift6dip/passport.json",
+      "Bytes": 5692,
+      "Sha256": "059948030B4BDA0EBC6D5231FB47FE2FEFDBC66A20FE2057C150750EC0346535"
+    },
+    {
+      "Path": "150/archive-choice-shift6dip/window.png",
+      "Bytes": 28745,
+      "Sha256": "928CEEE1357221772E8615ADEAC58845DB8EEF3930C49D3B726C8E50F58469C4"
+    },
+    {
+      "Path": "150/legacy-search-initial/client.png",
+      "Bytes": 43752,
+      "Sha256": "06E67811BCF9EBA9C7CE4ACFB7D2DBF3A0B794F28DD9EFFDD01CA7D0E035C7E1"
+    },
+    {
+      "Path": "150/legacy-search-initial/passport.json",
+      "Bytes": 22677,
+      "Sha256": "762B9738F5E94372F3A073FEB73C6C428238BE0E27C8A0B0E304CC853A76E664"
+    },
+    {
+      "Path": "150/legacy-search-initial/window.png",
+      "Bytes": 47573,
+      "Sha256": "619CA2CDBFEC6C6BF86D5BD151E0A89CFB073997DD8F78590B2080EF28030F9C"
+    },
+    {
+      "Path": "150/legacy-search-repeat/client.png",
+      "Bytes": 43752,
+      "Sha256": "06E67811BCF9EBA9C7CE4ACFB7D2DBF3A0B794F28DD9EFFDD01CA7D0E035C7E1"
+    },
+    {
+      "Path": "150/legacy-search-repeat/passport.json",
+      "Bytes": 22677,
+      "Sha256": "98E214BDF891162C0E08C02B8BDBFC94530D96B43B4CD0D6AB7F728B19E8B305"
+    },
+    {
+      "Path": "150/legacy-search-repeat/window.png",
+      "Bytes": 47573,
+      "Sha256": "619CA2CDBFEC6C6BF86D5BD151E0A89CFB073997DD8F78590B2080EF28030F9C"
+    }
+  ]
+}

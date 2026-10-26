@@ -1,0 +1,222 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 4724,
+  "ProcessStartedUtc": "2026-10-26T14:42:35.0135004Z",
+  "ProcessName": "FixtureHost",
+  "WindowHandle": 11011878,
+  "ClientPx": {
+    "Width": 364,
+    "Height": 81
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 1250,
+      "Y": 816
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 380,
+      "Height": 120
+    },
+    "X": 1250,
+    "Y": 816,
+    "Width": 380,
+    "Height": 120,
+    "Left": 1250,
+    "Top": 816,
+    "Right": 1630,
+    "Bottom": 936,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-26T14:42:56.7107361Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "Save.Native.Archive.Window",
+      "Name": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0430\u0440\u0445\u0438\u0432 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F",
+      "ClassName": "Window",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -8,
+        "Y": -31,
+        "Width": 380,
+        "Height": 120
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 16,
+        "Y": -28,
+        "Width": 348,
+        "Height": 28
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "SystemMenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 3,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "Close",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 331,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.Native.Archive.Selection",
+      "Name": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0430\u0440\u0445\u0438\u0432 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F",
+      "ClassName": "ComboBox",
+      "ControlType": "ComboBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 12,
+        "Y": 12,
+        "Width": 340,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.Native.Archive.Accept",
+      "Name": "\u041E\u041A",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 176,
+        "Y": 42,
+        "Width": 87,
+        "Height": 27
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 6,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041E\u041A",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 212,
+        "Y": 50,
+        "Width": 16,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.Native.Archive.Cancel",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 265,
+        "Y": 42,
+        "Width": 87,
+        "Height": 27
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 289,
+        "Y": 50,
+        "Width": 40,
+        "Height": 12
+      }
+    }
+  ]
+}

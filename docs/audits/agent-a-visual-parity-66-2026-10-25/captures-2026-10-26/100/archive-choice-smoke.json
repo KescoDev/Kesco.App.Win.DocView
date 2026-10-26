@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "unchangedIdentical": true,
+  "shiftDetected": true,
+  "changedPixels": 237,
+  "button": {
+    "id": "Save.Native.Archive.Accept",
+    "status": "different",
+    "expected": {
+      "X": 170,
+      "Y": 42,
+      "Width": 87,
+      "Height": 27
+    },
+    "actual": {
+      "X": 176,
+      "Y": 42,
+      "Width": 87,
+      "Height": 27
+    },
+    "deltaDip": {
+      "X": 6,
+      "Y": 0,
+      "Width": 0,
+      "Height": 0
+    },
+    "geometryChanged": true,
+    "regionChangedPixels": 205,
+    "facts": null
+  },
+  "productView": "DocView.Presentation.Wpf.NativeSaveArchiveWindow",
+  "mock": false,
+  "physicalDpi": 96
+}

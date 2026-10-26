@@ -1,0 +1,851 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 14536,
+  "ProcessStartedUtc": "2026-10-26T14:45:32.1745281Z",
+  "ProcessName": "LegacySearchFixture",
+  "WindowHandle": 6948486,
+  "ClientPx": {
+    "Width": 941,
+    "Height": 688
+  },
+  "TargetWindowDpi": 144,
+  "TargetWindowDpiScale": 1.5,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 1149,
+      "Y": 613
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 963,
+      "Height": 744
+    },
+    "X": 1149,
+    "Y": 613,
+    "Width": 963,
+    "Height": 744,
+    "Left": 1149,
+    "Top": 613,
+    "Right": 2112,
+    "Bottom": 1357,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-26T14:46:00.9784047Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "OptionsDialog",
+      "Name": "\u041F\u043E\u0438\u0441\u043A \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -11,
+        "Y": -45,
+        "Width": 963,
+        "Height": 744
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "searchHTMLRepresentation",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 406,
+        "Width": 941,
+        "Height": 218
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "mainPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 406,
+        "Width": 941,
+        "Height": 218
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "splitter1",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 402,
+        "Width": 941,
+        "Height": 4
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "lv",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysListView32.app.0.1a0e24_r7_ad1",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 44,
+        "Width": 941,
+        "Height": 358
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-0",
+      "Name": "\u043A\u043E\u0434 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 46,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 5,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u043A\u043E\u0434 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 46,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-1",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 70,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 7,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 70,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-2",
+      "Name": "\u043B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 94,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 9,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u043B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 94,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-3",
+      "Name": "\u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 118,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 11,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 118,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-4",
+      "Name": "\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 142,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 13,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 142,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-5",
+      "Name": "\u043D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 166,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 15,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u043D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 166,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-6",
+      "Name": "\u0434\u0430\u0442\u0430 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 190,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 17,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u0434\u0430\u0442\u0430 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 190,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-7",
+      "Name": "\u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 214,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 19,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 214,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-8",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0431\u043E\u0442\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 238,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 21,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0431\u043E\u0442\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 238,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-9",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u043C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 262,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 23,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u043C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 262,
+        "Width": 937,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "tab",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysTabControl32.app.0.1a0e24_r7_ad1",
+      "ControlType": "Tab",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 0,
+        "Width": 941,
+        "Height": 44
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 20,
+        "Width": 86,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 88,
+        "Y": 20,
+        "Width": 114,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u042D\u043B.\u0424\u043E\u0440\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 202,
+        "Y": 20,
+        "Width": 91,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 293,
+        "Y": 20,
+        "Width": 99,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 30,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0424\u0438\u043D.\u043E\u043F\u0435\u0440\u0430\u0446\u0438\u0438",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 392,
+        "Y": 20,
+        "Width": 121,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 31,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u041F\u043E\u0434\u043F\u0438\u0441\u0438 \u0438 \u0448\u0442\u0430\u043C\u043F\u044B \u043D\u0430 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0438",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 513,
+        "Y": 20,
+        "Width": 284,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 32,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0432\u044F\u0437\u0438",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 797,
+        "Y": 20,
+        "Width": 58,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 33,
+      "Parent": 25,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0411\u0443\u0445\u0433\u0430\u043B\u0442\u0435\u0440\u0438\u044F",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 2,
+        "Width": 108,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 34,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "searchCheckBoxesPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 624,
+        "Width": 941,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 35,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "cbToFound",
+      "Name": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C\u0443",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 285,
+        "Y": 624,
+        "Width": 269,
+        "Height": 37
+      }
+    },
+    {
+      "Index": 36,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "cbInFound",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C \u0432 \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 624,
+        "Width": 236,
+        "Height": 37
+      }
+    },
+    {
+      "Index": 37,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "clearButtonPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 648,
+        "Width": 941,
+        "Height": 40
+      }
+    },
+    {
+      "Index": 38,
+      "Parent": 37,
+      "Depth": 2,
+      "AutomationId": "searchButtonsPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 455,
+        "Y": 648,
+        "Width": 486,
+        "Height": 40
+      }
+    },
+    {
+      "Index": 39,
+      "Parent": 38,
+      "Depth": 3,
+      "AutomationId": "bSaveAs",
+      "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 731,
+        "Y": 660,
+        "Width": 202,
+        "Height": 36
+      }
+    },
+    {
+      "Index": 40,
+      "Parent": 38,
+      "Depth": 3,
+      "AutomationId": "bSearch",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 463,
+        "Y": 660,
+        "Width": 126,
+        "Height": 36
+      }
+    },
+    {
+      "Index": 41,
+      "Parent": 38,
+      "Depth": 3,
+      "AutomationId": "bCancel",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 597,
+        "Y": 660,
+        "Width": 126,
+        "Height": 36
+      }
+    },
+    {
+      "Index": 42,
+      "Parent": 37,
+      "Depth": 2,
+      "AutomationId": "bClear",
+      "Name": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 13,
+        "Y": 660,
+        "Width": 126,
+        "Height": 36
+      }
+    },
+    {
+      "Index": 43,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": -42,
+        "Width": 917,
+        "Height": 42
+      }
+    },
+    {
+      "Index": 44,
+      "Parent": 43,
+      "Depth": 2,
+      "AutomationId": "MenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "True",
+      "BoundsPx": {
+        "X": -387,
+        "Y": -242,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 45,
+      "Parent": 44,
+      "Depth": 3,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "True",
+      "BoundsPx": {
+        "X": -387,
+        "Y": -242,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 46,
+      "Parent": 43,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 890,
+        "Y": -44,
+        "Width": 52,
+        "Height": 44
+      }
+    }
+  ]
+}
