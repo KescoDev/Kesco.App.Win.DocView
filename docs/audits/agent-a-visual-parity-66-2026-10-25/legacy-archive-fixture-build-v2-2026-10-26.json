@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "purpose": "DIAGNOSTIC_BINARY_ARCHIVE_INITIAL_FORM_FIXTURE",
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalApplicationBaseline": false,
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-archive-fixture-v2-6962dd111d5d488a8bc02a5a1b759c30",
+  "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+  "target": "x86 winexe .NETFrameworkv4.7.2",
+  "compileExitCode": 0,
+  "supervisorParseErrors": 0,
+  "pins": [
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-archive-fixture\\LegacyArchiveFixture.cs",
+      "Hash": "8D152CE285EC1C95CEF2A8A9B155DB8A5BAA8B224A371914BCD1B3D3C6FE5864"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-archive-fixture\\Run-LegacyArchiveFixture.ps1",
+      "Hash": "E4BF7E9B73257C0BD529CBC2932908C657C6E9ACBD87DD5A03F8C9CCAD843551"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-archive-fixture\\legacy-dependencies.sha256",
+      "Hash": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-archive-fixture\\original-embedded.manifest",
+      "Hash": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-archive-fixture-v2-6962dd111d5d488a8bc02a5a1b759c30\\LegacyArchiveFixture.exe",
+      "Hash": "E8590779768182FAF2513C5781D373F3D0713EB2F28395206BEFFEDAD2ED6B51"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-archive-fixture-v2-6962dd111d5d488a8bc02a5a1b759c30\\LegacyArchiveFixture.exe.config",
+      "Hash": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ],
+  "contracts": [
+    {
+      "path": "archive-teststand-startup-contract.json",
+      "sha256": "6CBD025906B5A0957127EA4A0F72485B431AC9BC995ACF5B12D2F0285C8B168B"
+    },
+    {
+      "path": "archive-ownership-assessment.json",
+      "sha256": "D5777E5C762B471E7E1A279F6521F091C7DF84CBA680B815A5F9F484258C23EC"
+    }
+  ],
+  "rootMetadata": [
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive-ownership-0358535782cc43a3ae2595ebf6999baa.sql.txt",
+      "sha256": "483929CEFCD4D081644551BE30BD3456E75FE2A69ED253DA62926AF089E39EE5"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive1-metadata-baf0ac50a7244d95b7a5290b28c07bed.json",
+      "sha256": "339A0298AF7669E88BF5A232079BBDA3D8CF2269FECF7E4AB1D2F30207453126"
+    }
+  ],
+  "input": {
+    "path": "C:\\docView_migration\\TestScan\\DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+    "bytes": 3796,
+    "sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "origin": "Own A65 authored immutable three-page TIFF fixture, not usercorpus; exacthash checkedbeforeandafterfutureoperation",
+    "realHardwareUsed": false
+  },
+  "beforeConstructorGuards": [
+    "Fixed originallegacyEXE+46dependency/configSHApins",
+    "Process-onlyownHKCUredirect retained throughCLRshutdown; FirstChancefailfast; external90s ownedtree timeout",
+    "RealSQLSELECT guardlocalhost/Документы/OTR-AGENT-W-DEV/DeveloperEdition andprincipalSHA315B...3618",
+    "ExactSIDmapping1/4/4/allmarked1/customer1; currentSIDsettingscount1/person1; activity4count1; customerholdingmembership1",
+    "Actualarchive1rowserver/local/networkTestArchivev1, scannerTestScan, faxempty",
+    "Actuallegacy publicInit+connections+CurEmp.ID4; freshTemplatefalse; immutablecleanTIFFrealmodelCount3"
+  ],
+  "actualConstructor": "FullpublicAddDBDocDialog(server,SaveAll,ownDate,false,0,false,dmnull,realImageModel,false,false,SaveFaxInfo.Empty,3); noctor/InitializeComponent/Load bypass",
+  "futureExpectedEffects": {
+    "persistent": "Actualsp_Настройки calledbyconstructor; currentguards implysettingsrowalreadyvalid, expectedactivityactor4UPDATE only; containmentbasedonrootreviewedmetadata, NOTwholeDBdiff",
+    "tempdb": "PersonsUsedGetPersons local#tableDDL/DML; no productiontarget",
+    "ram": "ActualpresaveTask SaveAll cleanRawCopy deepcopiescompressedbytes andrealmodel; wait5safterformclose thenrequiretrue/separatemodel+bytearrays/count3/exactSHA",
+    "archiveOutput": "NoOK/Save/actioninvokedbyfixture; finalSELECTcomparesdocument/imagecounts; noarchiveoutputmethodcalledbyharness",
+    "after": "InputSHAunchanged andallstandguardsrechecked; disposesownRAMmodels underHKCUredirect beforeexit"
+  },
+  "review": "Pending rootrequested Astra CODE ONLY",
+  "execution": {
+    "gui": false,
+    "sql": false,
+    "registry": false,
+    "legacyAssembly": false,
+    "originalLegacyMutation": false,
+    "archiveOutput": false,
+    "baselineAccepted": false
+  }
+}

@@ -42,3 +42,44 @@ dotnet build tools/validation/visual-parity/FixtureHost/FixtureHost.csproj -c Re
 
 An already-approved Native WPF output is required. This command is a build only;
 root owns actual desktop launches/captures and ordinary entry acceptance.
+
+## Initial common Email / Disk view
+
+```powershell
+FixtureHost.exe C:\Dev\StandRecovery-2026-10-25\wpf-disk-initial-unique 0 DiskInitial
+FixtureHost.exe C:\Dev\StandRecovery-2026-10-25\wpf-email-initial-unique 0 EmailInitial
+```
+
+Both modes construct the same actual `ImageOutputWindow` and real
+`ImageOutputViewModel`, with a genuinely empty `IImageOutputWorkspace`.
+`DiskInitial` uses Download, `allowLocalFiles=true` (FreeFolder-compatible entry),
+empty destination/reason and no images. `EmailInitial` additionally supplies the
+real `MailComposeViewModel`, `MailWorkflow` and `DeliveryCoordinator` with one
+synthetic `fixture-sender@example.invalid` sender, no recipients/subject/inline
+resources/attachments and an empty local body. No EWS, mailbox configuration,
+SQL adapter, imaging worker, file producer or publisher is constructed. The real
+WPF rich-text body editor parses only this empty local content.
+
+All workspace admission/seal/destination/download methods, mail facts/preparation/
+send/reconcile methods and delivery-journal read/write methods throw and count a
+denial. Nothing returns fake transport acceptance or authorizes output. Document/
+recipient choosers and file registration are absent, so the actual view returns
+without invoking those providers; empty-mail confirmation is explicitly Cancel.
+The actual folder-picker UI and local formatting controls are not persistence
+ports; initial-only capture must not activate them. No action/child-dialog
+behavior is accepted by this fixture. Buttons and layout are the product view,
+not a replacement mock form.
+
+`OutputFixture` in ready/closed records empty state, initialization, safe synthetic
+sender, local body length, denied operation counts, observed button IDs and owned
+release/disposal. The window's normal `CloseOwnedAsync` drains the real model;
+its release callback closes the delivery coordinator. Source pins include the
+exact common view/model/contracts and Email body/model files where applicable.
+ArchiveChoice and SearchInitial argument/lifetime behavior is unchanged.
+
+This demonstrates only safe **WPF diagnostic initial composition** after an
+actual launch. It does not repair or authorize the legacy Email constructor's
+EWS initialization, establish a real legacy Email baseline, prove populated
+editing, send/download behavior, ordinary app entry or visual parity. Root must
+review the frozen code before launching; this implementation was built without
+GUI/SQL/transport execution.

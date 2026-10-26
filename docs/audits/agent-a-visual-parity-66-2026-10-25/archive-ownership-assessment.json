@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "ROOT_METADATA_GUARDS_SATISFIED_SOURCE_ONLY_NO_EXECUTION",
+  "ownershipReceipt": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive-ownership-0358535782cc43a3ae2595ebf6999baa.sql.txt",
+  "ownershipSha256": "483929CEFCD4D081644551BE30BD3456E75FE2A69ED253DA62926AF089E39EE5",
+  "archiveReceipt": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive1-metadata-baf0ac50a7244d95b7a5290b28c07bed.json",
+  "archiveSha256": "339A0298AF7669E88BF5A232079BBDA3D8CF2269FECF7E4AB1D2F30207453126",
+  "principalSha256": "315B3886AECD86C147F01DC71FCC29B8B4D85FCB62C0AA8F72B486189FBF3618",
+  "actual": [
+    "SIDmappingCOUNT1/min4/max4/testmarked1/customerMin1/customerMax1",
+    "ownsettingsCOUNT1/personMin1/personMax1",
+    "activityemployee4COUNT1",
+    "uniqueprimarykeys Настройки.SID and ПоследняяАктивностьСотрудника.КодСотрудника",
+    "customerholdingmembership1",
+    "fn_ТекущиеРоли TSQLfunction modifies only local@CurrentRoles tablevariable fromreadqueries; no persistentDML shown",
+    "Archive1 actualserver/local/network/scanner/fax matchdedicatedstand"
+  ],
+  "expectedInitialPersistentEffect": "Undertheseexactguards settingsrowperson1 alreadyexistsandbelongsCurrentHolding, so sp_Настройки settingsINSERT/UPDATE branches are notexpected; activity4UPDATE remainsactualeffect. No newdocs/images/nativeRPC permitted.",
+  "remainingReadEdges": "Accessviews reference furtherreadsecurityviews/functions; sourceauditnotwholetransitivebinaryorDBsandbox. No unresolvedknownmutation fromprovideddefinitions; objectdefinitions/procedureeffects retained inpriorreceipts.",
+  "next": "Build-only exactboundArchivefixture; rootreview+desktopcoordbefore anyconstructorSQL/GUI",
+  "executed": false
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "METADATA_ONLY_CONTAINMENT_PARTLY_CONFIRMED_PENDING_MINIMAL_ROW_GUARDS",
+  "sourceContract": "archive-teststand-startup-contract.json",
+  "sourceContractSha256": "6CBD025906B5A0957127EA4A0F72485B431AC9BC995ACF5B12D2F0285C8B168B",
+  "evidence": {
+    "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive-metadata-b826fdd2219f4078bd7db36bee1ce5a4.sql.txt",
+    "sha256": "187DD902CA852D1F62F018757C5E1C2CDD921AB598A36F957401B5ABF062D831",
+    "queryPath": "C:\\Dev\\StandRecovery-2026-10-25\\a66-archive-metadata-b826fdd2219f4078bd7db36bee1ce5a4.sql",
+    "querySha256": "18CF9888CE667A54D44DFB43AB60CD9D91FCBF45844B6139093AD99294AEFE99",
+    "encoding": "UTF16 BOM-aware",
+    "collector": "root",
+    "collection": "SELECT-only sys metadata +SID mapping aggregate; no procedure EXEC",
+    "server": "OTR-AGENT-W-DEV",
+    "edition": "Developer Edition (64-bit)"
+  },
+  "confirmed": [
+    {
+      "fact": "Settings scope",
+      "proof": "dbo.vwНастройки definition SELECT explicitcolumns FROM Настройки WHERE SID=SUSER_SID()",
+      "meaning": "UPDATEvwНастройки fromprocedure is restricted by actual SQLprincipal SID, not all settingsrows. No WHERE injection/syntheticuseroverride required."
+    },
+    {
+      "fact": "Settings insert ownership",
+      "proof": "Настройки.SID varbinary NOTNULL default(suser_sid())",
+      "meaning": "Procedure INSERT withonlyКодЛица implicitly assigns currentSQLprincipal SID. UniqueSID constraint not yet captured; count/uniqueness check remains."
+    },
+    {
+      "fact": "Settings trigger",
+      "proof": "Only returnedtrigger tНастройки_InsUpd, is_disabled=0, FORINSERT/UPDATE; if inserted.КодЛица ISNULL and no currentrole11/12/21 ->RAISERROR+ROLLBACK",
+      "meaning": "Capturedtrigger contains no additionalDML/EXEC. It may reject nullablecustomerperson; need realcustomer/defaultperson+holding guard and fn_ТекущиеРоли definition. Do not disabletrigger."
+    },
+    {
+      "fact": "Activity scope",
+      "proof": "Previouslycapturedprocedure targets ПоследняяАктивностьСотрудника WHERE КодСотрудника=SID-derivedemployee. Currentmetadata returns no trigger foractivitytable; Когда defaultgetutcdate()",
+      "meaning": "Expectedactivityeffect confined toemployee4 ifsameprincipal guardpasses. Actualrowcount/ID constraint notcaptured; no fullno-effectclaim."
+    },
+    {
+      "fact": "SID aggregate",
+      "proof": "Query SELECTCOUNT(*),MIN(КодСотрудника),MAX(КодСотрудника) WHERE SID=SUSER_SID() returned1 4 4",
+      "meaning": "Collectorprincipal maps uniquely toemployee4. Does not yet prove testmarker/customerperson or thatfuturefixtureusesidenticalprincipal."
+    },
+    {
+      "fact": "Used persons scope",
+      "proof": "dbo.vwЛицаИспользуемые SELECTКодЛица FROMdbo.ЛицаИспользуемые WHEREКодСотрудника=(SELECTКодСотрудника FROMInventory.Сотрудники WHERE SID=SUSER_SID())",
+      "meaning": "SourceGetPersons persistentreads are limitedtousedpersonIDs ofSID-derivedemployee4; temporarybatchwrites only#ЛицаИспользуемые. NoUsePerson action ininitialfixture."
+    },
+    {
+      "fact": "Directory card/nameviews",
+      "proof": "vwЛица selects dbo.Лица and bothcardviews select respectivebasecards withКодЛица IN(SELECTКодЛица FROMvwКодыЛиц)",
+      "meaning": "Readlookupdependency includes actual accessfiltervwКодыЛиц; definition stillmissing."
+    },
+    {
+      "fact": "Holding view",
+      "proof": "vwЛицаХолдингаСотрудника SELECTNULL/all sentinel gatedbyroles11/12/21 UNION actualholdingpersons fromvwЛицаХолдингаАктуальные",
+      "meaning": "Settingsrepaircondition tests actualholdingmembership; two unresolvedreaddefinitions listedbelow, no fakeholdingrows."
+    }
+  ],
+  "authorization": {
+    "productionWritesAllowed": false,
+    "dedicatedTeststandPersistentWrites": "Not inherentlyforbidden: inheritedownfixtureauthorization applies subjecttorootvalidation oftheseexacttargets",
+    "newUserApprovalRequested": false,
+    "residualDecision": "Root validates minimalrowsandconnections before permittingactualconstructor; currentmetadata enough to narrow effects, not yet everytargetguard"
+  },
+  "residualSelects": [
+    {
+      "priority": 1,
+      "purpose": "Bind actual principal, owned fixturemarker andtargetrow cardinality without employeePII",
+      "facts": [
+        "SHA2_256(SUSER_SID()) hash forfuturefixturecomparison onexactsameconnectioncredentials",
+        "Inventory.Сотрудники WHERE SID=SUSER_SID(): COUNT1/minmaxID4, boolean allПримечания contain DOCVIEW-TEST-v1, min/maxКодЛицаЗаказчика ornonnullboolean; no names/email/login",
+        "Документы.Настройки WHERE SID=SUSER_SID(): rowcount<=1; КодЛица ID/currentpersonnullboolean only; optional ownerSID hash equalscurrent bypredicate",
+        "Документы.ПоследняяАктивностьСотрудника WHEREКодСотрудника=4: count<=1; no broadactivityrows",
+        "Boolean actualcustomerperson belongs toСправочники.dbo.vwЛицаХолдингаСотрудника, toforesee settingsinsert/update andnull-trigger rejection; no listdump"
+      ]
+    },
+    {
+      "priority": 2,
+      "purpose": "Finish only directreadsecuritydependencies",
+      "facts": [
+        "OBJECT_DEFINITION+type ofИнвентаризация.dbo.fn_ТекущиеРоли",
+        "OBJECT_DEFINITION+type ofСправочники.dbo.vwКодыЛиц",
+        "OBJECT_DEFINITION+type ofСправочники.dbo.vwЛицаХолдингаАктуальные"
+      ],
+      "limits": "NoEXEC/procedure invocation, no tablecontents; follow furtherfunctions only ifthese definitions revealconcreteunresolvededge neededforcontainment."
+    },
+    {
+      "priority": 3,
+      "purpose": "Optionalstructuralconfirmation ofsingle-rowsettings/activitytargets",
+      "facts": [
+        "sys.indexes/sys.index_columns/sys.columns keys only forДокументы.dbo.Настройки anddbo.ПоследняяАктивностьСотрудника; proveSID orКодСотрудника uniqueness ifpresent"
+      ],
+      "limits": "Metadataonly, no DDL/index changes; ifunavailable rootcan retainexplicitrowcountguard +exclusiveownedstandscope, no CASclaim."
+    }
+  ],
+  "readiness": {
+    "realArchiveConstructor": "Now a concreteownedteststandcandidate, not intrinsicallyforbidden duepersistentDML. Source publicconstructor+Load retained perprior9stepcontract.",
+    "minimalRemainingBlocker": "SameSQLprincipal+employee4marker+currentsettings/customer ownership androwcardinality pending; three directview/function definitions pending. No need broademployeePIIdump or unrelatedDBinventory.",
+    "beforeActualLaunch": "Root guardstand/principal/archive1/sourceSHA beforecallingrealconstructor; failfastbeforelegacyload; privateHKCU; noProgram.Main/Receive; noOK/Save action; captureinitialcompactformthenCancel; actualpresaveRAMtask/lifetime resultrecorded",
+    "notClaimed": [
+      "Actualformrun/physicalDPIcapture",
+      "Wholebinarysourceequivalence",
+      "AbsoluteSQL/network sandbox",
+      "No persistentwrites duringfutureconstructor",
+      "No changes fromarbitrarytriggers notpresentincapturedmetadata"
+    ]
+  },
+  "execution": {
+    "sql": false,
+    "procedureExecuted": false,
+    "dml": false,
+    "gui": false,
+    "registry": false,
+    "legacyCode": false,
+    "originalSourceMutation": false,
+    "build": false
+  }
+}

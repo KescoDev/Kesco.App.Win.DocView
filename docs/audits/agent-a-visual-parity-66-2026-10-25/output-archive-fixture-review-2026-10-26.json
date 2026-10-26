@@ -1,0 +1,22 @@
+{
+  "Time": "2026-10-26T22:04:54.9371206+03:00",
+  "Reviewer": "Astra low CODE_ONLY",
+  "OutputInitial": {
+    "ProgramSha256": "280316BF3EB6C52246D5CACC27B8BBB862E1B018998506692F160DA406D00FF9",
+    "SearchHelperSha256": "F5C7BF2A0C516B9DE9BF1B1E625AC556AEDE0EE236F9B1523E55E08B0C503826",
+    "Runtime": "NOT_RUN",
+    "Result": "NO_P1_P2",
+    "OutputFixtureSha256": "8498DF39C14D446B6C514F41E7B1CA29A159D346D4148D9547A06599D26C8BF5",
+    "Limit": "Initial capture only; actual folder picker must not be invoked"
+  },
+  "LegacyArchive": {
+    "SupervisorSha256": "E4BF7E9B73257C0BD529CBC2932908C657C6E9ACBD87DD5A03F8C9CCAD843551",
+    "Limits": "No OK/action; capture+Cancel only. Guards do not sandbox arbitrary binary. Counts do not prove whole DB unchanged.",
+    "CurrentSourceV3": "C6CD953C6C9687850703BECE3DFC755EA1D2CCCE3E76DD92E4B5AAE7E0E99167",
+    "Result": "NO_P1_P2 sourcev2; v3 comment-only correction",
+    "ReviewedSourceV2": "8D152CE285EC1C95CEF2A8A9B155DB8A5BAA8B224A371914BCD1B3D3C6FE5864",
+    "Effects": "Owned teststand settings/activity ctor effects explicitly expected; NOT readonly",
+    "Runtime": "NOT_RUN"
+  },
+  "FullA66Acceptance": false
+}

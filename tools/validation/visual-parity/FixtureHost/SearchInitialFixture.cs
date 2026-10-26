@@ -74,12 +74,18 @@ internal static partial class Program
     }
     private static object[] ReviewedViewSourcePins(string mode)
     {
-        string relative = mode == "SearchInitial" ? "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs" : "src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs";
+        string[] relatives = mode switch
+        {
+            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs"],
+            "DiskInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
+            "EmailInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs", "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
+            _ => ["src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs"]
+        };
         for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            string file = Path.Combine(directory.FullName, relative);
-            if (File.Exists(file)) return [new { Path = relative, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))),
-                Meaning = "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone" }];
+            if (relatives.All(relative => File.Exists(Path.Combine(directory.FullName, relative))))
+                return relatives.Select(relative => (object)new { Path = relative, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(directory.FullName, relative)))),
+                    Meaning = "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone" }).ToArray();
         }
         throw new InvalidOperationException("Run the diagnostic host from this repository's tool output so the exact audited view source can be pinned.");
     }
