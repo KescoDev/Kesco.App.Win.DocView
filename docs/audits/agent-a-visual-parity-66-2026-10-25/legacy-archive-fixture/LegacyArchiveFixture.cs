@@ -9,6 +9,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Windows.Forms;
@@ -18,6 +19,15 @@ internal static class LegacyArchiveFixture
 {
     private static string evidence;
     private static int failing;
+    private static string phase = "HostPreflight";
+    private static int uiThread, accessibilityObservations, observing;
+    private static Form ownedForm;
+    private static bool preCloseGuardsPassed;
+    private static readonly object evidenceLock = new object();
+    private static readonly HashSet<string> observedProbeKeys = new HashSet<string>();
+    [ThreadStatic] private static bool initialOwnModel;
+    private static volatile bool ownPresaveWindow;
+    private static Assembly ownModelAssembly, ownDocumentAssembly;
     private static readonly IntPtr Hkcu = new IntPtr(unchecked((int)0x80000001));
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int RegCreateKeyEx(IntPtr key, string subkey, int reserved, string cls,
@@ -32,15 +42,59 @@ internal static class LegacyArchiveFixture
     private static extern uint GetDpiForWindow(IntPtr window);
 
     private static void Record(string line)
-    { File.AppendAllText(evidence, DateTime.UtcNow.ToString("O") + " " + line + Environment.NewLine); }
+    { lock(evidenceLock) File.AppendAllText(evidence, DateTime.UtcNow.ToString("O") + " " + line + Environment.NewLine); }
 
     private static void Fail(Exception error)
     {
         if (Interlocked.Exchange(ref failing, 1) != 0) Environment.Exit(79);
-        try { Record("FAILED " + error.GetType().FullName + " HResult=" + error.HResult + "\n" + error.StackTrace); }
+        try { Record("FAILED " + error.GetType().FullName + " HResult=" + error.HResult + "\n" + error.StackTrace + "\nCURRENT_MANAGED_STACK\n" + Environment.StackTrace); }
         finally { Environment.Exit(78); }
     }
 
+    private static void ObserveFirstChance(Exception error)
+    {
+        // Returning here only lets the original COM callback unwind normally. This does not
+        // catch the exception, supply a Value, or bypass ThreadException/UnhandledException.
+        string stack = Environment.StackTrace;
+        if (error.GetType() != typeof(COMException) || error.HResult != unchecked((int)0x80020003) ||
+            phase != "InitialMessageLoopAfterControlDump" || Thread.CurrentThread.ManagedThreadId != uiThread ||
+            ownedForm == null || ownedForm.IsDisposed || !ownedForm.Visible || !ownedForm.IsHandleCreated ||
+            !MatchesAccessibilityValueStack(stack)) { Fail(error); return; }
+        if (Interlocked.Exchange(ref observing, 1) != 0) { Fail(error); return; }
+        try
+        {
+            int count = Interlocked.Increment(ref accessibilityObservations);
+            if (count > 16384) { Fail(new InvalidOperationException("Accessibility observation budget exceeded")); return; }
+            Record("OBSERVED_OPTIONAL_ACCESSIBILITY_VALUE; count=" + count + "; max=16384; hresult=" + error.HResult +
+                "; phase=" + phase + "; managedThread=" + Thread.CurrentThread.ManagedThreadId +
+                "; originalExceptionContinues=true; callbackOutcomeNotInferred=true" +
+                (count == 1 ? "\nMatchedObservedThrowStack:\n" + stack : ""));
+        }
+        finally { Interlocked.Exchange(ref observing, 0); }
+    }
+
+    private static bool MatchesAccessibilityValueStack(string stack)
+    {
+        if (stack.Length > 32768) return false;
+        // Exact observed getter chain; unknown type/member/COM errors still fail immediately.
+        string[] required = {
+            "Accessibility.IAccessible.get_accValue(",
+            "System.Windows.Forms.AccessibleObject.Accessibility.IAccessible.get_accValue(",
+            "System.Windows.Forms.InternalAccessibleObject.System.Windows.Forms.UnsafeNativeMethods.IAccessibleInternal.get_accValue(",
+            "System.Windows.Forms.UnsafeNativeMethods.PeekMessage(",
+            "System.Windows.Forms.Application.Run(Form "
+        };
+        int position = 0;
+        foreach (string frame in required)
+        {
+            int found = stack.IndexOf(frame, position, StringComparison.Ordinal);
+            if (found < 0) return false;
+            position = found + frame.Length;
+        }
+        foreach (string forbidden in new[] { "Kesco.", "LogModule", "SendMail", ".OnClick(", ".PerformClick(", ".Download(", ".Send(" })
+            if (stack.IndexOf(forbidden, StringComparison.Ordinal) >= 0) return false;
+        return true;
+    }
     private static string Hash(string path)
     { using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
         return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", ""); }
@@ -82,8 +136,14 @@ internal static class LegacyArchiveFixture
         status = RegOverridePredefKey(Hkcu, privateKey);
         if (status != 0) { RegCloseKey(privateKey); Record("RegistryOverrideFailed=" + status); return 6; }
         Record("PrivateProfile=HKCU\\" + qaKey + "; processLocalHKCURedirection=true; retainedForAudit=true");
-        AppDomain.CurrentDomain.FirstChanceException += delegate(object sender, FirstChanceExceptionEventArgs e) { Fail(e.Exception); };
+        uiThread = Thread.CurrentThread.ManagedThreadId;
+        AppDomain.CurrentDomain.FirstChanceException += delegate(object sender, FirstChanceExceptionEventArgs e) {
+            if (!ObserveExpectedWrongFormatProbe(e.Exception)) ObserveFirstChance(e.Exception);
+        };
         Application.ThreadException += delegate(object sender, ThreadExceptionEventArgs e) { Fail(e.Exception); };
+        AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e) {
+            Fail(e.ExceptionObject as Exception ?? new InvalidOperationException("Non-exception unhandled failure"));
+        };
         AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e) {
             string path = Path.Combine(folder, new AssemblyName(e.Name).Name + ".dll");
             if (!File.Exists(path)) return null;
@@ -105,6 +165,7 @@ internal static class LegacyArchiveFixture
         if (new FileInfo(input).Length != 3796 || Hash(input) != inputHash)
             throw new InvalidDataException("Own immutable authored TIFF mismatch");
         var document = Assembly.LoadFrom(Path.Combine(folder, "Document.dll"));
+        ownDocumentAssembly = document;
         var environment = document.GetType("Kesco.Lib.Win.Document.DocumentEnvironment", true);
         environment.GetMethod("Init").Invoke(null, null);
         environment.GetProperty("ConnectionStringUser").SetValue(null, UserConnection, null);
@@ -118,39 +179,55 @@ internal static class LegacyArchiveFixture
         var serverType = document.GetType("Kesco.Lib.Win.Document.ServerInfo", true);
         var server = Activator.CreateInstance(serverType, new object[] { 1, before.Server, before.Network, before.Scanner, before.Fax });
         var modelAssembly = Assembly.LoadFrom(Path.Combine(folder, "DocumentImageEditorControl.dll"));
+        ownModelAssembly = modelAssembly;
         var modelType = modelAssembly.GetType("Kesco.Lib.Win.DocumentImageEditor.Models.ImageModel", true);
-        object model = Activator.CreateInstance(modelType, new object[] { File.ReadAllBytes(input), null, "DOCVIEW-TEST-v1-A66-ARCHIVE-INITIAL" });
+        object model = CreateOwnModel(modelType, File.ReadAllBytes(input));
         object preparedCopy = null;
         try
         {
             if ((bool)modelType.GetProperty("ImageFailed").GetValue(model, null)
                 || (bool)modelType.GetProperty("HasBeenModified").GetValue(model, null)
+                || modelType.GetProperty("ImageFileFormatOrigin").GetValue(model, null).ToString() != "Tiff"
                 || (int)modelType.GetProperty("Count").GetValue(model, null) != 3)
                 throw new InvalidDataException("Real clean three-page TIFF model required");
             var type = document.GetType("Kesco.Lib.Win.Document.Dialogs.AddDBDocDialog", true);
             var mode = type.GetNestedType("TypeSave");
             var fax = document.GetType("Kesco.Lib.Win.Document.Components.SaveFaxInfo", true).GetProperty("Empty").GetValue(null, null);
+            ownPresaveWindow = true;
             using (var form = (Form)Activator.CreateInstance(type, new object[] {
                 server, Enum.Parse(mode, "SaveAll"), new DateTime(2026,10,25,0,0,0,DateTimeKind.Utc), false, 0,
                 false, null, model, false, false, fax, 3 }))
             using (var deadline = new System.Windows.Forms.Timer())
             {
+                ownedForm = form;
                 var presave = (Task<bool>)Field(form, "presaveTask");
                 if (presave == null) throw new InvalidOperationException("Actual presave task missing");
                 form.Shown += delegate {
+                    phase = "FirstMessageLoopGuardAndDump";
                     RequireInitial(form, environment);
                     Record("REAL_CTOR_AND_LOAD_COMPLETED; client=" + form.ClientSize + "; font=" + form.Font + "; actualWindowDpi=" + GetDpiForWindow(form.Handle));
                     Dump(form, "root");
+                    phase = "InitialMessageLoopAfterControlDump";
                 };
-                form.FormClosing += delegate { if (form.DialogResult == DialogResult.OK) Fail(new InvalidOperationException("Accept/Save forbidden")); };
+                form.FormClosing += delegate {
+                    if (form.DialogResult == DialogResult.OK) Fail(new InvalidOperationException("Accept/Save forbidden"));
+                    RequireInitial(form, environment); preCloseGuardsPassed=true; phase="OwnedFormClosing";
+                };
                 deadline.Interval = 60000;
                 deadline.Tick += delegate { deadline.Stop(); Record("OwnedDeadlineCancel; noSaveInvokedByFixture=true"); form.DialogResult=DialogResult.Cancel; form.Close(); };
                 deadline.Start();
+                phase = "EnteringInitialMessageLoop";
                 Application.Run(form);
+                phase = "AfterOwnedFormClosed";
+                ownedForm = null;
+                if (!preCloseGuardsPassed) throw new InvalidOperationException("Owned close guard missing");
                 if (!presave.Wait(5000) || !presave.Result) throw new InvalidOperationException("Actual RAM presave incomplete/refused");
+                ownPresaveWindow = false;
                 preparedCopy = Field(form, "imageModelToSave");
                 if (preparedCopy == null || Object.ReferenceEquals(preparedCopy, model)
-                    || (int)modelType.GetProperty("Count").GetValue(preparedCopy,null) != 3)
+                    || (int)modelType.GetProperty("Count").GetValue(preparedCopy,null) != 3
+                    || (bool)modelType.GetProperty("ImageFailed").GetValue(preparedCopy,null)
+                    || modelType.GetProperty("ImageFileFormatOrigin").GetValue(preparedCopy,null).ToString() != "Tiff")
                     throw new InvalidOperationException("Actual separate RAM prepared model missing");
                 var originalBytes = (byte[])Field(model, "fileBytes");
                 var copiedBytes = (byte[])Field(preparedCopy, "fileBytes");
@@ -162,7 +239,9 @@ internal static class LegacyArchiveFixture
                         throw new InvalidOperationException("Actual RAM raw-copy bytes mismatch");
                 }
                 Record("ACTUAL_RAM_PRESAVE_COMPLETED; separateModelAndBytes=true; pages=3; compressedSha256="+inputHash+"; noOutputSaveInvoked=true");
+                lock (evidenceLock) Record("EXPECTED_FORMAT_PROBE_OBSERVATIONS=" + observedProbeKeys.Count + "; actualInitialAndPresaveTiffFallbackRequired=true");
             }
+            Record("OPTIONAL_ACCESSIBILITY_VALUE_OBSERVATIONS="+accessibilityObservations+"; max=16384; preCloseInitialGuardsPassed="+preCloseGuardsPassed);
             var after = ReadStand();
             if (before.DocumentCount != after.DocumentCount || before.ImageCount != after.ImageCount || Hash(input) != inputHash)
                 throw new InvalidOperationException("Archive counts/source bytes changed");
@@ -170,6 +249,7 @@ internal static class LegacyArchiveFixture
         }
         finally
         {
+            ownPresaveWindow = false;
             if (preparedCopy is IDisposable) ((IDisposable)preparedCopy).Dispose();
             if (model is IDisposable) ((IDisposable)model).Dispose();
         }
@@ -177,6 +257,65 @@ internal static class LegacyArchiveFixture
         // Late finalizers cannot regain the original profile; the OS releases both at exit.
         Record("RegistryMappingRetainedUntilProcessExit=true; ownedHandleRetained=true; retainedPrivateSubtree=true");
         return 0;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static object CreateOwnModel(Type modelType, byte[] bytes)
+    {
+        initialOwnModel = true;
+        try { return Activator.CreateInstance(modelType, new object[] { bytes, null, "DOCVIEW-TEST-v1-A66-ARCHIVE-INITIAL" }); }
+        finally { initialOwnModel = false; }
+    }
+
+    private static bool ObserveExpectedWrongFormatProbe(Exception error)
+    {
+        if (error.GetType().FullName != "System.IO.FileFormatException" || error.HResult != -2146233033
+            || (!initialOwnModel && !ownPresaveWindow) || ownModelAssembly == null) return false;
+        bool helper=false, readModel=false, modelConstructor=false, bitmapConstructor=false;
+        bool ownInitialCaller=false, rawCopy=false, actualPresaveCaller=false;
+        string decoder=null;
+        var trace = new StackTrace(false);
+        var frames = trace.GetFrames();
+        if (frames == null) return false;
+        foreach (var frame in frames)
+        {
+            var method=frame.GetMethod();
+            var type=method == null ? null : method.DeclaringType;
+            if (type == null) continue;
+            string name=type.FullName;
+            if (name == "System.Windows.Media.Imaging.TiffBitmapDecoder") return false;
+            if (method.Name == ".ctor" && name == "System.Windows.Media.Imaging.BitmapDecoder") bitmapConstructor=true;
+            if (method.Name == ".ctor" && (name == "System.Windows.Media.Imaging.JpegBitmapDecoder"
+                || name == "System.Windows.Media.Imaging.GifBitmapDecoder" || name == "System.Windows.Media.Imaging.PngBitmapDecoder"
+                || name == "System.Windows.Media.Imaging.BmpBitmapDecoder"))
+            { if (decoder != null && decoder != name) return false; decoder=name; }
+            if (type.Assembly == ownModelAssembly)
+            {
+                if (name == "Kesco.Lib.Win.DocumentImageEditor.Tools.ReadWriteDrawExtensions"
+                    && method.Name == "FindDecoderForTiffAndPlainImageAndSetFormat") helper=true;
+                if (name == "Kesco.Lib.Win.DocumentImageEditor.Models.ImageModel")
+                {
+                    if (method.Name == "TryReadTiffJpgPngGifBmp") readModel=true;
+                    if (method.Name == ".ctor") modelConstructor=true;
+                    if (method.Name == "BuildUnsafeCopy") rawCopy=true;
+                }
+            }
+            if (type == typeof(LegacyArchiveFixture) && method.Name == "CreateOwnModel") ownInitialCaller=true;
+            if (type.Assembly == ownDocumentAssembly && name != null
+                && (name == "Kesco.Lib.Win.Document.Dialogs.AddDBDocDialog"
+                    || name.StartsWith("Kesco.Lib.Win.Document.Dialogs.AddDBDocDialog+", StringComparison.Ordinal))
+                && method.Name.IndexOf("SetAndStartPresaveTask", StringComparison.Ordinal) >= 0) actualPresaveCaller=true;
+        }
+        bool initial=initialOwnModel && ownInitialCaller;
+        bool presave=ownPresaveWindow && rawCopy && actualPresaveCaller;
+        if (!helper || !readModel || !modelConstructor || !bitmapConstructor || decoder == null || (!initial && !presave)) return false;
+        string key=(initial ? "OwnInitial" : "ActualPresaveRawCopy") + ":" + decoder;
+        lock (evidenceLock)
+        {
+            if (observedProbeKeys.Count >= 8 || !observedProbeKeys.Add(key)) return false;
+            Record("OBSERVED_EXPECTED_WRONG_FORMAT_PROBE; key="+key+"; type=System.IO.FileFormatException; HResult=-2146233033; legacyCatchRetained=true\n"+trace);
+        }
+        return true;
     }
 
     private const string DocConnection = "Data Source=localhost;Initial Catalog=Документы;Integrated Security=True;Connect Timeout=15;Application Name=DocView.A66.ArchiveFixture";

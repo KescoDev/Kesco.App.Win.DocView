@@ -77,7 +77,7 @@ internal static partial class Program
         string[] relatives = mode switch
         {
             "ArchiveInitial" => ["src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveDialogServices.cs"],
-            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs"],
+            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs", "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs"],
             "DiskInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
             "EmailInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs", "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
             _ => ["src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs"]

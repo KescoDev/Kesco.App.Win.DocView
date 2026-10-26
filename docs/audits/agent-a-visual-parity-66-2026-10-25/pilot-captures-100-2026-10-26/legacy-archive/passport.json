@@ -1,0 +1,562 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 14712,
+  "ProcessStartedUtc": "2026-10-26T19:32:09.2476255Z",
+  "ProcessName": "LegacyArchiveFixture",
+  "WindowHandle": 12519134,
+  "ClientPx": {
+    "Width": 319,
+    "Height": 367
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 922,
+      "Y": 452
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 325,
+      "Height": 396
+    },
+    "X": 922,
+    "Y": 452,
+    "Width": 325,
+    "Height": 396,
+    "Left": 922,
+    "Top": 452,
+    "Right": 1247,
+    "Bottom": 848,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-26T19:32:39.7669172Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "AddDBDocDialog",
+      "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u0432 \u0430\u0440\u0445\u0438\u0432",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -3,
+        "Y": -26,
+        "Width": 325,
+        "Height": 396
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "checkBoxOpenDoc",
+      "Name": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u043D\u043E\u0432\u043E\u043C \u043E\u043A\u043D\u0435",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 364,
+        "Y": 358,
+        "Width": 237,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "groupPersons",
+      "Name": "\u041B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Group",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 4,
+        "Y": 186,
+        "Width": 297,
+        "Height": 125
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 2,
+      "AutomationId": "personBlock",
+      "Name": "\u0425\u0440\u0430\u043D\u0438\u043B\u0438\u0449\u0435:",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 7,
+        "Y": 202,
+        "Width": 291,
+        "Height": 106
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "person",
+      "Name": "",
+      "ClassName": "WindowsForms10.EDIT.app.0.3e799b_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 7,
+        "Y": 204,
+        "Width": 211,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "list",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysListView32.app.0.3e799b_r7_ad1",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 7,
+        "Y": 227,
+        "Width": 211,
+        "Height": 77
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "buttonSelect",
+      "Name": "\u041D\u0430\u0439\u0442\u0438... ",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 222,
+        "Y": 202,
+        "Width": 74,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "buttonRemove",
+      "Name": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 222,
+        "Y": 263,
+        "Width": 74,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "buttonFindAll",
+      "Name": "\u041D\u0430\u0439\u0442\u0438 \u0432\u0441\u0435\u0445",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 222,
+        "Y": 231,
+        "Width": 74,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "comboPerson",
+      "Name": "",
+      "ClassName": "WindowsForms10.COMBOBOX.app.0.3e799b_r7_ad1",
+      "ControlType": "ComboBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 7,
+        "Y": 204,
+        "Width": 211,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 9,
+      "Depth": 4,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "True",
+      "BoundsPx": {
+        "X": -922,
+        "Y": -475,
+        "Width": 188,
+        "Height": 15
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 9,
+      "Depth": 4,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 202,
+        "Y": 205,
+        "Width": 15,
+        "Height": 19
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "groupDocument",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Group",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 4,
+        "Y": 0,
+        "Width": 297,
+        "Height": 186
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "textBox1",
+      "Name": "",
+      "ClassName": "WindowsForms10.EDIT.app.0.3e799b_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 79,
+        "Width": 211,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "checkBoxName",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u0442\u043B\u0438\u0447\u043D\u043E\u0435 \u043E\u0442 \u0442\u0438\u043F\u0430",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 35,
+        "Y": 60,
+        "Width": 260,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "checkBoxNoNumber",
+      "Name": "\u0443 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440\u0430",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 131,
+        "Width": 152,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "dateBlock",
+      "Name": "\u0414\u0430\u0442\u0430:",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 153,
+        "Width": 211,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 16,
+      "Depth": 3,
+      "AutomationId": "date",
+      "Name": "",
+      "ClassName": "WindowsForms10.EDIT.app.0.3e799b_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 153,
+        "Width": 195,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 16,
+      "Depth": 3,
+      "AutomationId": "datePicker",
+      "Name": "26 \u043E\u043A\u0442\u044F\u0431\u0440\u044F 2026 \u0433.",
+      "ClassName": "WindowsForms10.SysDateTimePick32.app.0.3e799b_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 272,
+        "Y": 153,
+        "Width": 22,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "number",
+      "Name": "\u041D\u043E\u043C\u0435\u0440:",
+      "ClassName": "WindowsForms10.EDIT.app.0.3e799b_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 106,
+        "Width": 211,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "label1",
+      "Name": "\u0422\u0438\u043F:",
+      "ClassName": "WindowsForms10.STATIC.app.0.3e799b_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 13,
+        "Y": 21,
+        "Width": 61,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "label2",
+      "Name": "\u041D\u043E\u043C\u0435\u0440:",
+      "ClassName": "WindowsForms10.STATIC.app.0.3e799b_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 15,
+        "Y": 109,
+        "Width": 61,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "label4",
+      "Name": "\u0414\u0430\u0442\u0430:",
+      "ClassName": "WindowsForms10.STATIC.app.0.3e799b_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 15,
+        "Y": 159,
+        "Width": 61,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 12,
+      "Depth": 2,
+      "AutomationId": "docTypeBlock",
+      "Name": "\u0422\u0438\u043F:",
+      "ClassName": "WindowsForms10.Window.8.app.0.3e799b_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 9,
+        "Width": 211,
+        "Height": 45
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 23,
+      "Depth": 3,
+      "AutomationId": "text",
+      "Name": "",
+      "ClassName": "WindowsForms10.EDIT.app.0.3e799b_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 15,
+        "Width": 138,
+        "Height": 34
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 23,
+      "Depth": 3,
+      "AutomationId": "buttonSelect",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 228,
+        "Y": 14,
+        "Width": 66,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "buttonOK",
+      "Name": "OK",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 141,
+        "Y": 331,
+        "Width": 80,
+        "Height": 25
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "buttonCancel",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "WindowsForms10.BUTTON.app.0.3e799b_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 230,
+        "Y": 331,
+        "Width": 79,
+        "Height": 25
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 319,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 28,
+      "Depth": 2,
+      "AutomationId": "Close",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 286,
+        "Y": -25,
+        "Width": 34,
+        "Height": 25
+      }
+    }
+  ]
+}

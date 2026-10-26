@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPILE_ONLY_NOT_RUN",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v4-065da7895d6542458bb401fc8a12ddf9",
+  "compileExitCode": 0,
+  "purpose": "Root-authorized observer budget-only revision256to16384",
+  "reason": "Diskv3 measured~85exact optionalMSAAValuecallbacks/sec;256reachedwithin4secondsbeforecapture",
+  "predicateUnchanged": true,
+  "maximumObservations": 16384,
+  "uiDeadlineSeconds": 60,
+  "supervisorDeadlineSeconds": 90,
+  "eachMatchRecorded": true,
+  "historicFailurePreserved": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1/legacy-disk-v3/runtime.txt",
+  "sourceSha256": "ADD1BAC690DA8ED9509E95D48C4FF0E6CEBE5BCC41ACE22349207BA17B2AE336",
+  "exeSha256": "D7830B4D60C66C4EEB501EE05A343901ABE3822560FF0B73C682399C68E8733B",
+  "execution": {
+    "gui": false,
+    "legacy": false,
+    "sql": false
+  },
+  "review": "Required before rootretry"
+}

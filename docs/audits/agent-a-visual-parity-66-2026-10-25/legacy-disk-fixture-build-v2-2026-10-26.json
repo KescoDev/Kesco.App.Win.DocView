@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "COMPILE_ONLY_NOT_RUN",
+  "purpose": "Legacy Disk exact first-chance throw-site instrumentation",
+  "buildDirectory": "C:/Dev/StandRecovery-2026-10-25/a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355",
+  "compile": {
+    "exitCode": 0,
+    "platform": "x86",
+    "references": [
+      "System.Windows.Forms.dll",
+      "System.Drawing.dll"
+    ],
+    "target": "winexe",
+    "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe"
+  },
+  "policy": "UNCHANGED: every FirstChance and ThreadException exits78 immediately, reentrant failure exits79; no allowlist or suppression",
+  "instrumentation": [
+    "Environment.StackTrace capped32768 UTF-16 characters plus truncation flag",
+    "Exception type/HRESULT/TargetSite or UNKNOWN_AT_FIRST_CHANCE",
+    "Managed thread ID and named constructor/message-loop phase",
+    "Exception.StackTrace retained separately"
+  ],
+  "historicalDistinction": "Earlier startup IWebBrowser2.Refresh E_FAIL(-2147467259) does not identify or excuse Disk post-Load DISP_E_MEMBERNOTFOUND(-2147352573)",
+  "execution": {
+    "mail": false,
+    "legacyCode": false,
+    "gui": false,
+    "registry": false,
+    "sql": false
+  },
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "sha256": "B3A402A732D0EA06BCDD170364968CD2BDA16A328E7D19231B172F4EEF6A9256"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355\\LegacyDiskFixture.exe",
+      "sha256": "246F1FBE53546316D51C1C6DF8BA9B6FA86A5FCF72E1F537AC7DDEAE85C7E018"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355\\LegacyDiskFixture.exe.config",
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355\\Run-LegacyDiskFixture.ps1",
+      "sha256": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355\\legacy-dependencies.sha256",
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v2-36f6594def6745ff973030b5b9107355\\original-embedded.manifest",
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    }
+  ],
+  "review": "Root CODE review pending; runtime throw origin UNKNOWN until root bounded diagnostic rerun"
+}

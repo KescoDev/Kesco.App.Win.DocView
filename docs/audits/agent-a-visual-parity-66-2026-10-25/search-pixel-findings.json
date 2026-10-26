@@ -1,0 +1,856 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "OUTER_GEOMETRY_MATCHED_RESIDUAL_PIXELS_OPEN",
+  "purpose": "Actual clean Search initial96DPI residual classification; no further product edits",
+  "baseline": "Clean legacy-search-clean/inspection ONLY; historical pointer-halo reference not used",
+  "client": {
+    "targetWindowDpiBoth": 96,
+    "resampling": false,
+    "width": 560,
+    "physicalDpi": 96,
+    "hover": "Root clean no-hover pair",
+    "height": 446
+  },
+  "comparison": {
+    "masks": [],
+    "threshold": 0.1,
+    "allEightTabHeaderRectsEqual": true,
+    "outerSemanticRoles": 10,
+    "changedPixels": 16630,
+    "includeAA": false,
+    "allOuterRectangleDeltasZero": true,
+    "visualPass": false
+  },
+  "pixelMethods": {
+    "regions": "Counts extracted from full-image pixelmatch red mask, sum16630. Independent region AA computations differ2pixels at boundary and are not substituted",
+    "binaryGlyph": "All RGB channels below128; also retained64/192 diagnostics. Ink bounds, not UIA text rectangles",
+    "translation": "Diagnostic exhaustive integer dx[-3,3],dy[-4,4], per-row clipped binary masks. Original comparison remains unshifted and unchanged; this is NOT an acceptance correction",
+    "classification": "Pixel measurements distinguish placement from outline/color/raster residuals; no blanket noise classification",
+    "decoder": "Pinned pngjs7.0.0/Node24.22.1, readonly PNG data"
+  },
+  "regions": [
+    {
+      "id": "categories",
+      "y": 0,
+      "height": 44,
+      "changedPixels": 3035,
+      "fullImageChangedPixels": 3035
+    },
+    {
+      "id": "conditions",
+      "y": 44,
+      "height": 232,
+      "changedPixels": 7521,
+      "fullImageChangedPixels": 7521
+    },
+    {
+      "id": "splitter",
+      "y": 276,
+      "height": 3,
+      "changedPixels": 0,
+      "fullImageChangedPixels": 0
+    },
+    {
+      "id": "summary",
+      "y": 279,
+      "height": 103,
+      "changedPixels": 1318,
+      "fullImageChangedPixels": 1318
+    },
+    {
+      "id": "modes",
+      "y": 382,
+      "height": 24,
+      "changedPixels": 1675,
+      "fullImageChangedPixels": 1677
+    },
+    {
+      "id": "footer",
+      "y": 406,
+      "height": 40,
+      "changedPixels": 3079,
+      "fullImageChangedPixels": 3079
+    }
+  ],
+  "conditionRows": [
+    {
+      "index": 0,
+      "rowY": 46,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 53,
+        "right": 96,
+        "bottom": 60,
+        "count": 79
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 50,
+        "right": 98,
+        "bottom": 57,
+        "count": 82
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 3,
+        "union": 82
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 48,
+          "right": 18,
+          "bottom": 60,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 47,
+          "right": 20,
+          "bottom": 59,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 1,
+      "rowY": 63,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 70,
+        "right": 70,
+        "bottom": 77,
+        "count": 48
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 67,
+        "right": 72,
+        "bottom": 74,
+        "count": 50
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 2,
+        "union": 50
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 65,
+          "right": 18,
+          "bottom": 77,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 64,
+          "right": 20,
+          "bottom": 76,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 2,
+      "rowY": 80,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 87,
+        "right": 111,
+        "bottom": 92,
+        "count": 100
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 84,
+        "right": 113,
+        "bottom": 89,
+        "count": 102
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 2,
+        "union": 102
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 82,
+          "right": 18,
+          "bottom": 94,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 81,
+          "right": 20,
+          "bottom": 93,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 3,
+      "rowY": 97,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 104,
+        "right": 95,
+        "bottom": 111,
+        "count": 71
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 101,
+        "right": 97,
+        "bottom": 108,
+        "count": 73
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 2,
+        "union": 73
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 99,
+          "right": 18,
+          "bottom": 111,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 98,
+          "right": 20,
+          "bottom": 110,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 4,
+      "rowY": 114,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 121,
+        "right": 126,
+        "bottom": 128,
+        "count": 129
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 118,
+        "right": 128,
+        "bottom": 125,
+        "count": 132
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 3,
+        "union": 132
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 116,
+          "right": 18,
+          "bottom": 128,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 115,
+          "right": 20,
+          "bottom": 127,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 5,
+      "rowY": 131,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 138,
+        "right": 110,
+        "bottom": 145,
+        "count": 98
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 135,
+        "right": 112,
+        "bottom": 142,
+        "count": 101
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 3,
+        "union": 101
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 133,
+          "right": 18,
+          "bottom": 145,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 132,
+          "right": 20,
+          "bottom": 144,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 6,
+      "rowY": 148,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 155,
+        "right": 101,
+        "bottom": 162,
+        "count": 94
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 152,
+        "right": 103,
+        "bottom": 159,
+        "count": 96
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 2,
+        "union": 96
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 150,
+          "right": 18,
+          "bottom": 162,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 149,
+          "right": 20,
+          "bottom": 161,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 7,
+      "rowY": 165,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 25,
+        "y": 172,
+        "right": 70,
+        "bottom": 177,
+        "count": 50
+      },
+      "actualDarkGlyphBounds": {
+        "x": 27,
+        "y": 169,
+        "right": 72,
+        "bottom": 174,
+        "count": 51
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 1,
+        "union": 51
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 167,
+          "right": 18,
+          "bottom": 179,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 166,
+          "right": 20,
+          "bottom": 178,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 8,
+      "rowY": 182,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 186,
+        "right": 172,
+        "bottom": 196,
+        "count": 172
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 183,
+        "right": 174,
+        "bottom": 193,
+        "count": 178
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 6,
+        "union": 178
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 184,
+          "right": 18,
+          "bottom": 196,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 183,
+          "right": 20,
+          "bottom": 195,
+          "count": 50
+        }
+      }
+    },
+    {
+      "index": 9,
+      "rowY": 199,
+      "rowHeight": 17,
+      "referenceDarkGlyphBounds": {
+        "x": 24,
+        "y": 206,
+        "right": 185,
+        "bottom": 213,
+        "count": 166
+      },
+      "actualDarkGlyphBounds": {
+        "x": 26,
+        "y": 203,
+        "right": 187,
+        "bottom": 210,
+        "count": 171
+      },
+      "diagnosticBestIntegerTranslation": {
+        "dx": 2,
+        "dy": -3,
+        "mismatch": 5,
+        "union": 171
+      },
+      "checkbox": {
+        "reference": {
+          "x": 6,
+          "y": 201,
+          "right": 18,
+          "bottom": 213,
+          "count": 48
+        },
+        "actual": {
+          "x": 7,
+          "y": 200,
+          "right": 20,
+          "bottom": 212,
+          "count": 50
+        }
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "conditions.text",
+      "classification": "MEASURED",
+      "detail": "All10rows have equal glyph extents with actual x+2/y-3. At threshold128 after diagnostictranslation all1007reference darkpixels remain and29additionalactualdarkpixels exist(union1036). Nominal font MicrosoftSansSerif11DIP and glyphwidths match; no evidence supports changing font family/size.",
+      "nextPlan": "Keep17DIP row allocation; adjust local checkbox content-line alignment/gap with measured13DIP glyph and text line box. Preserve wrap growth/checked/disabled/focus/key/UIA semantics. No RenderTransform or image shift as acceptance."
+    },
+    {
+      "id": "conditions.checkbox",
+      "classification": "MEASURED",
+      "detail": "Every reference outline darkbbox13x13 x6/y(row+2); actual14x13 x7/y(row+1). This is specific control-template/padding geometry, not font noise.",
+      "nextPlan": "Source-shaped local checkbox bullet13x13 plus measured label gap/vertical centering; require actual enabled/checked/disabled/focus states before broader reuse."
+    },
+    {
+      "id": "modes.disabled",
+      "classification": "MEASURED",
+      "detail": "UIA EnabledFalse bothsides. Legacy mode-label darkpixelcount below128=0; actual120/140. Legacy threshold192 ink startsy388; actual384. Disabled foreground+content alignment differ despite correct state and outer geometry.",
+      "nextPlan": "Local disabled text uses actual system disabled brush/line alignment; do not alter enablement or allbuttons."
+    },
+    {
+      "id": "tabs",
+      "classification": "MEASURED_GEOMETRY_EQUAL_APPEARANCE_DIFFERENT",
+      "detail": "All8TabItem x/y/width/height exactlymatch. 3035fullimage changedpixels remain in44px categoriesregion. Interior darkbbox mostlyactual1pxup on unselectedtabs; selectedtab1pxdown. ClassicWPF tab border/fill geometry differs from captured native theme.",
+      "nextPlan": "Need per-state native tab border/fill and content-alignment evidence; retain natural widths and selected-row semantics.",
+      "interiorInkBounds": [
+        {
+          "index": 0,
+          "roi": {
+            "x": 7,
+            "y": 23,
+            "w": 53,
+            "h": 12
+          },
+          "reference": {
+            "x": 9,
+            "y": 23,
+            "right": 57,
+            "bottom": 33,
+            "count": 54
+          },
+          "actual": {
+            "x": 9,
+            "y": 24,
+            "right": 57,
+            "bottom": 34,
+            "count": 56
+          }
+        },
+        {
+          "index": 1,
+          "roi": {
+            "x": 70,
+            "y": 23,
+            "w": 72,
+            "h": 12
+          },
+          "reference": {
+            "x": 72,
+            "y": 25,
+            "right": 139,
+            "bottom": 33,
+            "count": 102
+          },
+          "actual": {
+            "x": 72,
+            "y": 24,
+            "right": 139,
+            "bottom": 32,
+            "count": 107
+          }
+        },
+        {
+          "index": 2,
+          "roi": {
+            "x": 152,
+            "y": 23,
+            "w": 55,
+            "h": 12
+          },
+          "reference": {
+            "x": 153,
+            "y": 25,
+            "right": 203,
+            "bottom": 33,
+            "count": 74
+          },
+          "actual": {
+            "x": 153,
+            "y": 24,
+            "right": 203,
+            "bottom": 32,
+            "count": 74
+          }
+        },
+        {
+          "index": 3,
+          "roi": {
+            "x": 217,
+            "y": 23,
+            "w": 60,
+            "h": 12
+          },
+          "reference": {
+            "x": 220,
+            "y": 25,
+            "right": 273,
+            "bottom": 33,
+            "count": 64
+          },
+          "actual": {
+            "x": 218,
+            "y": 24,
+            "right": 273,
+            "bottom": 32,
+            "count": 77
+          }
+        },
+        {
+          "index": 4,
+          "roi": {
+            "x": 287,
+            "y": 23,
+            "w": 76,
+            "h": 12
+          },
+          "reference": {
+            "x": 289,
+            "y": 25,
+            "right": 359,
+            "bottom": 33,
+            "count": 84
+          },
+          "actual": {
+            "x": 289,
+            "y": 24,
+            "right": 359,
+            "bottom": 32,
+            "count": 85
+          }
+        },
+        {
+          "index": 5,
+          "roi": {
+            "x": 7,
+            "y": 5,
+            "w": 185,
+            "h": 12
+          },
+          "reference": {
+            "x": 9,
+            "y": 7,
+            "right": 188,
+            "bottom": 16,
+            "count": 187
+          },
+          "actual": {
+            "x": 9,
+            "y": 6,
+            "right": 188,
+            "bottom": 15,
+            "count": 191
+          }
+        },
+        {
+          "index": 6,
+          "roi": {
+            "x": 202,
+            "y": 5,
+            "w": 33,
+            "h": 12
+          },
+          "reference": {
+            "x": 205,
+            "y": 7,
+            "right": 231,
+            "bottom": 15,
+            "count": 44
+          },
+          "actual": {
+            "x": 203,
+            "y": 6,
+            "right": 231,
+            "bottom": 14,
+            "count": 46
+          }
+        },
+        {
+          "index": 7,
+          "roi": {
+            "x": 245,
+            "y": 5,
+            "w": 65,
+            "h": 12
+          },
+          "reference": {
+            "x": 247,
+            "y": 7,
+            "right": 306,
+            "bottom": 16,
+            "count": 77
+          },
+          "actual": {
+            "x": 247,
+            "y": 6,
+            "right": 306,
+            "bottom": 16,
+            "count": 83
+          }
+        }
+      ]
+    },
+    {
+      "id": "summary.border",
+      "classification": "MEASURED",
+      "detail": "103pxsummary outerrect exact.1318changedpixels; entireinterior x2,y281,w556,h99 is RGB-exact(equal0different). Residual is perimeter/inset appearance.",
+      "nextPlan": "Match local native inset border after measuring border RGB/edge widths; no resizing content."
+    },
+    {
+      "id": "footer.buttons",
+      "classification": "MEASURED_APPEARANCE_DIFFERENT_CAUSE_NOT_FULLY_ISOLATED",
+      "detail": "All4outerbuttonrects exact;3079changedfooterpixels. Native corners/border/fill and WPFtemplate differ visibly; interior ink uses different y/disabledshade. Checkbox textoffset cannot be generalized to these buttons.",
+      "nextPlan": "Compare enabledCancel and disabledactions independently with native-themed border/font states; no blanket style change.",
+      "interiorInkBounds": [
+        {
+          "index": 0,
+          "roi": {
+            "x": 12,
+            "y": 417,
+            "w": 67,
+            "h": 17
+          },
+          "reference": {
+            "x": 24,
+            "y": 420,
+            "right": 67,
+            "bottom": 428,
+            "count": 31
+          },
+          "actual": {
+            "x": 22,
+            "y": 421,
+            "right": 67,
+            "bottom": 429,
+            "count": 106
+          }
+        },
+        {
+          "index": 1,
+          "roi": {
+            "x": 270,
+            "y": 417,
+            "w": 67,
+            "h": 17
+          },
+          "reference": {
+            "x": 296,
+            "y": 423,
+            "right": 320,
+            "bottom": 428,
+            "count": 25
+          },
+          "actual": {
+            "x": 286,
+            "y": 421,
+            "right": 320,
+            "bottom": 429,
+            "count": 89
+          }
+        },
+        {
+          "index": 2,
+          "roi": {
+            "x": 353,
+            "y": 417,
+            "w": 67,
+            "h": 17
+          },
+          "reference": {
+            "x": 369,
+            "y": 420,
+            "right": 405,
+            "bottom": 428,
+            "count": 50
+          },
+          "actual": {
+            "x": 367,
+            "y": 421,
+            "right": 404,
+            "bottom": 429,
+            "count": 95
+          }
+        },
+        {
+          "index": 3,
+          "roi": {
+            "x": 436,
+            "y": 417,
+            "w": 112,
+            "h": 17
+          },
+          "reference": {
+            "x": 448,
+            "y": 420,
+            "right": 536,
+            "bottom": 428,
+            "count": 77
+          },
+          "actual": {
+            "x": 446,
+            "y": 421,
+            "right": 536,
+            "bottom": 431,
+            "count": 211
+          }
+        }
+      ]
+    },
+    {
+      "id": "splitter-and-white",
+      "classification": "MEASURED_EQUAL",
+      "detail": "Splitter0changedpixels. Conditions white ROIx350,y46,w206,h228 and summaryinterior both RGB-exact."
+    }
+  ],
+  "sourceState": {
+    "nextProductChanges": "Require rootapproval of measured plan; no150fontnormalization inferred",
+    "sourceSha256": "F15F50851CC00E75D9EF75AD832A53029FBCF4E219E78DCB01CFC44476CBC411",
+    "changesForThisTask": "QA SourcePins utility adds SearchCategoryPanel; no product edits",
+    "panelSha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B",
+    "productFrozen": true
+  },
+  "evidence": [
+    {
+      "sha256": "3FBE46085E01A5B32A35940BFCF757D9842A8987C8915FC076C8CC64B18395D8",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\search-layout-comparison\\report\\reference.png"
+    },
+    {
+      "sha256": "7018B6CD19A3CE58C487815F5C31AF11EC3BDDE53D8512EDAF17BEC7A738D30D",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\search-layout-comparison\\report\\actual.png"
+    },
+    {
+      "sha256": "8BCEFA71B103B9F46BC95629CC03B5471960C81E36A60879707D160E736E343D",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\search-layout-comparison\\report\\comparison.json"
+    },
+    {
+      "sha256": "B8587EE174EB48A0D049C05FAA45E25D080EA1DECD2F476F8B9B5C631CFB301A",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\legacy-search-clean\\inspection\\passport.json"
+    },
+    {
+      "sha256": "E7814AA1B7242BFF06DCD5340462BF5F133EBC0DD19F3E1524497E9D5DC3E8C6",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\search-layout\\passport.json"
+    },
+    {
+      "sha256": "FE2B072BB12A7AC62A1F5D87686C9077F2EE6E9EC0FA5C037F280492BE0C6E1E",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\search-pixel-measure.mjs"
+    },
+    {
+      "sha256": "16985B374CD00FE9B9E5902F67E9A2C31EA8D8EE31E59CECFFD3EB8DA9301343",
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\search-pixel-measure.json"
+    },
+    {
+      "sha256": "F15F50851CC00E75D9EF75AD832A53029FBCF4E219E78DCB01CFC44476CBC411",
+      "path": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\Search\\SourceSearchWindow.cs"
+    },
+    {
+      "sha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B",
+      "path": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\Search\\SearchCategoryPanel.cs"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "Time": "2026-10-26T22:46:10.9858841+03:00",
+  "Reviewer": "Astra low CODE_ONLY",
+  "Results": {
+    "ArchiveV6": "NO_P1_P2",
+    "DiskV4": "NO_P1_P2",
+    "SearchLayout": "NO_P1_P2"
+  },
+  "DiskSourceSha256": "ADD1BAC690DA8ED9509E95D48C4FF0E6CEBE5BCC41ACE22349207BA17B2AE336",
+  "ArchiveSourceSha256": "4C1A347B8A92E01B8E4261FE14BBA72C1860CDCA28B6EBDF67DBE4369BC09A9E",
+  "Observer": "Exact optionalMSAAget_accValueCOMHRESULT withorderedcallchain/UIthread/liveownedform/phase; noKesco/logger/actions; onlyfirstchanceobservation, originalexceptioncontinues; Thread/Unhandledfatal",
+  "OperationalBudget": "16384 after measurednormalcallbackdemand~85/sec; notvisualthreshold or newexceptionclass",
+  "CodecProbes": "Archiveonly4expectedwrong-formatdecoders per2ownedphases max8; Tifferrorsfatal",
+  "RuntimeFollowup": {
+    "Archive": "Actualctor/capture/close exit0 codec8/MSAA460; exactRAMTiff3pages",
+    "WholeDatabaseEffectDiff": "NOT_PROVEN",
+    "FullVisualAcceptance": "OPEN",
+    "Disk": "Actualctor/capture/close exit0 matchedMSAA2544"
+  }
+}

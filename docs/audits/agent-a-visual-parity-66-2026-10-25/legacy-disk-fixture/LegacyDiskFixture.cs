@@ -15,6 +15,10 @@ internal static class LegacyDiskFixture
 {
     private static string evidence;
     private static int failing;
+    private static string phase = "HostPreflight";
+    private static int uiThread, accessibilityObservations, observing;
+    private static Form ownedForm;
+    private static bool preCloseGuardsPassed;
     private static readonly IntPtr Hkcu = new IntPtr(unchecked((int)0x80000001));
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int RegCreateKeyEx(IntPtr key, string subkey, int reserved, string cls,
@@ -34,10 +38,64 @@ internal static class LegacyDiskFixture
     private static void Fail(Exception error)
     {
         if (Interlocked.Exchange(ref failing, 1) != 0) Environment.Exit(79);
-        try { Record("FAILED " + error.GetType().FullName + " HResult=" + error.HResult + "\n" + error.StackTrace); }
+        try
+        {
+            string observed = Environment.StackTrace;
+            bool truncated = observed.Length > 32768;
+            if (truncated) observed = observed.Substring(0, 32768);
+            Record("FAILED " + error.GetType().FullName + " HResult=" + error.HResult +
+                "; phase=" + phase + "; managedThread=" + Thread.CurrentThread.ManagedThreadId +
+                "; targetSite=" + (error.TargetSite == null ? "UNKNOWN_AT_FIRST_CHANCE" : error.TargetSite.ToString()) +
+                "; observedStackTruncated=" + truncated + "\nExceptionStack:\n" + error.StackTrace +
+                "\nObservedThrowStack:\n" + observed);
+        }
         finally { Environment.Exit(78); }
     }
 
+    private static void ObserveFirstChance(Exception error)
+    {
+        // Returning here only lets the original COM callback unwind normally. This does not
+        // catch the exception, supply a Value, or bypass ThreadException/UnhandledException.
+        string stack = Environment.StackTrace;
+        if (error.GetType() != typeof(COMException) || error.HResult != unchecked((int)0x80020003) ||
+            phase != "InitialMessageLoopAfterControlDump" || Thread.CurrentThread.ManagedThreadId != uiThread ||
+            ownedForm == null || ownedForm.IsDisposed || !ownedForm.Visible || !ownedForm.IsHandleCreated ||
+            !MatchesAccessibilityValueStack(stack)) { Fail(error); return; }
+        if (Interlocked.Exchange(ref observing, 1) != 0) { Fail(error); return; }
+        try
+        {
+            int count = Interlocked.Increment(ref accessibilityObservations);
+            if (count > 16384) { Fail(new InvalidOperationException("Accessibility observation budget exceeded")); return; }
+            Record("OBSERVED_OPTIONAL_ACCESSIBILITY_VALUE; count=" + count + "; max=16384; hresult=" + error.HResult +
+                "; phase=" + phase + "; managedThread=" + Thread.CurrentThread.ManagedThreadId +
+                "; originalExceptionContinues=true; callbackOutcomeNotInferred=true" +
+                (count == 1 ? "\nMatchedObservedThrowStack:\n" + stack : ""));
+        }
+        finally { Interlocked.Exchange(ref observing, 0); }
+    }
+
+    private static bool MatchesAccessibilityValueStack(string stack)
+    {
+        if (stack.Length > 32768) return false;
+        // Exact observed getter chain; unknown type/member/COM errors still fail immediately.
+        string[] required = {
+            "Accessibility.IAccessible.get_accValue(",
+            "System.Windows.Forms.AccessibleObject.Accessibility.IAccessible.get_accValue(",
+            "System.Windows.Forms.InternalAccessibleObject.System.Windows.Forms.UnsafeNativeMethods.IAccessibleInternal.get_accValue(",
+            "System.Windows.Forms.UnsafeNativeMethods.PeekMessage(",
+            "System.Windows.Forms.Application.Run(Form "
+        };
+        int position = 0;
+        foreach (string frame in required)
+        {
+            int found = stack.IndexOf(frame, position, StringComparison.Ordinal);
+            if (found < 0) return false;
+            position = found + frame.Length;
+        }
+        foreach (string forbidden in new[] { "Kesco.", "LogModule", "SendMail", ".OnClick(", ".PerformClick(", ".Download(", ".Send(" })
+            if (stack.IndexOf(forbidden, StringComparison.Ordinal) >= 0) return false;
+        return true;
+    }
     private static string Hash(string path)
     { using (var input = File.OpenRead(path)) using (var sha = SHA256.Create())
         return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", ""); }
@@ -78,7 +136,9 @@ internal static class LegacyDiskFixture
         status = RegOverridePredefKey(Hkcu, privateKey);
         if (status != 0) { RegCloseKey(privateKey); Record("RegistryOverrideFailed=" + status); return 6; }
         Record("PrivateProfile=HKCU\\" + qaKey + "; processLocalHKCURedirection=true; retainedForAudit=true");
-        AppDomain.CurrentDomain.FirstChanceException += delegate(object sender, FirstChanceExceptionEventArgs e) { Fail(e.Exception); };
+        uiThread = Thread.CurrentThread.ManagedThreadId;
+        AppDomain.CurrentDomain.FirstChanceException += delegate(object sender, FirstChanceExceptionEventArgs e) { ObserveFirstChance(e.Exception); };
+        AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e) { Fail(e.ExceptionObject as Exception ?? new InvalidOperationException("Nonexception unhandled failure")); };
         Application.ThreadException += delegate(object sender, ThreadExceptionEventArgs e) { Fail(e.Exception); };
         AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e) {
             string path = Path.Combine(folder, new AssemblyName(e.Name).Name + ".dll");
@@ -100,6 +160,7 @@ internal static class LegacyDiskFixture
         AssertDisconnected(environment);
         // Real public initialization: profile options, resources/PersonWord and an empty PrinterList.
         // Never call PrinterList.Load or connect any database/global data provider.
+        phase = "EnvironmentInit";
         environment.GetMethod("Init", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
         AssertDisconnected(environment);
         var sourceType = document.GetType("Kesco.Lib.Win.Document.Components.DocumentSource", true);
@@ -108,24 +169,35 @@ internal static class LegacyDiskFixture
         var sendType = document.GetType("Kesco.Lib.Win.Document.Dialogs.SendType", true);
         var type = document.GetType("Kesco.Lib.Win.Document.Dialogs.SendDocumentsFromArchiveDialog", true);
         // The real constructor itself calls Show(): actual InitializeComponent and Load execute here.
+        phase = "RealConstructorAutoShowAndLoad";
         using (var form = (Form)Activator.CreateInstance(type,
             new object[] { Enum.Parse(sendType, "Disk"), collection, null }))
         using (var deadline = new System.Windows.Forms.Timer())
         {
+            ownedForm = form;
             AssertDiskInitial(form, environment, collection);
             Record("REAL_CTOR_AND_LOAD_COMPLETED_BEFORE_MESSAGE_LOOP; actualConstructorAutoShow=true");
             form.BeginInvoke((Action)delegate {
+                phase = "FirstMessageLoopGuardAndDump";
                 AssertDiskInitial(form, environment, collection);
                 Record("REAL_CTOR_AND_LOAD_COMPLETED; client=" + form.ClientSize + "; font=" + form.Font + "; autoScale=" + form.AutoScaleMode + "; actualWindowDpi=" + GetDpiForWindow(form.Handle));
                 Dump(form, "root");
+                phase = "InitialMessageLoopAfterControlDump";
             });
-            form.FormClosing += delegate { if (form.DialogResult == DialogResult.OK) Fail(new InvalidOperationException("Action-result close forbidden")); };
+            form.FormClosing += delegate {
+                if (form.DialogResult == DialogResult.OK) Fail(new InvalidOperationException("Action-result close forbidden"));
+                AssertDiskInitial(form, environment, collection); preCloseGuardsPassed = true; phase = "OwnedFormClosing";
+            };
             deadline.Interval = 60000;
             deadline.Tick += delegate { deadline.Stop(); Record("OwnedDeadlineClose; noActionInvokedByFixture=true"); form.DialogResult = DialogResult.Cancel; form.Close(); };
             deadline.Start();
+            phase = "EnteringInitialMessageLoop";
             Application.Run(form);
+            phase = "AfterOwnedFormClosed";
             AssertDisconnected(environment);
-            Record("FORM_CLOSED; diagnosticCollectionOnly=true; noDownloadMailCatalogInvokedByFixture=true");
+            if (!preCloseGuardsPassed) Fail(new InvalidOperationException("Owned close guard missing"));
+            Record("FORM_CLOSED; diagnosticCollectionOnly=true; noDownloadMailCatalogInvokedByFixture=true; matchedAccessibilityValueObservations=" + accessibilityObservations + "; observationLimit=16384; finalDisconnected=true; preCloseEmptyGuardsPassed=true");
+            ownedForm = null;
         }
         // Keep both the process-local override and its owned handle through CLR shutdown.
         // Late finalizers cannot regain the original profile; the OS releases both at exit.

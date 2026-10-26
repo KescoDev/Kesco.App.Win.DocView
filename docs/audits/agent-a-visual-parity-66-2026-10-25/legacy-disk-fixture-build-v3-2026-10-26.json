@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "COMPILE_ONLY_NOT_RUN_REVIEW_REQUIRED",
+  "purpose": "Narrow optional MSAA Value first-chance observation",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a",
+  "compileExitCode": 0,
+  "platform": "x86",
+  "primarySources": [
+    "https://learn.microsoft.com/en-us/previous-versions/ms697312(v=vs.85)",
+    "https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/WinAuto/uiauto-msaa.md"
+  ],
+  "sourceLimitation": "Historical Framework reference source inaccessible; exact CLR/framework catch not proven",
+  "policy": {
+    "liveOwnedForm": true,
+    "maximumObservations": 256,
+    "stackCharacterLimit": 32768,
+    "unexpectedFirstChanceAlwaysFail": true,
+    "exactExceptionType": "System.Runtime.InteropServices.COMException",
+    "everyMatchRecorded": true,
+    "hresult": -2147352573,
+    "forbiddenLegacyLoggerMailActionFrames": true,
+    "phase": "InitialMessageLoopAfterControlDump",
+    "orderedGetterAndMessageLoopFrames": true,
+    "returnsFromObserverOnlyNotCatchOrReplacement": true,
+    "sameUiThread": true,
+    "threadExceptionAndUnhandledAlwaysFail": true
+  },
+  "execution": {
+    "legacyCode": false,
+    "gui": false,
+    "sql": false,
+    "registry": false
+  },
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "sha256": "708FB37F49524F74641B4356BF68B6922A20D8A645589E4E15763FD282A6F93E"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\README.md",
+      "sha256": "B499F7E0F4D08AA7F0DFED5B801113ADBCA718ADF16A7808F79F582BF0E73768"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a\\LegacyDiskFixture.exe",
+      "sha256": "0646C4AA75DA429A801D0A1243524FDB1CD299CB97A3C83974F28913777C8247"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a\\LegacyDiskFixture.exe.config",
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a\\Run-LegacyDiskFixture.ps1",
+      "sha256": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a\\legacy-dependencies.sha256",
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v3-b1d8f1bdcc1f41c3bbc5965159c57b7a\\original-embedded.manifest",
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\legacy-disk-v2\\runtime.txt",
+      "sha256": "5552E60554428FB23A6E45FA6F89F2E06461BB5EF39696C99B9C471D90B0CBC6"
+    }
+  ]
+}

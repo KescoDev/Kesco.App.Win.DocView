@@ -1,0 +1,766 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 12268,
+  "ProcessStartedUtc": "2026-10-26T19:38:04.5512643Z",
+  "ProcessName": "LegacyDiskFixture",
+  "WindowHandle": 27591522,
+  "ClientPx": {
+    "Width": 784,
+    "Height": 561
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 50,
+      "Y": 50
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 800,
+      "Height": 600
+    },
+    "X": 50,
+    "Y": 50,
+    "Width": 800,
+    "Height": 600,
+    "Left": 50,
+    "Top": 50,
+    "Right": 850,
+    "Bottom": 650,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-26T19:38:50.3715733Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "sendDocumentsFromArchiveDialog",
+      "Name": "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0444\u0430\u0439\u043B\u043E\u0432",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -8,
+        "Y": -31,
+        "Width": 800,
+        "Height": 600
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "helpButton",
+      "Name": "?",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 755,
+        "Y": 3,
+        "Width": 21,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "tableLayoutPanelMain",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 0,
+        "Width": 784,
+        "Height": 561
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 2,
+      "AutomationId": "flowLayoutPanelTools",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 3,
+        "Width": 778,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 3,
+      "Depth": 3,
+      "AutomationId": "buttonAddDocumentsToSend",
+      "Name": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 3,
+        "Width": 136,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 2,
+      "Depth": 2,
+      "AutomationId": "splitContainerMain",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 30,
+        "Width": 778,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 5,
+      "Depth": 3,
+      "AutomationId": "918668",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 30,
+        "Width": 250,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 6,
+      "Depth": 4,
+      "AutomationId": "selectImagesControl",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 30,
+        "Width": 250,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 7,
+      "Depth": 5,
+      "AutomationId": "tableLayoutPanelDocsAndImages",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 3,
+        "Y": 30,
+        "Width": 250,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 8,
+      "Depth": 6,
+      "AutomationId": "1639492",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 33,
+        "Width": 114,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 9,
+      "Depth": 7,
+      "AutomationId": "2688890",
+      "Name": "\u0421\u043F\u0438\u0441\u043E\u043A \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u043E\u0432",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 9,
+        "Y": 33,
+        "Width": 108,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 8,
+      "Depth": 6,
+      "AutomationId": "treeViewFiles",
+      "Name": "\u0418\u0434\u0451\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0444\u0430\u0439\u043B\u043E\u0432, \u043F\u043E\u0434\u043E\u0436\u0434\u0438\u0442\u0435...",
+      "ClassName": "WindowsForms10.SysTreeView32.app.0.1a0e24_r7_ad1",
+      "ControlType": "Tree",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 7,
+        "Y": 57,
+        "Width": 242,
+        "Height": 497
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 5,
+      "Depth": 3,
+      "AutomationId": "2491412",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 258,
+        "Y": 30,
+        "Width": 523,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 12,
+      "Depth": 4,
+      "AutomationId": "tabControlMain",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysTabControl32.app.0.1a0e24_r7_ad1",
+      "ControlType": "Tab",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 258,
+        "Y": 30,
+        "Width": 523,
+        "Height": 528
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 13,
+      "Depth": 5,
+      "AutomationId": "tabPageSaveToDisk",
+      "Name": "\u0412\u044B\u0433\u0440\u0443\u0437\u043A\u0430",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 262,
+        "Y": 52,
+        "Width": 515,
+        "Height": 502
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 14,
+      "Depth": 6,
+      "AutomationId": "createDownloadControl",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 262,
+        "Y": 52,
+        "Width": 515,
+        "Height": 502
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 15,
+      "Depth": 7,
+      "AutomationId": "tableLayoutPanelDownload",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 262,
+        "Y": 52,
+        "Width": 515,
+        "Height": 502
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "flowLayoutPanelButtonDownload",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 265,
+        "Y": 55,
+        "Width": 509,
+        "Height": 31
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 17,
+      "Depth": 9,
+      "AutomationId": "buttonDownload",
+      "Name": "\u0412\u044B\u0433\u0440\u0443\u0437\u0438\u0442\u044C",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 269,
+        "Y": 59,
+        "Width": 91,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "labelPath",
+      "Name": "\u041F\u0443\u0442\u044C...",
+      "ClassName": "WindowsForms10.Window.0.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 265,
+        "Y": 89,
+        "Width": 94,
+        "Height": 27
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 19,
+      "Depth": 9,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u041F\u0443\u0442\u044C...",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Hyperlink",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 267,
+        "Y": 96,
+        "Width": 34,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "10422322",
+      "Name": "\u041F\u0443\u0442\u044C...",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 90,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 21,
+      "Depth": 9,
+      "AutomationId": "918626",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 90,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 22,
+      "Depth": 10,
+      "AutomationId": "3409884",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 90,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 23,
+      "Depth": 11,
+      "AutomationId": "richTextBoxPath",
+      "Name": "",
+      "ClassName": "WindowsForms10.RichEdit20W.app.0.1a0e24_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 367,
+        "Y": 94,
+        "Width": 409,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "labelReason",
+      "Name": "\u041F\u0440\u0438\u0447\u0438\u043D\u0430:",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 265,
+        "Y": 116,
+        "Width": 94,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "2230048",
+      "Name": "\u041F\u0440\u0438\u0447\u0438\u043D\u0430:",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 117,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 26,
+      "Depth": 9,
+      "AutomationId": "3081256",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 117,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 27,
+      "Depth": 10,
+      "AutomationId": "4916058",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 363,
+        "Y": 117,
+        "Width": 413,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 28,
+      "Depth": 11,
+      "AutomationId": "richTextBoxReason",
+      "Name": "",
+      "ClassName": "WindowsForms10.RichEdit20W.app.0.1a0e24_r7_ad1",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 367,
+        "Y": 121,
+        "Width": 409,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 30,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "labelFiles",
+      "Name": "\u0424\u0430\u0439\u043B\u044B:",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 265,
+        "Y": 143,
+        "Width": 94,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 31,
+      "Parent": 16,
+      "Depth": 8,
+      "AutomationId": "attachmentsCollectionControl",
+      "Name": "\u0424\u0430\u0439\u043B\u044B:",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 362,
+        "Y": 143,
+        "Width": 415,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 32,
+      "Parent": 31,
+      "Depth": 9,
+      "AutomationId": "3539948",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 362,
+        "Y": 143,
+        "Width": 415,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 33,
+      "Parent": 32,
+      "Depth": 10,
+      "AutomationId": "flowLayoutPanelfilesToSend",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 362,
+        "Y": 143,
+        "Width": 415,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 34,
+      "Parent": 13,
+      "Depth": 5,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 260,
+        "Y": 32,
+        "Width": 96,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 35,
+      "Parent": 13,
+      "Depth": 5,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0412\u044B\u0433\u0440\u0443\u0437\u043A\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 356,
+        "Y": 32,
+        "Width": 61,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 36,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 16,
+        "Y": -28,
+        "Width": 768,
+        "Height": 28
+      }
+    },
+    {
+      "Index": 37,
+      "Parent": 36,
+      "Depth": 2,
+      "AutomationId": "MenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 38,
+      "Parent": 37,
+      "Depth": 3,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 39,
+      "Parent": 36,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 645,
+        "Y": -30,
+        "Width": 47,
+        "Height": 30
+      }
+    },
+    {
+      "Index": 40,
+      "Parent": 36,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 692,
+        "Y": -30,
+        "Width": 46,
+        "Height": 30
+      }
+    },
+    {
+      "Index": 41,
+      "Parent": 36,
+      "Depth": 2,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 738,
+        "Y": -30,
+        "Width": 47,
+        "Height": 30
+      }
+    }
+  ]
+}

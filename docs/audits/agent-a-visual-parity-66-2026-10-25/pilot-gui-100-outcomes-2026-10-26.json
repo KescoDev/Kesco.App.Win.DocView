@@ -1,0 +1,151 @@
+{
+  "Time": "2026-10-26T22:44:40.2904890+03:00",
+  "Task": "A66",
+  "Status": "ACTUAL_INITIAL_GUI_100_COMPLETE_PARITY_OPEN",
+  "SessionScale": 100,
+  "TargetDpi": 96,
+  "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1",
+  "RepositoryCaptures": "pilot-captures-100-2026-10-26/index.json",
+  "WpfModes": [
+    {
+      "Mode": "search-host",
+      "Closed": true,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ForbiddenEffects": 0,
+      "DeadlineExpired": false
+    },
+    {
+      "Mode": "disk-host",
+      "Closed": true,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ForbiddenEffects": 0,
+      "DeadlineExpired": false
+    },
+    {
+      "Mode": "email-host",
+      "Closed": true,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ForbiddenEffects": 0,
+      "DeadlineExpired": false
+    },
+    {
+      "Mode": "archive-host-2",
+      "Closed": true,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ForbiddenEffects": 0,
+      "DeadlineExpired": false
+    },
+    {
+      "Mode": "search-layout-host",
+      "Closed": true,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ForbiddenEffects": 0,
+      "DeadlineExpired": false
+    }
+  ],
+  "LegacyModes": [
+    {
+      "Mode": "legacy-search-clean",
+      "Supervisor": {
+        "SchemaVersion": 1,
+        "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+        "NormalAppBaseline": false,
+        "ProcessId": 14848,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "ExitCode": 0,
+        "FixtureSha256": "DE85F64B7BCD7AB07E978A134179E901C1767D9748B73B2C93C8E8E5229F53BB",
+        "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+        "SourceBinaryEquivalence": "UNKNOWN",
+        "CollectionCompleted": true,
+        "RuntimeBaselineAccepted": false,
+        "SearchSaveInvokedBySupervisor": false
+      }
+    },
+    {
+      "Mode": "legacy-disk-v4",
+      "Supervisor": {
+        "SchemaVersion": 1,
+        "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+        "NormalAppBaseline": false,
+        "ProcessId": 15620,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "ExitCode": 0,
+        "FixtureSha256": "D7830B4D60C66C4EEB501EE05A343901ABE3822560FF0B73C682399C68E8733B",
+        "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+        "SourceBinaryEquivalence": "UNKNOWN",
+        "CollectionCompleted": true,
+        "RuntimeBaselineAccepted": false,
+        "DownloadMailCatalogInvokedBySupervisor": false
+      }
+    },
+    {
+      "Mode": "legacy-disk-download-capture",
+      "Supervisor": {
+        "SchemaVersion": 1,
+        "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+        "NormalAppBaseline": false,
+        "ProcessId": 12268,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "ExitCode": 0,
+        "FixtureSha256": "D7830B4D60C66C4EEB501EE05A343901ABE3822560FF0B73C682399C68E8733B",
+        "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+        "SourceBinaryEquivalence": "UNKNOWN",
+        "CollectionCompleted": true,
+        "RuntimeBaselineAccepted": false,
+        "DownloadMailCatalogInvokedBySupervisor": false
+      }
+    },
+    {
+      "Mode": "legacy-archive-v6",
+      "Supervisor": {
+        "SchemaVersion": 1,
+        "Purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+        "NormalAppBaseline": false,
+        "ProcessId": 14712,
+        "TimedOut": false,
+        "DeadlineSeconds": 90,
+        "ExitCode": 0,
+        "FixtureSha256": "8330D494FDE1B4D6C841960564C026B078B3A7D741F23CDDDF7F41A11EF9341F",
+        "LegacySha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+        "SourceBinaryEquivalence": "UNKNOWN",
+        "CollectionCompleted": true,
+        "RuntimeBaselineAccepted": false,
+        "ArchiveSaveInvokedBySupervisor": false
+      }
+    }
+  ],
+  "Search": {
+    "Pixels": "16630changed; notfullpixelPASS",
+    "PostFixEmptyCommands": "Five disabled, Cancel enabled actualUIA",
+    "Keyboard": "LegacyEscapeclosed cleanly; WPFtabcycle/150stillpending",
+    "Layout": "10outerrolesexact0px deviation at560x446"
+  },
+  "Archive": {
+    "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "LayoutFix": "IN_PROGRESS",
+    "ArchiveSaveInvoked": false,
+    "ImageCountBeforeAfter": 176,
+    "DocumentCountBeforeAfter": 165,
+    "FullDatabaseUnchangedClaim": false,
+    "ExpectedPersistentEffect": "actor4activity/settings procedure under validatedteststandownership",
+    "WpfNaturalClientBeforeFix": "342x385",
+    "LegacyNaturalClient": "319x367",
+    "LegacyActualPresave": "separateRAMmodel/bytes3pages exactSHA"
+  },
+  "Disk": {
+    "LegacyTabNavigation": "SelectedIndexChanged calls SelectCurrentDocument; emptySelectedNodenullreturnswithoutnotification; actualDownloadtabcaptured noDownloadaction",
+    "ObservedCompositionGaps": "Initialselectedtab, caption,toolbar,pathentry andemptyeditor differ; fullparityOPEN"
+  },
+  "Email": "ActualWPFemptyviewcaptured; legacyLDAP/Autodiscover/EWSbaselineBLOCKED",
+  "Physical150": "PENDING",
+  "NormalApplicationEntry": "NOT_RUN",
+  "FullA66Acceptance": false
+}
