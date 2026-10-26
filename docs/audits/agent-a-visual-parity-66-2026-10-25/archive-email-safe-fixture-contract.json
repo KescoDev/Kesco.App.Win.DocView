@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "SOURCE_ONLY_NO_EXECUTION",
+  "head": "7b01e906ab6ecdc6b2c677f106e901831707822c",
+  "legacyRoot": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference",
+  "legacyApplicationCommit": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+  "sourceBinaryEquivalence": "UNKNOWN; source calls below do not prove equivalent binary code",
+  "sourcePins": [
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs",
+      "bytes": 47372,
+      "sha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.Designer.cs",
+      "bytes": 16707,
+      "sha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/PersonBlock.cs",
+      "bytes": 20609,
+      "sha256": "5BD6D74603756382CFF0262880384D5A25B84CC0E6C3CB1E4EECE6248C35CB9C",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/DocTypeBlock.cs",
+      "bytes": 9341,
+      "sha256": "22292EC6F0061127637BF9A15B7BD0E3A1EC1658C7BCE3B32FD20FC43CDB6849",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/SettingsDALC.cs",
+      "bytes": 16619,
+      "sha256": "F878BBFF4F97B3549497B3A0B01201300B6ECB759FA2641584691CEB2F492148",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/TemplateClass.cs",
+      "bytes": 972,
+      "sha256": "3C44E1F018B3D7B9C81D4DF792977D8E19FC58284696B5FE59E3BDDE6648DE26",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "bytes": 108926,
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/PrinterList.cs",
+      "bytes": 2170,
+      "sha256": "042576AB884894E103797AAF3C64B848410481957410F6943319E6B54A7F3E2B",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/PersonWord.cs",
+      "bytes": 3168,
+      "sha256": "10A70A064B6AD6428051B4934F0E701135FE842A838B8C39A6EE1BC674A27A7B",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.cs",
+      "bytes": 24987,
+      "sha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.cs",
+      "bytes": 34868,
+      "sha256": "615A6467D21BD13A3FD68F8C6432C0BDCF4C8D22F308A8EF6061EDB586AFD8D3",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.cs",
+      "bytes": 22107,
+      "sha256": "72F1A01B69E28F2FC610D5A86795AD6497D4649DFEE202D9B8F5169FAD280708",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.cs",
+      "bytes": 39064,
+      "sha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/AttachmentsCollectionControl.cs",
+      "bytes": 17161,
+      "sha256": "09C88265BFCC8267D545AF265F600644A586EB4F2023CC2A0BB885A14A7FF354",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/PersonSearchBlock.cs",
+      "bytes": 27431,
+      "sha256": "84BAFEEB1ACBD1696080641901568013A0E7FA44C9E77D21681C8D095156BFE3",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SendFromArchiveDialogImageEditor.cs",
+      "bytes": 2444,
+      "sha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/DocViewImageEditor.cs",
+      "bytes": 22434,
+      "sha256": "DA008BDFD4DD1BB2BE0EC972415CFD94B19F7244AEDFBB2B5DD2F0E74D46BFFC",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs",
+      "bytes": 155016,
+      "sha256": "CB8955652C2158CA6EF2FE3CCE7731F0577C23E52D8EE958D5473ACE0ECBEF42",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.DocumentImageEditor/ImageEditorControlAbstract.cs",
+      "bytes": 6886,
+      "sha256": "F40096BA9298C28DC6BB503317A6F967BCE2258905734501027B3DAE910B2E95",
+      "encoding": "CP1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Components/DocumentsCollection.cs",
+      "bytes": 3646,
+      "sha256": "685ACF9779CBCFEB68CAFD7F8C18DFF3759D44934C4F075BBB944249116A4D9B",
+      "encoding": "CP1251"
+    }
+  ],
+  "sharedRestrictions": {
+    "actualConstructorAndLoadRequired": true,
+    "initializeComponentBypass": false,
+    "sourceOrILPatchAllowed": false,
+    "fakeFormBaselineAllowed": false,
+    "noProgramMainOrReceive": true,
+    "noConnectionGlobalSetupInThisAudit": true,
+    "noSQLRegistryGUIExecution": true,
+    "noOriginalLegacyMutation": true,
+    "noMailPrinterScannerActions": true,
+    "profile": "Future coordinated fixture must retain process-only HKCU override through exit as reviewed Searchv4; no shared profile defaults",
+    "errorBoundary": "Future fixture arms fail-fast before ANY legacy load; source exceptions exit nonzero before logger continuation; this is not a SQL/network sandbox",
+    "lifetime": "Future fixture requires external owned-process hard timeout independent of UI thread"
+  },
+  "archiveSave": {
+    "type": "Kesco.Lib.Win.Document.Dialogs.AddDBDocDialog",
+    "status": "BLOCKED_NO_ZERO_SQL_REAL_FORM_PATH_ESTABLISHED",
+    "realPublicConstructor": "AddDBDocDialog(ServerInfo,TypeSave,DateTime,bool,int,bool,DocumentModel,ImageModel,bool,bool,SaveFaxInfo,int) line94",
+    "constructorChain": [
+      "Full actual InitializeComponent124 constructs PersonBlock atDesigner39 BEFORE main constructor setup",
+      "PersonBlock74-81 real constructor -> DocumentEnvironment.UsedPersonsNames.ToList; no designmode simulation permitted",
+      "UsedPersonsNames2826 -> checkIfUsedPersonsAreLoaded2894; connected state runs BackgroundWorker -> PersonsUsedData.GetPersons/GetPersonsExtended2869/2877; disconnected state returns before data init, so no proven usable collection forToList",
+      "Explicit server avoids GetRandomLocalServer fallback131 but DOES NOT remove other DB calls",
+      "SettingsData.GetSettings151 -> SettingsDALC.GetSettings379 -> GetFirstRow(sp_Настройки, CommandType.StoredProcedure); cannot label this SELECT/read-only from C# alone",
+      "TemplateClass default fresh process is disabled(DocTypeID=-1); reused template can read persons/types",
+      "ImageID>0 branch196 reads DocImageData",
+      "Public ctor118 UpdatePagesCount(im);119 SetAndStartPresaveTask(im); task starts310 and builds copies forSavePart/Selected/All"
+    ],
+    "load": [
+      "DocProperties_Load405 -> PersonWord.GetForm411, UpdateControls412",
+      "PersonWord must be initialized; DocumentEnvironment.Init1734 creates it but does NOT make ArchiveSave data-free",
+      "UpdateControls344 conditionally DoesDocTypeNameExist when docTypeID>0; dateBlock.Load also invokes buttonChange handler perDesigner144"
+    ],
+    "effectfulBoundaries": [
+      "No proof sp_Настройки is read-only: parent-owned metadata/procedure-body audit needed BEFORE any real constructor",
+      "Save path DocImageInsert818/824 +persons846 +SettingsData.SetSaveSettings901 +file update/delete1108/1111",
+      "PersonBlock.AddPerson withbutton path calls PersonsUsedData.UsePerson326; no addingpersons in zero-write diagnostic",
+      "Public TypeSave.None may make presave task returnfalse, but is not a normal saving state and DOES NOT eliminate PersonBlock/settings dependencies"
+    ],
+    "rejectedShortcuts": [
+      "null server causes discovery",
+      "null ImageModel with SaveAll/SavePart may throw and invoke Logger.WriteEx; not safe error suppression",
+      "Calling private ctor still invokes PersonBlock/SettingsData; bypassing public presave does not establish normal baseline",
+      "DesignMode spoof or uninitializedobject/InitializeComponent-only would alter real constructor path",
+      "Patching DALC or private static collections to fake rows is not an accepted baseline"
+    ],
+    "minimalNextStep": "Source/binary scoped call audit + root SELECT-only exact sp_Настройки body and PersonsUsedData command definitions, then explicit reviewed dedicated stand read-only settings fixture if every command is proven nonmutating. Otherwise mark initial ArchiveSave baseline BLOCKED and compare source-only properties; do not launch."
+  },
+  "diskInitial": {
+    "type": "Kesco.Lib.Win.Document.Dialogs.SendDocumentsFromArchiveDialog",
+    "status": "BOUNDED_SOURCE_CANDIDATE_NOT_EXECUTED_NOT_BINARY_CERTIFIED",
+    "mode": "SendType.Disk=2 ONLY; no Email bit",
+    "realConstructorCandidate": "public SendDocumentsFromArchiveDialog(SendType.Disk,new DocumentsCollection(DocumentSource.FreeFolder),folderName:null) line138; collection constructor27 only initializes empty managed collection",
+    "preconditions": [
+      "Fresh isolated process; IsConnectedDocs remains its defaultfalse; no ConnectionString setters or Program.Main",
+      "Reviewed ownHKCU redirect BEFORE any legacy load",
+      "Call existing public DocumentEnvironment.Init() only if source/binary subset audit accepted: creates BackgroundWorker without RunWorkerAsync, PersonWord(resources/culture), own-profile options/PersonParamString, PrinterList(), Layout folder",
+      "PrinterList constructor ONLY creates Hashtable (lines9-12); DO NOT call PrinterList.Load/LoadPrnInfo which enumerate printers and query PrinterOp",
+      "Use genuinely empty collection: zero DB IDs/files, no drag/drop, no documents added"
+    ],
+    "actualConstructorAndLoad": [
+      "Outer instance field54 creates real SendFromArchiveDialogImageEditor -> DocViewImageEditor -> DocumentImageEditorControl -> ImageEditorControlAbstract; no editor substitution",
+      "DocViewImageEditor InitializeComponent69-70 starts real500ms taskTimer; empty ConcurrentQueue means ExecuteTasks112 does not start image tasks; lifetime remains externally bounded",
+      "Private constructor98 creates real SelectImagesControl/PersonSearchBlock and ONLY CreateDownloadControl forDisk; no CreateEmailControl/SetupSenders/EWS initialization on this branch",
+      "Actual InitializeComponent121 +SetupHelp122 +SetDocumentsNotifyDelegates123 +Show124 retained; constructor itself launches GUI and therefore cannot be executed in source-only audit",
+      "WikiPrefix getter958 only accesses URLsData when IsConnectedDocs=true; disconnected initial path avoids lookup; no Help/F1 activation",
+      "Load SetSavedOptions446 uses DocumentEnvironment.Layout and reads/creates options; Init is necessary or Layout getter832 throws; all writes must stay in ownprofile",
+      "Public constructor138 then empty UpdateDocumentsWithDocumentsCollection242 schedules AddTask/continuation; foreach empty ->noAddDoc; accepted/rejected collections empty ->ProcessAcceptionAndRejection no DB work",
+      "Editor.Enabled becomesfalse for empty documents; this is initial EMPTY state only, not populated edit/output proof"
+    ],
+    "close": [
+      "FormClosing CheckEmailStartSend612: createEmailControl null inDisk, no SendStarted path",
+      "FormClosed SaveOptions468 saves size/location/splitter to OWN redirected registry",
+      "Real editor has backgroundtimer; no proof of explicit taskTimer disposal in examined DocViewImageEditor; require emptytaskqueue and ownedprocess exit, do not infer clean reuse in long-lived host"
+    ],
+    "forbiddenActions": [
+      "Download/buttonDownload -> filesystem output +LogDownloadData.Log448",
+      "AddDocuments/SearchLinkedDocuments -> SQL/sendrights; no file/drop/click/recipient edits",
+      "Help/F1 ->browser Process.Start or logger",
+      "PrinterList.Load, server discovery/backgroundworker start, image load/edit/export actions"
+    ],
+    "coverage": "Potential real empty Disk header/common-body baseline, preserving actualctor+Load. Does not establish populated document list/editor fidelity, download behavior, Email mode, normal app entry or physical DPI. First safe run still requires root coordination, code review and pinned dependency/binary audit."
+  },
+  "emailInitial": {
+    "status": "BLOCKED_NO_ZERO_LOOKUP_INITIAL_CONSTRUCTOR_CONTRACT",
+    "reasons": [
+      "CreateEmailControl fieldservice=GetExchangeService line60 reads FullExchangeServerEwsUrl; nonempty constructs ExchangeService with UseDefaultCredentials",
+      "Constructor124 always SetupSenders; useManySenders defaulttrue -> AllAllowedMailBoxes; multiple/zero sender count branch143/144 dereferences main and queries EmpData.GetFullNameByEmail",
+      "Load SetHtmEditorParameters342 -> nonnullservice UserConfiguration.Bind/Load351-357 (EWS network request forsignature), before any Send click",
+      "HTML editor/control may initialize nativeMSHTML; inherited baseline must be captured, not replace with fake editor"
+    ],
+    "effectfulActions": [
+      "Send may call SubstituteEmailAddressAsMain628/666, LogEmailData, EWS Send/SubscribeToStreamingNotifications and FaxOutData.MarkResend850",
+      "No senderlist/privatefield injection, endpoint spoof or blanket exception swallowing allowed"
+    ],
+    "minimalNextStep": "Prefer Disk-only initial reference now. Email needs explicit real mailbox/read-provider/EWS-initialization safety contract from source plus binary subset, or remains BLOCKED; do not enableSMTP or alter originaluser/mail configuration."
+  },
+  "runtime": {
+    "guiLaunched": false,
+    "sqlExecuted": false,
+    "registryTouched": false,
+    "assemblyExecuted": false,
+    "sourceModified": false,
+    "physicalDpi": "NOT_MEASURED",
+    "baselineAccepted": false
+  }
+}

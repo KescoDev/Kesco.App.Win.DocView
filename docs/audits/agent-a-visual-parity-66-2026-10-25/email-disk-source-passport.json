@@ -1,0 +1,5934 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+  "date": "2026-10-25",
+  "pilot": "email-disk",
+  "newSourceHead": "0709fab0544d5fb525ad33e0f20fcd2668095b6b",
+  "legacyReference": {
+    "restoredRoot": "C:/Dev/StandRecovery-2026-10-25/legacy-reference",
+    "applicationCommit": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "librarySource": "Restored gitlink libraries; file SHA256 identifies inspected bytes",
+    "unchangedByThisInventory": true
+  },
+  "measurementContract": {
+    "coordinates": "Unexecuted source expressions/resx values. WinForms may scale at runtime; WPF inputs are DIPs, not measured client rectangles.",
+    "culture": "Base/ru/en/et resources recorded independently; fallback and current culture not resolved",
+    "font": "No explicit Font means inherited/default/runtime value UNKNOWN; no font guessed",
+    "layout": "Statement extraction is not C# evaluation. Branches, inheritance, flow/table layout and runtime mutation require runtime capture.",
+    "binaryResources": "No base64/image payload emitted; file hashes and resource keys retained",
+    "runtimeGeometry": null,
+    "physicalDpi": null,
+    "runtimePass": false
+  },
+  "legacyFiles": [
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.cs",
+      "sha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6",
+      "bytes": 24987,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 693,
+      "explicitAssignments": [
+        {
+          "line": 134,
+          "target": "editor",
+          "property": "Enabled",
+          "expression": "!selectImagesControl.NoSelectedNodes"
+        },
+        {
+          "line": 143,
+          "target": "editor",
+          "property": "Enabled",
+          "expression": "!selectImagesControl.NoSelectedNodes"
+        },
+        {
+          "line": 162,
+          "target": "this",
+          "property": "Size",
+          "expression": "new Size(800, 600)"
+        },
+        {
+          "line": 164,
+          "target": "this.tableLayoutPanelMain",
+          "property": "Name",
+          "expression": "\"tableLayoutPanelMain\""
+        },
+        {
+          "line": 165,
+          "target": "this.tableLayoutPanelMain",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 170,
+          "target": "this.flowLayoutPanelTools",
+          "property": "Name",
+          "expression": "\"flowLayoutPanelTools\""
+        },
+        {
+          "line": 171,
+          "target": "this.flowLayoutPanelTools",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 172,
+          "target": "this.flowLayoutPanelTools",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 192,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "Name",
+          "expression": "\"buttonSaveSelectedImagesWithParameters\""
+        },
+        {
+          "line": 193,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 194,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, basicMarginSize, 0)"
+        },
+        {
+          "line": 195,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "Text",
+          "expression": "resources.GetString(\"Save parameters\")"
+        },
+        {
+          "line": 196,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "Width",
+          "expression": "TextRenderer.MeasureText( buttonSaveSelectedImagesWithParameters.Text, buttonSaveSelectedImagesWithParameters.Font).Width + 20"
+        },
+        {
+          "line": 198,
+          "target": "this.buttonSaveSelectedImagesWithParameters",
+          "property": "Height",
+          "expression": "buttonHeight"
+        },
+        {
+          "line": 203,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "Name",
+          "expression": "\"buttonAddDocumentsToSend\""
+        },
+        {
+          "line": 204,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 205,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, basicMarginSize, 0)"
+        },
+        {
+          "line": 206,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "Text",
+          "expression": "resources.GetString(\"Add documents\")"
+        },
+        {
+          "line": 207,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "Width",
+          "expression": "TextRenderer.MeasureText( buttonAddDocumentsToSend.Text, buttonAddDocumentsToSend.Font).Width + 20"
+        },
+        {
+          "line": 209,
+          "target": "this.buttonAddDocumentsToSend",
+          "property": "Height",
+          "expression": "buttonHeight"
+        },
+        {
+          "line": 215,
+          "target": "this.buttonAddFilesToSend",
+          "property": "Name",
+          "expression": "\"buttonAddFilesToSend\""
+        },
+        {
+          "line": 216,
+          "target": "this.buttonAddFilesToSend",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 217,
+          "target": "this.buttonAddFilesToSend",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, basicMarginSize, 0)"
+        },
+        {
+          "line": 218,
+          "target": "this.buttonAddFilesToSend",
+          "property": "Image",
+          "expression": "new Bitmap(new MemoryStream((byte[])resources.GetObject(\"clip\")))"
+        },
+        {
+          "line": 219,
+          "target": "this.buttonAddFilesToSend",
+          "property": "ImageAlign",
+          "expression": "ContentAlignment.MiddleCenter"
+        },
+        {
+          "line": 220,
+          "target": "this.buttonAddFilesToSend",
+          "property": "Size",
+          "expression": "new Size(buttonHeight, buttonHeight)"
+        },
+        {
+          "line": 225,
+          "target": "this.labelIndication",
+          "property": "Name",
+          "expression": "\"labelIndication\""
+        },
+        {
+          "line": 226,
+          "target": "this.labelIndication",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 227,
+          "target": "this.labelIndication",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 228,
+          "target": "this.labelIndication",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize, 0, 0, 0)"
+        },
+        {
+          "line": 229,
+          "target": "this.labelIndication",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 233,
+          "target": "this.tabControlMain",
+          "property": "Name",
+          "expression": "\"tabControlMain\""
+        },
+        {
+          "line": 234,
+          "target": "this.tabControlMain",
+          "property": "Margin",
+          "expression": "new Padding(0)"
+        },
+        {
+          "line": 235,
+          "target": "this.tabControlMain",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 238,
+          "target": "this.tabPageEditFiles",
+          "property": "Name",
+          "expression": "\"tabPageEditFiles\""
+        },
+        {
+          "line": 240,
+          "target": "this.tabPageEditFiles",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 241,
+          "target": "this.tabPageEditFiles",
+          "property": "Margin",
+          "expression": "new Padding(0)"
+        },
+        {
+          "line": 246,
+          "target": "this.splitContainerMain",
+          "property": "Name",
+          "expression": "\"splitContainerMain\""
+        },
+        {
+          "line": 247,
+          "target": "this.splitContainerMain",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 248,
+          "target": "this.splitContainerMain",
+          "property": "Panel1MinSize",
+          "expression": "75"
+        },
+        {
+          "line": 249,
+          "target": "this.splitContainerMain",
+          "property": "Panel2MinSize",
+          "expression": "75"
+        },
+        {
+          "line": 250,
+          "target": "this.splitContainerMain",
+          "property": "SplitterWidth",
+          "expression": "5"
+        },
+        {
+          "line": 251,
+          "target": "this.splitContainerMain",
+          "property": "FixedPanel",
+          "expression": "FixedPanel.Panel1"
+        },
+        {
+          "line": 254,
+          "target": "this.selectImagesControl",
+          "property": "Name",
+          "expression": "\"selectImagesControl\""
+        },
+        {
+          "line": 255,
+          "target": "this.selectImagesControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 261,
+          "target": "this.editor",
+          "property": "Name",
+          "expression": "\"documentImageEditorControl\""
+        },
+        {
+          "line": 262,
+          "target": "this.editor",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 270,
+          "target": "this.createEmailControl",
+          "property": "Name",
+          "expression": "\"createEmailControl\""
+        },
+        {
+          "line": 271,
+          "target": "this.createEmailControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 277,
+          "target": "this.tabPageSendEmail",
+          "property": "Name",
+          "expression": "\"tabPageSendEmail\""
+        },
+        {
+          "line": 279,
+          "target": "this.tabPageSendEmail",
+          "property": "Name",
+          "expression": "\"tabPageSendEmail\""
+        },
+        {
+          "line": 280,
+          "target": "this.tabPageSendEmail",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 281,
+          "target": "this.tabPageSendEmail",
+          "property": "Margin",
+          "expression": "new Padding(0)"
+        },
+        {
+          "line": 290,
+          "target": "this.createDownloadControl",
+          "property": "Name",
+          "expression": "\"createDownloadControl\""
+        },
+        {
+          "line": 291,
+          "target": "this.createDownloadControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 297,
+          "target": "this.tabPageSaveToDisk",
+          "property": "Name",
+          "expression": "\"tabPageSaveToDisk\""
+        },
+        {
+          "line": 299,
+          "target": "this.tabPageSaveToDisk",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 300,
+          "target": "this.tabPageSaveToDisk",
+          "property": "Margin",
+          "expression": "new Padding(0)"
+        },
+        {
+          "line": 306,
+          "target": "this.helpButton",
+          "property": "Name",
+          "expression": "\"helpButton\""
+        },
+        {
+          "line": 307,
+          "target": "this.helpButton",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Top | AnchorStyles.Right"
+        },
+        {
+          "line": 308,
+          "target": "this.helpButton",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 309,
+          "target": "this.helpButton",
+          "property": "Text",
+          "expression": "\"?\""
+        },
+        {
+          "line": 310,
+          "target": "this.helpButton",
+          "property": "Size",
+          "expression": "new Size(buttonHeight, buttonHeight)"
+        },
+        {
+          "line": 311,
+          "target": "this.helpButton",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleCenter"
+        },
+        {
+          "line": 312,
+          "target": "this.helpButton",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, basicMarginSize, 0)"
+        },
+        {
+          "line": 315,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"sendDocumentsFromArchiveDialog\""
+        },
+        {
+          "line": 324,
+          "target": "this",
+          "property": "Text",
+          "expression": "header"
+        },
+        {
+          "line": 325,
+          "target": "this",
+          "property": "MinimumSize",
+          "expression": "new Size(300, 300)"
+        },
+        {
+          "line": 326,
+          "target": "this",
+          "property": "AutoScaleMode",
+          "expression": "AutoScaleMode.Font"
+        },
+        {
+          "line": 329,
+          "target": "this.helpButton",
+          "property": "Location",
+          "expression": "new Point( this.tableLayoutPanelMain.Right - basicMarginSize - helpButton.Margin.Right - helpButton.Width, flowLayoutPanelTools.Top)"
+        },
+        {
+          "line": 372,
+          "target": "textBox",
+          "property": "Text",
+          "expression": "newText"
+        },
+        {
+          "line": 410,
+          "target": "editor",
+          "property": "Enabled",
+          "expression": "!selectImagesControl.NoSelectedNodes"
+        },
+        {
+          "line": 437,
+          "target": "editor",
+          "property": "Enabled",
+          "expression": "!selectImagesControl.NoSelectedNodes"
+        },
+        {
+          "line": 465,
+          "target": "splitContainerMain",
+          "property": "SplitterDistance",
+          "expression": "settings.LoadIntOption(\"SplitterDistance\", 250)"
+        },
+        {
+          "line": 571,
+          "target": "labelIndication",
+          "property": "Text",
+          "expression": "$\"{resources.GetString(\"Total files\")} {totalFiles}, \" + $\"{resources.GetString(\"total size\")} {DocumentModelItemToSend.GetFileSizeAsString(totalSize)}\""
+        },
+        {
+          "line": 593,
+          "target": "editor",
+          "property": "Enabled",
+          "expression": "!(e.ImageToSend is null)"
+        },
+        {
+          "line": 604,
+          "target": "tabControlMain",
+          "property": "SelectedIndex",
+          "expression": "tabControlMain.Controls.GetChildIndex(tabPageEditFiles)"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 97,
+          "text": "/// <param name=\"sendType\">типа отправки</param>"
+        },
+        {
+          "line": 134,
+          "text": "editor.Enabled = !selectImagesControl.NoSelectedNodes;"
+        },
+        {
+          "line": 143,
+          "text": "editor.Enabled = !selectImagesControl.NoSelectedNodes;"
+        },
+        {
+          "line": 162,
+          "text": "this.Size = new Size(800, 600);//размер при самом первом открытии формы пользователем"
+        },
+        {
+          "line": 164,
+          "text": "this.tableLayoutPanelMain.Name = \"tableLayoutPanelMain\";"
+        },
+        {
+          "line": 165,
+          "text": "this.tableLayoutPanelMain.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 166,
+          "text": "this.tableLayoutPanelMain.Controls.Add(flowLayoutPanelTools, 0, 0);"
+        },
+        {
+          "line": 167,
+          "text": "this.tableLayoutPanelMain.Controls.Add(splitContainerMain, 0, 1);"
+        },
+        {
+          "line": 170,
+          "text": "this.flowLayoutPanelTools.Name = \"flowLayoutPanelTools\";"
+        },
+        {
+          "line": 171,
+          "text": "this.flowLayoutPanelTools.AutoSize = true;"
+        },
+        {
+          "line": 172,
+          "text": "this.flowLayoutPanelTools.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 176,
+          "text": "this.flowLayoutPanelTools.Controls.Add(this.buttonSaveSelectedImagesWithParameters);"
+        },
+        {
+          "line": 179,
+          "text": "this.flowLayoutPanelTools.Controls.Add(this.buttonAddDocumentsToSend);"
+        },
+        {
+          "line": 183,
+          "text": "this.flowLayoutPanelTools.Controls.Add(this.buttonAddFilesToSend);"
+        },
+        {
+          "line": 186,
+          "text": "this.flowLayoutPanelTools.Controls.Add(this.labelIndication);"
+        },
+        {
+          "line": 192,
+          "text": "this.buttonSaveSelectedImagesWithParameters.Name = \"buttonSaveSelectedImagesWithParameters\";"
+        },
+        {
+          "line": 193,
+          "text": "this.buttonSaveSelectedImagesWithParameters.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 194,
+          "text": "this.buttonSaveSelectedImagesWithParameters.Margin = new Padding(0, 0, basicMarginSize, 0);"
+        },
+        {
+          "line": 195,
+          "text": "this.buttonSaveSelectedImagesWithParameters.Text = resources.GetString(\"Save parameters\");"
+        },
+        {
+          "line": 196,
+          "text": "this.buttonSaveSelectedImagesWithParameters.Width = TextRenderer.MeasureText("
+        },
+        {
+          "line": 198,
+          "text": "this.buttonSaveSelectedImagesWithParameters.Height = buttonHeight;"
+        },
+        {
+          "line": 200,
+          "text": "this.toolTip.SetToolTip(buttonSaveSelectedImagesWithParameters, resources.GetString(\"Save send parameters\"));"
+        },
+        {
+          "line": 203,
+          "text": "this.buttonAddDocumentsToSend.Name = \"buttonAddDocumentsToSend\";"
+        },
+        {
+          "line": 204,
+          "text": "this.buttonAddDocumentsToSend.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 205,
+          "text": "this.buttonAddDocumentsToSend.Margin = new Padding(0, 0, basicMarginSize, 0);"
+        },
+        {
+          "line": 206,
+          "text": "this.buttonAddDocumentsToSend.Text = resources.GetString(\"Add documents\");"
+        },
+        {
+          "line": 207,
+          "text": "this.buttonAddDocumentsToSend.Width = TextRenderer.MeasureText("
+        },
+        {
+          "line": 209,
+          "text": "this.buttonAddDocumentsToSend.Height = buttonHeight;"
+        },
+        {
+          "line": 211,
+          "text": "this.toolTip.SetToolTip(buttonAddDocumentsToSend, resources.GetString(\"Add documents from search\"));"
+        },
+        {
+          "line": 215,
+          "text": "this.buttonAddFilesToSend.Name = \"buttonAddFilesToSend\";"
+        },
+        {
+          "line": 216,
+          "text": "this.buttonAddFilesToSend.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 217,
+          "text": "this.buttonAddFilesToSend.Margin = new Padding(0, 0, basicMarginSize, 0);"
+        },
+        {
+          "line": 218,
+          "text": "this.buttonAddFilesToSend.Image = new Bitmap(new MemoryStream((byte[])resources.GetObject(\"clip\")));"
+        },
+        {
+          "line": 219,
+          "text": "this.buttonAddFilesToSend.ImageAlign = ContentAlignment.MiddleCenter;"
+        },
+        {
+          "line": 220,
+          "text": "this.buttonAddFilesToSend.Size = new Size(buttonHeight, buttonHeight);"
+        },
+        {
+          "line": 222,
+          "text": "this.toolTip.SetToolTip(buttonAddFilesToSend, resources.GetString(\"Add files from computer\"));"
+        },
+        {
+          "line": 225,
+          "text": "this.labelIndication.Name = \"labelIndication\";"
+        },
+        {
+          "line": 226,
+          "text": "this.labelIndication.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 227,
+          "text": "this.labelIndication.AutoSize = true;"
+        },
+        {
+          "line": 228,
+          "text": "this.labelIndication.Margin = new Padding(basicMarginSize, 0, 0, 0);"
+        },
+        {
+          "line": 229,
+          "text": "this.labelIndication.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 233,
+          "text": "this.tabControlMain.Name = \"tabControlMain\";"
+        },
+        {
+          "line": 234,
+          "text": "this.tabControlMain.Margin = new Padding(0);"
+        },
+        {
+          "line": 235,
+          "text": "this.tabControlMain.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 238,
+          "text": "this.tabPageEditFiles.Name = \"tabPageEditFiles\";"
+        },
+        {
+          "line": 239,
+          "text": "resources.ApplyResources(this.tabPageEditFiles, \"tabPageEditFiles\");"
+        },
+        {
+          "line": 240,
+          "text": "this.tabPageEditFiles.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 241,
+          "text": "this.tabPageEditFiles.Margin = new Padding(0);"
+        },
+        {
+          "line": 243,
+          "text": "this.tabPageEditFiles.Controls.Add(this.editor);"
+        },
+        {
+          "line": 244,
+          "text": "this.tabControlMain.Controls.Add(tabPageEditFiles);"
+        },
+        {
+          "line": 246,
+          "text": "this.splitContainerMain.Name = \"splitContainerMain\";"
+        },
+        {
+          "line": 247,
+          "text": "this.splitContainerMain.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 248,
+          "text": "this.splitContainerMain.Panel1MinSize = 75;"
+        },
+        {
+          "line": 249,
+          "text": "this.splitContainerMain.Panel2MinSize = 75;"
+        },
+        {
+          "line": 250,
+          "text": "this.splitContainerMain.SplitterWidth = 5;"
+        },
+        {
+          "line": 251,
+          "text": "this.splitContainerMain.FixedPanel = FixedPanel.Panel1;"
+        },
+        {
+          "line": 253,
+          "text": "this.splitContainerMain.Panel1.Controls.Add(this.selectImagesControl);"
+        },
+        {
+          "line": 254,
+          "text": "this.selectImagesControl.Name = \"selectImagesControl\";"
+        },
+        {
+          "line": 255,
+          "text": "this.selectImagesControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 259,
+          "text": "this.splitContainerMain.Panel2.Controls.Add(this.tabControlMain);"
+        },
+        {
+          "line": 261,
+          "text": "this.editor.Name = \"documentImageEditorControl\";"
+        },
+        {
+          "line": 262,
+          "text": "this.editor.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 270,
+          "text": "this.createEmailControl.Name = \"createEmailControl\";"
+        },
+        {
+          "line": 271,
+          "text": "this.createEmailControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 277,
+          "text": "this.tabPageSendEmail.Name = \"tabPageSendEmail\";"
+        },
+        {
+          "line": 278,
+          "text": "resources.ApplyResources(this.tabPageSendEmail, \"tabPageSendEmail\");"
+        },
+        {
+          "line": 279,
+          "text": "this.tabPageSendEmail.Name = \"tabPageSendEmail\";"
+        },
+        {
+          "line": 280,
+          "text": "this.tabPageSendEmail.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 281,
+          "text": "this.tabPageSendEmail.Margin = new Padding(0);"
+        },
+        {
+          "line": 282,
+          "text": "this.tabPageSendEmail.Controls.Add(createEmailControl);"
+        },
+        {
+          "line": 283,
+          "text": "this.tabControlMain.Controls.Add(tabPageSendEmail);"
+        },
+        {
+          "line": 290,
+          "text": "this.createDownloadControl.Name = \"createDownloadControl\";"
+        },
+        {
+          "line": 291,
+          "text": "this.createDownloadControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 297,
+          "text": "this.tabPageSaveToDisk.Name = \"tabPageSaveToDisk\";"
+        },
+        {
+          "line": 298,
+          "text": "resources.ApplyResources(this.tabPageSaveToDisk, \"tabPageSaveToDisk\");"
+        },
+        {
+          "line": 299,
+          "text": "this.tabPageSaveToDisk.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 300,
+          "text": "this.tabPageSaveToDisk.Margin = new Padding(0);"
+        },
+        {
+          "line": 301,
+          "text": "this.tabPageSaveToDisk.Controls.Add(createDownloadControl);"
+        },
+        {
+          "line": 302,
+          "text": "this.tabControlMain.Controls.Add(tabPageSaveToDisk);"
+        },
+        {
+          "line": 306,
+          "text": "this.helpButton.Name = \"helpButton\";"
+        },
+        {
+          "line": 307,
+          "text": "this.helpButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;"
+        },
+        {
+          "line": 308,
+          "text": "this.helpButton.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 309,
+          "text": "this.helpButton.Text = \"?\";"
+        },
+        {
+          "line": 310,
+          "text": "this.helpButton.Size = new Size(buttonHeight, buttonHeight);"
+        },
+        {
+          "line": 311,
+          "text": "this.helpButton.TextAlign = ContentAlignment.MiddleCenter;"
+        },
+        {
+          "line": 312,
+          "text": "this.helpButton.Margin = new Padding(0, 0, basicMarginSize, 0);"
+        },
+        {
+          "line": 313,
+          "text": "this.toolTip.SetToolTip(helpButton, resources.GetString(\"help\"));"
+        },
+        {
+          "line": 315,
+          "text": "this.Name = \"sendDocumentsFromArchiveDialog\";"
+        },
+        {
+          "line": 316,
+          "text": "resources.ApplyResources(this, \"sendDocumentsFromArchiveDialog\");"
+        },
+        {
+          "line": 317,
+          "text": "var header = resources.GetString(\"Send files\");"
+        },
+        {
+          "line": 321,
+          "text": "header += $\" {resources.GetString(\"from the folder\")} \\\"{folderName}\\\"\";"
+        },
+        {
+          "line": 324,
+          "text": "this.Text = header;"
+        },
+        {
+          "line": 325,
+          "text": "this.MinimumSize = new Size(300, 300);"
+        },
+        {
+          "line": 326,
+          "text": "this.AutoScaleMode = AutoScaleMode.Font;"
+        },
+        {
+          "line": 327,
+          "text": "this.Controls.Add(helpButton);"
+        },
+        {
+          "line": 328,
+          "text": "this.Controls.Add(this.tableLayoutPanelMain);"
+        },
+        {
+          "line": 329,
+          "text": "this.helpButton.Location = new Point("
+        },
+        {
+          "line": 349,
+          "text": "var menuCopy = new ToolStripMenuItem() { Text = resources.GetString(\"Copy\") };"
+        },
+        {
+          "line": 360,
+          "text": "var menuPaste = new ToolStripMenuItem() { Text = resources.GetString(\"Paste\") };"
+        },
+        {
+          "line": 372,
+          "text": "textBox.Text = newText;"
+        },
+        {
+          "line": 410,
+          "text": "editor.Enabled = !selectImagesControl.NoSelectedNodes;"
+        },
+        {
+          "line": 437,
+          "text": "editor.Enabled = !selectImagesControl.NoSelectedNodes;"
+        },
+        {
+          "line": 459,
+          "text": "Width = w;"
+        },
+        {
+          "line": 460,
+          "text": "Height = h;"
+        },
+        {
+          "line": 461,
+          "text": "Top = t;"
+        },
+        {
+          "line": 462,
+          "text": "Left = l;"
+        },
+        {
+          "line": 465,
+          "text": "splitContainerMain.SplitterDistance = settings.LoadIntOption(\"SplitterDistance\", 250);"
+        },
+        {
+          "line": 492,
+          "text": "MessageBox.Show(resources.GetString(\"Help is unavailable now\"));"
+        },
+        {
+          "line": 571,
+          "text": "labelIndication.Text ="
+        },
+        {
+          "line": 572,
+          "text": "$\"{resources.GetString(\"Total files\")} {totalFiles}, \" +"
+        },
+        {
+          "line": 573,
+          "text": "$\"{resources.GetString(\"total size\")} {DocumentModelItemToSend.GetFileSizeAsString(totalSize)}\";"
+        },
+        {
+          "line": 579,
+          "text": "toolTip.SetToolTip("
+        },
+        {
+          "line": 581,
+          "text": "$\"{resources.GetString(\"Files size warning\")}{System.Environment.NewLine}\" +"
+        },
+        {
+          "line": 587,
+          "text": "toolTip.SetToolTip(labelIndication, null);"
+        },
+        {
+          "line": 593,
+          "text": "editor.Enabled = !(e.ImageToSend is null);"
+        },
+        {
+          "line": 604,
+          "text": "tabControlMain.SelectedIndex = tabControlMain.Controls.GetChildIndex(tabPageEditFiles);"
+        },
+        {
+          "line": 664,
+          "text": "/// <param name=\"sender\">sender</param>"
+        },
+        {
+          "line": 665,
+          "text": "/// <param name=\"e\">параметры сохранения отправки изображений из Архива</param>"
+        }
+      ],
+      "resourceApplications": [
+        {
+          "line": 239,
+          "target": "this.tabPageEditFiles",
+          "keyPrefix": "tabPageEditFiles"
+        },
+        {
+          "line": 278,
+          "target": "this.tabPageSendEmail",
+          "keyPrefix": "tabPageSendEmail"
+        },
+        {
+          "line": 298,
+          "target": "this.tabPageSaveToDisk",
+          "keyPrefix": "tabPageSaveToDisk"
+        },
+        {
+          "line": 316,
+          "target": "this",
+          "keyPrefix": "sendDocumentsFromArchiveDialog"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.en.resx",
+      "sha256": "4D4AB421D9B899F5E1A6BB695610FE6D60568099A056E0FCD4A64635044DF257",
+      "bytes": 7966,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 178,
+      "resourceEntries": [
+        {
+          "key": "clip",
+          "type": "System.Resources.ResXNullRef, System.Windows.Forms",
+          "value": ""
+        },
+        {
+          "key": "Send files",
+          "type": "",
+          "value": "Send files"
+        },
+        {
+          "key": "from the folder",
+          "type": "",
+          "value": "from the folder"
+        },
+        {
+          "key": "tabPageEditFiles.Text",
+          "type": "",
+          "value": "Edit"
+        },
+        {
+          "key": "tabPageSendEmail.Text",
+          "type": "",
+          "value": "Email"
+        },
+        {
+          "key": "tabPageSaveToDisk.Text",
+          "type": "",
+          "value": "Download"
+        },
+        {
+          "key": "Total files",
+          "type": "",
+          "value": "Total amount files to send"
+        },
+        {
+          "key": "total size",
+          "type": "",
+          "value": "total fites to send size"
+        },
+        {
+          "key": "Files size warning",
+          "type": "",
+          "value": "The size of the attachments exceeded 20MB. Perhaps the letter will not be sent!"
+        },
+        {
+          "key": "Save parameters",
+          "type": "",
+          "value": "Save parameters"
+        },
+        {
+          "key": "Save send parameters",
+          "type": "",
+          "value": "Save the parameters of the files sending out of archive"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Add documents"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Add documents from search"
+        },
+        {
+          "key": "help",
+          "type": "",
+          "value": "Help"
+        },
+        {
+          "key": "Help is unavailable now",
+          "type": "",
+          "value": "Help is unavailable now"
+        },
+        {
+          "key": "Paste",
+          "type": "",
+          "value": "Paste"
+        },
+        {
+          "key": "Copy",
+          "type": "",
+          "value": "Copy"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Add files"
+        },
+        {
+          "key": "Add files from computer",
+          "type": "",
+          "value": "Add files from the computer folders"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.et.resx",
+      "sha256": "1584522AFC11E1CD5C6D44B7D33E752114AB161D842B355EDD5436807C7144BF",
+      "bytes": 8000,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 178,
+      "resourceEntries": [
+        {
+          "key": "clip",
+          "type": "System.Resources.ResXNullRef, System.Windows.Forms",
+          "value": ""
+        },
+        {
+          "key": "Send files",
+          "type": "",
+          "value": "Failide saatmine"
+        },
+        {
+          "key": "from the folder",
+          "type": "",
+          "value": "kaustast"
+        },
+        {
+          "key": "tabPageEditFiles.Text",
+          "type": "",
+          "value": "Muutma"
+        },
+        {
+          "key": "tabPageSendEmail.Text",
+          "type": "",
+          "value": "Saatma"
+        },
+        {
+          "key": "tabPageSaveToDisk.Text",
+          "type": "",
+          "value": "Laadima"
+        },
+        {
+          "key": "Total files",
+          "type": "",
+          "value": "Saadetavate failide arv"
+        },
+        {
+          "key": "total size",
+          "type": "",
+          "value": "Saadetavate failide suurus"
+        },
+        {
+          "key": "Files size warning",
+          "type": "",
+          "value": "Investeeringute suurus ületas 20 MB. Võib-olla kirja ei saadeta!"
+        },
+        {
+          "key": "Save parameters",
+          "type": "",
+          "value": "Säilitage parameetrid"
+        },
+        {
+          "key": "Save send parameters",
+          "type": "",
+          "value": "Salvestage arhiivist välja saadetavate failide parameetrid"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Dokumentide lisamine"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Dokumentide lisamine otsingust"
+        },
+        {
+          "key": "help",
+          "type": "",
+          "value": "Viide"
+        },
+        {
+          "key": "Help is unavailable now",
+          "type": "",
+          "value": "Abi pole praegu saadaval"
+        },
+        {
+          "key": "Paste",
+          "type": "",
+          "value": "Вставить"
+        },
+        {
+          "key": "Copy",
+          "type": "",
+          "value": "Sisestama"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Failide lisamine"
+        },
+        {
+          "key": "Add files from computer",
+          "type": "",
+          "value": "Failide lisamine arvuti kaustadest"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.resx",
+      "sha256": "93F4499053D3E33FA527432BDC0D381507F9BF96A842EF79119E8222608E4E95",
+      "bytes": 8274,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 148,
+      "resourceEntries": [
+        {
+          "key": "sendDocumentsFromArchiveDialog.Localizable",
+          "type": "System.Boolean, mscorlib",
+          "value": "True"
+        },
+        {
+          "key": "sendDocumentsFromArchiveDialog.Icon",
+          "type": "System.Drawing.Icon, System.Drawing",
+          "payloadOmitted": true,
+          "mimetype": "application/x-microsoft.net.object.bytearray.base64",
+          "valueTextCharacters": 1584
+        },
+        {
+          "key": "clip",
+          "type": "System.Resources.ResXFileRef, System.Windows.Forms",
+          "value": "..\\Resources\\clip.bmp;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.ru.resx",
+      "sha256": "9176A525EE07FC46865C6079C701C6ABA2DB0F9C82716BF9D2D133D14BCAFDB6",
+      "bytes": 8324,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 178,
+      "resourceEntries": [
+        {
+          "key": "clip",
+          "type": "System.Resources.ResXNullRef, System.Windows.Forms",
+          "value": ""
+        },
+        {
+          "key": "Send files",
+          "type": "",
+          "value": "Отправка файлов"
+        },
+        {
+          "key": "from the folder",
+          "type": "",
+          "value": "из папки"
+        },
+        {
+          "key": "tabPageEditFiles.Text",
+          "type": "",
+          "value": "Редактирование"
+        },
+        {
+          "key": "tabPageSendEmail.Text",
+          "type": "",
+          "value": "Отправка"
+        },
+        {
+          "key": "tabPageSaveToDisk.Text",
+          "type": "",
+          "value": "Выгрузка"
+        },
+        {
+          "key": "Total files",
+          "type": "",
+          "value": "Всего файлов к отправке"
+        },
+        {
+          "key": "total size",
+          "type": "",
+          "value": "общий размер отправляемого"
+        },
+        {
+          "key": "Files size warning",
+          "type": "",
+          "value": "Размер вложений превысил 20МБ. Возможно, письмо не отправится!"
+        },
+        {
+          "key": "Save parameters",
+          "type": "",
+          "value": "Сохранить параметры"
+        },
+        {
+          "key": "Save send parameters",
+          "type": "",
+          "value": "Сохранить параметры отправки файлов из архива"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Добавить документы"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Добавить документы из поиска"
+        },
+        {
+          "key": "help",
+          "type": "",
+          "value": "Справка"
+        },
+        {
+          "key": "Help is unavailable now",
+          "type": "",
+          "value": "Справка временно недоступна"
+        },
+        {
+          "key": "Paste",
+          "type": "",
+          "value": "Вставить"
+        },
+        {
+          "key": "Copy",
+          "type": "",
+          "value": "Копировать"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Добавить файлы"
+        },
+        {
+          "key": "Add files from computer",
+          "type": "",
+          "value": "Добавить файлы из папок на компьютере"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.cs",
+      "sha256": "615A6467D21BD13A3FD68F8C6432C0BDCF4C8D22F308A8EF6061EDB586AFD8D3",
+      "bytes": 34868,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 1055,
+      "explicitAssignments": [
+        {
+          "line": 148,
+          "target": "sender.EmailAddress",
+          "property": "Name",
+          "expression": "sender.EmailType == DocumentEnvironment.EmailTypeEnum.External ? DocumentEnvironment.EmpData.GetFullNameByEmail(sender.EmailAddress.Address)??string.Empty : mainFIO"
+        },
+        {
+          "line": 175,
+          "target": "this.tableLayoutPanelSendEmail",
+          "property": "Name",
+          "expression": "\"tableLayoutPanelSendEmail\""
+        },
+        {
+          "line": 176,
+          "target": "this.tableLayoutPanelSendEmail",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 195,
+          "target": "this.flowLayoutPanelSendEmail",
+          "property": "Name",
+          "expression": "\"flowLayoutPanelSendEmail\""
+        },
+        {
+          "line": 196,
+          "target": "this.flowLayoutPanelSendEmail",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 197,
+          "target": "this.flowLayoutPanelSendEmail",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 198,
+          "target": "this.flowLayoutPanelSendEmail",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 202,
+          "target": "this.buttonSend",
+          "property": "Name",
+          "expression": "\"buttonSend\""
+        },
+        {
+          "line": 203,
+          "target": "this.buttonSend",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 205,
+          "target": "this.buttonSend",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize)"
+        },
+        {
+          "line": 206,
+          "target": "this.buttonSend",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 208,
+          "target": "this.buttonSend",
+          "property": "Image",
+          "expression": "new Bitmap(resources.GetObject(\"buttonSendImage\") as Image, new Size(16, 16))"
+        },
+        {
+          "line": 210,
+          "target": "this.buttonSend",
+          "property": "AutoSize",
+          "expression": "false"
+        },
+        {
+          "line": 211,
+          "target": "this.buttonSend",
+          "property": "Width",
+          "expression": "buttonSend.Width + buttonSend.Image.Width"
+        },
+        {
+          "line": 215,
+          "target": "this.labelSendIndication",
+          "property": "Name",
+          "expression": "\"labelSendIndication\""
+        },
+        {
+          "line": 216,
+          "target": "this.labelSendIndication",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize)"
+        },
+        {
+          "line": 217,
+          "target": "this.labelSendIndication",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 218,
+          "target": "this.labelSendIndication",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 219,
+          "target": "this.labelSendIndication",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 220,
+          "target": "this.labelSendIndication",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 221,
+          "target": "this.labelSendIndication",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 224,
+          "target": "this.labelSendIndication",
+          "property": "Visible",
+          "expression": "!this.labelSendIndication.Visible"
+        },
+        {
+          "line": 226,
+          "target": "this.labelTo",
+          "property": "Name",
+          "expression": "\"labelTo\""
+        },
+        {
+          "line": 228,
+          "target": "this.labelTo",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 229,
+          "target": "this.labelTo",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize, basicMarginSize, 0, 0)"
+        },
+        {
+          "line": 230,
+          "target": "this.labelTo",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 232,
+          "target": "this.labelTo",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 235,
+          "target": "this.contactControl",
+          "property": "Name",
+          "expression": "\"contactControl\""
+        },
+        {
+          "line": 236,
+          "target": "this.contactControl",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 237,
+          "target": "this.contactControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 238,
+          "target": "this.contactControl",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 249,
+          "target": "this.labelFrom",
+          "property": "Name",
+          "expression": "\"labelFrom\""
+        },
+        {
+          "line": 251,
+          "target": "this.labelFrom",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 253,
+          "target": "this.labelFrom",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 254,
+          "target": "this.labelFrom",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize, basicMarginSize, 0, 0)"
+        },
+        {
+          "line": 255,
+          "target": "this.labelFrom",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 257,
+          "target": "this.comboBoxFrom",
+          "property": "Name",
+          "expression": "\"comboBoxFrom\""
+        },
+        {
+          "line": 258,
+          "target": "this.comboBoxFrom",
+          "property": "Font",
+          "expression": "this.contactControl.Font"
+        },
+        {
+          "line": 259,
+          "target": "this.comboBoxFrom",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Flat"
+        },
+        {
+          "line": 263,
+          "target": "this.comboBoxFrom",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom"
+        },
+        {
+          "line": 264,
+          "target": "this.comboBoxFrom",
+          "property": "Enabled",
+          "expression": "true"
+        },
+        {
+          "line": 265,
+          "target": "this.comboBoxFrom",
+          "property": "Margin",
+          "expression": "new Padding(0, basicMarginSize, 0, basicMarginSize)"
+        },
+        {
+          "line": 272,
+          "target": "this.labelTitle",
+          "property": "Name",
+          "expression": "\"labelTitle\""
+        },
+        {
+          "line": 274,
+          "target": "this.labelTitle",
+          "property": "Name",
+          "expression": "\"labelTitle\""
+        },
+        {
+          "line": 275,
+          "target": "this.labelTitle",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 276,
+          "target": "this.labelTitle",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 277,
+          "target": "this.labelTitle",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize, basicMarginSize, 0, 0)"
+        },
+        {
+          "line": 279,
+          "target": "this.labelTitle",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 281,
+          "target": "this.richTextBoxTitle",
+          "property": "Name",
+          "expression": "\"richTextBoxTitle\""
+        },
+        {
+          "line": 288,
+          "target": "this.titlePanel",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 291,
+          "target": "this.labelAttachments",
+          "property": "Name",
+          "expression": "\"labelAttachments\""
+        },
+        {
+          "line": 293,
+          "target": "this.labelAttachments",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 294,
+          "target": "this.labelAttachments",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 295,
+          "target": "this.labelAttachments",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize, basicMarginSize, 0, 0)"
+        },
+        {
+          "line": 297,
+          "target": "this.labelAttachments",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 301,
+          "target": "this.attachmentsCollectionControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 302,
+          "target": "this.attachmentsCollectionControl",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 303,
+          "target": "this.attachmentsCollectionControl",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 307,
+          "target": "this.emailTextHTMLeditor",
+          "property": "Name",
+          "expression": "\"emailTextHTMLeditor\""
+        },
+        {
+          "line": 309,
+          "target": "this.emailTextHTMLeditor",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 311,
+          "target": "this.emailTextHTMLeditor",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize * 3, basicMarginSize, basicMarginSize * 3, basicMarginSize * 3)"
+        },
+        {
+          "line": 314,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"createEmailControl\""
+        },
+        {
+          "line": 317,
+          "target": "this",
+          "property": "AutoScaleMode",
+          "expression": "AutoScaleMode.Font"
+        },
+        {
+          "line": 920,
+          "target": "this.buttonSend",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 921,
+          "target": "this.comboBoxFrom",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 922,
+          "target": "this.labelTo",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 931,
+          "target": "labelSendIndication",
+          "property": "Text",
+          "expression": "yes ? resources.GetString(\"The emails are being sent\") : string.Empty"
+        },
+        {
+          "line": 952,
+          "target": "labelSendIndication",
+          "property": "Visible",
+          "expression": "true"
+        },
+        {
+          "line": 953,
+          "target": "labelSendIndication",
+          "property": "Text",
+          "expression": "success ? resources.GetString(\"The emails have been sent\") : resources.GetString(\"The emails have not been sent\")"
+        },
+        {
+          "line": 962,
+          "target": "labelSendIndication",
+          "property": "Visible",
+          "expression": "false"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 59,
+          "text": "private readonly Timer toolStripButtonSendIndicationTimer = new Timer() { Interval = 500 };"
+        },
+        {
+          "line": 103,
+          "text": "/// <param name=\"documents\">главная коллекция документов</param>"
+        },
+        {
+          "line": 104,
+          "text": "/// <param name=\"personSearchBlock\">блок поиска и используется для стандартного вычисления базовых высот панелей</param>"
+        },
+        {
+          "line": 105,
+          "text": "/// <param name=\"emptyBackColor\">цвет фона панелей</param>"
+        },
+        {
+          "line": 106,
+          "text": "/// <param name=\"borderPen\">линия для рамок</param>"
+        },
+        {
+          "line": 107,
+          "text": "/// <param name=\"basicMarginSize\">размер отступов</param>"
+        },
+        {
+          "line": 148,
+          "text": "sender.EmailAddress.Name ="
+        },
+        {
+          "line": 175,
+          "text": "this.tableLayoutPanelSendEmail.Name = \"tableLayoutPanelSendEmail\";"
+        },
+        {
+          "line": 176,
+          "text": "this.tableLayoutPanelSendEmail.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 177,
+          "text": "this.tableLayoutPanelSendEmail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));"
+        },
+        {
+          "line": 178,
+          "text": "this.tableLayoutPanelSendEmail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));"
+        },
+        {
+          "line": 179,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.flowLayoutPanelSendEmail, 0, 0);"
+        },
+        {
+          "line": 180,
+          "text": "this.tableLayoutPanelSendEmail.SetColumnSpan(this.flowLayoutPanelSendEmail, 2);"
+        },
+        {
+          "line": 183,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.labelFrom, 0, 1);"
+        },
+        {
+          "line": 184,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.comboBoxFrom, 1, 1);"
+        },
+        {
+          "line": 186,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.labelTo, 0, 2);"
+        },
+        {
+          "line": 187,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.contactControl, 1, 2);"
+        },
+        {
+          "line": 188,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.labelTitle, 0, 3);"
+        },
+        {
+          "line": 189,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.titlePanel, 1, 3);"
+        },
+        {
+          "line": 190,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.labelAttachments, 0, 4);"
+        },
+        {
+          "line": 191,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.attachmentsCollectionControl, 1, 4);"
+        },
+        {
+          "line": 192,
+          "text": "this.tableLayoutPanelSendEmail.Controls.Add(this.emailTextHTMLeditor, 0, 5);"
+        },
+        {
+          "line": 193,
+          "text": "this.tableLayoutPanelSendEmail.SetColumnSpan(this.emailTextHTMLeditor, 2);"
+        },
+        {
+          "line": 195,
+          "text": "this.flowLayoutPanelSendEmail.Name = \"flowLayoutPanelSendEmail\";"
+        },
+        {
+          "line": 196,
+          "text": "this.flowLayoutPanelSendEmail.AutoSize = true;"
+        },
+        {
+          "line": 197,
+          "text": "this.flowLayoutPanelSendEmail.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 198,
+          "text": "this.flowLayoutPanelSendEmail.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 199,
+          "text": "this.flowLayoutPanelSendEmail.Controls.Add(this.buttonSend);"
+        },
+        {
+          "line": 200,
+          "text": "this.flowLayoutPanelSendEmail.Controls.Add(this.labelSendIndication);"
+        },
+        {
+          "line": 202,
+          "text": "this.buttonSend.Name = \"buttonSend\";"
+        },
+        {
+          "line": 203,
+          "text": "this.buttonSend.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 204,
+          "text": "resources.ApplyResources(this.buttonSend, \"buttonSend\");"
+        },
+        {
+          "line": 205,
+          "text": "this.buttonSend.Margin = new Padding(basicMarginSize);"
+        },
+        {
+          "line": 206,
+          "text": "this.buttonSend.AutoSize = true;"
+        },
+        {
+          "line": 208,
+          "text": "this.buttonSend.Image ="
+        },
+        {
+          "line": 209,
+          "text": "new Bitmap(resources.GetObject(\"buttonSendImage\") as Image, new Size(16, 16));"
+        },
+        {
+          "line": 210,
+          "text": "this.buttonSend.AutoSize = false;"
+        },
+        {
+          "line": 211,
+          "text": "this.buttonSend.Width = buttonSend.Width + buttonSend.Image.Width;"
+        },
+        {
+          "line": 213,
+          "text": "new ToolTip().SetToolTip(buttonSend, resources.GetString(\"buttonSend.ToolTipText\"));"
+        },
+        {
+          "line": 215,
+          "text": "this.labelSendIndication.Name = \"labelSendIndication\";"
+        },
+        {
+          "line": 216,
+          "text": "this.labelSendIndication.Margin = new Padding(basicMarginSize);"
+        },
+        {
+          "line": 217,
+          "text": "this.labelSendIndication.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 218,
+          "text": "this.labelSendIndication.Visible = false;"
+        },
+        {
+          "line": 219,
+          "text": "this.labelSendIndication.AutoSize = true;"
+        },
+        {
+          "line": 220,
+          "text": "this.labelSendIndication.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 221,
+          "text": "this.labelSendIndication.Enabled = false;"
+        },
+        {
+          "line": 223,
+          "text": "this.toolStripButtonSendIndicationTimer.Tick += (o, e) =>"
+        },
+        {
+          "line": 224,
+          "text": "this.labelSendIndication.Visible = !this.labelSendIndication.Visible;"
+        },
+        {
+          "line": 226,
+          "text": "this.labelTo.Name = \"labelTo\";"
+        },
+        {
+          "line": 227,
+          "text": "resources.ApplyResources(this.labelTo, \"labelTo\");"
+        },
+        {
+          "line": 228,
+          "text": "this.labelTo.AutoSize = true;"
+        },
+        {
+          "line": 229,
+          "text": "this.labelTo.Margin = new Padding(basicMarginSize, basicMarginSize, 0, 0);"
+        },
+        {
+          "line": 230,
+          "text": "this.labelTo.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 232,
+          "text": "this.labelTo.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 235,
+          "text": "this.contactControl.Name = \"contactControl\";"
+        },
+        {
+          "line": 236,
+          "text": "this.contactControl.AutoSize = true;"
+        },
+        {
+          "line": 237,
+          "text": "this.contactControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 238,
+          "text": "this.contactControl.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 249,
+          "text": "this.labelFrom.Name = \"labelFrom\";"
+        },
+        {
+          "line": 250,
+          "text": "resources.ApplyResources(this.labelFrom, \"labelFrom\");"
+        },
+        {
+          "line": 251,
+          "text": "this.labelFrom.AutoSize = true;"
+        },
+        {
+          "line": 253,
+          "text": "this.labelFrom.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 254,
+          "text": "this.labelFrom.Margin = new Padding(basicMarginSize, basicMarginSize, 0, 0);"
+        },
+        {
+          "line": 255,
+          "text": "this.labelFrom.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 257,
+          "text": "this.comboBoxFrom.Name = \"comboBoxFrom\";"
+        },
+        {
+          "line": 258,
+          "text": "this.comboBoxFrom.Font = this.contactControl.Font;"
+        },
+        {
+          "line": 259,
+          "text": "this.comboBoxFrom.FlatStyle = FlatStyle.Flat;"
+        },
+        {
+          "line": 263,
+          "text": "this.comboBoxFrom.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom;"
+        },
+        {
+          "line": 264,
+          "text": "this.comboBoxFrom.Enabled = true;"
+        },
+        {
+          "line": 265,
+          "text": "this.comboBoxFrom.Margin = new Padding(0, basicMarginSize, 0, basicMarginSize);"
+        },
+        {
+          "line": 272,
+          "text": "this.labelTitle.Name = \"labelTitle\";"
+        },
+        {
+          "line": 273,
+          "text": "resources.ApplyResources(this.labelTitle, \"labelTitle\");"
+        },
+        {
+          "line": 274,
+          "text": "this.labelTitle.Name = \"labelTitle\";"
+        },
+        {
+          "line": 275,
+          "text": "this.labelTitle.AutoSize = true;"
+        },
+        {
+          "line": 276,
+          "text": "this.labelTitle.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 277,
+          "text": "this.labelTitle.Margin = new Padding(basicMarginSize, basicMarginSize, 0, 0);"
+        },
+        {
+          "line": 279,
+          "text": "this.labelTitle.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 281,
+          "text": "this.richTextBoxTitle.Name = \"richTextBoxTitle\";"
+        },
+        {
+          "line": 288,
+          "text": "this.titlePanel.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 291,
+          "text": "this.labelAttachments.Name = \"labelAttachments\";"
+        },
+        {
+          "line": 292,
+          "text": "resources.ApplyResources(this.labelAttachments, \"labelAttachments\");"
+        },
+        {
+          "line": 293,
+          "text": "this.labelAttachments.AutoSize = true;"
+        },
+        {
+          "line": 294,
+          "text": "this.labelAttachments.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 295,
+          "text": "this.labelAttachments.Margin = new Padding(basicMarginSize, basicMarginSize, 0, 0);"
+        },
+        {
+          "line": 297,
+          "text": "this.labelAttachments.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 301,
+          "text": "this.attachmentsCollectionControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 302,
+          "text": "this.attachmentsCollectionControl.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 303,
+          "text": "this.attachmentsCollectionControl.AutoSize = true;"
+        },
+        {
+          "line": 307,
+          "text": "this.emailTextHTMLeditor.Name = \"emailTextHTMLeditor\";"
+        },
+        {
+          "line": 309,
+          "text": "this.emailTextHTMLeditor.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 310,
+          "text": "this.emailTextHTMLeditor.SmoothToolStripPanelEdge();"
+        },
+        {
+          "line": 311,
+          "text": "this.emailTextHTMLeditor.Margin = new Padding(basicMarginSize * 3, basicMarginSize, basicMarginSize * 3, basicMarginSize * 3);"
+        },
+        {
+          "line": 314,
+          "text": "this.Name = \"createEmailControl\";"
+        },
+        {
+          "line": 315,
+          "text": "this.Controls.Add(tableLayoutPanelSendEmail);"
+        },
+        {
+          "line": 317,
+          "text": "this.AutoScaleMode = AutoScaleMode.Font;"
+        },
+        {
+          "line": 551,
+          "text": "var title = richTextBoxTitle.Text;"
+        },
+        {
+          "line": 556,
+          "text": "DocumentEnvironment.StringResources.GetString(\"SendDocumentsFromArchiveDialogNoTitleMessage\"),"
+        },
+        {
+          "line": 557,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Warning\"),"
+        },
+        {
+          "line": 560,
+          "text": "StartPosition = FormStartPosition.CenterParent"
+        },
+        {
+          "line": 586,
+          "text": "DocumentEnvironment.StringResources.GetString(\"SendDocumentsFromArchiveDialogNoRecipientMessage\"),"
+        },
+        {
+          "line": 587,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Warning\"),"
+        },
+        {
+          "line": 590,
+          "text": "StartPosition = FormStartPosition.CenterParent"
+        },
+        {
+          "line": 608,
+          "text": "DocumentEnvironment.StringResources.GetString(\"SendDocumentsFromArchiveDialogNoAttachmentsMessage\"),"
+        },
+        {
+          "line": 609,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Warning\"),"
+        },
+        {
+          "line": 646,
+          "text": "var messageText = string.Format(resources.GetString(\"ImpossibleToUseEmailAddressWarning\"), selectedSender.EmailAddress.Address);"
+        },
+        {
+          "line": 662,
+          "text": "string resultEmailAddress = resources.GetString(\"unknown\");"
+        },
+        {
+          "line": 675,
+          "text": "var messageText = string.Format(resources.GetString(\"ReturnMainEmailAddressManuallyPrompt\"), resultEmailAddress);"
+        },
+        {
+          "line": 708,
+          "text": "$\"{DocumentEnvironment.StringResources.GetString(\"Dialogs_SendFaxDialog_FileAttachError\")}\\n{indexedImage.DocumentName}\","
+        },
+        {
+          "line": 709,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 827,
+          "text": "Error.ErrorShower.OnShowError(this, ex.Message, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 834,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 920,
+          "text": "this.buttonSend.Enabled = able;"
+        },
+        {
+          "line": 921,
+          "text": "this.comboBoxFrom.Enabled = able;"
+        },
+        {
+          "line": 922,
+          "text": "this.labelTo.Enabled = able;"
+        },
+        {
+          "line": 931,
+          "text": "labelSendIndication.Text = yes ? resources.GetString(\"The emails are being sent\") : string.Empty;"
+        },
+        {
+          "line": 936,
+          "text": "toolStripButtonSendIndicationTimer.Start();"
+        },
+        {
+          "line": 940,
+          "text": "toolStripButtonSendIndicationTimer.Stop();"
+        },
+        {
+          "line": 952,
+          "text": "labelSendIndication.Visible = true;"
+        },
+        {
+          "line": 953,
+          "text": "labelSendIndication.Text ="
+        },
+        {
+          "line": 955,
+          "text": "resources.GetString(\"The emails have been sent\") :"
+        },
+        {
+          "line": 956,
+          "text": "resources.GetString(\"The emails have not been sent\");"
+        },
+        {
+          "line": 958,
+          "text": "var toolStripButtonSendIndicationReleaseTimer = new Timer() { Interval = 5000 };"
+        },
+        {
+          "line": 960,
+          "text": "toolStripButtonSendIndicationReleaseTimer.Tick += (o, e) =>"
+        },
+        {
+          "line": 962,
+          "text": "labelSendIndication.Visible = false;"
+        },
+        {
+          "line": 963,
+          "text": "toolStripButtonSendIndicationReleaseTimer.Stop();"
+        },
+        {
+          "line": 964,
+          "text": "toolStripButtonSendIndicationReleaseTimer.Dispose();"
+        },
+        {
+          "line": 967,
+          "text": "toolStripButtonSendIndicationReleaseTimer.Start();"
+        },
+        {
+          "line": 1014,
+          "text": "Error.ErrorShower.OnShowError(this, ex.Message, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 1045,
+          "text": "Error.ErrorShower.OnShowError(this, ex.Message, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        }
+      ],
+      "resourceApplications": [
+        {
+          "line": 204,
+          "target": "this.buttonSend",
+          "keyPrefix": "buttonSend"
+        },
+        {
+          "line": 227,
+          "target": "this.labelTo",
+          "keyPrefix": "labelTo"
+        },
+        {
+          "line": 250,
+          "target": "this.labelFrom",
+          "keyPrefix": "labelFrom"
+        },
+        {
+          "line": 273,
+          "target": "this.labelTitle",
+          "keyPrefix": "labelTitle"
+        },
+        {
+          "line": 292,
+          "target": "this.labelAttachments",
+          "keyPrefix": "labelAttachments"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.en.resx",
+      "sha256": "5939A825CD709B6B162D2455D1D9B32942251632CEF4C73A1178294F2C3759FC",
+      "bytes": 5965,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 138,
+      "resourceEntries": [
+        {
+          "key": "labelFrom.Text",
+          "type": "",
+          "value": "From:"
+        },
+        {
+          "key": "labelTo.Text",
+          "type": "",
+          "value": "To..."
+        },
+        {
+          "key": "labelTitle.Text",
+          "type": "",
+          "value": "Title:"
+        },
+        {
+          "key": "labelAttachments.Text",
+          "type": "",
+          "value": "Attachments:"
+        },
+        {
+          "key": "buttonSend.Text",
+          "type": "",
+          "value": "Send"
+        },
+        {
+          "key": "buttonSend.ToolTipText",
+          "type": "",
+          "value": "Send mail"
+        },
+        {
+          "key": "The emails are being sent",
+          "type": "",
+          "value": "The emails are being sent"
+        },
+        {
+          "key": "The emails have been sent",
+          "type": "",
+          "value": "The emails have been sent"
+        },
+        {
+          "key": "The emails have not been sent",
+          "type": "",
+          "value": "The emails have not been sent"
+        },
+        {
+          "key": "ImpossibleToUseEmailAddressWarning",
+          "type": "",
+          "value": "This sender's email address ({0}) cannot be used. Try using a different address or contact customer support."
+        },
+        {
+          "key": "ReturnMainEmailAddressManuallyPrompt",
+          "type": "",
+          "value": "Attention! The return email address has been changed to {0}. You can return the main return address on the browser's home page in the \"Personal information\" section."
+        },
+        {
+          "key": "unknown",
+          "type": "",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.et.resx",
+      "sha256": "F190192475A519AD5DB8245185639C8AE39A43B46CCB4C0008DC46F5B73D7878",
+      "bytes": 5943,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 138,
+      "resourceEntries": [
+        {
+          "key": "labelFrom.Text",
+          "type": "",
+          "value": "Kellelt:"
+        },
+        {
+          "key": "labelTo.Text",
+          "type": "",
+          "value": "Kes..."
+        },
+        {
+          "key": "labelTitle.Text",
+          "type": "",
+          "value": "Teema:"
+        },
+        {
+          "key": "labelAttachments.Text",
+          "type": "",
+          "value": "Arestimine:"
+        },
+        {
+          "key": "buttonSend.Text",
+          "type": "",
+          "value": "Saada"
+        },
+        {
+          "key": "buttonSend.ToolTipText",
+          "type": "",
+          "value": "Saada post"
+        },
+        {
+          "key": "The emails are being sent",
+          "type": "",
+          "value": "E-kirjad saadetakse"
+        },
+        {
+          "key": "The emails have been sent",
+          "type": "",
+          "value": "E-kirjad on saadetud"
+        },
+        {
+          "key": "The emails have not been sent",
+          "type": "",
+          "value": "E-kirju pole saadetud"
+        },
+        {
+          "key": "ImpossibleToUseEmailAddressWarning",
+          "type": "",
+          "value": "See aadress on EL.saatja kirju ({0}) ei saa kasutada. Proovige kasutada mõnda muud aadressi või pöörduge tugiteenuse poole."
+        },
+        {
+          "key": "ReturnMainEmailAddressManuallyPrompt",
+          "type": "",
+          "value": "Tähelepanu! Tagasiaadress al.mail on muudetud {0}. Peamise tagastusaadressi saate tagastada brauseri põhilehel jaotises\"isiklik teave\"."
+        },
+        {
+          "key": "unknown",
+          "type": "",
+          "value": "tundmatu"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.resx",
+      "sha256": "B42E2956165C62D442CB36F56899570A17D255AE279A56C8E1DD147E4272DD90",
+      "bytes": 31921,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 364,
+      "resourceEntries": [
+        {
+          "key": "buttonSendImage",
+          "type": "System.Drawing.Bitmap, System.Drawing",
+          "payloadOmitted": true,
+          "mimetype": "application/x-microsoft.net.object.bytearray.base64",
+          "valueTextCharacters": 27043
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.ru.resx",
+      "sha256": "14F2C402BBC4CC78E01800B035A4CBF48CBBAD53251FDA24F2420F8B3A9990C5",
+      "bytes": 6323,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 138,
+      "resourceEntries": [
+        {
+          "key": "labelFrom.Text",
+          "type": "",
+          "value": "От:"
+        },
+        {
+          "key": "labelTo.Text",
+          "type": "",
+          "value": "Кому..."
+        },
+        {
+          "key": "labelTitle.Text",
+          "type": "",
+          "value": "Тема:"
+        },
+        {
+          "key": "labelAttachments.Text",
+          "type": "",
+          "value": "Вложения:"
+        },
+        {
+          "key": "buttonSend.Text",
+          "type": "",
+          "value": "Отправить"
+        },
+        {
+          "key": "buttonSend.ToolTipText",
+          "type": "",
+          "value": "Отправить почту"
+        },
+        {
+          "key": "The emails are being sent",
+          "type": "",
+          "value": "Идёт отправка писем"
+        },
+        {
+          "key": "The emails have been sent",
+          "type": "",
+          "value": "Письма были отправлены"
+        },
+        {
+          "key": "The emails have not been sent",
+          "type": "",
+          "value": "Письма не были отправлены"
+        },
+        {
+          "key": "ImpossibleToUseEmailAddressWarning",
+          "type": "",
+          "value": "Данный адрес эл.почты отправителя ({0}) использовать невозможно. Попробуйте использовать другой адрес или обратитесь в службу поддержки."
+        },
+        {
+          "key": "ReturnMainEmailAddressManuallyPrompt",
+          "type": "",
+          "value": "Внимание! Обратный адрес эл.почты был изменён на {0}. Вернуть основной обратный адрес можно на главной странице браузера в разделе \"Личная информация\"."
+        },
+        {
+          "key": "unknown",
+          "type": "",
+          "value": "неизвестный"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.cs",
+      "sha256": "72F1A01B69E28F2FC610D5A86795AD6497D4649DFEE202D9B8F5169FAD280708",
+      "bytes": 22107,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 635,
+      "explicitAssignments": [
+        {
+          "line": 105,
+          "target": "this.tableLayoutPanelDownload",
+          "property": "Name",
+          "expression": "\"tableLayoutPanelDownload\""
+        },
+        {
+          "line": 106,
+          "target": "this.tableLayoutPanelDownload",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 118,
+          "target": "this.flowLayoutPanelButtonDownload",
+          "property": "Name",
+          "expression": "\"flowLayoutPanelButtonDownload\""
+        },
+        {
+          "line": 119,
+          "target": "this.flowLayoutPanelButtonDownload",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 120,
+          "target": "this.flowLayoutPanelButtonDownload",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 121,
+          "target": "this.flowLayoutPanelButtonDownload",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 125,
+          "target": "this.buttonDownload",
+          "property": "Name",
+          "expression": "\"buttonDownload\""
+        },
+        {
+          "line": 126,
+          "target": "this.buttonDownload",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 128,
+          "target": "this.buttonDownload",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize)"
+        },
+        {
+          "line": 129,
+          "target": "this.buttonDownload",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 131,
+          "target": "this.buttonDownload",
+          "property": "Image",
+          "expression": "new Bitmap(resources.GetObject(\"buttonDownloadImage\") as Image, new Size(16, 16))"
+        },
+        {
+          "line": 133,
+          "target": "this.buttonDownload",
+          "property": "AutoSize",
+          "expression": "false"
+        },
+        {
+          "line": 134,
+          "target": "this.buttonDownload",
+          "property": "Width",
+          "expression": "buttonDownload.Width + buttonDownload.Image.Width"
+        },
+        {
+          "line": 138,
+          "target": "this.labelDownloadIndication",
+          "property": "Name",
+          "expression": "\"labelDownloadIndication\""
+        },
+        {
+          "line": 139,
+          "target": "this.labelDownloadIndication",
+          "property": "Margin",
+          "expression": "new Padding(basicMarginSize)"
+        },
+        {
+          "line": 140,
+          "target": "this.labelDownloadIndication",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 141,
+          "target": "this.labelDownloadIndication",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 142,
+          "target": "this.labelDownloadIndication",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 143,
+          "target": "this.labelDownloadIndication",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 144,
+          "target": "this.labelDownloadIndication",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 147,
+          "target": "this.labelDownloadIndication",
+          "property": "Visible",
+          "expression": "!this.labelDownloadIndication.Visible"
+        },
+        {
+          "line": 149,
+          "target": "this.labelPath",
+          "property": "Name",
+          "expression": "\"labelPath\""
+        },
+        {
+          "line": 151,
+          "target": "this.labelPath",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 152,
+          "target": "this.labelPath",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 154,
+          "target": "this.labelPath",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 157,
+          "target": "this.richTextBoxPath",
+          "property": "Name",
+          "expression": "\"richTextBoxPath\""
+        },
+        {
+          "line": 166,
+          "target": "this.pathPanel",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 169,
+          "target": "this.labelReason",
+          "property": "Name",
+          "expression": "\"labelReason\""
+        },
+        {
+          "line": 171,
+          "target": "this.labelReason",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 172,
+          "target": "this.labelReason",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 174,
+          "target": "this.labelReason",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 176,
+          "target": "this.richTextBoxReason",
+          "property": "Name",
+          "expression": "\"richTextBoxReason\""
+        },
+        {
+          "line": 177,
+          "target": "this.richTextBoxReason",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Right"
+        },
+        {
+          "line": 186,
+          "target": "this.reasonPanel",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 189,
+          "target": "this.labelFiles",
+          "property": "Name",
+          "expression": "\"labelFiles\""
+        },
+        {
+          "line": 191,
+          "target": "this.labelFiles",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 192,
+          "target": "this.labelFiles",
+          "property": "Dock",
+          "expression": "DockStyle.Top"
+        },
+        {
+          "line": 194,
+          "target": "this.labelFiles",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 196,
+          "target": "this.attachmentsCollectionControl",
+          "property": "Name",
+          "expression": "\"attachmentsCollectionControl\""
+        },
+        {
+          "line": 199,
+          "target": "this.attachmentsCollectionControl",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 200,
+          "target": "this.attachmentsCollectionControl",
+          "property": "Margin",
+          "expression": "new Padding(0, 0, 0, basicMarginSize)"
+        },
+        {
+          "line": 201,
+          "target": "this.attachmentsCollectionControl",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 205,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"createDownloadControl\""
+        },
+        {
+          "line": 208,
+          "target": "this",
+          "property": "AutoScaleMode",
+          "expression": "AutoScaleMode.Font"
+        },
+        {
+          "line": 256,
+          "target": "richTextBoxPath",
+          "property": "Text",
+          "expression": "openFolderDialog.FileName"
+        },
+        {
+          "line": 527,
+          "target": "this.buttonDownload",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 528,
+          "target": "this.labelPath",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 529,
+          "target": "this.richTextBoxPath",
+          "property": "Enabled",
+          "expression": "able"
+        },
+        {
+          "line": 537,
+          "target": "labelDownloadIndication",
+          "property": "Text",
+          "expression": "yes ? resources.GetString(\"The files are being downloaded\") : string.Empty"
+        },
+        {
+          "line": 560,
+          "target": "labelDownloadIndication",
+          "property": "Visible",
+          "expression": "true"
+        },
+        {
+          "line": 561,
+          "target": "labelDownloadIndication",
+          "property": "Text",
+          "expression": "success ? resources.GetString(\"The files have been downloaded\") : resources.GetString(\"The files have not been downloaded\")"
+        },
+        {
+          "line": 570,
+          "target": "labelDownloadIndication",
+          "property": "Visible",
+          "expression": "false"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 52,
+          "text": "private readonly Timer toolStripButtonDownloadIndicationTimer = new Timer() { Interval = 500 };"
+        },
+        {
+          "line": 79,
+          "text": "/// <param name=\"documents\">главная коллекция документов</param>"
+        },
+        {
+          "line": 80,
+          "text": "/// <param name=\"personSearchBlock\">нужен только для стандартного вычисления базовых высот панелей</param>"
+        },
+        {
+          "line": 81,
+          "text": "/// <param name=\"emptyBackColor\">цвет фона панелей</param>"
+        },
+        {
+          "line": 82,
+          "text": "/// <param name=\"borderPen\">линия для рамок</param>"
+        },
+        {
+          "line": 83,
+          "text": "/// <param name=\"basicMarginSize\">размер отступов</param>"
+        },
+        {
+          "line": 105,
+          "text": "this.tableLayoutPanelDownload.Name = \"tableLayoutPanelDownload\";"
+        },
+        {
+          "line": 106,
+          "text": "this.tableLayoutPanelDownload.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 107,
+          "text": "this.tableLayoutPanelDownload.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));"
+        },
+        {
+          "line": 108,
+          "text": "this.tableLayoutPanelDownload.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));"
+        },
+        {
+          "line": 109,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.flowLayoutPanelButtonDownload, 0, 0);"
+        },
+        {
+          "line": 110,
+          "text": "this.tableLayoutPanelDownload.SetColumnSpan(this.flowLayoutPanelButtonDownload, 2);"
+        },
+        {
+          "line": 111,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.labelPath, 0, 1);"
+        },
+        {
+          "line": 112,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.pathPanel, 1, 1);"
+        },
+        {
+          "line": 113,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.labelReason, 0, 2);"
+        },
+        {
+          "line": 114,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.reasonPanel, 1, 2);"
+        },
+        {
+          "line": 115,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.labelFiles, 0, 3);"
+        },
+        {
+          "line": 116,
+          "text": "this.tableLayoutPanelDownload.Controls.Add(this.attachmentsCollectionControl, 1, 3);"
+        },
+        {
+          "line": 118,
+          "text": "this.flowLayoutPanelButtonDownload.Name = \"flowLayoutPanelButtonDownload\";"
+        },
+        {
+          "line": 119,
+          "text": "this.flowLayoutPanelButtonDownload.AutoSize = true;"
+        },
+        {
+          "line": 120,
+          "text": "this.flowLayoutPanelButtonDownload.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 121,
+          "text": "this.flowLayoutPanelButtonDownload.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 122,
+          "text": "this.flowLayoutPanelButtonDownload.Controls.Add(this.buttonDownload);"
+        },
+        {
+          "line": 123,
+          "text": "this.flowLayoutPanelButtonDownload.Controls.Add(this.labelDownloadIndication);"
+        },
+        {
+          "line": 125,
+          "text": "this.buttonDownload.Name = \"buttonDownload\";"
+        },
+        {
+          "line": 126,
+          "text": "this.buttonDownload.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 127,
+          "text": "resources.ApplyResources(this.buttonDownload, \"buttonDownload\");"
+        },
+        {
+          "line": 128,
+          "text": "this.buttonDownload.Margin = new Padding(basicMarginSize);"
+        },
+        {
+          "line": 129,
+          "text": "this.buttonDownload.AutoSize = true;"
+        },
+        {
+          "line": 131,
+          "text": "this.buttonDownload.Image ="
+        },
+        {
+          "line": 132,
+          "text": "new Bitmap(resources.GetObject(\"buttonDownloadImage\") as Image, new Size(16, 16));"
+        },
+        {
+          "line": 133,
+          "text": "this.buttonDownload.AutoSize = false;"
+        },
+        {
+          "line": 134,
+          "text": "this.buttonDownload.Width = buttonDownload.Width + buttonDownload.Image.Width;"
+        },
+        {
+          "line": 136,
+          "text": "new ToolTip().SetToolTip(buttonDownload, resources.GetString(\"buttonDownload.ToolTipText\"));"
+        },
+        {
+          "line": 138,
+          "text": "this.labelDownloadIndication.Name = \"labelDownloadIndication\";"
+        },
+        {
+          "line": 139,
+          "text": "this.labelDownloadIndication.Margin = new Padding(basicMarginSize);"
+        },
+        {
+          "line": 140,
+          "text": "this.labelDownloadIndication.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 141,
+          "text": "this.labelDownloadIndication.Visible = false;"
+        },
+        {
+          "line": 142,
+          "text": "this.labelDownloadIndication.AutoSize = true;"
+        },
+        {
+          "line": 143,
+          "text": "this.labelDownloadIndication.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 144,
+          "text": "this.labelDownloadIndication.Enabled = false;"
+        },
+        {
+          "line": 146,
+          "text": "this.toolStripButtonDownloadIndicationTimer.Tick += (o, e) =>"
+        },
+        {
+          "line": 147,
+          "text": "this.labelDownloadIndication.Visible = !this.labelDownloadIndication.Visible;"
+        },
+        {
+          "line": 149,
+          "text": "this.labelPath.Name = \"labelPath\";"
+        },
+        {
+          "line": 150,
+          "text": "resources.ApplyResources(this.labelPath, \"labelPath\");"
+        },
+        {
+          "line": 151,
+          "text": "this.labelPath.AutoSize = true;"
+        },
+        {
+          "line": 152,
+          "text": "this.labelPath.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 154,
+          "text": "this.labelPath.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 157,
+          "text": "this.richTextBoxPath.Name = \"richTextBoxPath\";"
+        },
+        {
+          "line": 166,
+          "text": "this.pathPanel.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 169,
+          "text": "this.labelReason.Name = \"labelReason\";"
+        },
+        {
+          "line": 170,
+          "text": "resources.ApplyResources(this.labelReason, \"labelReason\");"
+        },
+        {
+          "line": 171,
+          "text": "this.labelReason.AutoSize = true;"
+        },
+        {
+          "line": 172,
+          "text": "this.labelReason.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 174,
+          "text": "this.labelReason.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 176,
+          "text": "this.richTextBoxReason.Name = \"richTextBoxReason\";"
+        },
+        {
+          "line": 177,
+          "text": "this.richTextBoxReason.Anchor = AnchorStyles.Right;"
+        },
+        {
+          "line": 186,
+          "text": "this.reasonPanel.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 189,
+          "text": "this.labelFiles.Name = \"labelFiles\";"
+        },
+        {
+          "line": 190,
+          "text": "resources.ApplyResources(this.labelFiles, \"labelFiles\");"
+        },
+        {
+          "line": 191,
+          "text": "this.labelFiles.AutoSize = true;"
+        },
+        {
+          "line": 192,
+          "text": "this.labelFiles.Dock = DockStyle.Top;"
+        },
+        {
+          "line": 194,
+          "text": "this.labelFiles.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 196,
+          "text": "this.attachmentsCollectionControl.Name = \"attachmentsCollectionControl\";"
+        },
+        {
+          "line": 199,
+          "text": "this.attachmentsCollectionControl.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 200,
+          "text": "this.attachmentsCollectionControl.Margin = new Padding(0, 0, 0, basicMarginSize);"
+        },
+        {
+          "line": 201,
+          "text": "this.attachmentsCollectionControl.AutoSize = true;"
+        },
+        {
+          "line": 205,
+          "text": "this.Name = \"createDownloadControl\";"
+        },
+        {
+          "line": 206,
+          "text": "this.Controls.Add(tableLayoutPanelDownload);"
+        },
+        {
+          "line": 208,
+          "text": "this.AutoScaleMode = AutoScaleMode.Font;"
+        },
+        {
+          "line": 256,
+          "text": "richTextBoxPath.Text = openFolderDialog.FileName;"
+        },
+        {
+          "line": 294,
+          "text": "string controlText = DocumentEnvironment.StringResources.GetString(\"DocControl_Page_Error1\").TrimEnd('.');"
+        },
+        {
+          "line": 300,
+          "text": "messageText = DocumentEnvironment.StringResources.GetString(\"NoSavePath\");"
+        },
+        {
+          "line": 304,
+          "text": "messageText = resources.GetString(\"CannotWriteToDirectory\");"
+        },
+        {
+          "line": 326,
+          "text": "var messageText = DocumentEnvironment.StringResources.GetString(\"NoDownloadReason\");"
+        },
+        {
+          "line": 327,
+          "text": "var controlText = DocumentEnvironment.StringResources.GetString(\"DocControl_Page_Error1\").TrimEnd('.');"
+        },
+        {
+          "line": 346,
+          "text": "var messageText = resources.GetString(\"There are no files to download. Do you want to select files?\");"
+        },
+        {
+          "line": 347,
+          "text": "var controlText = DocumentEnvironment.StringResources.GetString(\"DocControl_Page_Error1\").TrimEnd('.');"
+        },
+        {
+          "line": 527,
+          "text": "this.buttonDownload.Enabled = able;"
+        },
+        {
+          "line": 528,
+          "text": "this.labelPath.Enabled = able;"
+        },
+        {
+          "line": 529,
+          "text": "this.richTextBoxPath.Enabled = able;"
+        },
+        {
+          "line": 537,
+          "text": "labelDownloadIndication.Text = yes ? resources.GetString(\"The files are being downloaded\") : string.Empty;"
+        },
+        {
+          "line": 542,
+          "text": "toolStripButtonDownloadIndicationTimer.Start();"
+        },
+        {
+          "line": 546,
+          "text": "toolStripButtonDownloadIndicationTimer.Stop();"
+        },
+        {
+          "line": 560,
+          "text": "labelDownloadIndication.Visible = true;"
+        },
+        {
+          "line": 561,
+          "text": "labelDownloadIndication.Text ="
+        },
+        {
+          "line": 563,
+          "text": "resources.GetString(\"The files have been downloaded\") :"
+        },
+        {
+          "line": 564,
+          "text": "resources.GetString(\"The files have not been downloaded\");"
+        },
+        {
+          "line": 566,
+          "text": "var toolStripButtonDownloadIndicationReleaseTimer = new System.Windows.Forms.Timer() { Interval = 5000 };"
+        },
+        {
+          "line": 568,
+          "text": "toolStripButtonDownloadIndicationReleaseTimer.Tick += (o, e) =>"
+        },
+        {
+          "line": 570,
+          "text": "labelDownloadIndication.Visible = false;"
+        },
+        {
+          "line": 571,
+          "text": "toolStripButtonDownloadIndicationReleaseTimer.Stop();"
+        },
+        {
+          "line": 572,
+          "text": "toolStripButtonDownloadIndicationReleaseTimer.Dispose();"
+        },
+        {
+          "line": 575,
+          "text": "toolStripButtonDownloadIndicationReleaseTimer.Start();"
+        },
+        {
+          "line": 617,
+          "text": "$\"{resources.GetString(\"The files have not been downloaded\")}:\" +"
+        },
+        {
+          "line": 619,
+          "text": "var controlText = DocumentEnvironment.StringResources.GetString(\"Warning\");"
+        }
+      ],
+      "resourceApplications": [
+        {
+          "line": 127,
+          "target": "this.buttonDownload",
+          "keyPrefix": "buttonDownload"
+        },
+        {
+          "line": 150,
+          "target": "this.labelPath",
+          "keyPrefix": "labelPath"
+        },
+        {
+          "line": 170,
+          "target": "this.labelReason",
+          "keyPrefix": "labelReason"
+        },
+        {
+          "line": 190,
+          "target": "this.labelFiles",
+          "keyPrefix": "labelFiles"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.en.resx",
+      "sha256": "B958F4578B8F03AF602320624F7771FBAFA8BCCC4BFCDBDB2488FE8065F790F7",
+      "bytes": 5677,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 132,
+      "resourceEntries": [
+        {
+          "key": "buttonDownload.Text",
+          "type": "",
+          "value": "Download files"
+        },
+        {
+          "key": "buttonDownload.ToolTipText",
+          "type": "",
+          "value": "Download files to disk"
+        },
+        {
+          "key": "labelPath.Text",
+          "type": "",
+          "value": "Path..."
+        },
+        {
+          "key": "labelReason.Text",
+          "type": "",
+          "value": "Reason"
+        },
+        {
+          "key": "labelFiles.Text",
+          "type": "",
+          "value": "Files:"
+        },
+        {
+          "key": "The files are being downloaded",
+          "type": "",
+          "value": "The files are being downloaded"
+        },
+        {
+          "key": "The files have been downloaded",
+          "type": "",
+          "value": "The files have been downloaded"
+        },
+        {
+          "key": "The files have not been downloaded",
+          "type": "",
+          "value": "The files have not been downloaded"
+        },
+        {
+          "key": "There are no files to download. Do you want to select files?",
+          "type": "",
+          "value": "There are no files to download. Do you want to select files?"
+        },
+        {
+          "key": "CannotWriteToDirectory",
+          "type": "",
+          "value": "You cannot write files to this directory"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.et.resx",
+      "sha256": "4AC3D961030407EBFAA6BBC9A433693A5BCFB0F5D3F96B03F23785A8FEA90197",
+      "bytes": 5634,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 132,
+      "resourceEntries": [
+        {
+          "key": "labelPath.Text",
+          "type": "",
+          "value": "Tee..."
+        },
+        {
+          "key": "labelReason.Text",
+          "type": "",
+          "value": "Põhjus"
+        },
+        {
+          "key": "labelFiles.Text",
+          "type": "",
+          "value": "Fail:"
+        },
+        {
+          "key": "buttonDownload.Text",
+          "type": "",
+          "value": "Salvestage failid"
+        },
+        {
+          "key": "buttonDownload.ToolTipText",
+          "type": "",
+          "value": "Salvestage failid plaadile"
+        },
+        {
+          "key": "The files are being downloaded",
+          "type": "",
+          "value": "Failide säilitamine toimub"
+        },
+        {
+          "key": "The files have been downloaded",
+          "type": "",
+          "value": "Failid on säilinud"
+        },
+        {
+          "key": "The files have not been downloaded",
+          "type": "",
+          "value": "Faile ei salvestatud"
+        },
+        {
+          "key": "There are no files to download. Do you want to select files?",
+          "type": "",
+          "value": "Faile pole valitud. Kas valida failid?"
+        },
+        {
+          "key": "CannotWriteToDirectory",
+          "type": "",
+          "value": "Sellesse kataloogi ei saa faile kirjutada"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.resx",
+      "sha256": "0E813610571CBC2D5718B7AB56636387E64A45851076930FCA8C8095725B094B",
+      "bytes": 39769,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 438,
+      "resourceEntries": [
+        {
+          "key": "buttonDownloadImage",
+          "type": "System.Drawing.Bitmap, System.Drawing",
+          "payloadOmitted": true,
+          "mimetype": "application/x-microsoft.net.object.bytearray.base64",
+          "valueTextCharacters": 34813
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.ru.resx",
+      "sha256": "2D1314CE874C49E4924DBC6C23169C30DD4AF9AFC20BF01342DA573A845A2E59",
+      "bytes": 5800,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 132,
+      "resourceEntries": [
+        {
+          "key": "labelPath.Text",
+          "type": "",
+          "value": "Путь..."
+        },
+        {
+          "key": "labelReason.Text",
+          "type": "",
+          "value": "Причина:"
+        },
+        {
+          "key": "labelFiles.Text",
+          "type": "",
+          "value": "Файлы:"
+        },
+        {
+          "key": "buttonDownload.Text",
+          "type": "",
+          "value": "Выгрузить"
+        },
+        {
+          "key": "buttonDownload.ToolTipText",
+          "type": "",
+          "value": "Выгрузить файлы на диск"
+        },
+        {
+          "key": "The files are being downloaded",
+          "type": "",
+          "value": "Идёт выгрузка файлов"
+        },
+        {
+          "key": "The files have been downloaded",
+          "type": "",
+          "value": "Файлы были выгружены"
+        },
+        {
+          "key": "The files have not been downloaded",
+          "type": "",
+          "value": "Файлы не были выгружены"
+        },
+        {
+          "key": "There are no files to download. Do you want to select files?",
+          "type": "",
+          "value": "Не выбраны файлы для выгрузки. Выбрать файлы?"
+        },
+        {
+          "key": "CannotWriteToDirectory",
+          "type": "",
+          "value": "Вы не можете сохранять файлы в эту папку"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.cs",
+      "sha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423",
+      "bytes": 39064,
+      "encodingUsed": "cp1251",
+      "status": "SOURCE_ONLY",
+      "lineCount": 1227,
+      "explicitAssignments": [
+        {
+          "line": 260,
+          "target": "treeViewFiles",
+          "property": "Visible",
+          "expression": "true"
+        },
+        {
+          "line": 349,
+          "target": "this.tableLayoutPanelDocsAndImages",
+          "property": "Name",
+          "expression": "\"tableLayoutPanelDocsAndImages\""
+        },
+        {
+          "line": 350,
+          "target": "this.tableLayoutPanelDocsAndImages",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 355,
+          "target": "this.flowLayoutPanelHeader",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 356,
+          "target": "this.flowLayoutPanelHeader",
+          "property": "TabIndex",
+          "expression": "2"
+        },
+        {
+          "line": 360,
+          "target": "this.headerLabel",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 361,
+          "target": "this.headerLabel",
+          "property": "Text",
+          "expression": "resources.GetString(\"List of documents\")"
+        },
+        {
+          "line": 362,
+          "target": "this.headerLabel",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 364,
+          "target": "this.attentionLabel",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 365,
+          "target": "this.attentionLabel",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 366,
+          "target": "this.attentionLabel",
+          "property": "Text",
+          "expression": "resources.GetString(\"Files are being uploaded, please wait...\")"
+        },
+        {
+          "line": 367,
+          "target": "this.attentionLabel",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleCenter"
+        },
+        {
+          "line": 371,
+          "target": "this.treeViewFiles",
+          "property": "Name",
+          "expression": "\"treeViewFiles\""
+        },
+        {
+          "line": 372,
+          "target": "this.treeViewFiles",
+          "property": "TabIndex",
+          "expression": "1"
+        },
+        {
+          "line": 373,
+          "target": "this.treeViewFiles",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 374,
+          "target": "this.treeViewFiles",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 375,
+          "target": "this.treeViewFiles",
+          "property": "BorderStyle",
+          "expression": "BorderStyle.None"
+        },
+        {
+          "line": 394,
+          "target": "this.buttonSortTreeFiles",
+          "property": "Name",
+          "expression": "\"buttonSortTreeFiles\""
+        },
+        {
+          "line": 395,
+          "target": "this.buttonSortTreeFiles",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 396,
+          "target": "this.buttonSortTreeFiles",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 397,
+          "target": "this.buttonSortTreeFiles",
+          "property": "Margin",
+          "expression": "new Padding()"
+        },
+        {
+          "line": 398,
+          "target": "this.buttonSortTreeFiles",
+          "property": "Image",
+          "expression": "new Bitmap(new MemoryStream((byte[])resources.GetObject(\"az\")))"
+        },
+        {
+          "line": 399,
+          "target": "this.buttonSortTreeFiles",
+          "property": "ImageAlign",
+          "expression": "ContentAlignment.MiddleCenter"
+        },
+        {
+          "line": 402,
+          "target": "this.buttonSortTreeFiles",
+          "property": "Size",
+          "expression": "new Size(buttonHeight, buttonHeight)"
+        },
+        {
+          "line": 404,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"selectImagesControl\""
+        },
+        {
+          "line": 406,
+          "target": "this",
+          "property": "AutoScaleMode",
+          "expression": "AutoScaleMode.Font"
+        },
+        {
+          "line": 432,
+          "target": "treeViewFiles",
+          "property": "Visible",
+          "expression": "false)"
+        },
+        {
+          "line": 433,
+          "target": "attentionLabel",
+          "property": "Visible",
+          "expression": "true)"
+        },
+        {
+          "line": 446,
+          "target": "attentionLabel",
+          "property": "Visible",
+          "expression": "false)"
+        },
+        {
+          "line": 447,
+          "target": "treeViewFiles",
+          "property": "Visible",
+          "expression": "true)"
+        },
+        {
+          "line": 472,
+          "target": "buttonSortTreeFiles",
+          "property": "Visible",
+          "expression": "false)"
+        },
+        {
+          "line": 485,
+          "target": "buttonSortTreeFiles",
+          "property": "Visible",
+          "expression": "documents.Count > 1"
+        },
+        {
+          "line": 898,
+          "target": "node",
+          "property": "Text",
+          "expression": "BuildDocNodeText(pd1)"
+        },
+        {
+          "line": 1004,
+          "target": "imageNode",
+          "property": "Text",
+          "expression": "BuildImageNodeText(its)"
+        },
+        {
+          "line": 1042,
+          "target": "docNode",
+          "property": "Text",
+          "expression": "BuildDocNodeText(pd)"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 82,
+          "text": "/// <param name=\"documents\">главная коллекция документов</param>"
+        },
+        {
+          "line": 83,
+          "text": "/// <param name=\"sendType\">тип отправки</param>"
+        },
+        {
+          "line": 84,
+          "text": "/// <param name=\"editor\">контрол редактора</param>"
+        },
+        {
+          "line": 85,
+          "text": "/// <param name=\"emptyBackColor\">цвет фона панелей</param>"
+        },
+        {
+          "line": 86,
+          "text": "/// <param name=\"borderPen\">линия для рамок</param>"
+        },
+        {
+          "line": 87,
+          "text": "/// <param name=\"basicMarginSize\">размер отступов</param>"
+        },
+        {
+          "line": 108,
+          "text": "/// <param name=\"imagesToSendSaveParameters\">перечисление параметров отправки</param>"
+        },
+        {
+          "line": 187,
+          "text": "/// <param name=\"its\"></param>"
+        },
+        {
+          "line": 198,
+          "text": "/// <param name=\"its\"></param>"
+        },
+        {
+          "line": 214,
+          "text": "/// <param name=\"o\"></param>"
+        },
+        {
+          "line": 215,
+          "text": "/// <param name=\"e\">параметры перетаскиваемых документов</param>"
+        },
+        {
+          "line": 241,
+          "text": "/// <param name=\"dcs\"></param>"
+        },
+        {
+          "line": 260,
+          "text": "treeViewFiles.Visible = true;"
+        },
+        {
+          "line": 272,
+          "text": "/// <param name=\"imagesToChange\">коллекция подлежащих преобразованию изображений</param>"
+        },
+        {
+          "line": 273,
+          "text": "/// <param name=\"reportAllProcess\">функция индикации результата преобразования</param>"
+        },
+        {
+          "line": 349,
+          "text": "this.tableLayoutPanelDocsAndImages.Name = \"tableLayoutPanelDocsAndImages\";"
+        },
+        {
+          "line": 350,
+          "text": "this.tableLayoutPanelDocsAndImages.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 351,
+          "text": "this.tableLayoutPanelDocsAndImages.Controls.Add(flowLayoutPanelHeader, 0, 0);"
+        },
+        {
+          "line": 352,
+          "text": "this.tableLayoutPanelDocsAndImages.Controls.Add(attentionLabel, 0, 1);"
+        },
+        {
+          "line": 353,
+          "text": "this.tableLayoutPanelDocsAndImages.Controls.Add(treeViewFiles, 0, 1);"
+        },
+        {
+          "line": 355,
+          "text": "this.flowLayoutPanelHeader.AutoSize = true;"
+        },
+        {
+          "line": 356,
+          "text": "this.flowLayoutPanelHeader.TabIndex = 2;"
+        },
+        {
+          "line": 357,
+          "text": "this.flowLayoutPanelHeader.Controls.Add(headerLabel);"
+        },
+        {
+          "line": 358,
+          "text": "this.flowLayoutPanelHeader.Controls.Add(buttonSortTreeFiles);"
+        },
+        {
+          "line": 360,
+          "text": "this.headerLabel.AutoSize = true;"
+        },
+        {
+          "line": 361,
+          "text": "this.headerLabel.Text = resources.GetString(\"List of documents\");"
+        },
+        {
+          "line": 362,
+          "text": "this.headerLabel.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 364,
+          "text": "this.attentionLabel.Visible = false;"
+        },
+        {
+          "line": 365,
+          "text": "this.attentionLabel.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 366,
+          "text": "this.attentionLabel.Text = resources.GetString(\"Files are being uploaded, please wait...\");"
+        },
+        {
+          "line": 367,
+          "text": "this.attentionLabel.TextAlign = ContentAlignment.MiddleCenter;"
+        },
+        {
+          "line": 371,
+          "text": "this.treeViewFiles.Name = \"treeViewFiles\";"
+        },
+        {
+          "line": 372,
+          "text": "this.treeViewFiles.TabIndex = 1;"
+        },
+        {
+          "line": 373,
+          "text": "this.treeViewFiles.AutoSize = true;"
+        },
+        {
+          "line": 374,
+          "text": "this.treeViewFiles.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 375,
+          "text": "this.treeViewFiles.BorderStyle = BorderStyle.None;"
+        },
+        {
+          "line": 394,
+          "text": "this.buttonSortTreeFiles.Name = \"buttonSortTreeFiles\";"
+        },
+        {
+          "line": 395,
+          "text": "this.buttonSortTreeFiles.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 396,
+          "text": "this.buttonSortTreeFiles.Visible = false;"
+        },
+        {
+          "line": 397,
+          "text": "this.buttonSortTreeFiles.Margin = new Padding();"
+        },
+        {
+          "line": 398,
+          "text": "this.buttonSortTreeFiles.Image = new Bitmap(new MemoryStream((byte[])resources.GetObject(\"az\")));"
+        },
+        {
+          "line": 399,
+          "text": "this.buttonSortTreeFiles.ImageAlign = ContentAlignment.MiddleCenter;"
+        },
+        {
+          "line": 401,
+          "text": "this.toolTip.SetToolTip(buttonSortTreeFiles, resources.GetString(\"Sort Tree By DocNames\"));"
+        },
+        {
+          "line": 402,
+          "text": "this.buttonSortTreeFiles.Size = new Size(buttonHeight, buttonHeight);"
+        },
+        {
+          "line": 404,
+          "text": "this.Name = \"selectImagesControl\";"
+        },
+        {
+          "line": 405,
+          "text": "this.Controls.Add(this.tableLayoutPanelDocsAndImages);"
+        },
+        {
+          "line": 406,
+          "text": "this.AutoScaleMode = AutoScaleMode.Font;"
+        },
+        {
+          "line": 432,
+          "text": "SafeInvoke(treeViewFiles, () => treeViewFiles.Visible = false);"
+        },
+        {
+          "line": 433,
+          "text": "SafeInvoke(attentionLabel, () => attentionLabel.Visible = true);"
+        },
+        {
+          "line": 446,
+          "text": "SafeInvoke(attentionLabel, () => attentionLabel.Visible = false);"
+        },
+        {
+          "line": 447,
+          "text": "SafeInvoke(treeViewFiles, () => treeViewFiles.Visible = true);"
+        },
+        {
+          "line": 472,
+          "text": "SafeInvoke(buttonSortTreeFiles, () => buttonSortTreeFiles.Visible = false);"
+        },
+        {
+          "line": 485,
+          "text": "buttonSortTreeFiles.Visible = documents.Count > 1;"
+        },
+        {
+          "line": 681,
+          "text": "var miRemove = new MenuItem { Text = $\"{resources.GetString(\"Remove from sending\")} {pd.DocumentName}\" };"
+        },
+        {
+          "line": 685,
+          "text": "var miLinkedDocsSearch = new MenuItem { Text = $\"{resources.GetString(\"Look for linked to\")} {pd.DocumentName}\" };"
+        },
+        {
+          "line": 688,
+          "text": "var miCopyDocName = new MenuItem { Text = resources.GetString(\"Copy The Document Name\") };"
+        },
+        {
+          "line": 726,
+          "text": "var miSearch = new MenuItem { Text = resources.GetString(\"Add documents\") };"
+        },
+        {
+          "line": 733,
+          "text": "var miAddFiles = new MenuItem { Text = resources.GetString(\"Add files\") };"
+        },
+        {
+          "line": 898,
+          "text": "node.Text = BuildDocNodeText(pd1);"
+        },
+        {
+          "line": 968,
+          "text": "string.IsNullOrEmpty(chosenPagesAsString) ? \"; \" : $\"; {resources.GetString(\"Pages:\")}{chosenPagesAsString}; \";"
+        },
+        {
+          "line": 978,
+          "text": "var mi = DocumentEnvironment.StringResources.GetString(\"MainImage\");"
+        },
+        {
+          "line": 979,
+          "text": "var name = its.IsNotFromDB ? string.Empty : $\"{its.CreationTime:d} \";"
+        },
+        {
+          "line": 981,
+          "text": "var size = its.GetFileSizeAsString();"
+        },
+        {
+          "line": 1004,
+          "text": "imageNode.Text = BuildImageNodeText(its);"
+        },
+        {
+          "line": 1025,
+          "text": "var size = its.GetFileSizeAsString();"
+        },
+        {
+          "line": 1042,
+          "text": "docNode.Text = BuildDocNodeText(pd);"
+        },
+        {
+          "line": 1109,
+          "text": "var image = e.CollectionItemPropertyChangedEventArgs.CollectionItem;"
+        },
+        {
+          "line": 1173,
+          "text": "Text = BuildDocNodeText(pd),"
+        },
+        {
+          "line": 1221,
+          "text": "var name = fi.Name;"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.en.resx",
+      "sha256": "93BBE5E49270FEFD5EC2218BE50E09BA140603923103BF336CFDE31A7EDA27AB",
+      "bytes": 6912,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 150,
+      "resourceEntries": [
+        {
+          "key": "List of documents",
+          "type": "",
+          "value": "List of documents"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Add documents"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Add documents from search"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Add files"
+        },
+        {
+          "key": "Remove from sending",
+          "type": "",
+          "value": "Remove from sending"
+        },
+        {
+          "key": "Pages:",
+          "type": "",
+          "value": "Pages:"
+        },
+        {
+          "key": "Look for linked to",
+          "type": "",
+          "value": "Look for linked to"
+        },
+        {
+          "key": "Files are being uploaded, please wait...",
+          "type": "",
+          "value": "Files are being uploaded, please wait..."
+        },
+        {
+          "key": "Copy The Document Name",
+          "type": "",
+          "value": "Copy the document name"
+        },
+        {
+          "key": "Sort Tree By DocNames",
+          "type": "",
+          "value": "Sort the documents by name"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.et.resx",
+      "sha256": "47559A068179744FAB330F0652492BCF37B01CA659F2331F8AE56E975E5D4156",
+      "bytes": 6938,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 150,
+      "resourceEntries": [
+        {
+          "key": "List of documents",
+          "type": "",
+          "value": "Dokumentide loetelu"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Dokumentide lisamine"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Dokumentide lisamine otsingust"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Failide lisamine"
+        },
+        {
+          "key": "Remove from sending",
+          "type": "",
+          "value": "Eemalda saatmisest"
+        },
+        {
+          "key": "Pages:",
+          "type": "",
+          "value": "Leheküljed:"
+        },
+        {
+          "key": "Look for linked to",
+          "type": "",
+          "value": "Otsige seotud"
+        },
+        {
+          "key": "Files are being uploaded, please wait...",
+          "type": "",
+          "value": "Failide allalaadimine käib, oodake..."
+        },
+        {
+          "key": "Copy The Document Name",
+          "type": "",
+          "value": "Kopeeri dokumendi nimi"
+        },
+        {
+          "key": "Sort Tree By DocNames",
+          "type": "",
+          "value": "Korraldage dokumendid nime järgi"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.resx",
+      "sha256": "C00D26FCC616518CA30C69D269039F93610F77CE1E219772333639AB6EA054D5",
+      "bytes": 6177,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 124,
+      "resourceEntries": [
+        {
+          "key": "az",
+          "type": "System.Resources.ResXFileRef, System.Windows.Forms",
+          "value": "..\\Resources\\az.bmp;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.ru.resx",
+      "sha256": "7CD468D1BAC571950BF8EC3AB393766ED9AB78104725B390846F2589B0531EB0",
+      "bytes": 7132,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 150,
+      "resourceEntries": [
+        {
+          "key": "List of documents",
+          "type": "",
+          "value": "Список документов"
+        },
+        {
+          "key": "Add documents",
+          "type": "",
+          "value": "Добавить документы"
+        },
+        {
+          "key": "Add documents from search",
+          "type": "",
+          "value": "Добавить документы из поиска"
+        },
+        {
+          "key": "Add files",
+          "type": "",
+          "value": "Добавить файлы"
+        },
+        {
+          "key": "Remove from sending",
+          "type": "",
+          "value": "Удалить из отправки"
+        },
+        {
+          "key": "Pages:",
+          "type": "",
+          "value": "Страницы:"
+        },
+        {
+          "key": "Look for linked to",
+          "type": "",
+          "value": "Искать связанные с"
+        },
+        {
+          "key": "Files are being uploaded, please wait...",
+          "type": "",
+          "value": "Идёт загрузка файлов, подождите..."
+        },
+        {
+          "key": "Copy The Document Name",
+          "type": "",
+          "value": "Копировать название документа"
+        },
+        {
+          "key": "Sort Tree By DocNames",
+          "type": "",
+          "value": "Упорядочить документы по названию"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SendFromArchiveDialogImageEditor.cs",
+      "sha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8",
+      "bytes": 2444,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 67,
+      "explicitAssignments": [],
+      "sourceStatements": [
+        {
+          "line": 17,
+          "text": "/// <param name=\"settings\"></param>"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.cs",
+      "sha256": "6CFFE1A388427DC3A7E33BFF0BAB08923AC581B90916A60CBB07DD8BD2D9DEF7",
+      "bytes": 11177,
+      "encodingUsed": "cp1251",
+      "status": "SOURCE_ONLY",
+      "lineCount": 324,
+      "explicitAssignments": [
+        {
+          "line": 121,
+          "target": "this.mainPanel",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 122,
+          "target": "this.mainPanel",
+          "property": "Margin",
+          "expression": "new(0)"
+        },
+        {
+          "line": 131,
+          "target": "this.tree",
+          "property": "Name",
+          "expression": "\"tree\""
+        },
+        {
+          "line": 132,
+          "target": "this.tree",
+          "property": "Margin",
+          "expression": "new(4)"
+        },
+        {
+          "line": 133,
+          "target": "this.tree",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 164,
+          "target": "this.buttonsPanel",
+          "property": "Name",
+          "expression": "\"buttonsPanel\""
+        },
+        {
+          "line": 165,
+          "target": "this.buttonsPanel",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 166,
+          "target": "this.buttonsPanel",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 167,
+          "target": "this.buttonsPanel",
+          "property": "Margin",
+          "expression": "new(0)"
+        },
+        {
+          "line": 174,
+          "target": "this.buttonCancel",
+          "property": "Name",
+          "expression": "\"buttonCancel\""
+        },
+        {
+          "line": 176,
+          "target": "this.buttonCancel",
+          "property": "Location",
+          "expression": "new(buttonsPanel.Width - buttonCancel.Width, 0)"
+        },
+        {
+          "line": 177,
+          "target": "this.buttonCancel",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Right | AnchorStyles.Bottom"
+        },
+        {
+          "line": 178,
+          "target": "this.buttonCancel",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 180,
+          "target": "this.buttonCancel",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 186,
+          "target": "this.buttonOK",
+          "property": "Name",
+          "expression": "\"buttonOK\""
+        },
+        {
+          "line": 187,
+          "target": "this.buttonOK",
+          "property": "Text",
+          "expression": "\"OK\""
+        },
+        {
+          "line": 188,
+          "target": "this.buttonOK",
+          "property": "Location",
+          "expression": "new System.Drawing.Point(buttonCancel.Location.X - buttonOK.Width, 0)"
+        },
+        {
+          "line": 189,
+          "target": "this.buttonOK",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Right | AnchorStyles.Bottom"
+        },
+        {
+          "line": 190,
+          "target": "this.buttonOK",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 192,
+          "target": "this.buttonOK",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 197,
+          "target": "this.buttonCreateFolder",
+          "property": "Name",
+          "expression": "\"buttonCreateFolder\""
+        },
+        {
+          "line": 199,
+          "target": "this.buttonCreateFolder",
+          "property": "Location",
+          "expression": "new(buttonOK.Location.X - buttonOK.Width, 0)"
+        },
+        {
+          "line": 200,
+          "target": "this.buttonCreateFolder",
+          "property": "Anchor",
+          "expression": "AnchorStyles.Right | AnchorStyles.Bottom"
+        },
+        {
+          "line": 201,
+          "target": "this.buttonCreateFolder",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 202,
+          "target": "this.buttonCreateFolder",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 203,
+          "target": "this.buttonCreateFolder",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 209,
+          "target": "this",
+          "property": "AcceptButton",
+          "expression": "this.buttonOK"
+        },
+        {
+          "line": 211,
+          "target": "this",
+          "property": "Margin",
+          "expression": "new(0)"
+        },
+        {
+          "line": 212,
+          "target": "this",
+          "property": "CancelButton",
+          "expression": "this.buttonCancel"
+        },
+        {
+          "line": 214,
+          "target": "this",
+          "property": "FormBorderStyle",
+          "expression": "FormBorderStyle.FixedDialog"
+        },
+        {
+          "line": 215,
+          "target": "this",
+          "property": "StartPosition",
+          "expression": "FormStartPosition.CenterScreen"
+        },
+        {
+          "line": 218,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"FolderSelectDialog\""
+        },
+        {
+          "line": 228,
+          "target": "this",
+          "property": "Width",
+          "expression": "TextRenderer.MeasureText(this.Text, SystemFonts.CaptionFont).Width + closeButtonSize + borderWidth"
+        },
+        {
+          "line": 279,
+          "target": "buttonOK",
+          "property": "Enabled",
+          "expression": "okEnabled"
+        },
+        {
+          "line": 280,
+          "target": "buttonCreateFolder",
+          "property": "Enabled",
+          "expression": "createEnabled"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 28,
+          "text": "private readonly ImageList foldersList;"
+        },
+        {
+          "line": 49,
+          "text": "//\t$\"{resources.GetString(\"The documents below are not from Archive. Their send parameters cannot be save!\")}:\" +"
+        },
+        {
+          "line": 55,
+          "text": "resources.GetString(\"It is impossible to save the sending parameters for documents which are not from the Archive!\");"
+        },
+        {
+          "line": 57,
+          "text": "var controlText = AppEnvironment.StringResources.GetString(\"Warning\");"
+        },
+        {
+          "line": 81,
+          "text": "foldersList = new ImageList(this.components);"
+        },
+        {
+          "line": 88,
+          "text": "Enabled = false;"
+        },
+        {
+          "line": 121,
+          "text": "this.mainPanel.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 122,
+          "text": "this.mainPanel.Margin = new(0);"
+        },
+        {
+          "line": 124,
+          "text": "this.mainPanel.RowStyles.Add(new(SizeType.Percent, 100));"
+        },
+        {
+          "line": 125,
+          "text": "this.mainPanel.RowStyles.Add(new (SizeType.AutoSize));"
+        },
+        {
+          "line": 126,
+          "text": "this.mainPanel.Controls.Add(tree, 0, 0);"
+        },
+        {
+          "line": 127,
+          "text": "this.mainPanel.Controls.Add(buttonsPanel, 0, 1);"
+        },
+        {
+          "line": 131,
+          "text": "this.tree.Name = \"tree\";"
+        },
+        {
+          "line": 132,
+          "text": "this.tree.Margin = new(4);"
+        },
+        {
+          "line": 133,
+          "text": "this.tree.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 139,
+          "text": "this.tree.ImageList = this.foldersList;"
+        },
+        {
+          "line": 147,
+          "text": "this.foldersList.ImageStream = (ImageListStreamer)resources.GetObject(\"foldersList.ImageStream\");"
+        },
+        {
+          "line": 164,
+          "text": "this.buttonsPanel.Name = \"buttonsPanel\";"
+        },
+        {
+          "line": 165,
+          "text": "this.buttonsPanel.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 166,
+          "text": "this.buttonsPanel.AutoSize = true;"
+        },
+        {
+          "line": 167,
+          "text": "this.buttonsPanel.Margin = new(0);"
+        },
+        {
+          "line": 168,
+          "text": "this.buttonsPanel.Controls.Add(buttonCreateFolder);"
+        },
+        {
+          "line": 169,
+          "text": "this.buttonsPanel.Controls.Add(buttonCancel);"
+        },
+        {
+          "line": 170,
+          "text": "this.buttonsPanel.Controls.Add(buttonOK);"
+        },
+        {
+          "line": 174,
+          "text": "this.buttonCancel.Name = \"buttonCancel\";"
+        },
+        {
+          "line": 175,
+          "text": "resources.ApplyResources(this.buttonCancel, \"buttonCancel\");"
+        },
+        {
+          "line": 176,
+          "text": "this.buttonCancel.Location = new(buttonsPanel.Width - buttonCancel.Width, 0);"
+        },
+        {
+          "line": 177,
+          "text": "this.buttonCancel.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;"
+        },
+        {
+          "line": 178,
+          "text": "this.buttonCancel.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 180,
+          "text": "this.buttonCancel.AutoSize = true;"
+        },
+        {
+          "line": 186,
+          "text": "this.buttonOK.Name = \"buttonOK\";"
+        },
+        {
+          "line": 187,
+          "text": "this.buttonOK.Text = \"OK\";"
+        },
+        {
+          "line": 188,
+          "text": "this.buttonOK.Location = new System.Drawing.Point(buttonCancel.Location.X - buttonOK.Width, 0);"
+        },
+        {
+          "line": 189,
+          "text": "this.buttonOK.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;"
+        },
+        {
+          "line": 190,
+          "text": "this.buttonOK.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 192,
+          "text": "this.buttonOK.AutoSize = true;"
+        },
+        {
+          "line": 197,
+          "text": "this.buttonCreateFolder.Name = \"buttonCreateFolder\";"
+        },
+        {
+          "line": 198,
+          "text": "resources.ApplyResources(this.buttonCreateFolder, \"buttonCreateFolder\");"
+        },
+        {
+          "line": 199,
+          "text": "this.buttonCreateFolder.Location = new(buttonOK.Location.X - buttonOK.Width, 0);"
+        },
+        {
+          "line": 200,
+          "text": "this.buttonCreateFolder.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;"
+        },
+        {
+          "line": 201,
+          "text": "this.buttonCreateFolder.Enabled = false;"
+        },
+        {
+          "line": 202,
+          "text": "this.buttonCreateFolder.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 203,
+          "text": "this.buttonCreateFolder.AutoSize = true;"
+        },
+        {
+          "line": 209,
+          "text": "this.AcceptButton = this.buttonOK;"
+        },
+        {
+          "line": 210,
+          "text": "resources.ApplyResources(this, \"$this\");"
+        },
+        {
+          "line": 211,
+          "text": "this.Margin = new(0);"
+        },
+        {
+          "line": 212,
+          "text": "this.CancelButton = this.buttonCancel;"
+        },
+        {
+          "line": 213,
+          "text": "this.Controls.Add(mainPanel);"
+        },
+        {
+          "line": 214,
+          "text": "this.FormBorderStyle = FormBorderStyle.FixedDialog;"
+        },
+        {
+          "line": 215,
+          "text": "this.StartPosition = FormStartPosition.CenterScreen;"
+        },
+        {
+          "line": 218,
+          "text": "this.Name = \"FolderSelectDialog\";"
+        },
+        {
+          "line": 228,
+          "text": "this.Width = TextRenderer.MeasureText(this.Text, SystemFonts.CaptionFont).Width + closeButtonSize + borderWidth;"
+        },
+        {
+          "line": 233,
+          "text": "Enabled = true;"
+        },
+        {
+          "line": 241,
+          "text": "Enabled = false;"
+        },
+        {
+          "line": 248,
+          "text": "var text = resources.GetString(\"Remove extra documents?\");"
+        },
+        {
+          "line": 249,
+          "text": "var caption = resources.GetString(\"There are extra documents in the folder\");"
+        },
+        {
+          "line": 279,
+          "text": "buttonOK.Enabled = okEnabled;"
+        },
+        {
+          "line": 280,
+          "text": "buttonCreateFolder.Enabled = createEnabled;"
+        },
+        {
+          "line": 302,
+          "text": "AppEnvironment.StringResources.GetString(\"FolderName\"),"
+        },
+        {
+          "line": 303,
+          "text": "AppEnvironment.StringResources.GetString(\"FolderNameInput\"),"
+        },
+        {
+          "line": 304,
+          "text": "AppEnvironment.StringResources.GetString(\"NewFolder\"));"
+        }
+      ],
+      "resourceApplications": [
+        {
+          "line": 175,
+          "target": "this.buttonCancel",
+          "keyPrefix": "buttonCancel"
+        },
+        {
+          "line": 198,
+          "target": "this.buttonCreateFolder",
+          "keyPrefix": "buttonCreateFolder"
+        },
+        {
+          "line": 210,
+          "target": "this",
+          "keyPrefix": "$this"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.en.resx",
+      "sha256": "27CBAA0CCDCC66661B87130D1500825717EE909E881048BD7EE64D0664B80927",
+      "bytes": 6609,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 141,
+      "resourceEntries": [
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Cancel"
+        },
+        {
+          "key": "buttonCreateFolder.Text",
+          "type": "",
+          "value": "Create folder"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Choose a folder to save the settings to"
+        },
+        {
+          "key": "Remove extra documents?",
+          "type": "",
+          "value": "Remove extra documents?"
+        },
+        {
+          "key": "There are extra documents in the folder",
+          "type": "",
+          "value": "There are extra documents in the folder"
+        },
+        {
+          "key": "The documents below are not from Archive. Their send parameters cannot be save!",
+          "type": "",
+          "value": "The documents below are not from Archive. Their send parameters cannot be save!"
+        },
+        {
+          "key": "It is impossible to save the sending parameters for documents which are not from the Archive!",
+          "type": "",
+          "value": "It is impossible to save the sending parameters for documents which are not from the Archive!"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.et.resx",
+      "sha256": "F34FEE09F848661D343BBB0CEAF5DA86403432F9AEBD9689AD77B44F1298A310",
+      "bytes": 6584,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 141,
+      "resourceEntries": [
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Loobu"
+        },
+        {
+          "key": "buttonCreateFolder.Text",
+          "type": "",
+          "value": "Luua kausta"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Valige kaust parameetrite säilitamiseks"
+        },
+        {
+          "key": "Remove extra documents?",
+          "type": "",
+          "value": "Kas eemaldada liigsed dokumendid?"
+        },
+        {
+          "key": "There are extra documents in the folder",
+          "type": "",
+          "value": "Kaustas on üleliigseid dokumente"
+        },
+        {
+          "key": "The documents below are not from Archive. Their send parameters cannot be save!",
+          "type": "",
+          "value": "Need dokumendid pole arhiivist. Nende saatmise parameetreid on võimatu säilitada!"
+        },
+        {
+          "key": "It is impossible to save the sending parameters for documents which are not from the Archive!",
+          "type": "",
+          "value": "Dokumentide saatmise parameetreid ei saa arhiivist säilitada!"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.resx",
+      "sha256": "66392CC815BC9801191E9575A5AA49EB22F9B8CC2E8004AC9E082E6259AC7042",
+      "bytes": 13482,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 216,
+      "resourceEntries": [
+        {
+          "key": "foldersList.ImageStream",
+          "type": "",
+          "payloadOmitted": true,
+          "mimetype": "application/x-microsoft.net.object.binary.base64",
+          "valueTextCharacters": 7346
+        }
+      ]
+    },
+    {
+      "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.ru.resx",
+      "sha256": "704A4C600759488F43E6825E75EAA2CDBA696169717F829184E57E61D2CF7A4A",
+      "bytes": 6789,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 141,
+      "resourceEntries": [
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Отмена"
+        },
+        {
+          "key": "buttonCreateFolder.Text",
+          "type": "",
+          "value": "Создать папку"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Выберите папку для сохранения параметров"
+        },
+        {
+          "key": "Remove extra documents?",
+          "type": "",
+          "value": "Удалить лишние документы?"
+        },
+        {
+          "key": "There are extra documents in the folder",
+          "type": "",
+          "value": "В папке есть лишние документы"
+        },
+        {
+          "key": "The documents below are not from Archive. Their send parameters cannot be save!",
+          "type": "",
+          "value": "Эти документы не из Архива. Параметры их отправки сохранить невозможно!"
+        },
+        {
+          "key": "It is impossible to save the sending parameters for documents which are not from the Archive!",
+          "type": "",
+          "value": "Параметры отправки документов не из Архива сохранить невозможно!"
+        }
+      ]
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+      "sha256": "4DD563E3EDAF94ED0FA28B6D250CF6506CAF5A6480A6D2AC515E5EBF62700D18",
+      "bytes": 24292,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 329,
+      "explicitAssignments": [
+        {
+          "line": 65,
+          "target": "receipts",
+          "property": "Visibility",
+          "expression": "Visibility.Collapsed"
+        },
+        {
+          "line": 82,
+          "target": "name",
+          "property": "MinWidth",
+          "expression": "100"
+        },
+        {
+          "line": 83,
+          "target": "row",
+          "property": "Name",
+          "expression": "name.Text"
+        },
+        {
+          "line": 87,
+          "target": "pageMode",
+          "property": "MinWidth",
+          "expression": "140"
+        },
+        {
+          "line": 88,
+          "target": "pages",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit && value != ImageOutputPageMode.All"
+        },
+        {
+          "line": 92,
+          "target": "editorHost",
+          "property": "Content",
+          "expression": "emptyEditor = new OutputEditorChrome().Unavailable(\"Выберите изображение.\")"
+        },
+        {
+          "line": 97,
+          "target": "checkSend",
+          "property": "Visibility",
+          "expression": "Visibility.Collapsed"
+        },
+        {
+          "line": 101,
+          "target": "tabs",
+          "property": "SelectedIndex",
+          "expression": "1"
+        },
+        {
+          "line": 121,
+          "target": "status",
+          "property": "Text",
+          "expression": "\"Действие не завершено. Проверьте выбранные параметры.\""
+        },
+        {
+          "line": 131,
+          "target": "root",
+          "property": "IsEnabled",
+          "expression": "false"
+        },
+        {
+          "line": 137,
+          "target": "root",
+          "property": "IsEnabled",
+          "expression": "true"
+        },
+        {
+          "line": 203,
+          "target": "tabs",
+          "property": "SelectedIndex",
+          "expression": "0"
+        },
+        {
+          "line": 225,
+          "target": "tabs",
+          "property": "SelectedIndex",
+          "expression": "0"
+        },
+        {
+          "line": 284,
+          "target": "name",
+          "property": "Text",
+          "expression": "row.Name"
+        },
+        {
+          "line": 284,
+          "target": "pages",
+          "property": "Text",
+          "expression": "row.Pages"
+        },
+        {
+          "line": 285,
+          "target": "editorHost",
+          "property": "Content",
+          "expression": "new OutputEditorChrome().Unavailable(row.Source.Refusal)"
+        },
+        {
+          "line": 290,
+          "target": "editorHost",
+          "property": "Content",
+          "expression": "surface"
+        },
+        {
+          "line": 297,
+          "target": "status",
+          "property": "Text",
+          "expression": "model.Status"
+        },
+        {
+          "line": 297,
+          "target": "tree",
+          "property": "IsEnabled",
+          "expression": "editorBody.IsEnabled = model.CanEdit"
+        },
+        {
+          "line": 298,
+          "target": "imageOptions",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit && model.Selected?.Editor is not null"
+        },
+        {
+          "line": 299,
+          "target": "files",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit"
+        },
+        {
+          "line": 299,
+          "target": "input",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit"
+        },
+        {
+          "line": 300,
+          "target": "checkSend",
+          "property": "Visibility",
+          "expression": "model.Mail?.Receipt?.State == DeliveryState.Unknown ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 301,
+          "target": "checkSend",
+          "property": "IsEnabled",
+          "expression": "!model.IsBusy"
+        },
+        {
+          "line": 302,
+          "target": "receipts",
+          "property": "Visibility",
+          "expression": "model.Receipts.Count > 0 ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 303,
+          "target": "execute",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit"
+        },
+        {
+          "line": 303,
+          "target": "pages",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit && model.Selected?.PageMode != ImageOutputPageMode.All"
+        },
+        {
+          "line": 304,
+          "target": "editorHost",
+          "property": "Content",
+          "expression": "emptyEditor"
+        },
+        {
+          "line": 326,
+          "target": "status",
+          "property": "Text",
+          "expression": "\"Освобождение ресурсов не завершено. Повторите закрытие.\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 22,
+          "text": "private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };"
+        },
+        {
+          "line": 26,
+          "text": "private readonly ListBox receipts = new() { MaxHeight = 100 };"
+        },
+        {
+          "line": 34,
+          "text": "private readonly TextBox name = new(), pages = new();"
+        },
+        {
+          "line": 55,
+          "text": "Title = \"Отправка файлов\";"
+        },
+        {
+          "line": 56,
+          "text": "Width = 800; Height = 600; MinWidth = 650; MinHeight = 450; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;"
+        },
+        {
+          "line": 57,
+          "text": "AutomationProperties.SetAutomationId(this, model.Mode == OutputTransport.Email ? \"B15.Compose\" : \"ArchiveOutput.Window\");"
+        },
+        {
+          "line": 58,
+          "text": "var root = new DockPanel { Margin = new Thickness(4) }; Content = root;"
+        },
+        {
+          "line": 59,
+          "text": "var tools = new ToolBar { Padding = new Thickness(0), BorderThickness = new Thickness(0) };"
+        },
+        {
+          "line": 63,
+          "text": "DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);"
+        },
+        {
+          "line": 64,
+          "text": "DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);"
+        },
+        {
+          "line": 65,
+          "text": "receipts.ItemsSource = model.Receipts; receipts.Visibility = Visibility.Collapsed; DockPanel.SetDock(receipts, Dock.Bottom); root.Children.Add(receipts);"
+        },
+        {
+          "line": 66,
+          "text": "body.ColumnDefinitions.Add(new() { Width = new GridLength(250), MinWidth = 75 });"
+        },
+        {
+          "line": 67,
+          "text": "body.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 350 });"
+        },
+        {
+          "line": 68,
+          "text": "AutomationProperties.SetAutomationId(tree, \"Output.Images\"); tree.SelectedItemChanged += (_, _) =>"
+        },
+        {
+          "line": 70,
+          "text": "body.Children.Add(tree);"
+        },
+        {
+          "line": 71,
+          "text": "var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };"
+        },
+        {
+          "line": 72,
+          "text": "Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); body.Children.Add(tabs); root.Children.Add(body);"
+        },
+        {
+          "line": 73,
+          "text": "AutomationProperties.SetAutomationId(tabs, \"Output.Tabs\");"
+        },
+        {
+          "line": 74,
+          "text": "var editTab = new TabItem { Header = \"Редактирование\", Content = editorBody }; tabs.Items.Add(editTab);"
+        },
+        {
+          "line": 75,
+          "text": "var options = new DockPanel { Margin = new Thickness(3) }; imageOptions = options; DockPanel.SetDock(options, Dock.Top); editorBody.Children.Add(options);"
+        },
+        {
+          "line": 77,
+          "text": "parameters.Children.Add(Action(\"Применить к выбранным\", \"Output.ApplySelectedImages\", () => ApplyParametersAsync(false)));"
+        },
+        {
+          "line": 78,
+          "text": "parameters.Children.Add(Action(\"Применить ко всем\", \"Output.ApplyAllImages\", () => ApplyParametersAsync(true)));"
+        },
+        {
+          "line": 79,
+          "text": "DockPanel.SetDock(parameters, Dock.Bottom); options.Children.Add(parameters);"
+        },
+        {
+          "line": 80,
+          "text": "var naming = new DockPanel(); DockPanel.SetDock(naming, Dock.Top); options.Children.Add(naming);"
+        },
+        {
+          "line": 81,
+          "text": "naming.Children.Add(new TextBlock { Text = \"Имя файла:\", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3) });"
+        },
+        {
+          "line": 82,
+          "text": "AutomationProperties.SetAutomationId(name, \"Output.Name\"); name.MinWidth = 100; naming.Children.Add(name);"
+        },
+        {
+          "line": 83,
+          "text": "name.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Name = name.Text; };"
+        },
+        {
+          "line": 84,
+          "text": "var range = new DockPanel(); options.Children.Add(range);"
+        },
+        {
+          "line": 87,
+          "text": "AutomationProperties.SetAutomationId(pageMode, \"Output.PageMode\"); pageMode.MinWidth = 140; DockPanel.SetDock(pageMode, Dock.Left); range.Children.Add(pageMode);"
+        },
+        {
+          "line": 88,
+          "text": "pageMode.SelectionChanged += (_, _) => { if (!changing && model.Selected is { } row && pageMode.SelectedValue is ImageOutputPageMode value) { row.PageMode = value; pages.IsEnabled = model.CanEdit && value != ImageOutputPageMode.All; } };"
+        },
+        {
+          "line": 89,
+          "text": "AutomationProperties.SetAutomationId(pages, \"Output.Pages\"); pages.ToolTip = \"Диапазон: 2-4. Список: 1,3,5.\"; range.Children.Add(pages);"
+        },
+        {
+          "line": 91,
+          "text": "editorBody.Children.Add(editorHost);"
+        },
+        {
+          "line": 92,
+          "text": "editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable(\"Выберите изображение.\");"
+        },
+        {
+          "line": 96,
+          "text": "commands.Children.Add(execute); commands.Children.Add(Action(\"Отмена\", \"Output.Cancel\", () => { if (model.IsBusy) model.Cancel(); else Close(); return Task.CompletedTask; }));"
+        },
+        {
+          "line": 97,
+          "text": "checkSend = Action(\"Проверить отправку\", \"B15.Reconcile\", model.CheckSendAsync); checkSend.Visibility = Visibility.Collapsed; commands.Children.Add(checkSend);"
+        },
+        {
+          "line": 98,
+          "text": "DockPanel.SetDock(commands, Dock.Top); transport.Children.Add(commands);"
+        },
+        {
+          "line": 100,
+          "text": "tabs.Items.Add(new TabItem { Header = model.Mode == OutputTransport.Email ? \"Отправка\" : \"Выгрузка\", Content = transport });"
+        },
+        {
+          "line": 101,
+          "text": "tabs.SelectedIndex = 1;"
+        },
+        {
+          "line": 121,
+          "text": "catch (Exception) { status.Text = \"Действие не завершено. Проверьте выбранные параметры.\"; completion.TrySetResult(); }"
+        },
+        {
+          "line": 131,
+          "text": "var root = (FrameworkElement)Content; root.IsEnabled = false;"
+        },
+        {
+          "line": 137,
+          "text": "finally { if (dialog.IsVisible) dialog.Close(); root.IsEnabled = true; UpdateState(); }"
+        },
+        {
+          "line": 141,
+          "text": "var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); transport.Children.Add(header);"
+        },
+        {
+          "line": 143,
+          "text": "var directory = new TextBox { Margin = new Thickness(3) }; directory.SetBinding(TextBox.TextProperty, Edit(nameof(model.Directory), model));"
+        },
+        {
+          "line": 144,
+          "text": "AutomationProperties.SetAutomationId(directory, \"ArchiveOutput.Directory\");"
+        },
+        {
+          "line": 145,
+          "text": "header.Children.Add(FeatureUi.Row(\"Путь…\", FilesystemPathField.WithFolderPicker(this, directory, \"ArchiveOutput.BrowseDirectory\")));"
+        },
+        {
+          "line": 146,
+          "text": "var reason = new TextBox { Margin = new Thickness(3) }; reason.SetBinding(TextBox.TextProperty, Edit(nameof(model.Reason), model));"
+        },
+        {
+          "line": 147,
+          "text": "AutomationProperties.SetAutomationId(reason, \"ArchiveOutput.Reason\"); header.Children.Add(FeatureUi.Row(\"Причина:\", reason));"
+        },
+        {
+          "line": 148,
+          "text": "var overwrite = new CheckBox { Content = \"Заменять существующие файлы\", Margin = new Thickness(4) };"
+        },
+        {
+          "line": 149,
+          "text": "overwrite.SetBinding(CheckBox.IsCheckedProperty, Edit(nameof(model.OverwriteFiles), model)); AutomationProperties.SetAutomationId(overwrite, \"Output.OverwriteFiles\"); header.Children.Add(overwrite);"
+        },
+        {
+          "line": 155,
+          "text": "var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); transport.Children.Add(header);"
+        },
+        {
+          "line": 159,
+          "text": "var sender = new ComboBox { ItemsSource = mail.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Margin = new Thickness(3) };"
+        },
+        {
+          "line": 160,
+          "text": "sender.SetBinding(ComboBox.SelectedItemProperty, Edit(nameof(mail.Sender), mail)); AutomationProperties.SetAutomationId(sender, \"B15.From\");"
+        },
+        {
+          "line": 161,
+          "text": "header.Children.Add(FeatureUi.Row(\"От:\", sender));"
+        },
+        {
+          "line": 168,
+          "text": "}); DockPanel.SetDock(choose, Dock.Right); recipients.Children.Add(choose);"
+        },
+        {
+          "line": 169,
+          "text": "var to = new TextBox { Margin = new Thickness(3) }; to.SetBinding(TextBox.TextProperty, Edit(nameof(mail.To), mail)); AutomationProperties.SetAutomationId(to, \"B15.To\"); recipients.Children.Add(to);"
+        },
+        {
+          "line": 170,
+          "text": "header.Children.Add(FeatureUi.Row(\"Кому:\", recipients));"
+        },
+        {
+          "line": 171,
+          "text": "var subject = new TextBox { Margin = new Thickness(3) }; subject.SetBinding(TextBox.TextProperty, Edit(nameof(mail.Subject), mail)); AutomationProperties.SetAutomationId(subject, \"B15.Subject\");"
+        },
+        {
+          "line": 172,
+          "text": "header.Children.Add(FeatureUi.Row(\"Тема:\", subject));"
+        },
+        {
+          "line": 173,
+          "text": "var attachments = new DockPanel { Height = 115 }; DockPanel.SetDock(attachments, Dock.Top); transport.Children.Add(attachments); AddAttachmentList(attachments);"
+        },
+        {
+          "line": 176,
+          "text": "var inherited = new ListBox { ItemsSource = response.OriginalAttachments, DisplayMemberPath = nameof(MailMessageAttachment.Name), MaxHeight = 70 };"
+        },
+        {
+          "line": 177,
+          "text": "DockPanel.SetDock(inherited, Dock.Top); transport.Children.Add(inherited);"
+        },
+        {
+          "line": 179,
+          "text": "var bodyEditor = new MailRichTextEditor(mail.HtmlBody, html => mail.HtmlBody = html, mail.InlineResources); transportInputs.Add(bodyEditor); transport.Children.Add(bodyEditor);"
+        },
+        {
+          "line": 183,
+          "text": "var caption = new TextBlock { Text = model.Mode == OutputTransport.Email ? \"Вложения:\" : \"Файлы:\", Margin = new Thickness(4) };"
+        },
+        {
+          "line": 184,
+          "text": "DockPanel.SetDock(caption, Dock.Top); parent.Children.Add(caption);"
+        },
+        {
+          "line": 185,
+          "text": "files.DisplayMemberPath = nameof(ImageOutputRow.AttachmentCaption); AutomationProperties.SetAutomationId(files, \"Output.Attachments\"); parent.Children.Add(files);"
+        },
+        {
+          "line": 203,
+          "text": "tabs.SelectedIndex = 0;"
+        },
+        {
+          "line": 225,
+          "text": "if (args.Key == Key.Enter && files.SelectedItem is ImageOutputRow) { tabs.SelectedIndex = 0; args.Handled = true; return; }"
+        },
+        {
+          "line": 252,
+          "text": "foreach (string refusal in model.Refusals) tree.Items.Add(new TreeViewItem { Header = refusal, IsEnabled = false });"
+        },
+        {
+          "line": 263,
+          "text": "var check = new CheckBox { Content = row.Caption, IsEnabled = row.Editor is not null };"
+        },
+        {
+          "line": 265,
+          "text": "var image = new TreeViewItem { Header = check, Tag = row, IsSelected = row == model.Selected }; document.Items.Add(image);"
+        },
+        {
+          "line": 284,
+          "text": "name.Text = row.Name; pages.Text = row.Pages; pageMode.SelectedValue = row.PageMode;"
+        },
+        {
+          "line": 285,
+          "text": "if (row.Editor is null) { editorHost.Content = new OutputEditorChrome().Unavailable(row.Source.Refusal); return; }"
+        },
+        {
+          "line": 290,
+          "text": "editorHost.Content = surface;"
+        },
+        {
+          "line": 297,
+          "text": "status.Text = model.Status; tree.IsEnabled = editorBody.IsEnabled = model.CanEdit;"
+        },
+        {
+          "line": 298,
+          "text": "imageOptions.IsEnabled = model.CanEdit && model.Selected?.Editor is not null;"
+        },
+        {
+          "line": 299,
+          "text": "files.IsEnabled = model.CanEdit; foreach (var input in transportInputs) input.IsEnabled = model.CanEdit;"
+        },
+        {
+          "line": 300,
+          "text": "checkSend.Visibility = model.Mail?.Receipt?.State == DeliveryState.Unknown ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 301,
+          "text": "checkSend.IsEnabled = !model.IsBusy;"
+        },
+        {
+          "line": 302,
+          "text": "receipts.Visibility = model.Receipts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 303,
+          "text": "execute.IsEnabled = model.CanEdit; pages.IsEnabled = model.CanEdit && model.Selected?.PageMode != ImageOutputPageMode.All;"
+        },
+        {
+          "line": 304,
+          "text": "if (model.Selected is null) editorHost.Content = emptyEditor;"
+        },
+        {
+          "line": 315,
+          "text": "closing = true; IsEnabled = false; lifetime.Cancel(); model.Cancel(); shutdown = CloseCoreAsync(); await shutdown;"
+        },
+        {
+          "line": 326,
+          "text": "catch { status.Text = \"Освобождение ресурсов не завершено. Повторите закрытие.\"; closing = false; IsEnabled = true; }"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs",
+      "sha256": "DB739A6700110A33913F720582D890EE57C3C68EB2D0D9C03C7EC5446CBDB1C1",
+      "bytes": 3571,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 48,
+      "explicitAssignments": [
+        {
+          "line": 31,
+          "target": "input",
+          "property": "Visibility",
+          "expression": "Visibility.Collapsed"
+        },
+        {
+          "line": 31,
+          "target": "tools",
+          "property": "IsEnabled",
+          "expression": "false"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 18,
+          "text": "var tools = new ToolBar { Padding = new Thickness(0), BorderThickness = new Thickness(0) };"
+        },
+        {
+          "line": 21,
+          "text": "var button = new Button { Content = CommandIcons.Content(id, caption, true), ToolTip = caption, Command = command, CommandTarget = input, Padding = new Thickness(3), MinWidth = 25, MinHeight = 23 };"
+        },
+        {
+          "line": 22,
+          "text": "System.Windows.Automation.AutomationProperties.SetAutomationId(button, id);"
+        },
+        {
+          "line": 25,
+          "text": "SetDock(tools, Dock.Top); Children.Add(tools); Children.Add(input);"
+        },
+        {
+          "line": 26,
+          "text": "System.Windows.Automation.AutomationProperties.SetAutomationId(input, \"B15.Body\");"
+        },
+        {
+          "line": 31,
+          "text": "input.IsReadOnly = true; input.Visibility = Visibility.Collapsed; tools.IsEnabled = false;"
+        },
+        {
+          "line": 32,
+          "text": "var explanation = new TextBlock { Text = \"Это письмо содержит оформление или встроенные изображения, которые редактор не может сохранить при изменении. Редактирование отключено; исходное содержимое сохранено без преобразования.\", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6) };"
+        },
+        {
+          "line": 33,
+          "text": "System.Windows.Automation.AutomationProperties.SetAutomationId(explanation, \"Mail.Body.Unsupported\");"
+        },
+        {
+          "line": 34,
+          "text": "Children.Add(explanation); return;"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+      "sha256": "1DA2EC136643E3AD31A34D5B5EA99DEE8451F8ED690D4B140A62E6E873146056",
+      "bytes": 7520,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 93,
+      "explicitAssignments": [
+        {
+          "line": 28,
+          "target": "show",
+          "property": "Content",
+          "expression": "CommandIcons.Content(\"Editor.ShowThumbnails\", \"Миниатюры\", true)"
+        },
+        {
+          "line": 29,
+          "target": "show",
+          "property": "Width",
+          "expression": "28"
+        },
+        {
+          "line": 29,
+          "target": "show",
+          "property": "Height",
+          "expression": "26"
+        },
+        {
+          "line": 29,
+          "target": "show",
+          "property": "Margin",
+          "expression": "new Thickness(2, 0, 4, 0)"
+        },
+        {
+          "line": 29,
+          "target": "show",
+          "property": "VerticalAlignment",
+          "expression": "VerticalAlignment.Center"
+        },
+        {
+          "line": 34,
+          "target": "total",
+          "property": "Width",
+          "expression": "Measure(total, \"/ \" + DocumentEditingState.MaximumPages)"
+        },
+        {
+          "line": 54,
+          "target": "combo",
+          "property": "Width",
+          "expression": "Math.Max(combo.MinWidth, choices.Values.Max(text => Measure(combo, text)) + SystemParameters.VerticalScrollBarWidth + 16 + combo.Padding.Left + combo.Padding.Right)"
+        },
+        {
+          "line": 64,
+          "target": "label",
+          "property": "FontFamily",
+          "expression": "control.FontFamily"
+        },
+        {
+          "line": 64,
+          "target": "label",
+          "property": "FontSize",
+          "expression": "control.FontSize"
+        },
+        {
+          "line": 64,
+          "target": "label",
+          "property": "FontWeight",
+          "expression": "control.FontWeight"
+        },
+        {
+          "line": 64,
+          "target": "label",
+          "property": "FontStyle",
+          "expression": "control.FontStyle"
+        },
+        {
+          "line": 66,
+          "target": "label",
+          "property": "FontFamily",
+          "expression": "block.FontFamily"
+        },
+        {
+          "line": 66,
+          "target": "label",
+          "property": "FontSize",
+          "expression": "block.FontSize"
+        },
+        {
+          "line": 66,
+          "target": "label",
+          "property": "FontWeight",
+          "expression": "block.FontWeight"
+        },
+        {
+          "line": 66,
+          "target": "label",
+          "property": "FontStyle",
+          "expression": "block.FontStyle"
+        },
+        {
+          "line": 87,
+          "target": "Output",
+          "property": "IsEnabled",
+          "expression": "View.IsEnabled = false"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 13,
+          "text": "internal WrapPanel Output { get; } = new() { Margin = new Thickness(3), MinHeight = 27 };"
+        },
+        {
+          "line": 14,
+          "text": "internal WrapPanel View { get; } = new() { Margin = new Thickness(3, 0, 3, 3), MinHeight = 28 };"
+        },
+        {
+          "line": 19,
+          "text": "AutomationProperties.SetAutomationId(Output, \"Editor.OutputToolbar\"); AutomationProperties.SetAutomationId(View, \"Editor.ViewToolbar\");"
+        },
+        {
+          "line": 20,
+          "text": "Output.Children.Add(new TextBlock { Text = \"Документ:\", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 5, 0) });"
+        },
+        {
+          "line": 22,
+          "text": "Output.Children.Add(new TextBlock { Text = \"Страница:\", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 3, 0) });"
+        },
+        {
+          "line": 28,
+          "text": "var show = thumbnails ?? new ToggleButton(); show.Content = CommandIcons.Content(\"Editor.ShowThumbnails\", \"Миниатюры\", true); show.ToolTip = \"Миниатюры\";"
+        },
+        {
+          "line": 29,
+          "text": "show.Width = 28; show.Height = 26; show.Margin = new Thickness(2, 0, 4, 0); show.VerticalAlignment = VerticalAlignment.Center;"
+        },
+        {
+          "line": 32,
+          "text": "Add(View, new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 52, Margin = new Thickness(2), MaxDropDownHeight = 250 }, \"Editor.PageNumber\", \"Номер страницы\");"
+        },
+        {
+          "line": 33,
+          "text": "var total = new TextBlock { Text = \"/ 0\", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };"
+        },
+        {
+          "line": 34,
+          "text": "total.Loaded += (_, _) => total.Width = Measure(total, \"/ \" + DocumentEditingState.MaximumPages);"
+        },
+        {
+          "line": 37,
+          "text": "Add(View, new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 135, Margin = new Thickness(2) }, \"Editor.ZoomMode\", \"Масштаб просмотра\");"
+        },
+        {
+          "line": 40,
+          "text": "Add(View, new ToggleButton { Content = CommandIcons.Content(\"Editor.Fragment\", \"Выделить фрагмент\", true), ToolTip = \"Выделить фрагмент\", Width = 28, Height = 26 }, \"Editor.Fragment\", \"Выделить фрагмент\");"
+        },
+        {
+          "line": 43,
+          "text": "{ AutomationProperties.SetAutomationId(control, id); AutomationProperties.SetName(control, caption); controls.Add(id, control); parent.Children.Add(control); }"
+        },
+        {
+          "line": 46,
+          "text": "var combo = new ComboBox { SelectedValuePath = \"Tag\", Margin = new Thickness(2), MinWidth = id == \"Editor.Format\" ? 55 : 85, VerticalContentAlignment = VerticalAlignment.Center };"
+        },
+        {
+          "line": 47,
+          "text": "foreach (var choice in choices) combo.Items.Add(new ComboBoxItem { Content = choice.Value, Tag = choice.Key });"
+        },
+        {
+          "line": 51,
+          "text": "string font = $\"{combo.FontFamily.Source}|{combo.FontSize}|{combo.FontWeight}|{combo.FontStyle}\";"
+        },
+        {
+          "line": 52,
+          "text": "if (font == measuredFont) return;"
+        },
+        {
+          "line": 54,
+          "text": "combo.Width = Math.Max(combo.MinWidth, choices.Values.Max(text => Measure(combo, text)) + SystemParameters.VerticalScrollBarWidth + 16 + combo.Padding.Left + combo.Padding.Right);"
+        },
+        {
+          "line": 60,
+          "text": "private static double Measure(FrameworkElement owner, string text)"
+        },
+        {
+          "line": 62,
+          "text": "var label = new TextBlock { Text = text, FlowDirection = owner.FlowDirection };"
+        },
+        {
+          "line": 64,
+          "text": "{ label.FontFamily = control.FontFamily; label.FontSize = control.FontSize; label.FontWeight = control.FontWeight; label.FontStyle = control.FontStyle; label.FontStretch = control.FontStretch; }"
+        },
+        {
+          "line": 66,
+          "text": "{ label.FontFamily = block.FontFamily; label.FontSize = block.FontSize; label.FontWeight = block.FontWeight; label.FontStyle = block.FontStyle; label.FontStretch = block.FontStretch; }"
+        },
+        {
+          "line": 67,
+          "text": "label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return Math.Ceiling(label.DesiredSize.Width);"
+        },
+        {
+          "line": 71,
+          "text": "var content = CommandIcons.Content(id, caption, true);"
+        },
+        {
+          "line": 74,
+          "text": "Content = content,"
+        },
+        {
+          "line": 76,
+          "text": "Width = content is Image ? 28 : double.NaN,"
+        },
+        {
+          "line": 77,
+          "text": "Height = 26,"
+        },
+        {
+          "line": 78,
+          "text": "Padding = new Thickness(3),"
+        },
+        {
+          "line": 79,
+          "text": "Margin = new Thickness(0, 0, 2, 0),"
+        },
+        {
+          "line": 80,
+          "text": "BorderThickness = new Thickness(0),"
+        },
+        {
+          "line": 87,
+          "text": "Output.IsEnabled = View.IsEnabled = false;"
+        },
+        {
+          "line": 89,
+          "text": "panel.Children.Add(Output); panel.Children.Add(View);"
+        },
+        {
+          "line": 90,
+          "text": "panel.Children.Add(new TextBlock { Text = reason, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) }); return panel;"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+      "sha256": "F5739B10FE3FEBA592DD80BEF818748DFEFEE8AB6BF5044CFB007D8F14355114",
+      "bytes": 3415,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 48,
+      "explicitAssignments": [
+        {
+          "line": 22,
+          "target": "combo",
+          "property": "IsEnabled",
+          "expression": "!closing && editor.CanEdit"
+        },
+        {
+          "line": 23,
+          "target": "item",
+          "property": "IsEnabled",
+          "expression": "!closing && command.CanExecute(item.Tag)"
+        },
+        {
+          "line": 45,
+          "target": "fragment",
+          "property": "IsEnabled",
+          "expression": "editor.CanEdit"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 15,
+          "text": "SetDock(chrome.Output, Dock.Top); Children.Add(chrome.Output); SetDock(chrome.View, Dock.Top); Children.Add(chrome.View);"
+        },
+        {
+          "line": 22,
+          "text": "combo.SelectedValue = current(); combo.IsEnabled = !closing && editor.CanEdit;"
+        },
+        {
+          "line": 23,
+          "text": "foreach (ComboBoxItem item in combo.Items) item.IsEnabled = !closing && command.CanExecute(item.Tag);"
+        },
+        {
+          "line": 43,
+          "text": "{ bool enabled = fragment.IsChecked == true; if (page.FragmentMode == enabled) return; page.FragmentMode = enabled; page.CancelGesture(); }"
+        },
+        {
+          "line": 45,
+          "text": "refreshers.Add(() => { fragment.IsChecked = page.FragmentMode; fragment.IsEnabled = editor.CanEdit; });"
+        }
+      ],
+      "resourceApplications": []
+    }
+  ],
+  "resumeValidation": {
+    "date": "2026-10-26",
+    "head": "0318f908a7fea143f8514a9af14057b0c2aac493",
+    "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+    "originalSnapshotPreserved": true,
+    "legacyUnchanged": true,
+    "checks": [
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.cs",
+        "exists": true,
+        "snapshotSha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6",
+        "actualSha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.en.resx",
+        "exists": true,
+        "snapshotSha256": "4D4AB421D9B899F5E1A6BB695610FE6D60568099A056E0FCD4A64635044DF257",
+        "actualSha256": "4D4AB421D9B899F5E1A6BB695610FE6D60568099A056E0FCD4A64635044DF257",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.et.resx",
+        "exists": true,
+        "snapshotSha256": "1584522AFC11E1CD5C6D44B7D33E752114AB161D842B355EDD5436807C7144BF",
+        "actualSha256": "1584522AFC11E1CD5C6D44B7D33E752114AB161D842B355EDD5436807C7144BF",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.resx",
+        "exists": true,
+        "snapshotSha256": "93F4499053D3E33FA527432BDC0D381507F9BF96A842EF79119E8222608E4E95",
+        "actualSha256": "93F4499053D3E33FA527432BDC0D381507F9BF96A842EF79119E8222608E4E95",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.ru.resx",
+        "exists": true,
+        "snapshotSha256": "9176A525EE07FC46865C6079C701C6ABA2DB0F9C82716BF9D2D133D14BCAFDB6",
+        "actualSha256": "9176A525EE07FC46865C6079C701C6ABA2DB0F9C82716BF9D2D133D14BCAFDB6",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.cs",
+        "exists": true,
+        "snapshotSha256": "615A6467D21BD13A3FD68F8C6432C0BDCF4C8D22F308A8EF6061EDB586AFD8D3",
+        "actualSha256": "615A6467D21BD13A3FD68F8C6432C0BDCF4C8D22F308A8EF6061EDB586AFD8D3",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.en.resx",
+        "exists": true,
+        "snapshotSha256": "5939A825CD709B6B162D2455D1D9B32942251632CEF4C73A1178294F2C3759FC",
+        "actualSha256": "5939A825CD709B6B162D2455D1D9B32942251632CEF4C73A1178294F2C3759FC",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.et.resx",
+        "exists": true,
+        "snapshotSha256": "F190192475A519AD5DB8245185639C8AE39A43B46CCB4C0008DC46F5B73D7878",
+        "actualSha256": "F190192475A519AD5DB8245185639C8AE39A43B46CCB4C0008DC46F5B73D7878",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.resx",
+        "exists": true,
+        "snapshotSha256": "B42E2956165C62D442CB36F56899570A17D255AE279A56C8E1DD147E4272DD90",
+        "actualSha256": "B42E2956165C62D442CB36F56899570A17D255AE279A56C8E1DD147E4272DD90",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.ru.resx",
+        "exists": true,
+        "snapshotSha256": "14F2C402BBC4CC78E01800B035A4CBF48CBBAD53251FDA24F2420F8B3A9990C5",
+        "actualSha256": "14F2C402BBC4CC78E01800B035A4CBF48CBBAD53251FDA24F2420F8B3A9990C5",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.cs",
+        "exists": true,
+        "snapshotSha256": "72F1A01B69E28F2FC610D5A86795AD6497D4649DFEE202D9B8F5169FAD280708",
+        "actualSha256": "72F1A01B69E28F2FC610D5A86795AD6497D4649DFEE202D9B8F5169FAD280708",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.en.resx",
+        "exists": true,
+        "snapshotSha256": "B958F4578B8F03AF602320624F7771FBAFA8BCCC4BFCDBDB2488FE8065F790F7",
+        "actualSha256": "B958F4578B8F03AF602320624F7771FBAFA8BCCC4BFCDBDB2488FE8065F790F7",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.et.resx",
+        "exists": true,
+        "snapshotSha256": "4AC3D961030407EBFAA6BBC9A433693A5BCFB0F5D3F96B03F23785A8FEA90197",
+        "actualSha256": "4AC3D961030407EBFAA6BBC9A433693A5BCFB0F5D3F96B03F23785A8FEA90197",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.resx",
+        "exists": true,
+        "snapshotSha256": "0E813610571CBC2D5718B7AB56636387E64A45851076930FCA8C8095725B094B",
+        "actualSha256": "0E813610571CBC2D5718B7AB56636387E64A45851076930FCA8C8095725B094B",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/CreateDownloadControl.ru.resx",
+        "exists": true,
+        "snapshotSha256": "2D1314CE874C49E4924DBC6C23169C30DD4AF9AFC20BF01342DA573A845A2E59",
+        "actualSha256": "2D1314CE874C49E4924DBC6C23169C30DD4AF9AFC20BF01342DA573A845A2E59",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.cs",
+        "exists": true,
+        "snapshotSha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423",
+        "actualSha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.en.resx",
+        "exists": true,
+        "snapshotSha256": "93BBE5E49270FEFD5EC2218BE50E09BA140603923103BF336CFDE31A7EDA27AB",
+        "actualSha256": "93BBE5E49270FEFD5EC2218BE50E09BA140603923103BF336CFDE31A7EDA27AB",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.et.resx",
+        "exists": true,
+        "snapshotSha256": "47559A068179744FAB330F0652492BCF37B01CA659F2331F8AE56E975E5D4156",
+        "actualSha256": "47559A068179744FAB330F0652492BCF37B01CA659F2331F8AE56E975E5D4156",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.resx",
+        "exists": true,
+        "snapshotSha256": "C00D26FCC616518CA30C69D269039F93610F77CE1E219772333639AB6EA054D5",
+        "actualSha256": "C00D26FCC616518CA30C69D269039F93610F77CE1E219772333639AB6EA054D5",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SelectImagesControl.ru.resx",
+        "exists": true,
+        "snapshotSha256": "7CD468D1BAC571950BF8EC3AB393766ED9AB78104725B390846F2589B0531EB0",
+        "actualSha256": "7CD468D1BAC571950BF8EC3AB393766ED9AB78104725B390846F2589B0531EB0",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Controls/SendFromArchiveDialogImageEditor.cs",
+        "exists": true,
+        "snapshotSha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8",
+        "actualSha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.cs",
+        "exists": true,
+        "snapshotSha256": "6CFFE1A388427DC3A7E33BFF0BAB08923AC581B90916A60CBB07DD8BD2D9DEF7",
+        "actualSha256": "6CFFE1A388427DC3A7E33BFF0BAB08923AC581B90916A60CBB07DD8BD2D9DEF7",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.en.resx",
+        "exists": true,
+        "snapshotSha256": "27CBAA0CCDCC66661B87130D1500825717EE909E881048BD7EE64D0664B80927",
+        "actualSha256": "27CBAA0CCDCC66661B87130D1500825717EE909E881048BD7EE64D0664B80927",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.et.resx",
+        "exists": true,
+        "snapshotSha256": "F34FEE09F848661D343BBB0CEAF5DA86403432F9AEBD9689AD77B44F1298A310",
+        "actualSha256": "F34FEE09F848661D343BBB0CEAF5DA86403432F9AEBD9689AD77B44F1298A310",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.resx",
+        "exists": true,
+        "snapshotSha256": "66392CC815BC9801191E9575A5AA49EB22F9B8CC2E8004AC9E082E6259AC7042",
+        "actualSha256": "66392CC815BC9801191E9575A5AA49EB22F9B8CC2E8004AC9E082E6259AC7042",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.App.Win.DocView/Dialogs/ImageToSendSaveParametersDialog.ru.resx",
+        "exists": true,
+        "snapshotSha256": "704A4C600759488F43E6825E75EAA2CDBA696169717F829184E57E61D2CF7A4A",
+        "actualSha256": "704A4C600759488F43E6825E75EAA2CDBA696169717F829184E57E61D2CF7A4A",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+        "exists": true,
+        "snapshotSha256": "4DD563E3EDAF94ED0FA28B6D250CF6506CAF5A6480A6D2AC515E5EBF62700D18",
+        "actualSha256": "4DD563E3EDAF94ED0FA28B6D250CF6506CAF5A6480A6D2AC515E5EBF62700D18",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs",
+        "exists": true,
+        "snapshotSha256": "DB739A6700110A33913F720582D890EE57C3C68EB2D0D9C03C7EC5446CBDB1C1",
+        "actualSha256": "DB739A6700110A33913F720582D890EE57C3C68EB2D0D9C03C7EC5446CBDB1C1",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+        "exists": true,
+        "snapshotSha256": "1DA2EC136643E3AD31A34D5B5EA99DEE8451F8ED690D4B140A62E6E873146056",
+        "actualSha256": "1DA2EC136643E3AD31A34D5B5EA99DEE8451F8ED690D4B140A62E6E873146056",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+        "exists": true,
+        "snapshotSha256": "F5739B10FE3FEBA592DD80BEF818748DFEFEE8AB6BF5044CFB007D8F14355114",
+        "actualSha256": "26D40274788EC9EA1EFF8257047A8028AA760C1E24B3361827569F5847EBD398",
+        "matchesSnapshot": false
+      }
+    ],
+    "runtimePass": false,
+    "physicalDpi": null
+  }
+}

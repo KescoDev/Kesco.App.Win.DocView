@@ -1,0 +1,72 @@
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using DocView.Application;
+using DocView.Presentation.Wpf;
+
+internal static partial class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Length is not (2 or 3)) throw new ArgumentException("Usage: FixtureHost <fresh-output-directory> <button-shift-DIP> [ArchiveChoice|SearchInitial]");
+        string output = Path.GetFullPath(args[0]); if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any()) throw new IOException("Fresh output required.");
+        Directory.CreateDirectory(output); double shift = double.Parse(args[1], CultureInfo.InvariantCulture);
+        if (shift is < 0 or > 12) throw new ArgumentOutOfRangeException(nameof(shift));
+        string mode = args.Length == 3 ? args[2] : "ArchiveChoice";
+        if (mode is not ("ArchiveChoice" or "SearchInitial") || mode == "SearchInitial" && shift != 0) throw new ArgumentException("SearchInitial permits no deliberate archive-button shift.");
+        var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var assembly = typeof(ImageOutputWindow).Assembly; const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        app.Startup += async (_, _) =>
+        {
+            string settings = Path.Combine(output, "theme.json"); File.WriteAllText(settings, "{\"UserInterface\":{\"Variant\":\"Legacy\"}}");
+            assembly.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme", true)!.GetMethod("Initialize", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(null, [settings]);
+            SearchInitialFixture? searchFixture = mode == "SearchInitial" ? CreateSearchInitialFixture(assembly) : null;
+            var type = assembly.GetType(mode == "SearchInitial" ? "DocView.Presentation.Wpf.SourceSearchWindow" : "DocView.Presentation.Wpf.NativeSaveArchiveWindow", true)!;
+            var choices = new NativeDocumentSaveArchive[] { new(1, 1, "SyntheticServer", "", "", false), new(2, 1, "SyntheticServer", "", "", false) };
+            var window = searchFixture?.Window ?? (Window)Activator.CreateInstance(type, flags, null, [choices], null)!;
+            window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            // Diagnostic host discovery only: expose this owned product-view fixture to window inventory tools.
+            window.ShowInTaskbar = true;
+            window.Show(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            if (searchFixture is not null) await searchFixture.WaitReadyAsync();
+            // Deliberate test defect applied to an actual product control, exclusively in this fixture process.
+            if (shift != 0) Descendants(window).OfType<Button>().Single(x => AutomationProperties.GetAutomationId(x) == "Save.Native.Archive.Accept").RenderTransform = new TranslateTransform(shift, 0);
+            window.UpdateLayout(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            var dpi = VisualTreeHelper.GetDpi(window);
+            var controls = RuntimeControlFacts(window);
+            File.WriteAllText(Path.Combine(output, "ready.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId,
+                WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ProductView = type.FullName, ActualProductView = true,
+                ProductAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assembly.Location))), ProductAssemblyPath = assembly.Location,
+                LegacyBaseline = false, NormalApplicationComposition = false,
+                DiagnosticShowInTaskbarOverride = true,
+                FixtureMode = mode, InitialState = mode == "SearchInitial" ? "Empty Options; normal search, not saved-edit or review-only" : "Synthetic archive choices",
+                SearchFixture = searchFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
+                HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
+                DeliberateButtonShiftDip = shift, Theme = "Legacy", Culture = CultureInfo.CurrentCulture.Name, UICulture = CultureInfo.CurrentUICulture.Name,
+                PhysicalDpiScaleX = dpi.DpiScaleX, PhysicalDpiScaleY = dpi.DpiScaleY, TargetVisualDpiScaleX = dpi.DpiScaleX, TargetVisualDpiScaleY = dpi.DpiScaleY,
+                DpiNote = "VisualTreeHelper target scale only; not independent physical monitor/session DPI proof", PhysicalMonitorDpi = (double?)null,
+                RuntimeGeometrySpace = "Window client-relative WPF DIP; independent physical pixels require Inspector capture", Environment.OSVersion.VersionString, Controls = controls,
+                RuntimeControls = RuntimeControlFacts(window, includeUnidentifiedText: true) }, new JsonSerializerOptions { WriteIndented = true }));
+            // Owned fixture lifetime; close-file is a test protocol, never a substitute for user keyboard acceptance.
+            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            try { while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request"))) await Task.Delay(50, limit.Token); } catch (OperationCanceledException) { }
+            await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
+            if (searchFixture is not null) await searchFixture.Controller.DisposeAsync();
+            File.WriteAllText(Path.Combine(output, "closed.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId, FixtureMode = mode, SourceWindowClosed = !window.IsVisible,
+                SearchFixture = searchFixture?.Facts(), SqlCalls = 0, ActualWrites = 0, DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
+            app.Shutdown();
+        };
+        app.Run(); return 0;
+    }
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject value)
+    { yield return value; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(value); i++) foreach (var child in Descendants(VisualTreeHelper.GetChild(value, i))) yield return child; }
+}

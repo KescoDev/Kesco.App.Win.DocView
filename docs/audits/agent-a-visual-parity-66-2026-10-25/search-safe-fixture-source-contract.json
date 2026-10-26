@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+  "date": "2026-10-26",
+  "sourcePins": [
+    {
+      "path": "Kesco.App.Win.DocView/Forms/XmlSearchForm.cs",
+      "sha256": "57A386D0A649A584A674B5E9583A2DB90707F299BA26729E7422666338A5D358"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+      "sha256": "79A09CE9BB2ED82678C0418F83367DC6B6FB96DFD7546F4C1168528928ED1C0B"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/SearchHTMLRepresentation.cs",
+      "sha256": "8BD6604FB6DA5B1FAB78EE5C2B22832DDFA068EABFC7485E42289DB582A251F1"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/Search/SearchOptionsHandler.cs",
+      "sha256": "E175C1080C7B8995753DA70006E94E657C067EDE234D4C9326BBD22CFE65D570"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/Search/SearchOption.cs",
+      "sha256": "D95D894C6941F630C0FF7E619399793E2B414A9FFF0723D609B538243FAD5727"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/Search/Attribute.cs",
+      "sha256": "ABACFDF6FEE7107EFC2DD6A4161E279233C75BAFCE44231792BA13FEF4F6B784"
+    },
+    {
+      "path": "Kesco.Lib.Win.Win/FreeDialog.cs",
+      "sha256": "86EBC73618F4875E74EB71CAFF34EEB2188BE712A94528F519389207BC3C6E94"
+    }
+  ],
+  "constructor": "Real XmlSearchForm() -> SearchOptionsDialog(id0,xmlnull) -> InitXML <Options/> -> InitializeComponent",
+  "load": "MyInitializeComponent -> UserSettingsLoad -> tab_init/GetGroups/GetOptionsInGroup -> emptyXML GetHTML -> BuildRepresentation",
+  "getGroups": "RESOURCE_ONLY IDs0..7: Document Image EForm Messages Transactions ImageSings Links Buh",
+  "font": {
+    "summary": "SearchHTMLRepresentation private Font Verdana8; runtime must measure glyph/font substitution",
+    "form": "Inherited/default UNKNOWN; no explicit source assignment found"
+  },
+  "semanticControls": [
+    {
+      "legacyControl": "tab",
+      "wpfAutomationId": "Found.Categories",
+      "meaning": "group IDs0..7, runtime TabPages captions resource-derived"
+    },
+    {
+      "legacyControl": "lv",
+      "wpfAutomationId": "Found.Options",
+      "meaning": "ListView items Tag=OptionAttribute.Name => Found.Option.<Name>"
+    },
+    {
+      "legacyControl": "searchHTMLRepresentation/mainPanel",
+      "wpfAutomationId": "Found.Summary",
+      "meaning": "summary items use actual option identity; not 1:1 childindex"
+    },
+    {
+      "legacyControl": "splitter1",
+      "wpfAutomationId": "Found.SummarySplitter",
+      "meaning": "splitter semantic role"
+    },
+    {
+      "legacyControl": "cbInFound",
+      "wpfAutomationId": "Found.InFound",
+      "meaning": "within found mode"
+    },
+    {
+      "legacyControl": "cbToFound",
+      "wpfAutomationId": "Found.AddFound",
+      "meaning": "add found mode"
+    },
+    {
+      "legacyControl": "bClear",
+      "wpfAutomationId": "Found.ClearCriteria",
+      "meaning": "clearcriteria"
+    },
+    {
+      "legacyControl": "bSave",
+      "wpfAutomationId": "Found.Save",
+      "meaning": "edit savedquery only"
+    },
+    {
+      "legacyControl": "bSaveAs",
+      "wpfAutomationId": "Found.SaveAs",
+      "meaning": "newquery SaveAs; mode-sensitive ID"
+    },
+    {
+      "legacyControl": "bSearch",
+      "wpfAutomationId": "Found.Search",
+      "meaning": "search executes, forbidden fixture"
+    },
+    {
+      "legacyControl": "bCancel",
+      "wpfAutomationId": "Found.Close",
+      "meaning": "Cancel/close"
+    }
+  ],
+  "safety": {
+    "sqlInExaminedEmptyPath": "NONE_FOUND",
+    "receiverInExaminedEmptyPath": "NONE_FOUND",
+    "loggerOnNormalPath": "NONE_FOUND",
+    "loggerOnSettingsFailure": "Data.Env.WriteToLog",
+    "registryLayout": "UserSettingsLoad + Closed/UserSettingsSave: real per-user options effects",
+    "allowedCandidate": "real parameterless constructor and real Load; emptyXML; read/capture only; cancel/close subject to settings profile",
+    "forbidden": "Program.Main; connection-global initialization; search/save/saveas; condition catalog actions until individually audited",
+    "runtimeExecuted": false,
+    "guiApproval": "ROOT_COORDINATION_REQUIRED",
+    "normalAppBaseline": false
+  }
+}

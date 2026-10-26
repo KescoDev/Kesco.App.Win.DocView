@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocView explicit semantic mapping (source candidates are not executable)",
+  "type": "object",
+  "required": ["SchemaVersion", "Purpose", "Status", "Provenance", "Elements"],
+  "properties": {
+    "SchemaVersion": {"const": 1},
+    "Purpose": {"enum": ["LegacyWpfRuntimeComparison", "AuthoredSemanticSmoke"]},
+    "Status": {"enum": ["SOURCE_CANDIDATE_NEEDS_RUNTIME_BINDING", "RUNTIME_CONFIRMED", "AUTHORED_SEMANTIC_SMOKE"]},
+    "Form": {"type": "string"},
+    "State": {"type": "string"},
+    "Notes": {"type": "string"},
+    "Provenance": {
+      "type": "object", "required": ["Reference", "Actual", "Mapping", "ReviewedBy"],
+      "properties": {
+        "Reference": {"$ref": "#/$defs/provenanceText"}, "Actual": {"$ref": "#/$defs/provenanceText"},
+        "Mapping": {"$ref": "#/$defs/provenanceText"}, "ReviewedBy": {"$ref": "#/$defs/provenanceText"},
+        "ReferencePassportSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "ActualPassportSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "Elements": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {
+        "type": "object", "required": ["SemanticId", "Reference", "Actual"],
+        "properties": {
+          "SemanticId": {"type": "string", "minLength": 1, "maxLength": 2048},
+          "Required": {"const": true},
+          "Reference": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/selector"}]},
+          "Actual": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/selector"}]},
+          "ReferenceSource": {"type": "object", "properties": {"SourceControlName": {"type": "string"}, "SourcePath": {"type": "string"}}},
+          "ActualSource": {"type": ["object", "null"]},
+          "Notes": {"type": "string"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"Status": {"const": "AUTHORED_SEMANTIC_SMOKE"}}}, "then": {"properties": {"Purpose": {"const": "AuthoredSemanticSmoke"}}}, "else": {"properties": {"Purpose": {"const": "LegacyWpfRuntimeComparison"}}}},
+    {"if": {"properties": {"Status": {"const": "RUNTIME_CONFIRMED"}}}, "then": {"properties": {"Provenance": {"required": ["ReferencePassportSha256", "ActualPassportSha256"]}}}},
+    {"if": {"properties": {"Status": {"const": "SOURCE_CANDIDATE_NEEDS_RUNTIME_BINDING"}}}, "then": {"properties": {"Elements": {"items": {"required": ["ReferenceSource"], "properties": {"ReferenceSource": {"required": ["SourceControlName"]}}}}}}, "else": {"properties": {"Elements": {"items": {"properties": {"Reference": {"$ref": "#/$defs/selector"}, "Actual": {"$ref": "#/$defs/selector"}}}}}}}
+  ],
+  "$defs": {
+    "provenanceText": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "selector": {"type": "object", "minProperties": 1, "maxProperties": 3, "additionalProperties": false,
+      "properties": {"AutomationId": {"type": "string", "minLength": 1}, "Name": {"type": "string", "minLength": 1}, "ControlType": {"type": "string", "minLength": 1}}}
+  }
+}

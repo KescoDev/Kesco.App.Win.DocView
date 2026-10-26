@@ -1,0 +1,9 @@
+{
+  "name": "docview-visual-parity-dev",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.22.1" },
+  "scripts": { "compare": "node compare.mjs", "smoke": "node smoke.mjs", "smoke:cli": "node smoke-cli.mjs", "smoke:semantic": "node smoke-semantic.mjs" },
+  "dependencies": { "pixelmatch": "8.0.0", "pngjs": "7.0.0" }
+}

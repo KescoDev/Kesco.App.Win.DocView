@@ -1,0 +1,5728 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+  "date": "2026-10-25",
+  "pilot": "archive-save",
+  "newSourceHead": "0709fab0544d5fb525ad33e0f20fcd2668095b6b",
+  "legacyReference": {
+    "restoredRoot": "C:/Dev/StandRecovery-2026-10-25/legacy-reference",
+    "applicationCommit": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+    "librarySource": "Restored gitlink libraries; file SHA256 identifies inspected bytes",
+    "unchangedByThisInventory": true
+  },
+  "measurementContract": {
+    "coordinates": "Unexecuted source expressions/resx values. WinForms may scale at runtime; WPF inputs are DIPs, not measured client rectangles.",
+    "culture": "Base/ru/en/et resources recorded independently; fallback and current culture not resolved",
+    "font": "No explicit Font means inherited/default/runtime value UNKNOWN; no font guessed",
+    "layout": "Statement extraction is not C# evaluation. Branches, inheritance, flow/table layout and runtime mutation require runtime capture.",
+    "binaryResources": "No base64/image payload emitted; file hashes and resource keys retained",
+    "runtimeGeometry": null,
+    "physicalDpi": null,
+    "runtimePass": false
+  },
+  "legacyFiles": [
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs",
+      "sha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01",
+      "bytes": 47372,
+      "encodingUsed": "cp1251",
+      "status": "SOURCE_ONLY",
+      "lineCount": 1419,
+      "explicitAssignments": [
+        {
+          "line": 344,
+          "target": "checkBoxName",
+          "property": "Enabled",
+          "expression": "docTypeBlock.Enabled && docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID)"
+        },
+        {
+          "line": 345,
+          "target": "textBox1",
+          "property": "Enabled",
+          "expression": "checkBoxName.Enabled && checkBoxName.Checked"
+        },
+        {
+          "line": 347,
+          "target": "buttonChange",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 348,
+          "target": "buttonChange",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 349,
+          "target": "buttonChange",
+          "property": "Left",
+          "expression": "docTypeBlock.Left + docTypeBlock.buttonSelect.Left"
+        },
+        {
+          "line": 350,
+          "target": "buttonChange",
+          "property": "Size",
+          "expression": "docTypeBlock.buttonSelect.Size"
+        },
+        {
+          "line": 352,
+          "target": "groupImage",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 353,
+          "target": "groupImage",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 355,
+          "target": "groupDescription",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 356,
+          "target": "groupDescription",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 358,
+          "target": "groupLinks",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 359,
+          "target": "groupLinks",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 361,
+          "target": "checkAddToWork",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 362,
+          "target": "checkAddToWork",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 364,
+          "target": "checkSendMessage",
+          "property": "Enabled",
+          "expression": "!baseEdit && !messageNeeded"
+        },
+        {
+          "line": 365,
+          "target": "checkSendMessage",
+          "property": "Visible",
+          "expression": "checkSendMessage.Enabled"
+        },
+        {
+          "line": 369,
+          "target": "checkGotoDoc",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 371,
+          "target": "checkSendMessage",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 375,
+          "target": "checkTemplate",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 376,
+          "target": "checkTemplate",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 378,
+          "target": "checkGotoDoc",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 379,
+          "target": "checkGotoDoc",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 381,
+          "target": "archiveLabel",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 382,
+          "target": "archive",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 383,
+          "target": "buttonSelectArchive",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 398,
+          "target": "checkMain",
+          "property": "Enabled",
+          "expression": "checkMain.Enabled && docID > 0"
+        },
+        {
+          "line": 399,
+          "target": "checkMain",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 401,
+          "target": "checkBoxProtected",
+          "property": "Enabled",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 402,
+          "target": "checkBoxProtected",
+          "property": "Visible",
+          "expression": "!baseEdit"
+        },
+        {
+          "line": 411,
+          "target": "groupPersons",
+          "property": "Text",
+          "expression": "DocumentEnvironment.PersonWord.GetForm(Cases.I, true, true)"
+        },
+        {
+          "line": 420,
+          "target": "buttonSelectArchive",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 421,
+          "target": "archiveLabel",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 422,
+          "target": "archive",
+          "property": "Enabled",
+          "expression": "original.Checked"
+        },
+        {
+          "line": 444,
+          "target": "archive",
+          "property": "Text",
+          "expression": "node.Text"
+        },
+        {
+          "line": 459,
+          "target": "buttonOK",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 501,
+          "target": "textBox1",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 519,
+          "target": "number",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 527,
+          "target": "number",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 923,
+          "target": "buttonOK",
+          "property": "Enabled",
+          "expression": "true"
+        },
+        {
+          "line": 929,
+          "target": "number",
+          "property": "Text",
+          "expression": "number.Text.TrimStart().TrimEnd()"
+        },
+        {
+          "line": 1012,
+          "target": "description",
+          "property": "Text",
+          "expression": "!obj.Equals(DBNull.Value) ? obj.ToString() : \"\""
+        },
+        {
+          "line": 1026,
+          "target": "docTypeBlock",
+          "property": "Text",
+          "expression": "docType"
+        },
+        {
+          "line": 1029,
+          "target": "docTypeBlock",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 1037,
+          "target": "checkMain",
+          "property": "Enabled",
+          "expression": "false"
+        },
+        {
+          "line": 1041,
+          "target": "checkMain",
+          "property": "Enabled",
+          "expression": "true"
+        },
+        {
+          "line": 1125,
+          "target": "checkGotoDoc",
+          "property": "Enabled",
+          "expression": "checkAddToWork.Checked"
+        },
+        {
+          "line": 1134,
+          "target": "checkSendMessage",
+          "property": "Enabled",
+          "expression": "checkAddToWork.Checked"
+        },
+        {
+          "line": 1199,
+          "target": "timer",
+          "property": "Enabled",
+          "expression": "true"
+        },
+        {
+          "line": 1236,
+          "target": "docTypeBlock",
+          "property": "Text",
+          "expression": "dr[DocumentEnvironment.DocData.DocTypeField].ToString()"
+        },
+        {
+          "line": 1238,
+          "target": "number",
+          "property": "Text",
+          "expression": "dr[DocumentEnvironment.DocData.NumberField].ToString()"
+        },
+        {
+          "line": 1291,
+          "target": "number",
+          "property": "Enabled",
+          "expression": "!checkBoxNoNumber.Checked && baseEdit"
+        },
+        {
+          "line": 1296,
+          "target": "checkBoxName",
+          "property": "Enabled",
+          "expression": "docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID)"
+        },
+        {
+          "line": 1299,
+          "target": "textBox1",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 1308,
+          "target": "textBox1",
+          "property": "Enabled",
+          "expression": "checkBoxName.Checked"
+        },
+        {
+          "line": 1328,
+          "target": "textBox1",
+          "property": "Text",
+          "expression": "\"\""
+        },
+        {
+          "line": 1335,
+          "target": "checkBoxName",
+          "property": "Enabled",
+          "expression": "docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID)"
+        },
+        {
+          "line": 1339,
+          "target": "textBox1",
+          "property": "Text",
+          "expression": "\"\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 46,
+          "text": "private int maxWidth = 592;"
+        },
+        {
+          "line": 47,
+          "text": "private int maxHeight = 399;"
+        },
+        {
+          "line": 342,
+          "text": "groupDocument.Controls[i].Enabled = baseEdit;"
+        },
+        {
+          "line": 344,
+          "text": "checkBoxName.Enabled = docTypeBlock.Enabled && docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID);"
+        },
+        {
+          "line": 345,
+          "text": "textBox1.Enabled = checkBoxName.Enabled && checkBoxName.Checked;"
+        },
+        {
+          "line": 347,
+          "text": "buttonChange.Visible = !baseEdit;"
+        },
+        {
+          "line": 348,
+          "text": "buttonChange.Enabled = !baseEdit;"
+        },
+        {
+          "line": 349,
+          "text": "buttonChange.Left = docTypeBlock.Left + docTypeBlock.buttonSelect.Left;"
+        },
+        {
+          "line": 350,
+          "text": "buttonChange.Size = docTypeBlock.buttonSelect.Size;"
+        },
+        {
+          "line": 352,
+          "text": "groupImage.Enabled = !baseEdit;"
+        },
+        {
+          "line": 353,
+          "text": "groupImage.Visible = !baseEdit;"
+        },
+        {
+          "line": 355,
+          "text": "groupDescription.Enabled = !baseEdit;"
+        },
+        {
+          "line": 356,
+          "text": "groupDescription.Visible = !baseEdit;"
+        },
+        {
+          "line": 358,
+          "text": "groupLinks.Enabled = !baseEdit;"
+        },
+        {
+          "line": 359,
+          "text": "groupLinks.Visible = !baseEdit;"
+        },
+        {
+          "line": 361,
+          "text": "checkAddToWork.Enabled = !baseEdit;"
+        },
+        {
+          "line": 362,
+          "text": "checkAddToWork.Visible = !baseEdit;"
+        },
+        {
+          "line": 364,
+          "text": "checkSendMessage.Enabled = !baseEdit && !messageNeeded;"
+        },
+        {
+          "line": 365,
+          "text": "checkSendMessage.Visible = checkSendMessage.Enabled;"
+        },
+        {
+          "line": 369,
+          "text": "checkGotoDoc.Enabled = false;"
+        },
+        {
+          "line": 371,
+          "text": "checkSendMessage.Enabled = false;"
+        },
+        {
+          "line": 375,
+          "text": "checkTemplate.Enabled = !baseEdit;"
+        },
+        {
+          "line": 376,
+          "text": "checkTemplate.Visible = !baseEdit;"
+        },
+        {
+          "line": 378,
+          "text": "checkGotoDoc.Enabled = !baseEdit;"
+        },
+        {
+          "line": 379,
+          "text": "checkGotoDoc.Visible = !baseEdit;"
+        },
+        {
+          "line": 381,
+          "text": "archiveLabel.Enabled = original.Checked;"
+        },
+        {
+          "line": 382,
+          "text": "archive.Enabled = original.Checked;"
+        },
+        {
+          "line": 383,
+          "text": "buttonSelectArchive.Enabled = original.Checked;"
+        },
+        {
+          "line": 387,
+          "text": "maxWidth = Width;"
+        },
+        {
+          "line": 388,
+          "text": "maxHeight = Height;"
+        },
+        {
+          "line": 389,
+          "text": "Width = groupDocument.Width + 28;"
+        },
+        {
+          "line": 390,
+          "text": "Height = groupPersons.Height + groupDocument.Height + buttonOK.Height + 60;"
+        },
+        {
+          "line": 394,
+          "text": "Width = maxWidth;"
+        },
+        {
+          "line": 395,
+          "text": "Height = maxHeight;"
+        },
+        {
+          "line": 398,
+          "text": "checkMain.Enabled = checkMain.Enabled && docID > 0;"
+        },
+        {
+          "line": 399,
+          "text": "checkMain.Visible = !baseEdit;"
+        },
+        {
+          "line": 401,
+          "text": "checkBoxProtected.Enabled = !baseEdit;"
+        },
+        {
+          "line": 402,
+          "text": "checkBoxProtected.Visible = !baseEdit;"
+        },
+        {
+          "line": 411,
+          "text": "groupPersons.Text = DocumentEnvironment.PersonWord.GetForm(Cases.I, true, true);"
+        },
+        {
+          "line": 420,
+          "text": "buttonSelectArchive.Enabled = original.Checked;"
+        },
+        {
+          "line": 421,
+          "text": "archiveLabel.Enabled = original.Checked;"
+        },
+        {
+          "line": 422,
+          "text": "archive.Enabled = original.Checked;"
+        },
+        {
+          "line": 434,
+          "text": "Enabled = true;"
+        },
+        {
+          "line": 444,
+          "text": "archive.Text = node.Text;"
+        },
+        {
+          "line": 459,
+          "text": "buttonOK.Enabled = false;"
+        },
+        {
+          "line": 501,
+          "text": "textBox1.Text = \"\";"
+        },
+        {
+          "line": 510,
+          "text": "if (MessageBox.Show(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning1\"), DocumentEnvironment.StringResources.GetString(\"InputError\"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.No)"
+        },
+        {
+          "line": 519,
+          "text": "number.Text = \"\";"
+        },
+        {
+          "line": 527,
+          "text": "number.Text = \"\";"
+        },
+        {
+          "line": 544,
+          "text": "if (MessageBox.Show(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning3\"), DocumentEnvironment.StringResources.GetString(\"InputError\"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.No)"
+        },
+        {
+          "line": 554,
+          "text": "MessageBox.Show(dateBlock.Error + System.Environment.NewLine + DocumentEnvironment.StringResources.GetString(\"RepeatInput\"), DocumentEnvironment.StringResources.GetString(\"InputError\"));"
+        },
+        {
+          "line": 588,
+          "text": "checkCountryDialog.Controls[\"lblConfirmationDescription\"].Text = String.Format(\"{0}\", Lib.Win.Document.DocumentEnvironment.StringResources.GetString(\"CheckTypeDialogCountry_OnlyRussianCompany\"));"
+        },
+        {
+          "line": 598,
+          "text": "checkCountryDialog.Controls[\"lblConfirmationDescription\"].Text = String.Format(\"{0}\", Lib.Win.Document.DocumentEnvironment.StringResources.GetString(\"CheckTypeDialogCountry_MustHaveNotResident\"));"
+        },
+        {
+          "line": 650,
+          "text": "MessageBox.Show(saveingImpossibleName, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 686,
+          "text": "MessageBox.Show(saveingImpossibleName, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 698,
+          "text": "DocumentEnvironment.StringResources.GetString(\"File\") + \t\" \" +"
+        },
+        {
+          "line": 699,
+          "text": "DocumentEnvironment.StringResources.GetString(\"NotFound\") + System.Environment.NewLine +"
+        },
+        {
+          "line": 700,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error1\") + System.Environment.NewLine +"
+        },
+        {
+          "line": 701,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error6\"),"
+        },
+        {
+          "line": 702,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 714,
+          "text": "MessageBox.Show(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning4\") + \" \" +"
+        },
+        {
+          "line": 715,
+          "text": "DocumentEnvironment.PersonWord.GetForm(Cases.R, false, false), DocumentEnvironment.StringResources.GetString(\"InputError\"));"
+        },
+        {
+          "line": 722,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning5\") + \" \" + DocumentEnvironment.PersonWord.GetForm(Cases.R, true, false) + \" \" + DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning6\") + System.Environment.NewLine +"
+        },
+        {
+          "line": 723,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning7\") + \" \" + DocumentEnvironment.PersonWord.GetForm(Cases.R, true, false) + \" \" + DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning8\") + System.Environment.NewLine +"
+        },
+        {
+          "line": 724,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning9\"), DocumentEnvironment.PersonWord.GetForm(Cases.I, true, true),"
+        },
+        {
+          "line": 746,
+          "text": "checkCountryDialog.Controls[\"lblConfirmationDescription\"].Text = String.Format(\"{0}\", Lib.Win.Document.DocumentEnvironment.StringResources.GetString(\"CheckTypeDialogCountry_OnlyRussianCompany\"));"
+        },
+        {
+          "line": 756,
+          "text": "checkCountryDialog.Controls[\"lblConfirmationDescription\"].Text = String.Format(\"{0}\", Lib.Win.Document.DocumentEnvironment.StringResources.GetString(\"CheckTypeDialogCountry_MustHaveNotResident\"));"
+        },
+        {
+          "line": 769,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning10\") + \" \" + DocumentEnvironment.PersonWord.GetForm(Cases.V, false, false) + \".\" + System.Environment.NewLine +"
+        },
+        {
+          "line": 770,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning11\") + \" \" + DocumentEnvironment.PersonWord.GetForm(Cases.R, true, false) + \".\" + System.Environment.NewLine + System.Environment.NewLine +"
+        },
+        {
+          "line": 771,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Warning12\") + \" \" + DocumentEnvironment.PersonWord.GetForm(Cases.T, false, false) + \"?\","
+        },
+        {
+          "line": 815,
+          "text": "throw new Exception(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error2\") + \" \" + fileNameOnServerShort);"
+        },
+        {
+          "line": 831,
+          "text": "MessageBox.Show(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error3\") + System.Environment.NewLine +"
+        },
+        {
+          "line": 832,
+          "text": "DocumentEnvironment.StringResources.GetString(\"DocumentID\") + \": \" + docID + System.Environment.NewLine +"
+        },
+        {
+          "line": 833,
+          "text": "DocumentEnvironment.StringResources.GetString(\"ImageID\") + \": \" + imageID, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 848,
+          "text": "MessageBox.Show(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error4\") + \" \" +"
+        },
+        {
+          "line": 850,
+          "text": "DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 856,
+          "text": "MessageBox.Show(docString + \" \" + DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error5\"), DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 918,
+          "text": "ErrorShower.OnShowError(this, ex.Message, DocumentEnvironment.StringResources.GetString(\"Error\"));"
+        },
+        {
+          "line": 923,
+          "text": "buttonOK.Enabled = true;"
+        },
+        {
+          "line": 929,
+          "text": "number.Text = number.Text.TrimStart().TrimEnd();"
+        },
+        {
+          "line": 936,
+          "text": "Enabled = true;"
+        },
+        {
+          "line": 1012,
+          "text": "description.Text = !obj.Equals(DBNull.Value) ? obj.ToString() : \"\";"
+        },
+        {
+          "line": 1026,
+          "text": "docTypeBlock.Text = docType;"
+        },
+        {
+          "line": 1029,
+          "text": "docTypeBlock.Text = \"\";"
+        },
+        {
+          "line": 1037,
+          "text": "checkMain.Enabled = false;"
+        },
+        {
+          "line": 1041,
+          "text": "checkMain.Enabled = true;"
+        },
+        {
+          "line": 1079,
+          "text": "string name = DocumentEnvironment.GenerateTempFileNameOnGUID(type.ToLower());"
+        },
+        {
+          "line": 1083,
+          "text": "name = DocumentEnvironment.GenerateTempFileNameOnGUID(type.ToLower());"
+        },
+        {
+          "line": 1088,
+          "text": "throw new Exception(DocumentEnvironment.StringResources.GetString(\"Dialog_AddDBDocDialog_buttonOK_Click_Error2\") + \" \" + name);"
+        },
+        {
+          "line": 1125,
+          "text": "checkGotoDoc.Enabled = checkAddToWork.Checked;"
+        },
+        {
+          "line": 1134,
+          "text": "checkSendMessage.Enabled = checkAddToWork.Checked;"
+        },
+        {
+          "line": 1199,
+          "text": "timer.Enabled = true;"
+        },
+        {
+          "line": 1236,
+          "text": "docTypeBlock.Text = dr[DocumentEnvironment.DocData.DocTypeField].ToString();"
+        },
+        {
+          "line": 1238,
+          "text": "number.Text = dr[DocumentEnvironment.DocData.NumberField].ToString();"
+        },
+        {
+          "line": 1291,
+          "text": "number.Enabled = !checkBoxNoNumber.Checked && baseEdit;"
+        },
+        {
+          "line": 1296,
+          "text": "checkBoxName.Enabled = docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID);"
+        },
+        {
+          "line": 1299,
+          "text": "textBox1.Text = \"\";"
+        },
+        {
+          "line": 1308,
+          "text": "textBox1.Enabled = checkBoxName.Checked;"
+        },
+        {
+          "line": 1328,
+          "text": "textBox1.Text = \"\";"
+        },
+        {
+          "line": 1335,
+          "text": "checkBoxName.Enabled = docTypeBlock.ID > 0 && DocumentEnvironment.DoesDocTypeNameExist(docTypeBlock.ID);"
+        },
+        {
+          "line": 1339,
+          "text": "textBox1.Text = \"\";"
+        },
+        {
+          "line": 1370,
+          "text": "titles.Add(dr.GetString(0));"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.en.resx",
+      "sha256": "D9E615623D115884550D4DB5DE728D166DB3610DFD7BC9BDA960D8FC3113F9B8",
+      "bytes": 8888,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 214,
+      "resourceEntries": [
+        {
+          "key": "buttonOK.Text",
+          "type": "",
+          "value": "OK"
+        },
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Cancel"
+        },
+        {
+          "key": "label1.Text",
+          "type": "",
+          "value": "Type:"
+        },
+        {
+          "key": "textBox1.ToolTip",
+          "type": "",
+          "value": "Document has name different from the type"
+        },
+        {
+          "key": "checkBoxName.Text",
+          "type": "",
+          "value": "Document has name different from the type"
+        },
+        {
+          "key": "checkBoxName.ToolTip",
+          "type": "",
+          "value": "Title of the original document does not meet the specified type"
+        },
+        {
+          "key": "checkBoxNoNumber.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "164, 17"
+        },
+        {
+          "key": "checkBoxNoNumber.Text",
+          "type": "",
+          "value": "the document has no number"
+        },
+        {
+          "key": "label2.Text",
+          "type": "",
+          "value": "Number:"
+        },
+        {
+          "key": "label4.Text",
+          "type": "",
+          "value": "Date:"
+        },
+        {
+          "key": "groupDocument.Text",
+          "type": "",
+          "value": "Document"
+        },
+        {
+          "key": "buttonChange.Text",
+          "type": "",
+          "value": "Change"
+        },
+        {
+          "key": "groupPersons.Text",
+          "type": "",
+          "value": "Persons"
+        },
+        {
+          "key": "checkMain.Text",
+          "type": "",
+          "value": "Make main"
+        },
+        {
+          "key": "archiveLabel.Text",
+          "type": "",
+          "value": "Depository:"
+        },
+        {
+          "key": "buttonSelectArchive.Text",
+          "type": "",
+          "value": "Select"
+        },
+        {
+          "key": "labelScanDate.Text",
+          "type": "",
+          "value": "Date of receive:   "
+        },
+        {
+          "key": "archive.Text",
+          "type": "",
+          "value": "[Not selected]"
+        },
+        {
+          "key": "original.Text",
+          "type": "",
+          "value": "Have original"
+        },
+        {
+          "key": "groupImage.Text",
+          "type": "",
+          "value": "Image"
+        },
+        {
+          "key": "checkAddToWork.Text",
+          "type": "",
+          "value": "Add to work"
+        },
+        {
+          "key": "checkSendMessage.Text",
+          "type": "",
+          "value": "Send message"
+        },
+        {
+          "key": "groupDescription.Text",
+          "type": "",
+          "value": "Description"
+        },
+        {
+          "key": "checkTemplate.Text",
+          "type": "",
+          "value": "Use as template"
+        },
+        {
+          "key": "checkGotoDoc.Text",
+          "type": "",
+          "value": "Goto document after save"
+        },
+        {
+          "key": "groupLinks.Text",
+          "type": "",
+          "value": "Links"
+        },
+        {
+          "key": "checkBoxProtected.Text",
+          "type": "",
+          "value": "Give the documents right on sending only "
+        },
+        {
+          "key": "checkBoxOpenDoc.Text",
+          "type": "",
+          "value": "Open in new window"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Saving document to archive"
+        },
+        {
+          "key": "textBox1.AutoCompleteCustomSource",
+          "type": "",
+          "value": "no"
+        },
+        {
+          "key": "saveingImpossibleName",
+          "type": "",
+          "value": "It is impossible to save the image!"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.et.resx",
+      "sha256": "8E3EB67BAB231B2D9C2B5135AD6AF2D222CB4900FDB2ED5F343D65505B77314E",
+      "bytes": 8619,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 210,
+      "resourceEntries": [
+        {
+          "key": "buttonOK.Text",
+          "type": "",
+          "value": "OK"
+        },
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Loobu"
+        },
+        {
+          "key": "label1.Text",
+          "type": "",
+          "value": "Tüüp:"
+        },
+        {
+          "key": "textBox1.ToolTip",
+          "type": "",
+          "value": "Pealkiri originaaldokument ei vasta teatud tüüpi"
+        },
+        {
+          "key": "checkBoxName.Text",
+          "type": "",
+          "value": "Dokumenti nimi erineb tüüpi"
+        },
+        {
+          "key": "checkBoxName.ToolTip",
+          "type": "",
+          "value": "Pealkiri originaaldokument ei vasta teatud tüüpi"
+        },
+        {
+          "key": "checkBoxNoNumber.Text",
+          "type": "",
+          "value": "dokumendil puudub number"
+        },
+        {
+          "key": "label2.Text",
+          "type": "",
+          "value": "Number:"
+        },
+        {
+          "key": "label4.Text",
+          "type": "",
+          "value": "Kuupäev:"
+        },
+        {
+          "key": "groupDocument.Text",
+          "type": "",
+          "value": "Dokument"
+        },
+        {
+          "key": "buttonChange.Text",
+          "type": "",
+          "value": "Muuda"
+        },
+        {
+          "key": "groupPersons.Text",
+          "type": "",
+          "value": "Isiku"
+        },
+        {
+          "key": "checkMain.Text",
+          "type": "",
+          "value": "Määra põhikujutiseks"
+        },
+        {
+          "key": "archiveLabel.Text",
+          "type": "",
+          "value": "Hoidla:"
+        },
+        {
+          "key": "buttonSelectArchive.Text",
+          "type": "",
+          "value": "Vali"
+        },
+        {
+          "key": "labelScanDate.Text",
+          "type": "",
+          "value": "Muutmise kuupäev:   "
+        },
+        {
+          "key": "archive.Text",
+          "type": "",
+          "value": "[Ei ole valitud]"
+        },
+        {
+          "key": "original.Text",
+          "type": "",
+          "value": "Originaal"
+        },
+        {
+          "key": "groupImage.Text",
+          "type": "",
+          "value": "Kujutised"
+        },
+        {
+          "key": "checkAddToWork.Text",
+          "type": "",
+          "value": "Lisa töösse"
+        },
+        {
+          "key": "checkSendMessage.Text",
+          "type": "",
+          "value": "Saada sõnum"
+        },
+        {
+          "key": "groupDescription.Text",
+          "type": "",
+          "value": "Kirjeldus"
+        },
+        {
+          "key": "checkTemplate.Text",
+          "type": "",
+          "value": "Mall"
+        },
+        {
+          "key": "checkGotoDoc.Text",
+          "type": "",
+          "value": "Mine dokumendi pärast save"
+        },
+        {
+          "key": "groupLinks.Text",
+          "type": "",
+          "value": "Seosed"
+        },
+        {
+          "key": "checkBoxOpenDoc.Text",
+          "type": "",
+          "value": "Ava uues aknas"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Salvesta dokument arhiivi"
+        },
+        {
+          "key": "checkBoxProtected.Text",
+          "type": "",
+          "value": "Anna dokumente otse saata vaid"
+        },
+        {
+          "key": "textBox1.AutoCompleteCustomSource",
+          "type": "",
+          "value": "ei"
+        },
+        {
+          "key": "saveingImpossibleName",
+          "type": "",
+          "value": "Kuvan tallentaminen on mahdotonta!"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.resx",
+      "sha256": "6A5E9CB4CE1856A67EC565B92A431E54E0FC5CC0CC65A568CB46862C9B9286C5",
+      "bytes": 43327,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 1018,
+      "resourceEntries": [
+        {
+          "key": "label1.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "label1.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 22"
+        },
+        {
+          "key": "label1.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "67, 18"
+        },
+        {
+          "key": "label1.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": "label1.Text",
+          "type": "",
+          "value": "Type:"
+        },
+        {
+          "key": ">>label1.Name",
+          "type": "",
+          "value": "label1"
+        },
+        {
+          "key": ">>label1.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>label1.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>label1.ZOrder",
+          "type": "",
+          "value": "5"
+        },
+        {
+          "key": "number.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "86, 112"
+        },
+        {
+          "key": "number.MaxLength",
+          "type": "System.Int32, mscorlib",
+          "value": "50"
+        },
+        {
+          "key": "number.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "231, 22"
+        },
+        {
+          "key": "number.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "5"
+        },
+        {
+          "key": ">>number.Name",
+          "type": "",
+          "value": "number"
+        },
+        {
+          "key": ">>number.Type",
+          "type": "",
+          "value": "System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>number.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>number.ZOrder",
+          "type": "",
+          "value": "4"
+        },
+        {
+          "key": "textBox1.AutoCompleteCustomSource",
+          "type": "",
+          "value": "no"
+        },
+        {
+          "key": "textBox1.Enabled",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": "textBox1.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "86, 83"
+        },
+        {
+          "key": "textBox1.MaxLength",
+          "type": "System.Int32, mscorlib",
+          "value": "100"
+        },
+        {
+          "key": "textBox1.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "231, 22"
+        },
+        {
+          "key": "textBox1.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "3"
+        },
+        {
+          "key": "textBox1.ToolTip",
+          "type": "",
+          "value": "Document has name different from the type"
+        },
+        {
+          "key": ">>textBox1.Name",
+          "type": "",
+          "value": "textBox1"
+        },
+        {
+          "key": ">>textBox1.Type",
+          "type": "",
+          "value": "System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>textBox1.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>textBox1.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "checkBoxName.Anchor",
+          "type": "System.Windows.Forms.AnchorStyles, System.Windows.Forms",
+          "value": "Top, Right"
+        },
+        {
+          "key": "checkBoxName.AutoSize",
+          "type": "System.Boolean, mscorlib",
+          "value": "True"
+        },
+        {
+          "key": "checkBoxName.CheckAlign",
+          "type": "System.Drawing.ContentAlignment, System.Drawing",
+          "value": "MiddleRight"
+        },
+        {
+          "key": "checkBoxName.Enabled",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": "checkBoxName.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkBoxName.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "38, 63"
+        },
+        {
+          "key": "checkBoxName.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "281, 20"
+        },
+        {
+          "key": "checkBoxName.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "2"
+        },
+        {
+          "key": "checkBoxName.Text",
+          "type": "",
+          "value": "Document has name different from the type"
+        },
+        {
+          "key": "checkBoxName.ToolTip",
+          "type": "",
+          "value": "Title of the original document does not meet the specified type"
+        },
+        {
+          "key": ">>checkBoxName.Name",
+          "type": "",
+          "value": "checkBoxName"
+        },
+        {
+          "key": ">>checkBoxName.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkBoxName.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>checkBoxName.ZOrder",
+          "type": "",
+          "value": "1"
+        },
+        {
+          "key": "checkBoxNoNumber.AutoSize",
+          "type": "System.Boolean, mscorlib",
+          "value": "True"
+        },
+        {
+          "key": "checkBoxNoNumber.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkBoxNoNumber.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "86, 138"
+        },
+        {
+          "key": "checkBoxNoNumber.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "200, 20"
+        },
+        {
+          "key": "checkBoxNoNumber.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "6"
+        },
+        {
+          "key": "checkBoxNoNumber.Text",
+          "type": "",
+          "value": "the document has no number"
+        },
+        {
+          "key": ">>checkBoxNoNumber.Name",
+          "type": "",
+          "value": "checkBoxNoNumber"
+        },
+        {
+          "key": ">>checkBoxNoNumber.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkBoxNoNumber.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>checkBoxNoNumber.ZOrder",
+          "type": "",
+          "value": "2"
+        },
+        {
+          "key": "dateBlock.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "86, 162"
+        },
+        {
+          "key": "dateBlock.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "231, 23"
+        },
+        {
+          "key": "dateBlock.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "8"
+        },
+        {
+          "key": ">>dateBlock.Name",
+          "type": "",
+          "value": "dateBlock"
+        },
+        {
+          "key": ">>dateBlock.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.Document.Blocks.DateBlock, Document, Version=1.0.9293.24620, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": ">>dateBlock.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>dateBlock.ZOrder",
+          "type": "",
+          "value": "3"
+        },
+        {
+          "key": "label2.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "label2.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "12, 115"
+        },
+        {
+          "key": "label2.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "67, 19"
+        },
+        {
+          "key": "label2.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "4"
+        },
+        {
+          "key": "label2.Text",
+          "type": "",
+          "value": "Number:"
+        },
+        {
+          "key": ">>label2.Name",
+          "type": "",
+          "value": "label2"
+        },
+        {
+          "key": ">>label2.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>label2.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>label2.ZOrder",
+          "type": "",
+          "value": "6"
+        },
+        {
+          "key": "label4.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "label4.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "12, 168"
+        },
+        {
+          "key": "label4.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "67, 19"
+        },
+        {
+          "key": "label4.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "7"
+        },
+        {
+          "key": "label4.Text",
+          "type": "",
+          "value": "Date:"
+        },
+        {
+          "key": ">>label4.Name",
+          "type": "",
+          "value": "label4"
+        },
+        {
+          "key": ">>label4.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>label4.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>label4.ZOrder",
+          "type": "",
+          "value": "7"
+        },
+        {
+          "key": "buttonChange.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "buttonChange.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "233, 16"
+        },
+        {
+          "key": "buttonChange.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "86, 27"
+        },
+        {
+          "key": "buttonChange.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "2"
+        },
+        {
+          "key": "buttonChange.Text",
+          "type": "",
+          "value": "Change"
+        },
+        {
+          "key": "buttonChange.Visible",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": ">>buttonChange.Name",
+          "type": "",
+          "value": "buttonChange"
+        },
+        {
+          "key": ">>buttonChange.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>buttonChange.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>buttonChange.ZOrder",
+          "type": "",
+          "value": "8"
+        },
+        {
+          "key": "docTypeBlock.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "86, 9"
+        },
+        {
+          "key": "docTypeBlock.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "231, 48"
+        },
+        {
+          "key": "docTypeBlock.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "1"
+        },
+        {
+          "key": ">>docTypeBlock.Name",
+          "type": "",
+          "value": "docTypeBlock"
+        },
+        {
+          "key": ">>docTypeBlock.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.Document.Blocks.DocTypeBlock, Document, Version=1.0.9293.24620, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": ">>docTypeBlock.Parent",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>docTypeBlock.ZOrder",
+          "type": "",
+          "value": "9"
+        },
+        {
+          "key": "groupDocument.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "4, 0"
+        },
+        {
+          "key": "groupDocument.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "326, 197"
+        },
+        {
+          "key": "groupDocument.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": "groupDocument.Text",
+          "type": "",
+          "value": "Document"
+        },
+        {
+          "key": ">>groupDocument.Name",
+          "type": "",
+          "value": "groupDocument"
+        },
+        {
+          "key": ">>groupDocument.Type",
+          "type": "",
+          "value": "System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>groupDocument.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>groupDocument.ZOrder",
+          "type": "",
+          "value": "10"
+        },
+        {
+          "key": "description.Dock",
+          "type": "System.Windows.Forms.DockStyle, System.Windows.Forms",
+          "value": "Fill"
+        },
+        {
+          "key": "description.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "3, 18"
+        },
+        {
+          "key": "description.MaxLength",
+          "type": "System.Int32, mscorlib",
+          "value": "500"
+        },
+        {
+          "key": "description.Multiline",
+          "type": "System.Boolean, mscorlib",
+          "value": "True"
+        },
+        {
+          "key": "description.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "359, 62"
+        },
+        {
+          "key": "description.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": ">>description.Name",
+          "type": "",
+          "value": "description"
+        },
+        {
+          "key": ">>description.Type",
+          "type": "",
+          "value": "System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>description.Parent",
+          "type": "",
+          "value": "groupDescription"
+        },
+        {
+          "key": ">>description.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "personBlock.Dock",
+          "type": "System.Windows.Forms.DockStyle, System.Windows.Forms",
+          "value": "Fill"
+        },
+        {
+          "key": "personBlock.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "3, 18"
+        },
+        {
+          "key": "personBlock.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "320, 111"
+        },
+        {
+          "key": "personBlock.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": ">>personBlock.Name",
+          "type": "",
+          "value": "personBlock"
+        },
+        {
+          "key": ">>personBlock.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.Document.Blocks.PersonBlock, Document, Version=1.0.9293.24620, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": ">>personBlock.Parent",
+          "type": "",
+          "value": "groupPersons"
+        },
+        {
+          "key": ">>personBlock.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "groupPersons.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "4, 197"
+        },
+        {
+          "key": "groupPersons.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "326, 132"
+        },
+        {
+          "key": "groupPersons.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "4"
+        },
+        {
+          "key": "groupPersons.Text",
+          "type": "",
+          "value": "Persons"
+        },
+        {
+          "key": ">>groupPersons.Name",
+          "type": "",
+          "value": "groupPersons"
+        },
+        {
+          "key": ">>groupPersons.Type",
+          "type": "",
+          "value": "System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>groupPersons.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>groupPersons.ZOrder",
+          "type": "",
+          "value": "9"
+        },
+        {
+          "key": "checkMain.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkMain.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 333"
+        },
+        {
+          "key": "checkMain.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "153, 19"
+        },
+        {
+          "key": "checkMain.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "6"
+        },
+        {
+          "key": "checkMain.Text",
+          "type": "",
+          "value": "Make main"
+        },
+        {
+          "key": ">>checkMain.Name",
+          "type": "",
+          "value": "checkMain"
+        },
+        {
+          "key": ">>checkMain.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkMain.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkMain.ZOrder",
+          "type": "",
+          "value": "2"
+        },
+        {
+          "key": "archiveLabel.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "archiveLabel.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 65"
+        },
+        {
+          "key": "archiveLabel.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "86, 18"
+        },
+        {
+          "key": "archiveLabel.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "2"
+        },
+        {
+          "key": "archiveLabel.Text",
+          "type": "",
+          "value": "Depository:"
+        },
+        {
+          "key": ">>archiveLabel.Name",
+          "type": "",
+          "value": "archiveLabel"
+        },
+        {
+          "key": ">>archiveLabel.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>archiveLabel.Parent",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>archiveLabel.ZOrder",
+          "type": "",
+          "value": "1"
+        },
+        {
+          "key": "buttonSelectArchive.Enabled",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": "buttonSelectArchive.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "buttonSelectArchive.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "278, 65"
+        },
+        {
+          "key": "buttonSelectArchive.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "77, 26"
+        },
+        {
+          "key": "buttonSelectArchive.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "4"
+        },
+        {
+          "key": "buttonSelectArchive.Text",
+          "type": "",
+          "value": "Select"
+        },
+        {
+          "key": ">>buttonSelectArchive.Name",
+          "type": "",
+          "value": "buttonSelectArchive"
+        },
+        {
+          "key": ">>buttonSelectArchive.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>buttonSelectArchive.Parent",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>buttonSelectArchive.ZOrder",
+          "type": "",
+          "value": "2"
+        },
+        {
+          "key": "labelScanDate.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "labelScanDate.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 18"
+        },
+        {
+          "key": "labelScanDate.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "336, 17"
+        },
+        {
+          "key": "labelScanDate.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": "labelScanDate.Text",
+          "type": "",
+          "value": "Date of receive:   "
+        },
+        {
+          "key": ">>labelScanDate.Name",
+          "type": "",
+          "value": "labelScanDate"
+        },
+        {
+          "key": ">>labelScanDate.Type",
+          "type": "",
+          "value": "System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>labelScanDate.Parent",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>labelScanDate.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "archive.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "96, 65"
+        },
+        {
+          "key": "archive.Multiline",
+          "type": "System.Boolean, mscorlib",
+          "value": "True"
+        },
+        {
+          "key": "archive.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "173, 26"
+        },
+        {
+          "key": "archive.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "3"
+        },
+        {
+          "key": "archive.Text",
+          "type": "",
+          "value": "[Not selected]"
+        },
+        {
+          "key": ">>archive.Name",
+          "type": "",
+          "value": "archive"
+        },
+        {
+          "key": ">>archive.Type",
+          "type": "",
+          "value": "System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>archive.Parent",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>archive.ZOrder",
+          "type": "",
+          "value": "3"
+        },
+        {
+          "key": "original.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "original.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 37"
+        },
+        {
+          "key": "original.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "124, 18"
+        },
+        {
+          "key": "original.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "1"
+        },
+        {
+          "key": "original.Text",
+          "type": "",
+          "value": "Have original"
+        },
+        {
+          "key": ">>original.Name",
+          "type": "",
+          "value": "original"
+        },
+        {
+          "key": ">>original.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>original.Parent",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>original.ZOrder",
+          "type": "",
+          "value": "4"
+        },
+        {
+          "key": "groupImage.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "336, 83"
+        },
+        {
+          "key": "groupImage.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "365, 120"
+        },
+        {
+          "key": "groupImage.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "3"
+        },
+        {
+          "key": "groupImage.Text",
+          "type": "",
+          "value": "Image"
+        },
+        {
+          "key": ">>groupImage.Name",
+          "type": "",
+          "value": "groupImage"
+        },
+        {
+          "key": ">>groupImage.Type",
+          "type": "",
+          "value": "System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>groupImage.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>groupImage.ZOrder",
+          "type": "",
+          "value": "8"
+        },
+        {
+          "key": "checkAddToWork.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkAddToWork.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 354"
+        },
+        {
+          "key": "checkAddToWork.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "259, 19"
+        },
+        {
+          "key": "checkAddToWork.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "8"
+        },
+        {
+          "key": "checkAddToWork.Text",
+          "type": "",
+          "value": "Add to work"
+        },
+        {
+          "key": ">>checkAddToWork.Name",
+          "type": "",
+          "value": "checkAddToWork"
+        },
+        {
+          "key": ">>checkAddToWork.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkAddToWork.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkAddToWork.ZOrder",
+          "type": "",
+          "value": "7"
+        },
+        {
+          "key": "checkSendMessage.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkSendMessage.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "398, 342"
+        },
+        {
+          "key": "checkSendMessage.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "260, 18"
+        },
+        {
+          "key": "checkSendMessage.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "9"
+        },
+        {
+          "key": "checkSendMessage.Text",
+          "type": "",
+          "value": "Send message"
+        },
+        {
+          "key": ">>checkSendMessage.Name",
+          "type": "",
+          "value": "checkSendMessage"
+        },
+        {
+          "key": ">>checkSendMessage.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkSendMessage.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkSendMessage.ZOrder",
+          "type": "",
+          "value": "3"
+        },
+        {
+          "key": "groupDescription.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "336, 0"
+        },
+        {
+          "key": "groupDescription.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "365, 83"
+        },
+        {
+          "key": "groupDescription.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "2"
+        },
+        {
+          "key": "groupDescription.Text",
+          "type": "",
+          "value": "Description"
+        },
+        {
+          "key": ">>groupDescription.Name",
+          "type": "",
+          "value": "groupDescription"
+        },
+        {
+          "key": ">>groupDescription.Type",
+          "type": "",
+          "value": "System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>groupDescription.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>groupDescription.ZOrder",
+          "type": "",
+          "value": "6"
+        },
+        {
+          "key": "checkTemplate.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkTemplate.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "398, 360"
+        },
+        {
+          "key": "checkTemplate.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "260, 18"
+        },
+        {
+          "key": "checkTemplate.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "11"
+        },
+        {
+          "key": "checkTemplate.Text",
+          "type": "",
+          "value": "Use as template"
+        },
+        {
+          "key": ">>checkTemplate.Name",
+          "type": "",
+          "value": "checkTemplate"
+        },
+        {
+          "key": ">>checkTemplate.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkTemplate.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkTemplate.ZOrder",
+          "type": "",
+          "value": "13"
+        },
+        {
+          "key": "checkGotoDoc.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkGotoDoc.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 373"
+        },
+        {
+          "key": "checkGotoDoc.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "307, 18"
+        },
+        {
+          "key": "checkGotoDoc.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "10"
+        },
+        {
+          "key": "checkGotoDoc.Text",
+          "type": "",
+          "value": "Goto document after save"
+        },
+        {
+          "key": ">>checkGotoDoc.Name",
+          "type": "",
+          "value": "checkGotoDoc"
+        },
+        {
+          "key": ">>checkGotoDoc.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkGotoDoc.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkGotoDoc.ZOrder",
+          "type": "",
+          "value": "14"
+        },
+        {
+          "key": "docLinksBlock.Dock",
+          "type": "System.Windows.Forms.DockStyle, System.Windows.Forms",
+          "value": "Fill"
+        },
+        {
+          "key": "docLinksBlock.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "3, 18"
+        },
+        {
+          "key": "docLinksBlock.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "359, 107"
+        },
+        {
+          "key": "docLinksBlock.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": ">>docLinksBlock.Name",
+          "type": "",
+          "value": "docLinksBlock"
+        },
+        {
+          "key": ">>docLinksBlock.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.Document.Blocks.DocLinksBlock, Document, Version=1.0.9293.24620, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": ">>docLinksBlock.Parent",
+          "type": "",
+          "value": "groupLinks"
+        },
+        {
+          "key": ">>docLinksBlock.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "groupLinks.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "336, 204"
+        },
+        {
+          "key": "groupLinks.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "365, 128"
+        },
+        {
+          "key": "groupLinks.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "5"
+        },
+        {
+          "key": "groupLinks.Text",
+          "type": "",
+          "value": "Links"
+        },
+        {
+          "key": ">>groupLinks.Name",
+          "type": "",
+          "value": "groupLinks"
+        },
+        {
+          "key": ">>groupLinks.Type",
+          "type": "",
+          "value": "System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>groupLinks.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>groupLinks.ZOrder",
+          "type": "",
+          "value": "5"
+        },
+        {
+          "key": "checkBoxProtected.Anchor",
+          "type": "System.Windows.Forms.AnchorStyles, System.Windows.Forms",
+          "value": "Top, Left, Right"
+        },
+        {
+          "key": "checkBoxProtected.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkBoxProtected.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 391"
+        },
+        {
+          "key": "checkBoxProtected.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "385, 19"
+        },
+        {
+          "key": "checkBoxProtected.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "12"
+        },
+        {
+          "key": "checkBoxProtected.Text",
+          "type": "",
+          "value": "Give the documents right on sending only "
+        },
+        {
+          "key": ">>checkBoxProtected.Name",
+          "type": "",
+          "value": "checkBoxProtected"
+        },
+        {
+          "key": ">>checkBoxProtected.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkBoxProtected.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkBoxProtected.ZOrder",
+          "type": "",
+          "value": "1"
+        },
+        {
+          "key": "checkBoxOpenDoc.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "checkBoxOpenDoc.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "398, 378"
+        },
+        {
+          "key": "checkBoxOpenDoc.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "260, 19"
+        },
+        {
+          "key": "checkBoxOpenDoc.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "13"
+        },
+        {
+          "key": "checkBoxOpenDoc.Text",
+          "type": "",
+          "value": "Open in new window"
+        },
+        {
+          "key": ">>checkBoxOpenDoc.Name",
+          "type": "",
+          "value": "checkBoxOpenDoc"
+        },
+        {
+          "key": ">>checkBoxOpenDoc.Type",
+          "type": "",
+          "value": "System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>checkBoxOpenDoc.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>checkBoxOpenDoc.ZOrder",
+          "type": "",
+          "value": "4"
+        },
+        {
+          "key": "newWindowDocumentButton.Anchor",
+          "type": "System.Windows.Forms.AnchorStyles, System.Windows.Forms",
+          "value": "Bottom, Left"
+        },
+        {
+          "key": "newWindowDocumentButton.Enabled",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": "newWindowDocumentButton.ImageIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "0"
+        },
+        {
+          "key": "newWindowDocumentButton.ImeMode",
+          "type": "System.Windows.Forms.ImeMode, System.Windows.Forms",
+          "value": "NoControl"
+        },
+        {
+          "key": "newWindowDocumentButton.Location",
+          "type": "System.Drawing.Point, System.Drawing",
+          "value": "10, 419"
+        },
+        {
+          "key": "newWindowDocumentButton.Size",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "30, 29"
+        },
+        {
+          "key": "newWindowDocumentButton.TabIndex",
+          "type": "System.Int32, mscorlib",
+          "value": "16"
+        },
+        {
+          "key": "newWindowDocumentButton.Visible",
+          "type": "System.Boolean, mscorlib",
+          "value": "False"
+        },
+        {
+          "key": ">>newWindowDocumentButton.Name",
+          "type": "",
+          "value": "newWindowDocumentButton"
+        },
+        {
+          "key": ">>newWindowDocumentButton.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.Document.Controls.NewWindowDocumentButton, Document, Version=1.0.9293.24620, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": ">>newWindowDocumentButton.Parent",
+          "type": "",
+          "value": "$this"
+        },
+        {
+          "key": ">>newWindowDocumentButton.ZOrder",
+          "type": "",
+          "value": "0"
+        },
+        {
+          "key": "$this.AutoScaleBaseSize",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "6, 15"
+        },
+        {
+          "key": "$this.ClientSize",
+          "type": "System.Drawing.Size, System.Drawing",
+          "value": "710, 459"
+        },
+        {
+          "key": "$this.StartPosition",
+          "type": "System.Windows.Forms.FormStartPosition, System.Windows.Forms",
+          "value": "CenterScreen"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Saving document to archive"
+        },
+        {
+          "key": ">>contextMenuOpenDocs.Name",
+          "type": "",
+          "value": "contextMenuOpenDocs"
+        },
+        {
+          "key": ">>contextMenuOpenDocs.Type",
+          "type": "",
+          "value": "System.Windows.Forms.ContextMenu, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>toolTip1.Name",
+          "type": "",
+          "value": "toolTip1"
+        },
+        {
+          "key": ">>toolTip1.Type",
+          "type": "",
+          "value": "System.Windows.Forms.ToolTip, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>backgroundWorker1.Name",
+          "type": "",
+          "value": "backgroundWorker1"
+        },
+        {
+          "key": ">>backgroundWorker1.Type",
+          "type": "",
+          "value": "System.ComponentModel.BackgroundWorker, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+        },
+        {
+          "key": ">>$this.Name",
+          "type": "",
+          "value": "AddDBDocDialog"
+        },
+        {
+          "key": ">>$this.Type",
+          "type": "",
+          "value": "Kesco.Lib.Win.FreeDialog, Win, Version=1.0.9293.24093, Culture=neutral, PublicKeyToken=null"
+        },
+        {
+          "key": "toolTip1.TrayLocation",
+          "type": "System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "value": "183, 17"
+        },
+        {
+          "key": "contextMenuOpenDocs.TrayLocation",
+          "type": "System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "value": "17, 17"
+        },
+        {
+          "key": "backgroundWorker1.TrayLocation",
+          "type": "System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "value": "275, 17"
+        },
+        {
+          "key": "$this.Localizable",
+          "type": "System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "value": "True"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.ru.resx",
+      "sha256": "57FAAD3824E8DD51CF1637D7368096B0A9278B28990074F5AEF06D3B8DFA9A79",
+      "bytes": 9540,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 210,
+      "resourceEntries": [
+        {
+          "key": "buttonOK.Text",
+          "type": "",
+          "value": "ОК"
+        },
+        {
+          "key": "buttonCancel.Text",
+          "type": "",
+          "value": "Отмена"
+        },
+        {
+          "key": "label1.Text",
+          "type": "",
+          "value": "Тип:"
+        },
+        {
+          "key": "textBox1.ToolTip",
+          "type": "",
+          "value": "Название документа на оригинале документа не соответствует типу"
+        },
+        {
+          "key": "checkBoxName.Text",
+          "type": "",
+          "value": "Документ имеет название, отличное от типа"
+        },
+        {
+          "key": "checkBoxName.ToolTip",
+          "type": "",
+          "value": "Название документа на оригинале документа не соответствует типу"
+        },
+        {
+          "key": "checkBoxNoNumber.Text",
+          "type": "",
+          "value": "у документа нет номера"
+        },
+        {
+          "key": "label2.Text",
+          "type": "",
+          "value": "Номер:"
+        },
+        {
+          "key": "label4.Text",
+          "type": "",
+          "value": "Дата:"
+        },
+        {
+          "key": "groupDocument.Text",
+          "type": "",
+          "value": "Документ"
+        },
+        {
+          "key": "buttonChange.Text",
+          "type": "",
+          "value": "Изменить"
+        },
+        {
+          "key": "groupPersons.Text",
+          "type": "",
+          "value": "Лица"
+        },
+        {
+          "key": "checkMain.Text",
+          "type": "",
+          "value": "Сделать основным"
+        },
+        {
+          "key": "archiveLabel.Text",
+          "type": "",
+          "value": "Хранилище:"
+        },
+        {
+          "key": "buttonSelectArchive.Text",
+          "type": "",
+          "value": "Выбрать"
+        },
+        {
+          "key": "labelScanDate.Text",
+          "type": "",
+          "value": "Дата поступления:   "
+        },
+        {
+          "key": "archive.Text",
+          "type": "",
+          "value": "[не выбрано]"
+        },
+        {
+          "key": "original.Text",
+          "type": "",
+          "value": "Есть оригинал"
+        },
+        {
+          "key": "groupImage.Text",
+          "type": "",
+          "value": "Изображение"
+        },
+        {
+          "key": "checkAddToWork.Text",
+          "type": "",
+          "value": "Добавить в работу"
+        },
+        {
+          "key": "checkSendMessage.Text",
+          "type": "",
+          "value": "Отправить сообщение"
+        },
+        {
+          "key": "groupDescription.Text",
+          "type": "",
+          "value": "Описание"
+        },
+        {
+          "key": "checkTemplate.Text",
+          "type": "",
+          "value": "Использовать в качестве шаблона"
+        },
+        {
+          "key": "checkGotoDoc.Text",
+          "type": "",
+          "value": "Перейти к документу после сохранения"
+        },
+        {
+          "key": "groupLinks.Text",
+          "type": "",
+          "value": "Связи"
+        },
+        {
+          "key": "checkBoxProtected.Text",
+          "type": "",
+          "value": "Давать права на документ только при его пересылке"
+        },
+        {
+          "key": "checkBoxOpenDoc.Text",
+          "type": "",
+          "value": "Открыть в новом окне"
+        },
+        {
+          "key": "$this.Text",
+          "type": "",
+          "value": "Сохранение документа в архив"
+        },
+        {
+          "key": "textBox1.AutoCompleteCustomSource",
+          "type": "",
+          "value": "нет"
+        },
+        {
+          "key": "saveingImpossibleName",
+          "type": "",
+          "value": "Невозможно сохранить изображение!"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.Designer.cs",
+      "sha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E",
+      "bytes": 16707,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 399,
+      "explicitAssignments": [
+        {
+          "line": 69,
+          "target": "this.buttonOK",
+          "property": "Name",
+          "expression": "\"buttonOK\""
+        },
+        {
+          "line": 71,
+          "target": "this.buttonOK",
+          "property": "Anchor",
+          "expression": "System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right"
+        },
+        {
+          "line": 72,
+          "target": "this.buttonOK",
+          "property": "Size",
+          "expression": "new System.Drawing.Size(87, 27)"
+        },
+        {
+          "line": 73,
+          "target": "this.buttonOK",
+          "property": "Location",
+          "expression": "new System.Drawing.Point(515, 421)"
+        },
+        {
+          "line": 74,
+          "target": "this.buttonOK",
+          "property": "TabIndex",
+          "expression": "14"
+        },
+        {
+          "line": 75,
+          "target": "this.buttonOK",
+          "property": "Text",
+          "expression": "\"OK\""
+        },
+        {
+          "line": 80,
+          "target": "this.buttonCancel",
+          "property": "Name",
+          "expression": "\"buttonCancel\""
+        },
+        {
+          "line": 82,
+          "target": "this.buttonCancel",
+          "property": "Anchor",
+          "expression": "System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right"
+        },
+        {
+          "line": 83,
+          "target": "this.buttonCancel",
+          "property": "Location",
+          "expression": "new System.Drawing.Point(this.buttonOK.Right + 10, 421)"
+        },
+        {
+          "line": 84,
+          "target": "this.buttonCancel",
+          "property": "Size",
+          "expression": "new System.Drawing.Size(87, 27)"
+        },
+        {
+          "line": 85,
+          "target": "this.buttonCancel",
+          "property": "TabIndex",
+          "expression": "15"
+        },
+        {
+          "line": 92,
+          "target": "this.label1",
+          "property": "Name",
+          "expression": "\"label1\""
+        },
+        {
+          "line": 97,
+          "target": "this.number",
+          "property": "Name",
+          "expression": "\"number\""
+        },
+        {
+          "line": 112,
+          "target": "this.groupDocument",
+          "property": "Name",
+          "expression": "\"groupDocument\""
+        },
+        {
+          "line": 113,
+          "target": "this.groupDocument",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 122,
+          "target": "this.textBox1",
+          "property": "Name",
+          "expression": "\"textBox1\""
+        },
+        {
+          "line": 128,
+          "target": "this.checkBoxName",
+          "property": "Name",
+          "expression": "\"checkBoxName\""
+        },
+        {
+          "line": 136,
+          "target": "this.checkBoxNoNumber",
+          "property": "Name",
+          "expression": "\"checkBoxNoNumber\""
+        },
+        {
+          "line": 143,
+          "target": "this.dateBlock",
+          "property": "Name",
+          "expression": "\"dateBlock\""
+        },
+        {
+          "line": 150,
+          "target": "this.label2",
+          "property": "Name",
+          "expression": "\"label2\""
+        },
+        {
+          "line": 155,
+          "target": "this.label4",
+          "property": "Name",
+          "expression": "\"label4\""
+        },
+        {
+          "line": 160,
+          "target": "this.buttonChange",
+          "property": "Name",
+          "expression": "\"buttonChange\""
+        },
+        {
+          "line": 167,
+          "target": "this.docTypeBlock",
+          "property": "Name",
+          "expression": "\"docTypeBlock\""
+        },
+        {
+          "line": 174,
+          "target": "this.description",
+          "property": "Name",
+          "expression": "\"description\""
+        },
+        {
+          "line": 180,
+          "target": "this.groupPersons",
+          "property": "Name",
+          "expression": "\"groupPersons\""
+        },
+        {
+          "line": 181,
+          "target": "this.groupPersons",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 187,
+          "target": "this.personBlock",
+          "property": "Name",
+          "expression": "\"personBlock\""
+        },
+        {
+          "line": 195,
+          "target": "this.checkMain",
+          "property": "Name",
+          "expression": "\"checkMain\""
+        },
+        {
+          "line": 200,
+          "target": "this.archiveLabel",
+          "property": "Name",
+          "expression": "\"archiveLabel\""
+        },
+        {
+          "line": 205,
+          "target": "this.buttonSelectArchive",
+          "property": "Name",
+          "expression": "\"buttonSelectArchive\""
+        },
+        {
+          "line": 211,
+          "target": "this.labelScanDate",
+          "property": "Name",
+          "expression": "\"labelScanDate\""
+        },
+        {
+          "line": 221,
+          "target": "this.groupImage",
+          "property": "Name",
+          "expression": "\"groupImage\""
+        },
+        {
+          "line": 222,
+          "target": "this.groupImage",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 227,
+          "target": "this.archive",
+          "property": "Name",
+          "expression": "\"archive\""
+        },
+        {
+          "line": 229,
+          "target": "this.archive",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 234,
+          "target": "this.original",
+          "property": "Name",
+          "expression": "\"original\""
+        },
+        {
+          "line": 240,
+          "target": "this.checkAddToWork",
+          "property": "Name",
+          "expression": "\"checkAddToWork\""
+        },
+        {
+          "line": 248,
+          "target": "this.checkSendMessage",
+          "property": "Name",
+          "expression": "\"checkSendMessage\""
+        },
+        {
+          "line": 254,
+          "target": "this.groupDescription",
+          "property": "Name",
+          "expression": "\"groupDescription\""
+        },
+        {
+          "line": 255,
+          "target": "this.groupDescription",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 260,
+          "target": "this.checkTemplate",
+          "property": "Name",
+          "expression": "\"checkTemplate\""
+        },
+        {
+          "line": 265,
+          "target": "this.checkGotoDoc",
+          "property": "Name",
+          "expression": "\"checkGotoDoc\""
+        },
+        {
+          "line": 271,
+          "target": "this.groupLinks",
+          "property": "Name",
+          "expression": "\"groupLinks\""
+        },
+        {
+          "line": 272,
+          "target": "this.groupLinks",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 278,
+          "target": "this.docLinksBlock",
+          "property": "Name",
+          "expression": "\"docLinksBlock\""
+        },
+        {
+          "line": 284,
+          "target": "this.checkBoxProtected",
+          "property": "Name",
+          "expression": "\"checkBoxProtected\""
+        },
+        {
+          "line": 292,
+          "target": "this.checkBoxOpenDoc",
+          "property": "Name",
+          "expression": "\"checkBoxOpenDoc\""
+        },
+        {
+          "line": 302,
+          "target": "this.newWindowDocumentButton",
+          "property": "Name",
+          "expression": "\"newWindowDocumentButton\""
+        },
+        {
+          "line": 303,
+          "target": "this.newWindowDocumentButton",
+          "property": "TabStop",
+          "expression": "false"
+        },
+        {
+          "line": 310,
+          "target": "this",
+          "property": "CancelButton",
+          "expression": "this.buttonCancel"
+        },
+        {
+          "line": 326,
+          "target": "this",
+          "property": "FormBorderStyle",
+          "expression": "System.Windows.Forms.FormBorderStyle.FixedDialog"
+        },
+        {
+          "line": 330,
+          "target": "this",
+          "property": "Name",
+          "expression": "\"AddDBDocDialog\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 23,
+          "text": "this.saveingImpossibleName = resources.GetString(\"saveingImpossibleName\");"
+        },
+        {
+          "line": 69,
+          "text": "this.buttonOK.Name = \"buttonOK\";"
+        },
+        {
+          "line": 70,
+          "text": "resources.ApplyResources(this.buttonOK, \"buttonOK\");"
+        },
+        {
+          "line": 71,
+          "text": "this.buttonOK.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;"
+        },
+        {
+          "line": 72,
+          "text": "this.buttonOK.Size = new System.Drawing.Size(87, 27);"
+        },
+        {
+          "line": 73,
+          "text": "this.buttonOK.Location = new System.Drawing.Point(515, 421);"
+        },
+        {
+          "line": 74,
+          "text": "this.buttonOK.TabIndex = 14;"
+        },
+        {
+          "line": 75,
+          "text": "this.buttonOK.Text = \"OK\";"
+        },
+        {
+          "line": 80,
+          "text": "this.buttonCancel.Name = \"buttonCancel\";"
+        },
+        {
+          "line": 81,
+          "text": "resources.ApplyResources(this.buttonCancel, \"buttonCancel\");"
+        },
+        {
+          "line": 82,
+          "text": "this.buttonCancel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;"
+        },
+        {
+          "line": 83,
+          "text": "this.buttonCancel.Location = new System.Drawing.Point(this.buttonOK.Right + 10, 421);"
+        },
+        {
+          "line": 84,
+          "text": "this.buttonCancel.Size = new System.Drawing.Size(87, 27);"
+        },
+        {
+          "line": 85,
+          "text": "this.buttonCancel.TabIndex = 15;"
+        },
+        {
+          "line": 91,
+          "text": "resources.ApplyResources(this.label1, \"label1\");"
+        },
+        {
+          "line": 92,
+          "text": "this.label1.Name = \"label1\";"
+        },
+        {
+          "line": 96,
+          "text": "resources.ApplyResources(this.number, \"number\");"
+        },
+        {
+          "line": 97,
+          "text": "this.number.Name = \"number\";"
+        },
+        {
+          "line": 101,
+          "text": "this.groupDocument.Controls.Add(this.textBox1);"
+        },
+        {
+          "line": 102,
+          "text": "this.groupDocument.Controls.Add(this.checkBoxName);"
+        },
+        {
+          "line": 103,
+          "text": "this.groupDocument.Controls.Add(this.checkBoxNoNumber);"
+        },
+        {
+          "line": 104,
+          "text": "this.groupDocument.Controls.Add(this.dateBlock);"
+        },
+        {
+          "line": 105,
+          "text": "this.groupDocument.Controls.Add(this.number);"
+        },
+        {
+          "line": 106,
+          "text": "this.groupDocument.Controls.Add(this.label1);"
+        },
+        {
+          "line": 107,
+          "text": "this.groupDocument.Controls.Add(this.label2);"
+        },
+        {
+          "line": 108,
+          "text": "this.groupDocument.Controls.Add(this.label4);"
+        },
+        {
+          "line": 109,
+          "text": "this.groupDocument.Controls.Add(this.buttonChange);"
+        },
+        {
+          "line": 110,
+          "text": "this.groupDocument.Controls.Add(this.docTypeBlock);"
+        },
+        {
+          "line": 111,
+          "text": "resources.ApplyResources(this.groupDocument, \"groupDocument\");"
+        },
+        {
+          "line": 112,
+          "text": "this.groupDocument.Name = \"groupDocument\";"
+        },
+        {
+          "line": 113,
+          "text": "this.groupDocument.TabStop = false;"
+        },
+        {
+          "line": 118,
+          "text": "resources.GetString(\"textBox1.AutoCompleteCustomSource\")});"
+        },
+        {
+          "line": 121,
+          "text": "resources.ApplyResources(this.textBox1, \"textBox1\");"
+        },
+        {
+          "line": 122,
+          "text": "this.textBox1.Name = \"textBox1\";"
+        },
+        {
+          "line": 123,
+          "text": "this.toolTip1.SetToolTip(this.textBox1, resources.GetString(\"textBox1.ToolTip\"));"
+        },
+        {
+          "line": 127,
+          "text": "resources.ApplyResources(this.checkBoxName, \"checkBoxName\");"
+        },
+        {
+          "line": 128,
+          "text": "this.checkBoxName.Name = \"checkBoxName\";"
+        },
+        {
+          "line": 129,
+          "text": "this.toolTip1.SetToolTip(this.checkBoxName, resources.GetString(\"checkBoxName.ToolTip\"));"
+        },
+        {
+          "line": 135,
+          "text": "resources.ApplyResources(this.checkBoxNoNumber, \"checkBoxNoNumber\");"
+        },
+        {
+          "line": 136,
+          "text": "this.checkBoxNoNumber.Name = \"checkBoxNoNumber\";"
+        },
+        {
+          "line": 142,
+          "text": "resources.ApplyResources(this.dateBlock, \"dateBlock\");"
+        },
+        {
+          "line": 143,
+          "text": "this.dateBlock.Name = \"dateBlock\";"
+        },
+        {
+          "line": 149,
+          "text": "resources.ApplyResources(this.label2, \"label2\");"
+        },
+        {
+          "line": 150,
+          "text": "this.label2.Name = \"label2\";"
+        },
+        {
+          "line": 154,
+          "text": "resources.ApplyResources(this.label4, \"label4\");"
+        },
+        {
+          "line": 155,
+          "text": "this.label4.Name = \"label4\";"
+        },
+        {
+          "line": 159,
+          "text": "resources.ApplyResources(this.buttonChange, \"buttonChange\");"
+        },
+        {
+          "line": 160,
+          "text": "this.buttonChange.Name = \"buttonChange\";"
+        },
+        {
+          "line": 166,
+          "text": "resources.ApplyResources(this.docTypeBlock, \"docTypeBlock\");"
+        },
+        {
+          "line": 167,
+          "text": "this.docTypeBlock.Name = \"docTypeBlock\";"
+        },
+        {
+          "line": 173,
+          "text": "resources.ApplyResources(this.description, \"description\");"
+        },
+        {
+          "line": 174,
+          "text": "this.description.Name = \"description\";"
+        },
+        {
+          "line": 178,
+          "text": "this.groupPersons.Controls.Add(this.personBlock);"
+        },
+        {
+          "line": 179,
+          "text": "resources.ApplyResources(this.groupPersons, \"groupPersons\");"
+        },
+        {
+          "line": 180,
+          "text": "this.groupPersons.Name = \"groupPersons\";"
+        },
+        {
+          "line": 181,
+          "text": "this.groupPersons.TabStop = false;"
+        },
+        {
+          "line": 186,
+          "text": "resources.ApplyResources(this.personBlock, \"personBlock\");"
+        },
+        {
+          "line": 187,
+          "text": "this.personBlock.Name = \"personBlock\";"
+        },
+        {
+          "line": 194,
+          "text": "resources.ApplyResources(this.checkMain, \"checkMain\");"
+        },
+        {
+          "line": 195,
+          "text": "this.checkMain.Name = \"checkMain\";"
+        },
+        {
+          "line": 199,
+          "text": "resources.ApplyResources(this.archiveLabel, \"archiveLabel\");"
+        },
+        {
+          "line": 200,
+          "text": "this.archiveLabel.Name = \"archiveLabel\";"
+        },
+        {
+          "line": 204,
+          "text": "resources.ApplyResources(this.buttonSelectArchive, \"buttonSelectArchive\");"
+        },
+        {
+          "line": 205,
+          "text": "this.buttonSelectArchive.Name = \"buttonSelectArchive\";"
+        },
+        {
+          "line": 210,
+          "text": "resources.ApplyResources(this.labelScanDate, \"labelScanDate\");"
+        },
+        {
+          "line": 211,
+          "text": "this.labelScanDate.Name = \"labelScanDate\";"
+        },
+        {
+          "line": 215,
+          "text": "this.groupImage.Controls.Add(this.labelScanDate);"
+        },
+        {
+          "line": 216,
+          "text": "this.groupImage.Controls.Add(this.archiveLabel);"
+        },
+        {
+          "line": 217,
+          "text": "this.groupImage.Controls.Add(this.buttonSelectArchive);"
+        },
+        {
+          "line": 218,
+          "text": "this.groupImage.Controls.Add(this.archive);"
+        },
+        {
+          "line": 219,
+          "text": "this.groupImage.Controls.Add(this.original);"
+        },
+        {
+          "line": 220,
+          "text": "resources.ApplyResources(this.groupImage, \"groupImage\");"
+        },
+        {
+          "line": 221,
+          "text": "this.groupImage.Name = \"groupImage\";"
+        },
+        {
+          "line": 222,
+          "text": "this.groupImage.TabStop = false;"
+        },
+        {
+          "line": 226,
+          "text": "resources.ApplyResources(this.archive, \"archive\");"
+        },
+        {
+          "line": 227,
+          "text": "this.archive.Name = \"archive\";"
+        },
+        {
+          "line": 229,
+          "text": "this.archive.TabStop = false;"
+        },
+        {
+          "line": 233,
+          "text": "resources.ApplyResources(this.original, \"original\");"
+        },
+        {
+          "line": 234,
+          "text": "this.original.Name = \"original\";"
+        },
+        {
+          "line": 239,
+          "text": "resources.ApplyResources(this.checkAddToWork, \"checkAddToWork\");"
+        },
+        {
+          "line": 240,
+          "text": "this.checkAddToWork.Name = \"checkAddToWork\";"
+        },
+        {
+          "line": 247,
+          "text": "resources.ApplyResources(this.checkSendMessage, \"checkSendMessage\");"
+        },
+        {
+          "line": 248,
+          "text": "this.checkSendMessage.Name = \"checkSendMessage\";"
+        },
+        {
+          "line": 252,
+          "text": "this.groupDescription.Controls.Add(this.description);"
+        },
+        {
+          "line": 253,
+          "text": "resources.ApplyResources(this.groupDescription, \"groupDescription\");"
+        },
+        {
+          "line": 254,
+          "text": "this.groupDescription.Name = \"groupDescription\";"
+        },
+        {
+          "line": 255,
+          "text": "this.groupDescription.TabStop = false;"
+        },
+        {
+          "line": 259,
+          "text": "resources.ApplyResources(this.checkTemplate, \"checkTemplate\");"
+        },
+        {
+          "line": 260,
+          "text": "this.checkTemplate.Name = \"checkTemplate\";"
+        },
+        {
+          "line": 264,
+          "text": "resources.ApplyResources(this.checkGotoDoc, \"checkGotoDoc\");"
+        },
+        {
+          "line": 265,
+          "text": "this.checkGotoDoc.Name = \"checkGotoDoc\";"
+        },
+        {
+          "line": 269,
+          "text": "this.groupLinks.Controls.Add(this.docLinksBlock);"
+        },
+        {
+          "line": 270,
+          "text": "resources.ApplyResources(this.groupLinks, \"groupLinks\");"
+        },
+        {
+          "line": 271,
+          "text": "this.groupLinks.Name = \"groupLinks\";"
+        },
+        {
+          "line": 272,
+          "text": "this.groupLinks.TabStop = false;"
+        },
+        {
+          "line": 277,
+          "text": "resources.ApplyResources(this.docLinksBlock, \"docLinksBlock\");"
+        },
+        {
+          "line": 278,
+          "text": "this.docLinksBlock.Name = \"docLinksBlock\";"
+        },
+        {
+          "line": 283,
+          "text": "resources.ApplyResources(this.checkBoxProtected, \"checkBoxProtected\");"
+        },
+        {
+          "line": 284,
+          "text": "this.checkBoxProtected.Name = \"checkBoxProtected\";"
+        },
+        {
+          "line": 291,
+          "text": "resources.ApplyResources(this.checkBoxOpenDoc, \"checkBoxOpenDoc\");"
+        },
+        {
+          "line": 292,
+          "text": "this.checkBoxOpenDoc.Name = \"checkBoxOpenDoc\";"
+        },
+        {
+          "line": 301,
+          "text": "resources.ApplyResources(this.newWindowDocumentButton, \"newWindowDocumentButton\");"
+        },
+        {
+          "line": 302,
+          "text": "this.newWindowDocumentButton.Name = \"newWindowDocumentButton\";"
+        },
+        {
+          "line": 303,
+          "text": "this.newWindowDocumentButton.TabStop = false;"
+        },
+        {
+          "line": 309,
+          "text": "resources.ApplyResources(this, \"$this\");"
+        },
+        {
+          "line": 310,
+          "text": "this.CancelButton = this.buttonCancel;"
+        },
+        {
+          "line": 311,
+          "text": "this.Controls.Add(this.newWindowDocumentButton);"
+        },
+        {
+          "line": 312,
+          "text": "this.Controls.Add(this.checkBoxProtected);"
+        },
+        {
+          "line": 313,
+          "text": "this.Controls.Add(this.checkMain);"
+        },
+        {
+          "line": 314,
+          "text": "this.Controls.Add(this.checkSendMessage);"
+        },
+        {
+          "line": 315,
+          "text": "this.Controls.Add(this.checkBoxOpenDoc);"
+        },
+        {
+          "line": 316,
+          "text": "this.Controls.Add(this.groupLinks);"
+        },
+        {
+          "line": 317,
+          "text": "this.Controls.Add(this.groupDescription);"
+        },
+        {
+          "line": 318,
+          "text": "this.Controls.Add(this.checkAddToWork);"
+        },
+        {
+          "line": 319,
+          "text": "this.Controls.Add(this.groupImage);"
+        },
+        {
+          "line": 320,
+          "text": "this.Controls.Add(this.groupPersons);"
+        },
+        {
+          "line": 321,
+          "text": "this.Controls.Add(this.groupDocument);"
+        },
+        {
+          "line": 322,
+          "text": "this.Controls.Add(this.buttonOK);"
+        },
+        {
+          "line": 323,
+          "text": "this.Controls.Add(this.buttonCancel);"
+        },
+        {
+          "line": 324,
+          "text": "this.Controls.Add(this.checkTemplate);"
+        },
+        {
+          "line": 325,
+          "text": "this.Controls.Add(this.checkGotoDoc);"
+        },
+        {
+          "line": 326,
+          "text": "this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;"
+        },
+        {
+          "line": 330,
+          "text": "this.Name = \"AddDBDocDialog\";"
+        },
+        {
+          "line": 334,
+          "text": "this.groupDocument.PerformLayout();"
+        },
+        {
+          "line": 337,
+          "text": "this.groupImage.PerformLayout();"
+        },
+        {
+          "line": 339,
+          "text": "this.groupDescription.PerformLayout();"
+        }
+      ],
+      "resourceApplications": [
+        {
+          "line": 70,
+          "target": "this.buttonOK",
+          "keyPrefix": "buttonOK"
+        },
+        {
+          "line": 81,
+          "target": "this.buttonCancel",
+          "keyPrefix": "buttonCancel"
+        },
+        {
+          "line": 91,
+          "target": "this.label1",
+          "keyPrefix": "label1"
+        },
+        {
+          "line": 96,
+          "target": "this.number",
+          "keyPrefix": "number"
+        },
+        {
+          "line": 111,
+          "target": "this.groupDocument",
+          "keyPrefix": "groupDocument"
+        },
+        {
+          "line": 121,
+          "target": "this.textBox1",
+          "keyPrefix": "textBox1"
+        },
+        {
+          "line": 127,
+          "target": "this.checkBoxName",
+          "keyPrefix": "checkBoxName"
+        },
+        {
+          "line": 135,
+          "target": "this.checkBoxNoNumber",
+          "keyPrefix": "checkBoxNoNumber"
+        },
+        {
+          "line": 142,
+          "target": "this.dateBlock",
+          "keyPrefix": "dateBlock"
+        },
+        {
+          "line": 149,
+          "target": "this.label2",
+          "keyPrefix": "label2"
+        },
+        {
+          "line": 154,
+          "target": "this.label4",
+          "keyPrefix": "label4"
+        },
+        {
+          "line": 159,
+          "target": "this.buttonChange",
+          "keyPrefix": "buttonChange"
+        },
+        {
+          "line": 166,
+          "target": "this.docTypeBlock",
+          "keyPrefix": "docTypeBlock"
+        },
+        {
+          "line": 173,
+          "target": "this.description",
+          "keyPrefix": "description"
+        },
+        {
+          "line": 179,
+          "target": "this.groupPersons",
+          "keyPrefix": "groupPersons"
+        },
+        {
+          "line": 186,
+          "target": "this.personBlock",
+          "keyPrefix": "personBlock"
+        },
+        {
+          "line": 194,
+          "target": "this.checkMain",
+          "keyPrefix": "checkMain"
+        },
+        {
+          "line": 199,
+          "target": "this.archiveLabel",
+          "keyPrefix": "archiveLabel"
+        },
+        {
+          "line": 204,
+          "target": "this.buttonSelectArchive",
+          "keyPrefix": "buttonSelectArchive"
+        },
+        {
+          "line": 210,
+          "target": "this.labelScanDate",
+          "keyPrefix": "labelScanDate"
+        },
+        {
+          "line": 220,
+          "target": "this.groupImage",
+          "keyPrefix": "groupImage"
+        },
+        {
+          "line": 226,
+          "target": "this.archive",
+          "keyPrefix": "archive"
+        },
+        {
+          "line": 233,
+          "target": "this.original",
+          "keyPrefix": "original"
+        },
+        {
+          "line": 239,
+          "target": "this.checkAddToWork",
+          "keyPrefix": "checkAddToWork"
+        },
+        {
+          "line": 247,
+          "target": "this.checkSendMessage",
+          "keyPrefix": "checkSendMessage"
+        },
+        {
+          "line": 253,
+          "target": "this.groupDescription",
+          "keyPrefix": "groupDescription"
+        },
+        {
+          "line": 259,
+          "target": "this.checkTemplate",
+          "keyPrefix": "checkTemplate"
+        },
+        {
+          "line": 264,
+          "target": "this.checkGotoDoc",
+          "keyPrefix": "checkGotoDoc"
+        },
+        {
+          "line": 270,
+          "target": "this.groupLinks",
+          "keyPrefix": "groupLinks"
+        },
+        {
+          "line": 277,
+          "target": "this.docLinksBlock",
+          "keyPrefix": "docLinksBlock"
+        },
+        {
+          "line": 283,
+          "target": "this.checkBoxProtected",
+          "keyPrefix": "checkBoxProtected"
+        },
+        {
+          "line": 291,
+          "target": "this.checkBoxOpenDoc",
+          "keyPrefix": "checkBoxOpenDoc"
+        },
+        {
+          "line": 301,
+          "target": "this.newWindowDocumentButton",
+          "keyPrefix": "newWindowDocumentButton"
+        },
+        {
+          "line": 309,
+          "target": "this",
+          "keyPrefix": "$this"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.cs",
+      "sha256": "1EC19F048ECE1B240A53A4B7ECDCBDB4A22AD33F3A5EE43F8E5AFA239E3FB07A",
+      "bytes": 11000,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 321,
+      "explicitAssignments": [
+        {
+          "line": 84,
+          "target": "labelInfo",
+          "property": "Text",
+          "expression": "textInfo"
+        },
+        {
+          "line": 85,
+          "target": "labelInfo",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 86,
+          "target": "labelInfo",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 87,
+          "target": "labelInfo",
+          "property": "Margin",
+          "expression": "new Padding(10)"
+        },
+        {
+          "line": 88,
+          "target": "labelInfo",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 101,
+          "target": "buttonChooseShow",
+          "property": "Text",
+          "expression": "textChoose"
+        },
+        {
+          "line": 102,
+          "target": "buttonChooseShow",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 103,
+          "target": "buttonChooseShow",
+          "property": "Width",
+          "expression": "buttonSize.Width + 20"
+        },
+        {
+          "line": 106,
+          "target": "tableLayoutPanelChoiceButtons",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 107,
+          "target": "tableLayoutPanelChoiceButtons",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 116,
+          "target": "tableLayoutPanelSelect",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 117,
+          "target": "tableLayoutPanelSelect",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 123,
+          "target": "editor",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 125,
+          "target": "buttonBack",
+          "property": "Text",
+          "expression": "textBack"
+        },
+        {
+          "line": 126,
+          "target": "buttonBack",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 129,
+          "target": "buttonSave",
+          "property": "Text",
+          "expression": "textSave"
+        },
+        {
+          "line": 130,
+          "target": "buttonSave",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Popup"
+        },
+        {
+          "line": 137,
+          "target": "flowLayoutPanelFinishButtons",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 138,
+          "target": "flowLayoutPanelFinishButtons",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 139,
+          "target": "flowLayoutPanelFinishButtons",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 140,
+          "target": "flowLayoutPanelFinishButtons",
+          "property": "FlowDirection",
+          "expression": "FlowDirection.RightToLeft"
+        },
+        {
+          "line": 143,
+          "target": "tableLayoutPanelEditor",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 144,
+          "target": "tableLayoutPanelEditor",
+          "property": "Dock",
+          "expression": "DockStyle.Fill"
+        },
+        {
+          "line": 153,
+          "target": "this",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 154,
+          "target": "this",
+          "property": "AutoSizeMode",
+          "expression": "AutoSizeMode.GrowAndShrink"
+        },
+        {
+          "line": 155,
+          "target": "this",
+          "property": "AutoScaleMode",
+          "expression": "AutoScaleMode.Font"
+        },
+        {
+          "line": 156,
+          "target": "this",
+          "property": "Text",
+          "expression": "textDialogName"
+        },
+        {
+          "line": 157,
+          "target": "this",
+          "property": "ShowIcon",
+          "expression": "false"
+        },
+        {
+          "line": 161,
+          "target": "this",
+          "property": "StartPosition",
+          "expression": "FormStartPosition.CenterParent"
+        },
+        {
+          "line": 253,
+          "target": "tableLayoutPanelSelect",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 258,
+          "target": "this",
+          "property": "AutoSize",
+          "expression": "false"
+        },
+        {
+          "line": 259,
+          "target": "this",
+          "property": "Width",
+          "expression": "800"
+        },
+        {
+          "line": 260,
+          "target": "this",
+          "property": "Height",
+          "expression": "600"
+        },
+        {
+          "line": 262,
+          "target": "tableLayoutPanelEditor",
+          "property": "Visible",
+          "expression": "true"
+        },
+        {
+          "line": 268,
+          "target": "tableLayoutPanelEditor",
+          "property": "Visible",
+          "expression": "false"
+        },
+        {
+          "line": 269,
+          "target": "this",
+          "property": "AutoSize",
+          "expression": "true"
+        },
+        {
+          "line": 271,
+          "target": "tableLayoutPanelSelect",
+          "property": "Visible",
+          "expression": "true"
+        },
+        {
+          "line": 302,
+          "target": "button",
+          "property": "Text",
+          "expression": "text"
+        },
+        {
+          "line": 303,
+          "target": "button",
+          "property": "TextAlign",
+          "expression": "ContentAlignment.MiddleLeft"
+        },
+        {
+          "line": 304,
+          "target": "button",
+          "property": "Width",
+          "expression": "buttonSize.Width + 20"
+        },
+        {
+          "line": 312,
+          "target": "button",
+          "property": "Image",
+          "expression": "Resources.Zoom"
+        },
+        {
+          "line": 313,
+          "target": "button",
+          "property": "FlatStyle",
+          "expression": "FlatStyle.Flat"
+        },
+        {
+          "line": 316,
+          "target": "button",
+          "property": "Width",
+          "expression": "button.Height"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 20,
+          "text": "private readonly static string textInfo = resources.GetString(\"textInfo\");"
+        },
+        {
+          "line": 21,
+          "text": "private readonly static string textToBW = resources.GetString(\"textToBW\");"
+        },
+        {
+          "line": 22,
+          "text": "private readonly static string textToGray = resources.GetString(\"textToGray\");"
+        },
+        {
+          "line": 23,
+          "text": "private readonly static string textChoose = resources.GetString(\"textChoose\");"
+        },
+        {
+          "line": 24,
+          "text": "private readonly static string textAsIs = resources.GetString(\"textAsIs\");"
+        },
+        {
+          "line": 25,
+          "text": "private readonly static string textShow = resources.GetString(\"textShow\");"
+        },
+        {
+          "line": 26,
+          "text": "private readonly static string textSave = resources.GetString(\"textSave\");"
+        },
+        {
+          "line": 27,
+          "text": "private readonly static string textBack = resources.GetString(\"textBack\");"
+        },
+        {
+          "line": 28,
+          "text": "private readonly static string textDialogName = resources.GetString(\"textDialogName\");"
+        },
+        {
+          "line": 84,
+          "text": "labelInfo.Text = textInfo;"
+        },
+        {
+          "line": 85,
+          "text": "labelInfo.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 86,
+          "text": "labelInfo.AutoSize = true;"
+        },
+        {
+          "line": 87,
+          "text": "labelInfo.Margin = new Padding(10);"
+        },
+        {
+          "line": 88,
+          "text": "labelInfo.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 101,
+          "text": "buttonChooseShow.Text = textChoose;"
+        },
+        {
+          "line": 102,
+          "text": "buttonChooseShow.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 103,
+          "text": "buttonChooseShow.Width = buttonSize.Width + 20;"
+        },
+        {
+          "line": 106,
+          "text": "tableLayoutPanelChoiceButtons.AutoSize = true;"
+        },
+        {
+          "line": 107,
+          "text": "tableLayoutPanelChoiceButtons.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 108,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonToBWSave, 0, 0);"
+        },
+        {
+          "line": 109,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonToBWShow, 1, 0);"
+        },
+        {
+          "line": 110,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonToGraySave, 0, 1);"
+        },
+        {
+          "line": 111,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonToGrayShow, 1, 1);"
+        },
+        {
+          "line": 112,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonChooseShow, 0, 2);"
+        },
+        {
+          "line": 113,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonAsIsSave, 0, 3);"
+        },
+        {
+          "line": 114,
+          "text": "tableLayoutPanelChoiceButtons.Controls.Add(buttonAsIsShow, 1, 3);"
+        },
+        {
+          "line": 116,
+          "text": "tableLayoutPanelSelect.AutoSize = true;"
+        },
+        {
+          "line": 117,
+          "text": "tableLayoutPanelSelect.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 118,
+          "text": "tableLayoutPanelSelect.RowStyles.Add(new RowStyle(SizeType.AutoSize));"
+        },
+        {
+          "line": 119,
+          "text": "tableLayoutPanelSelect.Controls.Add(labelInfo, 0, 0);"
+        },
+        {
+          "line": 120,
+          "text": "tableLayoutPanelSelect.RowStyles.Add(new RowStyle(SizeType.Percent, 100));"
+        },
+        {
+          "line": 121,
+          "text": "tableLayoutPanelSelect.Controls.Add(tableLayoutPanelChoiceButtons, 0, 1);"
+        },
+        {
+          "line": 123,
+          "text": "editor.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 125,
+          "text": "buttonBack.Text = textBack;"
+        },
+        {
+          "line": 126,
+          "text": "buttonBack.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 129,
+          "text": "buttonSave.Text = textSave;"
+        },
+        {
+          "line": 130,
+          "text": "buttonSave.FlatStyle = FlatStyle.Popup;"
+        },
+        {
+          "line": 137,
+          "text": "flowLayoutPanelFinishButtons.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 138,
+          "text": "flowLayoutPanelFinishButtons.AutoSize = true;"
+        },
+        {
+          "line": 139,
+          "text": "flowLayoutPanelFinishButtons.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 140,
+          "text": "flowLayoutPanelFinishButtons.FlowDirection = FlowDirection.RightToLeft;"
+        },
+        {
+          "line": 141,
+          "text": "flowLayoutPanelFinishButtons.Controls.AddRange([ buttonBack, buttonSave ]);"
+        },
+        {
+          "line": 143,
+          "text": "tableLayoutPanelEditor.Visible = false;"
+        },
+        {
+          "line": 144,
+          "text": "tableLayoutPanelEditor.Dock = DockStyle.Fill;"
+        },
+        {
+          "line": 145,
+          "text": "tableLayoutPanelEditor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));"
+        },
+        {
+          "line": 146,
+          "text": "tableLayoutPanelEditor.RowStyles.Add(new RowStyle(SizeType.Percent, 100));"
+        },
+        {
+          "line": 147,
+          "text": "tableLayoutPanelEditor.Controls.Add(editor, 0, 0);"
+        },
+        {
+          "line": 148,
+          "text": "tableLayoutPanelEditor.RowStyles.Add(new RowStyle(SizeType.AutoSize));"
+        },
+        {
+          "line": 149,
+          "text": "tableLayoutPanelEditor.Controls.Add(flowLayoutPanelFinishButtons, 0, 1);"
+        },
+        {
+          "line": 151,
+          "text": "this.Controls.Add(tableLayoutPanelSelect);"
+        },
+        {
+          "line": 152,
+          "text": "this.Controls.Add(tableLayoutPanelEditor);"
+        },
+        {
+          "line": 153,
+          "text": "this.AutoSize = true;"
+        },
+        {
+          "line": 154,
+          "text": "this.AutoSizeMode = AutoSizeMode.GrowAndShrink;"
+        },
+        {
+          "line": 155,
+          "text": "this.AutoScaleMode = AutoScaleMode.Font;"
+        },
+        {
+          "line": 156,
+          "text": "this.Text = textDialogName;"
+        },
+        {
+          "line": 157,
+          "text": "this.ShowIcon = false;"
+        },
+        {
+          "line": 161,
+          "text": "this.StartPosition = FormStartPosition.CenterParent;"
+        },
+        {
+          "line": 253,
+          "text": "tableLayoutPanelSelect.Visible = false;"
+        },
+        {
+          "line": 258,
+          "text": "this.AutoSize = false;"
+        },
+        {
+          "line": 259,
+          "text": "this.Width = 800;"
+        },
+        {
+          "line": 260,
+          "text": "this.Height = 600;"
+        },
+        {
+          "line": 262,
+          "text": "tableLayoutPanelEditor.Visible = true;"
+        },
+        {
+          "line": 268,
+          "text": "tableLayoutPanelEditor.Visible = false;"
+        },
+        {
+          "line": 269,
+          "text": "this.AutoSize = true;"
+        },
+        {
+          "line": 271,
+          "text": "tableLayoutPanelSelect.Visible = true;"
+        },
+        {
+          "line": 283,
+          "text": "var size = TextRenderer.MeasureText(text, this.Font);"
+        },
+        {
+          "line": 302,
+          "text": "button.Text = text;"
+        },
+        {
+          "line": 303,
+          "text": "button.TextAlign = ContentAlignment.MiddleLeft;"
+        },
+        {
+          "line": 304,
+          "text": "button.Width = buttonSize.Width + 20;"
+        },
+        {
+          "line": 310,
+          "text": "toolTip.SetToolTip(button, text);"
+        },
+        {
+          "line": 312,
+          "text": "button.Image = Resources.Zoom;"
+        },
+        {
+          "line": 313,
+          "text": "button.FlatStyle = FlatStyle.Flat;"
+        },
+        {
+          "line": 316,
+          "text": "button.Width = button.Height;"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.en.resx",
+      "sha256": "8ABC5F86940C0860DBDA962B02EE70378EF6E3FCAD465087886B74E98A222405",
+      "bytes": 5471,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 130,
+      "resourceEntries": [
+        {
+          "key": "textInfo",
+          "type": "",
+          "value": "Colored pages were detected.\nIf you convert them to black and white (b/w) format,\nthe file will weigh less."
+        },
+        {
+          "key": "textToBW",
+          "type": "",
+          "value": "Save color pages in B/W"
+        },
+        {
+          "key": "textToGray",
+          "type": "",
+          "value": "Save colored pages in shades of gray"
+        },
+        {
+          "key": "textChoose",
+          "type": "",
+          "value": "Select pages to save in color"
+        },
+        {
+          "key": "textAsIs",
+          "type": "",
+          "value": "Save unchanged"
+        },
+        {
+          "key": "textShow",
+          "type": "",
+          "value": "Check"
+        },
+        {
+          "key": "textSave",
+          "type": "",
+          "value": "Save"
+        },
+        {
+          "key": "textBack",
+          "type": "",
+          "value": "Back"
+        },
+        {
+          "key": "textDialogName",
+          "type": "",
+          "value": "Color correction"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.et.resx",
+      "sha256": "E77AC2E36F787AAC076E2E5DA2B11E4CA3E64139D1A8D9D9C15FD769B56CD6B7",
+      "bytes": 5502,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 130,
+      "resourceEntries": [
+        {
+          "key": "textInfo",
+          "type": "",
+          "value": "Leiti värvilisi lehti.\nKui tõlgite need mustvalgesse vormingusse,\nfail kaalub vähem."
+        },
+        {
+          "key": "textToBW",
+          "type": "",
+          "value": "Hoidke värvilised lehed mustvalgena"
+        },
+        {
+          "key": "textToGray",
+          "type": "",
+          "value": "Säilitage värvilised lehed halltoonides"
+        },
+        {
+          "key": "textChoose",
+          "type": "",
+          "value": "Valige lehed värviliseks säilitamiseks"
+        },
+        {
+          "key": "textAsIs",
+          "type": "",
+          "value": "Säilitada muutmata"
+        },
+        {
+          "key": "textShow",
+          "type": "",
+          "value": "Vaatama"
+        },
+        {
+          "key": "textSave",
+          "type": "",
+          "value": "Säilitage"
+        },
+        {
+          "key": "textBack",
+          "type": "",
+          "value": "Tagasi"
+        },
+        {
+          "key": "textDialogName",
+          "type": "",
+          "value": "Värvuse korrigeerimine"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.ru.resx",
+      "sha256": "97B3B82BEC97074407F55F0C29C78F61785E586D9DE9FE5FC47D7D511CE3B2B6",
+      "bytes": 5752,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 131,
+      "resourceEntries": [
+        {
+          "key": "textInfo",
+          "type": "",
+          "value": "Обнаружены цветные страницы.\nЕсли перевести их в чёрно-белый формат (ч/б),\nфайл будет весить меньше."
+        },
+        {
+          "key": "textToBW",
+          "type": "",
+          "value": "Сохранить цветные страницы в ч/б"
+        },
+        {
+          "key": "textToGray",
+          "type": "",
+          "value": "Сохранить цветные страницы в оттенках серого"
+        },
+        {
+          "key": "textChoose",
+          "type": "",
+          "value": "Выбрать страницы для сохранения в цвете"
+        },
+        {
+          "key": "textAsIs",
+          "type": "",
+          "value": "Сохранить без изменений"
+        },
+        {
+          "key": "textShow",
+          "type": "",
+          "value": "Посмотреть"
+        },
+        {
+          "key": "textSave",
+          "type": "",
+          "value": "Сохранить"
+        },
+        {
+          "key": "textBack",
+          "type": "",
+          "value": "Назад"
+        },
+        {
+          "key": "textDialogName",
+          "type": "",
+          "value": "Коррекция цветности"
+        }
+      ]
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Components/SaveToArchiveComponent.cs",
+      "sha256": "E98AE4BC0600B020FCC15B07961F29AA43B825A6E8508FCDC25F2C5489D5EFC9",
+      "bytes": 7653,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 265,
+      "explicitAssignments": [],
+      "sourceStatements": [],
+      "resourceApplications": []
+    }
+  ],
+  "newFiles": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+      "sha256": "28597019C7E1CA1958BECFE75BC613E3B88F02A9ABC5299D31DBD824EBBBDEB7",
+      "bytes": 11654,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 153,
+      "explicitAssignments": [
+        {
+          "line": 62,
+          "target": "button",
+          "property": "Margin",
+          "expression": "new Thickness(5, 0, 0, 0)"
+        },
+        {
+          "line": 79,
+          "target": "right",
+          "property": "Margin",
+          "expression": "new Thickness(6, 0, 0, 0)"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 26,
+          "text": "private readonly TextBox name = new(), number = new(), description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };"
+        },
+        {
+          "line": 28,
+          "text": "private readonly CheckBox customName = DialogCaptions.Static(new CheckBox(){ Content = \"Документ имеет название, отличное от типа\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 29,
+          "text": "private readonly CheckBox noNumber = DialogCaptions.Static(new CheckBox(){ Content = \"у документа нет номера\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 33,
+          "text": "private readonly Button accept = DialogCaptions.Static(new Button(){ Content = \"ОК\", MinWidth = 87 }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = \"Изменить\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 34,
+          "text": "private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = \"Проверить результат\" }, ContentControl.ContentProperty), pick = DialogCaptions.Static(new Button(){ Content = \"Выбрать файл…\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 42,
+          "text": "private readonly Button chooseType = new() { Content = \"…\", MinWidth = 24 }, choosePersons = DialogCaptions.Static(new Button(){ Content = \"Выбрать…\" }, ContentControl.ContentProperty), chooseStorage = new() { Content = \"…\", MinWidth = 24 };"
+        },
+        {
+          "line": 54,
+          "text": "Title = \"Сохранение документа в архив\";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;"
+        },
+        {
+          "line": 55,
+          "text": "WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;"
+        },
+        {
+          "line": 56,
+          "text": "LegacyParityVisuals.Dialog(this); AutomationProperties.SetAutomationId(this, \"Save.New.Window\");"
+        },
+        {
+          "line": 57,
+          "text": "var root = new DockPanel { Margin = new Thickness(6) }; Content = root;"
+        },
+        {
+          "line": 58,
+          "text": "var footer = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);"
+        },
+        {
+          "line": 59,
+          "text": "var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };"
+        },
+        {
+          "line": 60,
+          "text": "DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions);"
+        },
+        {
+          "line": 61,
+          "text": "var cancel = DialogCaptions.Static(new Button { Content = \"Отмена\", MinWidth = 87 }, ContentControl.ContentProperty); cancel.Click += (_, _) => Close();"
+        },
+        {
+          "line": 62,
+          "text": "foreach (var button in new[] { recovery, accept, cancel }) { LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }"
+        },
+        {
+          "line": 69,
+          "text": "recovery.Command = model.RecoverCommand; footer.Children.Add(status);"
+        },
+        {
+          "line": 71,
+          "text": "body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); root.Children.Add(body);"
+        },
+        {
+          "line": 72,
+          "text": "var left = new StackPanel(); body.Children.Add(left);"
+        },
+        {
+          "line": 73,
+          "text": "type = Choices(types); people = new ListBox { ItemsSource = persons, DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Multiple, MinHeight = 105, MaxHeight = 105 };"
+        },
+        {
+          "line": 79,
+          "text": "Grid.SetColumn(right, 1); right.Margin = new Thickness(6, 0, 0, 0); body.Children.Add(right);"
+        },
+        {
+          "line": 103,
+          "text": "AutomationProperties.SetAutomationId(value, \"Save.New.\" + id);"
+        },
+        {
+          "line": 118,
+          "text": "var combo = new ComboBox { ItemsSource = values, DisplayMemberPath = nameof(LookupEntry.Caption), SelectedValuePath = nameof(LookupEntry.Id), MinWidth = 150 };"
+        },
+        {
+          "line": 136,
+          "text": "Name = name.Text,"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+      "sha256": "CBF351C778D476350608722F3AAD3153C2FFD98F318AFBB13AE7E95705D91DB1",
+      "bytes": 12698,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 133,
+      "explicitAssignments": [
+        {
+          "line": 34,
+          "target": "description",
+          "property": "MinHeight",
+          "expression": "62"
+        },
+        {
+          "line": 41,
+          "target": "tiff",
+          "property": "Margin",
+          "expression": "new Thickness(0, 4, 12, 0)"
+        },
+        {
+          "line": 41,
+          "target": "pdf",
+          "property": "Margin",
+          "expression": "new Thickness(0, 4, 0, 0)"
+        },
+        {
+          "line": 47,
+          "target": "check",
+          "property": "Margin",
+          "expression": "new Thickness(5, 3, 0, 0)"
+        },
+        {
+          "line": 72,
+          "target": "caption",
+          "property": "VerticalAlignment",
+          "expression": "VerticalAlignment.Center"
+        },
+        {
+          "line": 87,
+          "target": "right",
+          "property": "Visibility",
+          "expression": "options.Visibility = ready ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 89,
+          "target": "name",
+          "property": "Text",
+          "expression": "model.Input.Values.Name"
+        },
+        {
+          "line": 89,
+          "target": "number",
+          "property": "Text",
+          "expression": "model.Input.Values.Number"
+        },
+        {
+          "line": 98,
+          "target": "type",
+          "property": "IsEnabled",
+          "expression": "date.IsEnabled = people.IsEnabled = customName.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites"
+        },
+        {
+          "line": 99,
+          "target": "chooseType",
+          "property": "IsEnabled",
+          "expression": "choosePersons.IsEnabled = model.CanEditRequisites"
+        },
+        {
+          "line": 100,
+          "target": "name",
+          "property": "IsEnabled",
+          "expression": "model.CanEditRequisites && model.Input.UseCustomName && model.TypeOptions?.HasCustomName != false"
+        },
+        {
+          "line": 101,
+          "target": "number",
+          "property": "IsEnabled",
+          "expression": "model.CanEditRequisites && !model.Input.NoNumber"
+        },
+        {
+          "line": 102,
+          "target": "back",
+          "property": "Visibility",
+          "expression": "ready ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 102,
+          "target": "back",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit"
+        },
+        {
+          "line": 103,
+          "target": "description",
+          "property": "Text",
+          "expression": "model.Input.Values.Description"
+        },
+        {
+          "line": 103,
+          "target": "description",
+          "property": "IsEnabled",
+          "expression": "protection.IsEnabled = model.CanEdit && ready"
+        },
+        {
+          "line": 105,
+          "target": "received",
+          "property": "Text",
+          "expression": "model.FaxTransferEndedAt is { } receivedAt ? $\"Дата поступления: {receivedAt:dd.MM.yyyy HH:mm}\" : \"\""
+        },
+        {
+          "line": 106,
+          "target": "pick",
+          "property": "Visibility",
+          "expression": "model.UsesEditingSource || model.UsesAcquiredFaxSource || model.UsesCapturedSource ? Visibility.Collapsed : Visibility.Visible"
+        },
+        {
+          "line": 108,
+          "target": "tiff",
+          "property": "IsEnabled",
+          "expression": "pdf.IsEnabled = original.IsEnabled = model.CanEdit"
+        },
+        {
+          "line": 109,
+          "target": "storage",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit && original.IsChecked == true"
+        },
+        {
+          "line": 110,
+          "target": "chooseStorage",
+          "property": "IsEnabled",
+          "expression": "model.CanEdit"
+        },
+        {
+          "line": 115,
+          "target": "work",
+          "property": "IsEnabled",
+          "expression": "ready && model.CanEdit && model.PostSave is { ContinueOnDesktop: true }"
+        },
+        {
+          "line": 116,
+          "target": "open",
+          "property": "IsEnabled",
+          "expression": "ready && model.CanChooseOpenInNewWindow"
+        },
+        {
+          "line": 117,
+          "target": "message",
+          "property": "IsEnabled",
+          "expression": "ready && model.CanChooseSendMessage && model.PostSave is { ContinueOnDesktop: true }"
+        },
+        {
+          "line": 118,
+          "target": "goTo",
+          "property": "IsEnabled",
+          "expression": "ready && model.CanChooseOpenSaved && model.PostSave is { ContinueOnDesktop: true }"
+        },
+        {
+          "line": 119,
+          "target": "template",
+          "property": "IsEnabled",
+          "expression": "ready && model.CanChooseRememberTemplate"
+        },
+        {
+          "line": 120,
+          "target": "message",
+          "property": "Visibility",
+          "expression": "model.PostSave?.Choices.CanChooseMessage == true ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 121,
+          "target": "status",
+          "property": "Text",
+          "expression": "model.Status"
+        },
+        {
+          "line": 122,
+          "target": "recovery",
+          "property": "Visibility",
+          "expression": "model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 123,
+          "target": "accept",
+          "property": "Content",
+          "expression": "model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? \"Закрыть\" : \"ОК\""
+        },
+        {
+          "line": 124,
+          "target": "accept",
+          "property": "IsEnabled",
+          "expression": "model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured || (ready ? model.SaveCommand.CanExecute(null) && (original.IsChecked != true || model.OriginalStorageId is not null) : model.ReviewRequisitesCommand.CanExecute(null))"
+        },
+        {
+          "line": 126,
+          "target": "status",
+          "property": "Text",
+          "expression": "\"Выберите хранилище оригинала.\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 10,
+          "text": "private readonly CheckBox protection = DialogCaptions.Static(new CheckBox(){ Content = \"Давать права на документ только при его пересылке\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 11,
+          "text": "private readonly CheckBox work = DialogCaptions.Static(new CheckBox(){ Content = \"Добавить в работу\" }, ContentControl.ContentProperty), open = DialogCaptions.Static(new CheckBox(){ Content = \"Открыть в новом окне\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 12,
+          "text": "private readonly CheckBox message = DialogCaptions.Static(new CheckBox(){ Content = \"Отправить сообщение\" }, ContentControl.ContentProperty), template = DialogCaptions.Static(new CheckBox(){ Content = \"Использовать в качестве шаблона\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 13,
+          "text": "private readonly CheckBox goTo = DialogCaptions.Static(new CheckBox(){ Content = \"Перейти к документу после сохранения\" }, ContentControl.ContentProperty), original = DialogCaptions.Static(new CheckBox(){ Content = \"Есть оригинал\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 14,
+          "text": "private readonly RadioButton tiff = new() { Content = \"TIF\", GroupName = \"SaveFormat\" }, pdf = new() { Content = \"PDF\", GroupName = \"SaveFormat\" };"
+        },
+        {
+          "line": 20,
+          "text": "var fields = new StackPanel { Margin = new Thickness(6) };"
+        },
+        {
+          "line": 21,
+          "text": "var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));"
+        },
+        {
+          "line": 22,
+          "text": "fields.Children.Add(Line(\"Тип:\", typeLine)); fields.Children.Add(customName);"
+        },
+        {
+          "line": 23,
+          "text": "fields.Children.Add(Line(\"\", name)); fields.Children.Add(Line(\"Номер:\", number)); fields.Children.Add(Line(\"\", noNumber)); fields.Children.Add(Line(\"Дата:\", date));"
+        },
+        {
+          "line": 24,
+          "text": "left.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Документ\", Content = fields, MinHeight = 197 }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 25,
+          "text": "var personPanel = new DockPanel(); DockPanel.SetDock(choosePersons, Dock.Bottom); personPanel.Children.Add(choosePersons); personPanel.Children.Add(people);"
+        },
+        {
+          "line": 26,
+          "text": "left.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Лица\", Content = personPanel, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 34,
+          "text": "description.MinHeight = 62; description.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; Id(description, \"Description\");"
+        },
+        {
+          "line": 35,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Описание\", Content = description }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 36,
+          "text": "var image = new StackPanel { Margin = new Thickness(6) };"
+        },
+        {
+          "line": 37,
+          "text": "Id(received, \"ReceivedAt\"); image.Children.Add(received); image.Children.Add(original);"
+        },
+        {
+          "line": 38,
+          "text": "storage = Choices(storages); Id(storage, \"OriginalStorage\"); image.Children.Add(Line(\"Хранилище:\", DirectoryField(storage, chooseStorage)));"
+        },
+        {
+          "line": 39,
+          "text": "var source = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };"
+        },
+        {
+          "line": 40,
+          "text": "pick.Command = model.PickSourceCommand; DockPanel.SetDock(pick, Dock.Right); source.Children.Add(pick);"
+        },
+        {
+          "line": 41,
+          "text": "var formats = new StackPanel { Orientation = Orientation.Horizontal }; tiff.Margin = new Thickness(0, 4, 12, 0); pdf.Margin = new Thickness(0, 4, 0, 0);"
+        },
+        {
+          "line": 42,
+          "text": "formats.Children.Add(tiff); formats.Children.Add(pdf); source.Children.Add(formats); image.Children.Add(source);"
+        },
+        {
+          "line": 43,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Изображение\", Content = image, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 45,
+          "text": "var links = new ListBox { IsEnabled = false, MinHeight = 95 }; Virtualize(links); Id(links, \"Links\");"
+        },
+        {
+          "line": 46,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Связи\", Content = links, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 47,
+          "text": "foreach (var check in new[] { protection, work, open, message, template, goTo }) { check.Margin = new Thickness(5, 3, 0, 0); options.Children.Add(check); }"
+        },
+        {
+          "line": 48,
+          "text": "left.Children.Add(options);"
+        },
+        {
+          "line": 49,
+          "text": "var main = DialogCaptions.Static(new CheckBox { Content = \"Сделать основным\", IsChecked = true, IsEnabled = false, Margin = new Thickness(5, 3, 0, 0) }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 70,
+          "text": "var line = new Grid { Margin = new Thickness(0, 3, 0, 3) };"
+        },
+        {
+          "line": 71,
+          "text": "line.ColumnDefinitions.Add(new() { Width = new GridLength(70) }); line.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });"
+        },
+        {
+          "line": 72,
+          "text": "var caption = DialogCaptions.Text(label); caption.VerticalAlignment = VerticalAlignment.Center;"
+        },
+        {
+          "line": 73,
+          "text": "line.Children.Add(caption); if (label.Length > 0) DialogCaptions.Associate(value, caption, label);"
+        },
+        {
+          "line": 74,
+          "text": "Grid.SetColumn(value, 1); line.Children.Add(value); return line;"
+        },
+        {
+          "line": 85,
+          "text": "Width = ready || model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? 735 : 358;"
+        },
+        {
+          "line": 86,
+          "text": "body.ColumnDefinitions[1].Width = ready ? new GridLength(371) : new GridLength(0);"
+        },
+        {
+          "line": 87,
+          "text": "right.Visibility = options.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 89,
+          "text": "type.SelectedValue = model.Input.Values.TypeId; name.Text = model.Input.Values.Name; number.Text = model.Input.Values.Number;"
+        },
+        {
+          "line": 98,
+          "text": "type.IsEnabled = date.IsEnabled = people.IsEnabled = customName.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites;"
+        },
+        {
+          "line": 99,
+          "text": "chooseType.IsEnabled = choosePersons.IsEnabled = model.CanEditRequisites;"
+        },
+        {
+          "line": 100,
+          "text": "name.IsEnabled = model.CanEditRequisites && model.Input.UseCustomName && model.TypeOptions?.HasCustomName != false;"
+        },
+        {
+          "line": 101,
+          "text": "number.IsEnabled = model.CanEditRequisites && !model.Input.NoNumber;"
+        },
+        {
+          "line": 102,
+          "text": "back.Visibility = ready ? Visibility.Visible : Visibility.Collapsed; back.IsEnabled = model.CanEdit;"
+        },
+        {
+          "line": 103,
+          "text": "description.Text = model.Input.Values.Description; description.IsEnabled = protection.IsEnabled = model.CanEdit && ready;"
+        },
+        {
+          "line": 105,
+          "text": "received.Text = model.FaxTransferEndedAt is { } receivedAt ? $\"Дата поступления: {receivedAt:dd.MM.yyyy HH:mm}\" : \"\";"
+        },
+        {
+          "line": 106,
+          "text": "pick.Visibility = model.UsesEditingSource || model.UsesAcquiredFaxSource || model.UsesCapturedSource ? Visibility.Collapsed : Visibility.Visible;"
+        },
+        {
+          "line": 108,
+          "text": "tiff.IsEnabled = pdf.IsEnabled = original.IsEnabled = model.CanEdit;"
+        },
+        {
+          "line": 109,
+          "text": "storage.SelectedValue = model.OriginalStorageId; storage.IsEnabled = model.CanEdit && original.IsChecked == true;"
+        },
+        {
+          "line": 110,
+          "text": "chooseStorage.IsEnabled = model.CanEdit;"
+        },
+        {
+          "line": 115,
+          "text": "work.IsEnabled = ready && model.CanEdit && model.PostSave is { ContinueOnDesktop: true };"
+        },
+        {
+          "line": 116,
+          "text": "open.IsEnabled = ready && model.CanChooseOpenInNewWindow;"
+        },
+        {
+          "line": 117,
+          "text": "message.IsEnabled = ready && model.CanChooseSendMessage && model.PostSave is { ContinueOnDesktop: true };"
+        },
+        {
+          "line": 118,
+          "text": "goTo.IsEnabled = ready && model.CanChooseOpenSaved && model.PostSave is { ContinueOnDesktop: true };"
+        },
+        {
+          "line": 119,
+          "text": "template.IsEnabled = ready && model.CanChooseRememberTemplate;"
+        },
+        {
+          "line": 120,
+          "text": "message.Visibility = model.PostSave?.Choices.CanChooseMessage == true ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 121,
+          "text": "status.Text = model.Status;"
+        },
+        {
+          "line": 122,
+          "text": "recovery.Visibility = model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 123,
+          "text": "accept.Content = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? \"Закрыть\" : \"ОК\";"
+        },
+        {
+          "line": 124,
+          "text": "accept.IsEnabled = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ||"
+        },
+        {
+          "line": 126,
+          "text": "if (ready && original.IsChecked == true && model.OriginalStorageId is null) status.Text = \"Выберите хранилище оригинала.\";"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs",
+      "sha256": "D1CB6C900F8698A7DAD2A0EE87BC0C4CB303A6B384DA550DD56CED2E9F4BA723",
+      "bytes": 4840,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 92,
+      "explicitAssignments": [
+        {
+          "line": 38,
+          "target": "button",
+          "property": "Visibility",
+          "expression": "directoryPicker is null ? Visibility.Collapsed : Visibility.Visible"
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 38,
+          "text": "button.Visibility = directoryPicker is null ? Visibility.Collapsed : Visibility.Visible;"
+        },
+        {
+          "line": 89,
+          "text": "var panel = new DockPanel(); DockPanel.SetDock(choose, Dock.Right); panel.Children.Add(choose); panel.Children.Add(field); return panel;"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs",
+      "sha256": "8DC2FB116BA815F560CC96D97A027C116C6A9478F586078B909D15A39A6BD9ED",
+      "bytes": 14943,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 201,
+      "explicitAssignments": [
+        {
+          "line": 42,
+          "target": "main",
+          "property": "Visibility",
+          "expression": "Visibility.Collapsed"
+        },
+        {
+          "line": 57,
+          "target": "button",
+          "property": "Margin",
+          "expression": "new Thickness(5, 0, 0, 0)"
+        },
+        {
+          "line": 116,
+          "target": "storage",
+          "property": "SelectedIndex",
+          "expression": "0"
+        },
+        {
+          "line": 119,
+          "target": "chooseStorage",
+          "property": "Visibility",
+          "expression": "directoryPicker is null ? Visibility.Collapsed : Visibility.Visible"
+        },
+        {
+          "line": 150,
+          "target": "label",
+          "property": "MinWidth",
+          "expression": "78"
+        },
+        {
+          "line": 150,
+          "target": "label",
+          "property": "VerticalAlignment",
+          "expression": "VerticalAlignment.Center"
+        },
+        {
+          "line": 160,
+          "target": "status",
+          "property": "Text",
+          "expression": "model.Status"
+        },
+        {
+          "line": 160,
+          "target": "main",
+          "property": "IsEnabled",
+          "expression": "model.CanSubmit && hasMain"
+        },
+        {
+          "line": 161,
+          "target": "storage",
+          "property": "IsEnabled",
+          "expression": "model.CanSubmit"
+        },
+        {
+          "line": 162,
+          "target": "chooseStorage",
+          "property": "IsEnabled",
+          "expression": "model.CanSubmit"
+        },
+        {
+          "line": 163,
+          "target": "accept",
+          "property": "Content",
+          "expression": "model.State == DocumentSaveDialogState.Completed ? \"Закрыть\" : \"OK\""
+        },
+        {
+          "line": 164,
+          "target": "accept",
+          "property": "IsEnabled",
+          "expression": "model.CanSubmit || model.State == DocumentSaveDialogState.Completed"
+        },
+        {
+          "line": 165,
+          "target": "recovery",
+          "property": "Visibility",
+          "expression": "model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed"
+        },
+        {
+          "line": 196,
+          "target": "status",
+          "property": "Text",
+          "expression": "\"Окно не удалось закрыть. Повторите закрытие.\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 23,
+          "text": "private readonly Button accept = new() { Content = \"OK\", MinWidth = 87 };"
+        },
+        {
+          "line": 24,
+          "text": "private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = \"Проверить…\", MinWidth = 87 }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 25,
+          "text": "private readonly CheckBox main = DialogCaptions.Static(new CheckBox(){ Content = \"Сделать основным\", Margin = new Thickness(5, 6, 0, 0) }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 26,
+          "text": "private readonly ComboBox storage = new() { MinWidth = 150, SelectedValuePath = \"Tag\" };"
+        },
+        {
+          "line": 27,
+          "text": "private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 360 };"
+        },
+        {
+          "line": 31,
+          "text": "private readonly Button chooseStorage = DialogCaptions.Static(new Button(){ Content = \"Выбрать…\" }, ContentControl.ContentProperty);"
+        },
+        {
+          "line": 42,
+          "text": "if (replacement) main.Visibility = Visibility.Collapsed;"
+        },
+        {
+          "line": 47,
+          "text": "Title = replacement ? \"Сохранение изменений изображения\" : \"Сохранение изображения в документ\"; Width = 730; SizeToContent = SizeToContent.Height;"
+        },
+        {
+          "line": 48,
+          "text": "ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterOwner;"
+        },
+        {
+          "line": 49,
+          "text": "ShowInTaskbar = false; Background = InterfaceBrushes.Control;"
+        },
+        {
+          "line": 51,
+          "text": "var root = new DockPanel { Margin = new Thickness(6) }; Content = root;"
+        },
+        {
+          "line": 52,
+          "text": "var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);"
+        },
+        {
+          "line": 53,
+          "text": "var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };"
+        },
+        {
+          "line": 54,
+          "text": "DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions); footer.Children.Add(status);"
+        },
+        {
+          "line": 55,
+          "text": "var cancel = LegacyParityVisuals.ActionButton(new Button { Content = \"Отмена\", MinWidth = 87 });"
+        },
+        {
+          "line": 57,
+          "text": "{ LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }"
+        },
+        {
+          "line": 71,
+          "text": "var body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(365) }); root.Children.Add(body);"
+        },
+        {
+          "line": 72,
+          "text": "var left = new StackPanel(); var right = new StackPanel { Margin = new Thickness(6, 0, 0, 0) };"
+        },
+        {
+          "line": 73,
+          "text": "body.Children.Add(left); Grid.SetColumn(right, 1); body.Children.Add(right);"
+        },
+        {
+          "line": 75,
+          "text": "var fields = new StackPanel { Margin = new Thickness(6) };"
+        },
+        {
+          "line": 76,
+          "text": "fields.Children.Add(ReadonlyLine(\"Документ:\", target.Properties.DocumentId.ToString()));"
+        },
+        {
+          "line": 77,
+          "text": "fields.Children.Add(ReadonlyLine(\"Тип:\", types.SingleOrDefault(value => value.Id == values.TypeId)?.Caption ?? values.TypeId.ToString()));"
+        },
+        {
+          "line": 78,
+          "text": "fields.Children.Add(ReadonlyLine(\"Название:\", values.Name)); fields.Children.Add(ReadonlyLine(\"Номер:\", values.Number));"
+        },
+        {
+          "line": 79,
+          "text": "fields.Children.Add(ReadonlyLine(\"Дата:\", values.Date?.ToString(\"dd.MM.yyyy\") ?? \"\"));"
+        },
+        {
+          "line": 80,
+          "text": "left.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Документ\", Content = fields, MinHeight = 197 }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 83,
+          "text": "MaxHeight = 105,"
+        },
+        {
+          "line": 84,
+          "text": "MinHeight = 105,"
+        },
+        {
+          "line": 89,
+          "text": "left.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Лица\", Content = people, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty)); left.Children.Add(main);"
+        },
+        {
+          "line": 92,
+          "text": "Text = values.Description,"
+        },
+        {
+          "line": 94,
+          "text": "MinHeight = 62,"
+        },
+        {
+          "line": 95,
+          "text": "MaxHeight = 62,"
+        },
+        {
+          "line": 100,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Описание\", Content = description }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 101,
+          "text": "var image = new StackPanel { Margin = new Thickness(6) };"
+        },
+        {
+          "line": 102,
+          "text": "image.Children.Add(new TextBlock { Text = $\"Формат: {(model.Captured.Selection.Format == EditingOutputFormat.Pdf ? \"PDF\" : \"TIF\")}\" });"
+        },
+        {
+          "line": 105,
+          "text": "image.Children.Add(new TextBlock"
+        },
+        {
+          "line": 107,
+          "text": "Text = replacement ? $\"Замена изображения {model.Captured.Intent.ImageId}. Черновик сохраняется отдельно.\" : form is null ? \"Добавление нового изображения\" : matching == 0"
+        },
+        {
+          "line": 111,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Изображение\", Content = image, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 114,
+          "text": "storage.Items.Add(DialogCaptions.Static(new ComboBoxItem { Content = \"Без оригинала\", Tag = null }, ContentControl.ContentProperty));"
+        },
+        {
+          "line": 115,
+          "text": "foreach (var item in storages ?? []) storage.Items.Add(new ComboBoxItem { Content = item.Caption, Tag = item.Id == 0 ? null : item.Id });"
+        },
+        {
+          "line": 116,
+          "text": "storage.SelectedIndex = 0; Id(storage, \"OriginalStorage\"); DialogCaptions.Name(storage, \"Место хранения оригинала\");"
+        },
+        {
+          "line": 119,
+          "text": "chooseStorage.Visibility = directoryPicker is null ? Visibility.Collapsed : Visibility.Visible;"
+        },
+        {
+          "line": 120,
+          "text": "Id(chooseStorage, \"ChooseStorage\"); storagePanel.Children.Add(chooseStorage); storagePanel.Children.Add(storage);"
+        },
+        {
+          "line": 129,
+          "text": "storage.Items.Clear(); storage.Items.Add(DialogCaptions.Static(new ComboBoxItem { Content = \"Без оригинала\", Tag = null }, ContentControl.ContentProperty));"
+        },
+        {
+          "line": 130,
+          "text": "storage.Items.Add(new ComboBoxItem { Content = selected.Caption, Tag = selected.Id }); storage.SelectedValue = selected.Id;"
+        },
+        {
+          "line": 135,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Хранилище оригинала\", Content = storagePanel, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 137,
+          "text": "right.Children.Add(DialogCaptions.Static(new GroupBox { Header = \"Связи\", Content = DialogCaptions.Static(new TextBlock { Text = \"Связи документа сохраняются.\", Margin = new Thickness(6) }, TextBlock.TextProperty), MinHeight = 95, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));"
+        },
+        {
+          "line": 146,
+          "text": "private static void Id(DependencyObject value, string name) => AutomationProperties.SetAutomationId(value, \"Save.Rendition.\" + name);"
+        },
+        {
+          "line": 149,
+          "text": "var line = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };"
+        },
+        {
+          "line": 150,
+          "text": "var label = DialogCaptions.Text(caption); label.MinWidth = 78; label.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(label, Dock.Left);"
+        },
+        {
+          "line": 151,
+          "text": "var input = new TextBox { Text = text, IsReadOnly = true }; DialogCaptions.Associate(input, label, caption);"
+        },
+        {
+          "line": 152,
+          "text": "line.Children.Add(label); line.Children.Add(input); return line;"
+        },
+        {
+          "line": 160,
+          "text": "status.Text = model.Status; main.IsChecked = model.MakeMain; main.IsEnabled = model.CanSubmit && hasMain;"
+        },
+        {
+          "line": 161,
+          "text": "storage.IsEnabled = model.CanSubmit;"
+        },
+        {
+          "line": 162,
+          "text": "chooseStorage.IsEnabled = model.CanSubmit;"
+        },
+        {
+          "line": 163,
+          "text": "accept.Content = model.State == DocumentSaveDialogState.Completed ? \"Закрыть\" : \"OK\";"
+        },
+        {
+          "line": 164,
+          "text": "accept.IsEnabled = model.CanSubmit || model.State == DocumentSaveDialogState.Completed;"
+        },
+        {
+          "line": 165,
+          "text": "recovery.Visibility = model.State == DocumentSaveDialogState.ReconciliationRequired ? Visibility.Visible : Visibility.Collapsed;"
+        },
+        {
+          "line": 182,
+          "text": "closing = true; IsEnabled = false; shutdown = CloseCoreAsync(); await shutdown;"
+        },
+        {
+          "line": 196,
+          "text": "status.Text = \"Окно не удалось закрыть. Повторите закрытие.\";"
+        },
+        {
+          "line": 198,
+          "text": "finally { if (!allowClose) { closing = false; IsEnabled = true; } }"
+        }
+      ],
+      "resourceApplications": []
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveSourceReviewWindow.cs",
+      "sha256": "9971611665A8FD65A8061C61EE86DDEE21298A4FCA995257C2668BA03D04C8BD",
+      "bytes": 8013,
+      "encodingUsed": "utf-8",
+      "status": "SOURCE_ONLY",
+      "lineCount": 124,
+      "explicitAssignments": [
+        {
+          "line": 71,
+          "target": "accept",
+          "property": "IsEnabled",
+          "expression": "row.Editor is { CanEdit: true, IsBusy: false } && captureTask is not { IsCompleted: false }"
+        },
+        {
+          "line": 74,
+          "target": "accept",
+          "property": "IsEnabled",
+          "expression": "false"
+        },
+        {
+          "line": 75,
+          "target": "selection",
+          "property": "IsEnabled",
+          "expression": "surface.IsEnabled = false"
+        },
+        {
+          "line": 94,
+          "target": "status",
+          "property": "Text",
+          "expression": "error is DocumentContentException content ? content.Message : \"Не удалось подготовить выбранные страницы. Проверьте параметры и повторите действие.\""
+        },
+        {
+          "line": 99,
+          "target": "selection",
+          "property": "IsEnabled",
+          "expression": "surface.IsEnabled = true"
+        },
+        {
+          "line": 109,
+          "target": "status",
+          "property": "Text",
+          "expression": "\"Освобождение рабочих файлов не завершено. Повторите закрытие.\""
+        }
+      ],
+      "sourceStatements": [
+        {
+          "line": 27,
+          "text": "private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };"
+        },
+        {
+          "line": 42,
+          "text": "Title = \"Подготовка изображения перед сохранением\"; Width = 1000; Height = 760; MinWidth = 700; MinHeight = 500;"
+        },
+        {
+          "line": 43,
+          "text": "WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;"
+        },
+        {
+          "line": 44,
+          "text": "AutomationProperties.SetAutomationId(this, \"Save.SourceReview.Window\");"
+        },
+        {
+          "line": 45,
+          "text": "AutomationProperties.SetAutomationId(status, \"Save.SourceReview.Status\");"
+        },
+        {
+          "line": 46,
+          "text": "var root = new DockPanel(); Content = root;"
+        },
+        {
+          "line": 47,
+          "text": "var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };"
+        },
+        {
+          "line": 48,
+          "text": "accept = new Button { Content = \"Продолжить\", MinWidth = 100, Margin = new Thickness(4), IsDefault = true, IsEnabled = false };"
+        },
+        {
+          "line": 49,
+          "text": "var cancel = new Button { Content = \"Отмена\", MinWidth = 100, Margin = new Thickness(4), IsCancel = true };"
+        },
+        {
+          "line": 50,
+          "text": "AutomationProperties.SetAutomationId(accept, \"Save.SourceReview.Accept\"); AutomationProperties.SetAutomationId(cancel, \"Save.SourceReview.Cancel\");"
+        },
+        {
+          "line": 52,
+          "text": "cancel.Click += (_, _) => Close(); footer.Children.Add(accept); footer.Children.Add(cancel);"
+        },
+        {
+          "line": 53,
+          "text": "DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);"
+        },
+        {
+          "line": 54,
+          "text": "DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);"
+        },
+        {
+          "line": 55,
+          "text": "selection = new DockPanel { Margin = new Thickness(4) };"
+        },
+        {
+          "line": 56,
+          "text": "var mode = new ComboBox { Width = 160, DisplayMemberPath = \"Value\", SelectedValuePath = \"Key\", ItemsSource = new Dictionary<ImageOutputPageMode, string>"
+        },
+        {
+          "line": 59,
+          "text": "var pages = new TextBox { MinWidth = 150, Margin = new Thickness(8, 0, 0, 0), ToolTip = \"Диапазон 2-4 либо список 1,3,5\" };"
+        },
+        {
+          "line": 61,
+          "text": "AutomationProperties.SetAutomationId(mode, \"Save.SourceReview.PageMode\"); AutomationProperties.SetAutomationId(pages, \"Save.SourceReview.Pages\");"
+        },
+        {
+          "line": 62,
+          "text": "DockPanel.SetDock(mode, Dock.Left); selection.Children.Add(mode); selection.Children.Add(pages);"
+        },
+        {
+          "line": 63,
+          "text": "DockPanel.SetDock(selection, Dock.Top); root.Children.Add(selection);"
+        },
+        {
+          "line": 64,
+          "text": "surface = new(editor, logging, outputCopy: true); root.Children.Add(surface);"
+        },
+        {
+          "line": 71,
+          "text": "private void Refresh() { if (shutdown is null) accept.IsEnabled = row.Editor is { CanEdit: true, IsBusy: false } && captureTask is not { IsCompleted: false }; }"
+        },
+        {
+          "line": 74,
+          "text": "accept.IsEnabled = false;"
+        },
+        {
+          "line": 75,
+          "text": "selection.IsEnabled = surface.IsEnabled = false;"
+        },
+        {
+          "line": 94,
+          "text": "status.Text = error is DocumentContentException content ? content.Message :"
+        },
+        {
+          "line": 99,
+          "text": "if (shutdown is null) selection.IsEnabled = surface.IsEnabled = true;"
+        },
+        {
+          "line": 109,
+          "text": "catch { status.Text = \"Освобождение рабочих файлов не завершено. Повторите закрытие.\"; IsEnabled = true; shutdown = null; }"
+        },
+        {
+          "line": 113,
+          "text": "IsEnabled = false; await lifetime.CancelAsync();"
+        }
+      ],
+      "resourceApplications": []
+    }
+  ],
+  "resumeValidation": {
+    "date": "2026-10-26",
+    "head": "0318f908a7fea143f8514a9af14057b0c2aac493",
+    "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+    "originalSnapshotPreserved": true,
+    "legacyUnchanged": true,
+    "checks": [
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs",
+        "exists": true,
+        "snapshotSha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01",
+        "actualSha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.en.resx",
+        "exists": true,
+        "snapshotSha256": "D9E615623D115884550D4DB5DE728D166DB3610DFD7BC9BDA960D8FC3113F9B8",
+        "actualSha256": "D9E615623D115884550D4DB5DE728D166DB3610DFD7BC9BDA960D8FC3113F9B8",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.et.resx",
+        "exists": true,
+        "snapshotSha256": "8E3EB67BAB231B2D9C2B5135AD6AF2D222CB4900FDB2ED5F343D65505B77314E",
+        "actualSha256": "8E3EB67BAB231B2D9C2B5135AD6AF2D222CB4900FDB2ED5F343D65505B77314E",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.resx",
+        "exists": true,
+        "snapshotSha256": "6A5E9CB4CE1856A67EC565B92A431E54E0FC5CC0CC65A568CB46862C9B9286C5",
+        "actualSha256": "6A5E9CB4CE1856A67EC565B92A431E54E0FC5CC0CC65A568CB46862C9B9286C5",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.ru.resx",
+        "exists": true,
+        "snapshotSha256": "57FAAD3824E8DD51CF1637D7368096B0A9278B28990074F5AEF06D3B8DFA9A79",
+        "actualSha256": "57FAAD3824E8DD51CF1637D7368096B0A9278B28990074F5AEF06D3B8DFA9A79",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.Designer.cs",
+        "exists": true,
+        "snapshotSha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E",
+        "actualSha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.cs",
+        "exists": true,
+        "snapshotSha256": "1EC19F048ECE1B240A53A4B7ECDCBDB4A22AD33F3A5EE43F8E5AFA239E3FB07A",
+        "actualSha256": "1EC19F048ECE1B240A53A4B7ECDCBDB4A22AD33F3A5EE43F8E5AFA239E3FB07A",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.en.resx",
+        "exists": true,
+        "snapshotSha256": "8ABC5F86940C0860DBDA962B02EE70378EF6E3FCAD465087886B74E98A222405",
+        "actualSha256": "8ABC5F86940C0860DBDA962B02EE70378EF6E3FCAD465087886B74E98A222405",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.et.resx",
+        "exists": true,
+        "snapshotSha256": "E77AC2E36F787AAC076E2E5DA2B11E4CA3E64139D1A8D9D9C15FD769B56CD6B7",
+        "actualSha256": "E77AC2E36F787AAC076E2E5DA2B11E4CA3E64139D1A8D9D9C15FD769B56CD6B7",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Dialogs/CorrectImageBeforeSavingDialog.ru.resx",
+        "exists": true,
+        "snapshotSha256": "97B3B82BEC97074407F55F0C29C78F61785E586D9DE9FE5FC47D7D511CE3B2B6",
+        "actualSha256": "97B3B82BEC97074407F55F0C29C78F61785E586D9DE9FE5FC47D7D511CE3B2B6",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "legacy",
+        "path": "Kesco.Lib.Win.Document/Components/SaveToArchiveComponent.cs",
+        "exists": true,
+        "snapshotSha256": "E98AE4BC0600B020FCC15B07961F29AA43B825A6E8508FCDC25F2C5489D5EFC9",
+        "actualSha256": "E98AE4BC0600B020FCC15B07961F29AA43B825A6E8508FCDC25F2C5489D5EFC9",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+        "exists": true,
+        "snapshotSha256": "28597019C7E1CA1958BECFE75BC613E3B88F02A9ABC5299D31DBD824EBBBDEB7",
+        "actualSha256": "28597019C7E1CA1958BECFE75BC613E3B88F02A9ABC5299D31DBD824EBBBDEB7",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+        "exists": true,
+        "snapshotSha256": "CBF351C778D476350608722F3AAD3153C2FFD98F318AFBB13AE7E95705D91DB1",
+        "actualSha256": "CBF351C778D476350608722F3AAD3153C2FFD98F318AFBB13AE7E95705D91DB1",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs",
+        "exists": true,
+        "snapshotSha256": "D1CB6C900F8698A7DAD2A0EE87BC0C4CB303A6B384DA550DD56CED2E9F4BA723",
+        "actualSha256": "D1CB6C900F8698A7DAD2A0EE87BC0C4CB303A6B384DA550DD56CED2E9F4BA723",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentRenditionSaveWindow.cs",
+        "exists": true,
+        "snapshotSha256": "8DC2FB116BA815F560CC96D97A027C116C6A9478F586078B909D15A39A6BD9ED",
+        "actualSha256": "8DC2FB116BA815F560CC96D97A027C116C6A9478F586078B909D15A39A6BD9ED",
+        "matchesSnapshot": true
+      },
+      {
+        "kind": "current",
+        "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveSourceReviewWindow.cs",
+        "exists": true,
+        "snapshotSha256": "9971611665A8FD65A8061C61EE86DDEE21298A4FCA995257C2668BA03D04C8BD",
+        "actualSha256": "9971611665A8FD65A8061C61EE86DDEE21298A4FCA995257C2668BA03D04C8BD",
+        "matchesSnapshot": true
+      }
+    ],
+    "runtimePass": false,
+    "physicalDpi": null
+  }
+}

@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {compare} from './compare.mjs';
+const [baseline,repeat,shifted,output]=process.argv.slice(2);
+if(!output)throw Error('Usage: smoke.mjs baseline-inspection repeat-inspection shifted-inspection output');
+const same=compare(baseline,repeat,path.join(output,'same'));
+const different=compare(baseline,shifted,path.join(output,'shifted'));
+const button=different.elements.find(e=>e.id==='Save.Native.Archive.Accept');
+const passed=same.identical&&!different.identical&&different.changedPixels>0&&button?.geometryChanged===true;
+fs.writeFileSync(path.join(output,'smoke.json'),JSON.stringify({passed,unchangedIdentical:same.identical,shiftDetected:!different.identical,changedPixels:different.changedPixels,button,productView:'DocView.Presentation.Wpf.NativeSaveArchiveWindow',mock:false,physicalDpi:different.physicalDpi},null,2));
+console.log(JSON.stringify({passed,samePixels:same.changedPixels,shiftedPixels:different.changedPixels,buttonDeltaDip:button?.deltaDip}));
+if(!passed)process.exitCode=1;

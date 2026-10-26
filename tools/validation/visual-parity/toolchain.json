@@ -1,0 +1,105 @@
+{
+  "capturedUtc": "2026-10-26T07:29:15.4653607Z",
+  "node": {
+    "version": "v24.22.1",
+    "lts": "Krypton",
+    "npm": "11.19.1",
+    "source": "https://nodejs.org/dist/v24.22.1/node-v24.22.1-win-x64.zip",
+    "checksumSource": "https://nodejs.org/dist/v24.22.1/SHASUMS256.txt",
+    "archiveSha256": "D2046D28C2C3DCD211AC5145C0BF30E2047EF9DFB306693C8C6E2ECCD8B95FA5",
+    "authenticode": "Valid",
+    "signer": "CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US",
+    "installRoot": "%LOCALAPPDATA%/DocViewDevTools/node-v24.22.1-win-x64",
+    "globalPathChanged": false
+  },
+  "flaUi": [
+    {
+      "id": "FlaUI.Core",
+      "version": "5.0.0",
+      "source": "https://www.nuget.org/packages/FlaUI.Core/5.0.0",
+      "nupkgSha512": "LP5ZitZxRY42ObVZBglE6x9OC7/wsdRWkqIbC0L8Yicdbym/HiQDcKHxKq94rMddokbUw1xSDF9pXrEiEmT1JQ==",
+      "nugetLockContentHash": "VWWYqwjsYkii2BrUsz5+bpXEp27NherKhLt19hTxHwJP4KrfyZoeo1FdBov4ZTh655wZAKDGIjR7NJLDesuzeg=="
+    },
+    {
+      "id": "FlaUI.UIA2",
+      "version": "5.0.0",
+      "source": "https://www.nuget.org/packages/FlaUI.UIA2/5.0.0",
+      "nupkgSha512": "Uv1QcMYrtqE+NCaad/c9jrRU9Ytv8XEuA9mXd1/SUJ6kQFm4g/PjOZbajdGaQjVBoDrtqP391/B+foTt0bZAcw==",
+      "nugetLockContentHash": "0pQGeIm5W4/NRekL+2uPty1bIIZC7KsL7giz3aaHbPMD0vSsMaWcvVwDX2Vk6ZIoz/W4EujC7s0XFj/J9ev2aw=="
+    },
+    {
+      "id": "FlaUI.UIA3",
+      "version": "5.0.0",
+      "source": "https://www.nuget.org/packages/FlaUI.UIA3/5.0.0",
+      "nupkgSha512": "0tomwOeIwXdgqBxDR2OtjnMQasrrFtMKGyR1VmrvGnZzD6HQRp2SDBl2felYAz4GlwU79pvtTFesl26uDGOAvQ==",
+      "nugetLockContentHash": "s1Yy1RsRJ0OXvmtxQlNJd0cu4sfvN3PFFu6skBGK8VlwPl/b38E0V5kCbo2gvkuhRIu4Itfxjdo7DUMF7qJw4Q=="
+    }
+  ],
+  "npmPackages": [
+    {
+      "id": "pixelmatch",
+      "version": "8.0.0",
+      "source": "https://registry.npmjs.org/pixelmatch/-/pixelmatch-8.0.0.tgz",
+      "integrity": "sha512-cIqOLfh5k52us715qf3B3+kTOxZv+WDv77HN7xokLScYQGYQHi4m/ynoDIPpvF2LvCyUJGyvzY64i0QCXtzu1g=="
+    },
+    {
+      "id": "pngjs",
+      "version": "7.0.0",
+      "source": "https://registry.npmjs.org/pngjs/-/pngjs-7.0.0.tgz",
+      "integrity": "sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow=="
+    }
+  ],
+  "existingTools": {
+    "visualStudio": [
+      {
+        "name": "Visual Studio Community 2026",
+        "version": "18.11.12306.390",
+        "xamlDiagnosticsInstalled": true,
+        "uiExercised": false
+      }
+    ],
+    "inspect": {
+      "path": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/inspect.exe",
+      "installed": true,
+      "version": "7.2.0.0"
+    },
+    "snoop": "Not needed; existing VS diagnostics reused",
+    "accessibilityInsights": "Not needed; SDK Inspect reused"
+  },
+  "environment": {
+    "registryProductName": "Windows 10 Pro",
+    "displayVersion": "26H2",
+    "build": "26300",
+    "revision": 9711,
+    "osVersion": "10.0.26300.0",
+    "culture": "ru-RU",
+    "uiCulture": "ru-RU",
+    "AppsUseLightTheme": 0,
+    "SystemUsesLightTheme": 0,
+    "physicalDpi": "Record only from actual target passport; desktop access and 100/150 percent matrix are separate gates"
+  },
+  "fonts": [
+    {
+      "file": "segoeui.ttf",
+      "version": null,
+      "sha256": "704EADA12961A27FD271F7D3B09E2066520E758390C1776744EFF430FEE30F6E"
+    },
+    {
+      "file": "tahoma.ttf",
+      "version": null,
+      "sha256": "9AF03D4AD44A3B413D92F7DE48B94AA7CC8A1471A75D498406EAE837F62EE1D1"
+    },
+    {
+      "file": "arial.ttf",
+      "version": null,
+      "sha256": "B3658EADAE55E682B5F69EB64C439C1ECC8F196C0BB8D4756D145D13BC86476A"
+    },
+    {
+      "file": "micross.ttf",
+      "version": null,
+      "sha256": "89B42A12EA0379133FB2F4A1D1BD53058FB61E2343C1D509452D5761ACC85B7A"
+    }
+  ],
+  "sourceHead": "0318f908a7fea143f8514a9af14057b0c2aac493",
+  "productDependenciesChanged": false
+}
