@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "SOURCE_ONLY_TESTSTAND_CANDIDATE_PENDING_ROOT_TARGET_VALIDATION",
+  "authorization": {
+    "interpretation": "A66 prohibits production writes, not all persistent writes in owned dedicated test fixtures. Existing user authorisation includes genuine dedicated-stand effectful fixture routes. This audit requests no automatic additional user permission.",
+    "supersedes": "Supersedes archive-startup-effects.json decision.archiveInitial/minimalHonestAlternative where separately-authorised writes was overbroad. Prior receipt remains historical evidence of procedure effects; those factual effects are unchanged.",
+    "decisionOwner": "Root validates exact stand/principal/settings ownership and whether inherited authorization covers these named effects before execution. No execution in this contract.",
+    "productionWritesAllowed": false,
+    "originalLegacyMutationAllowed": false
+  },
+  "sourcePins": [
+    {
+      "path": "Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs",
+      "sha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.Designer.cs",
+      "sha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/PersonBlock.cs",
+      "sha256": "5BD6D74603756382CFF0262880384D5A25B84CC0E6C3CB1E4EECE6248C35CB9C"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/DocTypeBlock.cs",
+      "sha256": "22292EC6F0061127637BF9A15B7BD0E3A1EC1658C7BCE3B32FD20FC43CDB6849"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/DocLinksBlock.cs",
+      "sha256": "D9E4A193EA6E0841B3C1ECF59A858C7E322CBF69DF3914D674C06DDD9BB35609"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/TemplateClass.cs",
+      "sha256": "3C44E1F018B3D7B9C81D4DF792977D8E19FC58284696B5FE59E3BDDE6648DE26"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/ServerInfo.cs",
+      "sha256": "0F34E223A2B5647450E0D2823A7B581A41FC5B75761DF29D7F8C6AACF614D6C1"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Components/SaveFaxInComponent.cs",
+      "sha256": "945601E6264B4BD2F6DC48DD57D7DC6FAD7A82D1B1FDEDDA51822D40142CD499"
+    },
+    {
+      "path": "Kesco.Lib.Win.DocumentImageEditor/Models/ImageModel.cs",
+      "sha256": "3AB702F894A4CCB87C83E4461D26286D08D40341802E6F42F72F21FEAF390C0C"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/SettingsDALC.cs",
+      "sha256": "F878BBFF4F97B3549497B3A0B01201300B6ECB759FA2641584691CEB2F492148"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/PersonsUsedDALC.cs",
+      "sha256": "FB77ACBB4845AA5E12477CF9AF36EC232300DE917A7B002310ECE9FA1AFCC524"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Directory/PersonDALC.cs",
+      "sha256": "DBDA675F950DFF74D4C1DF503FF686732BB886346CE93EB3C3FB36F0295BB09D"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/DocTypeDALC.cs",
+      "sha256": "6AD0786C7E63A67743EDFAECF6ECC8DD5D9CD132ECBF059702B1759E7BE3FA61"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Corporate/EmployeeDALC.cs",
+      "sha256": "2AFECEA616C0DBB97EAB5E0F7EDC85C83EE39203A0CD54AB5A4DF72F692F213B"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/Temp/Objects/Employee.cs",
+      "sha256": "F3C4B1818D57C9E0A4D8FD261283F1480E5011DD22883886B01519206ED77E9F"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/DALC.cs",
+      "sha256": "32C8ED8211D6F518CC49974E9F939BB4E4716F42CDAD6841D8EC991F72A1E334"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/Business/V2/Docs/DocsModule.cs",
+      "sha256": "31CDFC0B8E1D2CEB2182B2B2E2987E44DE42C5C427877AA8BD2F0FB5E9277B05"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/Business/V2/DBModule.cs",
+      "sha256": "0520858AD3F5175BA50D356E29C58C6F385DE53188E7F799D100F9557F37DF33"
+    }
+  ],
+  "savedProcedureEvidence": {
+    "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-settings-definition-utf16-7e5a36b8328246ac850710e85c90068b.txt",
+    "sha256": "BCB4C169B5CD5616C9A22BFE893295F9A1E6CAD1F6E821C12D3CB26E0DC3C9F4",
+    "object": "Документы.dbo.sp_Настройки",
+    "executed": false
+  },
+  "standBoundary": {
+    "dataSource": "localhost",
+    "expectedServer": "OTR-AGENT-W-DEV",
+    "documentDatabase": "Документы",
+    "requiredEmployeeID": 4,
+    "requiredEmployeeMarker": "DOCVIEW-TEST-v1",
+    "archiveID": 1,
+    "archiveServer": "OTR-AGENT-W-DEV",
+    "archiveRoot": "C:\\docView_migration\\TestArchive\\v1",
+    "principal": "Real SQL SUSER_SID of fixture connections, not an injected C# actor number",
+    "mandatoryPrincipalCheck": "Exactly one Inventory employee mapping for current SID, ID4 and test marker. EmployeeDALC.GetSystemEmployeeID uses TOP1 SID lookup whereas procedure scalar lookup assumes unique mapping; reject zero/multiple/otheractor before formconstructor.",
+    "settingsOwner": "MUST inspect actual vwНастройки predicate and underlying Настройки owner/default columns: it must expose/update only the approved fixture employee/current principal row(s). Current definition NOT_YET_AVAILABLE; do not assume because UI actor=4.",
+    "activityOwner": "Procedure modifies ПоследняяАктивностьСотрудника by actual employeeID fromSUSER_SID; require ID4 exact and inspect targets/triggers before claiming containment."
+  },
+  "realStartupSequence": [
+    {
+      "step": 1,
+      "action": "Verify signed-off metadata/stand/principal/input guards with root realSELECT-only provider, before invoking mutating constructors",
+      "effects": "No changes authorised by this audit; no raw connection strings in published diagnostics"
+    },
+    {
+      "step": 2,
+      "action": "Install reviewed process-local HKCU override into fresh ownQAkey before anylegacyload; retainthroughprocessExit; armFirstChancefailfast; ownexternal90s supervisor",
+      "effects": "Only privateQAprofile during futureexecution; no shareduserregistry or security changes"
+    },
+    {
+      "step": 3,
+      "action": "Set ru-RU culture and call existing public DocumentEnvironment.Init()",
+      "effects": "Creates PersonWord, own options/PersonParamString/Layout, BackgroundWorker not started; PrinterList constructor onlyHashtable. Do not invoke PrinterList.Load, Program.Main, Receive, fax or backgroundserverloader."
+    },
+    {
+      "step": 4,
+      "action": "Set existing public DocumentEnvironment.ConnectionStringUser to root-reviewed real localhost Inventory connection for EmployeeDALC; set ConnectionStringDocument to exact localhost Документы connection",
+      "effects": "User setter initialises Data.Settings.DS_user +EmployeeDALC storage only. Document setter prints connectionstring, opens/closes TestConnection and assigns real DocsModule; DocsModule/DBModule ctor inspected only storesconnection. Capturestdout privately/redact; do not publish credentials. No inventedActor."
+    },
+    {
+      "step": 5,
+      "action": "Before AddDBDocDialog, read real DocumentEnvironment.CurEmp and require ID4; verify IsConnectedDocs true, real PersonWord/Layout, fresh TemplateClass defaultdisabled, no open docs/knownemptyglobalfixture state",
+      "effects": "CurEmp ->Employee.GetSystemEmployee ->EmployeeDALC.GetSystemEmployeeID SELECT TOP1 bySUSER_SID; no fakeEmployee or privatestaticrow injection."
+    },
+    {
+      "step": 6,
+      "action": "Build real ImageModel from immutable SHA-pinned ownsmall valid TIFF bytes with noedits and ownmarked documentName; explicit real ServerInfo from guardedarchive1metadata",
+      "effects": "ImageModel(byte[]) reads MemoryStream/decoder, creates page/annotationmodels andGC; no source file writes found in this examined validTIFF branch. ServerInfo ctor merely storesID/name/path/scanner/fax strings; do not call discovery or use nullserver."
+    },
+    {
+      "step": 7,
+      "action": "Call actual public AddDBDocDialog(server,TypeSave.SaveAll,ownScanDate,messageNeeded:false,faxID:0,isNewImage:false,dm:null,im:ownRealImageModel,faxMode:false,scanMode:false,SaveFaxInfo.Empty,pagesCount:im.Count)",
+      "effects": "Full real constructor+InitializeComponent retained. dmnull ->newdocument IDs0, no GetDocImage existingimagebranch. SaveFaxInfo.Empty ->noFax/person additions. Fullctorstarts realpresaveTask; cleanImageModel causes BuildUnsafeCopy(RawCopy) which makes deep copy ofcompressedbytes and realImageModelinRAM; no archive outputsave invoked."
+    },
+    {
+      "step": 8,
+      "action": "Show actualform andretainrealLoad; capture initialcompact baseEdit form; no OK/Accept/type/person/actionbuttons",
+      "effects": "PersonBlock loadsactualpersons; settingsprocedurepersistentfixturewrites; DocTypeBlock.Load readsGetDocTypes; dateBlock.Load buttonChange is inertwhilebaseEdit=true. DocProperties_Load usesPersonWord/UpdateControls. UpdateControls shrinks initialWidth=groupDocument.Width+28 andHeight=groupPersons.Height+groupDocument.Height+buttonOK.Height+60, hides image/description/links sections."
+    },
+    {
+      "step": 9,
+      "action": "Root captures then actualCancel/Close with sameUI/lifecycle underownsupervisor, disposesownImageModel and awaitsboundedpresave completion",
+      "effects": "buttonCancel->End(Cancel), no archiveSave nativeRPC. Do not mark lifetimePASS until actualexit0/presave/resourceevidence; timeout/failure staysdiagnosticfailure, no retry."
+    }
+  ],
+  "initialEffects": {
+    "persistent": [
+      "sp_Настройки: conditional INSERTНастройки or UPDATEvwНастройки for actualcurrentprincipal settings",
+      "sp_Настройки: UPDATE/INSERTПоследняяАктивностьСотрудника for currentemployeeID4 ifmapped"
+    ],
+    "temporary": [
+      "PersonsUsedDALC.GetPersons: CREATE/DELETE/INSERT/UPDATE #ЛицаИспользуемые in sessiontempdb, plus names readfromviews"
+    ],
+    "reads": [
+      "PersonsUsedData.GetPersons/GetPersonsExtended ->Документы.vwЛицаИспользуемые +Справочники.vwЛица/vwКарточкиЮрЛиц/vwКарточкиФизЛиц",
+      "DocTypeBlock.Load ->DocTypeDALC.GetDocTypes SELECTfromТипыДокументов",
+      "Actual SID mapping ->Inventory employee read"
+    ],
+    "otherConstructorPersistentWrites": "None additional identified on this narrow fresh newdocument/cleanTIFF/noFax/noTemplate/noactions source branch. NOT a whole binary/sourceequivalence or transitive trigger proof.",
+    "excludedFromInitial": [
+      "PersonBlock.UsePerson persists used-persons onlywhen useradds person; no additions",
+      "DocImageInsert/persons/settingssave/work/message/file-update nativearchive mutations occur on Save path; do not invoke",
+      "Nullserver GetRandomLocalServer discovery excluded by actualexplicitserver",
+      "Existingdm/imageID branches and template/person/type change paths excluded",
+      "Presave rawcopy is actualrealRAMpreparation, NOT skippedtask or fabricatedcompletedstate"
+    ],
+    "triggerCoverage": "NOT_EXAMINED; rootmetadata validation mandatory before executing namedteststand effects"
+  },
+  "requiredRootMetadata": [
+    "OBJECT_DEFINITION +dependencies for dbo.vwНастройки; settings underlyingtablePK/owner/defaults +enabledtriggers; prove UPDATEview scopedtoapprovedfixtureprincipal",
+    "Resolved sp_Настройки targets and enabledtriggers onНастройки/ПоследняяАктивностьСотрудника; no trigger disabling or settingsrepair",
+    "Exact SELECT-only SUSER_SID employee mapping count/ID4/testmarker, and current settingsrow ownerPK/count; publish only IDs/markers/hash facts needed",
+    "Definitions/deps for vwЛицаИспользуемые andthreeDirectoryviews, plus ТипыДокументов lookup shape; do not executeDALC tempbatch just toinspect",
+    "Archive1 metadata exacttestserver/root/scanner/faxpaths; sourcefixture bytesSHA andmetadata; no livehardware calls"
+  ],
+  "loggerMail": {
+    "normalExaminedBranch": "No mail/send/Receive call identified in normal sourceconstructor/Load/Cancel path; plainConsole output and connectionstringconsole are distinct from logger.",
+    "errorPaths": [
+      "Personloader exception->Data.Env.WriteToLog",
+      "Presavecopy exception->Logger.WriteEx",
+      "Control/DB read failures maylog"
+    ],
+    "boundary": "Arm globalFirstChancefailfast before alllegacyload; any exception exitsnonzero before loggercontinuation. Do not enableSMTP, mailrecipients or EWS; cannot claim this is network/SQL sandbox."
+  },
+  "sourceBinaryEquivalence": "UNKNOWN; exactsourcepins andexistingbinarydependencybinding remain required, no wholeequivalence claim",
+  "execution": {
+    "gui": false,
+    "sql": false,
+    "registry": false,
+    "legacyCode": false,
+    "sourceMutation": false,
+    "build": false,
+    "teststandEffectsInvoked": false,
+    "baselineAccepted": false
+  }
+}

@@ -1,3 +1,14 @@
+26.10.2026, actual GUI follow-up: tooling smoke passed on real product ArchiveChoice
+view at user-confirmed100%/150%, corroborated by WPF scale1/1.5 and windowDPI96/144.
+Unchanged repeats0pixels; deliberate6DIP shift detected (237/559pixels).
+Raw passports retain UNKNOWN physical-monitor field; separately annotated session
+receipts explain evidence. [100%](actual-gui-100-percent-2026-10-26.json),
+[150%](actual-gui-150-percent-2026-10-26.json),
+[actual PNG/passport index](captures-2026-10-26/index.json).
+Earlier BLOCKED/NOT_RUN passages below describe earlier attempts; full three-pilot
+visual/behavior acceptance remains OPEN. Latest disconnectedRDP again denies
+GetCursorPos; no further physical capture has been claimed.
+
 # A66.1 — developer tooling checkpoint
 
 26.10.2026. CLI/setup и сборки готовы; physical screenshot/UIA smoke **BLOCKED**.
@@ -119,4 +130,3 @@ Astra: capture-race P2 CLOSED, новых P1/P2 нет. Точные SHA и ре
 повторной CLI/build проверки: [заключение](tooling-review-closed-2026-10-26.json).
 Это закрытие source review инструментов; A66 и фактическая визуальная приёмка
 не завершены. Physical GUI/UIA, эталоны legacy и 96/144 DPI остаются OPEN.
-

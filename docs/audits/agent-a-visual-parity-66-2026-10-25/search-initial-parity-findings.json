@@ -1,0 +1,1104 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Search empty initial source/runtime findings only",
+  "Status": "FIXED_SOURCE_PENDING_GUI",
+  "SameDpiRuntimeParityCompared": false,
+  "ConfirmedSameDpiVisualDifferences": [],
+  "Reason": "Legacy real-binary form references at96/144 have captures. WPF ready17148 reports target visual scale2 and no independent physical DPI or physical PNG/UIA capture; do not treat200-vs100/150 differences as parity defects.",
+  "LegacyReferences": [
+    {
+      "SessionPercent": 100,
+      "SessionDpiEvidenceFile": "docs\\audits\\agent-a-visual-parity-66-2026-10-25\\actual-gui-100-percent-2026-10-26.json",
+      "SessionDpiEvidence": "Root user/session report corroborated by fresh WPF scale and target-window values; not inferred from legacy TargetWindowDpi alone",
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4",
+      "Pid": 1756,
+      "TargetWindowDpi": 96,
+      "TargetWindowAwareness": 1,
+      "RawPassportPhysicalMonitorDpi": null,
+      "RawPassportPhysicalMonitorDpiStatus": "UNKNOWN",
+      "RawPassportUnmodified": true,
+      "ClientPhysicalPx": {
+        "Width": 560,
+        "Height": 446
+      },
+      "CaptureStateBracketed": true,
+      "Font": {
+        "Family": "Microsoft Sans Serif",
+        "PointSize": 8.25,
+        "Unit": "GraphicsUnit.Point (runtime Units3)",
+        "NominalDipConversion": 11.0,
+        "ConversionIsNotRenderedMetricProof": true,
+        "Weight": "UNSUPPORTED_NOT_RECORDED",
+        "RawCtorLine": "2026-10-26T14:42:57.5305778Z REAL_CTOR_AND_LOAD_COMPLETED; client={Width=560, Height=446}; font=[Font: Name=Microsoft Sans Serif, Size=8,25, Units=3, GdiCharSet=204, GdiVerticalFont=False]; autoScale=Inherit; actualWindowDpi=96"
+      },
+      "NormalAppBaseline": false,
+      "ReferenceKind": "Diagnostic real binary form fixture; source-binary equivalence UNKNOWN"
+    },
+    {
+      "SessionPercent": 150,
+      "SessionDpiEvidenceFile": "docs\\audits\\agent-a-visual-parity-66-2026-10-25\\actual-gui-150-percent-2026-10-26.json",
+      "SessionDpiEvidence": "Root user/session report corroborated by fresh WPF scale and target-window values; not inferred from legacy TargetWindowDpi alone",
+      "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e",
+      "Pid": 14536,
+      "TargetWindowDpi": 144,
+      "TargetWindowAwareness": 1,
+      "RawPassportPhysicalMonitorDpi": null,
+      "RawPassportPhysicalMonitorDpiStatus": "UNKNOWN",
+      "RawPassportUnmodified": true,
+      "ClientPhysicalPx": {
+        "Width": 941,
+        "Height": 688
+      },
+      "CaptureStateBracketed": true,
+      "Font": {
+        "Family": "Microsoft Sans Serif",
+        "PointSize": 8.0,
+        "Unit": "GraphicsUnit.Point (runtime Units3)",
+        "NominalDipConversion": 10.666666666666666,
+        "ConversionIsNotRenderedMetricProof": true,
+        "Weight": "UNSUPPORTED_NOT_RECORDED",
+        "RawCtorLine": "2026-10-26T14:45:32.7771293Z REAL_CTOR_AND_LOAD_COMPLETED; client={Width=941, Height=688}; font=[Font: Name=Microsoft Sans Serif, Size=8, Units=3, GdiCharSet=204, GdiVerticalFont=False]; autoScale=Inherit; actualWindowDpi=144"
+      },
+      "NormalAppBaseline": false,
+      "ReferenceKind": "Diagnostic real binary form fixture; source-binary equivalence UNKNOWN"
+    }
+  ],
+  "WpfBeforeFix": {
+    "Directory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-wpf-search-7329d009697d4c7ba20e7645505637c3",
+    "Pid": 17148,
+    "ActualProductView": "DocView.Presentation.Wpf.SourceSearchWindow",
+    "ProductAssemblySha256": "04E3C7B679A2C5BAEA2D5BEE6045F1F56E078F1BB26140D6D1496F343097C2FD",
+    "HelperAssemblySha256": "EC010588583FF437381012F4C2F21000B1076BB8AED4893DFE154C822E6335DA",
+    "AuditedSourcePins": [
+      {
+        "Path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "Sha256": "6F88963D2D6E920EDF8E1ACEFA4900B2567C746D51B7E33A709A6E43F1F3C680",
+        "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+      }
+    ],
+    "TargetVisualScale": 2,
+    "PhysicalMonitorDpi": null,
+    "GeometrySpace": "Window client-relative WPF DIP; independent physical pixels require Inspector capture",
+    "WindowActualSizeDip": {
+      "Width": 576,
+      "Height": 485
+    },
+    "WindowActualSizeIsNotMeasuredClientPixelSize": true,
+    "InitialState": {
+      "Xml": "<Options/>",
+      "CriteriaLoaded": true,
+      "CriteriaCategory": 0,
+      "SelectedCriteriaCount": 0,
+      "IsBusy": false,
+      "SupportsCriteriaEditor": true,
+      "SupportsSavedQueries": true,
+      "ProviderReads": 0,
+      "ForbiddenEffectsAttempted": 0,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ChildCriterionDelegate": "Cancel only; initial-state fixture has no real lookup provider",
+      "SaveDialogDelegate": "Cancel only; no persistence authority",
+      "NormalApplicationComposition": false,
+      "BehaviorAcceptance": false
+    },
+    "Closed": {
+      "Pid": 17148,
+      "FixtureMode": "SearchInitial",
+      "SourceWindowClosed": true,
+      "SearchFixture": {
+        "Xml": "<Options/>",
+        "CriteriaLoaded": true,
+        "CriteriaCategory": 0,
+        "SelectedCriteriaCount": 0,
+        "IsBusy": false,
+        "SupportsCriteriaEditor": true,
+        "SupportsSavedQueries": true,
+        "ProviderReads": 0,
+        "ForbiddenEffectsAttempted": 0,
+        "SqlCalls": 0,
+        "ActualWrites": 0,
+        "ChildCriterionDelegate": "Cancel only; initial-state fixture has no real lookup provider",
+        "SaveDialogDelegate": "Cancel only; no persistence authority",
+        "NormalApplicationComposition": false,
+        "BehaviorAcceptance": false
+      },
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "DeadlineExpired": false
+    },
+    "RealScreenOrUiaCapture": false
+  },
+  "Measurements": [
+    {
+      "SemanticId": "search.categories",
+      "LegacySourceName": "tab",
+      "WpfSourceAssignedAutomationId": "Found.Categories",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "tab"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "tab",
+              "Name": "",
+              "ControlType": "Tab",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 0,
+                "Width": 560,
+                "Height": 44
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "tab"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "tab",
+              "Name": "",
+              "ControlType": "Tab",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 0,
+                "Width": 941,
+                "Height": 44
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.Categories",
+          "Type": "TabControl",
+          "Caption": null,
+          "BoundsClientDip": {
+            "X": 0,
+            "Y": 0,
+            "Width": 563,
+            "Height": 34.900000000000006
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.conditions",
+      "LegacySourceName": "lv",
+      "WpfSourceAssignedAutomationId": "Found.Options",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "lv"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "lv",
+              "Name": "",
+              "ControlType": "List",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 44,
+                "Width": 560,
+                "Height": 232
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "lv"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "lv",
+              "Name": "",
+              "ControlType": "List",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 44,
+                "Width": 941,
+                "Height": 358
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.Options",
+          "Type": "ListBox",
+          "Caption": null,
+          "BoundsClientDip": {
+            "X": 0,
+            "Y": 34.900000000000006,
+            "Width": 563,
+            "Height": 232
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.summary",
+      "LegacySourceName": "searchHTMLRepresentation/mainPanel",
+      "WpfSourceAssignedAutomationId": "Found.Summary",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "mainPanel"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "mainPanel",
+              "Name": "",
+              "ControlType": "Pane",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 279,
+                "Width": 560,
+                "Height": 103
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "mainPanel"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "mainPanel",
+              "Name": "",
+              "ControlType": "Pane",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 406,
+                "Width": 941,
+                "Height": 218
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.Summary",
+          "Type": "ListBox",
+          "Caption": null,
+          "BoundsClientDip": {
+            "X": 0,
+            "Y": 269.9,
+            "Width": 563,
+            "Height": 101.15000000000002
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.splitter",
+      "LegacySourceName": "splitter1",
+      "WpfSourceAssignedAutomationId": "Found.SummarySplitter",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "splitter1"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "splitter1",
+              "Name": "",
+              "ControlType": "Pane",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 276,
+                "Width": 560,
+                "Height": 3
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "splitter1"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "splitter1",
+              "Name": "",
+              "ControlType": "Pane",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 0,
+                "Y": 402,
+                "Width": 941,
+                "Height": 4
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.SummarySplitter",
+          "Type": "GridSplitter",
+          "Caption": null,
+          "BoundsClientDip": {
+            "X": 0,
+            "Y": 266.9,
+            "Width": 563,
+            "Height": 3
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.mode.in-found",
+      "LegacySourceName": "cbInFound",
+      "WpfSourceAssignedAutomationId": "Found.InFound",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "cbInFound"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "cbInFound",
+              "Name": "Искать в найденном",
+              "ControlType": "CheckBox",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 8,
+                "Y": 382,
+                "Width": 140,
+                "Height": 24
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "cbInFound"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "cbInFound",
+              "Name": "Искать в найденном",
+              "ControlType": "CheckBox",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 8,
+                "Y": 624,
+                "Width": 236,
+                "Height": 37
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.InFound",
+          "Type": "CheckBox",
+          "Caption": "Искать в найденном",
+          "BoundsClientDip": {
+            "X": 8,
+            "Y": 385.5,
+            "Width": 140,
+            "Height": 24
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": false
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.mode.add-found",
+      "LegacySourceName": "cbToFound",
+      "WpfSourceAssignedAutomationId": "Found.AddFound",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "cbToFound"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "cbToFound",
+              "Name": "Добавить к найденному",
+              "ControlType": "CheckBox",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 176,
+                "Y": 382,
+                "Width": 160,
+                "Height": 24
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "cbToFound"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "cbToFound",
+              "Name": "Добавить к найденному",
+              "ControlType": "CheckBox",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 285,
+                "Y": 624,
+                "Width": 269,
+                "Height": 37
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.AddFound",
+          "Type": "CheckBox",
+          "Caption": "Добавить к найденному",
+          "BoundsClientDip": {
+            "X": 176,
+            "Y": 385.5,
+            "Width": 160,
+            "Height": 24
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": false
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.clear",
+      "LegacySourceName": "bClear",
+      "WpfSourceAssignedAutomationId": "Found.ClearCriteria",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "bClear"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bClear",
+              "Name": "Очистить",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 8,
+                "Y": 414,
+                "Width": 75,
+                "Height": 23
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "bClear"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bClear",
+              "Name": "Очистить",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 13,
+                "Y": 660,
+                "Width": 126,
+                "Height": 36
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.ClearCriteria",
+          "Type": "Button",
+          "Caption": "Очистить",
+          "BoundsClientDip": {
+            "X": 8,
+            "Y": 418,
+            "Width": 75,
+            "Height": 23
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.save-as",
+      "LegacySourceName": "bSaveAs",
+      "WpfSourceAssignedAutomationId": "Found.SaveAs",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "bSaveAs"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bSaveAs",
+              "Name": "Сохранить запрос",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 432,
+                "Y": 414,
+                "Width": 120,
+                "Height": 23
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "bSaveAs"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bSaveAs",
+              "Name": "Сохранить запрос",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 731,
+                "Y": 660,
+                "Width": 202,
+                "Height": 36
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.SaveAs",
+          "Type": "Button",
+          "Caption": "Сохранить запрос",
+          "BoundsClientDip": {
+            "X": 435,
+            "Y": 417.5,
+            "Width": 120,
+            "Height": 23
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.submit",
+      "LegacySourceName": "bSearch",
+      "WpfSourceAssignedAutomationId": "Found.Search",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "bSearch"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bSearch",
+              "Name": "Искать",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 266,
+                "Y": 414,
+                "Width": 75,
+                "Height": 23
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "bSearch"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bSearch",
+              "Name": "Искать",
+              "ControlType": "Button",
+              "Enabled": "False",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 463,
+                "Y": 660,
+                "Width": 126,
+                "Height": 36
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.Search",
+          "Type": "Button",
+          "Caption": "Искать",
+          "BoundsClientDip": {
+            "X": 269,
+            "Y": 417.5,
+            "Width": 75,
+            "Height": 23
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    },
+    {
+      "SemanticId": "search.cancel",
+      "LegacySourceName": "bCancel",
+      "WpfSourceAssignedAutomationId": "Found.Close",
+      "BindingStatus": "LEGACY_RUNTIME_OBSERVED_WPF_ASSIGNED_PROPERTY_ONLY_UIA_PENDING",
+      "Legacy": [
+        {
+          "SessionPercent": 100,
+          "Selector": {
+            "AutomationId": "bCancel"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bCancel",
+              "Name": "Отмена",
+              "ControlType": "Button",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 349,
+                "Y": 414,
+                "Width": 75,
+                "Height": 23
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        },
+        {
+          "SessionPercent": 150,
+          "Selector": {
+            "AutomationId": "bCancel"
+          },
+          "ObservedMatches": 1,
+          "Nodes": [
+            {
+              "AutomationId": "bCancel",
+              "Name": "Отмена",
+              "ControlType": "Button",
+              "Enabled": "True",
+              "Offscreen": "False",
+              "BoundsPx": {
+                "X": 597,
+                "Y": 660,
+                "Width": 126,
+                "Height": 36
+              }
+            }
+          ],
+          "Checked": "UNSUPPORTED_NOT_RECORDED"
+        }
+      ],
+      "WpfReady": [
+        {
+          "Id": "Found.Close",
+          "Type": "Button",
+          "Caption": "Отмена",
+          "BoundsClientDip": {
+            "X": 352,
+            "Y": 417.5,
+            "Width": 75,
+            "Height": 23
+          },
+          "FontFamily": "Microsoft Sans Serif",
+          "FontSizeDip": 11,
+          "FontWeight": "Normal",
+          "IsEnabled": true,
+          "IsVisible": true,
+          "Checked": null
+        }
+      ],
+      "WpfActualUiaObserved": false,
+      "SameDpiBoundaryDeltas": null,
+      "PixelComparison": null
+    }
+  ],
+  "TextAndState": {
+    "ConditionNamesLegacy": [
+      "код документа",
+      "документ",
+      "лица-контрагенты",
+      "тип документа",
+      "название документа",
+      "номер документа",
+      "дата документа",
+      "описание",
+      "документ находится в работе",
+      "документ изменен сотрудником"
+    ],
+    "ConditionNamesWpf": [
+      "код документа",
+      "документ",
+      "лица-контрагенты",
+      "тип документа",
+      "название документа",
+      "номер документа",
+      "дата документа",
+      "описание",
+      "документ находится в работе",
+      "документ изменен сотрудником"
+    ],
+    "TenConditionCaptionSequenceAgree": true,
+    "TextAgreementIsNotFontOrPixelAcceptance": true,
+    "NormalSaveAsVisibleLegacy": true,
+    "NormalSaveButtonLegacyNotInVisibleUia": true,
+    "WpfNormalFoundSaveAbsent": true,
+    "LegacyCheckedAndFontWeight": "UNSUPPORTED; not inferred from empty XML",
+    "WpfCheckedFlags": "Measured false in ready"
+  },
+  "SourceConfirmedEnablementDifference": {
+    "Status": "FIXED_SOURCE_PENDING_GUI",
+    "BeforeWpfEnabled": [
+      {
+        "Id": "Found.InFound",
+        "IsEnabled": true,
+        "IsVisible": true
+      },
+      {
+        "Id": "Found.AddFound",
+        "IsEnabled": true,
+        "IsVisible": true
+      },
+      {
+        "Id": "Found.ClearCriteria",
+        "IsEnabled": true,
+        "IsVisible": true
+      },
+      {
+        "Id": "Found.SaveAs",
+        "IsEnabled": true,
+        "IsVisible": true
+      },
+      {
+        "Id": "Found.Search",
+        "IsEnabled": true,
+        "IsVisible": true
+      }
+    ],
+    "Legacy96And144": "AllfiveFalse in real UIA snapshots; CancelTrue",
+    "LegacyRule": "SearchOptionsDialog.html_refresh lines491-497 enables Clear/InFound/AddFound/Search/SaveAs/Save only when Options/Option count>0; Save also id>0",
+    "BeforeWpfRule": "SourceSearchWindow.Render enabled normal controls for any loaded criteria document, including empty Options",
+    "FixScope": "Only normal-empty enablement; no layout/font changes. Saved-edit Save branch and reconciliation read-actions preserved.",
+    "FixedSourceSha256": "0CDF0C1BBC8B4ECB31CD419477937B73EA9652C658F3D0468753686F3E34CFDF",
+    "NativeWpfSha256": "BC2E594A58359CAB1E4F78951D9A243EBC37DA81082FD04C9021F3915269CA5A",
+    "NativeBuild": "PASS0errors6existingwarnings; refs not rebuilt",
+    "ExistingFocusedRegressions": {
+      "Passed": 143,
+      "Failed": 0,
+      "Skipped": 0,
+      "Classes": [
+        "SourceSearchLocalWorkflowTests",
+        "SearchCriteriaEditorTests",
+        "SearchWorkflowRecoveryTests",
+        "SearchWorkflowShutdownTests",
+        "OwnedWindowLifetimeTests"
+      ],
+      "Trx": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\search-empty-enablement-tests\\search-empty-enablement-native.trx"
+    },
+    "SameDpiVisualPassClaimed": false,
+    "NewRuntimeStateRecheck": "PENDING_ROOT",
+    "SourceMappingProvenanceNote": "Existing source-candidate map pins pre-fix source6F88963D; it remains historical/source-only. IDs unchanged but root must refresh provenance explicitly, never promote to runtime mapping.",
+    "ProductCommit": "a275f8557134f3df07c327c3a927ce10dcfbfc4b",
+    "SourceReview": "Parent-reported Astra code review: no P1/P2;143 existing portable regressions do not assert actual WPF GUI state."
+  },
+  "SourceLayoutCandidates": [
+    {
+      "Id": "S-L01",
+      "Observation": "WPF categories occupy Auto row; current scale2 ready height34.9DIP. Legacy tab reports fixed44physicalpx atboth96and144.",
+      "Classification": "SOURCE_LAYOUT_CANDIDATE_NOT_COMPARABLE_RUNTIME_DELTA",
+      "Next": "Capture actual natural default WPF at96and144 before deciding whether to pin tab row metrics."
+    },
+    {
+      "Id": "S-L02",
+      "Observation": "Legacy natural client changes560x446 at96→941x688 at144; width/height do not follow one uniform1.5 multiplier. Legacy runtime point font also changes8.25→8.",
+      "Classification": "BASELINE_DYNAMIC_SCALING_REQUIRES_EXACT_MATCHING_SESSION",
+      "Next": "Do not normalize the144 baseline by dividing all rectangles by1.5; retain natural sizes and investigate actual WinForms autoscaling/source profile."
+    },
+    {
+      "Id": "S-L03",
+      "Observation": "WPF current-scale2 internal footer ClearY418DIP vs Search/Cancel/SaveAsY417.5DIP;0.5DIP within-view offset measured.",
+      "Classification": "CURRENT_WPF_INTERNAL_MEASUREMENT_NOT_PROVEN_PARITY_DEFECT",
+      "Next": "Measure baseline/action button top/bottom at sameDPI; do not fix from unmatched snapshot."
+    },
+    {
+      "Id": "S-L04",
+      "Observation": "Legacy144 UIA button boundsY660/H36 exceed recorded client688 bottom by8px forSearch/Cancel/SaveAs.",
+      "Classification": "LEGACY_BASELINE_QUALITY_REVIEW_NEEDED",
+      "Next": "Root inspectactuallegacy144client PNG/border/clip beforeadmission; no crop/mask/resize tohide it."
+    },
+    {
+      "Id": "S-L05",
+      "Observation": "Legacy summary is owner-drawn HTML Pane, WPF summary ListBox; different technical tree types alone do not prove visual mismatch. Empty state contains no summary glyphs.",
+      "Classification": "SEMANTIC_MAPPING_AND_FILLED_STATE_MEASUREMENT_REQUIRED",
+      "Next": "Bind semantic summary role explicitly; capture nonempty state before evaluating private legacy Verdana summary font vs actual WPF text."
+    }
+  ],
+  "NextRequiredMeasurements": [
+    "BeforeGUI: refresh ownFixtureHost localproductbinding to committeda275f855 NativeWPF SHA BC2E594A58359CAB1E4F78951D9A243EBC37DA81082FD04C9021F3915269CA5A; ready17148/04E3 remainshistoricalprefixtarget200. No source edits needed.",
+    "Session100/96: actualnewWPFSearchInitial naturaldefault; capture ready/runtimefonts+UIA+client/wholePNG; independentphysicalsessionDPI evidence; confirm normalemptyClear/InFound/AddFound/Search/SaveAsdisabledandCancelavailable. Legacy100referenceclient560x446. Ifnaturalclientdiffers retainthatfinding; neverrescalePNG.",
+    "Session150/144: launchfreshactualnewWPFSearchInitial aftersessionchange; capturethesamepacket. Legacy150referenceclient941x688; do notderive this by multiplying96clientby1.5.",
+    "Forone-to-onepixel/layoutcomparison, compareonlysameconfirmedDPIandclientsize. Retainnaturaldefault-sizevariance first; thenifneededseparatelycaptureexplicitmatching-clientcase. Keeprawbaselineimmutable.",
+    "AtbothDPI: exact10semanticruntimebindings, duplicate/missingfailclosed, repeatstablePNG, per-regiongeometry/pixels andfontfamily/size/weight; unsupportedfactsstayunknown.",
+    "Reviewlegacy144footerboundingrectsagainstactualrawclientPNG: Search/Cancel/SaveAs boundsbottom696 vsclient688; identifyclippingorcoordinatequalificationbeforebaselineadmission.",
+    "Separatelatercases: filled/disabled/error/child/saved-edit/minimum/wide andordinaryappentry. InitialstateproofdoesnotclosefullSearchorA66."
+  ],
+  "Evidence": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4\\legacy\\inspection\\passport.json",
+      "Sha256": "D985F226A0F4775B372FB6964D18D270B6A77AEF6E83F30EC766DD1A249218E8"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4\\legacy\\runtime.txt",
+      "Sha256": "B9BA778713D180974DD04DB43228FE54EE82CA7B7BA0250A1B9BA1632A0A1BC5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4\\legacy\\inspection\\client.png",
+      "Sha256": "D3BCF797D48D2F3F927955D33B4487327B5E09188E200153DA913EB79FD6CA08"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4\\legacy\\inspection\\window.png",
+      "Sha256": "31D535B3BFC66E354457DF06A31BEEFF038A2963F9101CA34A7A86A4D2EE8DE6"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-100-465e403017c648949e27f931dce376c4\\legacy\\supervisor.json",
+      "Sha256": "65E0441AC3D7836C45D7FAE419DCECD6AAD3EAAA6C37026A7BEBDA4B36396625"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\actual-gui-100-percent-2026-10-26.json",
+      "Sha256": "05CC2C2A1C8F5890685057FF1BD4AB08D9101DB5B4BFDD1E60C0C0D25260DB10"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e\\legacy\\inspection\\passport.json",
+      "Sha256": "762B9738F5E94372F3A073FEB73C6C428238BE0E27C8A0B0E304CC853A76E664"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e\\legacy\\runtime.txt",
+      "Sha256": "66CB2A62B46CB32AF1CDCC38483867745C7AA3A2EE488A9A6A825A2A1F1D58FA"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e\\legacy\\inspection\\client.png",
+      "Sha256": "06E67811BCF9EBA9C7CE4ACFB7D2DBF3A0B794F28DD9EFFDD01CA7D0E035C7E1"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e\\legacy\\inspection\\window.png",
+      "Sha256": "619CA2CDBFEC6C6BF86D5BD151E0A89CFB073997DD8F78590B2080EF28030F9C"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-150-51b1afa460f444a98ac8f708738d256e\\legacy\\supervisor.json",
+      "Sha256": "44289E4600EB5A1091967A0AF32C76EDCC80A653AF2D74689D9F0B02DC24F83F"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\actual-gui-150-percent-2026-10-26.json",
+      "Sha256": "F0F6B9A86CF1E51BEF0D1FE0DE5A824DB05F560BBB44719E5A6377BFE08D9DBB"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-wpf-search-7329d009697d4c7ba20e7645505637c3\\ready.json",
+      "Sha256": "F6B8424CBBEDAD8673136B1937B0A7CE39472242CA6A5B369A0DAA38F631E0DE"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-wpf-search-7329d009697d4c7ba20e7645505637c3\\closed.json",
+      "Sha256": "1EDA010D16E2DED4785BADC5CE0DA9658F81A635D01075C6E9B8CE03EDA4F31B"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\search-normal-semantic-map.source.json",
+      "Sha256": "DD71528B1B38EBE34B140F239BD64EF4E617872B766BDA55B13D221988149A96"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\search-safe-fixture-source-contract.json",
+      "Sha256": "6EFAC6D6E4CDB3779AAE19C3E7213A073BD3DEDAB9F55A39C29911E91E40076D"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\Search\\SourceSearchWindow.cs",
+      "Sha256": "0CDF0C1BBC8B4ECB31CD419477937B73EA9652C658F3D0468753686F3E34CFDF"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Search\\SearchOptionsDialog.cs",
+      "Sha256": "79A09CE9BB2ED82678C0418F83367DC6B6FB96DFD7546F4C1168528928ED1C0B"
+    }
+  ],
+  "ThisTask": {
+    "Gui": false,
+    "Sql": false,
+    "ProtectedAccess": false,
+    "LayoutOrFontEdited": false,
+    "SourceStateFixSeparatelyAuthorized": true,
+    "FullA66Closed": false
+  }
+}

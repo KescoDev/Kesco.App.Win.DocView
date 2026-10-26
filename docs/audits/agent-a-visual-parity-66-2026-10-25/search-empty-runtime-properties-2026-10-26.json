@@ -1,0 +1,76 @@
+{
+  "Time": "2026-10-26T21:53:40.6168390+03:00",
+  "ProductCommit": "a275f855",
+  "ProductAssemblySha256": "BC2E594A58359CAB1E4F78951D9A243EBC37DA81082FD04C9021F3915269CA5A",
+  "Scope": "Actual post-fix WPF initial view runtime properties, isolated fixture",
+  "VisualScale": 2,
+  "PhysicalMonitorDpi": "UNKNOWN",
+  "Controls": [
+    {
+      "Id": "Found.InFound",
+      "Caption": "Искать в найденном",
+      "IsEnabled": false,
+      "IsVisible": true
+    },
+    {
+      "Id": "Found.AddFound",
+      "Caption": "Добавить к найденному",
+      "IsEnabled": false,
+      "IsVisible": true
+    },
+    {
+      "Id": "Found.ClearCriteria",
+      "Caption": "Очистить",
+      "IsEnabled": false,
+      "IsVisible": true
+    },
+    {
+      "Id": "Found.SaveAs",
+      "Caption": "Сохранить запрос",
+      "IsEnabled": false,
+      "IsVisible": true
+    },
+    {
+      "Id": "Found.Search",
+      "Caption": "Искать",
+      "IsEnabled": false,
+      "IsVisible": true
+    },
+    {
+      "Id": "Found.Close",
+      "Caption": "Отмена",
+      "IsEnabled": true,
+      "IsVisible": true
+    }
+  ],
+  "StateContractVerified": true,
+  "Screenshot": "NOT_RUN GetCursorPosAccessDenied",
+  "NormalApplicationComposition": false,
+  "FullVisualParityAcceptance": false,
+  "ReadySha256": "9BAB318B009228D575598DE76B24C49FBAE878BBC492512E09127E206AD0F629",
+  "Closed": {
+    "Pid": 11020,
+    "FixtureMode": "SearchInitial",
+    "SourceWindowClosed": true,
+    "SearchFixture": {
+      "Xml": "<Options/>",
+      "CriteriaLoaded": true,
+      "CriteriaCategory": 0,
+      "SelectedCriteriaCount": 0,
+      "IsBusy": false,
+      "SupportsCriteriaEditor": true,
+      "SupportsSavedQueries": true,
+      "ProviderReads": 0,
+      "ForbiddenEffectsAttempted": 0,
+      "SqlCalls": 0,
+      "ActualWrites": 0,
+      "ChildCriterionDelegate": "Cancel only; initial-state fixture has no real lookup provider",
+      "SaveDialogDelegate": "Cancel only; no persistence authority",
+      "NormalApplicationComposition": false,
+      "BehaviorAcceptance": false
+    },
+    "SqlCalls": 0,
+    "ActualWrites": 0,
+    "DeadlineExpired": false
+  }
+}
