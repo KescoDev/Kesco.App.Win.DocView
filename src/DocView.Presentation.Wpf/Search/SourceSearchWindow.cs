@@ -50,11 +50,15 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         this.controller = controller; this.initialXml = initialXml; this.edit = edit; this.save = save; this.reviewOnly = reviewOnly; this.savedEdit = savedEdit;
         Title = "Поиск документа";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); Width = 576; Height = 485; MinWidth = 528; MinHeight = 456;
         FontFamily = new FontFamily("Microsoft Sans Serif"); FontSize = 11;
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display); UseLayoutRounding = true; SnapsToDevicePixels = true;
         LegacyDialogFrame.HideResizeButtons(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, "Found.Window");
         var root = new Grid { Background = InterfaceBrushes.Control }; Content = root;
         status = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = InterfaceBrushes.Firebrick, Margin = new Thickness(4, 1, 4, 1) };
+        var statusStyle = new Style(typeof(TextBlock));
+        statusStyle.Triggers.Add(new Trigger { Property = TextBlock.TextProperty, Value = "", Setters = { new Setter(VisibilityProperty, Visibility.Collapsed) } });
+        status.Style = statusStyle;
         root.RowDefinitions.Add(new() { Height = GridLength.Auto });
         root.RowDefinitions.Add(new() { Height = new GridLength(232), MinHeight = 60 });
         root.RowDefinitions.Add(new() { Height = new GridLength(3) });
@@ -62,11 +66,16 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         root.RowDefinitions.Add(new() { Height = new GridLength(reviewOnly || savedEdit ? 0 : 24) });
         root.RowDefinitions.Add(new() { Height = new GridLength(40) });
         categories = new TabControl { BorderThickness = new Thickness(0), Padding = new Thickness(0) };
+        // Source tabs occupy only their measured captions; no selected-content page is hosted here.
+        var headers = new FrameworkElementFactory(typeof(SearchCategoryPanel), "Headers");
+        headers.SetValue(Panel.IsItemsHostProperty, true);
+        categories.Template = new ControlTemplate(typeof(TabControl)) { VisualTree = headers };
         AutomationProperties.SetAutomationId(categories, "Found.Categories"); root.Children.Add(categories);
         foreach (var group in SearchSourceCatalog.Categories)
-        { var tab = new TabItem { Header = group.Caption, Tag = group.Id }; AutomationProperties.SetAutomationId(tab, $"Found.Category.{group.Id}"); categories.Items.Add(tab); }
+        { var tab = new TabItem { Header = group.Caption, Tag = group.Id, Height = 18, Margin = new Thickness(0), Padding = new Thickness(6, 1, 6, 1) }; AutomationProperties.SetAutomationId(tab, $"Found.Category.{group.Id}"); categories.Items.Add(tab); }
         categories.SelectionChanged += async (_, args) =>
         {
+            if (ReferenceEquals(args.Source, categories) && categories.Template.FindName("Headers", categories) is SearchCategoryPanel panel) panel.InvalidateArrange();
             if (!ReferenceEquals(args.Source, categories) || synchronizing || closing || childOpen || categories.SelectedItem is not TabItem { Tag: int id }) return;
             // Finish the native/UIA selection callback before busy state disables its owning selector.
             // A newer navigation supersedes this queued display-only request; no timer or polling is involved.
@@ -83,6 +92,14 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         checkbox.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(ConditionRow.Selected)) { Mode = BindingMode.OneWay });
         checkbox.SetBinding(IsEnabledProperty, new Binding(nameof(ConditionRow.Editable)));
         checkbox.SetBinding(AutomationProperties.AutomationIdProperty, new Binding(nameof(ConditionRow.AutomationId)));
+        // Source ListView rows measure 17px at 96 DPI. Retain growth for wrapped captions.
+        var conditionStyle = new Style(typeof(ListBoxItem), options.ItemContainerStyle);
+        conditionStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
+        conditionStyle.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
+        conditionStyle.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 17d));
+        options.ItemContainerStyle = conditionStyle;
+        checkbox.SetValue(FrameworkElement.MinHeightProperty, 17d);
+        checkbox.SetValue(FrameworkElement.MarginProperty, new Thickness(4, 0, 0, 0));
         options.ItemTemplate = new DataTemplate { VisualTree = checkbox };
         // Observe state changes so keyboard, mouse and accessibility TogglePattern share the same workflow.
         // Binding initialization is ignored; only a change from the detached row snapshot edits the query.
@@ -103,7 +120,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         DialogCaptions.Name(splitter, "Размер списка условий поиска");
         var description = new DockPanel { Background = InterfaceBrushes.Window }; Grid.SetRow(description, 3); root.Children.Add(description);
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
-        summary = new ListBox { Background = InterfaceBrushes.Window, BorderThickness = new Thickness(0) };
+        summary = new ListBox { Background = InterfaceBrushes.Window, BorderThickness = new Thickness(1) };
         TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));

@@ -1,0 +1,26 @@
+{
+  "Time": "2026-10-26T22:42:22.4828199+03:00",
+  "Task": "A66",
+  "Scope": "Search initial100percent layout corrections",
+  "Reviewer": "Astra low noP1/P2 source review",
+  "Sources": {
+    "WindowSha256": "F15F50851CC00E75D9EF75AD832A53029FBCF4E219E78DCB01CFC44476CBC411",
+    "PanelSha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B"
+  },
+  "Validation": {
+    "NormalAppEntry": "NOT_RUN",
+    "Physical150": "PENDING",
+    "FocusedPortableRegressions": "143PASS",
+    "FullPixelAcceptance": "OPEN residualrenderingdifferencesunclassified",
+    "ChangedPixels": 16630,
+    "NativeBuild": "PASS0errors431existingwarnings",
+    "NoHwndPanelChecks": "8PASS",
+    "GeometryDeltaExactZero": true,
+    "ActualSameDpiClient": "96DPI560x446",
+    "MappedOuterRoles": 10
+  },
+  "Reference": "Fresh legacy Search helper actualbinary96DPI normalAppfalse",
+  "Actual": "Actual WPFSourceSearchWindow21D0CCF37920EC529A080FD38EF193839A986274DE87432274B11C427D44185C",
+  "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots100-bacd9e1a001e4c03b2ef2017d27366d1\\search-layout-comparison",
+  "FullA66Acceptance": false
+}
