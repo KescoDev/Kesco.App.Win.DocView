@@ -165,12 +165,13 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
     {
         if (closing) return;
         bool enabled = !childOpen && !controller.IsBusy;
+        bool hasConditions = controller.CriteriaDocument is { Options.Count: > 0 };
         categories.IsEnabled = options.IsEnabled = summary.IsEnabled = enabled;
-        clear.IsEnabled = enabled && controller.CriteriaDocument is not null;
-        search.IsEnabled = enabled && (controller.CanSearch || controller.RequiresReconciliation) && controller.CriteriaDocument is not null;
+        clear.IsEnabled = enabled && hasConditions;
+        search.IsEnabled = enabled && controller.CriteriaDocument is not null && (controller.RequiresReconciliation || controller.CanSearch && hasConditions);
         search.Content = controller.RequiresReconciliation ? "Проверить" : "Искать";
-        saveAs.IsEnabled = enabled && controller.SupportsSavedQueries;
-        inFound.IsEnabled = addFound.IsEnabled = enabled;
+        saveAs.IsEnabled = enabled && controller.SupportsSavedQueries && (savedEdit || hasConditions || controller.SavedRequiresReconciliation);
+        inFound.IsEnabled = addFound.IsEnabled = enabled && hasConditions;
         saveAs.Content = controller.SavedRequiresReconciliation ? "Проверить" : savedEdit ? "Сохранить" : controller.OpenedQuery is null ? "Сохранить запрос" : "Сохранить как ...";
         if (!force && ReferenceEquals(rendered, controller.CriteriaDocument)) return;
         rendered = controller.CriteriaDocument;

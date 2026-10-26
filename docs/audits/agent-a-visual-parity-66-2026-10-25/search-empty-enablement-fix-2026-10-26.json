@@ -1,0 +1,20 @@
+{
+  "Time": "2026-10-26T21:49:36.7261054+03:00",
+  "Task": "A66",
+  "Change": "Empty normal Search disables Clear/InFound/AddFound/Search/SaveAs to match observed legacy initial state",
+  "Source": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+  "SourceSha256": "0CDF0C1BBC8B4ECB31CD419477937B73EA9652C658F3D0468753686F3E34CFDF",
+  "Preserved": [
+    "SavedEdit Save",
+    "Reconciliation read-refresh Проверить",
+    "Lifetime/IO/SQL contracts",
+    "All layout and font properties"
+  ],
+  "Validation": {
+    "ExistingFocusedRegressions": "143PASS0FAIL0SKIP --no-build; portable workflow/lifetime coverage, not direct GUI state proof",
+    "NativeWpfBuild": "PASS0errors;6existingwarnings",
+    "AstraSourceReview": "NO_P1_P2",
+    "ActualPostFixGui": "NOT_RUN desktop unavailable"
+  },
+  "FullVisualParity": false
+}
