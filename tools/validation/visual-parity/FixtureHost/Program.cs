@@ -17,12 +17,12 @@ internal static partial class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length is not (2 or 3)) throw new ArgumentException("Usage: FixtureHost <fresh-output-directory> <button-shift-DIP> [ArchiveChoice|SearchInitial|DiskInitial|EmailInitial]");
+        if (args.Length is not (2 or 3)) throw new ArgumentException("Usage: FixtureHost <fresh-output-directory> <button-shift-DIP> [ArchiveChoice|SearchInitial|DiskInitial|EmailInitial|ArchiveInitial]");
         string output = Path.GetFullPath(args[0]); if (Directory.Exists(output) && Directory.EnumerateFileSystemEntries(output).Any()) throw new IOException("Fresh output required.");
         Directory.CreateDirectory(output); double shift = double.Parse(args[1], CultureInfo.InvariantCulture);
         if (shift is < 0 or > 12) throw new ArgumentOutOfRangeException(nameof(shift));
         string mode = args.Length == 3 ? args[2] : "ArchiveChoice";
-        if (mode is not ("ArchiveChoice" or "SearchInitial" or "DiskInitial" or "EmailInitial") || mode != "ArchiveChoice" && shift != 0) throw new ArgumentException("Only ArchiveChoice permits a deliberate archive-button shift.");
+        if (mode is not ("ArchiveChoice" or "SearchInitial" or "DiskInitial" or "EmailInitial" or "ArchiveInitial") || mode != "ArchiveChoice" && shift != 0) throw new ArgumentException("Only ArchiveChoice permits a deliberate archive-button shift.");
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var assembly = typeof(ImageOutputWindow).Assembly; const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         app.Startup += async (_, _) =>
@@ -31,15 +31,17 @@ internal static partial class Program
             assembly.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme", true)!.GetMethod("Initialize", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(null, [settings]);
             SearchInitialFixture? searchFixture = mode == "SearchInitial" ? CreateSearchInitialFixture(assembly) : null;
             OutputInitialFixture? outputFixture = mode is "DiskInitial" or "EmailInitial" ? CreateOutputInitialFixture(mode) : null;
-            var type = outputFixture is not null ? typeof(ImageOutputWindow) : assembly.GetType(mode == "SearchInitial" ? "DocView.Presentation.Wpf.SourceSearchWindow" : "DocView.Presentation.Wpf.NativeSaveArchiveWindow", true)!;
+            ArchiveInitialFixture? archiveFixture = mode == "ArchiveInitial" ? CreateArchiveInitialFixture(output) : null;
+            var type = archiveFixture is not null ? archiveFixture.Window.GetType() : outputFixture is not null ? typeof(ImageOutputWindow) : assembly.GetType(mode == "SearchInitial" ? "DocView.Presentation.Wpf.SourceSearchWindow" : "DocView.Presentation.Wpf.NativeSaveArchiveWindow", true)!;
             var choices = new NativeDocumentSaveArchive[] { new(1, 1, "SyntheticServer", "", "", false), new(2, 1, "SyntheticServer", "", "", false) };
-            var window = outputFixture?.Window ?? searchFixture?.Window ?? (Window)Activator.CreateInstance(type, flags, null, [choices], null)!;
+            var window = archiveFixture?.Window ?? outputFixture?.Window ?? searchFixture?.Window ?? (Window)Activator.CreateInstance(type, flags, null, [choices], null)!;
             window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             // Diagnostic host discovery only: expose this owned product-view fixture to window inventory tools.
             window.ShowInTaskbar = true;
-            window.Show(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            if (archiveFixture is not null) archiveFixture.Show(); else window.Show(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
             if (searchFixture is not null) await searchFixture.WaitReadyAsync();
             if (outputFixture is not null) await outputFixture.WaitReadyAsync();
+            if (archiveFixture is not null) await archiveFixture.WaitReadyAsync();
             // Deliberate test defect applied to an actual product control, exclusively in this fixture process.
             if (shift != 0) Descendants(window).OfType<Button>().Single(x => AutomationProperties.GetAutomationId(x) == "Save.Native.Archive.Accept").RenderTransform = new TranslateTransform(shift, 0);
             window.UpdateLayout(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
@@ -50,8 +52,8 @@ internal static partial class Program
                 ProductAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assembly.Location))), ProductAssemblyPath = assembly.Location,
                 LegacyBaseline = false, NormalApplicationComposition = false,
                 DiagnosticShowInTaskbarOverride = true,
-                FixtureMode = mode, InitialState = mode switch { "SearchInitial" => "Empty Options; normal search, not saved-edit or review-only", "DiskInitial" => "Empty FreeFolder-compatible Disk; no destination, reason, files or images", "EmailInitial" => "Empty Email; synthetic sender, no recipients, subject, body resources or attachments", _ => "Synthetic archive choices" },
-                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
+                FixtureMode = mode, InitialState = mode switch { "ArchiveInitial" => "Pinned three-page TIFF; empty new-document requisites and explicitly authored preferences", "SearchInitial" => "Empty Options; normal search, not saved-edit or review-only", "DiskInitial" => "Empty FreeFolder-compatible Disk; no destination, reason, files or images", "EmailInitial" => "Empty Email; synthetic sender, no recipients, subject, body resources or attachments", _ => "Synthetic archive choices" },
+                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), ArchiveFixture = archiveFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
                 HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
                 DeliberateButtonShiftDip = shift, Theme = "Legacy", Culture = CultureInfo.CurrentCulture.Name, UICulture = CultureInfo.CurrentUICulture.Name,
                 PhysicalDpiScaleX = dpi.DpiScaleX, PhysicalDpiScaleY = dpi.DpiScaleY, TargetVisualDpiScaleX = dpi.DpiScaleX, TargetVisualDpiScaleY = dpi.DpiScaleY,
@@ -63,8 +65,9 @@ internal static partial class Program
             try { while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request"))) await Task.Delay(50, limit.Token); } catch (OperationCanceledException) { }
             await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
             if (searchFixture is not null) await searchFixture.Controller.DisposeAsync();
+            if (archiveFixture is not null) await archiveFixture.ReleaseAsync();
             File.WriteAllText(Path.Combine(output, "closed.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId, FixtureMode = mode, SourceWindowClosed = !window.IsVisible,
-                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), SqlCalls = 0, ActualWrites = 0, DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
+                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), ArchiveFixture = archiveFixture?.Facts(), SqlCalls = 0, ActualWrites = 0, DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
             app.Shutdown();
         };
         app.Run(); return 0;

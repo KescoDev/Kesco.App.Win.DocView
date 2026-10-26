@@ -1,0 +1,16 @@
+{
+  "Time": "2026-10-26T22:10:26.6554271+03:00",
+  "Reviewer": "Astra low CODE_ONLY",
+  "Result": "NO_P1_P2",
+  "ProgramSha256": "C200BA9AD41D875FC0E39EFB114E02D8D4DD12E2FD858A0F4EC9F7867611685B",
+  "FixtureSha256": "664244B2E3235E168DAB9DD49B506579CF820E184BFBA7842EB509D96C495624",
+  "SearchHelperSha256": "54A1AC5D737F95DAE673FE15F9B20B8292AAC4AE650476984C93B0AF89042473",
+  "ReadmeSha256": "4BBD02C6BB68885B460AF3532950C8970470E03F09AFAEE0EC93DA85FB3EEF25",
+  "Build": "Native Release referencesfalse0errors6existingwarnings",
+  "Runtime": "NOT_RUN",
+  "ActualView": "DocumentSaveWindow ctor and ShowAsync",
+  "Authority": "Authored preference reads only; all review/catalog/admission/native/save/journal/followup effects deny/count; no SQL/NativeBoundary",
+  "Limit": "Initial diagnostic composition; opaque local source registration only, no decoded page proof; authored preferences/alias/date differences explicit; ordinaryentry and visualacceptance OPEN",
+  "Desktop": "Two activation attempts failed GetCursorPosAccessDenied; waiting user activeRDP100",
+  "FullA66Acceptance": false
+}

@@ -83,3 +83,38 @@ EWS initialization, establish a real legacy Email baseline, prove populated
 editing, send/download behavior, ordinary app entry or visual parity. Root must
 review the frozen code before launching; this implementation was built without
 GUI/SQL/transport execution.
+
+### ArchiveInitial (full requisites view, initial only)
+
+Run `FixtureHost.exe <fresh-output-directory> 0 ArchiveInitial` only after code
+review and root's GUI-slot allocation. This uses the actual internal
+`DocumentSaveWindow` constructor and its `ShowAsync` initialization/closed task,
+not the smaller `NativeSaveArchiveWindow` archive chooser. Reflection only
+crosses the diagnostic assembly's internal-view boundary; no private model
+fields or commands are invoked.
+
+The sole input is the owned TestScan TIFF pinned to SHA256
+`E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8`,
+3796 bytes (three pages declared by the reviewed fixture contract). The host
+checks its length/hash read-only before registering it and after owned release.
+Registration does not decode the input or start a worker. No worker executable
+is supplied, and the actual artifact provider is disposed after the real window
+has disposed its VM/registration. Source files are never removed.
+
+The real VM declares NativeArchive only to obtain the native-shaped directory
+controls. Every catalog, creation review, native save, preparation, journal,
+server, finalization and follow-up port denies/counts access. No SQL/native
+boundary is constructed. Only one explicit in-memory preferences read is
+allowed: Work=true, OpenSaved=false, SendMessage=false, no template. These are
+**authored fixture defaults**, not measured legacy/DB settings. Initial type,
+name, number, date and persons remain empty. Source selection is pre-registered.
+No action buttons are activated in this mode's acceptance scope.
+
+The legacy helper's ImageModel alias `DOCVIEW-TEST-v1-A66-ARCHIVE-INITIAL` and
+scanDate `2026-10-25T00:00:00Z` are recorded as provenance. WPF local registration
+has no corresponding alias/scan-date API (received date is fax-only); the host
+does not inject private values. Treat that as fixture-data/API difference,
+not a measured layout defect. ready/closed include effect counters, current
+model state, source pins and owned release facts. This is a product-view QA
+fixture; ordinary native save behavior, actual legacy settings and visual
+parity require separate root evidence. Existing modes retain their behavior.
