@@ -1,0 +1,21 @@
+{
+  "ReviewedAt": "2026-10-26T17:25:58.2862496+03:00",
+  "Reviewer": "Astra low",
+  "Scope": "A66 tooling source review only",
+  "Result": "CLOSED_NO_P1_P2",
+  "CaptureRaceP2": "CLOSED",
+  "Validation": [
+    "Inspector Native build: 0 warnings, 0 errors",
+    "Authored same-view CLI: PASS, identical 0 pixels; shifted 416 pixels at 6 DIP",
+    "Authored semantic CLI: 12/12 PASS"
+  ],
+  "RuntimeAcceptance": "NOT_RUN",
+  "PhysicalDpi96And144": "OPEN",
+  "SourcePins": {
+    "compare.mjs": "F860CCBB550DA6D11F59641CCAED19E09CAE797E6B5950D1D008B94FD552DD60",
+    "semantic-mapping.schema.json": "8464240A2A4FEA094F89564DB32DB0F74461B267BD9E380D441D0489CAEA4B7E",
+    "smoke-semantic.mjs": "81AA1FDD658E5D4724A056F209B2F3B79BF30714DCB17674BDA67A8F4D878EFC",
+    "semantic-mapping.mjs": "DDF88E552104FC802B6861D103A6A9AED260E45A6B87BA9A927191A236A8684A",
+    "Inspector/Program.cs": "9F90FBB379558F165A90E14FB567820B7FC177BC3857DD96610C5E5F777B3D78"
+  }
+}
