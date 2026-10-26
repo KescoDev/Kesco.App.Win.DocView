@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "SOURCE_AND_SAVED_METADATA_ONLY_NO_EXECUTION",
+  "serverIdentity": "OTR-AGENT-W-DEV per root verified SELECT-only collection; not independently connected by this agent",
+  "definitionEvidence": {
+    "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-settings-definition-utf16-7e5a36b8328246ac850710e85c90068b.txt",
+    "sha256": "BCB4C169B5CD5616C9A22BFE893295F9A1E6CAD1F6E821C12D3CB26E0DC3C9F4",
+    "encoding": "UTF16 BOM-aware fresh sqlcmd -u metadata receipt",
+    "object": "Документы.dbo.sp_Настройки",
+    "collectedBy": "root SELECT-only OBJECT_DEFINITION; no procedureexecution",
+    "historicalRaw": {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-settings-definition-17627fdcccf74627b8624dd5dbfdf68d.txt",
+      "sha256": "24C684A09C5F8D6AD6125644F7BEAD7E87673915077F579B017E6CD08DD084B6",
+      "encoding": "Windows-1251; preservedoriginalraw, noUTF8 reinterpretation"
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.cs",
+      "sha256": "EA94BA8A7FD4B3356BFDBF0930C3AB65A3DC99CF908F2B28913A430E6D3F1A01"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/AddDBDocDialog.Designer.cs",
+      "sha256": "7FC7029199A614D9DC3DEB056683F20D0E036B3FBB9B916FE1F524DCD279200E"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Blocks/PersonBlock.cs",
+      "sha256": "5BD6D74603756382CFF0262880384D5A25B84CC0E6C3CB1E4EECE6248C35CB9C"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/SettingsDALC.cs",
+      "sha256": "F878BBFF4F97B3549497B3A0B01201300B6ECB759FA2641584691CEB2F492148"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Documents/PersonsUsedDALC.cs",
+      "sha256": "FB77ACBB4845AA5E12477CF9AF36EC232300DE917A7B002310ECE9FA1AFCC524"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Directory/PersonDALC.cs",
+      "sha256": "DBDA675F950DFF74D4C1DF503FF686732BB886346CE93EB3C3FB36F0295BB09D"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/DALC.cs",
+      "sha256": "32C8ED8211D6F518CC49974E9F939BB4E4716F42CDAD6841D8EC991F72A1E334"
+    }
+  ],
+  "settings": {
+    "invocation": "AddDBDocDialog private common ctor151 -> DocumentEnvironment.SettingsData.GetSettings -> SettingsDALC379 GetFirstRow(sp_Настройки,CommandType.StoredProcedure)",
+    "classification": "PERSISTENT_DML_CONFIRMED; NOT_READ_ONLY even if a particular branch affects zero rows",
+    "effects": [
+      {
+        "condition": "No rows in vwНастройки",
+        "command": "INSERT INTO Настройки(КодЛица) SELECT КодЛицаЗаказчика FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()",
+        "scope": "persistent settings table",
+        "notes": "May affect zero/multiple rows per employee mapping; not assumed actor4"
+      },
+      {
+        "condition": "Existing settings but no matching holding person",
+        "command": "UPDATE vwНастройки SET КодЛица=(SELECT КодЛицаЗаказчика FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID())",
+        "scope": "persistent updatable view target; underlying objects/triggers not yet inspected"
+      },
+      {
+        "condition": "SID maps to nonnull КодСотрудника",
+        "command": "UPDATE ПоследняяАктивностьСотрудника SET Когда=GETUTCDATE() WHERE КодСотрудника=@КодСотрудника; IF @@ROWCOUNT=0 INSERT ПоследняяАктивностьСотрудника(КодСотрудника) VALUES(@КодСотрудника)",
+        "scope": "persistent activity data; runs independently of settings insert/update branch"
+      },
+      {
+        "condition": "End of procedure",
+        "command": "SELECT * FROM vwНастройки",
+        "scope": "read result; does not make preceding DML read-only"
+      }
+    ],
+    "directProcedureCallees": "No EXEC/execute/dynamicSQL in captured definition. Builtins SUSER_SID/GETUTCDATE/@@ROWCOUNT; table/view DML may fire triggers, not inspected. Commented UPDATE ФильтрДатыДокумента is inactive and excluded.",
+    "resolution": "Unqualified object names must be resolved via sys.sql_expression_dependencies before asserting exact schemas/underlyingtables. No trigger effects inferred."
+  },
+  "personBlock": {
+    "initialChain": "Designer39 newPersonBlock -> PersonBlock74 InitializeComponent +UsedPersonsNames.ToList81 -> DocumentEnvironment.UsedPersonsNames2826 -> checkIfUsedPersonsAreLoaded2894 -> connected BackgroundWorker usedPersonsLoader_DoWork2856",
+    "getPersons": {
+      "method": "PersonsUsedDALC.GetPersons31",
+      "classification": "LOCAL_TEMPDB_DDL_DML_AND_PERSISTENT_READS; not a pureSELECT",
+      "operations": [
+        "IF OBJECT_ID(tempdb.dbo.#ЛицаИспользуемые) IS NOTNULL DELETE FROM #ЛицаИспользуемые ELSE CREATE TABLE #ЛицаИспользуемые(КодЛица int,Кличка nvarchar(50),КличкаRL varchar(400))",
+        "INSERT #ЛицаИспользуемые SELECT КодЛица,blank,blank FROM vwЛицаИспользуемые",
+        "UPDATE #ЛицаИспользуемые SET names from Справочники.dbo.vwЛица",
+        "SELECT * FROM #ЛицаИспользуемые ORDER BY Кличка"
+      ],
+      "persistentWriteFoundInThisMethod": false,
+      "notes": "Temp table is connection/session local; no claim schema/table/view reads are valid until definitions inspected. Not the same as persistent archive/notification writes."
+    },
+    "getPersonsExtended": {
+      "method": "PersonsUsedDALC.GetPersonsExtended22",
+      "classification": "SELECT_UNION only in inspected C# command",
+      "objects": [
+        "Документы.[schema unresolved].vwЛицаИспользуемые",
+        "Справочники.dbo.vwКарточкиЮрЛиц",
+        "Справочники.dbo.vwКарточкиФизЛиц"
+      ],
+      "fields": [
+        "КодЛица",
+        "От",
+        "До"
+      ]
+    },
+    "laterActionsExcluded": "PersonBlock UsePerson path -> INSERT INTO vwЛицаИспользуемые; not part of ordinary initial GetPersons/GetPersonsExtended but forbidden in no-write fixture",
+    "disconnectedBranch": "checkIfUsedPersonsAreLoaded returns if IsConnectedDocs=false; constructor then needs usable UsedPersonsNames.ToList. No safe data-free ArchiveSave constructor established; do not fake DesignMode/staticcollections or swallowexception."
+  },
+  "connectionSetup": {
+    "source": "DocumentEnvironment.ConnectionStringDocument193",
+    "effects": "Nonempty setter prints connectionstring to console, DALC.TestConnection opens/closes SQL connection, then creates Data.Env.Docs module. Must avoid collecting raw stdout with credentials. Module transitive initialization not audited here.",
+    "noExecution": true
+  },
+  "metadataRequests": {
+    "necessaryToProveArchiveReadOnly": "NONE can overturn explicit settings persistent DML: no further query needed for that blocker",
+    "optionalMinimalNextForPersonReadContainment": [
+      "Документы: sys.objects/sys.sql_modules OBJECT_DEFINITION and sys.sql_expression_dependencies for dbo.vwЛицаИспользуемые; resolve unqualified schema/name used by currentuser without executing view",
+      "Справочники: same metadata for dbo.vwЛица, dbo.vwКарточкиЮрЛиц, dbo.vwКарточкиФизЛиц; follow only direct referencedviews/functions if needed",
+      "Документы: sys.sql_expression_dependencies for dbo.sp_Настройки to resolve Настройки/vwНастройки/ПоследняяАктивностьСотрудника. If effect containment later authorised, inspect enabled triggers on those resolved targets and view underlyingtargets; do not executeDML"
+    ],
+    "notRequested": [
+      "No procedure EXEC",
+      "No actual person/settings row dumps or employee PII",
+      "No data updates, temp table batches, rights/ACL/schema changes",
+      "No broad crossdatabase inventory"
+    ]
+  },
+  "decision": {
+    "archiveInitial": "BLOCKED under current noSQLwrites scope: actual common ctor obligatorily calls effectful sp_Настройки; public/privatector or TypeSave.None do not remove it",
+    "minimalHonestAlternative": "Preserve source-only ArchiveSave property passport. A real form fixture requires separately authorised dedicated-stand persistent settings/activity writes and audited lookup dependencies; do not manufacture baseline via patched procedure, fakeDALC, privatefield injection or skippingconstructor/Load.",
+    "disk": "Separate previouslycompiledDisk-only disconnectedemptycandidate unaffected; noArchiveSettingsconstructor is called there",
+    "normalAppStartup": "Still do not use Program.Main/Receive to initialize globals",
+    "sourceBinaryEquivalence": "UNKNOWN; source plus servermetadata do not prove binary equivalence or runtime acceptance"
+  },
+  "execution": {
+    "sql": false,
+    "gui": false,
+    "registry": false,
+    "legacyAssembly": false,
+    "sourceMutation": false,
+    "build": false,
+    "baselineAccepted": false
+  }
+}

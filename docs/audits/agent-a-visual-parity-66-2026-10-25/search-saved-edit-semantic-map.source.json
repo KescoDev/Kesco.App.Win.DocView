@@ -1,0 +1,113 @@
+{
+  "SchemaVersion": 1,
+  "Purpose": "LegacyWpfRuntimeComparison",
+  "Status": "SOURCE_CANDIDATE_NEEDS_RUNTIME_BINDING",
+  "Form": "search",
+  "State": "saved-edit",
+  "Provenance": {
+    "Mapping": "Source-derived saved-edit control roles; source names are NOT confirmed UIA IDs; no runtime binding",
+    "ReviewedBy": "Source correspondence only; no runtime or visual acceptance",
+    "Actual": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs SHA256 6F88963D2D6E920EDF8E1ACEFA4900B2567C746D51B7E33A709A6E43F1F3C680",
+    "Reference": "docs/audits/agent-a-visual-parity-66-2026-10-25/search-safe-fixture-source-contract.json SHA256 6EFAC6D6E4CDB3779AAE19C3E7213A073BD3DEDAB9F55A39C29911E91E40076D"
+  },
+  "Elements": [
+    {
+      "SemanticId": "search.categories",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "tab"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.Categories"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.conditions",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "lv"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.Options"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.summary",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Controls/SearchHTMLRepresentation.cs",
+        "SourceControlName": "searchHTMLRepresentation/mainPanel"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.Summary"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.splitter",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "splitter1"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.SummarySplitter"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.clear",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "bClear"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.ClearCriteria"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.save",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "bSave"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.Save"
+      },
+      "Actual": null
+    },
+    {
+      "SemanticId": "search.cancel",
+      "Required": true,
+      "ReferenceSource": {
+        "SourcePath": "Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+        "SourceControlName": "bCancel"
+      },
+      "Reference": null,
+      "ActualSource": {
+        "SourcePath": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+        "AutomationId": "Found.Close"
+      },
+      "Actual": null
+    }
+  ]
+}

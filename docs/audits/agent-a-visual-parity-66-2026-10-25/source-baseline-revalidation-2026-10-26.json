@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "SOURCE_ONLY_NOT_RUNTIME_BASELINE",
+  "head": "0318f908a7fea143f8514a9af14057b0c2aac493",
+  "transferDirectoryExists": false,
+  "legacyRoot": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference",
+  "applicationCommit": "cda8bc4eb27e7c72189ed40781b1d10cbebf1537",
+  "backup": "C:\\Dev\\StandRecovery-2026-10-25\\a66-source-passports-resume-c82aa044ef3240739a410ad27d37fcbf",
+  "binary": {
+    "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.App.Win.DocView\\bin\\Debug\\DocView.exe",
+    "bytes": 1380352,
+    "sha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+    "fileVersion": "0.8.9794.18392",
+    "notExecuted": true,
+    "sourceBinaryEquivalence": "NOT_ESTABLISHED"
+  },
+  "passports": [
+    {
+      "pilot": "search",
+      "legacyChecks": 22,
+      "legacyMismatch": 0,
+      "currentChanged": 0
+    },
+    {
+      "pilot": "archive-save",
+      "legacyChecks": 11,
+      "legacyMismatch": 0,
+      "currentChanged": 0
+    },
+    {
+      "pilot": "email-disk",
+      "legacyChecks": 26,
+      "legacyMismatch": 0,
+      "currentChanged": 1
+    },
+    {
+      "pilot": "shared",
+      "legacyChecks": 13,
+      "legacyMismatch": 0,
+      "currentChanged": 1
+    }
+  ],
+  "actions": {
+    "guiLaunch": false,
+    "assemblyExecution": false,
+    "sql": false,
+    "build": false,
+    "legacyMutation": false,
+    "protectedAccess": false
+  },
+  "runtimeGeometry": null,
+  "physicalDpi": null
+}

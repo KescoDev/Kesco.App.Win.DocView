@@ -1,0 +1,148 @@
+{
+  "SchemaVersion": 1,
+  "Status": "PLANNED_NOT_EXECUTED",
+  "TaskCommit": "82e49370c137a36861ea38278a09424e19bc745e",
+  "SourceCommit": "0318f908a7fea143f8514a9af14057b0c2aac493",
+  "Culture": "ru-RU",
+  "AuthoredData": {
+    "Date": "2026-10-26",
+    "Marker": "DOCVIEW-TEST-v1-A66",
+    "SourceData": "New deterministic authored image fixtures only; no user document bytes in Git",
+    "NoActualSendSavePrintScan": true,
+    "ShortTitle": "DOCVIEW-TEST-v1-A66",
+    "Recipient": "qa@example.invalid",
+    "LongTitle": "DOCVIEW-TEST-v1-A66 Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение "
+  },
+  "RequiredAxes": {
+    "PhysicalDpi": [
+      96,
+      144
+    ],
+    "TargetSizeValues": "Resolve from real legacy runtime and source; no invented minimum or arbitrary pixel sizes",
+    "PngResamplingAllowed": false,
+    "PhysicalDpiMustBeConfirmed": true,
+    "DpiSimulationAllowed": false,
+    "ClientSizeClasses": [
+      "ordinary",
+      "minimum-supported",
+      "wide"
+    ]
+  },
+  "RequiredEvidence": [
+    "legacy-client.png",
+    "legacy-window.png",
+    "new-client.png",
+    "new-window.png",
+    "runtime-passports.json",
+    "semantic-binding.json",
+    "overlay.png",
+    "diff.png",
+    "per-control-comparison.json",
+    "report.html",
+    "behavior-receipt.json",
+    "ordinary-app-entry-receipt.json"
+  ],
+  "BehaviorChecks": [
+    "Tab",
+    "Shift+Tab",
+    "Enter",
+    "Esc",
+    "child-close-owner-focus",
+    "resize",
+    "selection",
+    "enabled-command-policy"
+  ],
+  "BaselineRules": {
+    "RuntimeOverrides": "No original source patch, no old-profile writes, no production SQL/mail/hardware side effects",
+    "PixelPolicy": "Calibrate repeat/control-defect at each physical DPI before pilot changes; no tolerance increases to hide defects",
+    "BaselineCorrection": "Separate commit with reason and coordinator review",
+    "RenderingNoise": "Classify separately from font/text/geometry/content changes",
+    "Origin": "Actual pinned legacy form or working ordinary app; diagnostic fixture deviations recorded separately",
+    "Masks": "Only explicitly proved dynamic content; never control edges or all text"
+  },
+  "PilotCases": [
+    {
+      "LegacyClasses": [
+        "XmlSearchForm",
+        "SearchOptionsDialog"
+      ],
+      "RuntimeStatus": "BLOCKED_DESKTOP_AND_PENDING_SAFE_PROFILE_REVIEW",
+      "Modes": [
+        "normal"
+      ],
+      "FixtureContract": "search-safe-fixture-source-contract.json",
+      "States": [
+        "initial-empty",
+        "filled-title",
+        "expanded-conditions",
+        "child-picker",
+        "disabled",
+        "validation-error",
+        "long-caption-value"
+      ],
+      "Pilot": "search",
+      "Order": 1,
+      "Views": [
+        "SourceSearchWindow"
+      ]
+    },
+    {
+      "LegacyClasses": [
+        "AddDBDocDialog",
+        "CorrectImageBeforeSavingDialog"
+      ],
+      "RuntimeStatus": "BLOCKED_LEGACY_CONSTRUCTOR_PRESAVE_SAFETY_AND_DESKTOP",
+      "Modes": [
+        "new-document",
+        "new-image-existing-document"
+      ],
+      "FixtureContract": null,
+      "States": [
+        "initial",
+        "filled",
+        "disabled",
+        "validation-error",
+        "child-picker",
+        "long-caption-value"
+      ],
+      "Pilot": "archive-save",
+      "Order": 2,
+      "Views": [
+        "DocumentSaveWindow",
+        "DocumentRenditionSaveWindow",
+        "DocumentSaveSourceReviewWindow"
+      ]
+    },
+    {
+      "LegacyClasses": [
+        "SendDocumentsFromArchiveDialog"
+      ],
+      "RuntimeStatus": "BLOCKED_LEGACY_AUTOSHOW_DEPENDENCY_SAFETY_AND_DESKTOP",
+      "Modes": [
+        "Email",
+        "Disk"
+      ],
+      "FixtureContract": null,
+      "States": [
+        "initial",
+        "multiple-attachments",
+        "editor",
+        "unavailable-image",
+        "apply-dialog",
+        "child-picker",
+        "disabled",
+        "validation-error",
+        "long-caption-value"
+      ],
+      "Pilot": "email-disk",
+      "Order": 3,
+      "Views": [
+        "ImageOutputWindow"
+      ]
+    }
+  ],
+  "OrdinaryEntry": "Separate actual entry check; fixture or source passport does not imply ordinary composition PASS",
+  "WholeMatrixAcceptance": "NOT_RUN",
+  "KnownReportedFixtureWindowDpi": 120,
+  "ReportedDpiIsNotPhysicalMonitorProof": true
+}

@@ -1,0 +1,51 @@
+{
+  "SchemaVersion": 1,
+  "Status": "SOURCE_CANDIDATES_NOT_RUNTIME_CONTRACTS",
+  "SharedScope": "Repeated components for three A66 pilots, no global product style changes before runtime baselines",
+  "Classes": [
+    {
+      "NeverUniversal": true,
+      "SourceSize": "75x23 source units",
+      "Id": "search-action-compact",
+      "Source": "SearchOptionsDialog base/ru resources",
+      "Font": "Inherited/runtime unknown",
+      "Applies": "Search/Cancel and confirmed peer buttons"
+    },
+    {
+      "NeverUniversal": true,
+      "SourceSize": "87x27 source units",
+      "Id": "archive-dialog-action",
+      "Source": "AddDBDocDialog.Designer.cs",
+      "Font": "Inherited/runtime unknown",
+      "Applies": "Confirmed archive form peer actions"
+    },
+    {
+      "Status": "Typography discrepancy candidate; actual effective fonts not measured",
+      "Id": "search-summary",
+      "Source": "Controls/SearchHTMLRepresentation.cs",
+      "Structure": "Managed FlowLayoutPanel, not WebBrowser",
+      "SourceFont": "Verdana8pt explicit private font",
+      "CurrentWpf": "SourceSearchWindow summary inherits Microsoft Sans Serif11DIP unless runtime style overrides"
+    },
+    {
+      "Status": "Current SourceSearchWindow outer576x485 vs source client560x446 needs real DPI/chrome confirmation",
+      "Source": "Real client rect + original manifest/awareness per process",
+      "Id": "dialog-client-frame",
+      "SourceSize": "No outer-window constant substitutes for client-size proof"
+    },
+    {
+      "Status": "Retain user-required single row/overflow behavior",
+      "Source": "Original resource keys/hashes and measured runtime bounds",
+      "Id": "toolbar-icon",
+      "SourceSize": "Per toolbar class, no common forced size"
+    },
+    {
+      "Status": "Shared layout model candidate after passport measurements",
+      "Source": "Source Dock/Anchor/Padding/Margin plus measured runtime states",
+      "Id": "group-field-grid",
+      "SourceSize": "Resolve per semantic group, not copied screen coordinates"
+    }
+  ],
+  "PhysicalDpi100150": "NOT_RUN",
+  "ProductChangesApplied": false
+}
