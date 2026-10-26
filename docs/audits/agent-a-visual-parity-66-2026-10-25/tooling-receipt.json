@@ -1,0 +1,279 @@
+{
+  "SchemaVersion": 2,
+  "Scope": "A66.1 developer tooling",
+  "Status": "ACTUAL_PRODUCT_VIEW_SMOKE_PASS_100_150_FULL_PILOTS_OPEN",
+  "UpdatedAt": "2026-10-26T22:07:01.6257487+03:00",
+  "TaskCommit": "82e49370",
+  "Actual100Receipt": "actual-gui-100-percent-2026-10-26.json",
+  "Actual150Receipt": "actual-gui-150-percent-2026-10-26.json",
+  "ActualCapturesIndex": "captures-2026-10-26/index.json",
+  "CurrentDesktop": "Activation retry failed GetCursorPosAccessDenied; awaiting activeRDP100",
+  "ToolchainPath": "tools/validation/visual-parity/toolchain.json",
+  "ToolchainSha256": "529E9242A0F9FC24024775BF43FF06F39131E3FD2166C5A376C8320ADED810A0",
+  "FullA66Acceptance": false,
+  "HistoricalPreparationReceiptSha256": "E84721C62AB1712F7483B2572DE9985585075228A5A0EA8A1F2449468EA7C481",
+  "HistoricalPreparationReceipt": {
+    "SchemaVersion": 1,
+    "Scope": "A66.1 developer tooling",
+    "Status": "CLI_AND_BUILDS_PASS_PHYSICAL_UIA_SMOKE_BLOCKED",
+    "TaskCommit": "82e49370",
+    "AcknowledgementCommit": "0318f908",
+    "SourceHead": "0318f908a7fea143f8514a9af14057b0c2aac493",
+    "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c",
+    "ToolchainPath": "tools/validation/visual-parity/toolchain.json",
+    "ToolchainSha256": "529E9242A0F9FC24024775BF43FF06F39131E3FD2166C5A376C8320ADED810A0",
+    "VerifiedOfficialSources": {
+      "NodeReleases": "https://nodejs.org/en/about/previous-releases",
+      "NodeChecksum": "https://nodejs.org/dist/v24.22.1/SHASUMS256.txt",
+      "NodeArchiveSha256": "D2046D28C2C3DCD211AC5145C0BF30E2047EF9DFB306693C8C6E2ECCD8B95FA5",
+      "NodeSigner": "OpenJS Foundation",
+      "NodeSignature": "Valid",
+      "FlaUi": "https://api.nuget.org/v3-flatcontainer/{flaui.core,flaui.uia2,flaui.uia3}/5.0.0/",
+      "FlaUiStable": "5.0.0",
+      "FlaUiDownloadedArchiveEqualsCache": true,
+      "PixelmatchRegistry": "https://registry.npmjs.org/pixelmatch/latest",
+      "Pixelmatch": "8.0.0",
+      "PngjsRegistry": "https://registry.npmjs.org/pngjs/latest",
+      "Pngjs": "7.0.0"
+    },
+    "Setup": {
+      "ExistingPortableNodeReused": true,
+      "NodeReinstalled": false,
+      "GlobalPathChanged": false,
+      "SystemToolsInstalled": [],
+      "NpmCi": "PASS --ignore-scripts --no-audit --no-fund",
+      "FlaUiRestore": "PASS --locked-mode",
+      "ProductDependenciesChanged": false,
+      "ProductOrWorkerBuilt": false,
+      "InspectorBuildExitCode": 0,
+      "FixtureBuildExitCode": 0,
+      "FixtureUsesApprovedProductReferences": true,
+      "VsXamlDiagnosticsInstalled": true,
+      "SdkInspectInstalled": true,
+      "SnoopOrAccessibilityInsightsNeeded": false
+    },
+    "CliSmoke": {
+      "passed": true,
+      "identicalPixels": 0,
+      "shiftedPixels": 416,
+      "shiftDip": 6,
+      "unknownDpiRejected": true,
+      "MockComparatorInput": true,
+      "ActualProductView": false,
+      "ActualScreenshot": false,
+      "DesktopUiaExamined": false,
+      "VisualParityAcceptance": false
+    },
+    "PhysicalSmoke": {
+      "Status": "BLOCKED",
+      "FirstAttempt": {
+        "HostPid": 15376,
+        "HostExitCode": 0,
+        "Reason": "Taskbarless product window has Process.MainWindowHandle zero; exact owned HWND support added."
+      },
+      "SecondAttempt": {
+        "HostPid": 16532,
+        "HostExitCode": 0,
+        "HwndVerifiedAgainstPid": true,
+        "Failure": "Win32Exception5: GetCursorPos access denied; physical capture NOT_RUN."
+      },
+      "Uia3": "NOT_RUN after desktop guard",
+      "Uia2": "NOT_RUN",
+      "ActualScreenshots": "NOT_RUN",
+      "RepeatedAfterDesktopDenial": false,
+      "FixtureClosedViaOwnFileProtocol": true,
+      "OwnedFixtureOrInspectorRemaining": false,
+      "WpfReportedDpiScale": 1.25,
+      "Required100And150PhysicalMatrix": "NOT_RUN; settings not changed",
+      "ActualProductView": "DocView.Presentation.Wpf.NativeSaveArchiveWindow",
+      "MockArchiveChoices": true,
+      "LegacyBaseline": false,
+      "NormalAppCompositionAcceptance": false
+    },
+    "SourcePins": [
+      {
+        "Path": "tools/validation/visual-parity\\toolchain.json",
+        "Sha256": "529E9242A0F9FC24024775BF43FF06F39131E3FD2166C5A376C8320ADED810A0"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\smoke.mjs",
+        "Sha256": "FAF53C1C2001744547304A7A9E336100989BFAD0A5167535EB048BA7E892743E"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\smoke-semantic.mjs",
+        "Sha256": "81AA1FDD658E5D4724A056F209B2F3B79BF30714DCB17674BDA67A8F4D878EFC"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\smoke-cli.mjs",
+        "Sha256": "E38870B80450B154B4DD8700BDED080287F5F539FD29E38188752DF4500FD8BF"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Setup.ps1",
+        "Sha256": "D4704D064CC6BF37935CA90B08119D25222AA827BD78DDC14C94B46226024CF4"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\semantic-mapping.schema.json",
+        "Sha256": "8464240A2A4FEA094F89564DB32DB0F74461B267BD9E380D441D0489CAEA4B7E"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\semantic-mapping.mjs",
+        "Sha256": "DDF88E552104FC802B6861D103A6A9AED260E45A6B87BA9A927191A236A8684A"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\SEMANTIC-MAPPING.md",
+        "Sha256": "50AE341596A1C8043D3B4A4E7468EB6BCDB055A6B70B101985E40FAD6177C69F"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Run-Smoke.ps1",
+        "Sha256": "56631AC77B79F9A4E272F49B8FA173995D62825A2275A968ACA3B201722D80D9"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\README.md",
+        "Sha256": "9C65CE05374A7F307314BB590AC2AA067F5703BDF83CBE61FF905C60562DA4E7"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\package.json",
+        "Sha256": "0D496DF2D436D15563A9A48DE465E24188BC7D10B5C9F6EB2B0E83BA7FB88C55"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\package-lock.json",
+        "Sha256": "39ADAC9B438287D7B2315CCE0458D60A29B8593EAD52DDED2CB88A35FBA18C7F"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Inventory.ps1",
+        "Sha256": "BCB62725EE82518AAF11703EF1E39D2EDD5B5C5BDA70F3E5C492CF153F8337AD"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Inspector\\Program.cs",
+        "Sha256": "9F90FBB379558F165A90E14FB567820B7FC177BC3857DD96610C5E5F777B3D78"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Inspector\\packages.lock.json",
+        "Sha256": "2B374640FDDA1747E0E3BCA301DB90A1DB95613506D4C22E4CF0FB2C5C3AADF1"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\Inspector\\Inspector.csproj",
+        "Sha256": "277CEAC9FB8B8E7B8938BBC016C50B47D09ECCBA34E476AED0D4525A3445BF8E"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\FixtureHost\\Program.cs",
+        "Sha256": "F1F67D50537728DC478222C95F8823B0BA8F34723FDE6918159CFF2E5A3F3688"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\FixtureHost\\FixtureHost.csproj",
+        "Sha256": "106C94C233159FCA4117882F6623A5BD5958FED30AEE733C686E7F365C7762F3"
+      },
+      {
+        "Path": "tools/validation/visual-parity\\compare.mjs",
+        "Sha256": "F860CCBB550DA6D11F59641CCAED19E09CAE797E6B5950D1D008B94FD552DD60"
+      }
+    ],
+    "HistoricalToolchainPreserved": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\historical-toolchain-before-reactivation.json",
+    "Constraints": {
+      "Sql": false,
+      "A65Gui": false,
+      "MailPrintFax": false,
+      "WindowsSettingsChanged": false,
+      "ProtectedHostReadOrHash": false,
+      "ProductSourceChanged": false,
+      "Published": false
+    },
+    "CodeReview": "PENDING_ASTRA_STAGE2_EXACT_SOURCE_FREEZE",
+    "DpiContract": {
+      "TargetWindowDpi": "GetDpiForWindow; awareness-dependent, not physical session proof",
+      "PhysicalMonitorDpi": null,
+      "PhysicalMonitorDpiStatus": "UNKNOWN_UNTIL_INDEPENDENT_PROOF",
+      "Observer": "Must be per-monitor-aware; explicit capture/client/UIA coordinate spaces",
+      "Comparator": "Reject unknown/unconfirmed physical DPI; no TargetWindowDpi fallback, no image resampling",
+      "CliAuthoredCoordinateDpi": 96,
+      "CliAuthoredScaleIsNotMonitorMeasurement": true
+    },
+    "FinalInspectorBuild": {
+      "ExitCode": 0,
+      "Warnings": 0,
+      "Errors": 0,
+      "ElapsedSeconds": 2.15,
+      "Log": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\inspector-capture-race-build.log"
+    },
+    "Stage": 2,
+    "Stage1History": {
+      "ReceiptPath": "C:\\Dev\\StandRecovery-2026-10-25\\a66-tooling-reactivated-6b61f50023db4e81b74940d957fc977c\\tooling-stage1-frozen-receipt.json",
+      "ReceiptSha256": "AEE3DF7E6E40A40DAF1A679F8677778D96702347EB53D04CF7D912AFA0EE7C22",
+      "PriorCodePinsPreserved": true
+    },
+    "SemanticSmoke": {
+      "passed": true,
+      "cases": [
+        {
+          "case": "DifferentTechnicalIdsExactSemanticMapping",
+          "passed": true
+        },
+        {
+          "case": "UnknownFontsExplicit",
+          "passed": true
+        },
+        {
+          "case": "UnmappedActionableListedNotTreeFailure",
+          "passed": true
+        },
+        {
+          "case": "ControlledSixDipShiftDetected",
+          "passed": true
+        },
+        {
+          "case": "MissingSelector",
+          "passed": true,
+          "failure": "Required semantic selector save.accept/actual matched0; missing/ambiguous selection is refused"
+        },
+        {
+          "case": "AmbiguousSelector",
+          "passed": true,
+          "failure": "Required semantic selector save.accept/actual matched2; missing/ambiguous selection is refused"
+        },
+        {
+          "case": "DuplicateSemanticId",
+          "passed": true,
+          "failure": "Unique semantic IDs and required mapped entries expected"
+        },
+        {
+          "case": "UnknownPhysicalDpi",
+          "passed": true,
+          "failure": "Independent confirmed physical monitor/session DPI required; TargetWindowDpi is not a substitute"
+        },
+        {
+          "case": "MissingProvenance",
+          "passed": true,
+          "failure": "Explicit reference/actual/mapping/reviewer provenance required"
+        },
+        {
+          "case": "SourceCandidateCannotBecomeActualPass",
+          "passed": true,
+          "failure": "SOURCE_CANDIDATE_NEEDS_RUNTIME_BINDING: source control names are not runtime UIA selectors; actual comparison is refused"
+        },
+        {
+          "case": "AuthoredCannotClaimRuntimeConfirmation",
+          "passed": true,
+          "failure": "Authored input cannot establish runtime mapping confirmation"
+        },
+        {
+          "case": "MeasuredEnabledFactComparedIndependently",
+          "passed": true
+        }
+      ],
+      "MockComparatorInput": true,
+      "ActualLegacyBaseline": false,
+      "ActualProductScreenshot": false,
+      "RuntimeConfirmedMapping": false,
+      "FullVisualAcceptance": false
+    },
+    "CaptureRaceFix": {
+      "ReviewFinding": "P2: stale target bounds after UIA traversal could bind unrelated pixels",
+      "SourceFixed": true,
+      "Guards": "HWND/PID, foreground, exact window/client rectangles and origin, DPI/awareness compared immediately pre and post capture; images held in memory until checks pass",
+      "BuildExitCode": 0,
+      "BuildWarnings": 0,
+      "RuntimeGuiRetest": "NOT_RUN; no desktop retry",
+      "Review": "PENDING_NARROW_SOURCE_RECHECK"
+    }
+  }
+}

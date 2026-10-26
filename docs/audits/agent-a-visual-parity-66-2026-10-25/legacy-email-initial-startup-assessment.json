@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "SOURCE_ONLY_NO_NATURAL_ZERO_NETWORK_EMAIL_INITIAL_PATH_ESTABLISHED",
+  "sourceBinaryEquivalence": "UNKNOWN; noactuallegacyEmailconstructor executed",
+  "sourcePins": [
+    {
+      "path": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.cs",
+      "sha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6",
+      "encoding": "Windows-1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/Controls/CreateEmailControl.cs",
+      "sha256": "615A6467D21BD13A3FD68F8C6432C0BDCF4C8D22F308A8EF6061EDB586AFD8D3",
+      "encoding": "Windows-1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A",
+      "encoding": "Windows-1251"
+    },
+    {
+      "path": "Kesco.Lib.Win.Data/DALC/Corporate/EmployeeDALC.cs",
+      "sha256": "2AFECEA616C0DBB97EAB5E0F7EDC85C83EE39203A0CD54AB5A4DF72F692F213B",
+      "encoding": "Windows-1251"
+    }
+  ],
+  "scope": "Genuine unchanged initial Email constructor/Load, empty document collection; no privatefield/senderlist injection, no ctor/InitializeComponent bypass, no source/ILpatch",
+  "callOrder": [
+    "SendDocumentsFromArchiveDialog98 branches SendType.Email ->newCreateEmailControl before outerInitializeComponent/Show",
+    "CreateEmailControl55 HtmlEditorControl instance,60 readonlyservice=GetExchangeService() fieldinitializer BEFORE constructorbody",
+    "GetExchangeService402 ->DocumentEnvironment.FullExchangeServerEwsUrl995; ifnonempty createsExchangeService(Exchange2010_SP1), Url=newUri(endpoint),UseDefaultCredentials=true; ifemptyreturnsnull",
+    "Constructor124 unconditionally SetupSenders;67 privateuseManySenders=true; no publicsetter/ctorargument found",
+    "SetupSenders132 ->AllAllowedMailBoxes1217 (LDAP) and count-branch; thenInitializeComponent125",
+    "ActualLoad318 ->SetHtmEditorParameters342; ifservice!=null ->EWS UserConfiguration.Bind +Load before anySend button"
+  ],
+  "predicates": [
+    {
+      "name": "IsConnectedDocs",
+      "finding": "NOT consulted by CreateEmailControl serviceinitializer,SetupSenders,AllAllowedMailBoxes,FullExchangeServerEwsUrl orSetHtmEditorParameters. It does not gateLDAP/HTTP/EWS."
+    },
+    {
+      "name": "ExchangeSystem.Initialized",
+      "finding": "No reference or equivalent documented option in inspected legacyCreateEmailControl/DocumentEnvironment path. Do not import rewriteconfiguration assumptions."
+    },
+    {
+      "name": "EmptyExchangeURL",
+      "finding": "GetExchangeService null gateexists, but FullExchangeServerEwsUrl GET is an active discovery operation, not an offlineconfigfield read. Fresh private server stringisempty; no public setter forFullExchangeServerEwsUrl found."
+    },
+    {
+      "name": "useManySenders",
+      "finding": "Privatebool defaulttrue, no publicsetter or constructorparameter in inspectedclass. The falsebranch usingMailMainNickname/MailMainAddress cannot be selected by a supportedcalleroption identified here."
+    },
+    {
+      "name": "MailMainAddress/MailMainNickname publicsetters",
+      "finding": "Only cachethese two strings; settingthem doesNOT skip unconditionallyAllAllowedMailBoxes withuseManySenders=true orGetExchangeService discovery. Not a zero-network route."
+    },
+    {
+      "name": "SenderCount",
+      "finding": "COUNT1 skipsEmployeeDALC.GetFullNameByEmail andFromdropdown setup. COUNT>1 requires mainEmail entry andrealEmployeeDALC reads formain/externaldisplaynames. COUNT0 takes !=1 branch then mainFirstOrDefault().EmailAddress andfails; no empty/unconfiguredsenderplaceholder branch."
+    },
+    {
+      "name": "service==null",
+      "finding": "Skips EWSUserConfiguration Bind/Load andsignatureattachment. It doesNOT skip LDAPsender discovery. Cannot infer unconfiguredEmailCtor succeeds."
+    }
+  ],
+  "ldapDiscovery": {
+    "identity": "Actual System.Environment.UserDomainName/UserName of process; independent of SQLactor4 and not constrained by dedicatedSQLstand",
+    "fullExchange": {
+      "lines": "DocumentEnvironment995-1087",
+      "steps": [
+        "DirectoryEntry LDAP://<UserDomainName>, DirectorySearcher samaccountname=<UserName>,FindOne1010",
+        "If resEnt.Properties contains msexchhomeservername: deriveExchangeServerCN andmailDomain; LDAP://RootDSE configurationNamingContext; query serviceConnectionPoint cn plus ScpPtrGuidString/ScpUrlGuidString keywords",
+        "Use serviceBindingInformation endpoint forHttpWebRequest POST Autodiscover with DefaultNetworkCredentials,PreAuthenticate=true,text/xml,Timeout5000",
+        "Request contains actualMailMainAddress; responseEwsUrl suppliescachedserver; Internal suppliescachedOWAurl",
+        "HTTP/discoveryexception insideinnertry invokesLogger.WriteEx and synthesizes /EWS/Exchange.asmx URL fromactualendpointhost; failfastwouldstopbeforethislogger/fallback"
+      ]
+    },
+    "allAllowed": {
+      "lines": "DocumentEnvironment1217-1286",
+      "steps": [
+        "Always newDirectoryEntry LDAP://domain +DirectorySearcher currentuser,FindOne",
+        "ExtractMail onlyaddsentry when resultnonnull andhasmsexchhomeservername+mail; readsdisplayName (not guaranteedpresentbyguard)",
+        "Proxyaddresses smtp entries appended ifmainnicknamepresent",
+        "msexchdelegatelistbl/publicdelegatesbl eachmaycause furtherLDAPFindOne fordelegatedmailboxes"
+      ]
+    },
+    "effects": "LDAPreads andcredentialedHTTPAutodiscover requests are genuine externalnetworkeffects evenwithoutmailSend. No actualdomain/endpointhost was queried or invented in thisaudit."
+  },
+  "naturalBranches": [
+    {
+      "case": "No LDAP/domain/FindOne result",
+      "result": "Discoveryexception/null resultdereference possible beforeUI; failfast=>nonzeroNOT_RUN, not offlinebaseline"
+    },
+    {
+      "case": "RealLDAPuser exists but no msexchhomeservername",
+      "result": "FullExchange canreturnempty ->servicenull; ExtractMail addsnomainentry ->typicallysenderCOUNT0 ->SetupSenders failure. Therefore thisnaturalunconfigured branchdoesnotprovideworkingemptyEmailbaseline."
+    },
+    {
+      "case": "Mailboxidentity+successfulAutodiscover response lacksEwsUrl",
+      "result": "Sourceallowsserverremainempty/servicenull whileLDAPcouldsupplysinglemainsender; EWSBind wouldskip. This is a conditional sourcepossibility, NOT an establishedlocalenvironment or documented offlineprofile. Cannot manufacture response/endpoint toforceit."
+    },
+    {
+      "case": "Mailboxidentity+realEwsUrl+singlemainsender",
+      "result": "LDAP/Autodiscover +ExchangeService +EWSUserConfigurationread needed; no EmployeeDALC query forcount1. Constructor/Load stillnot zero-network."
+    },
+    {
+      "case": "Mailboxidentity+multipleallowedaddresses",
+      "result": "Above plusrealEmployeeDALC.GetFullNameByEmail SELECT bymailaddress; disconnectedDocument environment doesnot initialiseEmployeeDALC automatically. RealInventoryconnection maybenecessary, no fakeDALC."
+    }
+  ],
+  "ewsInitial": {
+    "endpoint": "Real EwsUrl discovered from actualSCP/Autodiscover; no hardcodedserverhost in source",
+    "identity": "UseDefaultCredentials=true actual Windowsprocessidentity with access toOwnMailboxRoot",
+    "operations": [
+      "UserConfiguration.Bind(service,OWA.UserOptions,WellKnownFolderName.Root,Dictionary)",
+      "uc.Load(Dictionary)",
+      "Readsignaturehtml/autoaddsignature, optionally append signatureHTML torealHtmlEditor andenableDragDrop"
+    ],
+    "classification": "Credentialedmailboxconfiguration reads; no SendMail call identified in thisLoad handler. They still require explicit knownownedtestmailbox/endpoint safety beforeexecution.",
+    "failures": "catchException ->Data.Env.WriteToLog; reviewedFirstChancefailfast mustexitbeforeloggercontinuation. Failurecannotcountasinitialbaseline."
+  },
+  "actionsNotInitial": [
+    "Usermail Send/SendAndSaveCopy andmailLogging",
+    "SubstituteEmailAddressAsMain forproxysender",
+    "StreamingSentItems subscription andFaxOutData.MarkResend",
+    "Directorypersonsearch fromrecipientinteraction; norecipient/actioninputs ininitialcapture"
+  ],
+  "minimalGenuineRequirements": {
+    "mandatory": "A real reachable LDAPdomain/user representedbycurrentWindowsidentity with onevalidMainmailbox entry andavailableSCP/Autodiscoverconfiguration; actualendpoint/defaultcredentials cannotbe replaced with fakevalues",
+    "toAvoidSQLDisplayLookup": "Exactlyonegenuineallowedsender (no proxy/delegatedadditionaladdresses) naturallyreturnedbydirectory; no listinjection",
+    "forNormalServiceLoad": "RealownedtestEwsUrl+identity allowed toreadOWA.UserOptions atMailboxRoot; endpoint+identity mustbe proven dedicated/owned, SQLstandownershipdoesnotproveit",
+    "forNullableServiceLoad": "Only if realexistingAutodiscover state naturallyyieldsemptyEwsUrl ANDrealLDAPsinglemailboxsender remainsvalid; not established andnot configuration toconstruct in thisscope",
+    "uiPrerequisites": "Sameactualconstructor/InitializeComponent/Load, realMSHTMLHtmlEditor; ownHKCUredirect, explicitculture/manifestDPI, pinnedbinary/dependencies; noProgram.Main/Receive",
+    "notRequiredByExaminedInitialPath": "SMTPsettings/send permission are not a prerequisite forEWSinitialread; do not enableSMTP orsendanything"
+  },
+  "decision": {
+    "initialEmail": "BLOCKED pending genuineownedLDAP/Autodiscover/EWSidentity facts, not due dedicatedSQLpersistentwrites. No supporteddisconnected/unconfiguredzero-network initial route established.",
+    "safeIndependentCoverage": "Continue genuineDiskinitial forcommonbody +source-onlyEmailheader/resourcepassport +newWPFEmaildiagnosticstates labellednewUI, not substitutelegacyEmailruntimebaseline.",
+    "nextMinimalFacts": "Root may assess existingown testAD/mailbox availability fromapprovedconfiguration/metadata, without contactingrealmailservicesjusttotest. Need ownership+actualidentityendpointfacts before deciding anyboundednetworkreadroute. Thisauditdoesnotrequestautomaticnewpermission/install/endpointchanges.",
+    "forbiddenAlternatives": [
+      "PrivateuseManySenders/service/server/list injection",
+      "ForgedLDAP/Autodiscover/EWS response orfakeendpoint passedoffasnormalbaseline",
+      "Skipconstructor/Load/HtmlEditor or swallowsourceexceptions",
+      "EnableSMTP/mail/modifyproductionmailboxconfiguration"
+    ]
+  },
+  "execution": {
+    "ldap": false,
+    "http": false,
+    "ews": false,
+    "smtp": false,
+    "sql": false,
+    "gui": false,
+    "registry": false,
+    "legacyCode": false,
+    "sourceMutation": false,
+    "build": false
+  }
+}
