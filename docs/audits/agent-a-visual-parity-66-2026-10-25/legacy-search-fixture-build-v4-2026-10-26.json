@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalAppBaseline": false,
+  "compileExitCode": 0,
+  "supervisorParseErrors": 0,
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207",
+  "pins": [
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\LegacySearchFixture.cs",
+      "Hash": "5590B3197ECFAC9F4BC3F3413C7B258F86454C9D233BA874EFFFCD4678D7D186"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\Run-LegacySearchFixture.ps1",
+      "Hash": "7AB48A9F647B1128618A5FE6863D5574D207F4EF0797C354874EFB383E662AF8"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207\\LegacySearchFixture.exe",
+      "Hash": "DE85F64B7BCD7AB07E978A134179E901C1767D9748B73B2C93C8E8E5229F53BB"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207\\LegacySearchFixture.exe.config",
+      "Hash": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ],
+  "dependencyFiles": 46,
+  "dependencyInventorySha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770",
+  "originalEmbeddedManifestSha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9",
+  "manifestExtraction": "LoadLibraryEx LOAD_LIBRARY_AS_DATAFILE|LOAD_LIBRARY_AS_IMAGE_RESOURCE; resource24/name1; noCLR/executableinitialization",
+  "dpi": {
+    "embeddedDpiAwareNodeAbsent": true,
+    "originalProgramSource": "Program.cs129-134 calls SetProcessDPIAware; EnableVisualStyles commented",
+    "fixtureMatchesSourceCalls": true,
+    "fixtureManifest": "Exact original embedded manifest supplied to csc /win32manifest",
+    "fixtureStartup": "Matches original startup .NETFramework v4.7.2; no originalconnectionsettings copied",
+    "physicalDpi100150": "NOT_MEASURED; never simulated"
+  },
+  "profile": "Process-local HKCU override ANDownedhandle retained throughCLRshutdown/process exit; nooriginalprofile restoration window",
+  "failure": "AnyarmedFirstChance =>Exit78; noexceptiontreatedasbaseline",
+  "supervisor": "Ownprocess90s hardtimeout Kill(true); UI60s Cancelclose; noactioninvocation",
+  "review": "Astrareviewrequested finalv4; v3supervisorP2closed; lifetimehardening advisedbyreviewer",
+  "execution": {
+    "gui": false,
+    "registry": false,
+    "sql": false,
+    "legacySourceMutation": false,
+    "legacyAssemblyExecution": false
+  },
+  "revision": "v4: retainoverride+handle throughshutdown; winexe+Normal forroot-coordinatedvisibleform"
+}

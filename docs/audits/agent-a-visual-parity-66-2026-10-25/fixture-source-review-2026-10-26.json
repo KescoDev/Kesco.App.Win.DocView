@@ -1,0 +1,21 @@
+{
+  "Time": "2026-10-26T21:44:42.9009035+03:00",
+  "Reviewer": "Astra low",
+  "Scope": "CODE_ONLY diagnostic fixtures",
+  "SearchInitial": {
+    "FixtureSha256": "B436968F35454152DB47ADC52B81B06A73DFDF37CCAE99AA2C25D9E2BC3A51C5",
+    "Result": "NO_P1_P2",
+    "Runtime": "Actual ctor/load/ownedclose completed zeroSQL/zero forbidden effects; screenshot blocked after RDPdisconnect",
+    "ProgramSha256": "DE10EBDD7010A7D308E48C72F21C296E1DAB35DD3FAC8C37E5264B6F09FBEEE7",
+    "ReadmeSha256": "9C65CE05374A7F307314BB590AC2AA067F5703BDF83CBE61FF905C60562DA4E7"
+  },
+  "LegacyDisk": {
+    "SupervisorSha256": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8",
+    "Runtime": "NOT_RUN",
+    "Limit": "Observed-state guards do not prevent arbitrary effects in an unknown-equivalence binary; no SQL/network sandbox",
+    "Result": "NO_P1_P2",
+    "FixtureSha256": "F2738ADBC0D000ADECBDC12C6833D17BF199FC7806990C6D89C1A6219D9F7DBE",
+    "SourceBinaryEquivalence": "UNKNOWN"
+  },
+  "FullA66Acceptance": false
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "purpose": "DIAGNOSTIC_BINARY_DISK_EMPTY_FORM_FIXTURE",
+  "normalApplicationBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "sourceSafetyContract": "archive-email-safe-fixture-contract.json",
+  "sourceSafetyContractSha256": "FF96CFF20C691CA081D8B3785D44413DFD520D1675DE1EBF958C7F672185BAF3",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v1-5a27d169e45541a29bd129d652e341cf",
+  "compile": {
+    "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+    "target": "winexe",
+    "platform": "x86",
+    "framework": "v4.7.2",
+    "exitCode": 0,
+    "supervisorParseErrors": 0
+  },
+  "pins": [
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "Hash": "F2738ADBC0D000ADECBDC12C6833D17BF199FC7806990C6D89C1A6219D9F7DBE"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\Run-LegacyDiskFixture.ps1",
+      "Hash": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\legacy-dependencies.sha256",
+      "Hash": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\original-embedded.manifest",
+      "Hash": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v1-5a27d169e45541a29bd129d652e341cf\\LegacyDiskFixture.exe",
+      "Hash": "D0684E63E01733A549D7F47A4D608B7FD75EC4577AD3C6C317EB990329AE21B6"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-disk-fixture-v1-5a27d169e45541a29bd129d652e341cf\\LegacyDiskFixture.exe.config",
+      "Hash": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ],
+  "originalExeSha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+  "dependencyFiles": 46,
+  "constructor": "Real SendDocumentsFromArchiveDialog(SendType.Disk,new DocumentsCollection(DocumentSource.FreeFolder,false),null); publicctor+InitializeComponent+autoShow+Load all retained",
+  "minimalGlobals": "Existing public DocumentEnvironment.Init ONLY; no connection setters; IsConnectedDocsfalse before/after; PrinterList ctor onlyemptyHashtable",
+  "guards": [
+    "OwnfreshHKCUredirect throughCLRshutdown; exactEXE+46dependencyhashes beforelegacyload",
+    "FirstChancefailfast78 beforeloggercontinuation; external90s ownprocess supervisor +UI60s close",
+    "No Emailcontrol; CreateDownloadcontrol exists; realprivate settings nonnull afterLoad",
+    "InputANDactualform documentcollections empty; realeditor PageCount0/ImageDisplayedfalse",
+    "PrinterList.LoadStartedfalse; no print/enumeration/download/catalog/help/image actionsinvoked"
+  ],
+  "dpi": "Exact originalembeddedmanifest; sameSetProcessDPIAware/noEnableVisualStyles sourcecalls; actualwindowDPIrecordedfuture, no physical100/150claim",
+  "scope": "Empty Disk initial commonbody/header ONLY; not populatededitor/output/Email/normalMain baseline",
+  "review": "Pending root-requested Astra CODE ONLY",
+  "execution": {
+    "gui": false,
+    "registry": false,
+    "sql": false,
+    "legacyCode": false,
+    "originalLegacyMutation": false,
+    "hardwareOrMail": false
+  }
+}
