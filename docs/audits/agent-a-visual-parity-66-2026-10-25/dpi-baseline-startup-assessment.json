@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "reviewedCommit": "85501f9d06710dcd079653580fccd03dd1429a17",
+  "branch": "codex/docview-rewrite",
+  "scope": "Source/config audit and existing runtime receipt comparison only; no build, GUI, SQL, profile mutation, or product change",
+  "conclusion": {
+    "status": "NO_PROVEN_DPI_STARTUP_CONFIG_DEFECT; NORMAL_APP_BASELINE_STILL_UNPROVEN",
+    "summary": "The inspected original and helper DPI startup contracts agree. Legacy Search uses the old font-based AutoScaleBaseSize contract, plus fixed physical-pixel Load-time layout overrides. A 150% result different from a 100% image multiplied by 1.5 does not establish a fixture defect. Keep the 941x688 capture as actual diagnostic evidence; do not normalize it or implement product compensation from an unproven explanation.",
+    "minimalLegitimateConfigCorrection": "None supported by inspected evidence. Do not add high-DPI appSettings, AppContext switches, explicit Font, or manifest DPI nodes that original startup does not contain.",
+    "sourceBinaryEquivalence": "UNKNOWN",
+    "normalApplicationRuntimeBaselineAccepted": false,
+    "fullVisualParityAccepted": false
+  },
+  "configurationAudit": {
+    "method": "Parse source app.config, binary DocView.exe.config and helper exe.config as XML; output only startup and whitelisted DPI/font/AppContext/WinForms settings. Connection strings and logger/security/network values are neither copied nor included.",
+    "paths": [
+      "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/app.config",
+      "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/bin/Debug/DocView.exe.config",
+      "C:/Dev/StandRecovery-2026-10-25/a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207/LegacySearchFixture.exe.config"
+    ],
+    "allThreeSupportedRuntime": {
+      "version": "v4.0",
+      "sku": ".NETFramework,Version=v4.7.2"
+    },
+    "allThreeDpiOrFontAppSettings": [],
+    "allThreeWinFormsApplicationConfigurationSection": null,
+    "allThreeRuntimeAppContextSwitchOverrides": null,
+    "manifest": {
+      "sourceAndExtractedEmbeddedBytesEqual": true,
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9",
+      "actualDpiAwareOrDpiAwarenessElementPresent": false,
+      "commentedExampleNotAnActiveSetting": true,
+      "commonControlsV6DependencyPresent": true,
+      "helperBuildEvidence": "legacy-search-fixture-build-v4-2026-10-26.json: exact extracted original manifest supplied to csc /win32manifest"
+    }
+  },
+  "startupAudit": {
+    "original": "Program.cs:127-134 calls SetProcessDPIAware before HideForm/Splash/MainForm construction for OS major >5; Application.EnableVisualStyles is commented. No SetCompatibleTextRenderingDefault call in inspected Program.cs. First-instance SingleInstanceHandler.IsCreated uses a Mutex, not a control/window.",
+    "helper": "LegacySearchFixture.cs:96-97 calls SetProcessDPIAware before loading/constructing the original Search form; EnableVisualStyles is not called. Existing runtime receipts report success=True at96 and144 window DPI.",
+    "intentionalDifferences": [
+      "Process-local HKCU redirection to a fresh owned QA subtree persists until process exit; ordinary legacy profile is not loaded.",
+      "Direct constructor/display bypasses Program.Main, hidden/splash/main windows, connection/logger initialization and normal application composition.",
+      "Helper fixes CurrentCulture and CurrentUICulture to ru-RU, whereas normal startup obtains user/application language through its environment.",
+      "Helper registers Application.ThreadException before SetProcessDPIAware; no effect on default-font initialization is established by this source audit.",
+      "MainFormDialog.On_Search:2023 uses XmlSearchForm(0, EnabledFeatures.All); helper uses parameterless XmlSearchForm. Source gates bSave.Visible on id>0, so no initial Save-button geometry difference is established. Exact constructor selection can be aligned separately if required for provenance."
+    ]
+  },
+  "searchLayoutContract": {
+    "inheritance": "XmlSearchForm -> SearchOptionsDialog -> FreeDialog -> System.Windows.Forms.Form",
+    "freeDialog": "Initializes ClientSize284x262; does not explicitly set Font, AutoScaleMode or AutoScaleDimensions.",
+    "resourceApplication": "SearchOptionsDialog.InitializeComponent applies resources to controls and $this. Neutral resx defines $this.AutoScaleBaseSize=5,13 and $this.ClientSize=560,446; ru resx contains no AutoScale/Font/ClientSize override. No explicit root Font or modern AutoScaleDimensions assignment found in inspected hierarchy.",
+    "runtimeContract": [
+      "MyInitializeComponent: cbInFound.Left=8; cbToFound.Left derives from scaled control width plus literal8; searchCheckBoxesPanel.Size=new Size(520,24) when visible.",
+      "MyInitializeComponent: button Left values and searchButtonsPanel.Width derive from actual button widths plus literal8 spacings.",
+      "OptionsDialog_Load: UserSettingsLoad restores Width/Height/Left/Top/SplitterY from DocView/Layout/Search, or retains current values when absent.",
+      "OptionsDialog_Load: tab.Height=tab.ClientSize.Height-tab.DisplayRectangle.Height; column width follows list client width; clearButtonPanel.Height=40 after initialization.",
+      "These Load-time literal physical sizes are part of inspected original source. They are not uniformly multiplied by session scale."
+    ],
+    "privateProfileEffect": "Inspected application Search settings read geometry/splitter only, not Font/DPI. The fresh private subtree supplies defaults and excludes existing per-user saved geometry. This does not prove that all transitive framework/font mapping reads ignore HKCU. No normal-profile vs isolated-profile runtime comparison was performed, and copying a full user profile is not justified.",
+    "frameworkContext": "Microsoft documents AutoScaleBaseSize as the backward-compatible baseline compared with system font size at display time; Control.DefaultFont can depend on OS/culture and logical-font registry mapping. These facts support measuring actual font metrics rather than assuming uniform1.5 scaling; they do not identify the cause of this particular capture."
+  },
+  "existingObservations": {
+    "legacy100": {
+      "clientPx": {"width": 560, "height": 446},
+      "windowDpi": 96,
+      "fontFamily": "Microsoft Sans Serif",
+      "fontSizePoints": 8.25,
+      "fontGdiCharSet": 204,
+      "autoScaleMode": "Inherit",
+      "runtimeReceipt": "C:/Dev/StandRecovery-2026-10-25/a66-100-465e403017c648949e27f931dce376c4/legacy/runtime.txt"
+    },
+    "legacy150": {
+      "clientPx": {"width": 941, "height": 688},
+      "windowDpi": 144,
+      "fontFamily": "Microsoft Sans Serif",
+      "fontSizePoints": 8,
+      "fontGdiCharSet": 204,
+      "autoScaleMode": "Inherit",
+      "checkboxPanelHeightPx": 24,
+      "footerPanelHeightPx": 40,
+      "runtimeReceipt": "C:/Dev/StandRecovery-2026-10-25/a66-150-51b1afa460f444a98ac8f708738d256e/legacy/runtime.txt"
+    },
+    "wpf150": {
+      "clientPx": {"width": 842, "height": 672},
+      "windowDpi": 144,
+      "scale": 1.5,
+      "passport": "C:/Dev/StandRecovery-2026-10-25/a66-pilots150-f752e1498a5240de85ae9281c56becbe/search-initial/passport.json"
+    },
+    "interpretation": "Legacy font family is identical in both receipts. Point-size8 at144DPI is not evidence of a missing config setting. The old autoscale calculation can depend on actual font metrics; the exact pre-Load dimensions/metrics have not yet been collected. The WPF-vs-legacy150 client difference is observed, but cause and normal-app applicability remain open."
+  },
+  "minimalDiagnosticNextStep": {
+    "status": "PROPOSAL_ONLY_ROOT_REVIEW_REQUIRED_BEFORE_HELPER_EDIT",
+    "scope": "Instrument existing isolated helper only. No product fix, original binary/source patch, config change, OS setting change, scaling invocation, or real-profile restoration.",
+    "phases": [
+      "Immediately after Activator.CreateInstance returns: ctor/resources complete, before helper Application.Run; record whether handle already exists without forcing creation.",
+      "Subscribe HandleCreated before display and record current geometry/metrics. This is an observation point, not a claim that framework autoscale has or has not completed.",
+      "Subscribe Load after actual constructor registration: original constructor-subscribed Load handler runs before the helper subscriber in the inspected source; capture resulting original40px/24px overrides and restored/default geometry.",
+      "Keep existing Shown snapshot, permitting comparison after displayed layout."
+    ],
+    "publicReadOnlyObservations": [
+      "Form.AutoScale getter (obsolete legacy flag), Form.AutoScaleBaseSize getter, Form.AutoScaleMode, Form.AutoScaleDimensions, Form.CurrentAutoScaleDimensions",
+      "Form.Font.Name, Size, SizeInPoints, Unit, Height, GdiCharSet; ClientSize, Size, Bounds, IsHandleCreated",
+      "GetDpiForWindow only after IsHandleCreated is true; do not access Handle to create it solely for an observation",
+      "Existing control tree public Bounds/ClientSize/Font/Dock/Anchor for clearButtonPanel, searchCheckBoxesPanel, searchButtonsPanel, bSearch, bCancel, bSaveAs, cbInFound, cbToFound, lv, tab"
+    ],
+    "doNotInvoke": ["PerformAutoScale", "PerformLayout", "Scale", "CreateControl", "Font or AutoScale setters", "SetCompatibleTextRenderingDefault", "EnableVisualStyles"],
+    "diagnosticMeaning": "Ctor/HandleCreated/post-Load/Shown comparisons identify when resource geometry changes and whether the literal panel resets happen after scaling. AutoScaleBaseSize5x13 and measured dimensions/font allow evaluation of font-based legacy scaling; their values must be observed, not assumed. CurrentAutoScaleDimensions is a public ContainerControl getter and may compute/cache metrics; collect only after DPI awareness is established and do not claim getters are cache-free. Modern AutoScaleDimensions may be empty in this old contract; keep the legacy AutoScaleBaseSize/AutoScale flag rather than interpreting emptiness as a defect.",
+    "remainingGap": "Even a clean isolated helper explanation does not prove normal Program.Main runtime equivalence or source/binary equivalence. If isolated HKCU influence remains material, identify actual registry dependencies through a separately reviewed narrow observation before copying any whitelisted font/DPI values."
+  },
+  "primaryDocumentation": [
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.autoscalebasesize",
+      "use": "Backward-compatible font-comparison scaling baseline; no uniform physical DPI ratio promised"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.control.defaultfont",
+      "use": "OS/culture and logical font mapping can affect default font; no particular HKCU dependency inferred"
+    }
+  ],
+  "sourcePins": [
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/Program.cs", "sha256": "A85A4743A7B2394D3D0673EF9638BC0F6C200F9EB3E9D92B3FAF290ED8D7D466"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/Forms/XmlSearchForm.cs", "sha256": "57A386D0A649A584A674B5E9583A2DB90707F299BA26729E7422666338A5D358"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/Forms/MainFormDialog.cs", "sha256": "9E0D8FD8AF44B7CD211D4643AC16CF53BC107F80820AA550FAB5F50044CC79DC"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.SingleInstance/SingleInstance.cs", "sha256": "DEC9F0E130AAFC1CC4243D5094E9D1C9606F3B856592BD5900572D97421C4A41"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs", "sha256": "79A09CE9BB2ED82678C0418F83367DC6B6FB96DFD7546F4C1168528928ED1C0B"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/SearchOptionsDialog.resx", "sha256": "6075971FFF76F53FF5A170C9D742CFBA7D34E4A2E019E31F66EFC1C0B279D94D"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/SearchOptionsDialog.ru.resx", "sha256": "A797EFBCF94C91B6A66F5DD7932C9CD3FDAC9F88648ACE0E4CC71F436ED01CF7"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Win/FreeDialog.cs", "sha256": "86EBC73618F4875E74EB71CAFF34EEB2188BE712A94528F519389207BC3C6E94"},
+    {"path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-search-fixture/LegacySearchFixture.cs", "sha256": "5590B3197ECFAC9F4BC3F3413C7B258F86454C9D233BA874EFFFCD4678D7D186"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.App.Win.DocView/bin/Debug/DocView.exe", "sha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207/LegacySearchFixture.exe", "sha256": "DE85F64B7BCD7AB07E978A134179E901C1767D9748B73B2C93C8E8E5229F53BB"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/a66-legacy-search-fixture-v4-0be049579d27477090cdbd81234b6207/LegacySearchFixture.exe.config", "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"},
+    {"path": "docs/audits/agent-a-visual-parity-66-2026-10-25/captures-2026-10-26/100/legacy-search-initial/passport.json", "sha256": "D985F226A0F4775B372FB6964D18D270B6A77AEF6E83F30EC766DD1A249218E8"},
+    {"path": "docs/audits/agent-a-visual-parity-66-2026-10-25/captures-2026-10-26/150/legacy-search-initial/passport.json", "sha256": "762B9738F5E94372F3A073FEB73C6C428238BE0E27C8A0B0E304CC853A76E664"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/a66-100-465e403017c648949e27f931dce376c4/legacy/runtime.txt", "sha256": "B9BA778713D180974DD04DB43228FE54EE82CA7B7BA0250A1B9BA1632A0A1BC5"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/a66-150-51b1afa460f444a98ac8f708738d256e/legacy/runtime.txt", "sha256": "66CB2A62B46CB32AF1CDCC38483867745C7AA3A2EE488A9A6A825A2A1F1D58FA"},
+    {"path": "C:/Dev/StandRecovery-2026-10-25/a66-pilots150-f752e1498a5240de85ae9281c56becbe/search-initial/passport.json", "sha256": "20A1E0A8998C0A22BCACA77304D319B474B763C0509A0C55D7F65D974FCB6F15"}
+  ],
+  "execution": {
+    "gui": false,
+    "build": false,
+    "sql": false,
+    "registryReadOrWrite": false,
+    "productOrHelperChanges": false,
+    "protectedFileAccess": false,
+    "createdArtifactOnly": "dpi-baseline-startup-assessment.json"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "Time": "2026-10-26T23:30:43.5355322+03:00",
+  "Task": "A66",
+  "Status": "PARTIAL_150_CAPTURE_DESKTOP_BECAME_UNAVAILABLE",
+  "UserReportedScale": 150,
+  "WpfScale": 1.5,
+  "TargetWindowDpi": 144,
+  "ActualSearchClient": {
+    "Height": 672,
+    "Width": 842
+  },
+  "LegacyDiagnosticSearchClient": {
+    "Height": 688,
+    "Width": 941
+  },
+  "NaturalClientMismatch": {
+    "HeightPixels": 16,
+    "WidthPixels": 99
+  },
+  "Source": "9E6F29F8B032ED708138BE3B8C8E9254470FA4B9AD58A2290520BB2CF35EA0CF",
+  "SearchRepeat": {
+    "ActualSearchRepeatPixels": 0,
+    "Width": 842,
+    "Height": 672,
+    "FullParityAcceptance": false
+  },
+  "ArchiveCapture": "NOT_RUN bothGetCursorPosAccessDenied Win32error5; emptyoutputdirectories notaccepted",
+  "DiskCapture": "NOT_RUN inthispilotfollowup",
+  "EmailCapture": "NOT_RUN inthispilotfollowup",
+  "InteractiveInput": "NOT_RUN ComputerUse toolnotavailable",
+  "RawInspectorPhysicalMonitorField": "UNKNOWN; sessionuserreport andwindow144/scale1.5corroborationrecordedseparately",
+  "NoPngResampling": true,
+  "FullA66Acceptance": false,
+  "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-pilots150-f752e1498a5240de85ae9281c56becbe",
+  "Files": [
+    {
+      "Path": ".gitattributes",
+      "Sha256": "8B9C3028D6467FF3BE7C793141927841D70F47F52D0590677438F488CA154992"
+    },
+    {
+      "Path": "search-initial/client.png",
+      "Sha256": "2200ABC0033CB46B4062E352C979D0C22EC3B0E65F29F7B8916D90C1A83C7114"
+    },
+    {
+      "Path": "search-initial/passport.json",
+      "Sha256": "20A1E0A8998C0A22BCACA77304D319B474B763C0509A0C55D7F65D974FCB6F15"
+    },
+    {
+      "Path": "search-initial/window.png",
+      "Sha256": "4E4FA11297BD9580E8E421D3161CF3DAC31E92B4A85A3C9903DB21B4D7CD39E6"
+    },
+    {
+      "Path": "search-repeat/client.png",
+      "Sha256": "2200ABC0033CB46B4062E352C979D0C22EC3B0E65F29F7B8916D90C1A83C7114"
+    },
+    {
+      "Path": "search-repeat/passport.json",
+      "Sha256": "37680FF1872BD684B6AB790C237FF85B8F1476605DE82996222EE201556FC86B"
+    },
+    {
+      "Path": "search-repeat/window.png",
+      "Sha256": "4E4FA11297BD9580E8E421D3161CF3DAC31E92B4A85A3C9903DB21B4D7CD39E6"
+    }
+  ]
+}
