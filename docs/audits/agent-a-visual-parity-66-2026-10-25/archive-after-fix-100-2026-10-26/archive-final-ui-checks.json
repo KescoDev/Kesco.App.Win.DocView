@@ -1,0 +1,24 @@
+{
+  "Time": "2026-10-26T22:54:59.2345031+03:00",
+  "Scope": "Actual Archive view100percent smallUIinteractions",
+  "TargetDpi": 96,
+  "InitialClient": {
+    "Width": 319,
+    "Height": 367
+  },
+  "LegacyClient": {
+    "Width": 319,
+    "Height": 367
+  },
+  "Tests": {
+    "Calendar": "Openedactualcalendar",
+    "BlankWatermark": "Visuallyblank initial",
+    "DateTyped": "25.10.2026 visiblyaccepted",
+    "Tab": "MovedfocusfromDate toPersonschooser, datepreserved",
+    "Escape": "Closedcalendar, parentformremainedopen",
+    "Type0CustomName": "Disabled"
+  },
+  "SaveInvoked": false,
+  "FullArchiveParity": "OPEN personscomponent+otherstates/pixels",
+  "FullA66Acceptance": false
+}

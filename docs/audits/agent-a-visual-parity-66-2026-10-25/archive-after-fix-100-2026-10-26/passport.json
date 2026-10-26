@@ -1,0 +1,596 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 18000,
+  "ProcessStartedUtc": "2026-10-26T19:52:49.4132122Z",
+  "ProcessName": "FixtureHost",
+  "WindowHandle": 17893002,
+  "ClientPx": {
+    "Width": 319,
+    "Height": 367
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 1113,
+      "Y": 493
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 335,
+      "Height": 406
+    },
+    "X": 1113,
+    "Y": 493,
+    "Width": 335,
+    "Height": 406,
+    "Left": 1113,
+    "Top": 493,
+    "Right": 1448,
+    "Bottom": 899,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-26T19:53:16.3290856Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "Save.New.Window",
+      "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u0432 \u0430\u0440\u0445\u0438\u0432",
+      "ClassName": "Window",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -8,
+        "Y": -31,
+        "Width": 335,
+        "Height": 406
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 16,
+        "Y": -28,
+        "Width": 303,
+        "Height": 28
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "SystemMenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 3,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "Close",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 286,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.New.Accept",
+      "Name": "OK",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 141,
+        "Y": 331,
+        "Width": 80,
+        "Height": 25
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "OK",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 173,
+        "Y": 337,
+        "Width": 16,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.New.Cancel",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 230,
+        "Y": 331,
+        "Width": 79,
+        "Height": 25
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 7,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 250,
+        "Y": 337,
+        "Width": 40,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Save.New.Status",
+      "Name": "\u0424\u0430\u0439\u043B \u0432\u044B\u0431\u0440\u0430\u043D. \u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0440\u0435\u043A\u0432\u0438\u0437\u0438\u0442\u044B \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430.",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 4,
+        "Y": 331,
+        "Width": 137,
+        "Height": 25
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "GroupBox",
+      "ControlType": "Group",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 4,
+        "Y": 0,
+        "Width": 297,
+        "Height": 186
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 13,
+        "Y": 1,
+        "Width": 51,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0422\u0438\u043F:",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 13,
+        "Y": 21,
+        "Width": 70,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.ChooseType",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 228,
+        "Y": 15,
+        "Width": 66,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 13,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 238,
+        "Y": 20,
+        "Width": 45,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.Type",
+      "Name": "\u0422\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "ComboBox",
+      "ControlType": "ComboBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 15,
+        "Width": 138,
+        "Height": 34
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.CustomName",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u0442\u043B\u0438\u0447\u043D\u043E\u0435 \u043E\u0442 \u0442\u0438\u043F\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 35,
+        "Y": 62,
+        "Width": 259,
+        "Height": 19
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 16,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u0442\u043B\u0438\u0447\u043D\u043E\u0435 \u043E\u0442 \u0442\u0438\u043F\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 44,
+        "Y": 61,
+        "Width": 230,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.Name",
+      "Name": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBox",
+      "ControlType": "Edit",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 83,
+        "Width": 211,
+        "Height": 21
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041D\u043E\u043C\u0435\u0440:",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 15,
+        "Y": 114,
+        "Width": 68,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.Number",
+      "Name": "\u041D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBox",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 111,
+        "Width": 211,
+        "Height": 20
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.NoNumber",
+      "Name": "\u0443 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 136,
+        "Width": 211,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 21,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0443 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 103,
+        "Y": 135,
+        "Width": 125,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0414\u0430\u0442\u0430:",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 15,
+        "Y": 164,
+        "Width": 68,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 10,
+      "Depth": 2,
+      "AutomationId": "Save.New.Date",
+      "Name": "\u0414\u0430\u0442\u0430",
+      "ClassName": "DatePicker",
+      "ControlType": "Custom",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 83,
+        "Y": 158,
+        "Width": 211,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 24,
+      "Depth": 3,
+      "AutomationId": "PART_Button",
+      "Name": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 268,
+        "Y": 161,
+        "Width": 20,
+        "Height": 16
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 24,
+      "Depth": 3,
+      "AutomationId": "PART_TextBox",
+      "Name": "\u0414\u0430\u0442\u0430",
+      "ClassName": "TextBox",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 86,
+        "Y": 161,
+        "Width": 179,
+        "Height": 16
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "",
+      "Name": "\u041B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "GroupBox",
+      "ControlType": "Group",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 4,
+        "Y": 186,
+        "Width": 297,
+        "Height": 125
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 27,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 13,
+        "Y": 187,
+        "Width": 94,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 27,
+      "Depth": 2,
+      "AutomationId": "Save.New.ChoosePersons",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C\u2026",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 10,
+        "Y": 283,
+        "Width": 285,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 30,
+      "Parent": 29,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C\u2026",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 127,
+        "Y": 288,
+        "Width": 51,
+        "Height": 12
+      }
+    },
+    {
+      "Index": 31,
+      "Parent": 27,
+      "Depth": 2,
+      "AutomationId": "Save.New.Persons",
+      "Name": "\u0412\u044B\u0431\u043E\u0440 \u043B\u0438\u0446",
+      "ClassName": "ListBox",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 10,
+        "Y": 199,
+        "Width": 285,
+        "Height": 84
+      }
+    }
+  ]
+}

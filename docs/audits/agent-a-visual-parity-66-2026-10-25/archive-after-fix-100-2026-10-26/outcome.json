@@ -1,0 +1,92 @@
+{
+  "Time": "2026-10-26T22:55:52.2856345+03:00",
+  "Scope": "Archive initial measured96DPI client correction",
+  "Sources": {
+    "Main": "E598BC52ABAF44EB4FA27DC0976FE7EC1B87B89626F1EB38A935B182BDD7B4D8",
+    "Layout": "D8CA0BD25CE08C6795AEF2BA1DC501A00A51780AAF4E67C1D6255E05204FD761"
+  },
+  "AstraReview": "NO_P1_P2 initialdelta+padding-onlyfollowup",
+  "Build": "Native0errors6existingwarnings",
+  "Tests": "94existingSavecorePASS; notdirectGUIproof",
+  "ActualInitial": {
+    "ClientWidth": 319,
+    "TargetDpi": 96,
+    "Type0CustomNameDisabled": true,
+    "DateWatermarkVisuallyBlank": true,
+    "ClientHeight": 367,
+    "MatchesLegacyNaturalClient": true
+  },
+  "ActualUiChecks": {
+    "Time": "2026-10-26T22:54:59.2345031+03:00",
+    "Scope": "Actual Archive view100percent smallUIinteractions",
+    "TargetDpi": 96,
+    "InitialClient": {
+      "Width": 319,
+      "Height": 367
+    },
+    "LegacyClient": {
+      "Width": 319,
+      "Height": 367
+    },
+    "Tests": {
+      "Calendar": "Openedactualcalendar",
+      "BlankWatermark": "Visuallyblank initial",
+      "DateTyped": "25.10.2026 visiblyaccepted",
+      "Tab": "MovedfocusfromDate toPersonschooser, datepreserved",
+      "Escape": "Closedcalendar, parentformremainedopen",
+      "Type0CustomName": "Disabled"
+    },
+    "SaveInvoked": false,
+    "FullArchiveParity": "OPEN personscomponent+otherstates/pixels",
+    "FullA66Acceptance": false
+  },
+  "FinalDateFilledInspectorCapture": "NOT_RUN processalreadyendedbyfixturedeadline; CUactualscreenshotsandtextobservedinput/calendar/Escape",
+  "Closed": {
+    "Pid": 18000,
+    "FixtureMode": "ArchiveInitial",
+    "SourceWindowClosed": true,
+    "SearchFixture": null,
+    "OutputFixture": null,
+    "ArchiveFixture": {
+      "BackendShape": "NativeArchive with actual native directory controls; no native boundary or SQL composition",
+      "SourcePath": "C:\\docView_migration\\TestScan\\DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+      "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "SourceBytes": 3796,
+      "SourcePagesRootDeclared": 3,
+      "SourceVerification": "Exact readonly SHA/length; no decode/admission/worker operation in initial fixture",
+      "LegacyImageModelName": "DOCVIEW-TEST-v1-A66-ARCHIVE-INITIAL",
+      "LegacyScanDateUtc": "2026-10-25T00:00:00Z",
+      "SourceDisplayDifference": "WPF opaque registration retains original file name; no alias or scan-date injection. WPF received-date label is fax-only. Fixture-data/API difference, not a measured layout verdict.",
+      "PreferencesProvenance": "Authored fixture defaults AddToWork=true/OpenSaved=false/SendMessage=false; not a read of legacy or actual DB preferences",
+      "NoTemplate": true,
+      "DefaultsLoaded": true,
+      "HasSource": false,
+      "Format": "Tiff",
+      "RequisitesAccepted": false,
+      "State": "Closed",
+      "IsBusy": false,
+      "HasResult": false,
+      "PreferenceReads": 1,
+      "ForbiddenEffectsAttempted": 0,
+      "SqlCalls": 0,
+      "NativeRpcCalls": 0,
+      "ActualWrites": 0,
+      "InteractionCancels": 0,
+      "OwnersReleased": true,
+      "NormalApplicationComposition": false,
+      "BehaviorAcceptance": false,
+      "InitialOnly": "No action buttons are activated; directory/review/save/journal/follow-up/archive ports deny and count unexpected access"
+    },
+    "SqlCalls": 0,
+    "ActualWrites": 0,
+    "DeadlineExpired": true
+  },
+  "KnownGaps": [
+    "Persons recent/autocomplete/FindAll/Remove actualcomponentparity",
+    "Otherfilled/error/child/expandedstates",
+    "Fullpixel+font+framecomparison",
+    "Physical150pending",
+    "Ordinaryappentry"
+  ],
+  "FullA66Acceptance": false
+}

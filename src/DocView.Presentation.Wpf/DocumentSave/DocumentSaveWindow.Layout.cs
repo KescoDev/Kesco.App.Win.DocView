@@ -17,17 +17,57 @@ internal sealed partial class DocumentSaveWindow
     /// <summary>Legacy left column: document type/name/number/date over the selectable person list.</summary>
     private void BuildRequisites(StackPanel left)
     {
-        var fields = new StackPanel { Margin = new Thickness(6) };
+        // These are client-DIP constraints from the actual default-font form, not window-chrome offsets.
+        var fields = new Grid { Margin = new Thickness(3, 2, 1, 0) };
+        fields.ColumnDefinitions.Add(new() { Width = new GridLength(70) });
+        fields.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        foreach (var height in new double[] { 34, 11, 18, 1, 20, 7, 20, 5, 18, 4, 22 })
+            fields.RowDefinitions.Add(new() { Height = new GridLength(height) });
+        type.MinWidth = 0; type.Height = 34; type.FontSize = FontSize;
+        chooseType.VerticalAlignment = VerticalAlignment.Top; chooseType.Height = 22;
+        chooseType.Margin = new Thickness(7, 0, 0, 0); chooseType.FontSize = FontSize;
+        back.MinWidth = 66; back.MinHeight = 22; back.VerticalAlignment = VerticalAlignment.Top;
         var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));
-        fields.Children.Add(Line("Тип:", typeLine)); fields.Children.Add(customName);
-        fields.Children.Add(Line("", name)); fields.Children.Add(Line("Номер:", number)); fields.Children.Add(Line("", noNumber)); fields.Children.Add(Line("Дата:", date));
-        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, MinHeight = 197 }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
+        PlaceRequisite(fields, "Тип:", typeLine, 0, 6, 0);
+        customName.FlowDirection = FlowDirection.RightToLeft; // source CheckAlign=MiddleRight
+        customName.Margin = new Thickness(22, 0, 0, 0);
+        Grid.SetRow(customName, 2); Grid.SetColumnSpan(customName, 2); fields.Children.Add(customName);
+        foreach (var text in new[] { name, number }) { text.MinHeight = 20; text.VerticalContentAlignment = VerticalAlignment.Center; }
+        PlaceRequisite(fields, null, name, 4);
+        PlaceRequisite(fields, "Номер:", number, 6, 3, 2);
+        PlaceRequisite(fields, null, noNumber, 8);
+        date.MinHeight = 0; date.Height = 22; date.FontSize = FontSize;
+        PlaceRequisite(fields, "Дата:", date, 10, 6, 2);
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, Padding = new Thickness(0), MinHeight = 186 }, HeaderedContentControl.HeaderProperty));
+        // Keep the genuine selected-person list/picker. Recent-person autocomplete and its
+        // separate FindAll/Remove controls require their own integration, not inert replicas.
+        choosePersons.MinHeight = choosePersons.Height = 22;
         var personPanel = new DockPanel(); DockPanel.SetDock(choosePersons, Dock.Bottom); personPanel.Children.Add(choosePersons); personPanel.Children.Add(people);
-        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица", Content = personPanel, Margin = new Thickness(0, 3, 0, 0) }, System.Windows.Controls.HeaderedContentControl.HeaderProperty));
+        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица-контрагенты", Content = personPanel, Padding = new Thickness(0), MinHeight = 125 }, HeaderedContentControl.HeaderProperty));
         Id(type, "Type"); Id(name, "Name"); Id(number, "Number"); Id(date, "Date"); Id(customName, "CustomName"); Id(noNumber, "NoNumber"); Id(back, "Back");
         back.Click += (_, _) => model.ReturnToRequisites();
     }
 
+    private static void PlaceRequisite(Grid fields, string? label, FrameworkElement value, int row, double captionTop = 0, double captionLeft = 0)
+    {
+        if (label is not null)
+        {
+            var caption = DialogCaptions.Text(label); caption.Margin = new Thickness(captionLeft, captionTop, 0, 0);
+            caption.VerticalAlignment = VerticalAlignment.Top; caption.Height = 18;
+            Grid.SetRow(caption, row); fields.Children.Add(caption); DialogCaptions.Associate(value, caption, label);
+        }
+        Grid.SetRow(value, row); Grid.SetColumn(value, 1); fields.Children.Add(value);
+    }
+
+    /// <summary>Uses documented DatePicker template parts; selection, text validation and calendar behavior stay native.</summary>
+    private void PresentBlankDateInput()
+    {
+        date.ApplyTemplate();
+        if (date.Template?.FindName("PART_TextBox", date) is not DatePickerTextBox text) return;
+        text.FontFamily = FontFamily; text.FontSize = FontSize; text.ApplyTemplate();
+        if (text.Template?.FindName("PART_Watermark", text) is FrameworkElement watermark)
+            watermark.Visibility = Visibility.Collapsed;
+    }
     /// <summary>Legacy expanded right groups and lower choices; unsupported fixture actions stay disabled.</summary>
     private void BuildArchiveOptions(StackPanel left, StackPanel right, IReadOnlyList<LookupEntry> storages)
     {
@@ -82,21 +122,30 @@ internal sealed partial class DocumentSaveWindow
         try
         {
             var ready = model.RequisitesAccepted;
-            Width = ready || model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? 735 : 358;
+            var expanded = ready || model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering;
+            SizeToContent = expanded ? SizeToContent.Height : SizeToContent.WidthAndHeight;
+            root.Width = expanded ? double.NaN : 297 + 4 + 18;
+            if (expanded) Width = 735;
+            body.ColumnDefinitions[0].Width = new GridLength(expanded ? 326 : 297);
+            body.Margin = expanded ? new Thickness(6, 6, 6, 0) : new Thickness(4, 0, 18, 0);
+            footer.Margin = expanded ? new Thickness(6) : new Thickness(4, 20, 10, 11);
             body.ColumnDefinitions[1].Width = ready ? new GridLength(371) : new GridLength(0);
             right.Visibility = options.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
             PreserveSelectedRows();
             type.SelectedValue = model.Input.Values.TypeId; name.Text = model.Input.Values.Name; number.Text = model.Input.Values.Number;
             customName.IsChecked = model.Input.UseCustomName; noNumber.IsChecked = model.Input.NoNumber;
             date.SelectedDate = model.Input.Values.Date?.ToDateTime(TimeOnly.MinValue);
+            if (IsLoaded) PresentBlankDateInput();
             foreach (var entry in people.Items.Cast<LookupEntry>())
             {
                 bool selected = model.Input.EditablePersonIds.Contains(entry.Id);
                 if (selected && !people.SelectedItems.Contains(entry)) people.SelectedItems.Add(entry);
                 else if (!selected && people.SelectedItems.Contains(entry)) people.SelectedItems.Remove(entry);
             }
-            type.IsEnabled = date.IsEnabled = people.IsEnabled = customName.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites;
+            type.IsEnabled = date.IsEnabled = people.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites;
+            customName.IsEnabled = model.CanEditRequisites && model.Input.Values.TypeId > 0 && model.TypeOptions?.HasCustomName == true;
             chooseType.IsEnabled = choosePersons.IsEnabled = model.CanEditRequisites;
+            chooseType.Visibility = directoryPicker is not null && !ready ? Visibility.Visible : Visibility.Collapsed;
             name.IsEnabled = model.CanEditRequisites && model.Input.UseCustomName && model.TypeOptions?.HasCustomName != false;
             number.IsEnabled = model.CanEditRequisites && !model.Input.NoNumber;
             back.Visibility = ready ? Visibility.Visible : Visibility.Collapsed; back.IsEnabled = model.CanEdit;
@@ -120,7 +169,7 @@ internal sealed partial class DocumentSaveWindow
             message.Visibility = model.PostSave?.Choices.CanChooseMessage == true ? Visibility.Visible : Visibility.Collapsed;
             status.Text = model.Status;
             recovery.Visibility = model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed;
-            accept.Content = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? "Закрыть" : "ОК";
+            accept.Content = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? "Закрыть" : "OK";
             accept.IsEnabled = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ||
                 (ready ? model.SaveCommand.CanExecute(null) && (original.IsChecked != true || model.OriginalStorageId is not null) : model.ReviewRequisitesCommand.CanExecute(null));
             if (ready && original.IsChecked == true && model.OriginalStorageId is null) status.Text = "Выберите хранилище оригинала.";

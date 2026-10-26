@@ -30,16 +30,18 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private readonly ListBox people;
     private readonly StackPanel right = new(), options = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap }, received = new();
-    private readonly Button accept = DialogCaptions.Static(new Button(){ Content = "ОК", MinWidth = 87 }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = "Изменить" }, ContentControl.ContentProperty);
+    private readonly Button accept = DialogCaptions.Static(new Button(){ Content = "OK", MinWidth = 80 }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = "Изменить" }, ContentControl.ContentProperty);
     private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = "Проверить результат" }, ContentControl.ContentProperty), pick = DialogCaptions.Static(new Button(){ Content = "Выбрать файл…" }, ContentControl.ContentProperty);
     private bool changing, closing, allowClose;
     private Task initialization = Task.CompletedTask;
     private Task? shutdown;
     private readonly Grid body;
+    private readonly DockPanel root;
+    private readonly DockPanel footer;
     private readonly PagedSaveDirectoryViewModel? directories;
     private readonly OwnedSaveDirectoryPicker? directoryPicker;
     private readonly CancellationTokenSource directoryLifetime = new();
-    private readonly Button chooseType = new() { Content = "…", MinWidth = 24 }, choosePersons = DialogCaptions.Static(new Button(){ Content = "Выбрать…" }, ContentControl.ContentProperty), chooseStorage = new() { Content = "…", MinWidth = 24 };
+    private readonly Button chooseType = DialogCaptions.Static(new Button() { Content = "Выбрать", MinWidth = 66, MinHeight = 22 }, ContentControl.ContentProperty), choosePersons = DialogCaptions.Static(new Button(){ Content = "Выбрать…" }, ContentControl.ContentProperty), chooseStorage = new() { Content = "…", MinWidth = 24 };
 
     /// <summary>Constructs visual sections only; directory display does not authorize writes or open selected files.</summary>
     internal DocumentSaveWindow(DocumentSaveViewModel model, ILoggerFactory logging,
@@ -52,14 +54,20 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         this.directories = directories; directoryPicker = directories is null ? null : new(this, directories, logger);
         if (model.IsSimulator == nativeDirectories) throw new ArgumentException("Directory provenance differs from save backend.", nameof(model));
         Title = "Сохранение документа в архив";         DesktopLanguagePresentation.Mark(this, Window.TitleProperty); ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Width = 358; SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; SizeToContent = SizeToContent.WidthAndHeight;
         LegacyParityVisuals.Dialog(this); AutomationProperties.SetAutomationId(this, "Save.New.Window");
-        var root = new DockPanel { Margin = new Thickness(6) }; Content = root;
-        var footer = new DockPanel { Margin = new Thickness(0, 6, 0, 0) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
+        root = new DockPanel(); Content = root;
+        footer = new DockPanel { Margin = new Thickness(4, 20, 10, 11) }; DockPanel.SetDock(footer, Dock.Bottom); root.Children.Add(footer);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
         DockPanel.SetDock(actions, Dock.Right); footer.Children.Add(actions);
-        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", MinWidth = 87 }, ContentControl.ContentProperty); cancel.Click += (_, _) => Close();
-        foreach (var button in new[] { recovery, accept, cancel }) { LegacyParityVisuals.ActionButton(button); button.Margin = new Thickness(5, 0, 0, 0); actions.Children.Add(button); }
+        var cancel = DialogCaptions.Static(new Button { Content = "Отмена", MinWidth = 79 }, ContentControl.ContentProperty); cancel.Click += (_, _) => Close();
+        foreach (var button in new[] { recovery, accept, cancel })
+        {
+            // Runtime footer classes differ from compact directory buttons and source Designer scaling.
+            button.MinHeight = 25; button.Padding = new Thickness(8, 3, 8, 3);
+            button.HorizontalContentAlignment = HorizontalAlignment.Center; button.VerticalContentAlignment = VerticalAlignment.Center;
+            button.Margin = new Thickness(button == accept ? 0 : 9, 0, 0, 0); actions.Children.Add(button);
+        }
         accept.Click += async (_, _) =>
         {
             if (model.State is DocumentSaveDialogState.Completed or DocumentSaveDialogState.Captured) { Close(); return; }
@@ -68,9 +76,9 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         };
         recovery.Command = model.RecoverCommand; footer.Children.Add(status);
         Id(accept, "Accept"); Id(cancel, "Cancel"); Id(recovery, "Recover"); Id(status, "Status");
-        body = new Grid(); body.ColumnDefinitions.Add(new() { Width = new GridLength(326) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); root.Children.Add(body);
+        body = new Grid { Margin = new Thickness(4, 0, 18, 0) }; body.ColumnDefinitions.Add(new() { Width = new GridLength(297) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(0) }); root.Children.Add(body);
         var left = new StackPanel(); body.Children.Add(left);
-        type = Choices(types); people = new ListBox { ItemsSource = persons, DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Multiple, MinHeight = 105, MaxHeight = 105 };
+        type = Choices(types); people = new ListBox { ItemsSource = persons, DisplayMemberPath = nameof(LookupEntry.Caption), SelectionMode = SelectionMode.Multiple, MinHeight = 84, MaxHeight = 84 };
         Virtualize(people); Id(people, "Persons");
         var personStyle = new Style(typeof(ListBoxItem));
         personStyle.Setters.Add(new Setter(AutomationProperties.NameProperty, new System.Windows.Data.Binding(nameof(LookupEntry.Caption))));
@@ -79,6 +87,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         Grid.SetColumn(right, 1); right.Margin = new Thickness(6, 0, 0, 0); body.Children.Add(right);
         WireInput(); model.PropertyChanged += ModelChanged;
         WireDirectories();
+        date.Loaded += (_, _) => PresentBlankDateInput();
         Closed += (_, _) => closed.TrySetResult();
         PreviewKeyDown += (_, args) => { if (args.Key == Key.Escape) { args.Handled = true; if (!DialogEscape.ClosePopup(this)) Close(); } };
         Render();
