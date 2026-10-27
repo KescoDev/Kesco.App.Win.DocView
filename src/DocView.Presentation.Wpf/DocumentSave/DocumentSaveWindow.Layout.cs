@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
@@ -37,12 +38,17 @@ internal sealed partial class DocumentSaveWindow
         PlaceRequisite(fields, "Номер:", number, 6, 3, 2);
         PlaceRequisite(fields, null, noNumber, 8);
         date.MinHeight = 0; date.Height = 22; date.FontSize = FontSize;
+        // The Calendar consumes Enter after its own selection processing; it must not invoke the owner's default save.
+        var calendarStyle = new Style(typeof(Calendar));
+        calendarStyle.Setters.Add(new EventSetter(Keyboard.KeyDownEvent, new KeyEventHandler((_, args) =>
+        {
+            if (args.Key != Key.Enter) return;
+            args.Handled = true; date.IsDropDownOpen = false; date.Focus();
+        })) { HandledEventsToo = true });
+        date.CalendarStyle = calendarStyle;
         PlaceRequisite(fields, "Дата:", date, 10, 6, 2);
         left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, Padding = new Thickness(0), MinHeight = 186 }, HeaderedContentControl.HeaderProperty));
-        // Keep the genuine selected-person list/picker. Recent-person autocomplete and its
-        // separate FindAll/Remove controls require their own integration, not inert replicas.
-        choosePersons.MinHeight = choosePersons.Height = 22;
-        var personPanel = new DockPanel(); DockPanel.SetDock(choosePersons, Dock.Bottom); personPanel.Children.Add(choosePersons); personPanel.Children.Add(people);
+        var personPanel = BuildPersons();
         left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица-контрагенты", Content = personPanel, Padding = new Thickness(0), MinHeight = 125 }, HeaderedContentControl.HeaderProperty));
         Id(type, "Type"); Id(name, "Name"); Id(number, "Number"); Id(date, "Date"); Id(customName, "CustomName"); Id(noNumber, "NoNumber"); Id(back, "Back");
         back.Click += (_, _) => model.ReturnToRequisites();
@@ -136,15 +142,10 @@ internal sealed partial class DocumentSaveWindow
             customName.IsChecked = model.Input.UseCustomName; noNumber.IsChecked = model.Input.NoNumber;
             date.SelectedDate = model.Input.Values.Date?.ToDateTime(TimeOnly.MinValue);
             if (IsLoaded) PresentBlankDateInput();
-            foreach (var entry in people.Items.Cast<LookupEntry>())
-            {
-                bool selected = model.Input.EditablePersonIds.Contains(entry.Id);
-                if (selected && !people.SelectedItems.Contains(entry)) people.SelectedItems.Add(entry);
-                else if (!selected && people.SelectedItems.Contains(entry)) people.SelectedItems.Remove(entry);
-            }
+            RenderPersons();
             type.IsEnabled = date.IsEnabled = people.IsEnabled = noNumber.IsEnabled = model.CanEditRequisites;
             customName.IsEnabled = model.CanEditRequisites && model.Input.Values.TypeId > 0 && model.TypeOptions?.HasCustomName == true;
-            chooseType.IsEnabled = choosePersons.IsEnabled = model.CanEditRequisites;
+            chooseType.IsEnabled = model.CanEditRequisites;
             chooseType.Visibility = directoryPicker is not null && !ready ? Visibility.Visible : Visibility.Collapsed;
             name.IsEnabled = model.CanEditRequisites && model.Input.UseCustomName && model.TypeOptions?.HasCustomName != false;
             number.IsEnabled = model.CanEditRequisites && !model.Input.NoNumber;

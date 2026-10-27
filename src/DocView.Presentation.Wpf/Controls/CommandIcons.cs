@@ -33,6 +33,7 @@ internal static class CommandIcons
         ["B15.Send"] = "action-email.png",
         ["DiskOutput.Save"] = "action-download.png",
         ["ArchiveOutput.Save"] = "action-download.png",
+        ["Output.AddFiles"] = "output-clip.png",
         ["Document.Refresh"] = "toolbar-01.png",
         ["Signatures.Remove"] = "signature-remove.png",
         ["Document.Properties"] = "toolbar-39.png",

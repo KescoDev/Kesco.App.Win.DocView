@@ -30,7 +30,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
     private readonly ListBox people;
     private readonly StackPanel right = new(), options = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap }, received = new();
-    private readonly Button accept = DialogCaptions.Static(new Button(){ Content = "OK", MinWidth = 80 }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = "Изменить" }, ContentControl.ContentProperty);
+    private readonly Button accept = DialogCaptions.Static(new Button(){ Content = "OK", MinWidth = 80, IsDefault = true }, ContentControl.ContentProperty), back = DialogCaptions.Static(new Button(){ Content = "Изменить" }, ContentControl.ContentProperty);
     private readonly Button recovery = DialogCaptions.Static(new Button(){ Content = "Проверить результат" }, ContentControl.ContentProperty), pick = DialogCaptions.Static(new Button(){ Content = "Выбрать файл…" }, ContentControl.ContentProperty);
     private bool changing, closing, allowClose;
     private Task initialization = Task.CompletedTask;
@@ -135,8 +135,6 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         void InputChanged()
         {
             if (changing || !model.CanEditRequisites) return;
-            var selected = people.SelectedItems.Cast<LookupEntry>().Select(x => x.Id).ToArray();
-            var ordered = model.Input.EditablePersonIds.Where(selected.Contains).Concat(selected.Where(x => !model.Input.EditablePersonIds.Contains(x))).ToImmutableArray();
             model.UpdateInput(model.Input with
             {
                 Values = model.Input.Values with
@@ -148,11 +146,11 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
                 },
                 UseCustomName = customName.IsChecked == true,
                 NoNumber = noNumber.IsChecked == true,
-                EditablePersonIds = ordered
+                EditablePersonIds = model.Input.EditablePersonIds
             });
         }
         type.SelectionChanged += async (_, _) => { if (changing) return; InputChanged(); await model.RefreshTypeCommand.ExecuteAsync(); };
-        people.SelectionChanged += (_, _) => InputChanged(); name.TextChanged += (_, _) => InputChanged(); number.TextChanged += (_, _) => InputChanged();
+        name.TextChanged += (_, _) => InputChanged(); number.TextChanged += (_, _) => InputChanged();
         date.SelectedDateChanged += (_, _) => InputChanged();
         customName.Checked += (_, _) => InputChanged(); customName.Unchecked += (_, _) => InputChanged();
         noNumber.Checked += (_, _) => InputChanged(); noNumber.Unchecked += (_, _) => InputChanged();

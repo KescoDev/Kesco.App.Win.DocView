@@ -18,7 +18,7 @@ internal sealed partial class DocumentSaveWindow
             var rows = await directories.ResolveSelectedAsync(capturedType, capturedPersons, directoryLifetime.Token);
             if (closing || model.Input.Values.TypeId != capturedType || !model.Input.EditablePersonIds.SequenceEqual(capturedPersons)) return;
             changing = true;
-            try { type.ItemsSource = rows.Types; people.ItemsSource = rows.Persons; }
+            try { type.ItemsSource = rows.Types; people.ItemsSource = rows.Persons; foreach (var row in rows.Persons) personCaptions[row.Id] = row; }
             finally { changing = false; }
             Render();
         }
@@ -50,13 +50,7 @@ internal sealed partial class DocumentSaveWindow
         };
         choosePersons.Click += async (_, _) =>
         {
-            if (closing || !model.CanEditRequisites || directoryPicker is null) return;
-            var selected = await directoryPicker.PersonsAsync(model.Input.EditablePersonIds);
-            if (selected is null || closing || !model.CanEditRequisites) return;
-            changing = true;
-            try { people.ItemsSource = selected; }
-            finally { changing = false; }
-            model.UpdateInput(model.Input with { EditablePersonIds = [.. selected.Select(row => row.Id)] });
+            await FindPersonsAsync();
         };
         chooseStorage.Click += async (_, _) =>
         {
@@ -78,8 +72,8 @@ internal sealed partial class DocumentSaveWindow
         if (typeId > 0 && !type.Items.Cast<LookupEntry>().Any(row => row.Id == typeId))
             type.ItemsSource = new[] { PagedSaveDirectoryViewModel.Unresolved(typeId) };
         var persons = people.Items.Cast<LookupEntry>().ToDictionary(row => row.Id);
-        if (!model.Input.EditablePersonIds.SequenceEqual(people.Items.Cast<LookupEntry>().Select(row => row.Id)))
-            people.ItemsSource = model.Input.EditablePersonIds.Select(id => persons.GetValueOrDefault(id) ?? PagedSaveDirectoryViewModel.Unresolved(id)).ToArray();
+        var displayedPersons = model.Input.EditablePersonIds.Select(id => personCaptions.GetValueOrDefault(id) ?? persons.GetValueOrDefault(id) ?? PagedSaveDirectoryViewModel.Unresolved(id)).ToArray();
+        if (!people.Items.Cast<LookupEntry>().SequenceEqual(displayedPersons)) people.ItemsSource = displayedPersons;
         if (model.OriginalStorageId is { } storageId && !storage.Items.Cast<LookupEntry>().Any(row => row.Id == storageId))
             storage.ItemsSource = new[] { PagedSaveDirectoryViewModel.Unresolved(storageId) };
     }

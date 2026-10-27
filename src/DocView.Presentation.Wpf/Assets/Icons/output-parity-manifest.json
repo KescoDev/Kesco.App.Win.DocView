@@ -1,0 +1,14 @@
+{
+  "status": "ORIGINAL_RESOURCE_PIXEL_PRESERVING_EXPORT",
+  "file": "output-clip.png",
+  "source": "Kesco.Lib.Win.Document/Resources/clip.bmp",
+  "resourceReference": "Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.resx:clip",
+  "sourceRoot": "C:/Dev/StandRecovery-2026-10-25/legacy-reference",
+  "sourceSha256": "9ABC9A2DA1E944C7A83A8F21A561F4888ECFAA838507D9B96B76FEFFE2C7CBC9",
+  "sha256": "324C34F0DBFB1E571A1F31A1655CA6660E406773F432A086330873E6A2CC673A",
+  "width": 16,
+  "height": 16,
+  "method": "System.Drawing.Bitmap.FromFile followed by ImageFormat.Png; no resize or color edits",
+  "validation": "All 256 decoded GetPixel.ToArgb values exactly match the original BMP",
+  "sourceBinaryEquivalence": "UNKNOWN; resource provenance does not establish restored source/binary equivalence"
+}

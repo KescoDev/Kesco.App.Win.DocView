@@ -12,6 +12,9 @@ public sealed class PagedSaveDirectoryViewModel(CatalogBrowser browser)
     /// <summary>Preserves every selected identity independently of the currently visible directory page.</summary>
     public LookupViewModel CreatePersonPicker(ImmutableArray<int> selected) =>
         new(browser, LookupKind.Person, string.Join(',', selected), LookupValueFormat.Ids, multiple: true);
+    /// <summary>Creates a bounded recent-person interaction; only explicit accepted choices write recent history.</summary>
+    public SearchPersonEditorViewModel CreatePersonEditor() =>
+        new(new SearchEditorOption(0, "ЛицаКонтрагенты", new Dictionary<string, string>(), false), browser);
     /// <summary>Creates the existing lazy storage tree, including original selected-ID route restoration.</summary>
     public StoragePickerViewModel CreateStoragePicker() => new(browser);
 

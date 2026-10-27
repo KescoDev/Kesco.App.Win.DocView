@@ -86,6 +86,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         options = new ListBox { BorderThickness = new Thickness(1), Background = InterfaceBrushes.Window };
         TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
+        if (LegacySearchVisuals.CheckBoxStyle(conditionRow: true) is { } conditionCheckStyle)
+            checkbox.SetValue(FrameworkElement.StyleProperty, conditionCheckStyle);
+        checkbox.SetValue(Control.BackgroundProperty, InterfaceBrushes.Window);
         checkbox.SetBinding(ContentControl.ContentProperty, new Binding(nameof(ConditionRow.Caption)));
         checkbox.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(ConditionRow.Caption)));
         checkbox.SetValue(ContentControl.ContentTemplateProperty, LegacyParityVisuals.WrappedCaption());
@@ -136,6 +139,8 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
         inFound = DialogCaptions.Static(new CheckBox { Content = "Искать в найденном", Width = 140, Height = 24 }, ContentControl.ContentProperty);
         addFound = DialogCaptions.Static(new CheckBox { Content = "Добавить к найденному", Width = 160, Height = 24 }, ContentControl.ContentProperty);
+        inFound.Style = addFound.Style = LegacySearchVisuals.CheckBoxStyle(conditionRow: false);
+        inFound.Background = addFound.Background = InterfaceBrushes.Control;
         Canvas.SetLeft(inFound, 8); Canvas.SetLeft(addFound, 176); modes.Children.Add(inFound); modes.Children.Add(addFound);
         if (reviewOnly || savedEdit) modes.Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(inFound, "Found.InFound"); AutomationProperties.SetAutomationId(addFound, "Found.AddFound");

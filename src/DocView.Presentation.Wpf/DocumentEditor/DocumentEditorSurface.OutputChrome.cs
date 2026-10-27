@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using DocView.Domain;
 using DocView.Presentation.Core;
 
@@ -8,10 +9,20 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentEditorSurface
 {
+    private Button? outputNameButton;
+    /// <summary>Connects the shared output chrome to its actual row without adding state to the editor graph.</summary>
+    internal void ConfigureOutputName(ImageOutputRow row, Func<Task> rename)
+    {
+        if (outputNameButton is null) return;
+        outputNameButton.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(row.AttachmentCaption)) { Source = row });
+        outputNameButton.Click += async (_, _) => await rename();
+    }
     /// <summary>Binds fresh shared chrome to this output owner; unavailable forms use the same layout without an editor.</summary>
     private void CreateOutputCopyChrome()
     {
         var chrome = new OutputEditorChrome(showThumbnails);
+        outputNameButton = chrome.Control<Button>("Editor.OutputName");
+        refreshers.Add(() => { outputNameButton.IsEnabled = !closing && editor.CanEdit; chrome.Control<Button>("Editor.Apply").Visibility = editor.CanEdit ? Visibility.Visible : Visibility.Collapsed; });
         SetDock(chrome.Output, Dock.Top); Children.Add(chrome.Output); SetDock(chrome.View, Dock.Top); Children.Add(chrome.View);
         void Choice<T>(string id, AsyncUiCommand command, Func<T?> current) where T : struct, Enum
         {
@@ -34,8 +45,8 @@ internal sealed partial class DocumentEditorSurface
         showThumbnails.Checked += ChangeVisibility; showThumbnails.Unchecked += ChangeVisibility;
         void ChangeVisibility(object sender, RoutedEventArgs args) { UpdateThumbnailVisibility(); Demand(); }
         Button("Editor.Previous", editor.NavigateCommand, EditorPageNavigation.Previous); Button("Editor.Next", editor.NavigateCommand, EditorPageNavigation.Next);
-        AddPageChoice(chrome.View, chrome.Control<ComboBox>("Editor.PageNumber"), chrome.Control<TextBlock>("Editor.PageTotal"));
-        AddScaleChoice(chrome.View, chrome.Control<ComboBox>("Editor.ZoomMode"));
+        AddPageChoice(chrome.Output, chrome.Control<ComboBox>("Editor.PageNumber"), chrome.Control<TextBlock>("Editor.PageTotal"));
+        AddScaleChoice(chrome.Output, chrome.Control<ComboBox>("Editor.ZoomMode"));
         Button("Editor.ZoomIn", editor.ZoomInCommand); Button("Editor.ZoomOut", editor.ZoomOutCommand);
         Button("Editor.RotateLeft", editor.RotateCounterclockwiseCommand); Button("Editor.RotateRight", editor.RotateClockwiseCommand);
         var fragment = chrome.Control<ToggleButton>("Editor.Fragment");

@@ -1,0 +1,87 @@
+{
+  "SchemaVersion": 1,
+  "Status": "SOURCE_FROZEN_PENDING_ROOT_BUILD_AND_ACTUAL_GUI",
+  "Utc": "2026-10-27T20:10:03.1808880Z",
+  "BaseHead": "298c9f2e278368d5ae923c6281255154f4dbdbd4",
+  "ProductFiles": [
+    {
+      "Path": "src/DocView.Presentation.Core/DocumentSave/PagedSaveDirectoryViewModel.cs",
+      "Sha256": "0D08B454B9CB1EF42EB46D3AA49BD502F6F5159CB3765D91CB3F63B46F91438E",
+      "Bytes": 2781
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+      "Sha256": "AFA103AAAAD548B15813BF68F36B4A7616799A258AD0132DCECB4AC848A431E4",
+      "Bytes": 11926
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+      "Sha256": "EDBF94868BEA16A379C2855989FDD9D8ED4546C26775E99EFCD822EE0D972A95",
+      "Bytes": 15894
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs",
+      "Sha256": "FA0FE919AF815D00BC7C1BBB4532C85BEF5ACF34A03C14E7E8DA9A10A0A3A9EF",
+      "Bytes": 4484
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs",
+      "Sha256": "D1DDCF0497E67F80D47BABAB29495A419D3001A9F455BC2A594665271877467A",
+      "Bytes": 2333
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Persons.cs",
+      "Sha256": "85EB27A14137F5667D3D6E282A48C059A5C5B1BF636E220F0BC86339E0D9A0DF",
+      "Bytes": 10733
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+      "Sha256": "0589B19CB3BB2C6D83D61748D9FAC22301EAC9AC670739D97AAF07F36CC963F6",
+      "Bytes": 30114
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+      "Sha256": "D47760DE9C8011E73767C02BB28BAA005B23810EBAD329221DBB3F34D24C4300",
+      "Bytes": 2951
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+      "Sha256": "015C211B6DC057E3DAED415F5A1FD979A76929146731D59A74B9A95E61CA701A",
+      "Bytes": 7718
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+      "Sha256": "5175B87F816DD24AE2A7FC58AC7C378996A16D91185EDDBDBCE0C83148DFC116",
+      "Bytes": 4235
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/CommandIcons.cs",
+      "Sha256": "C58924F226E98C23AACC8339199505B581776141BA673D4DCA04C6421E49DC65",
+      "Bytes": 11622
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Assets/Icons/output-clip.png",
+      "Sha256": "324C34F0DBFB1E571A1F31A1655CA6660E406773F432A086330873E6A2CC673A",
+      "Bytes": 587
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Assets/Icons/output-parity-manifest.json",
+      "Sha256": "6C758D77D022BAB2079820BC994701C5B9A4B10CCB815B83CA505F0837237CD7",
+      "Bytes": 813
+    },
+    {
+      "Path": "tools/validation/visual-parity/FixtureHost/ArchiveInitialFixture.cs",
+      "Sha256": "B2406A8B6A255E91A0C41AB4AEA66F2205A24BB9DFAC59FF9D8CC6D8E51CB9ED",
+      "Bytes": 13974
+    }
+  ],
+  "GuiExecuted": false,
+  "SqlExecuted": false,
+  "ProtectedHostReadOrHashed": false,
+  "LegacySourceBinaryEquivalence": "UNKNOWN",
+  "VisualAcceptance": "NOT_RUN",
+  "BehaviorAcceptance": "NOT_RUN",
+  "Build": "ROOT_COORDINATED_SLOT_PENDING",
+  "Effects": "Original clip resource decoded/exported; all256 RGBA values checked equal; no GUI/SQL/native/network/rights operations",
+  "LegacyEmail": "Existing legacy-email-initial-startup-assessment.json remains applicable: constructor requires genuine LDAP/Autodiscover/EWS identity; no supported test/offline configuration gate established by inspected source. No network execution."
+}

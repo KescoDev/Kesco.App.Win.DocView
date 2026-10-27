@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Documents;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Presentation.Core;
@@ -53,26 +54,41 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             finally { await decision.CloseOwnedAsync(); }
         };
         Title = "Отправка файлов";
-        Width = 800; Height = 600; MinWidth = 650; MinHeight = 450; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Width = 800; Height = 600; MinWidth = 300; MinHeight = 300; ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         AutomationProperties.SetAutomationId(this, model.Mode == OutputTransport.Email ? "B15.Compose" : "ArchiveOutput.Window");
-        var root = new DockPanel { Margin = new Thickness(4) }; Content = root;
-        var tools = new ToolBar { Padding = new Thickness(0), BorderThickness = new Thickness(0) };
-        tools.Items.Add(Action("Добавить документы…", "Output.AddDocuments", AddDocumentAsync));
-        if (model.Mode == OutputTransport.Email || model.AllowLocalFiles)
-            tools.Items.Add(Action("Добавить файлы…", "Output.AddFiles", AddFileAsync));
+        var root = new DockPanel(); Content = root;
+        var tools = new DockPanel { Height = 31, LastChildFill = false };
+        var help = Action("?", "Output.Help", () => { MessageBox.Show(this, "Выберите документы в списке слева. Изображения можно изменить на вкладке «Редактирование». Для отправки или выгрузки откройте вторую вкладку. Щелчок по вложению возвращает его в редактор.", "Отправка файлов", MessageBoxButton.OK, MessageBoxImage.Information); return Task.CompletedTask; });
+        help.Width = 21; help.Height = 21; help.MinWidth = help.MinHeight = 0; help.Padding = new Thickness(0); help.Margin = new Thickness(0, 3, 8, 0); help.VerticalAlignment = VerticalAlignment.Top;
+        DockPanel.SetDock(help, Dock.Right); tools.Children.Add(help);
+        var add = Action("Добавить документы", "Output.AddDocuments", AddDocumentAsync);
+        add.Width = 135; add.Height = 21; add.MinWidth = add.MinHeight = 0; add.Padding = new Thickness(2, 0, 2, 0); add.Margin = new Thickness(3, 3, 4, 0); add.VerticalAlignment = VerticalAlignment.Top; tools.Children.Add(add);
+        if (model.Mode == OutputTransport.Email)
+        {
+            var local = Action("Добавить файлы…", "Output.AddFiles", AddFileAsync);
+            local.Content = CommandIcons.Content("Output.AddFiles", "Добавить файлы…", true); local.ToolTip = "Добавить файлы с компьютера";
+            local.Width = local.Height = 21; local.MinWidth = local.MinHeight = 0; local.Padding = new Thickness(1); local.Margin = new Thickness(0, 3, 4, 0); local.VerticalAlignment = VerticalAlignment.Top;
+            tools.Children.Add(local);
+        }
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         receipts.ItemsSource = model.Receipts; receipts.Visibility = Visibility.Collapsed; DockPanel.SetDock(receipts, Dock.Bottom); root.Children.Add(receipts);
-        body.ColumnDefinitions.Add(new() { Width = new GridLength(250), MinWidth = 75 });
-        body.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 350 });
+        body.ColumnDefinitions.Add(new() { Width = new GridLength(254), MinWidth = 75 });
+        body.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 75 });
         AutomationProperties.SetAutomationId(tree, "Output.Images"); tree.SelectedItemChanged += (_, _) =>
         { if (!changing && tree.SelectedItem is TreeViewItem { Tag: ImageOutputRow row }) { model.Selected = row; ShowImage(row); } };
-        body.Children.Add(tree);
+        var selection = new DockPanel { Margin = new Thickness(6, 0, 4, 6) };
+        var treeCaption = new TextBlock { Text = "Список документов", Height = 25, Padding = new Thickness(4, 4, 0, 0) }; DockPanel.SetDock(treeCaption, Dock.Top); selection.Children.Add(treeCaption); selection.Children.Add(tree); body.Children.Add(selection);
+        if (model.Mode != OutputTransport.Email && model.AllowLocalFiles)
+        {
+            var menu = new ContextMenu(); var local = new MenuItem { Header = "Добавить файлы…" }; local.Click += async (_, _) => await RunViewActionAsync(AddFileAsync); menu.Items.Add(local); tree.ContextMenu = menu;
+        }
         var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };
-        Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); body.Children.Add(tabs); root.Children.Add(body);
+        Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); tabs.Margin = new Thickness(0, 0, 5, 5); body.Children.Add(tabs); root.Children.Add(body);
         AutomationProperties.SetAutomationId(tabs, "Output.Tabs");
         var editTab = new TabItem { Header = "Редактирование", Content = editorBody }; tabs.Items.Add(editTab);
-        var options = new DockPanel { Margin = new Thickness(3) }; imageOptions = options; DockPanel.SetDock(options, Dock.Top); editorBody.Children.Add(options);
+        var options = new DockPanel { Margin = new Thickness(3), Width = 360 }; imageOptions = options;
+        var imageMenu = new ContextMenu(); var properties = new MenuItem { Header = "Параметры изображения", StaysOpenOnClick = true }; properties.Items.Add(new MenuItem { Header = options, StaysOpenOnClick = true }); imageMenu.Items.Add(properties); editorHost.ContextMenu = imageMenu;
         var parameters = new StackPanel { Orientation = Orientation.Horizontal };
         parameters.Children.Add(Action("Применить к выбранным", "Output.ApplySelectedImages", () => ApplyParametersAsync(false)));
         parameters.Children.Add(Action("Применить ко всем", "Output.ApplyAllImages", () => ApplyParametersAsync(true)));
@@ -89,16 +105,17 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         AutomationProperties.SetAutomationId(pages, "Output.Pages"); pages.ToolTip = "Диапазон: 2-4. Список: 1,3,5."; range.Children.Add(pages);
         pages.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Pages = pages.Text; };
         editorBody.Children.Add(editorHost);
-        editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable("Выберите изображение.");
+        editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable("");
         var transport = new DockPanel();
         var commands = new StackPanel { Orientation = Orientation.Horizontal };
         execute = Action(model.Mode == OutputTransport.Email ? "Отправить" : "Выгрузить", model.Mode == OutputTransport.Email ? "B15.Send" : "ArchiveOutput.Save", model.ExecuteAsync);
-        commands.Children.Add(execute); commands.Children.Add(Action("Отмена", "Output.Cancel", () => { if (model.IsBusy) model.Cancel(); else Close(); return Task.CompletedTask; }));
+        execute.MinWidth = 0; execute.MinHeight = 0; execute.Height = 24; execute.Padding = new Thickness(5, 0, 8, 0); execute.Margin = new Thickness(4);
+        commands.Children.Add(execute);
         checkSend = Action("Проверить отправку", "B15.Reconcile", model.CheckSendAsync); checkSend.Visibility = Visibility.Collapsed; commands.Children.Add(checkSend);
         DockPanel.SetDock(commands, Dock.Top); transport.Children.Add(commands);
         if (model.Mode == OutputTransport.Email) BuildMail(transport); else BuildDisk(transport);
         tabs.Items.Add(new TabItem { Header = model.Mode == OutputTransport.Email ? "Отправка" : "Выгрузка", Content = transport });
-        tabs.SelectedIndex = 1;
+        tabs.SelectedIndex = 0;
         files.SelectionChanged += (_, _) => { if (!changing && files.SelectedItem is ImageOutputRow row) { model.Selected = row; ShowImage(row); } };
         model.PropertyChanged += Changed; model.Items.CollectionChanged += (_, _) => RebuildTree();
         Loaded += async (_, _) => { await model.InitializeAsync(); RebuildTree(); UpdateState(); };
@@ -118,7 +135,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         {
             try { await action(); UpdateState(); completion.TrySetResult(); }
             catch (OperationCanceledException) { completion.TrySetResult(); }
-            catch (Exception) { status.Text = "Действие не завершено. Проверьте выбранные параметры."; completion.TrySetResult(); }
+            catch (Exception) { status.Text = "Действие не завершено. Проверьте выбранные параметры."; status.Visibility = Visibility.Visible; completion.TrySetResult(); }
             finally { viewActions.Remove(completion.Task); }
         }
     }
@@ -138,16 +155,30 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     }
     private void BuildDisk(DockPanel transport)
     {
-        var header = new StackPanel(); DockPanel.SetDock(header, Dock.Top); transport.Children.Add(header);
+        var header = new Grid(); DockPanel.SetDock(header, Dock.Top); transport.Children.Add(header);
         transportInputs.Add(header);
-        var directory = new TextBox { Margin = new Thickness(3) }; directory.SetBinding(TextBox.TextProperty, Edit(nameof(model.Directory), model));
+        header.ColumnDefinitions.Add(new() { Width = new GridLength(100) }); header.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        header.RowDefinitions.Add(new() { Height = new GridLength(27) }); header.RowDefinitions.Add(new() { Height = new GridLength(27) });
+        var directory = new TextBox { Height = 23, Margin = new Thickness(0, 0, 0, 4), VerticalContentAlignment = VerticalAlignment.Center }; directory.SetBinding(TextBox.TextProperty, Edit(nameof(model.Directory), model));
         AutomationProperties.SetAutomationId(directory, "ArchiveOutput.Directory");
-        header.Children.Add(FeatureUi.Row("Путь…", FilesystemPathField.WithFolderPicker(this, directory, "ArchiveOutput.BrowseDirectory")));
-        var reason = new TextBox { Margin = new Thickness(3) }; reason.SetBinding(TextBox.TextProperty, Edit(nameof(model.Reason), model));
-        AutomationProperties.SetAutomationId(reason, "ArchiveOutput.Reason"); header.Children.Add(FeatureUi.Row("Причина:", reason));
-        var overwrite = new CheckBox { Content = "Заменять существующие файлы", Margin = new Thickness(4) };
-        overwrite.SetBinding(CheckBox.IsCheckedProperty, Edit(nameof(model.OverwriteFiles), model)); AutomationProperties.SetAutomationId(overwrite, "Output.OverwriteFiles"); header.Children.Add(overwrite);
-        AddAttachmentList(transport);
+        var path = new Hyperlink(new Run("Путь...")); var label = new TextBlock { Margin = new Thickness(2, 4, 0, 0) }; label.Inlines.Add(path); header.Children.Add(label);
+        AutomationProperties.SetAutomationId(label, "ArchiveOutput.BrowseDirectory");
+        path.Click += (_, _) => ChooseDirectory(directory);
+        directory.PreviewKeyDown += (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; ChooseDirectory(directory); } };
+        Grid.SetColumn(directory, 1); header.Children.Add(directory);
+        var reason = new TextBox { Height = 23, Margin = new Thickness(0, 0, 0, 4), VerticalContentAlignment = VerticalAlignment.Center }; reason.SetBinding(TextBox.TextProperty, Edit(nameof(model.Reason), model));
+        AutomationProperties.SetAutomationId(reason, "ArchiveOutput.Reason");
+        var reasonCaption = new TextBlock { Text = "Причина:", Margin = new Thickness(2, 2, 0, 0) }; Grid.SetRow(reasonCaption, 1); header.Children.Add(reasonCaption);
+        Grid.SetRow(reason, 1); Grid.SetColumn(reason, 1); header.Children.Add(reason);
+        var attachments = new DockPanel(); transport.Children.Add(attachments);
+        AddAttachmentList(attachments);
+    }
+    private void ChooseDirectory(TextBox directory)
+    {
+        if (!model.CanEdit || closing) return;
+        try { var selected = CancellableEditorFilePicker.SelectFolder(this, lifetime.Token, directory.Text); if (selected is not null && model.CanEdit) directory.SetCurrentValue(TextBox.TextProperty, selected); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception) { status.Text = "Не удалось открыть выбор папки. Путь можно ввести вручную."; status.Visibility = Visibility.Visible; }
     }
     private void BuildMail(DockPanel transport)
     {
@@ -156,21 +187,22 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         transportInputs.Add(header);
         if (mail.Senders.Length > 1)
         {
-            var sender = new ComboBox { ItemsSource = mail.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Margin = new Thickness(3) };
+            var sender = new ComboBox { ItemsSource = mail.Senders, DisplayMemberPath = nameof(MailRecipient.Address), Height = 23, Margin = new Thickness(0, 0, 0, 4) };
             sender.SetBinding(ComboBox.SelectedItemProperty, Edit(nameof(mail.Sender), mail)); AutomationProperties.SetAutomationId(sender, "B15.From");
-            header.Children.Add(FeatureUi.Row("От:", sender));
+            header.Children.Add(TransportRow("От:", sender));
         }
-        var recipients = new DockPanel();
-        var choose = Action("Кому…", "B15.ChooseRecipient", async () =>
+        var choose = new Hyperlink(new Run("Кому..."));
+        choose.Click += async (_, _) => await RunViewActionAsync(async () =>
         {
             if (ChooseRecipient is null) return;
             var chosen = await ChooseRecipient(this, lifetime.Token); if (chosen is not null) mail.AddRecipient(chosen);
-        }); DockPanel.SetDock(choose, Dock.Right); recipients.Children.Add(choose);
-        var to = new TextBox { Margin = new Thickness(3) }; to.SetBinding(TextBox.TextProperty, Edit(nameof(mail.To), mail)); AutomationProperties.SetAutomationId(to, "B15.To"); recipients.Children.Add(to);
-        header.Children.Add(FeatureUi.Row("Кому:", recipients));
-        var subject = new TextBox { Margin = new Thickness(3) }; subject.SetBinding(TextBox.TextProperty, Edit(nameof(mail.Subject), mail)); AutomationProperties.SetAutomationId(subject, "B15.Subject");
-        header.Children.Add(FeatureUi.Row("Тема:", subject));
-        var attachments = new DockPanel { Height = 115 }; DockPanel.SetDock(attachments, Dock.Top); transport.Children.Add(attachments); AddAttachmentList(attachments);
+        });
+        var recipientCaption = new TextBlock { Width = 100, Padding = new Thickness(2, 4, 0, 0) }; recipientCaption.Inlines.Add(choose); AutomationProperties.SetAutomationId(recipientCaption, "B15.ChooseRecipient");
+        var to = new TextBox { Height = 23, Margin = new Thickness(0, 0, 0, 4), VerticalContentAlignment = VerticalAlignment.Center }; to.SetBinding(TextBox.TextProperty, Edit(nameof(mail.To), mail)); AutomationProperties.SetAutomationId(to, "B15.To");
+        var recipients = new DockPanel(); DockPanel.SetDock(recipientCaption, Dock.Left); recipients.Children.Add(recipientCaption); recipients.Children.Add(to); header.Children.Add(recipients);
+        var subject = new TextBox { Height = 23, Margin = new Thickness(0, 0, 0, 4), VerticalContentAlignment = VerticalAlignment.Center }; subject.SetBinding(TextBox.TextProperty, Edit(nameof(mail.Subject), mail)); AutomationProperties.SetAutomationId(subject, "B15.Subject");
+        header.Children.Add(TransportRow("Тема:", subject));
+        var attachments = new DockPanel { MaxHeight = 115, MinHeight = 27 }; DockPanel.SetDock(attachments, Dock.Top); transport.Children.Add(attachments); AddAttachmentList(attachments);
         if (mail.ResponseContext is { Forward: true } response && !response.OriginalAttachments.IsEmpty)
         {
             var inherited = new ListBox { ItemsSource = response.OriginalAttachments, DisplayMemberPath = nameof(MailMessageAttachment.Name), MaxHeight = 70 };
@@ -178,10 +210,15 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         }
         var bodyEditor = new MailRichTextEditor(mail.HtmlBody, html => mail.HtmlBody = html, mail.InlineResources); transportInputs.Add(bodyEditor); transport.Children.Add(bodyEditor);
     }
+    private static FrameworkElement TransportRow(string caption, FrameworkElement input)
+    {
+        var row = new DockPanel(); var label = new TextBlock { Text = caption, Width = 100, Padding = new Thickness(2, 4, 0, 0) }; DockPanel.SetDock(label, Dock.Left); row.Children.Add(label); row.Children.Add(input); return row;
+    }
     private void AddAttachmentList(DockPanel parent)
     {
-        var caption = new TextBlock { Text = model.Mode == OutputTransport.Email ? "Вложения:" : "Файлы:", Margin = new Thickness(4) };
-        DockPanel.SetDock(caption, Dock.Top); parent.Children.Add(caption);
+        var caption = new TextBlock { Text = model.Mode == OutputTransport.Email ? "Вложения:" : "Файлы:", Width = 100, Margin = new Thickness(2, 2, 0, 0) };
+        DockPanel.SetDock(caption, Dock.Left); parent.Children.Add(caption);
+        files.Background = System.Windows.Media.Brushes.Transparent; files.BorderThickness = new Thickness(0);
         files.DisplayMemberPath = nameof(ImageOutputRow.AttachmentCaption); AutomationProperties.SetAutomationId(files, "Output.Attachments"); parent.Children.Add(files);
         files.AllowDrop = true;
         Point start = default; ImageOutputRow? dragged = null, pressed = null; bool dragGesture = false;
@@ -239,6 +276,17 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         var path = CancellableEditorFilePicker.Select(this, lifetime.Token, "Добавить файлы"); if (path is null) return;
         using var registered = RegisterFile(path); await model.AddFileAsync(registered.Selection, System.IO.Path.GetFileName(path), OutputLocalProvenance.FreeFile);
     }
+    private Task RenameOutputAsync(ImageOutputRow row) => RunViewActionAsync(async () =>
+    {
+        if (!model.CanEdit || !model.Items.Contains(row)) return;
+        var dialog = new OutputNameWindow(row.Name, row.Source.Initial.Name.AutomaticBaseName) { Owner = this };
+        try
+        {
+            var result = dialog.PickAsync(); await OwnedWindowRequest.ObserveAsync(dialog, result, lifetime.Token);
+            if (await result is { } selected && !closing && model.CanEdit && model.Items.Contains(row)) row.Name = selected;
+        }
+        finally { await dialog.CloseOwnedAsync(); }
+    });
     private void RebuildTree()
     {
         bool restoreFocus = tree.IsKeyboardFocusWithin;
@@ -275,7 +323,16 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     }
     private void RefreshFiles()
     { changing = true; files.ItemsSource = model.Items.Where(x => x.Included).ToArray(); files.SelectedItem = null; changing = false; }
-    private void RowChanged(object? sender, PropertyChangedEventArgs args) { RefreshFiles(); UpdateState(); }
+    private void RowChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (ReferenceEquals(sender, model.Selected) && model.Selected is { } row && name.Text != row.Name)
+        {
+            bool previous = changing; changing = true;
+            try { name.Text = row.Name; }
+            finally { changing = previous; }
+        }
+        RefreshFiles(); UpdateState();
+    }
     private void ShowImage(ImageOutputRow row)
     {
         changing = true;
@@ -286,6 +343,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             if (!imageSurfaces.TryGetValue(row, out var surface))
             {
                 surface = new DocumentEditorSurface(row.Editor, logging, outputCopy: true); imageSurfaces.Add(row, surface); surfaces.Add(surface);
+                surface.ConfigureOutputName(row, () => RenameOutputAsync(row));
             }
             editorHost.Content = surface;
         }
@@ -294,7 +352,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     private void Changed(object? sender, PropertyChangedEventArgs args) => UpdateState();
     private void UpdateState()
     {
-        status.Text = model.Status; tree.IsEnabled = editorBody.IsEnabled = model.CanEdit;
+        status.Text = model.Status; status.Visibility = string.IsNullOrEmpty(status.Text) ? Visibility.Collapsed : Visibility.Visible; tree.IsEnabled = editorBody.IsEnabled = model.CanEdit;
         imageOptions.IsEnabled = model.CanEdit && model.Selected?.Editor is not null;
         files.IsEnabled = model.CanEdit; foreach (var input in transportInputs) input.IsEnabled = model.CanEdit;
         checkSend.Visibility = model.Mail?.Receipt?.State == DeliveryState.Unknown ? Visibility.Visible : Visibility.Collapsed;
@@ -323,6 +381,6 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             await model.DisposeAsync(); model.PropertyChanged -= Changed; allowClose = true;
             await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
         }
-        catch { status.Text = "Освобождение ресурсов не завершено. Повторите закрытие."; closing = false; IsEnabled = true; }
+        catch { status.Text = "Освобождение ресурсов не завершено. Повторите закрытие."; status.Visibility = Visibility.Visible; closing = false; IsEnabled = true; }
     }
 }
