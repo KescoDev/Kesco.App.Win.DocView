@@ -1,0 +1,91 @@
+{
+  "Task": "R66-C01",
+  "Passed": true,
+  "Failure": null,
+  "Cases": [
+    {
+      "Case": "Hint_DelayedHistoryFastOK",
+      "Passed": true,
+      "ReviewIds": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "HistoryIds": [
+        2
+      ]
+    },
+    {
+      "Case": "SingleFind_DelayedHistoryFastOK",
+      "Passed": true,
+      "ReviewIds": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "HistoryIds": [
+        2
+      ]
+    },
+    {
+      "Case": "ChooserAcceptanceStage_DelayedHistoryFastOK",
+      "Passed": true,
+      "ReviewIds": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "HistoryIds": [
+        2
+      ]
+    },
+    {
+      "Case": "HistoryFailureRetainsChoice",
+      "Passed": true,
+      "HistoryCalls": 1
+    },
+    {
+      "Case": "ReusedConsumerPublicationBeforeHistory",
+      "Passed": true
+    },
+    {
+      "Case": "DuplicateHistoryAndStableOrder",
+      "Passed": true
+    },
+    {
+      "Case": "ChooserCancelReleasesPublicationGate",
+      "Passed": true
+    },
+    {
+      "Case": "OwnerCloseBeforeAcceptanceNoLatePublication",
+      "Passed": true
+    },
+    {
+      "Case": "OwnerCloseDuringHistoryDrainsWithoutLatePublication",
+      "Passed": true
+    }
+  ],
+  "ProductAssemblySha256": "E8E9B315F03D935320FBFEFD19EE5DC5689F9B32341D1231E504670FA1A62CD7",
+  "HelperAssemblySha256": "0C30E9BCBCB7ED6C9A924122D830CD29A897348DF8DCA495D1D3540894AB6FD8",
+  "Backend": "Native",
+  "SqlCalls": 0,
+  "ActualWrites": 0,
+  "WindowShown": false,
+  "DesktopInputUsed": false,
+  "Coverage": "Actual DocumentSaveWindow/Save VM/Core person VM; actual hint/Find/accept Click handlers. Chooser case supplies its returned rows to the actual common acceptance stage under the real intent gate; child GUI/focus remains a separate root check."
+}

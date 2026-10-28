@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-27",
+  "scope": "Search QA only; genuine child and local validation, saved-edit source/metadata plan",
+  "status": "CHILD_HELPER_COMPILED_PENDING_ROOT_GUI",
+  "productChanged": false,
+  "guiExecuted": false,
+  "buildExecuted": true,
+  "sqlExecuted": false,
+  "actualWrites": 0,
+  "protectedFileAccess": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "child": {
+    "productView": "DocView.Presentation.Wpf.SearchDocumentIdsWindow",
+    "model": "DocView.Presentation.Core.SearchIdListDraft",
+    "productionFactory": "SourceSearchEditorFactory.EditAsync: КодДокументаSearchForm branch creates SearchDocumentIdsWindow(value), sets Owner and invokes EditAsync.",
+    "fixtureComposition": "Same actual product class/constructor, same value attribute and EditAsync, supplied to actual SourceSearchWindow criterion-edit delegate. Other criterion families return Cancel. No catalog/document/search provider is supplied to the child.",
+    "environment": "DOCVIEW_QA_SEARCH_CHILD=CancelOnly|DocumentCode; default CancelOnly",
+    "rootSharedHandoff": "Shared Program.cs must pass output to CreateSearchInitialFixture(assembly, output), then await searchFixture.DrainObservationsAsync() after CloseOwnedAsync and before final closed.json/app.Shutdown. Only root edits that shared file.",
+    "state": "Use existing Filled or LongTitle authored state; click the actual КодДокумента summary link. Parent retains its real SearchCriterionEditSession and apply/Cancel behavior.",
+    "readiness": "ContentRendered writes search-child-NNN/ready.json; original XML, actual parent XML, owner/child handles and actual product control facts are captured.",
+    "validation": "Root enters 0 through real input and activates Add or OK. SearchIdListDraft.ValidPending throws ArgumentException and the existing SearchDocumentIdsWindow.Apply handler renders the error. Helper only observes TextBlock.Text changes.",
+    "validationEvidence": "DependencyPropertyDescriptor observes the actual error text, writing validation-NNN.json. Subscription is removed in finally; it never assigns an error label.",
+    "completion": "Closed-event and delegate-return receipts are separate. XmlAtDelegateReturn is before the parent receives/applies the returned patch; no accepted XML assertion is made there. A queued ContextIdle observation waits for the actual controller to become nonbusy (10 second bound), then records parent-after-continuation XML/focus, or parent-still-busy. Cancel compares the exact original XML immediately. Observation task is drained on shutdown, and the next child awaits the prior observation.",
+    "remaining": "Actual GUI tests must establish Cancel/OK/focus behavior and error appearance; source-only receipts are not PASS."
+  },
+  "legacyChild": {
+    "productView": "Kesco.Lib.Win.Document.Search.Dialogs.КодДокументаSearchForm",
+    "publicConstruction": "SearchOptionsDialog.EditNodeWithForm creates the genuine child, assigns public elOption and option, derives title from real metadata, registers completion and calls OpenFormAsPseudoModalDialog.",
+    "networkFreePath": "Constructor/resx, BaseSearchForm Load -> FillForm, regex filtering and ListView population only. Supplied code formatting returns its input key. Valid Add/Delete/Cancel are local control/XML work.",
+    "publicFields": "BaseSearchForm.elOption and option are public. No constructor bypass, forced private ID, replacement resources or rewritten source is justified.",
+    "errorCaution": "Invalid Add calls ErrorShower; invalid OK closes through Base_Closing catch, which calls Data.Env.WriteToLog before ErrorShower. Existing FirstChance gate cannot be disabled to make this path pass. Error-display/logging safety needs a separate narrow audit before a legacy error run.",
+    "execution": "NOT_RUN. Existing helper must not silently expand its old no-editor invocation contract; root must explicitly coordinate the audited document-code child path."
+  },
+  "savedEdit": {
+    "wpfMemoryProposal": "Use one explicitly authored in-memory SavedQuerySnapshot with a private fixture identity and fixed XML. Feed it through ISavedQueryStore.ReadAsync -> SavedQueryService.ReadAsync -> actual controller.OpenSavedAsync, then actual SourceSearchWindow(savedEdit:true). All Save/Delete/Search ports remain denied; record the snapshot as synthetic memory metadata, never as a real legacy identity.",
+    "proposalOnly": true,
+    "legacyConstructor": "SearchOptionsDialog(int id>0) -> LoadXML(id): QueryData.GetRow(id)[XML], RepairOldSearchOptions.Repair, then QueryData.GetRow(id)[Name]. Actual saved-edit source uses real positive identity and reads, not id0/string-constructor emulation.",
+    "readOnlyMetadataPlan": [
+      "Root verifies the already authorized dedicated test SQL target and current operator; no production or protected host access.",
+      "Locate an existing own marked A66 saved-query fixture by exact marker and authorized identity. Return only the one query ID, owner evidence, name and bounded XML; no query execution.",
+      "Use the current-operator predicate from SqlSavedQueryStore.ReadAsync against dbo.vwЗапросы, preserving SID-derived employee restriction. Record real ID/name/XML hash and source target receipt.",
+      "Reject absence, ambiguity, foreign ownership, unsafe XML or source-target uncertainty. Do not INSERT, UPDATE, repair permissions, call discovery writes or fabricate an identity.",
+      "Only after that metadata gate, coordinate a genuine legacy positive-ID constructor with explicitly reviewed safe configuration/profile/failure boundaries. Cancel only; do not execute Save/Search.",
+      "Compare WPF memory snapshot populated from that exact authorized read with the genuine legacy saved-edit view. Memory-only coverage remains distinct from legacy baseline and native acceptance."
+    ],
+    "currentGate": "OPEN: no existing own marked query identity/metadata read is provided or performed by this task."
+  },
+  "remainingMatrix": [
+    "Root compile-only Native helper build and source/helper binary pins.",
+    "Actual owned child empty/filled/invalid code, checked/disabled, Cancel unchanged XML, OK applied patch, and owner focus.",
+    "Physical 100/150 and ordinary/minimum/wide parent view captures remain independent acceptance requirements.",
+    "Genuine legacy child and error callgraph/failure-boundary audit before invocation.",
+    "Saved-edit memory proposal and real own marked legacy saved-query metadata remain separately OPEN.",
+    "Normal application entry, state transitions and all pilot residual pixels cannot be closed from this child fixture."
+  ],
+  "sourcePins": [
+    {
+      "path": "tools/validation/visual-parity/FixtureHost/SearchInitialFixture.cs",
+      "sha256": "20F812341E1537899E067B805CF30B1F0D21B8C0AF7F162819480433B37A96A2"
+    },
+    {
+      "path": "tools/validation/visual-parity/FixtureHost/SearchCriterionFixture.cs",
+      "sha256": "664D9E665B217AC45F7E55620DCAF07950DB0B684250F21618E20979DB05E017"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SourceSearchEditorFactory.cs",
+      "sha256": "9B0C5EACD728E324CD6A0EC4C70D6B165F91FCE352676051AD93B2477EC18470"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
+      "sha256": "7F43D07FF02ACB27A7E98174A927229F35ED67A7B978980D5C7E26C7C7473D20"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs",
+      "sha256": "A53612B5063B7435D22AAA44914D73AA9BD5487C1928E6E012A347EFEFF845C5"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/FoundSearchViewModel/FoundSearchViewModel.SavedQueries.cs",
+      "sha256": "C37154FFEC2279763FF5D403B7D2B612A37889D57036B6FD385824B8B07FBC0E"
+    },
+    {
+      "path": "src/DocView.Persistence.SqlServer/Search/SqlSavedQueryStore.cs",
+      "sha256": "2670577BA3F9F46F22B9F93C6D9D9E831849C3CB1146132A06588510CCA94B7A"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/Dialogs/КодДокументаSearchForm.cs",
+      "sha256": "F835BE791D8EFC74039601A6DFCD29BD5CF48C6AE94DFEE7B3F09060E4438A42"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/Dialogs/BaseSearchForm.cs",
+      "sha256": "380FA343CDDC804157572E0A30B94C95499773A604E85830412B175CCD241909"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Search/SearchOptionsDialog.cs",
+      "sha256": "79A09CE9BB2ED82678C0418F83367DC6B6FB96DFD7546F4C1168528928ED1C0B"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/QueryDALC.cs",
+      "sha256": "7ACBA341BE77D2D4362EFCF49B95874C12E95E5BE8739B22676D351D8A645349"
+    }
+  ],
+  "compileValidation": {
+    "command": "dotnet build tools/validation/visual-parity/FixtureHost/FixtureHost.csproj -p:BuildProjectReferences=false -p:DocViewTiffBackend=Native -p:DocViewSkipPublishedWorkers=true -c Release --no-restore -v:q",
+    "exitCode": 0,
+    "errors": 0,
+    "warnings": 6,
+    "elapsedSeconds": 2.44,
+    "productReferencesRebuilt": false,
+    "fix": "Moved local ObserveParentContinuationAsync declaration after the complete try/finally statement; no behavior/geometry change.",
+    "pins": [
+      {
+        "path": "tools/validation/visual-parity/FixtureHost/SearchInitialFixture.cs",
+        "sha256": "20F812341E1537899E067B805CF30B1F0D21B8C0AF7F162819480433B37A96A2"
+      },
+      {
+        "path": "tools/validation/visual-parity/FixtureHost/SearchCriterionFixture.cs",
+        "sha256": "664D9E665B217AC45F7E55620DCAF07950DB0B684250F21618E20979DB05E017"
+      },
+      {
+        "path": "tools/validation/visual-parity/FixtureHost/bin/tiff/Native/Release/net10.0-windows/FixtureHost.dll",
+        "sha256": "E439C78F8DAE87BC9DBB3AC4FADE739D9554D6956FA3282031ECC5CF81A8379E"
+      },
+      {
+        "path": "tools/validation/visual-parity/FixtureHost/bin/tiff/Native/Release/net10.0-windows/DocView.Presentation.Wpf.dll",
+        "sha256": "0E5C28B01004285533B32D0C14A05F03B94DF6765DE3BC04FA9E48FEB9799511"
+      },
+      {
+        "path": "C:/Dev/StandRecovery-2026-10-25/a66-search-child-qa-compile-2026-10-27.log",
+        "sha256": "941287A12C336534EC25A27097D408202DE1AB1621D36AB36447DC62C533BAF6"
+      }
+    ]
+  }
+}

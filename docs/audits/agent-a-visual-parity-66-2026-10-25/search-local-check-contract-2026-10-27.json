@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-27",
+  "baseCommit": "298c9f2e278368d5ae923c6281255154f4dbdbd4",
+  "branch": "codex/docview-rewrite",
+  "status": "SEARCH_LOCAL_CANDIDATE_FROZEN_PENDING_COMBINED_BUILD_REVIEW_GUI",
+  "visualPass": false,
+  "behaviorAcceptance": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalApplicationComposition": false,
+  "changes": [
+    "Explicit Search-only Legacy checkbox template retains actual CheckBox, existing bindings, events, UIA, keyboard and focus ownership.",
+    "13 DIP glyph, 5 DIP gap and 17 DIP row; caption uses a positive local 4 DIP top inset from the measured line frame. No font or global geometry change.",
+    "Native BUTTON BP_CHECKBOX drawing uses actual Visual DPI and the target pixel rectangle; supports normal, hot, pressed, disabled, checked and mixed states. No Windows Forms dependency.",
+    "Per-render theme, DC and DIB are released in finally. No file mapping, reference texture, or cached native handles. Unsupported platform detection is cached; high contrast and unavailable theming use system-color vector drawing.",
+    "Disabled text uses the dynamic SystemColors.GrayTextBrushKey, without changing enabled state.",
+    "Only the helpers accept fixed Empty, Filled and LongTitle XML through genuine constructors. Arbitrary XML and the open attribute are forbidden; no SQL, Search or Save is invoked by the helpers.",
+    "Legacy helper records public metrics after constructor, at HandleCreated, after original Load handlers, and at Shown. Actual checked ListView item states are bounded to 100. Original profile override, fail-fast, deadlines and startup settings are preserved."
+  ],
+  "sourcePins": [
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+      "sha256": "511E689BCE1523EA42652AD4F4490B02A995A08CE6BBBD505D078F335D956DA7"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs",
+      "sha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs",
+      "sha256": "DE43B7DDDA0CF1C4372BF64060804B07A49990D084E7465D6801F52157C6B487"
+    },
+    {
+      "path": "tools/validation/visual-parity/FixtureHost/SearchInitialFixture.cs",
+      "sha256": "83D314D1E7BFEB7E1F2DC9A94DF8C4D1776B3274E6846470181D686109099737"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-search-fixture/LegacySearchFixture.cs",
+      "sha256": "6B384F276E20A48B1D7D130BE5459ED74C295B9EFE77D76F0D823BEB42ED3D46"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-search-fixture/README.md",
+      "sha256": "E65B590DE3098438A0FAF02DBA6C5917BA9A7AF0A1138CFCA2512F628233E93B"
+    }
+  ],
+  "build": {
+    "command": "dotnet build tools/validation/visual-parity/FixtureHost/FixtureHost.csproj -c Release -p:DocViewTiffBackend=Native -p:DocViewSkipPublishedWorkers=true --no-restore -v:q",
+    "exitCode": 0,
+    "errors": 0,
+    "warnings": 431,
+    "meaning": "Candidate build only; then two resource/fallback hardening edits and QA state additions. Root owns final combined build; source-equivalent final DLL not yet asserted.",
+    "candidateDllSha256": "57068743A7D17C71234B8AC8A9031D36AB5A2BAD9C46CB4048A1C801452F7A5D",
+    "candidateHelperSha256": "E271DA5C6B094419F656E8ED7734ACEC76077FC8104933C535C8EA9FF0314DA1"
+  },
+  "tests": {
+    "filter": "FoundSearchViewModelTests|SourceSearchEditorDraftTests|SearchWorkflowShutdownTests|SourceSearchLocalWorkflowTests",
+    "backend": "Native",
+    "noBuildPassed": 45,
+    "noBuildFailed": 0,
+    "noBuildSkipped": 0,
+    "rebuiltTests": false,
+    "freshTestBuild": "FAILED beforetests: existing Build-NativeShim.ps1 Exec MSB3073 exit1; noNativebackendsubstitution",
+    "evidencePins": [
+      {
+        "path": "C:/Dev/StandRecovery-2026-10-25/a66-search-owned-native-tests-2026-10-27.log",
+        "sha256": "3146953D1061A0BEA16FB1C7FE03E7965B7C8A2575DAAEB9E60F99B3F221456F"
+      },
+      {
+        "path": "C:/Dev/StandRecovery-2026-10-25/a66-search-owned-native-tests-nobuild-2026-10-27.log",
+        "sha256": "A1E0D5C7307E43B857D5E8368D59D5DEA5C60FC5AB176459C61F353634086227"
+      }
+    ]
+  },
+  "helperBuildReceipt": "legacy-search-fixture-build-v6-2026-10-27.json",
+  "sourceFormatterAudit": {
+    "code": "КодДокумента: ListOption.GetHTML -> GetValues(false) -> SearchOption.GetItemText, which returns the key.",
+    "resources": "Code constructor loads resource prefixes only; no GetItemText override exists in Code, ListOption or ValueOption.",
+    "actualRuntime": "NOT_RUN. FirstChance failures remain failures; source/binary equivalence is UNKNOWN."
+  },
+  "rootHandoff": {
+    "sharedProgramChanged": false,
+    "stateEnvironment": "DOCVIEW_QA_SEARCH_STATE=Empty|Filled|LongTitle",
+    "default": "Empty",
+    "require": "Launch an owned process with an allowlisted environment value and restore the launcher environment. Program.InitialState still describes Empty; SearchFixture.State/Xml/ActualXml are authoritative for new variants.",
+    "nativeResourceReview": "Astra medium review requested by root before acceptance.",
+    "captures": "Actual 100/150 percent, ordinary/minimum/wide captures required. Compare unchanged original pixels; never resize or repaint the reference."
+  },
+  "remaining": [
+    "Final combined Native build, source/binary pins and Astra review.",
+    "Actual root GUI validation of glyph/text alignment, checked, disabled, focus, hot and pressed states at 96/144 DPI.",
+    "Measure legacy 150 percent autoscale phases before any product sizing change. Do not hardcode 941x688.",
+    "Tabs, summary border and footer residuals require fresh comparison. This candidate does not close all Search pixels.",
+    "SavedEdit, error state and normal ordinary application entry remain separately OPEN. No fabricated existing query identity.",
+    "Physical minimum/wide and Tab/Shift+Tab/Enter/Esc/child focus acceptance remain root-coordinated."
+  ],
+  "execution": {
+    "gui": false,
+    "sql": false,
+    "productionWrites": false,
+    "registryReadOrWrite": false,
+    "protectedFileAccess": false,
+    "commitOrPush": false,
+    "publication": false
+  }
+}

@@ -17,6 +17,9 @@ internal static partial class Program
     private const string ArchiveFixtureSha = "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8";
     private static ArchiveInitialFixture CreateArchiveInitialFixture(string output)
     {
+        string state = Environment.GetEnvironmentVariable("DOCVIEW_QA_ARCHIVE_STATE") ?? "Empty";
+        if (state is not ("Empty" or "Filled" or "Reviewed" or "LongValues" or "Invalid" or "TypeUnavailable"))
+            throw new ArgumentException("Archive fixture state must be Empty, Filled, Reviewed, LongValues, Invalid or TypeUnavailable.");
         var file = new FileInfo(ArchiveFixtureInput);
         if (!file.Exists || file.Length != 3796) throw new InvalidOperationException("Exact owned archive fixture required.");
         using (var stream = File.OpenRead(file.FullName))
@@ -30,73 +33,124 @@ internal static partial class Program
         var defaults = new DocumentSaveDialogServices(new DocumentCreationTypeService(ports, NullLogger<DocumentCreationTypeService>.Instance),
             new DocumentSavePreferencesService(ports, NullLogger<DocumentSavePreferencesService>.Instance))
         { InitialSource = new DocumentSavePickedSource(registration, EditingOutputFormat.Tiff) };
+        DocumentPropertyDraft draft = state switch
+        {
+            "Empty" => new DocumentPropertyDraft(new DocumentPropertyValues(0, "", "", null, false, ""), false, false, []),
+            "LongValues" => new(new(1, new string('А', 100), new string('6', 50), new DateOnly(2026, 10, 25), false, new string('Д', 500)), true, false, [1]),
+            "Invalid" => new(new(1, "А66 — проверка ошибки", new string('6', 51), new DateOnly(2026, 10, 25), false, ""), true, false, [1]),
+            "TypeUnavailable" => new(new(66099, "", "А66-27", new DateOnly(2026, 10, 25), false, ""), false, false, [1]),
+            _ => new(new(1, "А66 — договор", "А66-27", new DateOnly(2026, 10, 25), false, "А66: фиксированные авторские данные"), true, false, [1])
+        };
         var model = new DocumentSaveViewModel(new DocumentCreationReviewService(ports, NullLogger<DocumentCreationReviewService>.Instance),
             saves, ports, 1, 1, new WorkDocumentContext(new WorkFolderKey(1)), DocumentSaveBackend.NativeArchive,
-            new DocumentPropertyDraft(new DocumentPropertyValues(0, "", "", null, false, ""), false, false, []), defaults,
+            draft, defaults,
             NullLogger<DocumentSaveViewModel>.Instance);
         var browser = new CatalogBrowser(ports, ports, ports, ports, NullLogger<CatalogBrowser>.Instance);
         var directories = new PagedSaveDirectoryViewModel(browser);
         var type = typeof(ImageOutputWindow).Assembly.GetType("DocView.Presentation.Wpf.DocumentSaveWindow", true)!;
         var window = (Window)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null,
             [model, NullLoggerFactory.Instance, Array.Empty<LookupEntry>(), Array.Empty<LookupEntry>(), Array.Empty<LookupEntry>(), true, directories], null)!;
-        return new(window, model, saves, artifacts, ports);
+        return new(window, model, saves, artifacts, ports, state);
     }
 
     private sealed record ArchiveInitialFixture(Window Window, DocumentSaveViewModel Model,
-        DocumentSaveCoordinator Saves, ProcessEditingArtifactProvider Artifacts, DeniedArchivePorts Ports)
+        DocumentSaveCoordinator Saves, ProcessEditingArtifactProvider Artifacts, DeniedArchivePorts Ports, string State)
     {
         internal Task? ShowTask;
         internal bool OwnersReleased;
+        internal string? FailureType, CleanupFailureType;
         internal void Show() => ShowTask = (Task)Window.GetType().GetMethod("ShowAsync", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Window, null)!;
         internal async Task WaitReadyAsync()
         {
-            var elapsed = Stopwatch.StartNew();
-            while (!Model.DefaultsLoaded || Model.IsBusy)
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            // The public command owns its token; CancelCurrent forwards the fixture deadline to that actual operation.
+            using var cancel = deadline.Token.Register(Model.CancelCurrent);
+            try
             {
-                if (ShowTask!.IsFaulted) await ShowTask;
-                if (!Window.IsVisible || elapsed.Elapsed > TimeSpan.FromSeconds(10)) throw new InvalidOperationException("Archive initial defaults did not stabilize.");
-                await Task.Delay(20);
+                while (!Model.DefaultsLoaded || Model.IsBusy)
+                {
+                    if (ShowTask!.IsFaulted) await ShowTask;
+                    if (!Window.IsVisible) throw new InvalidOperationException("Archive initial defaults did not stabilize.");
+                    await Task.Delay(20, deadline.Token);
+                }
+                if (State is "Invalid" or "Reviewed") await Model.ReviewRequisitesCommand.ExecuteAsync();
+                deadline.Token.ThrowIfCancellationRequested();
+                if (!Model.HasSource || Model.Format != EditingOutputFormat.Tiff || Model.RequisitesAccepted != (State == "Reviewed") || Model.Result is not null ||
+                    Ports.PreferenceReads != 1 || Ports.ForbiddenCalls != 0) throw new InvalidOperationException("Archive initial fixture escaped its read-only state.");
+                if (State == "Invalid" && (Ports.CreationReviewReads != 1 || Model.Status.Length == 0))
+                    throw new InvalidOperationException("Actual archive validation error was not produced.");
+                if (State == "TypeUnavailable" && Model.TypeOptions is not null) throw new InvalidOperationException("Unavailable type acquired fixture options.");
             }
-            if (!Model.HasSource || Model.Format != EditingOutputFormat.Tiff || Model.RequisitesAccepted || Model.Result is not null ||
-                Ports.PreferenceReads != 1 || Ports.ForbiddenCalls != 0) throw new InvalidOperationException("Archive initial fixture escaped its read-only state.");
+            catch (Exception failure)
+            {
+                FailureType = failure.GetType().FullName; Model.CancelCurrent();
+                try
+                {
+                    await (Task)Window.GetType().GetMethod("CloseOwnedAsync", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(Window, null)!;
+                    await ReleaseAsync();
+                }
+                catch (Exception cleanupFailure)
+                { CleanupFailureType = cleanupFailure.GetType().FullName; throw new AggregateException("Archive fixture failed; cleanup did not complete.", failure, cleanupFailure); }
+                throw;
+            }
         }
         internal async Task ReleaseAsync()
         {
+            if (OwnersReleased) return;
             await ShowTask!; // Actual DocumentSaveWindow close drains and disposes its model/registration first.
-            await Saves.DisposeAsync(); await Artifacts.DisposeAsync(); OwnersReleased = true;
+            await Saves.DisposeAsync(); await Artifacts.DisposeAsync();
             using var source = File.OpenRead(ArchiveFixtureInput);
             if (source.Length != 3796 || Convert.ToHexString(SHA256.HashData(source)) != ArchiveFixtureSha)
                 throw new InvalidOperationException("Archive fixture source changed.");
+            OwnersReleased = true;
         }
         internal object Facts() => new {
-            BackendShape = "NativeArchive with actual native directory controls; no native boundary or SQL composition",
+            FixtureState = State, BackendShape = "NativeArchive with actual native directory controls; no native boundary or SQL composition",
             SourcePath = ArchiveFixtureInput, SourceSha256 = ArchiveFixtureSha, SourceBytes = 3796, SourcePagesRootDeclared = 3,
             SourceVerification = "Exact readonly SHA/length; no decode/admission/worker operation in initial fixture",
             LegacyImageModelName = "DOCVIEW-TEST-v1-A66-ARCHIVE-INITIAL", LegacyScanDateUtc = "2026-10-25T00:00:00Z",
             SourceDisplayDifference = "WPF opaque registration retains original file name; no alias or scan-date injection. WPF received-date label is fax-only. Fixture-data/API difference, not a measured layout verdict.",
             PreferencesProvenance = "Authored fixture defaults AddToWork=true/OpenSaved=false/SendMessage=false; not a read of legacy or actual DB preferences",
             NoTemplate = true, Model.DefaultsLoaded, Model.HasSource, Format = Model.Format.ToString(), Model.RequisitesAccepted,
-            State = Model.State.ToString(), Model.IsBusy, HasResult = Model.Result is not null, Ports.PreferenceReads,
+            ModelState = Model.State.ToString(), Model.IsBusy, HasResult = Model.Result is not null, Ports.PreferenceReads,
             ForbiddenEffectsAttempted = Ports.ForbiddenCalls, SqlCalls = 0, NativeRpcCalls = 0, ActualWrites = 0,
-            Ports.InteractionCancels, OwnersReleased, NormalApplicationComposition = false, BehaviorAcceptance = false,
-            InitialOnly = "No action buttons are activated; directory/review/save/journal/follow-up/archive ports deny and count unexpected access"
+            Ports.InteractionCancels, OwnersReleased, FailureType, CleanupFailureType, NormalApplicationComposition = false, BehaviorAcceptance = false,
+            Ports.SyntheticRecentReads, Ports.SyntheticPersonReads, Ports.InMemoryRememberCalls,
+            Ports.SyntheticTypeReads, Ports.CreationTypeReads, Ports.CreationReviewReads,
+            ActualTypeId = Model.Input.Values.TypeId, ActualPersonIds = Model.Input.EditablePersonIds,
+            NameLength = Model.Input.Values.Name.Length, NumberLength = Model.Input.Values.Number.Length, DescriptionLength = Model.Input.Values.Description.Length,
+            ActualValidationStatus = Model.Status,
+            PersonDirectoryProvenance = "Type1 is the explicitly confirmed test catalog (not DOCVIEW-TEST marked); person1 is the marked test organization. Values align to root's read-only stand evidence; memory provider and remember remain synthetic, never SQL/actor/rights acceptance",
+            ReviewScope = "Authored fixture type/person facts feed real creation validation; only Invalid/Reviewed invokes public ReviewRequisitesCommand. Save/journal/follow-up/archive ports always deny/count; no provider/native acceptance"
         };
     }
 
     private sealed class DeniedArchivePorts : IDocumentSaveAdmission, IDocumentSavePreparation, IDocumentSaveStaging,
         IDocumentSaveJournal, IDocumentSaveServer, IDocumentSaveFinalization, IDocumentSaveFollowUps,
         IDocumentCreationFactsReader, IDocumentCreationTypeReader, IDocumentSavePreferencesStore, IDocumentSaveInteraction,
-        ICatalogReader, ILookupReader, ICatalogSettingsStore, ICatalogShareStore, IArchiveLocationProvider
+        ICatalogReader, ILookupReader, ICatalogSettingsStore, ICatalogShareStore, IArchiveLocationProvider, ISearchPersonDirectory, ITypeLookupReader
     {
         internal int PreferenceReads, ForbiddenCalls, InteractionCancels;
+        internal int SyntheticRecentReads, SyntheticPersonReads, InMemoryRememberCalls;
+        internal int SyntheticTypeReads, CreationTypeReads, CreationReviewReads;
+        private static readonly LookupEntry[] FixturePersons = [new(1, "Тестовая организация DocView")];
+        private static readonly LookupEntry[] FixtureTypes = [new(1, "Тестовый договор")];
         private Task<T> Deny<T>() { Interlocked.Increment(ref ForbiddenCalls); return Task.FromException<T>(new InvalidOperationException("Initial archive visual fixture has no provider authority.")); }
         private Task Deny() => Deny<bool>();
         public Task<DocumentSavePreferences?> LoadAsync(int actorId, CancellationToken token) { token.ThrowIfCancellationRequested(); PreferenceReads++; return Task.FromResult<DocumentSavePreferences?>(new(true, false, false)); }
         public Task<bool> SaveAsync(int actorId, DocumentSaveOptionChoices choices, CancellationToken token) => Deny<bool>();
         public Task<DocumentSavePickedSource?> PickSourceAsync(CancellationToken token) { InteractionCancels++; return Task.FromResult<DocumentSavePickedSource?>(null); }
         public Task<bool> ConfirmAsync(ImmutableArray<DocumentPropertyIssue> warnings, CancellationToken token) { InteractionCancels++; return Task.FromResult(false); }
-        public Task<DocumentCreationFacts?> ReadAsync(int actorId, DocumentPropertyDraft input, CancellationToken token) => Deny<DocumentCreationFacts?>();
-        public Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token) => Deny<DocumentCreationTypeOptions?>();
+        public Task<DocumentCreationFacts?> ReadAsync(int actorId, DocumentPropertyDraft input, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested(); if (actorId != 1) return Deny<DocumentCreationFacts?>(); CreationReviewReads++;
+            return Task.FromResult<DocumentCreationFacts?>(input.Values.TypeId == 1 ? new(1, true, input.EditablePersonIds.Any(id => FixturePersons.Any(row => row.Id == id)), false) : null);
+        }
+        public Task<DocumentCreationTypeOptions?> ReadAsync(int actorId, int typeId, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested(); if (actorId != 1) return Deny<DocumentCreationTypeOptions?>(); CreationTypeReads++;
+            return Task.FromResult<DocumentCreationTypeOptions?>(typeId == 1 ? new(1, true, false, false) : null);
+        }
         public Task<DocumentSaveAdmission> CheckAsync(DocumentSaveRequest request, CancellationToken token) => Deny<DocumentSaveAdmission>();
         public Task<DocumentSaveArtifact> PrepareAsync(DocumentSaveRequest request, CancellationToken token) => Deny<DocumentSaveArtifact>();
         public Task ReleaseAsync(Guid operationId, CancellationToken token) => Deny();
@@ -116,7 +170,33 @@ internal static partial class Program
         public Task<CatalogResolution> ResolveAsync(int documentId, CatalogPath preferred, CatalogPreferences preferences, CancellationToken token) => Deny<CatalogResolution>();
         public Task<DocumentDetails?> ReadDetailsAsync(int documentId, CatalogPath path, CatalogPreferences preferences, CancellationToken token) => Deny<DocumentDetails?>();
         public Task<CatalogDocumentPage> ReadLinkedAsync(int documentId, CatalogLinkDirection direction, PageRequest page, CancellationToken token) => Deny<CatalogDocumentPage>();
-        public Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token) => Deny<LookupPage>();
+        public Task<LookupPage> ReadLookupAsync(LookupKind kind, string text, PageRequest page, CancellationToken token)
+        {
+            if (kind != LookupKind.Person) return Deny<LookupPage>();
+            token.ThrowIfCancellationRequested(); SyntheticPersonReads++;
+            var rows = FixturePersons.Where(row => row.Caption.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+            return Task.FromResult(new LookupPage(rows.Skip(page.Offset).Take(page.Size).ToArray(), rows.Length > page.Offset + page.Size));
+        }
+        public Task<LookupPage> ReadRecentPersonsAsync(RecentPersonSearch search, PageRequest page, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested(); SyntheticRecentReads++;
+            var rows = FixturePersons.Where(row => search.Words.Count > 0 && search.Words.All(word => row.Caption.Contains(word, StringComparison.CurrentCultureIgnoreCase))).ToArray();
+            return Task.FromResult(new LookupPage(rows.Skip(page.Offset).Take(page.Size).ToArray(), rows.Length > page.Offset + page.Size));
+        }
+        public Task<IReadOnlyList<LookupEntry>> ReadSearchPersonNamesAsync(IReadOnlyList<int> ids, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); SyntheticPersonReads++; return Task.FromResult<IReadOnlyList<LookupEntry>>(FixturePersons.Where(row => ids.Contains(row.Id)).ToArray()); }
+        public Task<bool> RememberSearchPersonAsync(int id, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); if (!FixturePersons.Any(row => row.Id == id)) return Deny<bool>(); InMemoryRememberCalls++; return Task.FromResult(true); }
+        public Task<LookupPage> ReadTypeLookupAsync(DocumentTypeLookupSection section, int? parentId, string text, PageRequest page, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested(); SyntheticTypeReads++;
+            var rows = section == DocumentTypeLookupSection.All ? FixtureTypes.Where(row => row.Caption.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToArray() : [];
+            return Task.FromResult(new LookupPage(rows.Skip(page.Offset).Take(page.Size).ToArray(), rows.Length > page.Offset + page.Size));
+        }
+        public Task<bool> HasTypeChildrenAsync(int typeId, CancellationToken token) { token.ThrowIfCancellationRequested(); SyntheticTypeReads++; return Task.FromResult(false); }
+        public Task<int?> LocateTypeLookupAsync(int typeId, CancellationToken token) { token.ThrowIfCancellationRequested(); SyntheticTypeReads++; return Task.FromResult<int?>(typeId == 1 ? 0 : null); }
+        public Task<IReadOnlyList<LookupEntry>> ReadTypeNamesAsync(IReadOnlyList<int> ids, CancellationToken token)
+        { token.ThrowIfCancellationRequested(); SyntheticTypeReads++; return Task.FromResult<IReadOnlyList<LookupEntry>>(FixtureTypes.Where(row => ids.Contains(row.Id)).ToArray()); }
         public Task<CatalogWriteReceipt> SavePreferencesAsync(CatalogPreferences value, CatalogPreferences? expected, CancellationToken token) => Deny<CatalogWriteReceipt>();
         public Task<CatalogWriteReceipt> ShareAsync(CatalogShareRequest request, CancellationToken token) => Deny<CatalogWriteReceipt>();
         public Task<IReadOnlyList<ArchiveImageLocation>?> ReadAsync(DocumentReadContext context, int documentId, int imageId, CancellationToken token) => Deny<IReadOnlyList<ArchiveImageLocation>?>();

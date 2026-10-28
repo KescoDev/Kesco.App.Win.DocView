@@ -29,8 +29,8 @@ internal static partial class Program
         {
             string settings = Path.Combine(output, "theme.json"); File.WriteAllText(settings, "{\"UserInterface\":{\"Variant\":\"Legacy\"}}");
             assembly.GetType("DocView.Presentation.Wpf.ExperimentalVisualTheme", true)!.GetMethod("Initialize", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(null, [settings]);
-            SearchInitialFixture? searchFixture = mode == "SearchInitial" ? CreateSearchInitialFixture(assembly) : null;
-            OutputInitialFixture? outputFixture = mode is "DiskInitial" or "EmailInitial" ? CreateOutputInitialFixture(mode) : null;
+            SearchInitialFixture? searchFixture = mode == "SearchInitial" ? CreateSearchInitialFixture(assembly, output) : null;
+            OutputInitialFixture? outputFixture = mode is "DiskInitial" or "EmailInitial" ? CreateOutputInitialFixture(mode, output) : null;
             ArchiveInitialFixture? archiveFixture = mode == "ArchiveInitial" ? CreateArchiveInitialFixture(output) : null;
             var type = archiveFixture is not null ? archiveFixture.Window.GetType() : outputFixture is not null ? typeof(ImageOutputWindow) : assembly.GetType(mode == "SearchInitial" ? "DocView.Presentation.Wpf.SourceSearchWindow" : "DocView.Presentation.Wpf.NativeSaveArchiveWindow", true)!;
             var choices = new NativeDocumentSaveArchive[] { new(1, 1, "SyntheticServer", "", "", false), new(2, 1, "SyntheticServer", "", "", false) };
@@ -52,8 +52,8 @@ internal static partial class Program
                 ProductAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assembly.Location))), ProductAssemblyPath = assembly.Location,
                 LegacyBaseline = false, NormalApplicationComposition = false,
                 DiagnosticShowInTaskbarOverride = true,
-                FixtureMode = mode, InitialState = mode switch { "ArchiveInitial" => "Pinned three-page TIFF; empty new-document requisites and explicitly authored preferences", "SearchInitial" => "Empty Options; normal search, not saved-edit or review-only", "DiskInitial" => "Empty FreeFolder-compatible Disk; no destination, reason, files or images", "EmailInitial" => "Empty Email; synthetic sender, no recipients, subject, body resources or attachments", _ => "Synthetic archive choices" },
-                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), ArchiveFixture = archiveFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
+                FixtureMode = mode, InitialState = mode switch { "ArchiveInitial" => $"Authored {archiveFixture!.State} new-document requisites; pinned three-page TIFF and fixture preferences", "SearchInitial" => $"Authored {searchFixture!.State} search; not saved-edit or review-only", "DiskInitial" => $"Authored {outputFixture!.State} local Disk; no archive or mail authority", "EmailInitial" => $"Authored {outputFixture!.State} Email; synthetic sender, no mail authority", _ => "Synthetic archive choices" },
+                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
                 HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
                 DeliberateButtonShiftDip = shift, Theme = "Legacy", Culture = CultureInfo.CurrentCulture.Name, UICulture = CultureInfo.CurrentUICulture.Name,
                 PhysicalDpiScaleX = dpi.DpiScaleX, PhysicalDpiScaleY = dpi.DpiScaleY, TargetVisualDpiScaleX = dpi.DpiScaleX, TargetVisualDpiScaleY = dpi.DpiScaleY,
@@ -64,10 +64,15 @@ internal static partial class Program
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             try { while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request"))) await Task.Delay(50, limit.Token); } catch (OperationCanceledException) { }
             await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
-            if (searchFixture is not null) await searchFixture.Controller.DisposeAsync();
+            if (searchFixture is not null)
+            {
+                await searchFixture.DrainObservationsAsync();
+                await searchFixture.Controller.DisposeAsync();
+            }
             if (archiveFixture is not null) await archiveFixture.ReleaseAsync();
             File.WriteAllText(Path.Combine(output, "closed.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId, FixtureMode = mode, SourceWindowClosed = !window.IsVisible,
-                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), ArchiveFixture = archiveFixture?.Facts(), SqlCalls = 0, ActualWrites = 0, DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
+                SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SqlCalls = 0, ActualSqlWrites = 0, ActualArchiveWrites = 0, ActualMailSends = 0, ActualWrites = (int?)null,
+                WriteAccounting = "Local private artifacts and explicitly owned local exports are reported in LocalFixture; no global zero-filesystem-write claim", DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
             app.Shutdown();
         };
         app.Run(); return 0;

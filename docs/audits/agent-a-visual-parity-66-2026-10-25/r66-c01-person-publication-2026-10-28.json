@@ -64,7 +64,7 @@
       "sha256": "699FD705F8A6AB3DF0E1C1CE1C4BFAB61DABFFF7D15D1779DAE8736FE9BBB3B4"
     }
   ],
-  "rootHandoff": "Native WPF build and9-case headless verifier have passed. Root reviews/commits the exact source/test pins and performs the final combined post-C04 build and shown chooser/keyboard/focus checks.",
+  "rootHandoff": "C01 source fix and verifier are committed/pushed in212e37d4; 9/9 Native headless adapter cases and root101 regression tests passed. Shown chooser/focus and full visual acceptance remain independent; root owns current C04 GUI matrix.",
   "buildAndRun": {
     "evidenceDirectory": "C:/Dev/StandRecovery-2026-10-27/a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3",
     "backend": "Native",
@@ -140,5 +140,6 @@
     "status": "ROOT_REPORTED_NO_P1_P2",
     "scope": "C01 source contract; not a separate GUI run",
     "coordinatorAssignment": "c52517af51e8d1a92600ee379b45485dc6e4f847"
-  }
+  },
+  "committedFix": "212e37d462e770edd39cda737660f72d72ff0451"
 }

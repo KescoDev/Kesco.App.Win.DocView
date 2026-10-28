@@ -1,0 +1,51 @@
+{
+  "At": "2026-10-28T22:18:38.4775823+03:00",
+  "ProductSourceCommit": "6c94d37e",
+  "NativeWpfBuild": {
+    "Errors": 0,
+    "Warnings": 476,
+    "Log": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-summary-native-build.log",
+    "Exit": 0
+  },
+  "Regression": {
+    "Skipped": 0,
+    "Receipt": "regression.trx",
+    "Failed": 0,
+    "Passed": 133
+  },
+  "PersonRace": {
+    "Receipt": "person-publication.json",
+    "Scope": "Actual Save adapter/OK with controlled history; no shownchooserGUI",
+    "Failed": 0,
+    "Passed": 9
+  },
+  "ActualNativePipeline": "Both actual own-local pipelines PASS after review; see ../post-review-native-2026-10-28/proof.json for exact prior executed assembly pin and18,432pixel oracle",
+  "CodeReview": "Astra medium code-only noP1/P2 in C01-C04 and CodeSummary",
+  "Pins": [
+    {
+      "Path": "src\\DocView.Presentation.Wpf\\bin\\tiff\\Native\\Release\\net10.0-windows\\DocView.Presentation.Wpf.dll",
+      "Sha256": "E8E9B315F03D935320FBFEFD19EE5DC5689F9B32341D1231E504670FA1A62CD7"
+    },
+    {
+      "Path": "src\\DocView.Presentation.Core\\bin\\tiff\\Native\\Release\\net10.0\\DocView.Presentation.Core.dll",
+      "Sha256": "2EAFCDD9826DA1AB9273A1CC59A8F8139B163C6D459B7CB712BAEFC6EAF10823"
+    },
+    {
+      "Path": "tests\\DocView.Tests\\bin\\tiff\\Native\\Release\\net10.0\\DocView.Tests.dll",
+      "Sha256": "176C3D911A2D32A04C20C24DB5F30D4F91ABC61D022716C9326EF157C389F3D6"
+    }
+  ],
+  "FullVisualAccepted": false,
+  "A66Complete": false,
+  "Open": [
+    "Actual latest100/150 ordinary/minimum/wide rendered matrix",
+    "Page1/119/1000 + Enter + actualmenus/rename/childfocus GUI",
+    "Ordinary product Main entry",
+    "Genuine legacy Email EWS baseline",
+    "Legacy populated Disk instrumentation seam"
+  ],
+  "A65": "DEFERRED_BY_USER",
+  "Timer": "Disabled during active work; no duplicate created",
+  "ProductionWrites": false,
+  "DistributionPublished": false
+}

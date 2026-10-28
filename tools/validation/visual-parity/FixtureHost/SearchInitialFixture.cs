@@ -15,32 +15,52 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 internal static partial class Program
 {
-    private static SearchInitialFixture CreateSearchInitialFixture(Assembly assembly)
+    private static SearchInitialFixture CreateSearchInitialFixture(Assembly assembly, string? output = null)
     {
+        string state = Environment.GetEnvironmentVariable("DOCVIEW_QA_SEARCH_STATE") ?? "Empty";
+        string xml = state switch
+        {
+            "Empty" => "<Options/>",
+            "Filled" => "<Options title=\"A66 — заполненный поиск\"><Option name=\"КодДокумента\" value=\"666001\"/></Options>",
+            "LongTitle" => "<Options title=\"A66 — длинное название запроса для проверки доступности полного заголовка при обычном, минимальном и широком размере окна поиска документа\"><Option name=\"КодДокумента\" value=\"666001\"/></Options>",
+            _ => throw new ArgumentException("Search fixture state must be Empty, Filled or LongTitle.")
+        };
         var ports = new EmptySearchPorts(); var adapter = new LegacySearchXmlAdapter();
         var controller = new FoundSearchViewModel(new FoundSearchService(ports, NullLogger<FoundSearchService>.Instance), new SearchXmlAnalyzer(adapter),
             savedQueries: new SavedQueryService(ports, adapter, NullLogger<SavedQueryService>.Instance), criteriaEditor: new SearchCriteriaXmlEditor(adapter));
-        Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> cancelEdit = (_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null);
+        string childMode = Environment.GetEnvironmentVariable("DOCVIEW_QA_SEARCH_CHILD") ?? "CancelOnly";
+        if (childMode is not ("CancelOnly" or "DocumentCode")) throw new ArgumentException("Search child fixture must be CancelOnly or DocumentCode.");
+        if (childMode == "DocumentCode" && (output is null || !Path.IsPathFullyQualified(output)))
+            throw new ArgumentException("An owned absolute root output is required for actual child evidence.");
+        var child = childMode == "DocumentCode" ? new SearchCriterionFixture(assembly, output!, controller) : null;
+        Func<Window, SearchCriterionEditSession, Task<IReadOnlyDictionary<string, string>?>> edit = child is null
+            ? (_, _) => Task.FromResult<IReadOnlyDictionary<string, string>?>(null) : child.EditAsync;
         Func<Window, FoundSearchViewModel, Task<bool>> cancelSave = (_, _) => Task.FromResult(false);
         var type = assembly.GetType("DocView.Presentation.Wpf.SourceSearchWindow", true)!;
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        var window = (Window)Activator.CreateInstance(type, flags, null, [controller, "<Options/>", cancelEdit, cancelSave, false, false], null)!;
-        return new(window, controller, ports);
+        var window = (Window)Activator.CreateInstance(type, flags, null, [controller, xml, edit, cancelSave, false, false], null)!;
+        return new(window, controller, ports, state, xml, child);
     }
-    private sealed record SearchInitialFixture(Window Window, FoundSearchViewModel Controller, EmptySearchPorts Ports)
+    private sealed record SearchInitialFixture(Window Window, FoundSearchViewModel Controller, EmptySearchPorts Ports, string State, string AuthoredXml, SearchCriterionFixture? Child)
     {
+        internal Task DrainObservationsAsync() => Child?.DrainAsync() ?? Task.CompletedTask;
         internal async Task WaitReadyAsync()
         {
             var elapsed = Stopwatch.StartNew();
             while (Controller.IsBusy || Controller.CriteriaDocument is null)
             { if (elapsed.Elapsed > TimeSpan.FromSeconds(10) || !Window.IsVisible) throw new InvalidOperationException("Actual source Search initial criteria did not stabilize."); await Task.Delay(20); }
-            if (Controller.CriteriaDocument.Options.Count != 0 || Controller.CriteriaCategory != 0 || Ports.ForbiddenCalls != 0)
-                throw new InvalidOperationException("Only empty initial SourceSearch state is permitted.");
+            if (Controller.CriteriaDocument.Options.Count != (State == "Empty" ? 0 : 1) || Controller.CriteriaCategory != 0 || Ports.ForbiddenCalls != 0)
+                throw new InvalidOperationException("SourceSearch did not retain the explicitly authored fixture state.");
         }
-        internal object Facts() => new { Xml = "<Options/>", CriteriaLoaded = Controller.CriteriaDocument is not null, CriteriaCategory = Controller.CriteriaCategory,
+        internal object Facts() => new { State, Xml = AuthoredXml, ActualXml = Controller.CriteriaDocument?.Xml, CriteriaLoaded = Controller.CriteriaDocument is not null, CriteriaCategory = Controller.CriteriaCategory,
             SelectedCriteriaCount = Controller.CriteriaDocument?.Options.Count, Controller.IsBusy, Controller.SupportsCriteriaEditor, Controller.SupportsSavedQueries,
             ProviderReads = Ports.ReadCalls, ForbiddenEffectsAttempted = Ports.ForbiddenCalls, SqlCalls = 0, ActualWrites = 0,
-            ChildCriterionDelegate = "Cancel only; initial-state fixture has no real lookup provider", SaveDialogDelegate = "Cancel only; no persistence authority",
+            DisplayedConditions = Descendants(Window).OfType<CheckBox>().Where(control => AutomationProperties.GetAutomationId(control).StartsWith("Found.Option.", StringComparison.Ordinal))
+                .Select(control => new { Id = AutomationProperties.GetAutomationId(control), Caption = control.Content as string, control.IsChecked, control.IsEnabled }).ToArray(),
+            DisplayedSummary = Descendants(Window).OfType<Button>().Where(control => AutomationProperties.GetAutomationId(control).StartsWith("Found.Summary.", StringComparison.Ordinal))
+                .Select(control => new { Id = AutomationProperties.GetAutomationId(control), Caption = control.Content as string, control.IsEnabled }).ToArray(),
+            ChildCriterionDelegate = Child is null ? "Cancel only; no lookup provider" : "Actual production SearchDocumentIdsWindow; pure SearchIdListDraft; other criterion families declined",
+            CriterionChild = Child?.Facts(), SaveDialogDelegate = "Cancel only; no persistence authority",
             NormalApplicationComposition = false, BehaviorAcceptance = false };
     }
     private sealed class EmptySearchPorts : IFoundSearchStore, ISavedQueryStore
@@ -76,10 +96,10 @@ internal static partial class Program
     {
         string[] relatives = mode switch
         {
-            "ArchiveInitial" => ["src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveDialogServices.cs"],
-            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs", "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs"],
-            "DiskInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
-            "EmailInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs", "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs"],
+            "ArchiveInitial" => ["src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Persons.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveDialogServices.cs"],
+            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs", "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs", "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs", "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs", "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs", "src/DocView.Presentation.Core/Search/SearchDocumentCodeSummary.cs", "src/DocView.Presentation.Wpf/Search/SearchCodeSummaryView.cs"],
+            "DiskInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs", "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs"],
+            "EmailInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs", "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs", "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs"],
             _ => ["src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs"]
         };
         for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
