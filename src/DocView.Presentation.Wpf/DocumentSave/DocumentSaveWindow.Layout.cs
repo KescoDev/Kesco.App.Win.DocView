@@ -49,7 +49,7 @@ internal sealed partial class DocumentSaveWindow
         PlaceRequisite(fields, "Дата:", date, 10, 6, 2);
         left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Документ", Content = fields, Padding = new Thickness(0), MinHeight = 186 }, HeaderedContentControl.HeaderProperty));
         var personPanel = BuildPersons();
-        left.Children.Add(DialogCaptions.Static(new GroupBox { Header = "Лица-контрагенты", Content = personPanel, Padding = new Thickness(0), MinHeight = 125 }, HeaderedContentControl.HeaderProperty));
+        left.Children.Add(LegacyPersonGroup.Create(personPanel));
         Id(type, "Type"); Id(name, "Name"); Id(number, "Number"); Id(date, "Date"); Id(customName, "CustomName"); Id(noNumber, "NoNumber"); Id(back, "Back");
         back.Click += (_, _) => model.ReturnToRequisites();
     }

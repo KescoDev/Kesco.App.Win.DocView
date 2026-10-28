@@ -62,12 +62,13 @@ internal static class ExperimentalIcons
         ["fax"] = "M5,6 L5,2 L13,2 L13,6 M2,6 L14,6 L14,14 L2,14 Z M4,8 L6,8 L6,12 L4,12 Z M9,8 L12,8 M9,11 L12,11"
     };
 
-    internal static void Attach(Image image, string action)
+    internal static void Attach(Image image, string action, ImageSource? legacyDisabled = null)
     {
-        string? glyph = Glyph(action); if (glyph is null) return;
-        var binding = new MultiBinding { Converter = new Source(glyph, image.Source) };
+        string? glyph = Glyph(action); if (glyph is null && legacyDisabled is null) return;
+        var binding = new MultiBinding { Converter = new Source(glyph, image.Source, legacyDisabled) };
         binding.Bindings.Add(new Binding { Path = new PropertyPath(ExperimentalVisualTheme.EnabledProperty), RelativeSource = RelativeSource.Self });
         binding.Bindings.Add(new Binding { Path = new PropertyPath(ExperimentalVisualTheme.DarkProperty), RelativeSource = RelativeSource.Self });
+        binding.Bindings.Add(new Binding { Path = new PropertyPath(UIElement.IsEnabledProperty), RelativeSource = RelativeSource.Self });
         image.SetBinding(Image.SourceProperty, binding);
     }
 
@@ -114,10 +115,11 @@ internal static class ExperimentalIcons
         image = new DrawingImage(group); image.Freeze(); cache.Add((key, dark), image); return image;
     }
 
-    private sealed class Source(string glyph, ImageSource original) : IMultiValueConverter
+    private sealed class Source(string? glyph, ImageSource original, ImageSource? legacyDisabled) : IMultiValueConverter
     {
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
-            values[0] is true ? Drawing(glyph, values[1] is true) : original;
+            values[0] is true ? glyph is null ? original : Drawing(glyph, values[1] is true)
+                : values[2] is false && legacyDisabled is not null ? legacyDisabled : original;
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 }

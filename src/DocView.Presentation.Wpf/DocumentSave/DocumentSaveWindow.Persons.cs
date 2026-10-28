@@ -26,17 +26,19 @@ internal sealed partial class DocumentSaveWindow
         localPersons = people.Items.Cast<LookupEntry>().ToArray();
         foreach (var row in localPersons) personCaptions[row.Id] = row;
         personEditor = directories?.CreatePersonEditor();
-        var panel = new Grid { Margin = new Thickness(0, 1, 4, 4) };
+        // Actual PersonBlock client is 291x106 at the default font. Its group owns the outer inset.
+        var panel = new Grid();
         panel.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-        panel.ColumnDefinitions.Add(new() { Width = new GridLength(72) });
-        foreach (double height in new double[] { 22, 7, 22, 9, 22, 23 }) panel.RowDefinitions.Add(new() { Height = new GridLength(height) });
-        personInput.Height = 20; personInput.Margin = new Thickness(0, 1, 6, 0); panel.Children.Add(personInput);
+        panel.ColumnDefinitions.Add(new() { Width = new GridLength(76) });
+        foreach (double height in new double[] { 22, 7, 22, 10, 21, 24 }) panel.RowDefinitions.Add(new() { Height = new GridLength(height) });
+        personInput.Height = 20; personInput.Margin = new Thickness(0, 2, 4, 0); panel.Children.Add(personInput);
         people.MinHeight = 0; people.MaxHeight = double.PositiveInfinity; people.Height = double.NaN;
-        people.Margin = new Thickness(0, 2, 6, 0); Grid.SetRow(people, 1); Grid.SetRowSpan(people, 5); panel.Children.Add(people);
+        people.Margin = new Thickness(0, 3, 4, 4); Grid.SetRow(people, 1); Grid.SetRowSpan(people, 5); panel.Children.Add(people);
         void Button(Button button, int row, string caption, string id)
         {
-            button.Content = caption; button.MinWidth = 0; button.MinHeight = 0; button.Height = 20;
+            button.Content = caption; button.MinWidth = 0; button.MinHeight = 0; button.Width = 74; button.Height = row == 4 ? 21 : 22;
             button.Padding = new Thickness(1, 0, 1, 0); button.VerticalAlignment = VerticalAlignment.Top;
+            button.HorizontalAlignment = HorizontalAlignment.Left;
             Grid.SetRow(button, row); Grid.SetColumn(button, 1); panel.Children.Add(button); Id(button, id);
         }
         Button(choosePersons, 0, "Найти…", "ChoosePersons"); Button(findAllPersons, 2, "Найти всех", "FindAllPersons"); Button(removePersons, 4, "Удалить", "RemovePersons");

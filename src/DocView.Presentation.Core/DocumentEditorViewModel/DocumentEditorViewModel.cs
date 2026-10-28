@@ -337,6 +337,7 @@ public sealed partial class DocumentEditorViewModel : INotifyPropertyChanged, IA
         resolving = true; Changed();
         try
         {
+            await StopMetadataPreparationAsync();
             await Task.WhenAll(commands.Select(command => command.ExecutionTask));
             InvalidateDetail();
             await detailSlot.CancelAndDrainAsync();

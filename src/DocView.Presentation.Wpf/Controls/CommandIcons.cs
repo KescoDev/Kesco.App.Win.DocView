@@ -121,8 +121,9 @@ internal static class CommandIcons
     };
     // Fixed trusted set bounds the cache. UI callers create controls on their Dispatcher; frozen sources can be shared.
     private static readonly Dictionary<string, BitmapSource> Cache = new(StringComparer.Ordinal);
+    private static readonly Dictionary<BitmapSource, BitmapSource> OutputDisabledCache = [];
     /// <summary>Creates a fresh decorative Image for a known action; unknown actions retain their text.</summary>
-    internal static Image? Create(string action)
+    internal static Image? Create(string action, bool legacyOutputDisabled = false)
     {
         if (action == "Preview.Edit") return Pencil59();
         if (!Commands.TryGetValue(action, out string? file)) return null;
@@ -143,11 +144,43 @@ internal static class CommandIcons
             Cache.Add(file, source);
         }
         var image = new Image { Source = source, Width = source.PixelWidth, Height = source.PixelHeight, Stretch = Stretch.None, Focusable = false, IsHitTestVisible = false };
-        var style = new Style(typeof(Image)); var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled); image.Style = style;
+        var style = new Style(typeof(Image));
+        if (!legacyOutputDisabled)
+        {
+            var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled);
+        }
+        else
+        {
+            // Modern icon palettes retain their prior opacity behavior. Only Legacy output uses the native matrix.
+            var disabled = new MultiTrigger();
+            disabled.Conditions.Add(new System.Windows.Condition(UIElement.IsEnabledProperty, false));
+            disabled.Conditions.Add(new System.Windows.Condition(ExperimentalVisualTheme.EnabledProperty, true));
+            disabled.Setters.Add(new Setter(UIElement.OpacityProperty, .4)); style.Triggers.Add(disabled);
+        }
+        image.Style = style;
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
-        ExperimentalIcons.Attach(image, action);
+        ExperimentalIcons.Attach(image, action, legacyOutputDisabled ? OutputDisabled(source) : null);
         AutomationProperties.SetAutomationId(image, "Icon." + action); DialogCaptions.Name(image, "Иконка команды"); return image;
+    }
+
+    /// <summary>WinForms ControlPaint.DrawImageDisabled color matrix over a trusted existing output bitmap.</summary>
+    /// <remarks>Alpha and dimensions are retained. Frozen sources bound this cache to the packaged icon allowlist;
+    /// the raw assets and enabled appearance are untouched. No screenshot, file or external image is accepted.</remarks>
+    private static BitmapSource OutputDisabled(BitmapSource source)
+    {
+        if (OutputDisabledCache.TryGetValue(source, out var cached)) return cached;
+        var rgba = source.Format == PixelFormats.Bgra32 ? source : new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        int stride = checked(source.PixelWidth * 4);
+        var pixels = new byte[checked(stride * source.PixelHeight)]; rgba.CopyPixels(pixels, stride, 0);
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] == 0) continue;
+            byte gray = (byte)Math.Clamp((int)(.2125 * pixels[i + 2] + .2577 * pixels[i + 1] + .0361 * pixels[i] + .38 * 255), 0, 255);
+            pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
+        }
+        var disabled = BitmapSource.Create(source.PixelWidth, source.PixelHeight, source.DpiX, source.DpiY, PixelFormats.Bgra32, null, pixels, stride);
+        disabled.Freeze(); OutputDisabledCache.Add(source, disabled); return disabled;
     }
     private static Image Pencil59()
     {
@@ -176,9 +209,9 @@ internal static class CommandIcons
         DesktopLanguagePresentation.Mark(button, AutomationProperties.NameProperty);
     }
     /// <summary>Keeps a readable caption for ordinary buttons and accessible names when a toolbar displays only the icon.</summary>
-    internal static object Content(string action, string caption, bool iconOnly = false)
+    internal static object Content(string action, string caption, bool iconOnly = false, bool legacyOutputDisabled = false)
     {
-        var image = Create(action); if (image is null) return caption; if (iconOnly) return image;
+        var image = Create(action, legacyOutputDisabled); if (image is null) return caption; if (iconOnly) return image;
         image.Margin = new Thickness(0, 0, 5, 0); var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(image);
         row.Children.Add(DialogCaptions.Static(new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center }, TextBlock.TextProperty)); return row;
     }

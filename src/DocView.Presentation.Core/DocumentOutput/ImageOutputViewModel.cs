@@ -152,6 +152,8 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     public bool IsBusy => busy || Mail?.IsBusy == true;
     /// <summary>Immutable capture has entered its release owner.</summary>
     public bool IsSealed => sealedDraft;
+    /// <summary>Actual metadata preparation refusal before any immutable output capture or release dispatch.</summary>
+    public EditorMetadataPreparationStatus? MetadataPreparationFailure { get; private set; }
     /// <summary>Owned UI interaction supplied by the common view only when Email has no checked attachments.</summary>
     public Func<CancellationToken, Task<bool>>? ConfirmWithoutAttachments { get; set; }
     /// <summary>Current published per-file observations, never inferred from destination existence.</summary>
@@ -240,9 +242,41 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
         var collision = OverwriteFiles ? DiskOutputCollisionIntent.Replace : DiskOutputCollisionIntent.CopyName;
         if (workspace is not null)
         {
+            var originalRows = Items.ToArray();
+            var originalChoice = originalRows.Select(row => (Row: row, row.Editor, row.Included, row.Name, row.PageMode, row.Pages)).ToArray();
+            var originalFocus = Selected; string capturedReason = Reason;
+            // All original editor guards are captured before the first metadata wait; a later row may not adopt intervening user changes.
+            var originalMetadata = originalRows.Where(row => row.Included).Select(row => (Row: row,
+                Editor: row.Editor ?? throw new DocumentContentException("Выбранное изображение недоступно."),
+                Scope: row.Editor!.CaptureMetadataPreparationScope())).ToArray();
+            var prepared = new List<(ImageOutputRow Row, EditorMetadataPreparation Metadata)>();
+            MetadataPreparationFailure = null;
+            status = "Подготовка изображения…"; Changed();
+            foreach (var original in originalMetadata)
+            {
+                EditorMetadataPreparation metadata;
+                try { metadata = await original.Editor.EnsureActiveMetadataReadyAsync(original.Scope, token); }
+                catch (OperationCanceledException) { MetadataPreparationFailure = EditorMetadataPreparationStatus.Cancelled; throw; }
+                if (!metadata.IsReady)
+                {
+                    MetadataPreparationFailure = metadata.Status;
+                    throw new DocumentContentException(DocumentEditorViewModel.MetadataPreparationMessage(metadata.Status));
+                }
+                prepared.Add((original.Row, metadata));
+            }
+            token.ThrowIfCancellationRequested();
+            if (!Items.SequenceEqual(originalRows) || !ReferenceEquals(Selected, originalFocus) || Directory != capturedDirectory || Reason != capturedReason ||
+                (OverwriteFiles ? DiskOutputCollisionIntent.Replace : DiskOutputCollisionIntent.CopyName) != collision ||
+                originalChoice.Any(choice => !ReferenceEquals(choice.Row.Editor, choice.Editor) || choice.Row.Included != choice.Included ||
+                    choice.Row.Name != choice.Name || choice.Row.PageMode != choice.PageMode || choice.Row.Pages != choice.Pages) ||
+                prepared.Any(item => item.Row.Editor?.IsMetadataPreparationCurrent(item.Metadata) != true))
+            {
+                MetadataPreparationFailure = EditorMetadataPreparationStatus.Changed;
+                throw new DocumentContentException(DocumentEditorViewModel.MetadataPreparationMessage(EditorMetadataPreparationStatus.Changed));
+            }
             // Refused rows remain in the tree, without a fabricated graph/artifact. Only
             // admitted image owners participate in immutable output planning.
-            var capture = new OutputSelection(Mode, Reason, [.. Items.Where(x => x.Editor is not null).Select(x => x.Capture())]);
+            var capture = new OutputSelection(Mode, capturedReason, [.. originalRows.Where(x => x.Editor is not null).Select(x => x.Capture())]);
             if (!bodyOnly && !capture.Items.Any(x => x.IsSelected)) throw new DocumentContentException("Выберите хотя бы одно изображение.");
             if (Mode == OutputTransport.Download) await workspace.PrepareDestinationAsync(capturedDirectory, capture, collision, token);
             await workspace.SealAsync(capture, token, bodyOnly); sealedDraft = true; Changed();

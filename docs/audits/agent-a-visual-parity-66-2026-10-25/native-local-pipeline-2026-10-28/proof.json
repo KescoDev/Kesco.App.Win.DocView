@@ -1,0 +1,263 @@
+{
+  "Time": "2026-10-28T16:50:48.3696227+03:00",
+  "Task": "A66",
+  "Scope": "RealownedlocalNativeworkflow, notproduction/mail/archiveSQL/ordinaryentry orfullvisualacceptance",
+  "Proofs": [
+    {
+      "Kind": "rapid",
+      "State": "OwnedExportRapid",
+      "Prepare": 1,
+      "Seal": 1,
+      "Save": 1,
+      "Published": 1,
+      "Output": {
+        "LogicalFileName": "DOCVIEW-TEST-v1-A66.Tiff",
+        "ActualReopenedBytes": 3796,
+        "ActualReopenedSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+        "ActualNativePages": 3,
+        "ActualNativeFormat": "Tiff"
+      },
+      "OriginalSourceBefore": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "OriginalSourceAfter": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "OwnersDisposed": true,
+      "JobExit": 0,
+      "JobActive": 0,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\owned-export-rapid-2b37e1a337ca43659dcc820968f92568",
+      "ClosedReceiptSha256": "129E1A32CDAE3A9A311110D1F03D8172C47C9AD6E0EE81A8DA33971FAFCFE356",
+      "JobReceiptSha256": "B0F339AFD52B7DB62E2EF3DC4EBE0E85791CE62301A75CC0DC7FC0079D316311",
+      "GuiOrOrdinaryEntryAcceptance": false,
+      "MetadataBoundaries": [
+        {
+          "Stage": "ReadyBeforeSingleExecute",
+          "Rows": [
+            {
+              "Revision": 0,
+              "ActiveAnnotationsReady": false,
+              "EditorBusy": false
+            }
+          ],
+          "Captured": []
+        },
+        {
+          "Stage": "BeforeActualPrepareDestination",
+          "Rows": [
+            {
+              "Revision": 1,
+              "ActiveAnnotationsReady": true,
+              "EditorBusy": false
+            }
+          ],
+          "Captured": [
+            {
+              "EditingRevision": 1,
+              "GraphRevision": 1
+            }
+          ]
+        },
+        {
+          "Stage": "BeforeActualSave",
+          "Rows": [
+            {
+              "Revision": 1,
+              "ActiveAnnotationsReady": true,
+              "EditorBusy": false
+            }
+          ],
+          "Captured": [
+            {
+              "EditingRevision": 1,
+              "GraphRevision": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Kind": "edited",
+      "State": "OwnedExportEdited",
+      "Prepare": 1,
+      "Seal": 1,
+      "Save": 1,
+      "Published": 1,
+      "Output": {
+        "LogicalFileName": "DOCVIEW-TEST-v1-A66.Tiff",
+        "ActualReopenedBytes": 2362,
+        "ActualReopenedSha256": "939B941305FC64C653DE1EC58A1E831D08D4F65EB31D9A4E2B9A1F5F4944631F",
+        "ActualNativePages": 3,
+        "ActualNativeFormat": "Tiff"
+      },
+      "OriginalSourceBefore": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "OriginalSourceAfter": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "OwnersDisposed": true,
+      "JobExit": 0,
+      "JobActive": 0,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\owned-export-edited-d06dcf786a994ead8092ffdf3828425d",
+      "ClosedReceiptSha256": "F82B369E4792FB808C7C1ABC7DBC16243A2585FB4F34EDD56438F0772900DC71",
+      "JobReceiptSha256": "ABA04B821CCDA231B618BC9F7212CF4B51D5A24DE4C7CA8F560378AB17FCAE05",
+      "GuiOrOrdinaryEntryAcceptance": false,
+      "IndependentPixels": {
+        "Status": "ALL_FIXED_PIXELS_MATCH",
+        "Decoder": "Windows WIC through TiffBitmapDecoder, independent of DocView native TIFF writer/renderer",
+        "SourceProfileAudit": "ICC tag34675 absent in all original and output directories before enabling IgnoreColorProfile",
+        "PixelRule": "BGRA32; floor((30R+59G+11B)/100), opaque alpha; page0 inverse source map(y,95-x), other pages unchanged coordinates",
+        "TotalComparedPixels": 18432,
+        "MaximumManagedPixelBufferBytes": 49536,
+        "OriginalTags": [
+          {
+            "Page": 0,
+            "Width": 64,
+            "Height": 96,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 5,
+            "Bits": [
+              8,
+              8,
+              8
+            ],
+            "Samples": 3,
+            "Photometric": 2,
+            "EmbeddedIccProfile": false
+          },
+          {
+            "Page": 1,
+            "Width": 64,
+            "Height": 96,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 5,
+            "Bits": [
+              8,
+              8,
+              8
+            ],
+            "Samples": 3,
+            "Photometric": 2,
+            "EmbeddedIccProfile": false
+          },
+          {
+            "Page": 2,
+            "Width": 64,
+            "Height": 96,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 5,
+            "Bits": [
+              8,
+              8,
+              8
+            ],
+            "Samples": 3,
+            "Photometric": 2,
+            "EmbeddedIccProfile": false
+          }
+        ],
+        "OutputTags": [
+          {
+            "Page": 0,
+            "Width": 96,
+            "Height": 64,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 8,
+            "Bits": [
+              8
+            ],
+            "Samples": 1,
+            "Photometric": 1,
+            "EmbeddedIccProfile": false
+          },
+          {
+            "Page": 1,
+            "Width": 64,
+            "Height": 96,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 8,
+            "Bits": [
+              8
+            ],
+            "Samples": 1,
+            "Photometric": 1,
+            "EmbeddedIccProfile": false
+          },
+          {
+            "Page": 2,
+            "Width": 64,
+            "Height": 96,
+            "Orientation": 1,
+            "OrientationTagPresent": true,
+            "Compression": 8,
+            "Bits": [
+              8
+            ],
+            "Samples": 1,
+            "Photometric": 1,
+            "EmbeddedIccProfile": false
+          }
+        ],
+        "Pages": [
+          {
+            "Page": 0,
+            "WicWidth": 96,
+            "WicHeight": 64,
+            "InputPixelFormat": "Bgr24",
+            "OutputPixelFormat": "Gray8",
+            "InputColorContextCount": 0,
+            "OutputColorContextCount": 0,
+            "OriginalBgraSha256": "9DFFCBFE77B70C291159D026BBD48D020338E71D3140EF9A6584FDC3DAB87E1A",
+            "ExpectedBgraSha256": "70B11F60AE7026FA62247A7D76552AE3DB763C84A057C8A04E458DDE7BEF3736",
+            "ActualBgraSha256": "70B11F60AE7026FA62247A7D76552AE3DB763C84A057C8A04E458DDE7BEF3736",
+            "AllPixelsMatched": true,
+            "ComparedPixels": 6144,
+            "ColoredSourcePixels": 6144,
+            "GrayscaleChangedPixels": 6144,
+            "ExpectedTransform": "Clockwise90 then integer grayscale"
+          },
+          {
+            "Page": 1,
+            "WicWidth": 64,
+            "WicHeight": 96,
+            "InputPixelFormat": "Bgr24",
+            "OutputPixelFormat": "Gray8",
+            "InputColorContextCount": 0,
+            "OutputColorContextCount": 0,
+            "OriginalBgraSha256": "90A717E872671FE67B4B5ACAD9B98593BEE033ECD4C88A8F45F6056FFCF8D6E6",
+            "ExpectedBgraSha256": "F4809B143825367731BAA2F6B1A77CBBA86CC4984D84DFB150576A540E9D6564",
+            "ActualBgraSha256": "F4809B143825367731BAA2F6B1A77CBBA86CC4984D84DFB150576A540E9D6564",
+            "AllPixelsMatched": true,
+            "ComparedPixels": 6144,
+            "ColoredSourcePixels": 6144,
+            "GrayscaleChangedPixels": 6144,
+            "ExpectedTransform": "Original page/order/coordinates with the explicitly applied integer grayscale"
+          },
+          {
+            "Page": 2,
+            "WicWidth": 64,
+            "WicHeight": 96,
+            "InputPixelFormat": "Bgr24",
+            "OutputPixelFormat": "Gray8",
+            "InputColorContextCount": 0,
+            "OutputColorContextCount": 0,
+            "OriginalBgraSha256": "9DFFCBFE77B70C291159D026BBD48D020338E71D3140EF9A6584FDC3DAB87E1A",
+            "ExpectedBgraSha256": "15FB2A123A4F314EE8329C9C33F40C261B4C25D693F047C42691E3243979284B",
+            "ActualBgraSha256": "15FB2A123A4F314EE8329C9C33F40C261B4C25D693F047C42691E3243979284B",
+            "AllPixelsMatched": true,
+            "ComparedPixels": 6144,
+            "ColoredSourcePixels": 6144,
+            "GrayscaleChangedPixels": 6144,
+            "ExpectedTransform": "Original page/order/coordinates with the explicitly applied integer grayscale"
+          }
+        ],
+        "ColoredSourcePixels": 18432,
+        "GrayscaleChangedPixels": 18432,
+        "ClockwiseVersusCounterclockwiseDiscriminatingPixels": 6144,
+        "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+        "ActualOutputBytes": 2362,
+        "ActualOutputSha256": "939B941305FC64C653DE1EC58A1E831D08D4F65EB31D9A4E2B9A1F5F4944631F",
+        "SourceShaAfterVerification": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8"
+      }
+    }
+  ],
+  "FullA66Complete": false
+}

@@ -27,7 +27,7 @@ internal sealed class OutputEditorChrome
         Choice("Editor.StampOutput", new Dictionary<EditingStampOutput, string> { [EditingStampOutput.Burn] = "Со штампами", [EditingStampOutput.Remove] = "Без штампов" }, 95);
         Button(Output, "Editor.Apply", "Применить к…");
         Button(View, "Editor.Undo", "Отменить"); Button(View, "Editor.Redo", "Повторить");
-        var show = thumbnails ?? new ToggleButton(); show.Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true); show.ToolTip = "Миниатюры";
+        var show = thumbnails ?? new ToggleButton(); show.Content = CommandIcons.Content("Editor.ShowThumbnails", "Миниатюры", true, legacyOutputDisabled: true); show.ToolTip = "Миниатюры";
         show.Width = 28; show.Height = 23; show.Margin = new Thickness(2, 0, 2, 0); show.VerticalAlignment = VerticalAlignment.Center;
         Add(View, show, "Editor.ShowThumbnails", "Миниатюры");
         Button(View, "Editor.Previous", "Предыдущая");
@@ -38,7 +38,7 @@ internal sealed class OutputEditorChrome
         Add(View, new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 158, Height = 21, Margin = new Thickness(2), Text = "По ширине" }, "Editor.ZoomMode", "Масштаб просмотра");
         Button(View, "Editor.ZoomIn", "Увеличить"); Button(View, "Editor.ZoomOut", "Уменьшить");
         Button(View, "Editor.RotateLeft", "Повернуть влево"); Button(View, "Editor.RotateRight", "Повернуть вправо");
-        Add(View, new ToggleButton { Content = CommandIcons.Content("Editor.Fragment", "Выделить фрагмент", true), ToolTip = "Выделить фрагмент", Width = 24, Height = 23 }, "Editor.Fragment", "Выделить фрагмент");
+        Add(View, new ToggleButton { Content = CommandIcons.Content("Editor.Fragment", "Выделить фрагмент", true, legacyOutputDisabled: true), ToolTip = "Выделить фрагмент", Width = 24, Height = 23 }, "Editor.Fragment", "Выделить фрагмент");
     }
     private void Add(object parent, FrameworkElement control, string id, string caption)
     {
@@ -54,7 +54,7 @@ internal sealed class OutputEditorChrome
     }
     private void Button(object parent, string id, string caption)
     {
-        var content = CommandIcons.Content(id, caption, true);
+        var content = CommandIcons.Content(id, caption, true, legacyOutputDisabled: true);
         var button = new Button
         {
             Content = content,

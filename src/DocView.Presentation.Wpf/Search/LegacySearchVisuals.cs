@@ -14,12 +14,15 @@ namespace DocView.Presentation.Wpf;
 /// These settings are local to Search; no implicit control styles, font scaling or image references are installed.</remarks>
 internal static class LegacySearchVisuals
 {
+    private static readonly DependencyProperty HighContrastProperty = DependencyProperty.RegisterAttached(
+        "HighContrast", typeof(bool), typeof(LegacySearchVisuals), new FrameworkPropertyMetadata(false));
     internal static Style? CheckBoxStyle(bool conditionRow)
     {
         if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return null;
         var style = new Style(typeof(CheckBox), System.Windows.Application.Current.TryFindResource(typeof(CheckBox)) as Style);
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
         style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
+        style.Setters.Add(new Setter(HighContrastProperty, new DynamicResourceExtension(SystemParameters.HighContrastKey)));
         var root = new FrameworkElementFactory(typeof(DockPanel));
         root.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
         var glyph = new FrameworkElementFactory(typeof(LegacySearchCheckGlyph));
@@ -35,13 +38,21 @@ internal static class LegacySearchVisuals
         var caption = new FrameworkElementFactory(typeof(ContentPresenter));
         caption.SetValue(ContentPresenter.ContentSourceProperty, "Content");
         caption.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
-        caption.SetValue(FrameworkElement.MarginProperty, new Thickness(5, conditionRow ? 4 : 0, 0, 0));
+        // A 13-unit text line centers inside the same 17-unit row as the glyph: (17 - 13) / 2.
+        caption.SetValue(FrameworkElement.MarginProperty, new Thickness(5, conditionRow ? 2 : 0, 0, 0));
+        if (!conditionRow) caption.SetValue(FrameworkElement.MinHeightProperty, 17d);
         caption.SetValue(FrameworkElement.VerticalAlignmentProperty, conditionRow ? VerticalAlignment.Top : VerticalAlignment.Center);
         root.AppendChild(caption);
         style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(CheckBox)) { VisualTree = root }));
         var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        // Legacy non-high-contrast checkbox text uses the native ControlDark role (160 in the captured scheme).
+        disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey)));
         style.Triggers.Add(disabled);
+        var contrast = new MultiTrigger();
+        contrast.Conditions.Add(new Condition(UIElement.IsEnabledProperty, false));
+        contrast.Conditions.Add(new Condition(HighContrastProperty, true));
+        contrast.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        style.Triggers.Add(contrast);
         return style;
     }
 
