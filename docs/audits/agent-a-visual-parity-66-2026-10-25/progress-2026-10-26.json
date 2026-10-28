@@ -1,51 +1,61 @@
 {
-  "Time": "2026-10-26T21:42:44.8175708+03:00",
-  "Task": "A66",
-  "Status": "ACTIVE_PARTIAL_NOT_ACCEPTED",
-  "CurrentUserSessionScale": 200,
-  "A65Gui": "DEFERRED_BY_USER",
-  "ToolingSourceReview": "Astra: no P1/P2; capture-race closed",
-  "ActualToolingSmoke100": "PASS scope: real product ArchiveChoice, repeat0pixels, shift237pixels/6DIP",
-  "ActualToolingSmoke150": "PASS scope: real product ArchiveChoice, repeat0pixels, shift559pixels/6DIP",
-  "LegacySearchInitial100": "Captured actual unchanged binary form; client560x446; not ordinary app entry",
-  "LegacySearchInitial150": "Captured actual unchanged binary form; client941x688; not ordinary app entry",
-  "WpfSearchInitial": {
-    "SourceReview": "Astra no P1/P2",
-    "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-wpf-search-7329d009697d4c7ba20e7645505637c3",
-    "ActualCtorAndLoaded": "COMPLETED",
-    "Screenshot": "BLOCKED: GetCursorPos AccessDenied after RDP disconnect",
-    "Closed": {
-      "Pid": 17148,
-      "FixtureMode": "SearchInitial",
-      "SourceWindowClosed": true,
-      "SearchFixture": {
-        "Xml": "<Options/>",
-        "CriteriaLoaded": true,
-        "CriteriaCategory": 0,
-        "SelectedCriteriaCount": 0,
-        "IsBusy": false,
-        "SupportsCriteriaEditor": true,
-        "SupportsSavedQueries": true,
-        "ProviderReads": 0,
-        "ForbiddenEffectsAttempted": 0,
+  "SchemaVersion": 2,
+  "SnapshotKind": "HISTORICAL_RECEIPT_POINTER",
+  "IsCurrentStatus": false,
+  "Status": "HISTORICAL_2026_10_26_NOT_CURRENT",
+  "CurrentStatus": "current-status.json",
+  "HistoricalReceiptOriginalSha256": "CB1C62DC6705758693E7588F854942CCCCBEB08D389A64C275FF5672109600E4",
+  "RecoverExactHistoricalBytes": "git show c52517af51e8d1a92600ee379b45485dc6e4f847:docs/audits/agent-a-visual-parity-66-2026-10-25/progress-2026-10-26.json",
+  "Note": "All historical receipt values below are retained as-of26October. Old desktop blocks/session scale/pending entries are not current global status; read current-status.json.",
+  "HistoricalReceipt": {
+    "Time": "2026-10-26T21:42:44.8175708+03:00",
+    "Task": "A66",
+    "Status": "ACTIVE_PARTIAL_NOT_ACCEPTED",
+    "CurrentUserSessionScale": 200,
+    "A65Gui": "DEFERRED_BY_USER",
+    "ToolingSourceReview": "Astra: no P1/P2; capture-race closed",
+    "ActualToolingSmoke100": "PASS scope: real product ArchiveChoice, repeat0pixels, shift237pixels/6DIP",
+    "ActualToolingSmoke150": "PASS scope: real product ArchiveChoice, repeat0pixels, shift559pixels/6DIP",
+    "LegacySearchInitial100": "Captured actual unchanged binary form; client560x446; not ordinary app entry",
+    "LegacySearchInitial150": "Captured actual unchanged binary form; client941x688; not ordinary app entry",
+    "WpfSearchInitial": {
+      "SourceReview": "Astra no P1/P2",
+      "EvidenceDirectory": "C:\\Dev\\StandRecovery-2026-10-25\\a66-wpf-search-7329d009697d4c7ba20e7645505637c3",
+      "ActualCtorAndLoaded": "COMPLETED",
+      "Screenshot": "BLOCKED: GetCursorPos AccessDenied after RDP disconnect",
+      "Closed": {
+        "Pid": 17148,
+        "FixtureMode": "SearchInitial",
+        "SourceWindowClosed": true,
+        "SearchFixture": {
+          "Xml": "<Options/>",
+          "CriteriaLoaded": true,
+          "CriteriaCategory": 0,
+          "SelectedCriteriaCount": 0,
+          "IsBusy": false,
+          "SupportsCriteriaEditor": true,
+          "SupportsSavedQueries": true,
+          "ProviderReads": 0,
+          "ForbiddenEffectsAttempted": 0,
+          "SqlCalls": 0,
+          "ActualWrites": 0,
+          "ChildCriterionDelegate": "Cancel only; initial-state fixture has no real lookup provider",
+          "SaveDialogDelegate": "Cancel only; no persistence authority",
+          "NormalApplicationComposition": false,
+          "BehaviorAcceptance": false
+        },
         "SqlCalls": 0,
         "ActualWrites": 0,
-        "ChildCriterionDelegate": "Cancel only; initial-state fixture has no real lookup provider",
-        "SaveDialogDelegate": "Cancel only; no persistence authority",
-        "NormalApplicationComposition": false,
-        "BehaviorAcceptance": false
-      },
-      "SqlCalls": 0,
-      "ActualWrites": 0,
-      "DeadlineExpired": false
-    }
-  },
-  "Pending": [
-    "Matching-DPI Search legacy/WPF overlays and states",
-    "Legacy Disk safe initial fixture build and review",
-    "ArchiveSave source audit: PersonBlock DALC and settings procedure effects",
-    "Email source audit: mailbox and EWS on Load",
-    "Full three-pilot matrix and normal application entry"
-  ],
-  "FullA66Acceptance": false
+        "DeadlineExpired": false
+      }
+    },
+    "Pending": [
+      "Matching-DPI Search legacy/WPF overlays and states",
+      "Legacy Disk safe initial fixture build and review",
+      "ArchiveSave source audit: PersonBlock DALC and settings procedure effects",
+      "Email source audit: mailbox and EWS on Load",
+      "Full three-pilot matrix and normal application entry"
+    ],
+    "FullA66Acceptance": false
+  }
 }

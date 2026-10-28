@@ -1,0 +1,38 @@
+{
+  "Status": "PHYSICAL_CAPTURES_REVIEWED_NOT_FULL_PARITY",
+  "At": "2026-10-28T21:38:15.2784912+03:00",
+  "WindowDpi": 96,
+  "MonitorDpi": "Not independently confirmed in these passports",
+  "Cases": [
+    {
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44",
+      "State": "Filled",
+      "Mode": "SearchInitial"
+    },
+    {
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729",
+      "State": "Filled",
+      "Mode": "ArchiveInitial"
+    },
+    {
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a",
+      "State": "Multiple",
+      "Mode": "DiskInitial"
+    },
+    {
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791",
+      "State": "Empty",
+      "Mode": "EmailInitial"
+    }
+  ],
+  "SearchFilled": "Actual legacy summary differs; source-backed correction underway",
+  "ArchiveFilled": "WPF capture only; legacy v7 stopped on missing ShowPersonUrl before capture",
+  "DiskMultiple": "Real native loaded2rows3pages; C04 number22DIP clipped, correction underway",
+  "Email": "Actual WPF common view empty only; genuine legacy Email baseline still blocked by EWS",
+  "Lifecycle": "All4 WPF roots exited0, naturally drained job; no save/send invoked",
+  "A65": "DEFERRED_BY_USER"
+}

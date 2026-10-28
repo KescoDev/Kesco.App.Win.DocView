@@ -1,0 +1,58 @@
+{
+  "SchemaVersion": 1,
+  "ApiVersion": 1,
+  "BuiltUtc": "2026-10-28T18:55:57.8158351Z",
+  "Build": "Native Release net10.0-windows",
+  "Restore": "Offline local cache locked mode; no package/product dependencies",
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "SupervisorParse": "PASS",
+  "DefaultTargetKind": "Fixture",
+  "ExplicitNativeMainExtension": true,
+  "PreviousFixtureOnlyProgramSha256": "34AD1575E566F92278706BFE5E54DCC3D3C49D13F3C239B27387BD11B90C6515",
+  "GuiExecution": "NOT_RUN_BY_AUTHOR",
+  "SqlRegistryProfileWrites": "NOT_RUN_BY_AUTHOR",
+  "SourceReview": "Astra medium noP1/P2; exact reverse-normalized hashes prove only actual fixture literals changed",
+  "BehavioralAcceptance": "OPEN",
+  "Files": [
+    {
+      "Path": "Program.cs",
+      "Sha256": "58F20C01FB31A7F315B58E71633909BB7F155F69A6BC05D8C8FCB668668DF570"
+    },
+    {
+      "Path": "NativeMainPolicy.cs",
+      "Sha256": "67A1E7C63ED96C90028ABCBA373EDDC5E0A7A4FE3BA96E2B43A66F690C662282"
+    },
+    {
+      "Path": "Run-OwnedFixture.ps1",
+      "Sha256": "58853E7B3F0AAE4952DD5F8C629FD7FF67ECF19E87EF7E790AAEE7B4C6B0DF75"
+    },
+    {
+      "Path": "OwnedFixtureRunner.csproj",
+      "Sha256": "B2326EA3BE728655FC0EAB6F1BAE0664057C001D395BDE7F35AC68067B79051B"
+    },
+    {
+      "Path": "packages.lock.json",
+      "Sha256": "531D4CF71E5420C1C03DA4C06778BA2A212C7058A3882E7A3A873AE2F811511E"
+    },
+    {
+      "Path": "README.md",
+      "Sha256": "DB764A34488858686D4A13A7E540180A82A527B7B3BCDB46DCF7AE147DCC2E43"
+    },
+    {
+      "Path": "NATIVE-MAIN.md",
+      "Sha256": "2E6C40F8819314B15B852E2A35EFFCB8680B03AD7DDFE1ECF592033BCA4B1C6D"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/OwnedFixtureRunner.exe",
+      "Sha256": "4EFD083171AE42F0EE0C80F1994EAE721E182ECD64AEA3FAB7D3749F81BFD930"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/OwnedFixtureRunner.dll",
+      "Sha256": "906E90C1C1614182EFAAC256688ED9518529AC8C0388DF572B5945E1E0AC7390"
+    }
+  ],
+  "CurrentSourceCompiled": true,
+  "BuildStatus": "Native Release0warnings0errors after source review",
+  "SourceOnlyLiteralPatch": "Compiled actual DOCVIEW-TEST-v1 marker/archive name; IDs/path/exclusivity guards unchanged"
+}

@@ -1,0 +1,64 @@
+{
+  "SchemaVersion": 1,
+  "ApiVersion": 1,
+  "BuiltUtc": "2026-10-28T18:55:57.9782167Z",
+  "Build": "Native Release net10.0-windows",
+  "Restore": "Offline official FlaUI5.0.0 locked cache; no product references",
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "ScriptsParse": "PASS",
+  "PreviousProgramSha256": "AB6FA23D8B0883C994CE06CD906A4275F4DCF19C759529276F1C86144E147F0D",
+  "NewCommands": [
+    "ActivateOwned",
+    "SelectArchiveOne"
+  ],
+  "SourceReview": "Astra medium noP1/P2; exact reverse-normalized hashes prove only actual fixture literals changed",
+  "GuiExecution": "NOT_RUN_BY_AUTHOR",
+  "SqlRegistryProfileWrites": "NOT_RUN_BY_AUTHOR",
+  "BehavioralAcceptance": "OPEN",
+  "Files": [
+    {
+      "Path": "Program.cs",
+      "Sha256": "81820CEF31054712ABC898363093B876416277C58D249CA765F57E9017FD8760"
+    },
+    {
+      "Path": "NativeEntryDriver.csproj",
+      "Sha256": "0A732EA8B2A2937E69302EA10D993C6D7BA70E59FD4893BEB794CE262773B560"
+    },
+    {
+      "Path": "Run-NativeEntry.ps1",
+      "Sha256": "D81DFF9C9860F288FB74C61307A31400A045CE1587E9A8FAD4B720F0C05E814C"
+    },
+    {
+      "Path": "Protect-NativeProfile.ps1",
+      "Sha256": "F724354673A05C02BA86170991BDF905ED08C49BE3B35FA46EA915282F09088A"
+    },
+    {
+      "Path": "packages.lock.json",
+      "Sha256": "AAEB8EFBE99948986269CE7C6C6BC717F68E4451BA9C26AC67FE5A05F5F69F4D"
+    },
+    {
+      "Path": "README.md",
+      "Sha256": "D9EF277926EA49998C5FBE352FF337BFE619CB7BE5D220EFB8E788167D34552B"
+    },
+    {
+      "Path": "../OwnedFixtureRunner/NativeMainPolicy.cs",
+      "Sha256": "67A1E7C63ED96C90028ABCBA373EDDC5E0A7A4FE3BA96E2B43A66F690C662282"
+    },
+    {
+      "Path": "../InteractionDriver/OwnedCaptionActivation.cs",
+      "Sha256": "D060EC2E04B9ED83A4C65BDA37325B262668D553846BCBADD6D06D16FADDC0F5"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/NativeEntryDriver.exe",
+      "Sha256": "5F711551942A1FE896DA40DE24354BB0B7708081092A8C08B838FB472BD2217A"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/NativeEntryDriver.dll",
+      "Sha256": "A22F7F81B31C1E06E3B8BCA0D8263686A1BB35C38A175FA31668E8BA53114A64"
+    }
+  ],
+  "CurrentSourceCompiled": true,
+  "BuildStatus": "Native Release0warnings0errors after source review",
+  "SourceOnlyLiteralPatch": "Compiled actual DOCVIEW-TEST-v1 marker/archive name; IDs/path/exclusivity guards unchanged"
+}

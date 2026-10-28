@@ -1,0 +1,29 @@
+{
+  "SchemaVersion": 1,
+  "Status": "SOURCE_LITERAL_ONLY_PENDING_REVIEW_NO_BUILD",
+  "NativePolicyPreviousSha256": "F698333582F4B99F219A57F772822C98ABF83ED7F80E664A22140CF336FCC549",
+  "NativePolicyCurrentSha256": "67A1E7C63ED96C90028ABCBA373EDDC5E0A7A4FE3BA96E2B43A66F690C662282",
+  "NativeEntryPreviousSha256": "8D565CF78FB1D80077D212BF757500F08D5697CACE5F4AF66B2C17E8D16FD10A",
+  "NativeEntryCurrentSha256": "81820CEF31054712ABC898363093B876416277C58D249CA765F57E9017FD8760",
+  "NormalizedBodiesExactPrevious": true,
+  "ChangedAssertions": [
+    "ActorMarker DOCVIEWTEST -> DOCVIEW-TEST-v1",
+    "ArchiveName TestArchive -> DOCVIEW-TEST-v1",
+    "SelectArchiveOne preflight archiveName TestArchive -> DOCVIEW-TEST-v1"
+  ],
+  "UnchangedGuards": [
+    "ActorId4",
+    "Unique current SID",
+    "ArchiveId1",
+    "Exact servercaption OTR-AGENT-W-DEV",
+    "Session",
+    "Local Developer",
+    "Owned path attestation",
+    "Profile backup",
+    "Exclusivity",
+    "No existing native owner/route"
+  ],
+  "ServerDataModified": false,
+  "BinariesRebuilt": false,
+  "MediumReviewRequiredBeforeRebuild": true
+}

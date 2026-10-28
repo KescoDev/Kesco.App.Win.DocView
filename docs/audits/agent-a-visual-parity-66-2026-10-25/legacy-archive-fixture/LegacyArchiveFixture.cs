@@ -23,6 +23,13 @@ internal static class LegacyArchiveFixture
     private static int uiThread, accessibilityObservations, observing;
     private static Form ownedForm;
     private static bool preCloseGuardsPassed;
+    private static string authoredState;
+    private static bool authoredStateReady;
+    private const string FixtureTypeCaption = "Тестовый договор";
+    private const string FixturePersonCaption = "Тестовая организация DocView";
+    private const string FilledName = "А66 — договор";
+    private const string FilledNumber = "А66-27";
+    private static readonly DateTime FixtureDate = new DateTime(2026, 10, 25);
     private static readonly object evidenceLock = new object();
     private static readonly HashSet<string> observedProbeKeys = new HashSet<string>();
     [ThreadStatic] private static bool initialOwnModel;
@@ -108,6 +115,8 @@ internal static class LegacyArchiveFixture
         if (args.Length != 2 || !Path.IsPathRooted(args[0]) || !Path.IsPathRooted(args[1])) return 2;
         string binary = Path.GetFullPath(args[0]);
         string output = Path.GetFullPath(args[1]);
+        authoredState = Environment.GetEnvironmentVariable("DOCVIEW_QA_ARCHIVE_STATE") ?? "Empty";
+        if (authoredState != "Empty" && authoredState != "Filled" && authoredState != "LongValues") return 12;
         if (Directory.Exists(output)) return 3;
         if (Hash(binary) != "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803") return 4;
         string inventory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "legacy-dependencies.sha256");
@@ -160,6 +169,7 @@ internal static class LegacyArchiveFixture
         // EnableVisualStyles commented out. No desktop scale/DPI setting changes.
         Record("SetProcessDPIAware=" + SetProcessDPIAware() + "; EnableVisualStyles=false; physicalScaleNotChanged=true");
         var before = ReadStand(); // SELECT only; validates SAME connection principal and actual archive row.
+        RequireFixtureCatalog();
         const string input = @"C:\docView_migration\TestScan\DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif";
         const string inputHash = "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8";
         if (new FileInfo(input).Length != 3796 || Hash(input) != inputHash)
@@ -170,6 +180,10 @@ internal static class LegacyArchiveFixture
         environment.GetMethod("Init").Invoke(null, null);
         environment.GetProperty("ConnectionStringUser").SetValue(null, UserConnection, null);
         environment.GetProperty("ConnectionStringDocument").SetValue(null, DocConnection, null);
+        // Diagnostic-only link formatting dependency. The test catalog has no ShowPersonUrl;
+        // this non-routable URI is never clicked and grants no network/catalog authority.
+        environment.GetProperty("PersonURL").SetValue(null, "https://a66.example.invalid/person/", null);
+        Record("DiagnosticPersonLinkBase=https://a66.example.invalid/person/; linkNeverInvoked=true; normalApplicationBaseline=false");
         var employee = environment.GetProperty("CurEmp").GetValue(null, null);
         if (!(bool)environment.GetProperty("IsConnectedDocs").GetValue(null, null)
             || employee == null || (int)employee.GetType().GetProperty("ID").GetValue(employee, null) != 4)
@@ -198,19 +212,38 @@ internal static class LegacyArchiveFixture
                 server, Enum.Parse(mode, "SaveAll"), new DateTime(2026,10,25,0,0,0,DateTimeKind.Utc), false, 0,
                 false, null, model, false, false, fax, 3 }))
             using (var deadline = new System.Windows.Forms.Timer())
+            using (var settle = new System.Windows.Forms.Timer())
             {
                 ownedForm = form;
                 var presave = (Task<bool>)Field(form, "presaveTask");
                 if (presave == null) throw new InvalidOperationException("Actual presave task missing");
+                var settling = new Stopwatch();
+                settle.Interval = 50;
+                settle.Tick += delegate {
+                    if (settling.Elapsed > TimeSpan.FromSeconds(15)) throw new TimeoutException("Actual title-autocomplete worker did not settle");
+                    var worker = (System.ComponentModel.BackgroundWorker)Field(form, "backgroundWorker1");
+                    if (worker.IsBusy) return;
+                    settle.Stop();
+                    RequireAuthoredState(form);
+                    authoredStateReady = true;
+                    Record("ACTUAL_AUTOCOMPLETE_SETTLED; rawSuggestionsNotRecorded=true; scope=TypeID1_Employee4_SELECT_TOP100");
+                    Ready(form, environment);
+                };
                 form.Shown += delegate {
                     phase = "FirstMessageLoopGuardAndDump";
                     RequireInitial(form, environment);
-                    Record("REAL_CTOR_AND_LOAD_COMPLETED; client=" + form.ClientSize + "; font=" + form.Font + "; actualWindowDpi=" + GetDpiForWindow(form.Handle));
-                    Dump(form, "root");
-                    phase = "InitialMessageLoopAfterControlDump";
+                    if (authoredState == "Empty") { authoredStateReady = true; Ready(form, environment); }
+                    else form.BeginInvoke((MethodInvoker)delegate {
+                        phase = "AuthoredPublicControlStaging";
+                        RequireFixtureCatalog();
+                        StageAuthoredState(form);
+                        settling.Start(); settle.Start();
+                    });
                 };
                 form.FormClosing += delegate {
                     if (form.DialogResult == DialogResult.OK) Fail(new InvalidOperationException("Accept/Save forbidden"));
+                    if (!authoredStateReady) Fail(new InvalidOperationException("Authored state did not reach a ready observation"));
+                    if (authoredState != "Empty") RequireAuthoredState(form);
                     RequireInitial(form, environment); preCloseGuardsPassed=true; phase="OwnedFormClosing";
                 };
                 deadline.Interval = 60000;
@@ -243,6 +276,7 @@ internal static class LegacyArchiveFixture
             }
             Record("OPTIONAL_ACCESSIBILITY_VALUE_OBSERVATIONS="+accessibilityObservations+"; max=16384; preCloseInitialGuardsPassed="+preCloseGuardsPassed);
             var after = ReadStand();
+            RequireFixtureCatalog();
             if (before.DocumentCount != after.DocumentCount || before.ImageCount != after.ImageCount || Hash(input) != inputHash)
                 throw new InvalidOperationException("Archive counts/source bytes changed");
             Record("FORM_CLOSED; noSaveInvokedByFixture=true; unchangedArchiveCountsAndSource=true; expectedProcedureEffect=actor4ActivityUpdate; containmentBasis=reviewedMetadata; noWholeDatabaseDiff=true");
@@ -257,6 +291,73 @@ internal static class LegacyArchiveFixture
         // Late finalizers cannot regain the original profile; the OS releases both at exit.
         Record("RegistryMappingRetainedUntilProcessExit=true; ownedHandleRetained=true; retainedPrivateSubtree=true");
         return 0;
+    }
+
+    private static void Ready(Form form, Type environment)
+    {
+        RequireInitial(form, environment);
+        Record("REAL_CTOR_AND_LOAD_COMPLETED; state=" + authoredState + "; client=" + form.ClientSize + "; font=" + form.Font + "; actualWindowDpi=" + GetDpiForWindow(form.Handle));
+        Dump(form, "root");
+        phase = "InitialMessageLoopAfterControlDump";
+    }
+
+    private static Control Named(Control parent, string name, string expectedType)
+    {
+        Control[] found = parent.Controls.Find(name, true);
+        if (found.Length != 1 || found[0].GetType().FullName != expectedType)
+            throw new InvalidDataException("Actual named control mismatch: " + name);
+        return found[0];
+    }
+
+    private static string AuthoredName { get { return authoredState == "LongValues" ? new string('А', 100) : FilledName; } }
+    private static string AuthoredNumber { get { return authoredState == "LongValues" ? new string('6', 50) : FilledNumber; } }
+    private static void StageAuthoredState(Form form)
+    {
+        var type = Named(form, "docTypeBlock", "Kesco.Lib.Win.Document.Blocks.DocTypeBlock");
+        var text = (TextBox)Named(type, "text", "System.Windows.Forms.TextBox");
+        var number = (TextBox)Named(form, "number", "System.Windows.Forms.TextBox");
+        if (!text.Focus()) throw new InvalidOperationException("Actual type textbox could not receive focus");
+        text.Text = FixtureTypeCaption;
+        // Leave invokes the original parser -> ThrowEvent -> Selected chain. Never assign ID/Enabled or call a private handler.
+        if (!number.Focus()) throw new InvalidOperationException("Actual number textbox could not receive focus");
+        var custom = (CheckBox)Named(form, "checkBoxName", "System.Windows.Forms.CheckBox");
+        if ((int)type.GetType().GetProperty("ID").GetValue(type, null) != 1 || !custom.Enabled)
+            throw new InvalidOperationException("Real type selection/name-availability handler did not resolve fixture type1");
+        var date = Named(form, "dateBlock", "Kesco.Lib.Win.Document.Blocks.DateBlock");
+        date.GetType().GetProperty("Value").SetValue(date, FixtureDate, null);
+        var persons = Named(form, "personBlock", "Kesco.Lib.Win.Document.Blocks.PersonBlock");
+        if (!(bool)persons.GetType().GetMethod("AddPerson", new[] { typeof(int), typeof(string) }).Invoke(persons, new object[] { 1, FixturePersonCaption }))
+            throw new InvalidOperationException("Actual public AddPerson refused fixture person1");
+        // This invokes the genuine name-checkbox handler and its bounded autocomplete SELECT worker.
+        custom.Checked = true;
+        var name = (TextBox)Named(form, "textBox1", "System.Windows.Forms.TextBox");
+        if (!name.Enabled) throw new InvalidOperationException("Actual custom name input stayed disabled");
+        name.Text = AuthoredName;
+        number.Text = AuthoredNumber;
+        ((TextBox)Named(form, "description", "System.Windows.Forms.TextBox")).Text = authoredState == "LongValues" ? new string('Д', 500) : "А66: фиксированные авторские данные";
+        Record("PUBLIC_CONTROL_STAGING; state=" + authoredState + "; typeID=1; personID=1; typeSelection=Focus_Text_Leave_RealSelected; recentPersonUseInvoked=false; reviewInvoked=false; saveInvoked=false");
+    }
+
+    private static void RequireAuthoredState(Form form)
+    {
+        var type = Named(form, "docTypeBlock", "Kesco.Lib.Win.Document.Blocks.DocTypeBlock");
+        var persons = Named(form, "personBlock", "Kesco.Lib.Win.Document.Blocks.PersonBlock");
+        var ids = (int[])persons.GetType().GetProperty("PersonIDs").GetValue(persons, null);
+        var date = Named(form, "dateBlock", "Kesco.Lib.Win.Document.Blocks.DateBlock");
+        var custom = (CheckBox)Named(form, "checkBoxName", "System.Windows.Forms.CheckBox");
+        var name = (TextBox)Named(form, "textBox1", "System.Windows.Forms.TextBox");
+        var number = (TextBox)Named(form, "number", "System.Windows.Forms.TextBox");
+        var noNumber = (CheckBox)Named(form, "checkBoxNoNumber", "System.Windows.Forms.CheckBox");
+        if ((int)type.GetType().GetProperty("ID").GetValue(type, null) != 1 || type.Text.Trim() != FixtureTypeCaption
+            || ids.Length != 1 || ids[0] != 1 || !custom.Enabled || !custom.Checked || !name.Enabled
+            || name.Text != AuthoredName || number.Text != AuthoredNumber || !number.Enabled || noNumber.Checked
+            || ((DateTime)date.GetType().GetProperty("Value").GetValue(date, null)).Date != FixtureDate)
+            throw new InvalidOperationException("Actual authored control state mismatch");
+        var first = persons.GetType().GetProperty("Item").GetValue(persons, new object[] { 0 });
+        if (((ListViewItem)first).Text != FixturePersonCaption) throw new InvalidOperationException("Actual person caption mismatch");
+        Record("ACTUAL_AUTHORED_STATE; state=" + authoredState + "; typeID=1; typeCaption=" + type.Text.Trim()
+            + "; personIDs=1; personCount=1; actualPersonValid=" + first.GetType().GetProperty("IsValid").GetValue(first, null)
+            + "; nameLength=" + name.Text.Length + "; numberLength=" + number.Text.Length + "; date=2026-10-25; nameEnabled=true; rawSuggestionsNotRecorded=true");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -320,6 +421,38 @@ internal static class LegacyArchiveFixture
 
     private const string DocConnection = "Data Source=localhost;Initial Catalog=Документы;Integrated Security=True;Connect Timeout=15;Application Name=DocView.A66.ArchiveFixture";
     private const string UserConnection = "Data Source=localhost;Initial Catalog=Инвентаризация;Integrated Security=True;Connect Timeout=15;Application Name=DocView.A66.ArchiveFixture";
+    private static void RequireFixtureCatalog()
+    {
+        using (var connection = new SqlConnection(DocConnection))
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandTimeout = 15;
+            command.CommandText = @"SELECT
+ CONVERT(nvarchar(128),@@SERVERNAME),DB_NAME(),CONVERT(nvarchar(128),SERVERPROPERTY('Edition')),
+ CONVERT(varchar(64),HASHBYTES('SHA2_256',SUSER_SID()),2),
+ (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID()),
+ (SELECT COUNT(*) FROM Инвентаризация.dbo.Сотрудники WHERE SID=SUSER_SID() AND КодСотрудника=4 AND Примечания LIKE N'%DOCVIEW-TEST-v1%'),
+ (SELECT COUNT(*) FROM dbo.ТипыДокументов WHERE КодТипаДокумента=1
+  AND CONVERT(varbinary(max),CONVERT(nvarchar(max),ТипДокумента))=CONVERT(varbinary(max),@TypeCaption) AND CONVERT(int,NameExist)=1),
+ (SELECT COUNT(*) FROM dbo.ТипыДокументов WHERE ТипДокумента=@TypeCaption),
+ (SELECT COUNT(*) FROM Справочники.dbo.vwЛица WHERE КодЛица=1
+  AND CONVERT(varbinary(max),CONVERT(nvarchar(max),Кличка))=CONVERT(varbinary(max),@PersonCaption)
+  AND (Кличка LIKE N'%DOCVIEW-TEST%' OR Примечание LIKE N'%DOCVIEW-TEST%'));";
+            command.Parameters.Add("@TypeCaption", SqlDbType.NVarChar, 200).Value = FixtureTypeCaption;
+            command.Parameters.Add("@PersonCaption", SqlDbType.NVarChar, 200).Value = FixturePersonCaption;
+            connection.Open();
+            using (var row = command.ExecuteReader(CommandBehavior.SingleRow))
+            {
+                if (!row.Read() || row.GetString(0) != "OTR-AGENT-W-DEV" || row.GetString(1) != "Документы"
+                    || row.GetString(2) != "Developer Edition (64-bit)"
+                    || row.GetString(3) != "315B3886AECD86C147F01DC71FCC29B8B4D85FCB62C0AA8F72B486189FBF3618")
+                    throw new InvalidOperationException("Fresh fixture catalog stand/principal mismatch");
+                for (int i = 4; i <= 8; i++) if (row.IsDBNull(i) || Convert.ToInt32(row.GetValue(i)) != 1)
+                    throw new InvalidOperationException("Fresh type/person catalog guard mismatch at " + i);
+            }
+            Record("FRESH_CATALOG_GUARDS; actor=4; actorMarked=true; typeID=1; exactTypeCaption=true; captionUniqueToType1=true; NameExist=1; typeIsExplicitConfirmedTestCatalogNotDocViewMarker=true; personID=1; exactPersonCaption=true; personMarked=true; SELECTonly=true");
+        }
+    }
     private sealed class Stand
     { internal string Server,Network,Scanner,Fax; internal long DocumentCount,ImageCount; }
     private static Stand ReadStand()

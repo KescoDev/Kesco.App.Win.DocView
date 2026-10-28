@@ -1,0 +1,9 @@
+{
+  "EngineEdition": 3,
+  "Edition": "Developer Edition (64-bit)",
+  "SqlMachine": "OTR-AGENT-W-DEV",
+  "SqlServer": "OTR-AGENT-W-DEV",
+  "DatabaseName": "Документы",
+  "ClientHost": "OTR-AGENT-W-DEV",
+  "CurrentSqlSid": "0x010500000000000515000000B887CDE03543DA825F9C411CE9030000"
+}

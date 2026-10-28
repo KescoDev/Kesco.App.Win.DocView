@@ -1,0 +1,94 @@
+{
+  "SchemaVersion": 1,
+  "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+  "Error": null,
+  "RootPid": 1592,
+  "RootProcessStartedUtc": "2026-10-28T18:29:54.1788672Z",
+  "Executable": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\FixtureHost\\bin\\tiff\\Native\\Release\\net10.0-windows\\FixtureHost.exe",
+  "FixtureSha256": "8C8005BD92138169AFD2C3FBE2498530E3B82ACB900D11F6F4A6A38D9F29C3DF",
+  "Arguments": [
+    "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791\\view",
+    "0",
+    "EmailInitial"
+  ],
+  "TargetKind": "Fixture",
+  "NativeValidation": null,
+  "PrimaryUiBinding": null,
+  "JobAssignedBeforeResume": true,
+  "Resumed": true,
+  "KillOnJobClose": true,
+  "RootNaturalExitObserved": true,
+  "RootExitCode": 0,
+  "TimedOut": false,
+  "CleanupForced": false,
+  "CleanupReason": "None",
+  "NaturalTreeDrainCompleted": true,
+  "FinalJob": {
+    "TotalProcesses": 2,
+    "ActiveProcesses": 0,
+    "TotalTerminatedProcesses": 0,
+    "Pids": [],
+    "ActiveChildrenPids": []
+  },
+  "ObservedJobPids": [
+    1592,
+    15744
+  ],
+  "PidInventoryComplete": true,
+  "Observations": [
+    {
+      "Phase": "AfterResume",
+      "ElapsedMs": 61,
+      "Job": {
+        "TotalProcesses": 1,
+        "ActiveProcesses": 1,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          1592
+        ],
+        "ActiveChildrenPids": []
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 184,
+      "Job": {
+        "TotalProcesses": 2,
+        "ActiveProcesses": 2,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          1592,
+          15744
+        ],
+        "ActiveChildrenPids": [
+          15744
+        ]
+      }
+    },
+    {
+      "Phase": "NaturalRootExitDrain",
+      "ElapsedMs": 2407,
+      "Job": {
+        "TotalProcesses": 2,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      }
+    },
+    {
+      "Phase": "BeforeJobClose",
+      "ElapsedMs": 2407,
+      "Job": {
+        "TotalProcesses": 2,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      }
+    }
+  ],
+  "ElapsedMs": 2409,
+  "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+  "FinishedUtc": "2026-10-28T18:29:56.5408215Z"
+}

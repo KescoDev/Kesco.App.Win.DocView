@@ -1,0 +1,15 @@
+{
+  "Status": "DIAGNOSTIC_NOT_PARITY_ACCEPTANCE",
+  "NativePixels": [
+    560,
+    446
+  ],
+  "ChangedPixels": 14826,
+  "Threshold": 0.1,
+  "Masks": [],
+  "Resampling": false,
+  "Defect": "Code summary wording/color/font differs; correction underway",
+  "BaselineQualification": "Legacy filled ctor(string) does not show normal search mode checkboxes; original source normal entry uses EnabledFeatures.All. This candidate is not a complete matching-profile baseline.",
+  "Dpi": "Both observed window96; independent contemporaneous monitor/session confirmation not attached",
+  "ComparisonScope": "Raw unaltered same-size desktop captures; no acceptance score"
+}

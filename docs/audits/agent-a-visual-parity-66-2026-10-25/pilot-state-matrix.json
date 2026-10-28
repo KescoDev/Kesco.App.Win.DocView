@@ -1,17 +1,18 @@
 {
   "SchemaVersion": 1,
-  "Status": "PLANNED_NOT_EXECUTED",
-  "TaskCommit": "82e49370c137a36861ea38278a09424e19bc745e",
-  "SourceCommit": "0318f908a7fea143f8514a9af14057b0c2aac493",
+  "Status": "ACTIVE_PARTIAL_MATRIX_NOT_ACCEPTED",
+  "TaskCommit": "2c91d1bf2f536b7875e09cde4d89e3a7851c0f22",
+  "SourceCommit": "c52517af51e8d1a92600ee379b45485dc6e4f847",
   "Culture": "ru-RU",
   "AuthoredData": {
     "Date": "2026-10-26",
     "Marker": "DOCVIEW-TEST-v1-A66",
     "SourceData": "New deterministic authored image fixtures only; no user document bytes in Git",
-    "NoActualSendSavePrintScan": true,
     "ShortTitle": "DOCVIEW-TEST-v1-A66",
     "Recipient": "qa@example.invalid",
-    "LongTitle": "DOCVIEW-TEST-v1-A66 Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение "
+    "LongTitle": "DOCVIEW-TEST-v1-A66 Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение ",
+    "NoRealMailPrintScanOrArchiveSqlWrites": true,
+    "OwnLocalNativeOutput": "Rapid/Edited native local publication and reopen are scoped PASS in native-local-pipeline-2026-10-28/proof.json; not archive SQL or ordinary app entry."
   },
   "RequiredAxes": {
     "PhysicalDpi": [
@@ -58,7 +59,8 @@
     "BaselineCorrection": "Separate commit with reason and coordinator review",
     "RenderingNoise": "Classify separately from font/text/geometry/content changes",
     "Origin": "Actual pinned legacy form or working ordinary app; diagnostic fixture deviations recorded separately",
-    "Masks": "Only explicitly proved dynamic content; never control edges or all text"
+    "Masks": "Only explicitly proved dynamic content; never control edges or all text",
+    "ReviewedOwnStandEffects": "Legacy Archive startup has explicitly reviewed own actor4 activity/settings/session-temp effects. Preserve its exact safety receipt; do not call all legacy fixtures zero-SQL."
   },
   "PilotCases": [
     {
@@ -66,7 +68,7 @@
         "XmlSearchForm",
         "SearchOptionsDialog"
       ],
-      "RuntimeStatus": "BLOCKED_DESKTOP_AND_PENDING_SAFE_PROFILE_REVIEW",
+      "RuntimeStatus": "ACTUAL_DIAGNOSTIC_GUI_96_CAPTURED_FILLED_SUMMARY_DEFECT_OPEN",
       "Modes": [
         "normal"
       ],
@@ -84,6 +86,32 @@
       "Order": 1,
       "Views": [
         "SourceSearchWindow"
+      ],
+      "Coverage": [
+        {
+          "Case": "initial-empty",
+          "Status": "ACTUAL_GUI_96_OBSERVED_NOT_PARITY",
+          "CurrentEvidenceId": "search-empty-96",
+          "Scope": "560x446,67 UIA nodes, activation OBSERVED; product/helper pins in current-status.json",
+          "OrdinaryEntry": false
+        },
+        {
+          "Case": "filled-title",
+          "Status": "ACTUAL_PAIRED_GUI_DIFFERENCE_CONFIRMED",
+          "CurrentEvidenceId": "SearchInitial-Filled-96",
+          "Issue": "Code summary black prefix/blue value differs from WPF whole-blue descriptor/value line; correction pending"
+        },
+        {
+          "Case": "150",
+          "Status": "HISTORICAL_CAPTURE_ONLY_CURRENT_PRODUCT_OPEN",
+          "Evidence": "pilot-captures-150-2026-10-26/outcome.json",
+          "Issue": "Historical WPF842x672 vs legacy941x688, repeat0; no current parity acceptance"
+        },
+        {
+          "Case": "child-picker/validation/long/minimum/wide",
+          "Status": "PARTIAL_HELPER_OR_SOURCE_COVERAGE_REQUIRES_CASE_RECEIPTS",
+          "Scope": "Actual code-child helper and state allowlists are prepared; no blanket shown child/focus/ordinary PASS"
+        }
       ]
     },
     {
@@ -91,12 +119,12 @@
         "AddDBDocDialog",
         "CorrectImageBeforeSavingDialog"
       ],
-      "RuntimeStatus": "BLOCKED_LEGACY_CONSTRUCTOR_PRESAVE_SAFETY_AND_DESKTOP",
+      "RuntimeStatus": "GENUINE_INITIAL_BASELINE_AND_WPF_FILLED_96_CAPTURED_C01_HEADLESS_9_PASS_MATRIX_OPEN",
       "Modes": [
         "new-document",
         "new-image-existing-document"
       ],
-      "FixtureContract": null,
+      "FixtureContract": "archive-teststand-startup-contract.json",
       "States": [
         "initial",
         "filled",
@@ -111,18 +139,49 @@
         "DocumentSaveWindow",
         "DocumentRenditionSaveWindow",
         "DocumentSaveSourceReviewWindow"
+      ],
+      "Coverage": [
+        {
+          "Case": "initial",
+          "Status": "HISTORICAL_REAL_LEGACY_AND_WPF_GUI_AVAILABLE",
+          "Evidence": "pilot-captures-100-2026-10-26 and archive-after-fix-100-2026-10-26",
+          "Scope": "Their own actual source/helper pins apply; not an always-current render PASS"
+        },
+        {
+          "Case": "filled",
+          "Status": "ACTUAL_WPF_GUI_96_OBSERVED_NOT_PARITY",
+          "CurrentEvidenceId": "ArchiveInitial-Filled-96",
+          "Scope": "319x367,39 UIA nodes; synthetic memory directory facts aligned to confirmed type1/person1"
+        },
+        {
+          "Case": "person-publication/history",
+          "Status": "SOURCE_REVIEW_AND_NATIVE_HEADLESS_ADAPTER_9_PASS",
+          "Evidence": "r66-c01-person-publication-2026-10-28.json",
+          "Scope": "Actual Window and button handlers without Show/HWND; child chooser GUI/focus remains open"
+        },
+        {
+          "Case": "legacy-filled/long",
+          "Status": "V7_FILLED_FAILED78_V8_COMPILED_NOT_RUN_REVIEW_PENDING",
+          "Evidence": "legacy-archive-fixture-build-v7-2026-10-28.json",
+          "Scope": "Missing ShowPersonUrl caused PersonURL NullReference at DocEnv702 in v7. Root v8 supplies public example.invalid link-format dependency; no filled baseline accepted."
+        },
+        {
+          "Case": "ordinary/150/minimum/wide/child-focus/new-image",
+          "Status": "OPEN",
+          "Scope": "Independent required axes remain; do not infer from initial or headless cases"
+        }
       ]
     },
     {
       "LegacyClasses": [
         "SendDocumentsFromArchiveDialog"
       ],
-      "RuntimeStatus": "BLOCKED_LEGACY_AUTOSHOW_DEPENDENCY_SAFETY_AND_DESKTOP",
+      "RuntimeStatus": "ACTUAL_WPF_DISK_MULTIPLE_EMAIL_EMPTY_96_AND_LOCAL_NATIVE_OUTPUT_SCOPES_PASS_FULL_MATRIX_OPEN",
       "Modes": [
         "Email",
         "Disk"
       ],
-      "FixtureContract": null,
+      "FixtureContract": "legacy-disk-populated-plan-2026-10-28.json",
       "States": [
         "initial",
         "multiple-attachments",
@@ -138,11 +197,91 @@
       "Order": 3,
       "Views": [
         "ImageOutputWindow"
+      ],
+      "Coverage": [
+        {
+          "Case": "Disk multiple/editor",
+          "Status": "ACTUAL_WPF_GUI_96_OBSERVED_NOT_PARITY",
+          "CurrentEvidenceId": "DiskInitial-Multiple-96",
+          "Scope": "784x561,89 UIA nodes; actual source/helper pins recorded per case"
+        },
+        {
+          "Case": "Email initial",
+          "Status": "ACTUAL_WPF_GUI_96_OBSERVED_LEGACY_BASELINE_OPEN",
+          "CurrentEvidenceId": "EmailInitial-Empty-96",
+          "Scope": "784x561,55 nodes; synthetic sender/providers are not genuine LDAP/EWS entry"
+        },
+        {
+          "Case": "Rapid/Edited local native output",
+          "Status": "PASS_SCOPED_REAL_LOCAL_NATIVE_PIPELINE",
+          "Evidence": "native-local-pipeline-2026-10-28/proof.json",
+          "Scope": "One prepare/seal/save/publication each; actual reopen3 pages, edited independent WIC18432 pixels; no ordinary app or full visual acceptance"
+        },
+        {
+          "Case": "page/thumbnail parameters and rename",
+          "Status": "STATIC_REVIEW_AND_CONTROLLED_CORE_8_PASS_SHOWN_INTERACTIONS_OPEN",
+          "Scope": "Shared8 C02/C03 tests, not8 per item; UI menu/focus/execute interaction requires its actual case"
+        },
+        {
+          "Case": "page-number",
+          "Status": "R66_C04_HEADLESS_TEMPLATE_PASS_ROOT_NATIVE_BUILD_PASS_SHOWN_GUI_PENDING",
+          "Scope": "Exact-helper template has empty20/page1,119,1000 widths30/42/48 and no horizontal scroll. Physical100/150/minimum/wide/Enter remains root GUI acceptance."
+        },
+        {
+          "Case": "legacy populated Disk",
+          "Status": "V5_COMPILE_ONLY_TRACE_AND_FAIL_FIRST",
+          "Evidence": "legacy-disk-fixture-build-v5-2026-10-28.json",
+          "Scope": "Zero allowed codec exceptions; no populated baseline claimed"
+        },
+        {
+          "Case": "legacy Email",
+          "Status": "OPEN_GENUINE_LDAP_AUTODISCOVER_EWS_IDENTITY",
+          "Evidence": "legacy-email-initial-startup-assessment.json"
+        },
+        {
+          "Case": "ordinary/150/minimum/wide/unavailable/apply-dialog",
+          "Status": "OPEN_OR_CASE_SPECIFIC_ONLY",
+          "Scope": "Use per-case receipts; no coverage inferred from empty editor or pipeline proof"
+        }
       ]
     }
   ],
-  "OrdinaryEntry": "Separate actual entry check; fixture or source passport does not imply ordinary composition PASS",
-  "WholeMatrixAcceptance": "NOT_RUN",
-  "KnownReportedFixtureWindowDpi": 120,
-  "ReportedDpiIsNotPhysicalMonitorProof": true
+  "OrdinaryEntry": "OPEN: each pilot still needs actual ordinary Main/normal composition receipt; shown fixture or headless adapter evidence is separate.",
+  "WholeMatrixAcceptance": "NOT_ACCEPTED",
+  "ReportedDpiIsNotPhysicalMonitorProof": true,
+  "HistoricalPlanning": {
+    "TaskCommit": "82e49370c137a36861ea38278a09424e19bc745e",
+    "SourceCommit": "0318f908a7fea143f8514a9af14057b0c2aac493",
+    "Status": "PLANNED_NOT_EXECUTED",
+    "WholeMatrixAcceptance": "NOT_RUN",
+    "AuthoredData": {
+      "Date": "2026-10-26",
+      "Marker": "DOCVIEW-TEST-v1-A66",
+      "SourceData": "New deterministic authored image fixtures only; no user document bytes in Git",
+      "NoActualSendSavePrintScan": true,
+      "ShortTitle": "DOCVIEW-TEST-v1-A66",
+      "Recipient": "qa@example.invalid",
+      "LongTitle": "DOCVIEW-TEST-v1-A66 Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение Длинное значение "
+    },
+    "KnownReportedFixtureWindowDpi": 120,
+    "RuntimeStatuses": [
+      {
+        "Pilot": "search",
+        "RuntimeStatus": "BLOCKED_DESKTOP_AND_PENDING_SAFE_PROFILE_REVIEW"
+      },
+      {
+        "Pilot": "archive-save",
+        "RuntimeStatus": "BLOCKED_LEGACY_CONSTRUCTOR_PRESAVE_SAFETY_AND_DESKTOP"
+      },
+      {
+        "Pilot": "email-disk",
+        "RuntimeStatus": "BLOCKED_LEGACY_AUTOSHOW_DEPENDENCY_SAFETY_AND_DESKTOP"
+      }
+    ],
+    "RecoverExactOriginal": "git show c52517af51e8d1a92600ee379b45485dc6e4f847:docs/audits/agent-a-visual-parity-66-2026-10-25/pilot-state-matrix.json"
+  },
+  "CommittedProduct": "212e37d462e770edd39cda737660f72d72ff0451",
+  "CurrentStatusPointer": "current-status.json",
+  "UpdatedAt": "2026-10-28T21:45:43.3083590+03:00",
+  "DpiEvidencePolicy": "Latest observed target-window96 is recorded per case with raw PhysicalMonitorDpi UNKNOWN. Root console100 report is separate corroboration. Current product150/minimum/wide matrix remains open; historical150 receipts retain their own pins."
 }

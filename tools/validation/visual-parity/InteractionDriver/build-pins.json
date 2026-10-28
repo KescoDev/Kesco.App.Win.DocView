@@ -1,0 +1,57 @@
+{
+  "SchemaVersion": 1,
+  "ApiVersion": 1,
+  "BuiltUtc": "2026-10-28T13:18:36.9670670Z",
+  "Build": "Native Release net10.0-windows",
+  "Restore": "Offline official FlaUI5.0.0 locked cache",
+  "BuildWarnings": 0,
+  "BuildErrors": 0,
+  "SupervisorParse": "PASS",
+  "PreviousProgramSha256": "B2E9A2EB02D2892FFFEC27BB291DC9BB86174773EEA31DDD244AA4A7051A0EC8",
+  "CaptionActivation": "Explicit activate-owned only; shared physical HTCAPTION click; no forced foreground policy",
+  "SourceReview": "PENDING_MEDIUM_FOR_CAPTION_EXTENSION",
+  "GuiExecution": "NOT_RUN_BY_AUTHOR",
+  "BehavioralAcceptance": "OPEN",
+  "Files": [
+    {
+      "Path": "Program.cs",
+      "Sha256": "B11541AA0A342DF67BC59AAF0E4F77369AFB28E9B82441A695B124392759A257"
+    },
+    {
+      "Path": "OwnedCaptionActivation.cs",
+      "Sha256": "D060EC2E04B9ED83A4C65BDA37325B262668D553846BCBADD6D06D16FADDC0F5"
+    },
+    {
+      "Path": "Run-Interaction.ps1",
+      "Sha256": "8C57CF395EAFC53CE0242EDD9CC35BB4C6D0860F0C6E802EABF1F5424DC8A6B6"
+    },
+    {
+      "Path": "InteractionDriver.csproj",
+      "Sha256": "9015C527024E046E23491A94452B6B8ECA14FD2623BA6C283CA776299097DBFD"
+    },
+    {
+      "Path": "packages.lock.json",
+      "Sha256": "AAEB8EFBE99948986269CE7C6C6BC717F68E4451BA9C26AC67FE5A05F5F69F4D"
+    },
+    {
+      "Path": "README.md",
+      "Sha256": "1CFA987A4F520ABCB8411617F941C4E31623F2D41F3B82B27269F89974FD2952"
+    },
+    {
+      "Path": "OWNED-CAPTION.md",
+      "Sha256": "D7BFBF3B8942875ACAA655F010E82D3DC4B8F474ED382EFC2D3F093169391641"
+    },
+    {
+      "Path": "review-p2-resolution.md",
+      "Sha256": "1DECCB7BE7E6E2308147F097652A85B873164F776DEE262764CBE566E47415D5"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/InteractionDriver.exe",
+      "Sha256": "9CC073ECF50A790D27DDDDC883BA5B0939DB9037BF8BAEA75B73D94C4AF05670"
+    },
+    {
+      "Path": "bin/tiff/Native/Release/net10.0-windows/InteractionDriver.dll",
+      "Sha256": "D72D2F534CDAE7C377909CDF08F03D0698A30251425B1243471652F4DC4B7030"
+    }
+  ]
+}

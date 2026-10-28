@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 2,
+  "asOf": "2026-10-28T21:52:03.2306619+03:00",
+  "task": "A66",
+  "status": "ACTIVE_PARTIAL_NOT_ACCEPTED",
+  "branch": "codex/docview-rewrite",
+  "sourceReferences": {
+    "instructionsHead": "c52517af51e8d1a92600ee379b45485dc6e4f847",
+    "coordinatorTask": "2c91d1bf2f536b7875e09cde4d89e3a7851c0f22",
+    "coordinatorReview": "e784a9da2c8afecda9317d9c20cb1f199ee24be1",
+    "committedProduct": "bfc84d5a",
+    "workingTree": "C01-C03 committed212e37d4; C04 committedbfc84d5a. Search filled-code summary correction in progress; exact source/binary receipts determine each case.",
+    "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
+  },
+  "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
+  "fullVisualAcceptance": false,
+  "fullA66Complete": false,
+  "followingIndependentAssignmentStarted": false,
+  "priorityFixes": {
+    "C01": {
+      "status": "SOURCE_REVIEW_AND_NATIVE_HEADLESS_ADAPTER_9_PASS",
+      "staticReview": "Root-reported no P1/P2 in C01 source scope",
+      "passed": 9,
+      "failed": 0,
+      "receipt": "r66-c01-person-publication-2026-10-28.json",
+      "productAssemblySha256": "B27A19E0FD15CC2898B3A36F07453B83206E269993131B3BA480831B4CA1E1A1",
+      "helperAssemblySha256": "E7B33D4B8C1801CFDA7AE54422D8931D43E346E7208A047C9498CB1D1578E540",
+      "shownChooserGui": "OPEN; verifier covers the common returned-result acceptance stage, not child GUI/focus",
+      "commit": "212e37d462e770edd39cda737660f72d72ff0451"
+    },
+    "C02": {
+      "status": "STATIC_REVIEW_AND_CONTROLLED_CORE_TESTS_PASS",
+      "staticReview": "Root-reported no P1/P2 in assigned source scope",
+      "tests": "8/8 shared C02/C03 interaction suite",
+      "loadedCoreSha256": "3E6FE8E6972B7985A4F16B95E864D7A0E89465E65D2430C2C7009434C95C0F38",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c02-c03-test-pins.json",
+      "actualPageThumbnailMenuGui": "OPEN",
+      "commit": "212e37d462e770edd39cda737660f72d72ff0451"
+    },
+    "C03": {
+      "status": "STATIC_REVIEW_AND_CONTROLLED_CORE_TESTS_PASS",
+      "tests": "Same 8 C02/C03 tests; not another 8",
+      "loadedCoreSha256": "3E6FE8E6972B7985A4F16B95E864D7A0E89465E65D2430C2C7009434C95C0F38",
+      "actualRenameExecuteFocusGui": "OPEN",
+      "commit": "212e37d462e770edd39cda737660f72d72ff0451",
+      "staticReview": "Root-reported no P1/P2 in assigned source scope"
+    },
+    "C04": {
+      "status": "PRODUCT_CODE_AND_HEADLESS_TEMPLATE_PASS_PHYSICAL_RENDER_GATE_OPEN",
+      "observation": "1/119/1000 headless template30/42/48DIP; GUI UIA loaded3pages30DIP; actual desktop clientwhite for Output and independent Search, no physicalrenderPASS",
+      "required": "1/119/1000 at100/150, ordinary/minimum/wide, Enter and toolbar overflow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
+      "headlessPhysicalDpiAcceptance": false,
+      "receipt": "r66-c04-2026-10-28/report.json"
+    },
+    "C05": {
+      "status": "SUMMARY_AND_MATRIX_REFRESHED",
+      "currentPointer": "current-status.json",
+      "historicalSummary": "progress-2026-10-26.json"
+    }
+  },
+  "regressionEvidence": {
+    "committedNativePipeline": "native-local-pipeline-2026-10-28/proof.json",
+    "committedPipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb",
+    "priorNativeFocused93": {
+      "status": "PASS_SCOPED_PRIOR_PRODUCT",
+      "passed": 93,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\a66-final-editor-output.trx",
+      "note": "Historical native regression evidence, not automatic validation of all later C01-C04 working-tree changes."
+    },
+    "earlierScopedRuns": "70 and136 PASS in reviewed-build-checkpoint-2026-10-27.json; preserved historical evidence, not summed into current coverage",
+    "c01Headless": "9 PASS with exact executed product/helper pins",
+    "c02c03Core": "8 PASS; no GUI, SQL/mail/archive writes, or actual native acceptance",
+    "rootNative101": {
+      "status": "PASS_SCOPED_C01_C03_REGRESSION",
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\a66-c01-c04-regression.trx",
+      "note": "Root-reported pass with actual TRX evidence; separate from 9 headless WPF adapter cases and GUI acceptance."
+    }
+  },
+  "actualGuiCases": [
+    {
+      "id": "search-empty-96",
+      "kind": "DIAGNOSTIC_ACTUAL_GUI_CAPTURE",
+      "state": "Empty",
+      "view": "SourceSearchWindow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b",
+      "clientPx": {
+        "Width": 560,
+        "Height": 446
+      },
+      "targetWindowDpi": 96,
+      "rawPhysicalMonitorDpiStatus": "UNKNOWN",
+      "nodes": 67,
+      "observedUtc": "2026-10-28T18:26:43.2529355Z",
+      "activation": "OBSERVED; not behavioral acceptance",
+      "productAssemblySha256": "24E0401F40364D0E93E7C5CE9B31FFE07F6B87012290F46876CE6616DB9075A1",
+      "helperAssemblySha256": "5FAE08E7291D7D027C5D54C88E35CE5CD231CD0E7AC6E025F5FF4064AE67B571",
+      "sourcePins": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+          "Sha256": "511E689BCE1523EA42652AD4F4490B02A995A08CE6BBBD505D078F335D956DA7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs",
+          "Sha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs",
+          "Sha256": "70A76F30DB8420CDAC91CF2BA8CC6B3086F6207FBD566D62C1F1F59383B3EDFC",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
+          "Sha256": "7F43D07FF02ACB27A7E98174A927229F35ED67A7B978980D5C7E26C7C7473D20",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs",
+          "Sha256": "A53612B5063B7435D22AAA44914D73AA9BD5487C1928E6E012A347EFEFF845C5",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "pairedParityAccepted": false,
+      "ordinaryEntry": false
+    },
+    {
+      "id": "SearchInitial-Filled-96",
+      "kind": "DIAGNOSTIC_ACTUAL_GUI_CAPTURE",
+      "state": "Filled",
+      "view": "DocView.Presentation.Wpf.SourceSearchWindow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44",
+      "clientPx": {
+        "Width": 560,
+        "Height": 446
+      },
+      "targetWindowDpi": 96,
+      "rawPhysicalMonitorDpiStatus": "UNKNOWN",
+      "nodes": 70,
+      "observedUtc": "2026-10-28T18:29:47.2044236Z",
+      "productAssemblySha256": "CEE8645EB413FD14ACA7D66F36145F5EFF27659CD023E15A2250E63B5BD6A361",
+      "helperAssemblySha256": "0D957B447F00EF9326C8F7416EC7E4D429130243FEC2C0C8386268C5094D0811",
+      "sourcePins": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+          "Sha256": "511E689BCE1523EA42652AD4F4490B02A995A08CE6BBBD505D078F335D956DA7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs",
+          "Sha256": "1D1017CEC5AC2B7025408B1770CB37367401F14E1D57E23C9D1B67E0FAFA112B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs",
+          "Sha256": "70A76F30DB8420CDAC91CF2BA8CC6B3086F6207FBD566D62C1F1F59383B3EDFC",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs",
+          "Sha256": "7F43D07FF02ACB27A7E98174A927229F35ED67A7B978980D5C7E26C7C7473D20",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs",
+          "Sha256": "A53612B5063B7435D22AAA44914D73AA9BD5487C1928E6E012A347EFEFF845C5",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "pairedParityAccepted": false,
+      "ordinaryEntry": false,
+      "result": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "id": "ArchiveInitial-Filled-96",
+      "kind": "DIAGNOSTIC_ACTUAL_GUI_CAPTURE",
+      "state": "Filled",
+      "view": "DocView.Presentation.Wpf.DocumentSaveWindow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729",
+      "clientPx": {
+        "Width": 319,
+        "Height": 367
+      },
+      "targetWindowDpi": 96,
+      "rawPhysicalMonitorDpiStatus": "UNKNOWN",
+      "nodes": 39,
+      "observedUtc": "2026-10-28T18:29:49.5306466Z",
+      "productAssemblySha256": "CEE8645EB413FD14ACA7D66F36145F5EFF27659CD023E15A2250E63B5BD6A361",
+      "helperAssemblySha256": "0D957B447F00EF9326C8F7416EC7E4D429130243FEC2C0C8386268C5094D0811",
+      "sourcePins": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+          "Sha256": "70674AC77F4A47026F89C0497A9B9724ABA8C9E41839C57B3C23B6703C2933B9",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+          "Sha256": "4A3D134B60C8EB6BE38660777CB136680ACF6FA81CB644F798B1DAAD6D729081",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs",
+          "Sha256": "FA0FE919AF815D00BC7C1BBB4532C85BEF5ACF34A03C14E7E8DA9A10A0A3A9EF",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs",
+          "Sha256": "D1DDCF0497E67F80D47BABAB29495A419D3001A9F455BC2A594665271877467A",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs",
+          "Sha256": "92D053615531BC467659E38231DF599E681C1B46E38389E6E0B8C2AD47B85616",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentSave/DocumentSaveDialogServices.cs",
+          "Sha256": "AFA25E08E36BDCAF1B8B434E5BA15F36C1A13DC8D0F80ACA083C7DA0B2D38179",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "pairedParityAccepted": false,
+      "ordinaryEntry": false,
+      "result": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "id": "DiskInitial-Multiple-96",
+      "kind": "DIAGNOSTIC_ACTUAL_GUI_CAPTURE",
+      "state": "Multiple",
+      "view": "DocView.Presentation.Wpf.ImageOutputWindow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a",
+      "clientPx": {
+        "Width": 784,
+        "Height": 561
+      },
+      "targetWindowDpi": 96,
+      "rawPhysicalMonitorDpiStatus": "UNKNOWN",
+      "nodes": 89,
+      "observedUtc": "2026-10-28T18:29:53.5486322Z",
+      "productAssemblySha256": "CEE8645EB413FD14ACA7D66F36145F5EFF27659CD023E15A2250E63B5BD6A361",
+      "helperAssemblySha256": "0D957B447F00EF9326C8F7416EC7E4D429130243FEC2C0C8386268C5094D0811",
+      "sourcePins": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "E0DA633F0E3ACA834F1885C5B2754A04F03362FC1A3AB19072D54179340ABDBC",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "pairedParityAccepted": false,
+      "ordinaryEntry": false,
+      "result": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "id": "EmailInitial-Empty-96",
+      "kind": "DIAGNOSTIC_ACTUAL_GUI_CAPTURE",
+      "state": "Empty",
+      "view": "DocView.Presentation.Wpf.ImageOutputWindow",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791",
+      "clientPx": {
+        "Width": 784,
+        "Height": 561
+      },
+      "targetWindowDpi": 96,
+      "rawPhysicalMonitorDpiStatus": "UNKNOWN",
+      "nodes": 55,
+      "observedUtc": "2026-10-28T18:29:56.3294836Z",
+      "productAssemblySha256": "CEE8645EB413FD14ACA7D66F36145F5EFF27659CD023E15A2250E63B5BD6A361",
+      "helperAssemblySha256": "0D957B447F00EF9326C8F7416EC7E4D429130243FEC2C0C8386268C5094D0811",
+      "sourcePins": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "E0DA633F0E3ACA834F1885C5B2754A04F03362FC1A3AB19072D54179340ABDBC",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs",
+          "Sha256": "0D3144034D4A60E8A04536B6E5791C9266B2C855E0FFD699BB57909125BF2B32",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs",
+          "Sha256": "DB739A6700110A33913F720582D890EE57C3C68EB2D0D9C03C7EC5446CBDB1C1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "pairedParityAccepted": false,
+      "ordinaryEntry": false,
+      "result": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    }
+  ],
+  "nativeLocalCases": [
+    {
+      "id": "OwnedExportRapid",
+      "kind": "OWNED_LOCAL_NATIVE_PIPELINE",
+      "status": "PASS_SCOPED",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\owned-export-rapid-2b37e1a337ca43659dcc820968f92568",
+      "productAssemblySha256": "24E0401F40364D0E93E7C5CE9B31FFE07F6B87012290F46876CE6616DB9075A1",
+      "helperAssemblySha256": "3F8E73A44F40C403E48E6237607FA6E6E33E82162D829D735071A48EF5A8AAA9",
+      "prepare": 1,
+      "seal": 1,
+      "save": 1,
+      "published": 1,
+      "output": {
+        "LogicalFileName": "DOCVIEW-TEST-v1-A66.Tiff",
+        "ActualReopenedBytes": 3796,
+        "ActualReopenedSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+        "ActualNativePages": 3,
+        "ActualNativeFormat": "Tiff"
+      },
+      "sourceHashBefore": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "sourceHashAfter": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "ownersDisposed": true,
+      "jobExit": 0,
+      "jobActive": 0,
+      "independentComparedPixels": 0,
+      "guiOrOrdinaryEntryAcceptance": false
+    },
+    {
+      "id": "OwnedExportEdited",
+      "kind": "OWNED_LOCAL_NATIVE_PIPELINE",
+      "status": "PASS_SCOPED",
+      "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\owned-export-edited-d06dcf786a994ead8092ffdf3828425d",
+      "productAssemblySha256": "24E0401F40364D0E93E7C5CE9B31FFE07F6B87012290F46876CE6616DB9075A1",
+      "helperAssemblySha256": "5FAE08E7291D7D027C5D54C88E35CE5CD231CD0E7AC6E025F5FF4064AE67B571",
+      "prepare": 1,
+      "seal": 1,
+      "save": 1,
+      "published": 1,
+      "output": {
+        "LogicalFileName": "DOCVIEW-TEST-v1-A66.Tiff",
+        "ActualReopenedBytes": 2362,
+        "ActualReopenedSha256": "939B941305FC64C653DE1EC58A1E831D08D4F65EB31D9A4E2B9A1F5F4944631F",
+        "ActualNativePages": 3,
+        "ActualNativeFormat": "Tiff"
+      },
+      "sourceHashBefore": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "sourceHashAfter": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "ownersDisposed": true,
+      "jobExit": 0,
+      "jobActive": 0,
+      "independentComparedPixels": 18432,
+      "guiOrOrdinaryEntryAcceptance": false
+    }
+  ],
+  "legacy": {
+    "sourceBinaryEquivalence": "UNKNOWN",
+    "search": "Actual diagnostic binary initial100/150 historical captures and fresh Filled96 capture; ordinary entry not proved",
+    "filledSearchEvidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled-8e67a60af5d842419218467c468cdb44",
+    "archive": "V7 Filled runtime FAILED78: PersonURL getter NullReference at DocumentEnvironment702 because ShowPersonUrl dependency was missing. Root added the public example.invalid link-format configuration dependency and compiled v8; v8 not run and pending review.",
+    "disk": "Historical genuine empty fixture captured; populatedv5 is compile-only TRACE_AND_FAIL_FIRST, zero allowed codec exceptions and no populated acceptance",
+    "email": "OPEN: genuine LDAP/Autodiscover/EWS test identity/startup path not established; synthetic WPF Email is not a legacy baseline",
+    "emailAssessment": "legacy-email-initial-startup-assessment.json",
+    "archiveFilledV7Evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled-3d39fcbcd6e347b799fe09a1a904972f",
+    "archiveV8Status": "ROOT_REPORTED_COMPILED_NOT_RUN_PENDING_REVIEW; no filled baseline PASS"
+  },
+  "confirmedOpenFindings": [
+    {
+      "id": "SEARCH_FILLED_SUMMARY",
+      "status": "ACTUAL_GUI_DIFFERENCE_FIX_PENDING",
+      "legacy": "документ имеет код: [ 666001 ] — black prefix plus blue code",
+      "wpf": "код документа: Коды через запятую (без пробелов): 666001 — whole line blue",
+      "evidence": "Fresh legacy-filled capture and c01-c04-gui-cases SearchFilled; exact case directories above",
+      "next": "Narrow source-backed Code summary formatter plan; preserve child edit/link identity"
+    },
+    {
+      "id": "PAGE_NUMBER_READABILITY",
+      "status": "C04_CORRECTED_CANDIDATE_PHYSICAL_GUI_PENDING",
+      "next": "Root Native build passed and actual GUI is running; record the resulting per-case evidence before accepting1/119/1000 at100/150/minimum/wide."
+    }
+  ],
+  "remainingAcceptance": [
+    "Latest product physical150 matrix and ordinary/minimum-supported/wide sizes; historical150 is not current acceptance.",
+    "Fresh same-DPI legacy/new overlays, per-control geometry/pixels, calibrated repeat/control defects and classified residuals for all three pilots.",
+    "Shown child chooser/keyboard/focus and actual loaded page/thumbnail menu/rename interactions.",
+    "Ordinary Main/normal application entry of each pilot; a fixture capture does not establish it.",
+    "Genuine legacy Email/EWS baseline and populated legacy Disk decode/ownership review.",
+    "Search Filled summary correction; C04 page-number rendering and Enter/overflow matrix."
+  ],
+  "dpiEvidence": {
+    "latestObservedTargetWindowDpi": 96,
+    "rootSessionReport": "console100 available",
+    "rawMonitorField": "UNKNOWN retained in Inspector passports",
+    "current150": "OPEN; historical150 receipts keep their own source/binary pins",
+    "historical150": "pilot-captures-150-2026-10-26/outcome.json: WPF842x672 vs legacy941x688, repeat0, no full acceptance"
+  },
+  "evidencePins": [
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/native-local-pipeline-2026-10-28/proof.json",
+      "sha256": "77EACFEB982C7C6B11C3DDDEBF3BB3CD7559FCABDC9153D0E4E95AE9C388E268"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/r66-c01-person-publication-2026-10-28.json",
+      "sha256": "90189E404E0F9AE5EA2A1884E58D1621A038C17B7FF1695CAA63F336188692FD"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c02-c03-test-pins.json",
+      "sha256": "69695C0CC3A45B892E332CD58A0B8F0D181E184312DB224129D6608A04495060"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\a66-final-editor-output.trx",
+      "sha256": "1CD2BB70A57AF66FBCFCC821AC2862E2A0D70C1187145665F46E37A83D39B997"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b\\capture\\passport.json",
+      "sha256": "065C226C9CB7AB8C4A4C9A8C59488747FCD0FF1E79BC1380BD72622109A312CC"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b\\capture\\client.png",
+      "sha256": "17610151839810E6EBF4DD280D61FBA16B2BC06F0A043CEBFAECB6104E815CE9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b\\activation\\result.json",
+      "sha256": "FF2839DABCE049412B4235EE6F09BBE3A28E98464E078A40DA1B6326DF8BC117"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
+      "sha256": "C05D0C701151C812D238045763C9538292F8A11CDCC4BBCA26493C43764BB207"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\a66-c01-c04-regression.trx",
+      "sha256": "C9343788AB13D4503E631367E2A2E4462653E3E4C76330851A32455D2C797042"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b\\capture\\window.png",
+      "sha256": "09EF8BEE89F2FF840567C66C6B3C63B309F9C03D5F34C0694DC19C3932DF3527"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\gui-recheck-6d8751e9fdf247358692563f8103204b\\view\\ready.json",
+      "sha256": "514BCF6B7CC880892BE924F7D4484053B23C5A638E752EBC53626B1CAC52DE1E"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44\\capture\\passport.json",
+      "sha256": "94A92EC88037E2FA5E34D75C723D8EA330A20E204357BB48EED17AFE3B55DA49"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44\\capture\\client.png",
+      "sha256": "B33E5BB08DD185E53AB3FF26E0202124E42CF587AE310302471515B6835313B0"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44\\capture\\window.png",
+      "sha256": "D979F00B4393982889F1FE1E813687021C72C261905CCA7B0CA26D74901153D3"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-2ecfff24d1db47e0b56a7430f4b3df44\\view\\ready.json",
+      "sha256": "F760C1714B1EB2494D47AE9EF5F526CD2CB55D3D8285C1B78D8A65432D55515B"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729\\capture\\passport.json",
+      "sha256": "ACD487428DA4EB1AC96F8407387B3136B4D7847A7C135FBFCC065D78488DED2F"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729\\capture\\client.png",
+      "sha256": "203F66C4A34EF3DE356C1DC29976BF305A4B9B1956DFBADDA23D46BE15C90ACC"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729\\capture\\window.png",
+      "sha256": "C27757F1BA9574DEDC3615BEBB22AD17099453C127C76317DDCA1A277DAACC2F"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-f21c25bbc8c247acb785c13ec8ea4729\\view\\ready.json",
+      "sha256": "96ABC9D99FDA36EF92636F9354140B6BC9FDE36685DC165CF19B44AD4953F0FE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a\\capture\\passport.json",
+      "sha256": "BA99FC42D56EC36D5AD765C3053ADF29DD7BE9A6AF0A656C424FED63D685C178"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a\\capture\\client.png",
+      "sha256": "4289D6C2C6A656544A22B56E61C931FC182CD15523CBD0E2BBB7FCF46E32B967"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a\\capture\\window.png",
+      "sha256": "98ECF2673EFEB3AE87BB526F03FB1B70D85E95DAD7FAACFEFD031B65AB795A99"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-d0dc74f27ab94149b7e3511cbf75271a\\view\\ready.json",
+      "sha256": "F9EF076400B435458E0C58755EE840DFE54FF9B961B08A8156E8364A9EFC0ABF"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791\\capture\\passport.json",
+      "sha256": "D4955CA658E73C261603F2B8CCC4C6E0DAA8423A5BE1D0DDEBE46025ADCFFB59"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791\\capture\\client.png",
+      "sha256": "9DB3B8233254647D6B5CA279091747116F996EF1EED0C7EC320F3070D22B3BF9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791\\capture\\window.png",
+      "sha256": "0EB3AABEBB7969A01C4546AEC82DB708E3A36CB2567AE40C7095FAF2C772A6E5"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-157871c999504648aea52ea965c65791\\view\\ready.json",
+      "sha256": "7956FD5582F0732AC8F0DD702EAA64CD5112DBC056D75ACAD5CA4F143E28B7EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-number-headless-321a5ad4a0b542a2b8cbbd0c5657e5b8\\template-facts.json",
+      "sha256": "1E3F010CAA4A3893D71B57C6581907E9751DCE9EAC1B2C055B44A2B31E0A672D"
+    }
+  ],
+  "constraints": "Protected host not read/changed by this work; Native/cacheOFF/RAM lifetime/SQL0+120/SingleInstance/focus/tray/faxes paused preserved; no production writes, real sends/print/scan or distribution publication.",
+  "currentGuiBlocker": {
+    "At": "2026-10-28T21:52:03.2443865+03:00",
+    "Actual": "Native desktop capture white inside both WPF Output and independent Search; exact UIA trees/geometry remain available",
+    "OutputCase": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-3e5a8e0bab434165b3663b4b800d70cb",
+    "SearchControlCase": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-5d1b10bd709849d0baf98b6555ad7bc7",
+    "Status": "NOT_ACCEPTED; visibleRDP150 requested; no PNG substitution"
+  },
+  "nativeMainPreparation": {
+    "Status": "READONLY_PREPARATION_COMPLETE_NOT_LAUNCH_ATTESTATION",
+    "Qa": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-main-prep-284df3396b0248cd81ff8ac935544df4",
+    "LocalDeveloper": true,
+    "Actor": 4,
+    "Marker": "DOCVIEW-TEST-v1",
+    "Archive": 1,
+    "ArchiveName": "DOCVIEW-TEST-v1",
+    "Paths": "C:\\docView_migration\\TestArchive\\v1",
+    "EwsConfigured": false,
+    "ProfileBackup": "5 knownfiles/1existing; sourceprofileunchanged",
+    "OrdinaryMain": "NOT_LAUNCHED; refresh proof and pinfinalbundle before launch"
+  }
+}

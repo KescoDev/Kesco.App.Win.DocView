@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_NOT_EXECUTED_PENDING_ROOT_REVIEW",
+  "purpose": "Genuine legacy archive Empty/Filled/LongValues states aligned with WPF QA data",
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalApplicationBaseline": false,
+  "buildDirectory": "C:/Dev/StandRecovery-2026-10-27/a66-legacy-archive-fixture-v7-bcb68f9ca69e47b7ad2ee573cd1d89c7",
+  "compiler": "C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe",
+  "target": "x86 winexe; original embedded manifest; startup .NETFramework4.7.2",
+  "compileExitCode": 0,
+  "allowedStates": [
+    "Empty",
+    "Filled",
+    "LongValues"
+  ],
+  "environment": "DOCVIEW_QA_ARCHIVE_STATE",
+  "authored": {
+    "typeId": 1,
+    "typeCaption": "Тестовый договор",
+    "nameExist": 1,
+    "typeProvenance": "Explicitly confirmed own test catalog, NOT DOCVIEW-TEST marked",
+    "personIds": [
+      1
+    ],
+    "personCaption": "Тестовая организация DocView",
+    "personMarked": true,
+    "date": "2026-10-25",
+    "Filled": {
+      "name": "А66 — договор",
+      "number": "А66-27",
+      "description": "А66: фиксированные авторские данные"
+    },
+    "LongValues": {
+      "name": "100 Cyrillic А characters",
+      "number": "50 ASCII6 characters",
+      "description": "500 Cyrillic Д characters"
+    }
+  },
+  "staging": "Actual ctor+Load; Shown/BeginInvoke UI thread -> public named type TextBox.Focus/Text then Number.Focus -> genuine Leave/Parse/Selected. Public DateBlock.Value and PersonBlock.AddPerson(int,string), genuine name CheckedChanged and authored actual TextBox values. No private state setter/handler/ID/Enabled assignment.",
+  "guards": [
+    "All previous pinned binary/dependency, stand/actor4/SID/archive/fax/printer/template/source/presave/RAM and before-after archive-count guards retained.",
+    "Fresh catalog SELECT requires exact type1 caption/NameExist1 and caption unique to ID1; person1 exact caption and DOCVIEW-TEST marker; same fixed Developer stand/current SID actor4.",
+    "Name checkbox must actually be enabled after source-selected handler. Public type ID/date/person IDs/count and actual name/number/enablement are asserted.",
+    "Actual title-autocomplete worker completion observed via read-only IsBusy with15-second bound; no forced completion or raw suggestion-title output.",
+    "Actual person validity is recorded and never forced true.",
+    "Source/private fields read only for pre-existing safety/model guards and new worker IsBusy observation; no private state injection."
+  ],
+  "futureEffects": {
+    "existing": "Original actor4 initialization/activity and session-local temporary table effects remain as previously reviewed.",
+    "newReadPaths": [
+      "Fresh bound type/person catalog SELECT guards.",
+      "Actual date/person validity cached reads or CheckIsPersonValid SELECT/table-variable work.",
+      "Actual title autocomplete SELECT TOP100 for TypeID1/EmpID4."
+    ],
+    "recentPersonUseInvoked": false,
+    "reviewInvoked": false,
+    "saveInvoked": false
+  },
+  "wpfAlignment": "Only ArchiveInitialFixture.cs IDs/captions/one-person dataset and corresponding memory facts/lookups aligned. Existing root API, synthetic ports, denied save/journal/native authority preserved; WPF-only Invalid/Reviewed/TypeUnavailable not promoted to legacy states.",
+  "pins": [
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-archive-fixture/LegacyArchiveFixture.cs",
+      "sha256": "4FADA8F279EFA5F737CA85265629368EE505F699A547373F284D5CFA240BEA22"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-archive-fixture/Run-LegacyArchiveFixture.ps1",
+      "sha256": "E4BF7E9B73257C0BD529CBC2932908C657C6E9ACBD87DD5A03F8C9CCAD843551"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-archive-fixture/legacy-dependencies.sha256",
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-archive-fixture/original-embedded.manifest",
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-archive-fixture/README.md",
+      "sha256": "42D2A62839160D1637EB6B7C18B40CA91836A9FA255973D0A993EA378070C175"
+    },
+    {
+      "path": "tools/validation/visual-parity/FixtureHost/ArchiveInitialFixture.cs",
+      "sha256": "DA1226EC01A9D7585B1525CA229C703A521B940058446EDE656E99DC963E67A5"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-archive-fixture-v7-bcb68f9ca69e47b7ad2ee573cd1d89c7\\LegacyArchiveFixture.exe",
+      "sha256": "37C9C9C7EE5286C619649BC8048F5FFFA56C27AF3297E93BB72297C2E5315274"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-archive-fixture-v7-bcb68f9ca69e47b7ad2ee573cd1d89c7\\LegacyArchiveFixture.exe.config",
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ],
+  "execution": {
+    "legacyAssemblyRuntime": false,
+    "gui": false,
+    "sql": false,
+    "databaseWrites": false,
+    "productChanged": false,
+    "originalLegacyChanged": false,
+    "wpfBuild": false
+  },
+  "rootHandoff": "Review exact source/binary pins, then root alone runs owned supervisor with allowlisted process environment and waits for matching state readiness. Combined WPF QA build remains root-owned."
+}

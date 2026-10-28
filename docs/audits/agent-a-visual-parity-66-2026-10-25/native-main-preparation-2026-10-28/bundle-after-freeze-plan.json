@@ -1,0 +1,27 @@
+{
+  "SchemaVersion": 1,
+  "Purpose": "A66_NATIVE_MAIN_AFTER_FREEZE_BUNDLE_PLAN",
+  "Status": "PLAN_ONLY_NO_COPY_NO_FINAL_PINS",
+  "SourceDirectory": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\bin\\tiff\\Native\\Release\\net10.0-windows",
+  "DestinationDirectory": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-main-prep-284df3396b0248cd81ff8ac935544df4\\native-main-bundle",
+  "Requires": [
+    "Root freezes final C04 product build Native/cacheOFF",
+    "Medium reviews exact fixture literal source patch",
+    "Root rebuilds OwnFixtureRunner and NativeEntryDriver after review",
+    "Fresh no-owner/route and exact HKCU DS metadata + read-only local Developer proof",
+    "Confirm five known profile files still match reviewed backup or refresh backup",
+    "Copy complete approved final WPF output into fresh nonreparse native-main-bundle preserving paths",
+    "Hash complete copied bundle including apphost, managed assemblies, settings, workers/dependencies; no exclusions",
+    "Create new root preflight attestation <=2min old using actual DOCVIEW-TEST-v1 marker/name and scoped QA fax proof",
+    "Root launches only reviewed Job supervisor then own-PID actual Main binding"
+  ],
+  "ProfileBackupFile": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-main-prep-284df3396b0248cd81ff8ac935544df4\\profile-backup\\backup.json",
+  "ProfileBackupSha256": "46065CB6D07A1D9D43D9CC99064622B3A4A7D6D79750747E394E67BD6A67A7E3",
+  "CopyStarted": false,
+  "FinalBundlePinned": false,
+  "GuiProductLaunched": false,
+  "DistributionPublished": false,
+  "EwsStatus": "BLOCKED_UNCONFIGURED; do not invent endpoint/mailbox configuration",
+  "DeferredA65Ids": "NOT_USED",
+  "NativeLaunchHold": "Root reports physical client WHITE for Output and independent Search; UIA alone is not visual acceptance. Do not launch NativeMain until root restores rendering, freezes C04 and reviews/rebuilds corrected tool source."
+}

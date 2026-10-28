@@ -1,0 +1,41 @@
+{
+  "Actors": [
+    {
+      "ActorId": 4,
+      "EmployeeName": "Тестов Администратор",
+      "FixtureMarker": "DOCVIEW-TEST-v1"
+    }
+  ],
+  "Archives": [
+    {
+      "ArchiveId": 1,
+      "ArchiveName": "DOCVIEW-TEST-v1",
+      "Server": "OTR-AGENT-W-DEV",
+      "LocalRoot": "C:\\docView_migration\\TestArchive\\v1",
+      "NetworkRoot": "C:\\docView_migration\\TestArchive\\v1"
+    }
+  ],
+  "LocalMappings": [
+    {
+      "ArchiveId": 1,
+      "Net": "10.100.130"
+    },
+    {
+      "ArchiveId": 1,
+      "Net": "127.0.0"
+    },
+    {
+      "ArchiveId": 1,
+      "Net": "192.168.18"
+    }
+  ],
+  "SyntheticCounts": [
+    {
+      "Documents": 165,
+      "MarkedSyntheticDocuments": 160
+    }
+  ],
+  "SqlWritesAttempted": false,
+  "EffectfulDiscoveryCalled": false,
+  "ObservedUtc": "2026-10-28T18:47:16.5902511Z"
+}

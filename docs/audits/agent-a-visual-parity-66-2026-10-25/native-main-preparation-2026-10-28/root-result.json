@@ -1,0 +1,15 @@
+{
+  "At": "2026-10-28T21:55:57.9955406+03:00",
+  "Status": "READONLY_PREPARATION_AND_HELPER_BUILDS_COMPLETE_ORDINARY_ENTRY_NOT_RUN",
+  "EvidenceRoot": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-main-prep-284df3396b0248cd81ff8ac935544df4",
+  "NativeToolSourceReview": "Astra medium noP1/P2, reverse-normalized SHA exact prior source",
+  "NativeToolBuilds": "Runner and EntryDriver Native Release0warnings0errors",
+  "CurrentBinariesCompiled": true,
+  "Profile": "Backup5knownfiles/1existing, preservedQA; originalunchanged, noRestore",
+  "ProductionWrites": false,
+  "ActualMailPrintScan": false,
+  "ProductMainLaunched": false,
+  "Gui": "White actual WPFclients despite available UIA; final rendered150 and ordinaryentry remainopen",
+  "SourceFreshness": "SQL/process/profile proof must refresh within2minutes of actual launch",
+  "DistributionPublished": false
+}

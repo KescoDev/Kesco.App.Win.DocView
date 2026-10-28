@@ -40,3 +40,43 @@ Property semantics source: https://learn.microsoft.com/en-us/previous-versions/m
 ## v6 measured operational budget revision
 
 RootactualDiskv3 hit the old256exactMSAApropertyobservations in~4seconds (~85/sec); event257 correctly failed and itsreceipt remains history. The v6 budget is16384, allowing the measured~5100events per60s gracefullifetime (~7650/90s harddeadline) with fixed headroom. Only capandcountlabels changed; exactpredicate/classes/phase/thread/liveformchecks andcodec8bound are unchanged. Everyevent count andfirstmatchedstack are recorded; finalexacttotal remains. This is an operational diagnosticbudget, not an imagecomparisonthreshold or productfix. Runtime is NOT_RUN pendingnewcode-reviewclearance.
+# Authored archive states — 28 October extension
+
+The v7 source accepts only `DOCVIEW_QA_ARCHIVE_STATE=Empty|Filled|LongValues`; unset means Empty.
+Reviewed/Invalid/TypeUnavailable remain WPF-only diagnostic states and are rejected by this legacy helper.
+Root runs the owned supervisor only after review; compiling does not run the helper.
+
+All states retain the real constructor, Load, immutable source/model/presave, actual actor4/stand/archive,
+fresh private-profile lifetime, failure gates and Cancel-only close guards. Fresh SELECT guards additionally
+require type1 `Тестовый договор`, NameExist1 and unique caption, plus person1 `Тестовая организация DocView`
+with its existing DOCVIEW-TEST marker. Type1 is explicitly confirmed test catalog data; it is **not** claimed
+to have a DOCVIEW-TEST marker.
+
+Filled/LongValues stage after Shown on the UI thread through the actual named public control tree:
+type TextBox Focus/Text then Number Focus invokes genuine Leave/parser/Selected handling; public
+DateBlock.Value invokes its date events; public PersonBlock.AddPerson(1, caption) invokes the original
+item/count events without calling UsePerson. Name is checked only after the actual handler enables it.
+No ID/Enabled setter, private handler call, constructor bypass or replacement DALC is used.
+
+Filled: name `А66 — договор`, number `А66-27`, date `2026-10-25`, one person1, description
+`А66: фиксированные авторские данные`. LongValues: 100 Cyrillic `А` name characters, 50 `6` number
+characters, 500 Cyrillic `Д` description characters; the same date/type/person. WPF fixture data uses the
+same identities/captions and selected-person count, while its providers remain synthetic and deny saves.
+
+The actual name-checkbox handler starts its original SELECT TOP100 autocomplete read for type1/actor4.
+Read-only worker IsBusy observation is bounded to15 seconds under the existing60/90-second deadlines.
+Raw suggestion titles are never recorded. Actual person validity is observed, never forced; date/person
+validity may perform the original read and table-variable work. No recent-person write, Review or Save is
+invoked. Initial actor4 activity/session-temp effects remain separately documented, not called zero SQL.
+
+Wait for `REAL_CTOR_AND_LOAD_COMPLETED` with the requested state before inspection. Source/binary
+equivalence remains UNKNOWN; public-property staging is a visual-state fixture, not native behavior proof.
+
+The first v7 Filled runtime stopped with exit78 in the original `DocumentEnvironment.PersonURL`
+getter: this test catalog has no ShowPersonUrl row, so `GetField(...).ToString()` threw before
+the person row could be created. The failure receipt is retained, not accepted as a baseline.
+The v8 diagnostic sets the existing public PersonURL property to
+`https://a66.example.invalid/person/` before staging. It supplies only the person's link text;
+the fixture never clicks that link. This is an explicit dependency override, with no SQL row,
+source-binary modification, exception suppression or real endpoint authority. It does not prove
+ordinary application startup or the production URL configuration.
