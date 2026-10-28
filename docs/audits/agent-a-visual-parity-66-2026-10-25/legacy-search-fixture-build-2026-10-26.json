@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "date": "2026-10-26",
+  "purpose": "DIAGNOSTIC_BINARY_FORM_FIXTURE",
+  "normalAppBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "source": "legacy-search-fixture/LegacySearchFixture.cs",
+  "sourceSha256": "6703E653819CFC67E57CCDAD0F0CA2D62D8C282713DA59AD11731E33197DFEFD",
+  "executable": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-build-36b6e1e62c1a4439b1fdb06f45b7c4e9\\LegacySearchFixture.exe",
+  "executableSha256": "4C4EBFED2482E7F584AC80E7815B7C580A62D8122FAA16D55FD7D56E4463569E",
+  "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+  "platform": "x86",
+  "compileExitCode": 0,
+  "registryIsolation": {
+    "reason": "Options.Root hardcodes Software\\Kesco; no EntryAssembly/AppName namespace; OptionCollection.Add saves absentdefaults during Load",
+    "method": "RegOverridePredefKey(HKCU,fresh ownkey) before legacyload; processlocal; no ACL/security change",
+    "ownKeyPattern": "HKCU\\Software\\DocView.QA\\A66\\<new GUID>",
+    "retainedAfterRun": true,
+    "globalSettingsChanged": false,
+    "runtimeNotExecuted": true,
+    "primarySpecification": "https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regoverridepredefkey"
+  },
+  "optionsSourcePins": [
+    {
+      "path": "Kesco.Lib.Win.Options/Root.cs",
+      "sha256": "EC4E0EC6EAFF28BCB7732DFF6450397EEC4E506907D90F3189E1D9C64DB41516"
+    },
+    {
+      "path": "Kesco.Lib.Win.Options/Folder.cs",
+      "sha256": "27E1F5E5F88F554F1DE9AF2173323A36611FCF5B3756DED36553029657853360"
+    },
+    {
+      "path": "Kesco.Lib.Win.Options/OptionCollection.cs",
+      "sha256": "063FC118B3B10FEA319EE56066B2369B9307F2A83B47A1A3620405033918D161"
+    }
+  ],
+  "dependenciesContract": "search-safe-fixture-source-contract.json pins8sourcefiles; binary dependencies recorded on AssemblyResolve; original binary hash exactguard",
+  "exceptionBoundary": "ALL FirstChance exceptions afterarming beforelegacyload => captured type/HResult/stack +processExit78; no secondarylogger continuation; no swallowedfailure accepted",
+  "lifetime": "Own60sFormTimer Cancel/Close; external owned90s supervisor required for sync ctor/Load hangs",
+  "actions": {
+    "programMain": false,
+    "searchSaveByHarness": false,
+    "guiLaunched": false,
+    "sql": false,
+    "registryWrittenByBuild": false,
+    "originalLegacyModified": false
+  },
+  "review": "REQUESTED exactsource6703E653; pending"
+}

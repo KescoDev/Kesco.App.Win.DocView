@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "BOUNDED_CODE_SUMMARY_SOURCE_FROZEN_CORE_NATIVE_32_PASS_WPF_BUILD_GUI_PENDING",
+  "scope": "Only known document-code criterion summary wording/font/link roles; unknown/invalid and all other criteria preserve generic presentation",
+  "sourceReferences": [
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/Search/Document/КодДокумента.cs",
+      "sha256": "0A2223F840B255FA004C00DA16711358E0FA0884C7E73D4D36D28F8E424EC1C7"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/Search/Document/КодДокумента.ru.resx",
+      "sha256": "2605D5420498D05890D66732F300F0E9672D196692DB943F5BA598F68F92B360"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/Search/Patterns/ListOption.cs",
+      "sha256": "DE93F3E1D37EAC87FB08D2285E30815D8A35EA8E3803C50B30F1301A4413F8E6"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/Search/Patterns/ListOption.ru.resx",
+      "sha256": "6FD14240DC2160CFEAAA678D904EB10AE7CD692707D7D63726402988D6A0DC4B"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Controls/SearchHTMLRepresentation.cs",
+      "sha256": "8BD6604FB6DA5B1FAB78EE5C2B22832DDFA068EABFC7485E42289DB582A251F1"
+    }
+  ],
+  "sourceContract": {
+    "wordingSingle": "документ имеет код: [",
+    "wordingMultiple": "документы с кодами: [",
+    "suffix": "]",
+    "link": "Numeric values blue italic; AND/OR conjunctions blue regular inside the same editable link",
+    "font": "Verdana8pt =32/3 WPF DIP, from actual SearchHTMLRepresentation private font and runtime label passports",
+    "runtimeLabels": "Fresh legacy Filled prefix132/code46/closing9, eachheight18. This is source/runtime evidence, not proof of WPF pixel metrics.",
+    "codeValidation": "Legacy1..10 ASCII digits, nonzero first digit, literal order and duplicate retention; unsupported criterion/mode or malformed value falls back to existing generic row",
+    "boundedDisplay": "Link text maximum160 characters, complete code tokens and ellipsis; complete source option/XML retained for the existing child editor"
+  },
+  "wiring": [
+    "Plain black prefix/brackets surround a real WPF Button containing numeric/conjunction runs. No screenshots, SVG or mock controls.",
+    "Button retains actual summary-row DataContext and Found.Summary.<option index> ID; the existing routed Button Click -> EditAsync -> exact Begin/CompleteCriterionEditSession path is unchanged.",
+    "Existing Fixed/Editable and ancestor busy/child-open guards remain; option identity and all attributes are not mutated.",
+    "Generic summary template remains for invalid/unknown/non-Code rows. Only Code receives the local mixed template/container line frame.",
+    "No SQL, lookup, parser service, search/save dispatch or global font/layout normalization enters the formatter."
+  ],
+  "verification": {
+    "coreBuild": "PASS explicit Native, BuildProjectReferences=false, no-restore;0errors",
+    "tests": "PASS32/32,0failed,0skipped;14 new formatter cases plus existing SourceSearchEditorDraftTests",
+    "initialTestCompile": "Own missing Infrastructure using corrected; preserved initial log, no product workaround",
+    "wpfBuild": "NOT_RUN by subagent; root retains WPF build slot",
+    "gui": "NOT_RUN; root compositor/render investigation pending",
+    "linkAndPixelAcceptance": "Source wiring preserved; actual shown Code child click/Cancel and physical pixel/font geometry need root build/capture."
+  },
+  "sourcePins": [
+    {
+      "path": "src/DocView.Presentation.Core/Search/SearchDocumentCodeSummary.cs",
+      "sha256": "025213EACF8EBFF09D90F95673B2D0C08E3EFC3BE8A0BB72EE167E78471156CA"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SearchCodeSummaryView.cs",
+      "sha256": "158AB655A38D15F14C80980FAEE64F8D97CFB300DF5E00DFCD4C6056540DA149"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs",
+      "sha256": "CD0F32689B5E98C38BF316B5C3CEF1282C0B2D5E87393584B707ACDAB86DFFE1"
+    },
+    {
+      "path": "tests/DocView.Tests/SearchDocumentCodeSummaryTests.cs",
+      "sha256": "CB80137448D0A9CCA3982FDAD8C90E833586A0BDC719F22EBC83C8F166EE4F02"
+    }
+  ],
+  "validationPins": [
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-code-summary-validation-52b38ab68ba245f4b3e9ccbf15186e08\\core-native-build.log",
+      "sha256": "2FED902534CE7202E7B1438F8AE4376C6C5A196A4ED95B9052DD4E49995BA7F7"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-code-summary-validation-52b38ab68ba245f4b3e9ccbf15186e08\\tests-native.log",
+      "sha256": "93195838342A48F84B27742F89FDCF28CBB05331E12BC4E8D18F5EA103497A04"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-code-summary-validation-52b38ab68ba245f4b3e9ccbf15186e08\\tests-native-r2.log",
+      "sha256": "C07BB97379C11C35346C623FA78F2CD2C287160A588C00A7A56AAEC0FEF6D8F0"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-code-summary-validation-52b38ab68ba245f4b3e9ccbf15186e08\\a66-code-summary-r2.trx",
+      "sha256": "601C3CC29422F8CC43B899CCAEC33A09454E31335D49A7E20D9DEA084F0D3AF3"
+    },
+    {
+      "path": "src/DocView.Presentation.Core/bin/tiff/Native/Release/net10.0/DocView.Presentation.Core.dll",
+      "sha256": "2EAFCDD9826DA1AB9273A1CC59A8F8139B163C6D459B7CB712BAEFC6EAF10823"
+    },
+    {
+      "path": "tests/DocView.Tests/bin/tiff/Native/Release/net10.0/DocView.Presentation.Core.dll",
+      "sha256": "2EAFCDD9826DA1AB9273A1CC59A8F8139B163C6D459B7CB712BAEFC6EAF10823"
+    },
+    {
+      "path": "tests/DocView.Tests/bin/tiff/Native/Release/net10.0/DocView.Tests.dll",
+      "sha256": "176C3D911A2D32A04C20C24DB5F30D4F91ABC61D022716C9326EF157C389F3D6"
+    }
+  ],
+  "legacyHelper": {
+    "receipt": "legacy-search-fixture-build-v7-2026-10-28.json",
+    "status": "STANDALONE_COMPILE_PASS_NOT_EXECUTED",
+    "features": "Empty keeps historical parameterless constructor. Filled/LongTitle use actual public XmlSearchForm(string,EnabledFeatures.All), matching normalMain.On_Search. No private control/source patch.",
+    "oldFilled": "String-only helper omitted ShowCheckBoxes and enlarged summary; retain old Filled as wording/font/link evidence, not normal-feature geometry acceptance.",
+    "sourceBinaryEquivalence": "UNKNOWN"
+  },
+  "constraints": {
+    "sql": 0,
+    "actualWrites": 0,
+    "originalLegacySourceOrBinaryChanged": false,
+    "protectedFileAccess": false,
+    "publication": false,
+    "fullVisualAcceptance": false
+  },
+  "rootValidation": {
+    "At": "2026-10-28T22:12:21.2697673+03:00",
+    "NativeWpfBuild": "PASS0errors, existing476warnings",
+    "FixtureHostBuild": "PASS0errors",
+    "CodeReview": "Astra medium noP1/P2",
+    "CombinedRegression": "133PASS0FAIL0SKIP actual tests rebuild",
+    "PhysicalGui": "NOT_ACCEPTED: white actualWPFclient condition, latestvalue-link/pixels notconfirmed"
+  }
+}

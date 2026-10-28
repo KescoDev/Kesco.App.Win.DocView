@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_NOT_EXECUTED_PENDING_ROOT_REVIEW",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c",
+  "compileExitCode": 0,
+  "platform": "x86 winexe",
+  "startup": ".NETFramework4.7.2; exact original embedded manifest",
+  "change": "Empty retains original parameterless constructor. Filled/LongTitle now call the genuine public XmlSearchForm(string,EnabledFeatures.All), matching normal Main.On_Search feature flags. No source/binary/control-field patch.",
+  "historicalFilled": "The old string-only profile hid normal found-mode checkboxes and enlarged summary; retain old capture as wording/font/link evidence, not normal-search geometry acceptance.",
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalAppBaseline": false,
+  "gui": false,
+  "sql": false,
+  "runtime": false,
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\LegacySearchFixture.cs",
+      "sha256": "03F9C218CFD44A5F3C93F4281E77154BDF53ADE39E807013D1877FFF5E514ED0"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\README.md",
+      "sha256": "D943E03769F2AA7A99F3B7EA725347370FF54E2977178FE76C0E17E2D3495220"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c\\LegacySearchFixture.exe",
+      "sha256": "801FCC958B5563C534EBAB5EB2FEA302477EFDB7EF7E84C2D289049D424974DA"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c\\LegacySearchFixture.exe.config",
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-27",
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "buildDirectory": "C:/Dev/StandRecovery-2026-10-25/a66-legacy-search-fixture-v6-f67b1679236e42c18fd6f47eee0cea9d",
+  "purpose": "Read-only public phase metrics and allowlisted authored Search states",
+  "normalAppBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "compileExitCode": 0,
+  "platform": "x86",
+  "pins": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "6B384F276E20A48B1D7D130BE5459ED74C295B9EFE77D76F0D823BEB42ED3D46",
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\LegacySearchFixture.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "26CA277A008DBC993F73D13B8797C1CA2C1256A588287333302B07C7D4E41231",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v6-f67b1679236e42c18fd6f47eee0cea9d\\LegacySearchFixture.exe"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v6-f67b1679236e42c18fd6f47eee0cea9d\\LegacySearchFixture.exe.config"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "7AB48A9F647B1128618A5FE6863D5574D207F4EF0797C354874EFB383E662AF8",
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\Run-LegacySearchFixture.ps1"
+    }
+  ],
+  "runtime": false,
+  "profileIsolationUnchanged": true,
+  "originalConfigConnectionsCopied": false,
+  "allowedStates": [
+    "Empty",
+    "Filled",
+    "LongTitle"
+  ],
+  "stateVariable": "DOCVIEW_QA_SEARCH_STATE",
+  "constructor": "Unchanged parameterless forEmpty; genuine XmlSearchForm(string) withfixedauthoredXML forFilled/LongTitle",
+  "instrumentation": "CtorComplete/HandleCreated/AfterOriginalLoadHandlers/Shown: public scale/font/geometry getters; bounded actualListViewitems checked/bounds/text; no forcedHandle,setters,layout/scalingcalls",
+  "sourceSafety": "Code criterion formatting ListOption.GetHTML->GetValues(false)/SearchOption.GetItemText(string) whichreturnsthekey; resource-only constructor; noDBdescriptionlookup found"
+}

@@ -97,10 +97,28 @@ internal static class LegacySearchFixture
         Record("SetProcessDPIAware=" + SetProcessDPIAware() + "; EnableVisualStyles=false; physicalScaleNotChanged=true");
         var app = Assembly.LoadFrom(binary);
         var type = app.GetType("Kesco.App.Win.DocView.Forms.XmlSearchForm", true);
-        using (var form = (Form)Activator.CreateInstance(type))
+        string state = Environment.GetEnvironmentVariable("DOCVIEW_QA_SEARCH_STATE") ?? "Empty";
+        string xml;
+        switch (state)
+        {
+            case "Empty": xml = null; break;
+            case "Filled": xml = "<Options title=\"A66 — заполненный поиск\"><Option name=\"КодДокумента\" value=\"666001\"/></Options>"; break;
+            case "LongTitle": xml = "<Options title=\"A66 — длинное название запроса для проверки доступности полного заголовка при обычном, минимальном и широком размере окна поиска документа\"><Option name=\"КодДокумента\" value=\"666001\"/></Options>"; break;
+            default: throw new ArgumentException("Search fixture state must be Empty, Filled or LongTitle.");
+        }
+        var features = type.BaseType.GetNestedType("EnabledFeatures", BindingFlags.Public);
+        if (features == null) throw new MissingMemberException("Actual SearchOptionsDialog.EnabledFeatures missing");
+        Record("AuthoredState=" + state + "; ctor=" + (xml == null ? "XmlSearchForm()" : "XmlSearchForm(string,EnabledFeatures.All)")
+            + "; normalSearchFeatureProfile=true; authoredXml=" + (xml ?? "<Options/>"));
+        using (var form = (Form)(xml == null ? Activator.CreateInstance(type) : Activator.CreateInstance(type, new object[] { xml, Enum.Parse(features, "All") })))
         using (var deadline = new System.Windows.Forms.Timer())
         {
+            Metrics(form, "CtorComplete");
+            form.HandleCreated += delegate { Metrics(form, "HandleCreated"); };
+            // Registered after the real constructor's Load handlers, without replacing/reordering them.
+            form.Load += delegate { Metrics(form, "AfterOriginalLoadHandlers"); };
             form.Shown += delegate {
+                Metrics(form, "Shown");
                 Record("REAL_CTOR_AND_LOAD_COMPLETED; client=" + form.ClientSize + "; font=" + form.Font + "; autoScale=" + form.AutoScaleMode + "; actualWindowDpi=" + GetDpiForWindow(form.Handle));
                 Dump(form, "root");
             };
@@ -117,12 +135,39 @@ internal static class LegacySearchFixture
         return 0;
     }
 
+    private static void Metrics(Form form, string phase)
+    {
+        // Observation only: never create a handle, change a property or invoke layout/scaling.
+        // CurrentAutoScaleDimensions may populate the framework's own metric cache after DPI awareness.
+#pragma warning disable 618
+        Record("LAYOUT_METRICS phase=" + phase + "; autoScaleLegacy=" + form.AutoScale
+            + "; autoScaleBase=" + form.AutoScaleBaseSize + "; autoScaleMode=" + form.AutoScaleMode
+            + "; autoScaleDimensions=" + form.AutoScaleDimensions + "; currentAutoScaleDimensions=" + form.CurrentAutoScaleDimensions
+            + "; client=" + form.ClientSize + "; size=" + form.Size + "; font=" + form.Font
+            + "; fontPoints=" + form.Font.SizeInPoints + "; fontHeight=" + form.Font.Height
+            + "; isHandleCreated=" + form.IsHandleCreated
+            + "; windowDpi=" + (form.IsHandleCreated ? GetDpiForWindow(form.Handle).ToString() : "NOT_CREATED"));
+#pragma warning restore 618
+        foreach (string name in new[] { "clearButtonPanel", "searchCheckBoxesPanel", "searchButtonsPanel", "bSearch", "bCancel", "bSaveAs", "cbInFound", "cbToFound", "lv", "tab" })
+            foreach (Control control in form.Controls.Find(name, true))
+                Record("LAYOUT_CONTROL phase=" + phase + "; name=" + name + "; bounds=" + control.Bounds
+                    + "; client=" + control.ClientSize + "; font=" + control.Font);
+    }
+
     private static void Dump(Control control, string parent)
     {
         string id = parent + "/" + control.Name;
         Record("CONTROL " + id + "; bounds=" + control.Bounds + "; font=" + control.Font
             + "; dock=" + control.Dock + "; anchor=" + control.Anchor + "; tab=" + control.TabIndex
             + "; padding=" + control.Padding + "; margin=" + control.Margin + "; text=" + control.Text.Replace("\r", " ").Replace("\n", " "));
+        var list = control as ListView;
+        if (list != null)
+        {
+            if (list.Items.Count > 100) throw new InvalidDataException("Search list exceeds diagnostic item budget");
+            foreach (ListViewItem item in list.Items)
+                Record("LIST_ITEM " + id + "; index=" + item.Index + "; checked=" + item.Checked + "; selected=" + item.Selected
+                    + "; bounds=" + item.Bounds + "; text=" + item.Text);
+        }
         foreach (Control child in control.Controls) Dump(child, id);
     }
 }

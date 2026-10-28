@@ -133,7 +133,20 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         link.SetBinding(IsEnabledProperty, new Binding(nameof(SummaryRow.Editable)));
         link.SetValue(Control.BorderThicknessProperty, new Thickness(0)); link.SetValue(Control.BackgroundProperty, Brushes.Transparent);
         link.SetValue(Control.ForegroundProperty, InterfaceBrushes.Blue); link.SetValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch);
-        summary.ItemTemplate = new DataTemplate { VisualTree = link };
+        var genericSummary = new DataTemplate { VisualTree = link };
+        var code = new FrameworkElementFactory(typeof(SearchCodeSummaryView));
+        code.SetBinding(SearchCodeSummaryView.SummaryProperty, new Binding(nameof(SummaryRow.CodeSummary)));
+        code.SetBinding(SearchCodeSummaryView.CaptionProperty, new Binding(nameof(SummaryRow.Caption)));
+        code.SetBinding(SearchCodeSummaryView.LinkIdProperty, new Binding(nameof(SummaryRow.AutomationId)));
+        code.SetBinding(SearchCodeSummaryView.EditableProperty, new Binding(nameof(SummaryRow.Editable)));
+        code.SetBinding(SearchCodeSummaryView.FixedProperty, new Binding(nameof(SummaryRow.Option) + ".Fixed"));
+        summary.ItemTemplateSelector = new SummaryTemplateSelector(genericSummary, new DataTemplate { VisualTree = code });
+        var summaryRows = new Style(typeof(ListBoxItem), summary.ItemContainerStyle);
+        var codeRow = new DataTrigger { Binding = new Binding(nameof(SummaryRow.HasCodeSummary)), Value = true };
+        codeRow.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
+        codeRow.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
+        codeRow.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(3)));
+        summaryRows.Triggers.Add(codeRow); summary.ItemContainerStyle = summaryRows;
         summary.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(async (_, args) =>
         { if (args.OriginalSource is Button { DataContext: SummaryRow row }) await EditAsync(row.Option); }));
         var modes = new Canvas(); Grid.SetRow(modes, 4); root.Children.Add(modes);
@@ -172,8 +185,10 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
 
     private sealed record ConditionRow(string Name, string Caption, bool Selected, bool Editable)
     { public string AutomationId => "Found.Option." + Name; }
-    private sealed record SummaryRow(SearchEditorOption Option, string Caption, bool Editable)
-    { public string AutomationId => "Found.Summary." + Option.Index; }
+    private sealed record SummaryRow(SearchEditorOption Option, string Caption, bool Editable, SearchDocumentCodeSummary? CodeSummary = null)
+    { public string AutomationId => "Found.Summary." + Option.Index; public bool HasCodeSummary => CodeSummary is not null; }
+    private sealed class SummaryTemplateSelector(DataTemplate generic, DataTemplate code) : DataTemplateSelector
+    { public override DataTemplate SelectTemplate(object item, DependencyObject container) => item is SummaryRow { HasCodeSummary: true } ? code : generic; }
     private Button Action(string caption, string id, Func<Task> action)
     {
         var button = new Button { Content = caption, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
@@ -208,6 +223,9 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             {
                 var source = SearchSourceCatalog.Find(option.Name);
                 var descriptor = SearchCriterionCatalog.Find(option.Name);
+                if (SearchDocumentCodeSummaryFormatter.TryFormat(option) is { } codeSummary)
+                    return new SummaryRow(option, (option.Fixed ? "🔒 " : "") + codeSummary.Caption,
+                        !option.Fixed && source?.LegacyEditor is not null, codeSummary);
                 string fields = string.Join("; ", (descriptor?.Fields ?? []).Where(field => option.Attributes.TryGetValue(field.Attribute, out var value) && value.Length > 0)
                     .Select(field =>
                     {

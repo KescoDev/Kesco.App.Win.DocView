@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-27",
+  "status": "COMPILE_ONLY_NOT_EXECUTED",
+  "buildDirectory": "C:/Dev/StandRecovery-2026-10-25/a66-legacy-search-fixture-v5-11003ccd6d884ec791294280d9849795",
+  "purpose": "Read-only public phase metrics only",
+  "normalAppBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "compileExitCode": 0,
+  "platform": "x86",
+  "pins": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "115C00703AE19D761ACAAC1919312D30156CDAD712C602E9AAEA960748982240",
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\LegacySearchFixture.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "05C0B3FC750684AB664A04B64558A63944FDFBA6907702517F4127C665B50667",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v5-11003ccd6d884ec791294280d9849795\\LegacySearchFixture.exe"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-25\\a66-legacy-search-fixture-v5-11003ccd6d884ec791294280d9849795\\LegacySearchFixture.exe.config"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "7AB48A9F647B1128618A5FE6863D5574D207F4EF0797C354874EFB383E662AF8",
+      "Path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-search-fixture\\Run-LegacySearchFixture.ps1"
+    }
+  ],
+  "runtime": false,
+  "profileIsolationUnchanged": true,
+  "originalConfigConnectionsCopied": false,
+  "instrumentation": "CtorComplete/HandleCreated/AfterOriginalLoadHandlers/Shown: public scale/font/geometry getters; no forced Handle, setters, layout or scaling calls"
+}
