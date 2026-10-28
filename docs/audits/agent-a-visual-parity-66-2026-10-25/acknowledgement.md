@@ -11,3 +11,13 @@
 Безопасная точка перехода достигнута: активных native save/build/test операций А65 нет. Последний GUI-блокер — capture0x80070057/GetCursorPos0x80070005; доступ к desktop для А66 ещё не подтверждён. Это не блокирует текущую независимую подготовку tooling и source-анализ. Фактические снимки/physical DPI/visual acceptance без evidence не объявляются PASS.
 
 Таймер DocView-CoordinatorCheck-10min временно отключён на время работы. Исполнители GPT-6.1 Sol medium; Astra low только code review; координация у основного агента. Protected/Native/cacheOFF/RAM/SQL0+120/paused факсы сохранены; поставка не публикуется.
+
+## Дополнение координатора R66-C01…04
+
+Получено и прочитано: 2026-10-28T16:57:56.1762947+03:00 (Europe/Moscow). Remote checkpoint: 9107e8b9; назначение2c91d1bf, reviewe784a9da; ветка codex/docview-rewrite.
+
+Решение: продолжаю тот же ACTIVE А66. Сначала C01…03, далее C04 и visual matrix. GUI А65 остаётся DEFERRED_BY_USER; Completed archive writes не повторяются. Текущий Native local workflow завершён в безопасной точке: Rapid и Edited получили по одному реальному экспорту, Native reopen3pages и независимую проверку18432pixels; все собственные деревья процессов закрыты. Это не полная приёмка А66.
+
+Обновления remote толькоAGENTS/tasks/review объединены обычным merge bb51edea с локальным productcheckpoint e2207dfc; незакоммиченные QA/исторические материалы сохранены, protected path не затрагивался. Следующий шаг — атомарная публикация выбора лиц до допуска OK; параллельно управляемая rename-сессия и доступность параметров живого editor. Проверки на управляемых fake providers допускаются независимо отGUI. Блокеры legacyEmail testLDAP/EWS и физ150/Settings отдельноOPEN, они не задерживают C01…03.
+
+Действующее назначение моделей: GPT-6.1 Sol high — исполнители; Astra medium — только code review. Таймер остаётся временно отключён на время активной работы; новая задача/ветка не создаётся. Native/cacheOFF/RAM lifetime/SQL0+120/faxes paused сохранены, дистрибутив не публикуется.
