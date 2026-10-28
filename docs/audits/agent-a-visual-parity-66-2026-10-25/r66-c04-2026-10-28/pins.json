@@ -1,0 +1,43 @@
+{
+  "AtUtc": "2026-10-28T18:42:29.6935346Z",
+  "Backend": "Native",
+  "HeadlessSTA": true,
+  "AnyWindowShown": false,
+  "PhysicalDpiAcceptance": false,
+  "ProductWpfBuildByAgent": false,
+  "HelperSourceLinkedExactly": true,
+  "AssertionsPassed": true,
+  "CaseFacts": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-number-headless-321a5ad4a0b542a2b8cbbd0c5657e5b8\\template-facts.json",
+  "Pins": [
+    {
+      "Path": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\DocumentEditor\\DocumentEditorSurface.Navigation.cs",
+      "Bytes": 8889,
+      "SHA256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\src\\DocView.Presentation.Wpf\\DocumentEditor\\OutputPageNumberWidth.cs",
+      "Bytes": 3938,
+      "SHA256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\PageNumberTemplateProbe\\PageNumberTemplateProbe.csproj",
+      "Bytes": 545,
+      "SHA256": "327EEBC26FF0C13E653DB6EAA54384842956AE8716555DB4D15C0613F85BE8E8"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\PageNumberTemplateProbe\\Program.cs",
+      "Bytes": 7996,
+      "SHA256": "3D4E6B5FE6F1038033DDA7605450A753407BC8257A5161E98385EE18C8700C8E"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\PageNumberTemplateProbe\\bin\\tiff\\Native\\Release\\net10.0-windows\\PageNumberTemplateProbe.dll",
+      "Bytes": 34304,
+      "SHA256": "413FFDF00A865DDB00229B4177409BD18C26C1F85F79E6463AE934F792826562"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\PageNumberTemplateProbe\\bin\\tiff\\Native\\Release\\net10.0-windows\\DocView.Presentation.Wpf.dll",
+      "Bytes": 2493440,
+      "SHA256": "CEE8645EB413FD14ACA7D66F36145F5EFF27659CD023E15A2250E63B5BD6A361"
+    }
+  ]
+}

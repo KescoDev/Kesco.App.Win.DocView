@@ -31,7 +31,9 @@ internal sealed class OutputEditorChrome
         show.Width = 28; show.Height = 23; show.Margin = new Thickness(2, 0, 2, 0); show.VerticalAlignment = VerticalAlignment.Center;
         Add(View, show, "Editor.ShowThumbnails", "Миниатюры");
         Button(View, "Editor.Previous", "Предыдущая");
-        Add(View, new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 20, Height = 21, Margin = new Thickness(2), MaxDropDownHeight = 250 }, "Editor.PageNumber", "Номер страницы");
+        // Source uses 20 only while empty; the live surface measures populated ordinals and template chrome.
+        // Override any toolbar/theme minimum so the measured width, rather than an implicit minimum, wins.
+        Add(View, new ComboBox { IsEditable = true, IsTextSearchEnabled = false, Width = 20, MinWidth = 0, Height = 21, Margin = new Thickness(2), MaxDropDownHeight = 250 }, "Editor.PageNumber", "Номер страницы");
         var total = new TextBlock { Text = "/ 0", Visibility = Visibility.Collapsed };
         Add(View, total, "Editor.PageTotal", "Число страниц");
         Button(View, "Editor.Next", "Следующая");

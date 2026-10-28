@@ -1,0 +1,42 @@
+{
+  "Status": "PRODUCT_FIXED_SOURCE_REVIEW_HEADLESS_PASS_PHYSICAL_RENDER_GATE_OPEN",
+  "At": "2026-10-28T21:50:07.7908248+03:00",
+  "Base": "212e37d4",
+  "Reason": "Outer ContentHost included padding/margins, leaving zero actual text viewport at22DIP",
+  "Change": "Measure actual text render scope, cache font/DPI/digits; preserve empty20; finite fallback and toolbaroverflow",
+  "Headless": {
+    "ShownWindow": false,
+    "Convergence": "One layout",
+    "WidthsDip": [
+      30,
+      42,
+      48
+    ],
+    "TextViewportDip": [
+      8,
+      20,
+      26
+    ],
+    "Ordinals": [
+      1,
+      119,
+      1000
+    ],
+    "NarrowOverflow": "PASS",
+    "TextFits": true,
+    "Physical150Claimed": false
+  },
+  "Build": "Full Native Release product build0errors; existing warnings476; FixtureHost refsfalse0errors",
+  "Review": "Astra medium code-only noP1/P2",
+  "Gui": {
+    "WindowDpi": 96,
+    "IndependentControlCase": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-5d1b10bd709849d0baf98b6555ad7bc7",
+    "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-3e5a8e0bab434165b3663b4b800d70cb",
+    "ActualPageNumberWidthDip": 30,
+    "PhysicalPixels": "White client; not a rendered numeral PASS",
+    "ItemCount": 3,
+    "Physical150": "NOT_RUN latest source",
+    "IndependentSearch": "Also white; UIA67 and geometry560x446 remain available"
+  },
+  "Acceptance": "C04 code fix submitted; physical1/119/1000, Enter and overflow100/150 acceptance remain explicit"
+}

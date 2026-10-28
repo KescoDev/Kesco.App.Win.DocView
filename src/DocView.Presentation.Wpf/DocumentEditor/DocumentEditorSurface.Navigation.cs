@@ -25,6 +25,7 @@ internal sealed partial class DocumentEditorSurface
         { if (args.Key == Key.Enter) { args.Handled = true; number.IsDropDownOpen = false; await editor.GoToPageCommand.ExecuteAsync(); } };
         number.SelectionChanged += async (_, _) =>
         { if (!updating && !closing && number.SelectedItem is int ordinal) { editor.PageNumber = ordinal.ToString(CultureInfo.InvariantCulture); await editor.GoToPageCommand.ExecuteAsync(); } };
+        if (outputCopy && existing is not null) SizeOutputPageNumber(number);
         int count = -1;
         refreshers.Add(() =>
         {
@@ -36,6 +37,20 @@ internal sealed partial class DocumentEditorSurface
         var total = existingTotal ?? new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
         total.SetBinding(TextBlock.TextProperty, new Binding(nameof(editor.IncludedPageCount)) { Source = editor, StringFormat = "/ {0}" });
         if (existingTotal is null) parent.Children.Add(total);
+    }
+
+    /// <summary>Matches the source's empty-20/populated-text-plus-chrome contract using the actual WPF template.</summary>
+    private void SizeOutputPageNumber(ComboBox number)
+    {
+        void UpdateWidth(object? sender = null, EventArgs? args = null)
+        {
+            if (closing || !number.IsLoaded) return;
+            var measured = OutputPageNumberWidth.Measure(number, editor.IncludedPageCount);
+            if (Math.Abs(number.Width - measured.RequiredWidth) > .01) number.Width = measured.RequiredWidth;
+        }
+        number.Loaded += (_, _) => { number.LayoutUpdated += UpdateWidth; UpdateWidth(); };
+        number.Unloaded += (_, _) => number.LayoutUpdated -= UpdateWidth;
+        refreshers.Add(() => UpdateWidth());
     }
 
     /// <summary>Combines fit modes and explicit percentages in the source toolbar's single scale selector.</summary>
