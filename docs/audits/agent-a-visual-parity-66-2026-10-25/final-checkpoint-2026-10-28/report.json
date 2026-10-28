@@ -9,7 +9,7 @@
   },
   "Regression": {
     "Skipped": 0,
-    "Receipt": "regression.trx",
+    "Receipt": "regression-results.json",
     "Failed": 0,
     "Passed": 133
   },

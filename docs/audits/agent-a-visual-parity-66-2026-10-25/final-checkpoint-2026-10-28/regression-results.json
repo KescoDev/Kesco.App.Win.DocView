@@ -1,0 +1,674 @@
+{
+  "Format": "Compact projection of actual TRX; original retained inQA",
+  "TrxSha256": "00F2576C2FCE9E7B07E5DA78092DDF8E385B92B6207ECF1D55BD1EC5B5B38474",
+  "Total": 133,
+  "Passed": 133,
+  "Failed": 0,
+  "Results": [
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SubstitutionCannotCreateOriginalPrintAudit(change: \"page\")",
+      "Duration": "00:00:00.0040898"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.RenameIsSingleAndPreventsReleaseUntilItsOwnedSessionEnds",
+      "Duration": "00:00:00.0152161"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.ViewportDetachDoesNotCancelJoinedReleasePreparation",
+      "Duration": "00:00:00.0163285"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CancelledEditorThumbnailDoesNotBecomePersistentRefusal",
+      "Duration": "00:00:00.0043181"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.UnknownTitlePositionRequiresCorrectionWhileFreeInputDoesNotGainAMode",
+      "Duration": "00:00:00.0004623"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.GroupDialogUsesCurrentAuthorWithoutChangingPersistedOutputOrHistory",
+      "Duration": "00:00:00.0274914"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.PrivateOutputCopyRetainsRealArchiveIdentityWithoutArchiveEditPermissionOrWriteCommands",
+      "Duration": "00:00:00.7885502"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.ImageFormatCannotBecomeEmptyAndTransportTogglePreservesUnknownBits",
+      "Duration": "00:00:00.0020947"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.MultiCodePreservesOrderDuplicatesAndConjunctionRoles(mode: \"or\", separator: \" или \")",
+      "Duration": "00:00:00.0002680"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.AnnotationDialogRejectsInvalidTextAndOnlyAcceptedCommandMutates",
+      "Duration": "00:00:00.0030485"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ViewportDoesNotRenderBeforeDemandAndCoalescesResizeBurst",
+      "Duration": "00:00:00.0040641"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.MultiCodePreservesOrderDuplicatesAndConjunctionRoles(mode: \"AND\", separator: \" и \")",
+      "Duration": "00:00:00.6490338"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Email, mask: 0)",
+      "Duration": "00:00:00.0022458"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ReverseFragmentPreservesPdfFractionsAndCreatesOneUndoOnlyOnCrop",
+      "Duration": "00:00:00.0042540"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MutationFreezeOrCloseAfterCaptureInvalidatesRelease(change: \"freeze\")",
+      "Duration": "00:00:00.8304565"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MailMarksCapturedBytesWithOriginalImageAndLastRecipientLogIdAndDrainsBorrowFirst",
+      "Duration": "00:00:00.2179555"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MailChangedAuthorityStopsBeforeAuditOrMark(change: \"mutation\")",
+      "Duration": "00:00:00.0033026"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"001\")",
+      "Duration": "00:00:00.0000205"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Print, mask: 2)",
+      "Duration": "00:00:00.0025100"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.IndependentViewportFrameSurvivesOtherViewportCancellationAndClose",
+      "Duration": "00:00:00.0068253"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.FailedDetailKeepsOverviewAndSettlesUntilExplicitRetry",
+      "Duration": "00:00:00.0040438"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.RefusalSettlesSameIntentButReturningToPageRetries",
+      "Duration": "00:00:00.0040489"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SuccessfulOrLostPrintAuditIsNeverRepeated(lost: True)",
+      "Duration": "00:00:00.0026365"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.StaleCapturedApplyNeverRetargetsTheNewSelectedImage",
+      "Duration": "00:00:00.0038640"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.DocumentIdsRetainInvalidImportedTokensUntilExplicitRemovalAndSupportInt32Maximum",
+      "Duration": "00:00:00.0012871"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"bad\")",
+      "Duration": "00:00:00.0855815"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.RapidSelectionThenSizeAndRevisionPublishLatestFrame",
+      "Duration": "00:00:00.0046082"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ArtifactIntegrityFailureRetiresHealthySiblingAndSurvivesPhysicalEdit",
+      "Duration": "00:00:00.0069669"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MutationFreezeOrCloseAfterCaptureInvalidatesRelease(change: \"close\")",
+      "Duration": "00:00:00.0026917"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.InvalidRangeInputRetainsSelectionAndExcludedPagesHaveNoRangeOrdinal",
+      "Duration": "00:00:00.0043437"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MailChangedAuthorityStopsBeforeAuditOrMark(change: \"rights\")",
+      "Duration": "00:00:00.0026078"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.DateTodayRemainsSymbolicWhenCalendarDisplayUsesCapturedDay(min: \"\", max: \"Today\", mode: AtMost)",
+      "Duration": "00:00:00.0004024"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.TrueUserGraphChangeIsNotMistakenForThePreparationsOwnHydration",
+      "Duration": "00:00:00.0080887"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.OuterCoordinatorUpdatesExcludedAndRestoredThumbnailWithoutFullPageDemand",
+      "Duration": "00:00:00.0061056"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MutationFreezeOrCloseAfterCaptureInvalidatesRelease(change: \"mutation\")",
+      "Duration": "00:00:00.0027396"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ViewportFailureNeedsExplicitRefreshAndDisposeCancelsPendingRender",
+      "Duration": "00:00:00.0054590"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.SenderAndRecipientListsHaveIndependentEditsAndPreserveImportedMode",
+      "Duration": "00:00:00.0116504"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.UserOutputChoiceChangeDuringPreparationDoesNotSilentlyRetargetCapture",
+      "Duration": "00:00:00.0031543"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.LegacyRangeInputClipsAndDeduplicatesWithoutChangingActivePageOrHistory",
+      "Duration": "00:00:00.0046956"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.PendingMetadataPreventsCaptureDestinationSealAndSaveThenUsesHydratedRevision",
+      "Duration": "00:00:00.0085016"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.UnknownCriterionOrModeKeepsGenericPresentation",
+      "Duration": "00:00:00.0003141"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ThreeSlowFailuresAllowHealthyTailAndSettleEveryDemand",
+      "Duration": "00:00:00.0047632"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.FragmentClampsOutsideEndpointAndCannotSurvivePageNavigation",
+      "Duration": "00:00:00.0041616"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.NoteEdgeResizeCommitsOnceAndUndoRestoresExactBounds",
+      "Duration": "00:00:00.0052321"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.JoiningExplicitInspectionFailureDoesNotStartASecondRead",
+      "Duration": "00:00:00.0072017"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateCaptureRejectsStaleRevisionWithoutPreparingLatestGraph",
+      "Duration": "00:00:00.0024687"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.EmptyDescriptionUsesPendingLiteralOnOkButExistingListRequiresAdd",
+      "Duration": "00:00:00.0001546"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.RemovedPendingThumbnailIsCancelledAndCannotPublishLatePixels",
+      "Duration": "00:00:00.0042551"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.OwnerClosingDuringMetadataNeverCapturesOrDispatches",
+      "Duration": "00:00:00.0028110"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Email, mask: 2)",
+      "Duration": "00:00:00.0030344"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.NewOverlappingDemandCountsRetainedSlowReadAsItsSingleAttempt",
+      "Duration": "00:00:00.0050773"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.TwoViewsShareHistoryButKeepIndependentActivePages",
+      "Duration": "00:00:00.0042259"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Print, mask: 0)",
+      "Duration": "00:00:00.0018803"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.NoteVisibilityIsLocalAndDoesNotRemoveContentOrAddHistory",
+      "Duration": "00:00:00.0037817"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.LiteralEditorRetainsRawTextAndOnlyPatchesExplicitlyChangedPosition(name: \"Message.Incoming.Text\", expected: \"prefix\")",
+      "Duration": "00:00:00.7344977"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.NoteMoveIsOneUndoAndAnObsoleteDragCannotCommit",
+      "Duration": "00:00:00.0101269"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.CancellationAndResetKeepIdentityAndDoNotAlterOtherRows",
+      "Duration": "00:00:00.0047856"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CancelledAndZeroAreaFragmentsNeverMutateDraftOrCreateHistory",
+      "Duration": "00:00:00.0049990"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.DuplicateStatePublicationWaitsForBlockedProjectionBeforeReportingCompletion",
+      "Duration": "00:00:00.0036195"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.InternalReconciliationCannotRestartExpiredTransientThumbnailAttempts",
+      "Duration": "00:00:00.0086088"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"\")",
+      "Duration": "00:00:00.0001800"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ResizeCauseDoesNotCancelOrRestartUnchangedViewport",
+      "Duration": "00:00:00.0057120"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.DateTodayRemainsSymbolicWhenCalendarDisplayUsesCapturedDay(min: \"Today\", max: \"Today\", mode: Equal)",
+      "Duration": "00:00:00.0034837"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.SingleApplyDialogSwitchesOnlyBetweenOriginallyCapturedScopes",
+      "Duration": "00:00:00.0050514"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CancelledOrObsoleteAnnotationDialogDropsDetachedDraft",
+      "Duration": "00:00:00.0060121"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ExplicitThumbnailRefreshDoesNotReusePreviousPixels",
+      "Duration": "00:00:00.8312307"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.StorageKeepsUnknownIdentityAndChoosesDescendantsFromDirectoryFacts(name: \"Image.НеВХранилище\")",
+      "Duration": "00:00:00.0026434"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CompletedFrameReturnsAfterCancelledDifferentPageWithoutRefresh",
+      "Duration": "00:00:00.0057577"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.LiteralEditorRetainsRawTextAndOnlyPatchesExplicitlyChangedPosition(name: \"Название\", expected: \"contains\")",
+      "Duration": "00:00:00.0006671"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.SingleCodeUsesPlainSourcePrefixAndItalicEditableValue",
+      "Duration": "00:00:00.0002787"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MailChangedAuthorityStopsBeforeAuditOrMark(change: \"seal\")",
+      "Duration": "00:00:00.0029377"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.SelectionChangeRejectsLatePixelsFromPreviousPage",
+      "Duration": "00:00:00.0073005"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.EmptyCancelledAndStaleOutputDialogsNeverChangeTheGraph",
+      "Duration": "00:00:00.0047849"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Print, mask: 1)",
+      "Duration": "00:00:00.0044723"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.MailChangedAuthorityStopsBeforeAuditOrMark(change: \"stamp\")",
+      "Duration": "00:00:00.0049694"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.LaterAlreadyDirtyImageGraphChangeWhileFirstWaitsCannotBecomeANewBaseline",
+      "Duration": "00:00:00.0036598"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.LongDisplayIsBoundedWithoutTruncatingTheOriginalChoice",
+      "Duration": "00:00:00.0013659"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.LeaveDeadlineDoesNotAbandonAcceptedImportOrReleaseItsOwner",
+      "Duration": "00:00:00.0049486"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.OutputEditingOwnerTests.LocalPrivateEditorCanCaptureExactEditedSubsetWithoutCheckpointOrArchiveAuthority",
+      "Duration": "00:00:00.0143596"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.CloseDrainsOwnedReadBeforeReleasingBorrowedView",
+      "Duration": "00:00:00.0045084"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.TransientEditorThumbnailRetriesOnlyAfterCooldownAndNewDemand",
+      "Duration": "00:00:00.0046658"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.FreshDemandDoesNotCountAlreadyCancelledReadAsRetainedAttempt",
+      "Duration": "00:00:00.0066439"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Print, mask: 3)",
+      "Duration": "00:00:00.0018874"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.NavigationNeverMutatesDraftAndRejectsInvalidPageNumber",
+      "Duration": "00:00:00.0032147"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SelectedCroppedDirtyCaptureKeepsIdentityGeometryAndCheckpoint(channel: Email)",
+      "Duration": "00:00:00.0023405"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.OuterCoordinatorKeepsOverlappingPendingThumbnailAcrossViewportChanges",
+      "Duration": "00:00:00.0074955"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.ExternalNameChangeAndBackCannotBeOverwrittenByAnOldDialog",
+      "Duration": "00:00:00.0032712"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"666001,,666002\")",
+      "Duration": "00:00:00.0000203"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.SelectionHydrationAndSinglePageEditRetainOtherThumbnailPixels",
+      "Duration": "00:00:00.0144526"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.DescriptionInputDoesNotReplaceSelectedTermUntilAddAndInvalidBatchCannotPartlyChangeList",
+      "Duration": "00:00:00.0023124"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CloseObservesCancellationIgnoringDetailAndNeverPublishesItsLateFrame",
+      "Duration": "00:00:00.0058262"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.LaterImagePageChangeWhileFirstImageWaitsCannotBecomeANewBaseline",
+      "Duration": "00:00:00.0070866"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.DetailIsSourceDerivedRetainsOverviewAndCannotReturnAfterSelectionOrCancellation",
+      "Duration": "00:00:00.0153445"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SubstitutionCannotCreateOriginalPrintAudit(change: \"artifact\")",
+      "Duration": "00:00:00.0025328"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.DirtyCloseRefusalDoesNotDisposeDetailSlotAndExplicitLeaveCanRetry",
+      "Duration": "00:00:00.0061713"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.OverlappingPendingThumbnailViewportRetainsReadAndStableRows",
+      "Duration": "00:00:00.0039163"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.StorageKeepsUnknownIdentityAndChoosesDescendantsFromDirectoryFacts(name: \"Image.Хранилище\")",
+      "Duration": "00:00:00.0002732"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.NumericUpperBoundDoesNotInventLowerBoundAndNormalizesOnlyNumericComma",
+      "Duration": "00:00:00.0003642"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.RevocationDuringRenderDoesNotPublishPixels",
+      "Duration": "00:00:00.0039787"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.MissingNumberToggleKeepsDisabledLiteralAndDoesNotRewriteOldModeOnNoOp",
+      "Duration": "00:00:00.0006431"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SelectedCroppedDirtyCaptureKeepsIdentityGeometryAndCheckpoint(channel: Print)",
+      "Duration": "00:00:00.0037896"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Email, mask: 4)",
+      "Duration": "00:00:00.0019841"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.SlowTransientNeighborsCannotStarveHealthyPageInsideOneDemand",
+      "Duration": "00:00:00.0109754"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"666001, bad\")",
+      "Duration": "00:00:00.0002372"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.PreparedReceiptStatusSurvivesPassiveStatePublicationAndExpiresAfterUndo",
+      "Duration": "00:00:00.0132464"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.ReaderFailureIsTypedAndCannotReachRelease",
+      "Duration": "00:00:00.0082092"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.RealLoadedRowsCaptureOwnRangeAndListAndApplyOnlyCapturedCheckedImages",
+      "Duration": "00:00:00.0165416"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.CancellationAfterPreparedOutputRetainsExactlyOneOwnedCleanupWithoutRetry",
+      "Duration": "00:00:00.0034415"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.TwoWaitersShareOneReadAndOneCancellationCannotCancelTheOther",
+      "Duration": "00:00:00.0038874"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.PrintedFormRemovalUsesPositionsAndInvalidNewNamesLeaveOriginalListUntouched",
+      "Duration": "00:00:00.0025556"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.TerminalEditorThumbnailFailureSurvivesFiftyDemandsAndScrollAwayBack",
+      "Duration": "00:00:00.0162874"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.EmployeeNamesResolveOnlyRealizedRowsWithoutChangingCsvOrDroppingMissingEmployees",
+      "Duration": "00:00:00.0081934"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.ActivePageChangeDuringMetadataCannotRetargetTheCapture",
+      "Duration": "00:00:00.0029384"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.CooldownExpiryDuringNeighborReadDoesNotReopenBlockedPageInSamePass",
+      "Duration": "00:00:00.0055608"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"666001 \")",
+      "Duration": "00:00:00.0000181"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.ThumbnailViewportLoadsOnlyRequestedIncludedPages",
+      "Duration": "00:00:00.0035988"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.InvalidCodesKeepExistingGenericFallbackAndLiteralAttributes(value: \"0\")",
+      "Duration": "00:00:00.0000333"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.DateTodayRemainsSymbolicWhenCalendarDisplayUsesCapturedDay(min: \"Today\", max: \"\", mode: AtLeast)",
+      "Duration": "00:00:00.0001134"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SubstitutionCannotCreateOriginalPrintAudit(change: \"revision\")",
+      "Duration": "00:00:00.0020134"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.FormattingDoesNotMutateOptionIdentityFixedFlagOrRawXml",
+      "Duration": "00:00:00.0044657"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.CancellingLastPreparationWaiterDrainsReadAndNeverDispatches",
+      "Duration": "00:00:00.0033459"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SearchDocumentCodeSummaryTests.MultiCodePreservesOrderDuplicatesAndConjunctionRoles(mode: \"\", separator: \" или \")",
+      "Duration": "00:00:00.0000316"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.ChangingSelectionAndBackPermanentlyInvalidatesTheOldRename",
+      "Duration": "00:00:00.0029054"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputMetadataPreparationTests.ActualSourceRevocationDuringMetadataNeverCapturesOrDispatches",
+      "Duration": "00:00:00.0620234"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.Annotation_numeric_draft_retains_captured_locale_when_interface_language_changes",
+      "Duration": "00:00:00.0091083"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.PrintUsesCapturedSubsetOriginalAuditAndRetainsOutputUntilDeliveryRelease",
+      "Duration": "00:00:00.0241123"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.SourceSearchEditorDraftTests.MalformedDateIsNotGuessedAndMissingDateIsLimitedToSourceCapability",
+      "Duration": "00:00:00.0016443"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SubstitutionCannotCreateOriginalPrintAudit(change: \"actor\")",
+      "Duration": "00:00:00.0023263"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.CancelledSessionCannotOutliveAndOverwriteANewerAcceptedRename",
+      "Duration": "00:00:00.7959676"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentEditorViewModelTests.OutputDialogPreservesCapturedTargetsAndUncheckedValuesAsOneUndo",
+      "Duration": "00:00:00.0035182"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.DocumentOutput.ImageOutputInteractionTests.RemovedRowAndOwnerDisposalInvalidateOutstandingRename",
+      "Duration": "00:00:00.0035582"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.SuccessfulOrLostPrintAuditIsNeverRepeated(lost: False)",
+      "Duration": "00:00:00.0036996"
+    },
+    {
+      "Outcome": "Passed",
+      "Name": "DocView.Tests.EditorTransportOutputTests.OtherChannelRightsNeverPrepareEditedOutput(channel: Email, mask: 6)",
+      "Duration": "00:00:00.0021397"
+    }
+  ]
+}
