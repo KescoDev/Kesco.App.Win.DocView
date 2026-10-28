@@ -1,0 +1,36 @@
+{
+  "At": "2026-10-28T21:38:42.6849238+03:00",
+  "BaseCommit": "c52517af51e8d1a92600ee379b45485dc6e4f847",
+  "CoordinatorReview": "coordinator-review-2026-10-28.md",
+  "C01": {
+    "Implementation": "Accepted IDs published synchronously before review gate release; history independent",
+    "Tests": "9/9 headless STA actual adapter/OK handlers; no full chooser/focus GUI claim",
+    "Report": "r66-c01-person-publication-2026-10-28.json"
+  },
+  "C02": {
+    "Implementation": "Actual page and thumbnail menus use captured row/editor/revision and close before Apply child",
+    "Tests": "Real loaded3row Core scope/Apply intent included in8interaction tests",
+    "Gui": "Loaded2row native screenshot obtained; actual popup click acceptance pending"
+  },
+  "C03": {
+    "Implementation": "One cancellable rename session gates Execute and invalidates on scope/name changes",
+    "Tests": "8/8 interaction tests jointly withC02",
+    "Gui": "Physical rename/focus/owner-close pending"
+  },
+  "Review": {
+    "Reasoning": "medium",
+    "Model": "gpt-6-astra",
+    "Scope": "Code review only C01-C03, no concrete P1/P2 found"
+  },
+  "Regression": {
+    "Evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\a66-c01-c04-regression.trx",
+    "Command": "dotnet test Native Release --no-build --no-restore, five editor/output test classes",
+    "Failed": 0,
+    "Passed": 101,
+    "Skipped": 0
+  },
+  "C04": "Actual screenshot revealed22DIP viewport clipping after first source fix; second correction in progress, not closed",
+  "FullA66": "ACTIVE_NOT_ACCEPTED",
+  "NoProductionWrites": true,
+  "NoRealSendPrintScan": true
+}

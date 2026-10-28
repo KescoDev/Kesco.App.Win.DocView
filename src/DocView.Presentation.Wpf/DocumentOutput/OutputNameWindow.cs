@@ -9,6 +9,7 @@ internal sealed class OutputNameWindow : Window, IOwnedLookupWindow
 {
     private readonly TaskCompletionSource<string?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private string? result;
+    private bool shown;
     internal OutputNameWindow(string current, string automatic)
     {
         Title = "Имя документа"; LegacyParityVisuals.Dialog(this); ShowInTaskbar = false;
@@ -27,6 +28,11 @@ internal sealed class OutputNameWindow : Window, IOwnedLookupWindow
         actions.Children.Add(ok); actions.Children.Add(cancel); panel.Children.Add(actions);
         Loaded += (_, _) => { input.Focus(); input.SelectAll(); }; Closed += (_, _) => completion.TrySetResult(result);
     }
-    internal Task<string?> PickAsync() { Show(); return completion.Task; }
+    internal Task<string?> PickAsync()
+    {
+        if (!shown && !completion.Task.IsCompleted) { shown = true; Show(); }
+        else if (IsVisible) Activate();
+        return completion.Task;
+    }
     public Task CloseOwnedAsync() { if (!completion.Task.IsCompleted) Close(); return completion.Task; }
 }

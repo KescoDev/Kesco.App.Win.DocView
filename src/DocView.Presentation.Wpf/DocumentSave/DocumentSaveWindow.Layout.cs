@@ -171,8 +171,9 @@ internal sealed partial class DocumentSaveWindow
             status.Text = model.Status;
             recovery.Visibility = model.State is DocView.Presentation.Core.DocumentSaveDialogState.ReconciliationRequired or DocView.Presentation.Core.DocumentSaveDialogState.Recovering ? Visibility.Visible : Visibility.Collapsed;
             accept.Content = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ? "Закрыть" : "OK";
-            accept.IsEnabled = model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ||
-                (ready ? model.SaveCommand.CanExecute(null) && (original.IsChecked != true || model.OriginalStorageId is not null) : model.ReviewRequisitesCommand.CanExecute(null));
+            accept.IsEnabled = !personPublicationPending &&
+                (model.State is DocView.Presentation.Core.DocumentSaveDialogState.Completed or DocView.Presentation.Core.DocumentSaveDialogState.Captured ||
+                (ready ? model.SaveCommand.CanExecute(null) && (original.IsChecked != true || model.OriginalStorageId is not null) : model.ReviewRequisitesCommand.CanExecute(null)));
             if (ready && original.IsChecked == true && model.OriginalStorageId is null) status.Text = "Выберите хранилище оригинала.";
         }
         finally { changing = false; }

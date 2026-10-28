@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using DocView.Application;
@@ -115,6 +116,7 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     private bool busy, initialized, sealedDraft, closing, manualOrder;
     private string status = "";
     private ImageOutputRow? selected;
+    private ImageOutputRenameSession? rename;
     /// <summary>Creates the common passive state; initialization is explicit and owned by the window.</summary>
     public ImageOutputViewModel(OutputTransport mode, IImageOutputWorkspace? workspace, ILoggerFactory logging,
         MailComposeViewModel? mail = null, Func<CancellationToken, Task>? initialize = null, Func<ValueTask>? release = null,
@@ -137,7 +139,11 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Explicit document admission refusals, without invented image metadata.</summary>
     public IReadOnlyList<string> Refusals => workspace?.Refusals ?? [];
     /// <summary>Current image focus; inclusion and every image's edits are retained.</summary>
-    public ImageOutputRow? Selected { get => selected; set { selected = value; Changed(); } }
+    public ImageOutputRow? Selected
+    {
+        get => selected;
+        set { if (!ReferenceEquals(selected, value)) rename?.Invalidate(); selected = value; Changed(); }
+    }
     /// <summary>User-selected directory; the technical adapter proves destination capability.</summary>
     public string Directory { get; set; } = "";
     /// <summary>Download reason only.</summary>
@@ -147,7 +153,9 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Safe observed operation result.</summary>
     public string Status => string.IsNullOrEmpty(status) ? Mail?.Status ?? "" : status;
     /// <summary>Copy editing is disabled after immutable capture or while an owned operation runs.</summary>
-    public bool CanEdit => !closing && !busy && !sealedDraft && Mail?.IsBusy != true;
+    public bool CanEdit => !closing && !busy && !sealedDraft && rename is null && Mail?.IsBusy != true;
+    /// <summary>An owned filename interaction is pending; release cannot capture the previous name.</summary>
+    public bool IsRenaming => rename is not null;
     /// <summary>Current operation is owned and cancellable.</summary>
     public bool IsBusy => busy || Mail?.IsBusy == true;
     /// <summary>Immutable capture has entered its release owner.</summary>
@@ -158,6 +166,53 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     public Func<CancellationToken, Task<bool>>? ConfirmWithoutAttachments { get; set; }
     /// <summary>Current published per-file observations, never inferred from destination existence.</summary>
     public ObservableCollection<string> Receipts { get; } = [];
+    /// <summary>Starts at most one detached filename edit over the current admitted row.</summary>
+    public ImageOutputRenameSession? BeginRename(ImageOutputRow row)
+    {
+        if (!CanEdit || !ReferenceEquals(Selected, row) || !Items.Contains(row) || row.Editor?.CanEdit != true) return null;
+        rename = new(this, row); Changed(); return rename;
+    }
+    /// <summary>Finite filename ownership; invalidation closes the UI without accepting a stale value.</summary>
+    public sealed class ImageOutputRenameSession : IDisposable
+    {
+        private readonly ImageOutputViewModel owner;
+        private readonly ImageOutputRow row;
+        private readonly CancellationTokenSource cancellation = new();
+        private bool disposed, committed, applying;
+        internal ImageOutputRenameSession(ImageOutputViewModel owner, ImageOutputRow row)
+        {
+            this.owner = owner; this.row = row; OriginalName = row.Name; Cancellation = cancellation.Token;
+            row.PropertyChanged += RowChanged; owner.Items.CollectionChanged += ItemsChanged;
+        }
+        /// <summary>Exact original custom basename; empty retains the automatic name.</summary>
+        public string OriginalName { get; }
+        /// <summary>Cancelled on scope/name change or owner closure, observed by the actual child window.</summary>
+        public CancellationToken Cancellation { get; }
+        internal void Invalidate() { if (!disposed && !Cancellation.IsCancellationRequested) cancellation.Cancel(); }
+        private void RowChanged(object? sender, PropertyChangedEventArgs args)
+        { if (!applying && row.Name != OriginalName) Invalidate(); }
+        private void ItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+        { if (!owner.Items.Contains(row)) Invalidate(); }
+        /// <summary>Accepts once only into the original, still selected member with an unchanged name.</summary>
+        public bool TryCommit(string value)
+        {
+            if (disposed || committed || Cancellation.IsCancellationRequested || !ReferenceEquals(owner.rename, this) ||
+                owner.closing || owner.busy || owner.sealedDraft || owner.Mail?.IsBusy == true ||
+                !ReferenceEquals(owner.Selected, row) || !owner.Items.Contains(row) || row.Editor?.IsClosed != false || row.Name != OriginalName) return false;
+            committed = true; applying = true;
+            try { row.Name = value; return true; }
+            finally { applying = false; }
+        }
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (disposed) return;
+            Invalidate(); disposed = true;
+            row.PropertyChanged -= RowChanged; owner.Items.CollectionChanged -= ItemsChanged;
+            if (ReferenceEquals(owner.rename, this)) { owner.rename = null; owner.Changed(); }
+            cancellation.Dispose();
+        }
+    }
     /// <summary>Loads originals and editors without release, then selects the initial image.</summary>
     public Task InitializeAsync() => Run(async token =>
     {
@@ -310,10 +365,10 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <summary>Checks the same uncertain Email UID without creating another draft, audit or send.</summary>
     public Task CheckSendAsync() => Run(async _ => { if (Mail is not null) { await Mail.ReconcileAsync(); status = Mail.Status; } });
     /// <summary>Cancels the owned operation; never creates another release intent.</summary>
-    public void Cancel() { operation?.Cancel(); Mail?.Cancel(); }
+    public void Cancel() { rename?.Invalidate(); operation?.Cancel(); Mail?.Cancel(); }
     private Task Run(Func<CancellationToken, Task> action)
     {
-        if (busy || closing) return Task.CompletedTask;
+        if (busy || closing || rename is not null) return Task.CompletedTask;
         busy = true; Changed(); return running = RunCore(action);
     }
     private async Task RunCore(Func<CancellationToken, Task> action)
@@ -331,7 +386,7 @@ public sealed class ImageOutputViewModel : INotifyPropertyChanged, IAsyncDisposa
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        closing = true; Cancel(); lifetime.Cancel(); Changed(); await running;
+        closing = true; rename?.Dispose(); Cancel(); lifetime.Cancel(); Changed(); await running;
         if (Mail is not null) { Mail.PropertyChanged -= MailChanged; await Mail.DisposeAsync(); }
         if (release is not null) await release();
         foreach (var row in Items) await row.DisposeAsync();

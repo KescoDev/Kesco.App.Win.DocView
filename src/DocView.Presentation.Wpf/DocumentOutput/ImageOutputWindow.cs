@@ -32,13 +32,11 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     private readonly ListBox files = new();
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly CancellationTokenSource lifetime = new();
-    private readonly TextBox name = new(), pages = new();
-    private readonly ComboBox pageMode = new();
     private readonly DockPanel editorBody = new();
-    private FrameworkElement imageOptions = null!;
     private FrameworkElement emptyEditor = null!;
     private bool changing, closing, allowClose;
     private Task shutdown = Task.CompletedTask;
+    private OutputNameWindow? renameWindow;
     internal Func<Window, CancellationToken, Task<ScopedDocumentChoice?>>? ChooseDocument { get; set; }
     internal Func<string, IEditingImportRegistration>? RegisterFile { get; set; }
     internal Func<Window, CancellationToken, Task<MailRecipient?>>? ChooseRecipient { get; set; }
@@ -87,23 +85,6 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); tabs.Margin = new Thickness(0, 0, 5, 5); body.Children.Add(tabs); root.Children.Add(body);
         AutomationProperties.SetAutomationId(tabs, "Output.Tabs");
         var editTab = new TabItem { Header = "Редактирование", Content = editorBody }; tabs.Items.Add(editTab);
-        var options = new DockPanel { Margin = new Thickness(3), Width = 360 }; imageOptions = options;
-        var imageMenu = new ContextMenu(); var properties = new MenuItem { Header = "Параметры изображения", StaysOpenOnClick = true }; properties.Items.Add(new MenuItem { Header = options, StaysOpenOnClick = true }); imageMenu.Items.Add(properties); editorHost.ContextMenu = imageMenu;
-        var parameters = new StackPanel { Orientation = Orientation.Horizontal };
-        parameters.Children.Add(Action("Применить к выбранным", "Output.ApplySelectedImages", () => ApplyParametersAsync(false)));
-        parameters.Children.Add(Action("Применить ко всем", "Output.ApplyAllImages", () => ApplyParametersAsync(true)));
-        DockPanel.SetDock(parameters, Dock.Bottom); options.Children.Add(parameters);
-        var naming = new DockPanel(); DockPanel.SetDock(naming, Dock.Top); options.Children.Add(naming);
-        naming.Children.Add(new TextBlock { Text = "Имя файла:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3) });
-        AutomationProperties.SetAutomationId(name, "Output.Name"); name.MinWidth = 100; naming.Children.Add(name);
-        name.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Name = name.Text; };
-        var range = new DockPanel(); options.Children.Add(range);
-        pageMode.ItemsSource = new[] { new PageChoice(ImageOutputPageMode.All, "Все страницы"), new PageChoice(ImageOutputPageMode.Span, "Диапазон"), new PageChoice(ImageOutputPageMode.List, "Список страниц") };
-        pageMode.DisplayMemberPath = nameof(PageChoice.Caption); pageMode.SelectedValuePath = nameof(PageChoice.Value);
-        AutomationProperties.SetAutomationId(pageMode, "Output.PageMode"); pageMode.MinWidth = 140; DockPanel.SetDock(pageMode, Dock.Left); range.Children.Add(pageMode);
-        pageMode.SelectionChanged += (_, _) => { if (!changing && model.Selected is { } row && pageMode.SelectedValue is ImageOutputPageMode value) { row.PageMode = value; pages.IsEnabled = model.CanEdit && value != ImageOutputPageMode.All; } };
-        AutomationProperties.SetAutomationId(pages, "Output.Pages"); pages.ToolTip = "Диапазон: 2-4. Список: 1,3,5."; range.Children.Add(pages);
-        pages.TextChanged += (_, _) => { if (!changing && model.Selected is { } row) row.Pages = pages.Text; };
         editorBody.Children.Add(editorHost);
         editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable("");
         var transport = new DockPanel();
@@ -139,17 +120,50 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             finally { viewActions.Remove(completion.Task); }
         }
     }
-    private async Task ApplyParametersAsync(bool allImages)
+    // Controls belong to the original row and menu revision, never to a later selection.
+    private FrameworkElement BuildImageOptions(ImageOutputRow row, Func<bool> current)
     {
-        if (!model.CanEdit) return;
+        bool CanChange() => !closing && model.CanEdit && ReferenceEquals(model.Selected, row) &&
+            model.Items.Contains(row) && row.Editor is not null && current();
+        var options = new DockPanel { Margin = new Thickness(3), Width = 360, IsEnabled = CanChange() };
+        var parameters = new StackPanel { Orientation = Orientation.Horizontal };
+        parameters.Children.Add(Action("Применить к выбранным", "Output.ApplySelectedImages", () => ApplyParametersAsync(false, row, current)));
+        parameters.Children.Add(Action("Применить ко всем", "Output.ApplyAllImages", () => ApplyParametersAsync(true, row, current)));
+        DockPanel.SetDock(parameters, Dock.Bottom); options.Children.Add(parameters);
+        var naming = new DockPanel(); DockPanel.SetDock(naming, Dock.Top); options.Children.Add(naming);
+        naming.Children.Add(new TextBlock { Text = "Имя файла:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3) });
+        var name = new TextBox { Text = row.Name, MinWidth = 100 };
+        AutomationProperties.SetAutomationId(name, "Output.Name"); naming.Children.Add(name);
+        name.TextChanged += (_, _) => { if (CanChange()) row.Name = name.Text; };
+        var range = new DockPanel(); options.Children.Add(range);
+        var pageMode = new ComboBox
+        {
+            ItemsSource = new[] { new PageChoice(ImageOutputPageMode.All, "Все страницы"), new PageChoice(ImageOutputPageMode.Span, "Диапазон"), new PageChoice(ImageOutputPageMode.List, "Список страниц") },
+            DisplayMemberPath = nameof(PageChoice.Caption), SelectedValuePath = nameof(PageChoice.Value), SelectedValue = row.PageMode, MinWidth = 140
+        };
+        AutomationProperties.SetAutomationId(pageMode, "Output.PageMode"); DockPanel.SetDock(pageMode, Dock.Left); range.Children.Add(pageMode);
+        var pages = new TextBox { Text = row.Pages, ToolTip = "Диапазон: 2-4. Список: 1,3,5.", IsEnabled = CanChange() && row.PageMode != ImageOutputPageMode.All };
+        AutomationProperties.SetAutomationId(pages, "Output.Pages"); range.Children.Add(pages);
+        pageMode.SelectionChanged += (_, _) =>
+        {
+            if (!CanChange() || pageMode.SelectedValue is not ImageOutputPageMode value) return;
+            row.PageMode = value; pages.IsEnabled = value != ImageOutputPageMode.All;
+        };
+        pages.TextChanged += (_, _) => { if (CanChange()) row.Pages = pages.Text; };
+        return options;
+    }
+    private async Task ApplyParametersAsync(bool allImages, ImageOutputRow row, Func<bool> current)
+    {
+        if (!model.CanEdit || !ReferenceEquals(model.Selected, row) || !current()) return;
         var capture = model.CaptureParameters(allImages);
+        imageSurfaces.GetValueOrDefault(row)?.CloseOutputMenus();
         using var choices = new EditorOutputOptionsDialogViewModel(capture.TemplateEditor, capture.Template);
         var dialog = new EditorOutputOptionsWindow(choices) { Owner = this };
         var root = (FrameworkElement)Content; root.IsEnabled = false;
         try
         {
             await OwnedWindowRequest.ObserveAsync(dialog, dialog.PickAsync(), lifetime.Token);
-            if (dialog.Result is { } result) await model.ApplyParametersAsync(capture, result.Options);
+            if (dialog.Result is { } result && ReferenceEquals(model.Selected, row) && current()) await model.ApplyParametersAsync(capture, result.Options);
         }
         finally { if (dialog.IsVisible) dialog.Close(); root.IsEnabled = true; UpdateState(); }
     }
@@ -278,14 +292,29 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     }
     private Task RenameOutputAsync(ImageOutputRow row) => RunViewActionAsync(async () =>
     {
-        if (!model.CanEdit || !model.Items.Contains(row)) return;
-        var dialog = new OutputNameWindow(row.Name, row.Source.Initial.Name.AutomaticBaseName) { Owner = this };
+        if (renameWindow is { } existing) { if (existing.IsVisible) existing.Activate(); return; }
+        var previousFocus = Keyboard.FocusedElement;
+        using var session = model.BeginRename(row); if (session is null) return;
+        var dialog = new OutputNameWindow(session.OriginalName, row.Source.Initial.Name.AutomaticBaseName) { Owner = this };
+        renameWindow = dialog;
+        var root = (FrameworkElement)Content; bool wasEnabled = root.IsEnabled; root.IsEnabled = false;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, session.Cancellation);
         try
         {
-            var result = dialog.PickAsync(); await OwnedWindowRequest.ObserveAsync(dialog, result, lifetime.Token);
-            if (await result is { } selected && !closing && model.CanEdit && model.Items.Contains(row)) row.Name = selected;
+            var result = dialog.PickAsync(); await OwnedWindowRequest.ObserveAsync(dialog, result, cancellation.Token);
+            if (await result is { } selected && !closing) session.TryCommit(selected);
         }
-        finally { await dialog.CloseOwnedAsync(); }
+        finally
+        {
+            await dialog.CloseOwnedAsync(); renameWindow = null; root.IsEnabled = wasEnabled;
+            session.Dispose(); UpdateState();
+            if (!closing && IsVisible)
+            {
+                Activate();
+                if (previousFocus is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } focus) focus.Focus();
+                else tree.Focus();
+            }
+        }
     });
     private void RebuildTree()
     {
@@ -325,12 +354,6 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     { changing = true; files.ItemsSource = model.Items.Where(x => x.Included).ToArray(); files.SelectedItem = null; changing = false; }
     private void RowChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (ReferenceEquals(sender, model.Selected) && model.Selected is { } row && name.Text != row.Name)
-        {
-            bool previous = changing; changing = true;
-            try { name.Text = row.Name; }
-            finally { changing = previous; }
-        }
         RefreshFiles(); UpdateState();
     }
     private void ShowImage(ImageOutputRow row)
@@ -338,27 +361,32 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         changing = true;
         try
         {
-            name.Text = row.Name; pages.Text = row.Pages; pageMode.SelectedValue = row.PageMode;
             if (row.Editor is null) { editorHost.Content = new OutputEditorChrome().Unavailable(row.Source.Refusal); return; }
             if (!imageSurfaces.TryGetValue(row, out var surface))
             {
                 surface = new DocumentEditorSurface(row.Editor, logging, outputCopy: true); imageSurfaces.Add(row, surface); surfaces.Add(surface);
                 surface.ConfigureOutputName(row, () => RenameOutputAsync(row));
+                surface.ConfigureOutputParameters(current => BuildImageOptions(row, current),
+                    () => !closing && model.CanEdit && ReferenceEquals(model.Selected, row) && model.Items.Contains(row));
             }
             editorHost.Content = surface;
         }
         finally { changing = false; }
     }
-    private void Changed(object? sender, PropertyChangedEventArgs args) => UpdateState();
+    private void Changed(object? sender, PropertyChangedEventArgs args)
+    {
+        foreach (var (row, surface) in imageSurfaces)
+            if (!ReferenceEquals(model.Selected, row) || !model.CanEdit) surface.CloseOutputMenus();
+        UpdateState();
+    }
     private void UpdateState()
     {
         status.Text = model.Status; status.Visibility = string.IsNullOrEmpty(status.Text) ? Visibility.Collapsed : Visibility.Visible; tree.IsEnabled = editorBody.IsEnabled = model.CanEdit;
-        imageOptions.IsEnabled = model.CanEdit && model.Selected?.Editor is not null;
         files.IsEnabled = model.CanEdit; foreach (var input in transportInputs) input.IsEnabled = model.CanEdit;
         checkSend.Visibility = model.Mail?.Receipt?.State == DeliveryState.Unknown ? Visibility.Visible : Visibility.Collapsed;
         checkSend.IsEnabled = !model.IsBusy;
         receipts.Visibility = model.Receipts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        execute.IsEnabled = model.CanEdit; pages.IsEnabled = model.CanEdit && model.Selected?.PageMode != ImageOutputPageMode.All;
+        execute.IsEnabled = model.CanEdit;
         if (model.Selected is null) editorHost.Content = emptyEditor;
         else if (model.Selected is { } row && !ReferenceEquals(editorHost.Content, imageSurfaces.GetValueOrDefault(row))) ShowImage(row);
     }

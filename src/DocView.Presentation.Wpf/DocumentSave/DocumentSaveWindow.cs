@@ -70,6 +70,7 @@ internal sealed partial class DocumentSaveWindow : Window, IOwnedLookupWindow
         }
         accept.Click += async (_, _) =>
         {
+            if (closing || personPublicationPending) return;
             if (model.State is DocumentSaveDialogState.Completed or DocumentSaveDialogState.Captured) { Close(); return; }
             if (model.RequisitesAccepted) await model.SaveCommand.ExecuteAsync(); else await model.ReviewRequisitesCommand.ExecuteAsync();
             if (model.State == DocumentSaveDialogState.Captured) Close();

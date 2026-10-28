@@ -19,6 +19,9 @@ internal sealed partial class DocumentSaveWindow
     private readonly Dictionary<int, LookupEntry> personCaptions = [];
     private Task personInteraction = Task.CompletedTask;
     private bool choosingPerson;
+    // A Find/picker intent owns this gate only until its accepted IDs reach the document draft.
+    // Recent-use history can remain in flight after publication without blocking Review.
+    private bool personPublicationPending;
 
     /// <summary>Source PersonBlock layout over the actual selected identities and bounded recent-person workflow.</summary>
     private FrameworkElement BuildPersons()
@@ -95,9 +98,7 @@ internal sealed partial class DocumentSaveWindow
         {
             var row = personEditor.Candidates[0];
             if (model.Input.EditablePersonIds.Contains(row.Id)) { ClearPersonInput(); return; }
-            long version = personEditor.SelectionVersion;
-            await personEditor.ChooseHintAsync(row);
-            if (personEditor.SelectionVersion > version) PublishPersons([row], replace: false);
+            await AcceptPersonsAsync([row], replace: false, fromHint: true);
         }
         else if (personEditor.HasMore || personEditor.Candidates.Count == 0) await PickPersonsAsync();
         else personHintsPopup.IsOpen = true;
@@ -106,8 +107,7 @@ internal sealed partial class DocumentSaveWindow
     {
         if (personHints.SelectedItem is not LookupEntry row) return;
         if (model.Input.EditablePersonIds.Contains(row.Id)) { ClearPersonInput(); return; }
-        if (personEditor is not null) { long version = personEditor.SelectionVersion; await personEditor.ChooseHintAsync(row); if (version == personEditor.SelectionVersion) return; }
-        PublishPersons([row], replace: false);
+        await AcceptPersonsAsync([row], replace: false, fromHint: true);
     });
     private Task ChooseAllPersonsAsync() => TrackPersonAsync(PickPersonsAsync);
     private async Task PickPersonsAsync()
@@ -116,27 +116,61 @@ internal sealed partial class DocumentSaveWindow
         if (directoryPicker is null) { personHints.ItemsSource = localPersons; personHintsPopup.IsOpen = localPersons.Count > 0; return; }
         var selected = await directoryPicker.PersonsAsync(model.Input.EditablePersonIds);
         if (selected is null || closing || !model.CanEditRequisites) return;
-        var added = selected.Where(row => !model.Input.EditablePersonIds.Contains(row.Id)).ToArray();
-        if (personEditor is not null && added.Length > 0) await personEditor.AddAsync(added);
-        PublishPersons(selected, replace: true);
+        await AcceptPersonsAsync(selected, replace: true, fromHint: false);
+    }
+    /// <summary>Commits a synchronously admitted choice before awaiting its independent recent-use history.</summary>
+    private async Task AcceptPersonsAsync(IReadOnlyList<LookupEntry> selected, bool replace, bool fromHint)
+    {
+        if (closing || !model.CanEditRequisites) return;
+        var added = selected.DistinctBy(row => row.Id).Where(row => !model.Input.EditablePersonIds.Contains(row.Id)).ToArray();
+        Task history = Task.CompletedTask;
+        if (personEditor is not null && added.Length > 0)
+        {
+            if (personEditor.IsBusy || personEditor.HasHiddenConstraints) return;
+            if (fromHint && (added.Length != 1 || personEditor.HintsBusy || !personEditor.Candidates.Contains(added[0]))) return;
+            // These APIs validate/enqueue synchronously; their returned Task additionally awaits history.
+            // Keep the publication gate closed through admission, including a synchronous provider callback.
+            history = fromHint ? personEditor.ChooseHintAsync(added[0]) : personEditor.AddAsync(added);
+        }
+        PublishPersons(selected, replace);
+        personPublicationPending = false;
+        Render();
+        await history;
+        // History failure/status never removes the committed IDs or rebases a reviewed document.
+        if (!closing && model.CanEditRequisites && personEditor?.Status is { Length: > 0 } message) status.Text = message;
     }
     private Task TrackPersonAsync(Func<Task> action)
     {
-        if (closing || !model.CanEditRequisites || choosingPerson) return Task.CompletedTask;
-        choosingPerson = true; RenderPersonActions(); personInteraction = RunAsync(); return personInteraction;
+        if (closing || !model.CanEditRequisites || choosingPerson || personEditor?.IsBusy == true) return Task.CompletedTask;
+        choosingPerson = personPublicationPending = true; Render(); personInteraction = RunAsync(); return personInteraction;
         async Task RunAsync()
         {
+            string? failureMessage = null;
             try { await action(); }
             catch (OperationCanceledException) when (closing) { }
-            catch (Exception) { if (!closing) status.Text = "Справочник лиц недоступен. Выбранные лица сохранены."; }
-            finally { choosingPerson = false; if (!closing) { RenderPersonActions(); personInput.Focus(); } }
+            catch (Exception) { failureMessage = "Справочник лиц недоступен. Выбранные лица сохранены."; }
+            finally
+            {
+                choosingPerson = personPublicationPending = false;
+                if (!closing)
+                {
+                    Render();
+                    if (model.CanEditRequisites)
+                    {
+                        if ((failureMessage ?? personEditor?.Status) is { Length: > 0 } message) status.Text = message;
+                        personInput.Focus();
+                    }
+                }
+            }
         }
     }
     private void PublishPersons(IReadOnlyList<LookupEntry> selected, bool replace)
     {
         if (closing || !model.CanEditRequisites) return;
         foreach (var row in selected) personCaptions[row.Id] = row;
-        var ids = replace ? selected.Select(x => x.Id) : model.Input.EditablePersonIds.Concat(selected.Select(x => x.Id));
+        var selectedIds = selected.Select(row => row.Id).ToHashSet();
+        var ids = replace ? model.Input.EditablePersonIds.Where(selectedIds.Contains).Concat(selected.Select(row => row.Id))
+            : model.Input.EditablePersonIds.Concat(selected.Select(row => row.Id));
         model.UpdateInput(model.Input with { EditablePersonIds = [.. ids.Distinct()] });
         ClearPersonInput();
         if (personEditor?.Status is { Length: > 0 } message) status.Text = message;

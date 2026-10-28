@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "task": "R66-C01",
+  "review": "coordinator-review-2026-10-28.md",
+  "baseCommit": "c52517af51e8d1a92600ee379b45485dc6e4f847",
+  "status": "SOURCE_REVIEW_AND_NATIVE_HEADLESS_ADAPTER_9_PASS_GUI_SCOPE_OPEN",
+  "productChanged": true,
+  "coreChanged": false,
+  "buildExecuted": true,
+  "testsExecuted": true,
+  "guiExecuted": false,
+  "sqlExecuted": false,
+  "actualWrites": 0,
+  "contract": [
+    "TrackPersonAsync synchronously closes personPublicationPending before any lookup/chooser await; both actual OK enabled state and its Click handler check it.",
+    "Accepted hint predicates are rechecked against actual current Core candidates/busy/hidden state; Core admission validates/enqueues synchronously. The returned Task additionally includes history and is not awaited before document publication.",
+    "Publish accepted IDs to actual DocumentSaveViewModel.UpdateInput before releasing Review eligibility. History delay/failure cannot remove, postpone or rebase the committed document choice.",
+    "Existing selected IDs skip history; full chooser writes history only for distinct newly added IDs. Existing retained IDs preserve their relative order and new selected IDs append once.",
+    "The owned personInteraction still awaits history for cancellation/drain; closing guards prevent any post-history input publication and status changes on a closed/reviewed owner."
+  ],
+  "verification": {
+    "project": "tools/validation/visual-parity/ArchivePersonPublication/ArchivePersonPublication.csproj",
+    "plannedCases": 9,
+    "caseCoverage": [
+      "Hint delayed history + actual OK fast invocation",
+      "Single Find delayed history + actual OK fast invocation",
+      "Chooser common acceptance stage delayed history + actual OK",
+      "History failure retains accepted IDs and Review availability",
+      "Reused existing channel consumer cannot delay UI publication",
+      "Duplicate history suppressed and stable person ID order",
+      "Chooser Cancel releases intent gate without document/history change",
+      "Owner close during pending lookup prevents late document publication",
+      "Owner close during history drains and preserves the already committed snapshot"
+    ],
+    "view": "Actual DocumentSaveWindow, constructed without Show or tested HWND",
+    "providers": "In-memory controlled TaskCompletionSource history/hint providers; review captures actual immutable IDs; save/provider effects denied/counted",
+    "limit": "Actual headless WPF adapter9/9 PASS. Chooser test covers the returned-result acceptance stage under the real publication gate; shown LookupWindow, focus, ordinary app entry and full visual/native acceptance remain separate root checks.",
+    "passedCases": 9
+  },
+  "sourcePins": [
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Persons.cs",
+      "sha256": "4F18419664FBEECD052029C12AA3453C3032ED29B09E5DE4DE8EB09171FB39A0"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs",
+      "sha256": "70674AC77F4A47026F89C0497A9B9724ABA8C9E41839C57B3C23B6703C2933B9"
+    },
+    {
+      "path": "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs",
+      "sha256": "4A3D134B60C8EB6BE38660777CB136680ACF6FA81CB644F798B1DAAD6D729081"
+    },
+    {
+      "path": "tools/validation/visual-parity/ArchivePersonPublication/Program.cs",
+      "sha256": "ED371C5073E0A242F726B17455DF14FB36174D4D93547AA0C0C2084D3DFF85B6"
+    },
+    {
+      "path": "tools/validation/visual-parity/ArchivePersonPublication/ArchivePersonPublication.csproj",
+      "sha256": "59A1670ADC7A9705E34DE1417FDD9C815A13BB37834607D190032C0F8E0DC503"
+    },
+    {
+      "path": "tools/validation/visual-parity/ArchivePersonPublication/README.md",
+      "sha256": "699FD705F8A6AB3DF0E1C1CE1C4BFAB61DABFFF7D15D1779DAE8736FE9BBB3B4"
+    }
+  ],
+  "rootHandoff": "Native WPF build and9-case headless verifier have passed. Root reviews/commits the exact source/test pins and performs the final combined post-C04 build and shown chooser/keyboard/focus checks.",
+  "buildAndRun": {
+    "evidenceDirectory": "C:/Dev/StandRecovery-2026-10-27/a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3",
+    "backend": "Native",
+    "psModulePath": "WindowsPowerShell system modules plus Program Files WindowsPowerShell modules",
+    "wpfBuildExit": 0,
+    "wpfWarnings": 438,
+    "verifierRestoreReleaseExit": 0,
+    "verifierBuildExit": 0,
+    "verifierWarnings": 6,
+    "runExit": 0,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "productAssemblySha256": "B27A19E0FD15CC2898B3A36F07453B83206E269993131B3BA480831B4CA1E1A1",
+    "helperAssemblySha256": "E7B33D4B8C1801CFDA7AE54422D8931D43E346E7208A047C9498CB1D1578E540",
+    "sourceStability": "Three C01 sources and watched OutputEditorChrome remained unchanged; only the helper test input/README restore configuration were corrected. Root still owns the final combined post-C04 build.",
+    "initialAttemptNotes": [
+      "First helper build had NETSDK1004 because initial restore used Debug; explicit Configuration=Release restore fixed it.",
+      "First run passed Hint/SingleFind and failed a chooser expectation: its input omitted the retained ID1. Only the test input was corrected to include retained1+new2; product code unchanged."
+    ],
+    "evidencePins": [
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\wpf-native-build.log",
+        "sha256": "A70F720B6E0724178CB0BCE037D9CE47F4862181F4E5DC2ECE0639967BA7753E"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-restore.log",
+        "sha256": "8BA86CEBF0725B7267607F717E71034BFFA5A434F0E745CD8ED4EC1CD4647420"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-build.log",
+        "sha256": "9BEE429D964824AF8A1657BC0E36209514A10B171040D44AE729C722021EFE46"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-restore-release.log",
+        "sha256": "0A4D72CA606B97208500C9AF23A94FF3AA7A4D5D1D3BAC7CF7C4FDAF84BC1EE4"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-build-final.log",
+        "sha256": "C1FD7EF88085E79DC15B9BB708A62DD4BC048A997D0D907CBD7158F9C90FE6EC"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-run.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\person-publication.json",
+        "sha256": "9F5E4741E876F28BA8CB6F731F989484FA62E68DBF3B1766A7782EB873697AE9"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-build-r2.log",
+        "sha256": "9CBF891A9F7B1185FCC2F9693E3D87815C002BDC5712F34835412807094D4496"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\verifier-run-r2.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\person-publication-r2.json",
+        "sha256": "7D9DF1152438883435E836E2F76A20AAB179496174994311727589A3F21F6AD9"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\source-before.json",
+        "sha256": "DB7DD35D734708E8D3365D37A818E3CA9ACC49059281549F2B9524F940418AF4"
+      },
+      {
+        "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-c01-validation-9ed65272b31e422192c8e88ae82f11f3\\source-after.json",
+        "sha256": "11E0AF0BF86887D4A52DAA4EE4C47816DC463105C0A9EA899F6AD68DACC5F215"
+      }
+    ]
+  },
+  "staticReview": {
+    "status": "ROOT_REPORTED_NO_P1_P2",
+    "scope": "C01 source contract; not a separate GUI run",
+    "coordinatorAssignment": "c52517af51e8d1a92600ee379b45485dc6e4f847"
+  }
+}

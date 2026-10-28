@@ -10,6 +10,14 @@ namespace DocView.Presentation.Wpf;
 /// <summary>Source-shaped page/thumbnail menus using the same observed commands and captured local scope.</summary>
 internal sealed partial class DocumentEditorSurface
 {
+    private Func<Func<bool>, FrameworkElement>? outputParameters;
+    private Func<bool>? outputParametersCurrent;
+    /// <summary>Adds output-row choices to both actual working-area menus without replacing editor commands.</summary>
+    internal void ConfigureOutputParameters(Func<Func<bool>, FrameworkElement> build, Func<bool> current)
+    { outputParameters = build; outputParametersCurrent = current; }
+    /// <summary>Ends detached working-area popups when their output row loses its owner scope.</summary>
+    internal void CloseOutputMenus()
+    { page.ContextMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); thumbnails.ContextMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); }
     private void ConfigureMenus(
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? download,
         Func<DocumentEditorViewModel, bool, CancellationToken, Task>? saveAs,
@@ -22,6 +30,8 @@ internal sealed partial class DocumentEditorSurface
         AutomationProperties.SetAutomationId(rows, "Editor.ThumbnailMenu");
         Guid? capturedPage = null, capturedAnnotation = null; long revision = -1; ImmutableHashSet<Guid> selected = [];
         EditorCropIntent? fragment = null;
+        var outputScopes = new Dictionary<ContextMenu, (MenuItem Item, Func<bool> Current)>();
+        refreshers.Add(() => { foreach (var scope in outputScopes.Values) scope.Item.IsEnabled = scope.Current(); });
         bool Current() => editor.IsRevisionCurrent(revision) && editor.ActivePage?.Id == capturedPage &&
             editor.SelectedAnnotation?.Id == capturedAnnotation && selected.SetEquals(editor.SelectedPages);
         void Capture()
@@ -30,8 +40,26 @@ internal sealed partial class DocumentEditorSurface
             capturedAnnotation = editor.SelectedAnnotation?.Id;
             selected = editor.SelectedPages.ToImmutableHashSet(); fragment = page.Selection.CropIntent;
         }
-        menu.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
-        rows.Opened += (_, _) => { Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged(); };
+        void Open(ContextMenu target)
+        {
+            Capture(); foreach (var command in localCommands) command.NotifyCanExecuteChanged();
+            foreach (var old in target.Items.OfType<MenuItem>().Where(item => AutomationProperties.GetAutomationId(item) == "Output.ImageParameters").ToArray())
+                target.Items.Remove(old);
+            outputScopes.Remove(target);
+            if (!outputCopy || outputParameters is null) return;
+            // An independent opening stamp prevents a later menu opening from renewing an old popup.
+            var pageId = capturedPage; var annotationId = capturedAnnotation; long openingRevision = revision; var openingSelection = selected;
+            bool CurrentOutput() => !closing && editor.CanEdit && outputParametersCurrent?.Invoke() == true &&
+                editor.IsRevisionCurrent(openingRevision) && editor.ActivePage?.Id == pageId &&
+                editor.SelectedAnnotation?.Id == annotationId && openingSelection.SetEquals(editor.SelectedPages);
+            var parameters = new MenuItem { Header = "Параметры изображения", StaysOpenOnClick = true, IsEnabled = CurrentOutput() };
+            AutomationProperties.SetAutomationId(parameters, "Output.ImageParameters");
+            parameters.Items.Add(new MenuItem { Header = outputParameters(CurrentOutput), StaysOpenOnClick = true });
+            outputScopes[target] = (parameters, CurrentOutput);
+            target.Items.Insert(0, parameters);
+        }
+        menu.Opened += (_, _) => Open(menu);
+        rows.Opened += (_, _) => Open(rows);
         void Output(string caption, string icon, string prefix, Func<DocumentEditorViewModel, bool, CancellationToken, Task>? operation, bool transport = false)
         {
             if (operation is null) return;
