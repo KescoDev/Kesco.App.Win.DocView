@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "Status": "OBSERVED",
+  "Command": "inspect",
+  "Scenario": "Output",
+  "Pid": 5824,
+  "WindowHandle": 1377036,
+  "ParentWindowHandle": 0,
+  "Events": [],
+  "InputAcceptanceIsNotBehavioralPass": true,
+  "ElapsedMs": 1565,
+  "ObservedUtc": "2026-10-28T19:59:45.5387119Z"
+}

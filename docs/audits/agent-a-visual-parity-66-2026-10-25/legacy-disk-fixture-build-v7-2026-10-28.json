@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_V7_EXACT_OWNED_ASYNC_PROBES_PENDING_MEDIUM_REVIEW_AND_ROOT_RUN",
+  "purpose": "Genuine legacy Disk Empty/Single/Multiple diagnostic; no ordinary entry or populated baseline acceptance",
+  "normalApplicationBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v7-0040c87822824b17a3280adea63c53d4",
+  "compileExitCode": 0,
+  "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+  "platform": "x86 winexe",
+  "startup": "Byte-identical prior approved helper .NETFramework4.7.2 config; exact original embedded manifest",
+  "allowedStates": [
+    "Empty",
+    "Single",
+    "Multiple"
+  ],
+  "stateVariable": "DOCVIEW_QA_DISK_STATE",
+  "input": {
+    "hashChecks": "before dispatch, every matched codec observation, actual compressed RAM completion, populated/pre-close and after form disposal",
+    "originalPassedToLegacy": false,
+    "original": "C:\\docView_migration\\TestScan\\DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+    "paths": "fresh own input-a/input-b copies only, same basename, distinct full paths",
+    "bytes": 3796,
+    "sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8"
+  },
+  "codecPolicy": {
+    "ownership": "UI-sealed complete public FreeFolder document/item ref census before selector dispatch. IDs0/CanDownload2/own distinct immutable paths. Worker reads only raw current model/item fields twice and matches exact sealed pair; no Control getter/UI invoke/UI collection enumeration",
+    "singleTotalMaximum": 4,
+    "unknownTiffLoggerThreadUnhandled": "Always fatal; existing optional UI-only MSAA COM policy unchanged",
+    "actualPreviousFamilies": [
+      "JPEG"
+    ],
+    "sourceBackedFamilies": [
+      "JPEG",
+      "GIF",
+      "PNG",
+      "BMP"
+    ],
+    "originalExceptionContinues": true,
+    "hresult": -2146233033,
+    "constructorManagedArgumentInstrumentation": false,
+    "worker": "Actual ThreadPool worker !=original UI thread; same worker for each paths4probes",
+    "perPathOrder": [
+      "JPEG",
+      "GIF",
+      "PNG",
+      "BMP"
+    ],
+    "type": "System.IO.FileFormatException",
+    "singlePerCodec": 1,
+    "multiplePerCodec": 2,
+    "liveForm": "Published volatile UI lifecycle flag only; not a cross-thread Control property read",
+    "actualPreviousTrace": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-disk-multiple-v6-trace-b1ba78df306d4c97b3d664a520bba13b\\view\\runtime.txt",
+    "stack": "Exact consecutive20-frame suffix and fixed original source file/line controls; max32768chars",
+    "duplicateOrOutOfOrder": "Fatal",
+    "actualV7RuntimeCollected": false,
+    "sourceBinaryEquivalence": "UNKNOWN",
+    "multipleTotalMaximum": 8,
+    "name": "EXACT_OWNED_ASYNC_FOUR_PROBES",
+    "phase": "OwnedLocalPopulationAsync"
+  },
+  "readiness": "Actual FileOperationFinished per own path + four exact probes + original TIFF/count3/sourceIndices0,1,2 + compressed RAM E179; full census/queue/source guards; actual model disposal. Root actual execution/capture required.",
+  "scopePreserved": [
+    "Original source/binary/config/dependencies untouched",
+    "No SQL/LDAP/archive/mail/print/download or arbitrary input permission",
+    "No blanket async exception allowance or borrowed Archive/UI phase",
+    "Original MSAA observation bound16384 preserved",
+    "Owned60/90second supervisor and close drain unchanged",
+    "Historical v5/v6 failures retained, never promoted to PASS"
+  ],
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "bytes": 44195,
+      "sha256": "9E262755098DFF73DBBFF02220C8A35F3289941B8D81961067C52E2F155FC6E5"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\README.md",
+      "bytes": 11220,
+      "sha256": "4CDE21FDD3285EDB4F818A6B42606EC57A8F0FD096DC5DBE0D7F65AE0C54CC49"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\Run-LegacyDiskFixture.ps1",
+      "bytes": 2023,
+      "sha256": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\legacy-dependencies.sha256",
+      "bytes": 4088,
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\original-embedded.manifest",
+      "bytes": 3953,
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v7-0040c87822824b17a3280adea63c53d4\\LegacyDiskFixture.exe",
+      "bytes": 53248,
+      "sha256": "0953BF3EAA17527AC583BD65E32057AD20D01F6675B1D3E96ECE96B4DC26A197"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v7-0040c87822824b17a3280adea63c53d4\\LegacyDiskFixture.exe.config",
+      "bytes": 119,
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-disk-multiple-v6-trace-b1ba78df306d4c97b3d664a520bba13b\\view\\runtime.txt",
+      "bytes": 6402,
+      "sha256": "E81896ADC22A0D9471D2B7D6C34E463D5C4705573A88686AB82F57AC861EF61C"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.DocumentImageEditor\\Tools\\ReadWriteDrawExtensions.cs",
+      "bytes": 79781,
+      "sha256": "5C32A08D55B42923A5AE956FF8D5226865FB4BB086B4F688CE8D5711B508636D"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.DocumentImageEditor\\Models\\ImageModel.cs",
+      "bytes": 57424,
+      "sha256": "3AB702F894A4CCB87C83E4461D26286D08D40341802E6F42F72F21FEAF390C0C"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Controls\\DocViewImageEditor.cs",
+      "bytes": 22434,
+      "sha256": "DA008BDFD4DD1BB2BE0EC972415CFD94B19F7244AEDFBB2B5DD2F0E74D46BFFC"
+    }
+  ],
+  "execution": {
+    "gui": false,
+    "actualPopulatedBaselineAccepted": false,
+    "legacyNativeDecodedByAgent": false,
+    "sql": false,
+    "helperMainRun": false
+  }
+}

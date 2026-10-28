@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-28T21:52:03.2306619+03:00",
+  "asOf": "2026-10-29T00:04:57.0670026+03:00",
   "task": "A66",
-  "status": "ACTIVE_PARTIAL_NOT_ACCEPTED",
+  "status": "PRODUCT_FIXES_SUBMITTED_FULL_GUI_ACCEPTANCE_OPEN",
   "branch": "codex/docview-rewrite",
   "sourceReferences": {
     "instructionsHead": "c52517af51e8d1a92600ee379b45485dc6e4f847",
     "coordinatorTask": "2c91d1bf2f536b7875e09cde4d89e3a7851c0f22",
     "coordinatorReview": "e784a9da2c8afecda9317d9c20cb1f199ee24be1",
-    "committedProduct": "bfc84d5a",
-    "workingTree": "C01-C03 committed212e37d4; C04 committedbfc84d5a. Search filled-code summary correction in progress; exact source/binary receipts determine each case.",
+    "committedProduct": "6c94d37e",
+    "workingTree": "Product fixes committed; actual SoftwareOnly fixture menus/nameCancel verified. Ordinary Native entry attempts safely blocked by foreground/startupNews/caption guards, no pilot routePASS. No further independent assignment started.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
@@ -34,20 +34,20 @@
       "tests": "8/8 shared C02/C03 interaction suite",
       "loadedCoreSha256": "3E6FE8E6972B7985A4F16B95E864D7A0E89465E65D2430C2C7009434C95C0F38",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c02-c03-test-pins.json",
-      "actualPageThumbnailMenuGui": "OPEN",
+      "actualPageThumbnailMenuGui": "PASS_SCOPED: realpage+thumbnail menus expanded, five actualparametercontrols rendered/read on loaded2row Native SoftwareOnly fixture; no Applymutation; actual-c02-c03-gui-2026-10-28/report.json",
       "commit": "212e37d462e770edd39cda737660f72d72ff0451"
     },
     "C03": {
       "status": "STATIC_REVIEW_AND_CONTROLLED_CORE_TESTS_PASS",
       "tests": "Same 8 C02/C03 tests; not another 8",
       "loadedCoreSha256": "3E6FE8E6972B7985A4F16B95E864D7A0E89465E65D2430C2C7009434C95C0F38",
-      "actualRenameExecuteFocusGui": "OPEN",
+      "actualRenameExecuteFocusGui": "PASS_SCOPED: actualchild opened/inspected/Cancel, exactEditor.OutputName focus/enabled restored; physicalAccept/reset notclaimed",
       "commit": "212e37d462e770edd39cda737660f72d72ff0451",
       "staticReview": "Root-reported no P1/P2 in assigned source scope"
     },
     "C04": {
-      "status": "PRODUCT_CODE_AND_HEADLESS_TEMPLATE_PASS_PHYSICAL_RENDER_GATE_OPEN",
-      "observation": "1/119/1000 headless template30/42/48DIP; GUI UIA loaded3pages30DIP; actual desktop clientwhite for Output and independent Search, no physicalrenderPASS",
+      "status": "SOURCE_HEADLESS_AND_SOFTWARE_FIXTURE_NUMERAL1_PASS_FULL_DPI_MATRIX_OPEN",
+      "observation": "Actual shared form rendered numeral1 at30DIP with declared SoftwareOnly QA override; headless1/119/1000 widths30/42/48. Actual150/119/1000/Enter/narrow matrix open.",
       "required": "1/119/1000 at100/150, ordinary/minimum/wide, Enter and toolbar overflow",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
       "headlessPhysicalDpiAcceptance": false,
@@ -529,10 +529,11 @@
     "Actual": "Native desktop capture white inside both WPF Output and independent Search; exact UIA trees/geometry remain available",
     "OutputCase": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-3e5a8e0bab434165b3663b4b800d70cb",
     "SearchControlCase": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-5d1b10bd709849d0baf98b6555ad7bc7",
-    "Status": "NOT_ACCEPTED; visibleRDP150 requested; no PNG substitution"
+    "Status": "Default-renderer white clients; software-only QA fixture workaround now rendered all4 pilots; ordinary/default renderer and150 remainopen",
+    "SoftwareEvidence": "software-fixture-captures-2026-10-28/review.json"
   },
   "nativeMainPreparation": {
-    "Status": "READONLY_PREPARATION_COMPLETE_NOT_LAUNCH_ATTESTATION",
+    "Status": "ACTUAL_OWN_MAIN_STARTED_ENTRY_ACCEPTANCE_BLOCKED_FOREGROUND",
     "Qa": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-main-prep-284df3396b0248cd81ff8ac935544df4",
     "LocalDeveloper": true,
     "Actor": 4,
@@ -542,6 +543,37 @@
     "Paths": "C:\\docView_migration\\TestArchive\\v1",
     "EwsConfigured": false,
     "ProfileBackup": "5 knownfiles/1existing; sourceprofileunchanged",
-    "OrdinaryMain": "NOT_LAUNCHED; refresh proof and pinfinalbundle before launch"
+    "OrdinaryMain": "OwnMain bindingobserved; startupNews/foreignConsoleFG and unavailableHTCAPTION blocked safeactions; allownedjobs ended0active, known5profilebytesunchanged; native-main-attempts-2026-10-28/report.json"
+  },
+  "finalVerification": {
+    "Report": "final-checkpoint-2026-10-28/report.json",
+    "RegressionPassed": 133,
+    "RegressionFailed": 0,
+    "RegressionSkipped": 0,
+    "PersonPublicationCases": 9,
+    "NativePipeline": "post-review-native-2026-10-28/proof.json",
+    "SoftwareFixtureCaptures": "software-fixture-captures-2026-10-28/review.json"
+  },
+  "legacyDiskPopulated": {
+    "Status": "ACTUAL_TWO_INPUT_NATIVE_READY_AND_CLEAN_CLOSE_PASS_NO_PHYSICAL_CAPTURE",
+    "Version": 9,
+    "Receipt": "legacy-disk-fixture-build-v9-2026-10-28.json",
+    "Documents": 2,
+    "TreeRoots": 2,
+    "CompletedPaths": 2,
+    "Pages": 3,
+    "RootExit": 0,
+    "JobActive": 0,
+    "OriginalProfile": "OwnprocessHKCUredirectretainedtillCLRexit",
+    "SourceBinaryEquivalence": "UNKNOWN",
+    "NotClaimed": "Ordinaryapplication/fullvisual/inapplicationtimerslifetime"
+  },
+  "handoff": {
+    "CodeReadyForCoordinatorReview": true,
+    "FullA66Complete": false,
+    "GuiMatrix": "OPEN: latest100/150 +ordinary/minimum/wide +requiredstates/childbehavior/legacycomparisons",
+    "Need": "Visible RDP150 and actualinteractiveMain/newsactivation; genuinelegacyEmailEWSbaseline/configuration",
+    "Queue": "No nextindependenttaskstarted whileA66acceptanceopen",
+    "Timer": "Enableexisting10minutecheck onlyonidle; no duplicate; outstandingA66guardsremain"
   }
 }

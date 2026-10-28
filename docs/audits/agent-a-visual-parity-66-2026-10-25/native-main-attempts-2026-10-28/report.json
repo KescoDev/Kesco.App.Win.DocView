@@ -1,0 +1,135 @@
+{
+  "At": "2026-10-29T00:02:24.4488086+03:00",
+  "Status": "BLOCKED_NATIVE_FOREGROUND_STARTUP_NEWS_NOT_ACCEPTED",
+  "Actual": "OwnMain started andprimaryUIA bindingobserved; automaticownedNews obscuredmenu tree. Guardrefused foreignConsoleforeground; legitimatecaptionactivation foundno uncoveredHTCAPTION, noinputinjected",
+  "PublicPilotRoutes": "NOT_RUN; no archiveSave/send/print/scan invoked",
+  "Attempts": [
+    {
+      "RestoreRun": false,
+      "ForcedOwnedCleanup": true,
+      "TimedOut": true,
+      "Accepted": false,
+      "Pid": 7488,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-entry-26ae0db2c0484a9eb61f2fa7c5120675",
+      "ActiveProcesses": 0,
+      "KnownProfileVerification": [
+        {
+          "RelativePath": "display-profiles.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-1.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-2.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-4.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-5.json",
+          "SameBytesAndAbsence": true
+        }
+      ]
+    },
+    {
+      "RestoreRun": false,
+      "ForcedOwnedCleanup": true,
+      "TimedOut": true,
+      "Accepted": false,
+      "Pid": 16784,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-entry-news-35b998cebd0e44fcacd7db8911e454c2",
+      "ActiveProcesses": 0,
+      "KnownProfileVerification": [
+        {
+          "RelativePath": "display-profiles.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-1.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-2.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-4.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-5.json",
+          "SameBytesAndAbsence": true
+        }
+      ]
+    },
+    {
+      "RestoreRun": false,
+      "ForcedOwnedCleanup": true,
+      "TimedOut": true,
+      "Accepted": false,
+      "Pid": 8092,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-entry-final-1ad91780c8cc49a78bc40dfe8983a699",
+      "ActiveProcesses": 0,
+      "KnownProfileVerification": [
+        {
+          "RelativePath": "display-profiles.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-1.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-2.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-4.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-5.json",
+          "SameBytesAndAbsence": true
+        }
+      ]
+    },
+    {
+      "RestoreRun": false,
+      "ForcedOwnedCleanup": true,
+      "TimedOut": true,
+      "Accepted": false,
+      "Pid": 17648,
+      "Case": "C:\\Dev\\StandRecovery-2026-10-28\\a66-native-entry-actual-f7637c40cf8949068198e9a81548536f",
+      "ActiveProcesses": 0,
+      "KnownProfileVerification": [
+        {
+          "RelativePath": "display-profiles.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-1.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-2.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-4.json",
+          "SameBytesAndAbsence": true
+        },
+        {
+          "RelativePath": "ExternalDisplay/external-columns-5.json",
+          "SameBytesAndAbsence": true
+        }
+      ]
+    }
+  ],
+  "KnownProfiles": "All5 exact beforebytes/absence unchanged; backupsretained; no rollbackofjournals orprofiles",
+  "OriginalFixtureSource": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+  "Next": "VisibleinteractiveRDP +freshpreflight, actualMain/newsfocus andnormalpublicExit; no foreground/securitypolicybypass"
+}

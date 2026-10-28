@@ -1,0 +1,71 @@
+{
+  "At": "2026-10-29T00:02:24.3952453+03:00",
+  "ProductSource": "6c94d37e",
+  "Scope": "Actual own-local loaded2row Native fixture with declaredSoftwareOnly renderer; no outputpublication",
+  "Cases": [
+    {
+      "FocusAfterCancel": {
+        "AutomationId": "Editor.OutputName",
+        "Name": "Изменить имя документа",
+        "ClassName": "Button",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "True",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 924,
+            "Y": 302
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 100,
+            "Height": 21
+          },
+          "X": 924,
+          "Y": 302,
+          "Width": 100,
+          "Height": 21,
+          "Left": 924,
+          "Top": 302,
+          "Right": 1024,
+          "Bottom": 323,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": true,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\actual-c02-c03-RenameCancel-7bc8fbccb19944a5b27e798f44b9a5f7",
+      "ActualChild": 1049302,
+      "Scenario": "RenameCancel",
+      "Result": "Actual owned rename child opened/inspected/cancelled; fresh parent observed"
+    },
+    {
+      "ActualSubmenu": 3670642,
+      "Result": "Actual menu expanded and parameter controls inspected; no Apply/value mutation/output",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\actual-c02-c03-PageParameters-3c5c24f59ed04aebabb28d259b9b7c46",
+      "ActualMenu": 1114838,
+      "Scenario": "PageParameters"
+    },
+    {
+      "ActualSubmenu": 1966850,
+      "Result": "Actual menu expanded and parameter controls inspected; no Apply/value mutation/output",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\actual-c02-c03-ThumbnailParameters-d11e81ecfd254eb9be1db1006c25de5a",
+      "ActualMenu": 7274580,
+      "Scenario": "ThumbnailParameters"
+    }
+  ],
+  "RootReview": "RenameCancel returned actualfocus Editor.OutputName enabled true; bothactualpage/thumbnail menus expanded, fiveparametercontrols rendered/read; allownroots cleanexit0 andjob0",
+  "NotClaimed": "150/fullvisual/ordinaryMain; no actualApplyvalue mutation or realrenameAccept",
+  "FullA66Complete": false
+}

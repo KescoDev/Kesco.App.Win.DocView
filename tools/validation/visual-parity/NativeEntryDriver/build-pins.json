@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "ApiVersion": 1,
-  "BuiltUtc": "2026-10-28T18:55:57.9782167Z",
+  "BuiltUtc": "2026-10-28T20:40:10.7718027Z",
   "Build": "Native Release net10.0-windows",
   "Restore": "Offline official FlaUI5.0.0 locked cache; no product references",
   "BuildWarnings": 0,
@@ -12,14 +12,14 @@
     "ActivateOwned",
     "SelectArchiveOne"
   ],
-  "SourceReview": "Astra medium noP1/P2; exact reverse-normalized hashes prove only actual fixture literals changed",
+  "SourceReview": "PENDING_MEDIUM_NEWS_OWN_MAIN_FOREGROUND_METADATA_ONLY_EXCEPTION",
   "GuiExecution": "NOT_RUN_BY_AUTHOR",
   "SqlRegistryProfileWrites": "NOT_RUN_BY_AUTHOR",
   "BehavioralAcceptance": "OPEN",
   "Files": [
     {
       "Path": "Program.cs",
-      "Sha256": "81820CEF31054712ABC898363093B876416277C58D249CA765F57E9017FD8760"
+      "Sha256": "71E99E2CCAFC86CB4EB54E4D555419266B7EA0093E7DA9C66FAC8D89DA5CBA73"
     },
     {
       "Path": "NativeEntryDriver.csproj",
@@ -39,7 +39,7 @@
     },
     {
       "Path": "README.md",
-      "Sha256": "D9EF277926EA49998C5FBE352FF337BFE619CB7BE5D220EFB8E788167D34552B"
+      "Sha256": "2ED23ADBB43D0246C20651722F680B91A19A7E23E2FCDEA6D61B8C709855952E"
     },
     {
       "Path": "../OwnedFixtureRunner/NativeMainPolicy.cs",
@@ -51,14 +51,20 @@
     },
     {
       "Path": "bin/tiff/Native/Release/net10.0-windows/NativeEntryDriver.exe",
-      "Sha256": "5F711551942A1FE896DA40DE24354BB0B7708081092A8C08B838FB472BD2217A"
+      "Sha256": "C43565FE2CD16F9F04C24114B691F9D9BC6B64FC097C57C2190BFF734BA7C2DA"
     },
     {
       "Path": "bin/tiff/Native/Release/net10.0-windows/NativeEntryDriver.dll",
-      "Sha256": "A22F7F81B31C1E06E3B8BCA0D8263686A1BB35C38A175FA31668E8BA53114A64"
+      "Sha256": "CBED2A82C3BD482D25B7277223EB47C7CB31D3111E404D363E24AD5C66FE0900"
     }
   ],
+  "SourceOnlyLiteralPatch": "Exact fixture literal correction was reviewed separately; current compiled tooling includes it and the fixed News Close addition.",
   "CurrentSourceCompiled": true,
-  "BuildStatus": "Native Release0warnings0errors after source review",
-  "SourceOnlyLiteralPatch": "Compiled actual DOCVIEW-TEST-v1 marker/archive name; IDs/path/exclusivity guards unchanged"
+  "BuildStatus": "Native Release tooling build PASS 0 warnings/errors; exact News exception pending review",
+  "PreviousProgramSha256BeforeNews": "81820CEF31054712ABC898363093B876416277C58D249CA765F57E9017FD8760",
+  "NewsCloseDelta": "Known root Settings.News.Window; Cancel maps only observed Settings.News.Close/Button; no configuration change",
+  "ReverseNormalizedPreviousSha256Matches": true,
+  "PreviousProgramSha256BeforeNewsParentForeground": "D438779CCAE82DD258CB07875B7B7232EBE9FDD810F1C0B2B191961AE7AF5046",
+  "NewsParentForegroundException": "Only Inspect/Cancel Settings.News.Window, exact own enabled Main FG, actual nonmodal Window and native Owner chain; samePID Main focus only",
+  "StartupNewsPhysicalCaptureStatus": "NOT_CAPTURED_STARTUP_NEWS_METADATA_ONLY; never PNG for News"
 }

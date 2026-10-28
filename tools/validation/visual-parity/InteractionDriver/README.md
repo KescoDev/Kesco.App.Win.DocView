@@ -100,6 +100,10 @@ as observations because they expose the same `Nodes`/ID/type/name fields.
 | `inspect` | Owned Search/Archive/Output fixture; read-only snapshots |
 | `activate-owned` | One legitimate physical HTCAPTION click on the exact ready-bound owned fixture; optional own HWND_TOP raise without activation; no coordinates/selectors supplied |
 | `click-safe-control` | Physical click on one observed allowlisted control |
+| `context-menu` | Physical right-click only on observed Output `Editor.Page` Pane or `Editor.Thumbnail.<hex32>` ListItem |
+| `inspect-child` | Read-only exact bound Output rename/Apply/menu child, native Owner chain required |
+| `cancel-child` | Physical click only on observed `Output.Name.Cancel` or `Editor.Apply.Cancel` in its exact known child |
+| `expand-parameters` | Only actual MenuItem Output.ImageParameters / Параметры изображения in a bound Editor.PageMenu or Editor.ThumbnailMenu; ExpandCollapse.Expand only |
 | `keys` | One `Tab`, `ShiftTab`, `Escape`, `Up`, `Down`, `Left`, `Right`; selected control must already have focus except Escape (any in-root focus); arrows only `search-category` |
 | `date` | Physical click on `archive-date` Edit, Ctrl+A, Unicode **25.10.2026**, no Enter/Accept |
 | `close-request` | Write a new adjacent `close.request` for exact owned FixtureHost only |
@@ -120,6 +124,11 @@ Allowed role/type combinations:
 | Archive | `archive-date` | Edit |
 | Archive | `archive-calendar` | Button |
 | Output | `output-tab` | TabItem named exactly Editing / Output / Редактирование / Выгрузка / Вывод / Отправка |
+| Output | `output-rename` | Button exactly Editor.OutputName; click-safe-control only |
+| Output | `output-context-page` | Pane exactly Editor.Page; context-menu only |
+| Output | `output-context-thumbnail` | ListItem exactly Editor.Thumbnail.<32 hexadecimal GUID characters>; context-menu only |
+| Output | `output-child-cancel` | Button exactly Output.Name.Cancel / Editor.Apply.Cancel in the corresponding bound child; cancel-child only |
+| Output | `output-parameters-menu` | MenuItem exactly Output.ImageParameters, name Параметры изображения; expand-parameters only |
 
 There are no Enter/Space/accept/send/download/add-file/save/print/scanner commands.
 An additional hard deny rejects effectful action IDs and names. Only safe tab
@@ -156,6 +165,126 @@ The root compares before/after focus/value/selection/captures and fixture receip
 The additive caption activation protocol and source-only acceptance boundary are
 specified in [OWNED-CAPTION.md](OWNED-CAPTION.md). Other commands retain their
 original exact-foreground requirements; Settings is never an activation target.
+
+## Narrow Output context/rename and child inspection extension
+
+This extension is only the bounded C02/C03 developer GUI check, not a general A66
+driver. Same fixture process/executable/start/ready, observed-selector uniqueness,
+enabled/onscreen, foreground/focus, native hit point, UIA hit descent, held-input
+and deadline guards remain. NativeEntryDriver/actual DocView.exe are not silently
+added to this fixture driver's image allowlist. No GUI was run by the author.
+
+Use existing `click-safe-control` with exact observed role `output-rename`,
+AutomationId `Editor.OutputName`, ControlType Button. The actual ready-bound
+parent root must be `ArchiveOutput.Window` or `B15.Compose`. No text is entered and
+no rename Accept is exposed. For context menus, use `context-menu` plus exactly
+`output-context-page`/Pane/Editor.Page, or `output-context-thumbnail`/ListItem/
+Editor.Thumbnail.<actual observed hex32 GUID>. No arbitrary page/GUID is invented;
+the original observation/allowlist/live single-match checks still apply.
+
+`context-menu` calls the same physical click implementation with only right
+down/up flags, after the same bounded mouse-move/point/cursor/held-input checks.
+It never invokes an editor action. `Editor.Save`, save/export/mail/print/scanner/
+import/delete/Apply/Accept are unavailable. Only the separately authorized fixed
+parameter-header expansion below is added; parameter values remain read-only.
+
+Root obtains the actual native child/popup HWND through its read-only owned-PID
+window metadata. Child ownership JSON retains all fields and adds:
+
+```json
+{
+  "WindowHandle": 234567,
+  "ParentWindowHandle": 123456,
+  "ExpectedRootAutomationId": "Output.Name.Window",
+  "Scenario": "Output"
+}
+```
+
+`WindowHandle` is the exact child. The original fixture ready PID/HWND must match
+the process and **ParentWindowHandle**. Only commands `inspect-child`,
+`cancel-child` and fixed `expand-parameters` accept this field. The parent must be actual known
+ArchiveOutput.Window/B15.Compose with the same created PID/start/executable.
+Every native Owner-chain hop must remain in that PID and lead to the exact ready
+parent. Missing linkage is a blocker, including for read-only menu inspection.
+There is no broad desktop UIA fallback or same-PID-only ownership inference.
+
+Known child roots are exactly `Output.Name.Window`, `Editor.Apply.Window`,
+`Editor.PageMenu`, `Editor.ThumbnailMenu`. Actual source `EditorOutputOptionsWindow`
+declares Editor.Apply.Window and Editor.Apply.Cancel. This driver does not open
+an Apply dialog; it can only inspect/cancel one already bound by root.
+
+For menu popups, if FromHandle exposes an anonymous native popup wrapper, lookup
+of the exact known Menu ID stays within descendants of that bound HWND. It must
+be unique, type Menu and same PID; otherwise refuse. Popup children permit only
+read-only `inspect-child` and the exact parameter-header Expand below. Their actual
+native Owner chain is mandatory. Only these two known-menu commands may retain
+the exact ready parent foreground, because WPF menus do not become foreground.
+Name/Apply child Cancel still requires the actual child foreground; unchanged.
+
+Rename/Apply children must be actual type Window and themselves enabled/visible/
+foreground for input. Parent **identity** is revalidated, without requiring parent
+content to be enabled: C03 deliberately disables Content while the rename child
+is open. Before every physical batch the child-to-parent native Owner chain and
+created process identity are rechecked through the normal Observe/RequireFocus
+path. No auth/security/unknown dialog or generic child root is admitted.
+
+For Cancel, add an actual observed child Button to its child ownership allowlist:
+role `output-child-cancel`, exact ID Output.Name.Cancel or Editor.Apply.Cancel,
+exact observed type/name/observation file. Request `cancel-child` with that exact
+ID/role. No Output.Name.Accept, Editor.Apply.OK, text, Enter or arbitrary cancel
+is supported. A disabled/ambiguous/missing child Cancel is refused.
+
+Rename/context/cancel may open/close a window or change foreground. The driver
+retains `after-dispatch.json` with exact foreground HWND/PID, whether it belongs
+to the created process, target visibility and explicit fresh-inspection next step.
+It performs no automatic post-transition UIA traversal/capture, even when the
+parent remains foreground: root must first bind the actual popup/child owner
+chain for explicit inspection. It never follows the new foreground with input. Status is
+`INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION`, not a behavior PASS. After Cancel
+root performs fresh parent `inspect` with its original parent ownership JSON to
+prove focus/name preservation/one-child count. Existing `inspect` behavior and all
+other command guards remain unchanged.
+
+### Only expand the source parameter header
+
+`DocumentEditorSurface.Menus.cs` creates exactly MenuItem
+`Output.ImageParameters`, Header `Параметры изображения`, with StaysOpenOnClick.
+For `expand-parameters`, add the exact observed allowlist row (role
+`output-parameters-menu`, type MenuItem, that fixed ID/name) and target the already
+bound Editor.PageMenu/Editor.ThumbnailMenu child. The item must be uniquely live,
+enabled/onscreen, in this native popup and actual UIA tree. Root/ready parent,
+every same-PID native Owner hop, held input and visible hit-point ownership are
+rechecked before dispatch. UIA focus must be in the bound menu or the exact
+observed item must be owned; foreign focus/unexpected active popup/modal is refused.
+
+The command calls **only ExpandCollapse.Expand**, never Invoke, mouse, value edit,
+ApplySelected/All, rename, Accept or Enter. It records metadata only afterward,
+without automatically inspecting/following a new popup or issuing more input.
+
+For explicit read-only inspection of a separate nested parameter native popup,
+keep ownership WindowHandle/ExpectedRootAutomationId bound to the known parent
+menu and add `ParameterSubmenuWindowHandle` with the actual externally observed
+nested HWND. This field is accepted **only** for `inspect-child`; it never enables
+input. Native Owner chain must go nested HWND → bound menu HWND → ready Output
+parent, every hop the same created PID. Direct-to-parent/absent/unprovable linkage
+fails closed; there is no UIA desktop fallback or inferred window ownership.
+
+The actual source opener must be expanded. Lookup is confined to FromHandle of
+that exact native nested HWND and requires the unique visible source signature:
+Output.Name/Edit, Output.PageMode/ComboBox, Output.Pages/Edit,
+Output.ApplySelectedImages/Button and Output.ApplyAllImages/Button. Controls may
+be disabled so their actual enabled state can be inspected; their types/PID and
+physical rectangles must match this native popup. No invented submenu AutomationId
+is used. Evidence records actual root facts and actual child properties/PNG only.
+Without this explicit nested HWND binding, parameter descendants are omitted from
+the primary menu snapshot; top header facts are retained. Unprovable provider or
+native Owner chain is a tool blocker, never a C02 PASS. Root closes separate cases
+through the existing fixture close.request; no menu-dismiss command was added.
+
+Source freeze precedes the standalone Native tooling compile; no product refs,
+native shim/product builds, GUI, SQL or real filesystem/mail/print actions are
+performed by the author. Root medium review and actual owned runtime evidence
+remain required before acceptance.
 
 Source/build verification on 2026-10-27: offline locked restore and Native Release
 build passed with zero warnings/errors. GUI execution was intentionally delegated

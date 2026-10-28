@@ -23,6 +23,14 @@ internal static partial class Program
         if (shift is < 0 or > 12) throw new ArgumentOutOfRangeException(nameof(shift));
         string mode = args.Length == 3 ? args[2] : "ArchiveChoice";
         if (mode is not ("ArchiveChoice" or "SearchInitial" or "DiskInitial" or "EmailInitial" or "ArchiveInitial") || mode != "ArchiveChoice" && shift != 0) throw new ArgumentException("Only ArchiveChoice permits a deliberate archive-button shift.");
+        bool softwareDiagnostic = Environment.GetEnvironmentVariable("DOCVIEW_QA_SOFTWARE_RENDER") switch
+        {
+            null or "" or "0" => false,
+            "1" => true,
+            _ => throw new ArgumentException("Diagnostic software render flag accepts only0/1.")
+        };
+        // A process-local diagnostic comparison, never a product setting or ordinary-entry PASS.
+        if (softwareDiagnostic) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         var app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var assembly = typeof(ImageOutputWindow).Assembly; const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         app.Startup += async (_, _) =>
@@ -53,6 +61,7 @@ internal static partial class Program
                 LegacyBaseline = false, NormalApplicationComposition = false,
                 DiagnosticShowInTaskbarOverride = true,
                 FixtureMode = mode, InitialState = mode switch { "ArchiveInitial" => $"Authored {archiveFixture!.State} new-document requisites; pinned three-page TIFF and fixture preferences", "SearchInitial" => $"Authored {searchFixture!.State} search; not saved-edit or review-only", "DiskInitial" => $"Authored {outputFixture!.State} local Disk; no archive or mail authority", "EmailInitial" => $"Authored {outputFixture!.State} Email; synthetic sender, no mail authority", _ => "Synthetic archive choices" },
+                DiagnosticSoftwareRenderingOverride = softwareDiagnostic, ProcessRenderMode = System.Windows.Media.RenderOptions.ProcessRenderMode.ToString(),
                 SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
                 HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
                 DeliberateButtonShiftDip = shift, Theme = "Legacy", Culture = CultureInfo.CurrentCulture.Name, UICulture = CultureInfo.CurrentUICulture.Name,

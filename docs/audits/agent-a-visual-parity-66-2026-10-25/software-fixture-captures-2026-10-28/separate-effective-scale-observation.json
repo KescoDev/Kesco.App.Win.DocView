@@ -1,0 +1,13 @@
+{
+  "ObservedUtc": "2026-10-28T19:31:04.2226643Z",
+  "MonitorHandle": 65537,
+  "ScaleFactorHresult": 0,
+  "EffectiveOsMonitorScalePercent": 100,
+  "MonitorCount": 1,
+  "RemoteSessionMetric": 0,
+  "ObserverSystemDpi": 96,
+  "SessionId": 2,
+  "ActiveConsoleSession": 2,
+  "Meaning": "Read-only effective OS primary-monitor scale, not hardware pixel density or historic capture confirmation",
+  "NoSettingsChanged": true
+}

@@ -1,0 +1,5071 @@
+{
+  "Pid": 680,
+  "FixtureMode": "DiskInitial",
+  "SourceWindowClosed": true,
+  "SearchFixture": null,
+  "OutputFixture": {
+    "State": "Multiple",
+    "SharedActualWindowClass": "DocView.Presentation.Wpf.ImageOutputWindow",
+    "Transport": "Download",
+    "EmptyItems": false,
+    "SelectedImageAbsent": false,
+    "IsBusy": false,
+    "IsSealed": false,
+    "CanEdit": false,
+    "AllowLocalFiles": true,
+    "OverwriteFiles": false,
+    "DirectoryEmpty": false,
+    "ReasonEmpty": false,
+    "Email": false,
+    "SenderAddress": null,
+    "SenderAuthority": null,
+    "SenderCount": null,
+    "RecipientsEmpty": true,
+    "SubjectEmpty": true,
+    "BodyCharacterCount": null,
+    "InlineResourceCount": null,
+    "Initializations": 1,
+    "Disposed": true,
+    "OwnerReleaseCalls": 1,
+    "CancelledEmptyMailConfirmations": 0,
+    "ForbiddenOperations": {},
+    "ForbiddenOperationCount": 0,
+    "UiActionClicks": {},
+    "RealEwsCreated": false,
+    "RealMailboxConfigurationLoaded": false,
+    "DocumentChooser": "Not supplied: actual view returns without invoking a chooser",
+    "FileRegistration": "Not supplied: actual view returns before opening an OS picker",
+    "RecipientChooser": "Not supplied: actual view returns without a chooser",
+    "EmptyMailConfirmation": "Explicit cancel-only fixture callback",
+    "SqlCalls": 0,
+    "ActualMailSends": 0,
+    "ActualArchiveWrites": 0,
+    "ActualOwnedLocalDownloads": 0,
+    "LegacyBaseline": false,
+    "NormalApplicationComposition": false,
+    "BehaviorAcceptance": false,
+    "PopulatedEditorAcceptance": false,
+    "LocalFixture": {
+      "State": "Multiple",
+      "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-ab797d5a56934d77ae3a05a9fdcb7714\\view\\local-output-fixture",
+      "Destination": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-ab797d5a56934d77ae3a05a9fdcb7714\\view\\local-output-fixture\\export",
+      "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "WorkerManifestSha256": "D948AD3E8C8F16878BE4A316D0CE9BCD7AF9C54D3223257AA96055C16A8FC5FC",
+      "WorkerConfiguredBackend": "Native",
+      "RealWorkspace": "DocView.Infrastructure.ImageOutputWorkspace",
+      "RealProvider": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+      "SourceRegistrationCount": 2,
+      "ActualRows": 2,
+      "prepareCalls": 0,
+      "sealCalls": 0,
+      "saveCalls": 0,
+      "PublishedCount": 0,
+      "SaveMethodEntered": false,
+      "PublicationAttempted": null,
+      "PublicationReceiptAvailable": false,
+      "PublicationOutcomeUnknown": false,
+      "ActualSaveExceptionType": null,
+      "ActualSaveSafeRefusal": null,
+      "KnownPrePublicationReviewRefusal": false,
+      "ActualExportDirectoryObservation": null,
+      "ActualSourceShaBeforeInitialization": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "ActualSourceShaAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "ReadOnlyBoundaryStages": [
+        {
+          "Label": "BeforeObservableEditorReadiness",
+          "Utc": "2026-10-28T19:26:26.1191762+00:00",
+          "ReadOnlyGettersOnly": true,
+          "ModelCanEdit": true,
+          "ModelBusy": false,
+          "Captured": null,
+          "Rows": [
+            {
+              "DocumentIdentity": {
+                "ArchiveDocumentId": null,
+                "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              "Revision": 0,
+              "Availability": "Available",
+              "EditorBusy": false,
+              "EditorCanEdit": true,
+              "ActivePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+              "ActiveAnnotationsReady": false,
+              "AnnotationInspectionCommandRunning": false,
+              "AnnotationPagesLoaded": 0,
+              "IsRendering": false,
+              "IsLoadingThumbnails": false,
+              "HasRenderError": false,
+              "HasThumbnailError": false,
+              "HasPerPageThumbnailError": false,
+              "FramePresent": false,
+              "FramePage": null,
+              "FrameRevision": null
+            },
+            {
+              "DocumentIdentity": {
+                "ArchiveDocumentId": null,
+                "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+              },
+              "Revision": 0,
+              "Availability": "Available",
+              "EditorBusy": false,
+              "EditorCanEdit": true,
+              "ActivePage": "be71be80-099f-4623-b5bd-83f3eea23fd6",
+              "ActiveAnnotationsReady": false,
+              "AnnotationInspectionCommandRunning": false,
+              "AnnotationPagesLoaded": 0,
+              "IsRendering": false,
+              "IsLoadingThumbnails": false,
+              "HasRenderError": false,
+              "HasThumbnailError": false,
+              "HasPerPageThumbnailError": false,
+              "FramePresent": false,
+              "FramePage": null,
+              "FrameRevision": null
+            }
+          ]
+        },
+        {
+          "Label": "AfterObservableEditorReadiness",
+          "Utc": "2026-10-28T19:26:26.5669233+00:00",
+          "ReadOnlyGettersOnly": true,
+          "ModelCanEdit": true,
+          "ModelBusy": false,
+          "Captured": null,
+          "Rows": [
+            {
+              "DocumentIdentity": {
+                "ArchiveDocumentId": null,
+                "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              "Revision": 1,
+              "Availability": "Available",
+              "EditorBusy": false,
+              "EditorCanEdit": true,
+              "ActivePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+              "ActiveAnnotationsReady": true,
+              "AnnotationInspectionCommandRunning": false,
+              "AnnotationPagesLoaded": 1,
+              "IsRendering": false,
+              "IsLoadingThumbnails": false,
+              "HasRenderError": false,
+              "HasThumbnailError": false,
+              "HasPerPageThumbnailError": false,
+              "FramePresent": true,
+              "FramePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+              "FrameRevision": 1
+            },
+            {
+              "DocumentIdentity": {
+                "ArchiveDocumentId": null,
+                "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+              },
+              "Revision": 0,
+              "Availability": "Available",
+              "EditorBusy": false,
+              "EditorCanEdit": true,
+              "ActivePage": "be71be80-099f-4623-b5bd-83f3eea23fd6",
+              "ActiveAnnotationsReady": false,
+              "AnnotationInspectionCommandRunning": false,
+              "AnnotationPagesLoaded": 0,
+              "IsRendering": false,
+              "IsLoadingThumbnails": false,
+              "HasRenderError": false,
+              "HasThumbnailError": false,
+              "HasPerPageThumbnailError": false,
+              "FramePresent": false,
+              "FramePage": null,
+              "FrameRevision": null
+            }
+          ]
+        }
+      ],
+      "ExplicitPostFailureProbes": [],
+      "BoundedOwnedPipelineLogs": {
+        "Entries": [
+          {
+            "Sequence": 1,
+            "Utc": "2026-10-28T19:26:25.785601+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 2,
+            "Utc": "2026-10-28T19:26:25.7861029+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 23
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 3,
+            "Utc": "2026-10-28T19:26:25.7861168+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 4,
+            "Utc": "2026-10-28T19:26:25.7922187+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 5,
+            "Utc": "2026-10-28T19:26:25.7924329+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Completed",
+              "ElapsedMs": 227
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 6,
+            "Utc": "2026-10-28T19:26:25.7983635+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Prepared",
+              "ElapsedMs": 241
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 7,
+            "Utc": "2026-10-28T19:26:25.8341657+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "ReadEditingState"
+            },
+            "Scopes": [
+              {
+                "OperationId": "007f2593-7e88-4d9f-bf0f-e6ed0fff822e",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 8,
+            "Utc": "2026-10-28T19:26:25.8343128+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "007f2593-7e88-4d9f-bf0f-e6ed0fff822e",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 9,
+            "Utc": "2026-10-28T19:26:25.9960019+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 10,
+            "Utc": "2026-10-28T19:26:25.9960137+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 23
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 11,
+            "Utc": "2026-10-28T19:26:25.9960179+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 12,
+            "Utc": "2026-10-28T19:26:25.9988871+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 13,
+            "Utc": "2026-10-28T19:26:25.9989043+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Completed",
+              "ElapsedMs": 162
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 14,
+            "Utc": "2026-10-28T19:26:25.9992296+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Prepared",
+              "ElapsedMs": 163
+            },
+            "Scopes": [
+              {
+                "DocumentId": null,
+                "ImageId": null
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 15,
+            "Utc": "2026-10-28T19:26:25.9998299+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "ReadEditingState"
+            },
+            "Scopes": [
+              {
+                "OperationId": "60c8cc65-eaf5-47c0-8427-b3692ed48869",
+                "SourceId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 16,
+            "Utc": "2026-10-28T19:26:25.9998349+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "60c8cc65-eaf5-47c0-8427-b3692ed48869",
+                "SourceId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 17,
+            "Utc": "2026-10-28T19:26:26.1038594+00:00",
+            "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+            "Level": "Debug",
+            "EventId": 2157,
+            "Fields": {},
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 18,
+            "Utc": "2026-10-28T19:26:26.1066359+00:00",
+            "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+            "Level": "Debug",
+            "EventId": 2159,
+            "Fields": {
+              "ElapsedMs": 0.041
+            },
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 19,
+            "Utc": "2026-10-28T19:26:26.1693535+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "ReadEditingAnnotations"
+            },
+            "Scopes": [
+              {
+                "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 20,
+            "Utc": "2026-10-28T19:26:26.1841663+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 21,
+            "Utc": "2026-10-28T19:26:26.1841814+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Cancelled",
+              "ElapsedMs": 10
+            },
+            "Scopes": [
+              {
+                "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 22,
+            "Utc": "2026-10-28T19:26:26.1847214+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2201,
+            "Fields": {
+              "ElapsedMs": 11,
+              "Outcome": "Cancelled"
+            },
+            "Scopes": [
+              {
+                "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 23,
+            "Utc": "2026-10-28T19:26:26.1848351+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Cancelled",
+              "ElapsedMs": 15
+            },
+            "Scopes": [
+              {
+                "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 24,
+            "Utc": "2026-10-28T19:26:26.1892133+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "ReadEditingAnnotations"
+            },
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 25,
+            "Utc": "2026-10-28T19:26:26.3010065+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 26,
+            "Utc": "2026-10-28T19:26:26.3010162+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Completed",
+              "ElapsedMs": 111
+            },
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 27,
+            "Utc": "2026-10-28T19:26:26.3015275+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2200,
+            "Fields": {
+              "Count": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 28,
+            "Utc": "2026-10-28T19:26:26.3015799+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2201,
+            "Fields": {
+              "ElapsedMs": 112,
+              "Outcome": "Completed"
+            },
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 29,
+            "Utc": "2026-10-28T19:26:26.3102173+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 121
+            },
+            "Scopes": [
+              {
+                "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 30,
+            "Utc": "2026-10-28T19:26:26.3174039+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "RenderEditingPage"
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 31,
+            "Utc": "2026-10-28T19:26:26.3240199+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 32,
+            "Utc": "2026-10-28T19:26:26.3365921+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 33,
+            "Utc": "2026-10-28T19:26:26.350298+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2101,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 34,
+            "Utc": "2026-10-28T19:26:26.555762+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 35,
+            "Utc": "2026-10-28T19:26:26.5558087+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0,
+              "ElapsedMs": 225
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 36,
+            "Utc": "2026-10-28T19:26:26.5558921+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 37,
+            "Utc": "2026-10-28T19:26:26.5560669+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2112,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 38,
+            "Utc": "2026-10-28T19:26:26.5572243+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 39,
+            "Utc": "2026-10-28T19:26:26.5572444+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 40,
+            "Utc": "2026-10-28T19:26:26.5572581+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 41,
+            "Utc": "2026-10-28T19:26:26.5572608+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 42,
+            "Utc": "2026-10-28T19:26:26.5572623+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 43,
+            "Utc": "2026-10-28T19:26:26.5573128+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 44,
+            "Utc": "2026-10-28T19:26:26.5573148+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 45,
+            "Utc": "2026-10-28T19:26:26.5573165+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 46,
+            "Utc": "2026-10-28T19:26:26.5573185+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 47,
+            "Utc": "2026-10-28T19:26:26.5573209+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 48,
+            "Utc": "2026-10-28T19:26:26.5573231+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 49,
+            "Utc": "2026-10-28T19:26:26.5573334+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 18
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 50,
+            "Utc": "2026-10-28T19:26:26.5573359+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 51,
+            "Utc": "2026-10-28T19:26:26.5573374+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 52,
+            "Utc": "2026-10-28T19:26:26.557339+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 53,
+            "Utc": "2026-10-28T19:26:26.5598373+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 2210,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 54,
+            "Utc": "2026-10-28T19:26:26.5600658+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 242
+            },
+            "Scopes": [
+              {
+                "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 55,
+            "Utc": "2026-10-28T19:26:26.5724327+00:00",
+            "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+            "Level": "Debug",
+            "EventId": 2157,
+            "Fields": {},
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 56,
+            "Utc": "2026-10-28T19:26:26.5747358+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "PrepareEditingThumbnails"
+            },
+            "Scopes": [
+              {
+                "OperationId": "7caf5ec8-6a65-4899-aac9-ee983e4ecf9d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 57,
+            "Utc": "2026-10-28T19:26:26.5786719+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "ThumbnailPrepared",
+              "ElapsedMs": 3
+            },
+            "Scopes": [
+              {
+                "OperationId": "7caf5ec8-6a65-4899-aac9-ee983e4ecf9d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 58,
+            "Utc": "2026-10-28T19:26:26.5803479+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "RenderEditingPage"
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 59,
+            "Utc": "2026-10-28T19:26:26.583512+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2101,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 60,
+            "Utc": "2026-10-28T19:26:26.5856949+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 61,
+            "Utc": "2026-10-28T19:26:26.5856998+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0,
+              "ElapsedMs": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 62,
+            "Utc": "2026-10-28T19:26:26.5857167+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 63,
+            "Utc": "2026-10-28T19:26:26.58572+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2112,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 64,
+            "Utc": "2026-10-28T19:26:26.5857311+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 65,
+            "Utc": "2026-10-28T19:26:26.5857328+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 66,
+            "Utc": "2026-10-28T19:26:26.5857356+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 67,
+            "Utc": "2026-10-28T19:26:26.5857372+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 68,
+            "Utc": "2026-10-28T19:26:26.5857393+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 69,
+            "Utc": "2026-10-28T19:26:26.5857413+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 70,
+            "Utc": "2026-10-28T19:26:26.5857428+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 71,
+            "Utc": "2026-10-28T19:26:26.5857441+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 72,
+            "Utc": "2026-10-28T19:26:26.5857462+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 73,
+            "Utc": "2026-10-28T19:26:26.5857474+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 74,
+            "Utc": "2026-10-28T19:26:26.5857485+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 75,
+            "Utc": "2026-10-28T19:26:26.5857516+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 17
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 76,
+            "Utc": "2026-10-28T19:26:26.5857531+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 77,
+            "Utc": "2026-10-28T19:26:26.5857547+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 78,
+            "Utc": "2026-10-28T19:26:26.5857562+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 79,
+            "Utc": "2026-10-28T19:26:26.5879883+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 2210,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 80,
+            "Utc": "2026-10-28T19:26:26.588013+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 7
+            },
+            "Scopes": [
+              {
+                "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 81,
+            "Utc": "2026-10-28T19:26:26.7364833+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "PrepareEditingThumbnails"
+            },
+            "Scopes": [
+              {
+                "OperationId": "3cc0f9a7-cfda-4d91-a9cc-e91af0975bf7",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 82,
+            "Utc": "2026-10-28T19:26:26.7365198+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "ThumbnailPrepared",
+              "ElapsedMs": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "3cc0f9a7-cfda-4d91-a9cc-e91af0975bf7",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 83,
+            "Utc": "2026-10-28T19:26:26.7368072+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "RenderEditingPage"
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 84,
+            "Utc": "2026-10-28T19:26:26.7376838+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2101,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 85,
+            "Utc": "2026-10-28T19:26:26.7399822+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 86,
+            "Utc": "2026-10-28T19:26:26.7399866+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0,
+              "ElapsedMs": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 87,
+            "Utc": "2026-10-28T19:26:26.7400061+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 88,
+            "Utc": "2026-10-28T19:26:26.740011+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2112,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 89,
+            "Utc": "2026-10-28T19:26:26.7400154+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 90,
+            "Utc": "2026-10-28T19:26:26.7400169+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 91,
+            "Utc": "2026-10-28T19:26:26.7400191+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 92,
+            "Utc": "2026-10-28T19:26:26.7400205+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 93,
+            "Utc": "2026-10-28T19:26:26.7400219+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 94,
+            "Utc": "2026-10-28T19:26:26.7400234+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 95,
+            "Utc": "2026-10-28T19:26:26.7400249+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 96,
+            "Utc": "2026-10-28T19:26:26.7400262+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 97,
+            "Utc": "2026-10-28T19:26:26.7400274+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 98,
+            "Utc": "2026-10-28T19:26:26.7400285+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 99,
+            "Utc": "2026-10-28T19:26:26.74003+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 100,
+            "Utc": "2026-10-28T19:26:26.7400334+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 17
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 101,
+            "Utc": "2026-10-28T19:26:26.7400356+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 102,
+            "Utc": "2026-10-28T19:26:26.7400371+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 103,
+            "Utc": "2026-10-28T19:26:26.7400386+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 104,
+            "Utc": "2026-10-28T19:26:26.7408613+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 2210,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 105,
+            "Utc": "2026-10-28T19:26:26.7408806+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 4
+            },
+            "Scopes": [
+              {
+                "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 106,
+            "Utc": "2026-10-28T19:26:26.7412562+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "PrepareEditingThumbnails"
+            },
+            "Scopes": [
+              {
+                "OperationId": "c7750cf2-a5ee-4cd1-8652-644fe4ed70ce",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 107,
+            "Utc": "2026-10-28T19:26:26.7412722+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "ThumbnailPrepared",
+              "ElapsedMs": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "c7750cf2-a5ee-4cd1-8652-644fe4ed70ce",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 108,
+            "Utc": "2026-10-28T19:26:26.7416208+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "Action": "RenderEditingPage"
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 109,
+            "Utc": "2026-10-28T19:26:26.7420258+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2101,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 110,
+            "Utc": "2026-10-28T19:26:26.7438815+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 111,
+            "Utc": "2026-10-28T19:26:26.7438848+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "ImageId": 0,
+              "ElapsedMs": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 112,
+            "Utc": "2026-10-28T19:26:26.7438974+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2104,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 113,
+            "Utc": "2026-10-28T19:26:26.7439003+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2112,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 114,
+            "Utc": "2026-10-28T19:26:26.7439035+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 115,
+            "Utc": "2026-10-28T19:26:26.7439073+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 116,
+            "Utc": "2026-10-28T19:26:26.7439093+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 117,
+            "Utc": "2026-10-28T19:26:26.7439108+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 118,
+            "Utc": "2026-10-28T19:26:26.743912+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 119,
+            "Utc": "2026-10-28T19:26:26.7439135+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 120,
+            "Utc": "2026-10-28T19:26:26.7439147+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 121,
+            "Utc": "2026-10-28T19:26:26.7439159+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 122,
+            "Utc": "2026-10-28T19:26:26.7439176+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 123,
+            "Utc": "2026-10-28T19:26:26.7439189+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 124,
+            "Utc": "2026-10-28T19:26:26.74392+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 2113,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 125,
+            "Utc": "2026-10-28T19:26:26.743923+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 17
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 126,
+            "Utc": "2026-10-28T19:26:26.7439256+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 127,
+            "Utc": "2026-10-28T19:26:26.7439271+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 128,
+            "Utc": "2026-10-28T19:26:26.7439287+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2105,
+            "Fields": {
+              "Count": 1
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              },
+              {},
+              {}
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 129,
+            "Utc": "2026-10-28T19:26:26.7439984+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Debug",
+            "EventId": 2210,
+            "Fields": {},
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 130,
+            "Utc": "2026-10-28T19:26:26.7440102+00:00",
+            "Category": "DocView.Application.DocumentEditingSession",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Unchanged",
+              "ElapsedMs": 2
+            },
+            "Scopes": [
+              {
+                "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+                "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+              }
+            ],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 131,
+            "Utc": "2026-10-28T19:26:26.744247+00:00",
+            "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+            "Level": "Debug",
+            "EventId": 2159,
+            "Fields": {
+              "ElapsedMs": 171.6172
+            },
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 132,
+            "Utc": "2026-10-28T19:26:28.7526934+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 133,
+            "Utc": "2026-10-28T19:26:28.7527183+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Completed",
+              "ElapsedMs": 90
+            },
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 134,
+            "Utc": "2026-10-28T19:26:28.8562009+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Debug",
+            "EventId": 2203,
+            "Fields": {},
+            "Scopes": [],
+            "ExceptionType": null
+          },
+          {
+            "Sequence": 135,
+            "Utc": "2026-10-28T19:26:28.856215+00:00",
+            "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+            "Level": "Information",
+            "EventId": 0,
+            "Fields": {
+              "Outcome": "Completed",
+              "ElapsedMs": 102
+            },
+            "Scopes": [],
+            "ExceptionType": null
+          }
+        ],
+        "Dropped": 0,
+        "MaximumEntries": 512,
+        "RenderedMessagesCaptured": false
+      },
+      "ActualReopenedOutputs": [],
+      "EditedOutputEvidence": {
+        "Before": null,
+        "Rotated": null,
+        "ParentApplyCapture": null,
+        "Applied": null,
+        "IndependentPixels": null
+      },
+      "ObservableEditorReadiness": "VisibleSelectedAnnotationsAndCurrentNativeFrame_EditorsIdle",
+      "ObservableEditorReadinessSatisfied": true,
+      "ReadinessContract": "Notifications after Dispatcher.ContextIdle; real selected annotations and matching current native frame; all editor rows idle; no render/thumbnail error; no injected read/inspection or retry.",
+      "HistoricalInitialTransientRace": "The earlier failed case captured revision0 before viewport annotation hydration advanced to revision1 between Seal and Save. This QA readiness change establishes a stable baseline; it does not claim that rapid ordinary UI release was repaired.",
+      "ActualValidationStatus": "",
+      "ReadyChecksPassed": true,
+      "OwnersDisposed": true,
+      "ProductMetadataPreparationFailure": null,
+      "Rows": [
+        {
+          "DocumentIdentity": {
+            "ArchiveDocumentId": null,
+            "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+          },
+          "DocumentCaption": "DOCVIEW-TEST-v1-A66",
+          "Name": "",
+          "AttachmentCaption": "DOCVIEW-TEST-v1-A66.Tiff",
+          "Included": true,
+          "PageCount": 3,
+          "Revision": 1,
+          "Availability": "Available",
+          "PageMode": 0,
+          "Pages": ""
+        },
+        {
+          "DocumentIdentity": {
+            "ArchiveDocumentId": null,
+            "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+          },
+          "DocumentCaption": "DOCVIEW-TEST-v1-A66",
+          "Name": "",
+          "AttachmentCaption": "DOCVIEW-TEST-v1-A66.Tiff",
+          "Included": true,
+          "PageCount": 3,
+          "Revision": 0,
+          "Availability": "Available",
+          "PageMode": 0,
+          "Pages": ""
+        }
+      ],
+      "ActualPublication": null,
+      "Scope": "Real native local file import/editor/Apply; real owned Disk publication ONLY in explicit OwnedExport/OwnedExportRapid/OwnedExportEdited. Rapid bypasses QA viewport/metadata readiness; Edited uses public rotate and parent Apply plus independent Windows WIC pixels. No archive/SQL/mail/rights/author success substitutes. This is not ordinary app composition or legacy parity acceptance."
+    }
+  },
+  "LocalFixture": {
+    "State": "Multiple",
+    "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-ab797d5a56934d77ae3a05a9fdcb7714\\view\\local-output-fixture",
+    "Destination": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-ab797d5a56934d77ae3a05a9fdcb7714\\view\\local-output-fixture\\export",
+    "SourceSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "WorkerManifestSha256": "D948AD3E8C8F16878BE4A316D0CE9BCD7AF9C54D3223257AA96055C16A8FC5FC",
+    "WorkerConfiguredBackend": "Native",
+    "RealWorkspace": "DocView.Infrastructure.ImageOutputWorkspace",
+    "RealProvider": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+    "SourceRegistrationCount": 2,
+    "ActualRows": 2,
+    "prepareCalls": 0,
+    "sealCalls": 0,
+    "saveCalls": 0,
+    "PublishedCount": 0,
+    "SaveMethodEntered": false,
+    "PublicationAttempted": null,
+    "PublicationReceiptAvailable": false,
+    "PublicationOutcomeUnknown": false,
+    "ActualSaveExceptionType": null,
+    "ActualSaveSafeRefusal": null,
+    "KnownPrePublicationReviewRefusal": false,
+    "ActualExportDirectoryObservation": null,
+    "ActualSourceShaBeforeInitialization": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "ActualSourceShaAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "ReadOnlyBoundaryStages": [
+      {
+        "Label": "BeforeObservableEditorReadiness",
+        "Utc": "2026-10-28T19:26:26.1191762+00:00",
+        "ReadOnlyGettersOnly": true,
+        "ModelCanEdit": true,
+        "ModelBusy": false,
+        "Captured": null,
+        "Rows": [
+          {
+            "DocumentIdentity": {
+              "ArchiveDocumentId": null,
+              "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            "Revision": 0,
+            "Availability": "Available",
+            "EditorBusy": false,
+            "EditorCanEdit": true,
+            "ActivePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+            "ActiveAnnotationsReady": false,
+            "AnnotationInspectionCommandRunning": false,
+            "AnnotationPagesLoaded": 0,
+            "IsRendering": false,
+            "IsLoadingThumbnails": false,
+            "HasRenderError": false,
+            "HasThumbnailError": false,
+            "HasPerPageThumbnailError": false,
+            "FramePresent": false,
+            "FramePage": null,
+            "FrameRevision": null
+          },
+          {
+            "DocumentIdentity": {
+              "ArchiveDocumentId": null,
+              "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+            },
+            "Revision": 0,
+            "Availability": "Available",
+            "EditorBusy": false,
+            "EditorCanEdit": true,
+            "ActivePage": "be71be80-099f-4623-b5bd-83f3eea23fd6",
+            "ActiveAnnotationsReady": false,
+            "AnnotationInspectionCommandRunning": false,
+            "AnnotationPagesLoaded": 0,
+            "IsRendering": false,
+            "IsLoadingThumbnails": false,
+            "HasRenderError": false,
+            "HasThumbnailError": false,
+            "HasPerPageThumbnailError": false,
+            "FramePresent": false,
+            "FramePage": null,
+            "FrameRevision": null
+          }
+        ]
+      },
+      {
+        "Label": "AfterObservableEditorReadiness",
+        "Utc": "2026-10-28T19:26:26.5669233+00:00",
+        "ReadOnlyGettersOnly": true,
+        "ModelCanEdit": true,
+        "ModelBusy": false,
+        "Captured": null,
+        "Rows": [
+          {
+            "DocumentIdentity": {
+              "ArchiveDocumentId": null,
+              "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            "Revision": 1,
+            "Availability": "Available",
+            "EditorBusy": false,
+            "EditorCanEdit": true,
+            "ActivePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+            "ActiveAnnotationsReady": true,
+            "AnnotationInspectionCommandRunning": false,
+            "AnnotationPagesLoaded": 1,
+            "IsRendering": false,
+            "IsLoadingThumbnails": false,
+            "HasRenderError": false,
+            "HasThumbnailError": false,
+            "HasPerPageThumbnailError": false,
+            "FramePresent": true,
+            "FramePage": "b051e52e-ca79-47a9-92e6-70bbc5a286b7",
+            "FrameRevision": 1
+          },
+          {
+            "DocumentIdentity": {
+              "ArchiveDocumentId": null,
+              "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+            },
+            "Revision": 0,
+            "Availability": "Available",
+            "EditorBusy": false,
+            "EditorCanEdit": true,
+            "ActivePage": "be71be80-099f-4623-b5bd-83f3eea23fd6",
+            "ActiveAnnotationsReady": false,
+            "AnnotationInspectionCommandRunning": false,
+            "AnnotationPagesLoaded": 0,
+            "IsRendering": false,
+            "IsLoadingThumbnails": false,
+            "HasRenderError": false,
+            "HasThumbnailError": false,
+            "HasPerPageThumbnailError": false,
+            "FramePresent": false,
+            "FramePage": null,
+            "FrameRevision": null
+          }
+        ]
+      }
+    ],
+    "ExplicitPostFailureProbes": [],
+    "BoundedOwnedPipelineLogs": {
+      "Entries": [
+        {
+          "Sequence": 1,
+          "Utc": "2026-10-28T19:26:25.785601+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 2,
+          "Utc": "2026-10-28T19:26:25.7861029+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 23
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 3,
+          "Utc": "2026-10-28T19:26:25.7861168+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 4,
+          "Utc": "2026-10-28T19:26:25.7922187+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 5,
+          "Utc": "2026-10-28T19:26:25.7924329+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Completed",
+            "ElapsedMs": 227
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 6,
+          "Utc": "2026-10-28T19:26:25.7983635+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Prepared",
+            "ElapsedMs": 241
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 7,
+          "Utc": "2026-10-28T19:26:25.8341657+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "ReadEditingState"
+          },
+          "Scopes": [
+            {
+              "OperationId": "007f2593-7e88-4d9f-bf0f-e6ed0fff822e",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 8,
+          "Utc": "2026-10-28T19:26:25.8343128+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "007f2593-7e88-4d9f-bf0f-e6ed0fff822e",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 9,
+          "Utc": "2026-10-28T19:26:25.9960019+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 10,
+          "Utc": "2026-10-28T19:26:25.9960137+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 23
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 11,
+          "Utc": "2026-10-28T19:26:25.9960179+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 12,
+          "Utc": "2026-10-28T19:26:25.9988871+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 13,
+          "Utc": "2026-10-28T19:26:25.9989043+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Completed",
+            "ElapsedMs": 162
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 14,
+          "Utc": "2026-10-28T19:26:25.9992296+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Prepared",
+            "ElapsedMs": 163
+          },
+          "Scopes": [
+            {
+              "DocumentId": null,
+              "ImageId": null
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 15,
+          "Utc": "2026-10-28T19:26:25.9998299+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "ReadEditingState"
+          },
+          "Scopes": [
+            {
+              "OperationId": "60c8cc65-eaf5-47c0-8427-b3692ed48869",
+              "SourceId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 16,
+          "Utc": "2026-10-28T19:26:25.9998349+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "60c8cc65-eaf5-47c0-8427-b3692ed48869",
+              "SourceId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 17,
+          "Utc": "2026-10-28T19:26:26.1038594+00:00",
+          "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+          "Level": "Debug",
+          "EventId": 2157,
+          "Fields": {},
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 18,
+          "Utc": "2026-10-28T19:26:26.1066359+00:00",
+          "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+          "Level": "Debug",
+          "EventId": 2159,
+          "Fields": {
+            "ElapsedMs": 0.041
+          },
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 19,
+          "Utc": "2026-10-28T19:26:26.1693535+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "ReadEditingAnnotations"
+          },
+          "Scopes": [
+            {
+              "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 20,
+          "Utc": "2026-10-28T19:26:26.1841663+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 21,
+          "Utc": "2026-10-28T19:26:26.1841814+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Cancelled",
+            "ElapsedMs": 10
+          },
+          "Scopes": [
+            {
+              "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 22,
+          "Utc": "2026-10-28T19:26:26.1847214+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2201,
+          "Fields": {
+            "ElapsedMs": 11,
+            "Outcome": "Cancelled"
+          },
+          "Scopes": [
+            {
+              "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 23,
+          "Utc": "2026-10-28T19:26:26.1848351+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Cancelled",
+            "ElapsedMs": 15
+          },
+          "Scopes": [
+            {
+              "OperationId": "286f9c8d-1abd-4b4e-b74f-f17ec8ef896b",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 24,
+          "Utc": "2026-10-28T19:26:26.1892133+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "ReadEditingAnnotations"
+          },
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 25,
+          "Utc": "2026-10-28T19:26:26.3010065+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 26,
+          "Utc": "2026-10-28T19:26:26.3010162+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Completed",
+            "ElapsedMs": 111
+          },
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 27,
+          "Utc": "2026-10-28T19:26:26.3015275+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2200,
+          "Fields": {
+            "Count": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 28,
+          "Utc": "2026-10-28T19:26:26.3015799+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2201,
+          "Fields": {
+            "ElapsedMs": 112,
+            "Outcome": "Completed"
+          },
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 29,
+          "Utc": "2026-10-28T19:26:26.3102173+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 121
+          },
+          "Scopes": [
+            {
+              "OperationId": "2e6e9cb5-8717-47e4-8062-0a79e4160c45",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 30,
+          "Utc": "2026-10-28T19:26:26.3174039+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "RenderEditingPage"
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 31,
+          "Utc": "2026-10-28T19:26:26.3240199+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 32,
+          "Utc": "2026-10-28T19:26:26.3365921+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 33,
+          "Utc": "2026-10-28T19:26:26.350298+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2101,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 34,
+          "Utc": "2026-10-28T19:26:26.555762+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 35,
+          "Utc": "2026-10-28T19:26:26.5558087+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0,
+            "ElapsedMs": 225
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 36,
+          "Utc": "2026-10-28T19:26:26.5558921+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 37,
+          "Utc": "2026-10-28T19:26:26.5560669+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2112,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 38,
+          "Utc": "2026-10-28T19:26:26.5572243+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 39,
+          "Utc": "2026-10-28T19:26:26.5572444+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 40,
+          "Utc": "2026-10-28T19:26:26.5572581+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 41,
+          "Utc": "2026-10-28T19:26:26.5572608+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 42,
+          "Utc": "2026-10-28T19:26:26.5572623+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 43,
+          "Utc": "2026-10-28T19:26:26.5573128+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 44,
+          "Utc": "2026-10-28T19:26:26.5573148+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 45,
+          "Utc": "2026-10-28T19:26:26.5573165+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 46,
+          "Utc": "2026-10-28T19:26:26.5573185+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 47,
+          "Utc": "2026-10-28T19:26:26.5573209+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 48,
+          "Utc": "2026-10-28T19:26:26.5573231+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 49,
+          "Utc": "2026-10-28T19:26:26.5573334+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 18
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 50,
+          "Utc": "2026-10-28T19:26:26.5573359+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 51,
+          "Utc": "2026-10-28T19:26:26.5573374+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 52,
+          "Utc": "2026-10-28T19:26:26.557339+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 53,
+          "Utc": "2026-10-28T19:26:26.5598373+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 2210,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 54,
+          "Utc": "2026-10-28T19:26:26.5600658+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 242
+          },
+          "Scopes": [
+            {
+              "OperationId": "4f9af393-5129-443e-825d-4c8a54113f16",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 55,
+          "Utc": "2026-10-28T19:26:26.5724327+00:00",
+          "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+          "Level": "Debug",
+          "EventId": 2157,
+          "Fields": {},
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 56,
+          "Utc": "2026-10-28T19:26:26.5747358+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "PrepareEditingThumbnails"
+          },
+          "Scopes": [
+            {
+              "OperationId": "7caf5ec8-6a65-4899-aac9-ee983e4ecf9d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 57,
+          "Utc": "2026-10-28T19:26:26.5786719+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "ThumbnailPrepared",
+            "ElapsedMs": 3
+          },
+          "Scopes": [
+            {
+              "OperationId": "7caf5ec8-6a65-4899-aac9-ee983e4ecf9d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 58,
+          "Utc": "2026-10-28T19:26:26.5803479+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "RenderEditingPage"
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 59,
+          "Utc": "2026-10-28T19:26:26.583512+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2101,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 60,
+          "Utc": "2026-10-28T19:26:26.5856949+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 61,
+          "Utc": "2026-10-28T19:26:26.5856998+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0,
+            "ElapsedMs": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 62,
+          "Utc": "2026-10-28T19:26:26.5857167+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 63,
+          "Utc": "2026-10-28T19:26:26.58572+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2112,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 64,
+          "Utc": "2026-10-28T19:26:26.5857311+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 65,
+          "Utc": "2026-10-28T19:26:26.5857328+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 66,
+          "Utc": "2026-10-28T19:26:26.5857356+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 67,
+          "Utc": "2026-10-28T19:26:26.5857372+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 68,
+          "Utc": "2026-10-28T19:26:26.5857393+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 69,
+          "Utc": "2026-10-28T19:26:26.5857413+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 70,
+          "Utc": "2026-10-28T19:26:26.5857428+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 71,
+          "Utc": "2026-10-28T19:26:26.5857441+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 72,
+          "Utc": "2026-10-28T19:26:26.5857462+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 73,
+          "Utc": "2026-10-28T19:26:26.5857474+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 74,
+          "Utc": "2026-10-28T19:26:26.5857485+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 75,
+          "Utc": "2026-10-28T19:26:26.5857516+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 17
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 76,
+          "Utc": "2026-10-28T19:26:26.5857531+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 77,
+          "Utc": "2026-10-28T19:26:26.5857547+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 78,
+          "Utc": "2026-10-28T19:26:26.5857562+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 79,
+          "Utc": "2026-10-28T19:26:26.5879883+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 2210,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 80,
+          "Utc": "2026-10-28T19:26:26.588013+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 7
+          },
+          "Scopes": [
+            {
+              "OperationId": "87f215f7-927d-4162-bab4-5ed300323945",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 81,
+          "Utc": "2026-10-28T19:26:26.7364833+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "PrepareEditingThumbnails"
+          },
+          "Scopes": [
+            {
+              "OperationId": "3cc0f9a7-cfda-4d91-a9cc-e91af0975bf7",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 82,
+          "Utc": "2026-10-28T19:26:26.7365198+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "ThumbnailPrepared",
+            "ElapsedMs": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "3cc0f9a7-cfda-4d91-a9cc-e91af0975bf7",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 83,
+          "Utc": "2026-10-28T19:26:26.7368072+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "RenderEditingPage"
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 84,
+          "Utc": "2026-10-28T19:26:26.7376838+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2101,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 85,
+          "Utc": "2026-10-28T19:26:26.7399822+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 86,
+          "Utc": "2026-10-28T19:26:26.7399866+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0,
+            "ElapsedMs": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 87,
+          "Utc": "2026-10-28T19:26:26.7400061+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 88,
+          "Utc": "2026-10-28T19:26:26.740011+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2112,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 89,
+          "Utc": "2026-10-28T19:26:26.7400154+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 90,
+          "Utc": "2026-10-28T19:26:26.7400169+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 91,
+          "Utc": "2026-10-28T19:26:26.7400191+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 92,
+          "Utc": "2026-10-28T19:26:26.7400205+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 93,
+          "Utc": "2026-10-28T19:26:26.7400219+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 94,
+          "Utc": "2026-10-28T19:26:26.7400234+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 95,
+          "Utc": "2026-10-28T19:26:26.7400249+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 96,
+          "Utc": "2026-10-28T19:26:26.7400262+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 97,
+          "Utc": "2026-10-28T19:26:26.7400274+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 98,
+          "Utc": "2026-10-28T19:26:26.7400285+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 99,
+          "Utc": "2026-10-28T19:26:26.74003+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 100,
+          "Utc": "2026-10-28T19:26:26.7400334+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 17
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 101,
+          "Utc": "2026-10-28T19:26:26.7400356+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 102,
+          "Utc": "2026-10-28T19:26:26.7400371+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 103,
+          "Utc": "2026-10-28T19:26:26.7400386+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 104,
+          "Utc": "2026-10-28T19:26:26.7408613+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 2210,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 105,
+          "Utc": "2026-10-28T19:26:26.7408806+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 4
+          },
+          "Scopes": [
+            {
+              "OperationId": "b5c263c6-4925-41cf-90c0-18680e0b855d",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 106,
+          "Utc": "2026-10-28T19:26:26.7412562+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "PrepareEditingThumbnails"
+          },
+          "Scopes": [
+            {
+              "OperationId": "c7750cf2-a5ee-4cd1-8652-644fe4ed70ce",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 107,
+          "Utc": "2026-10-28T19:26:26.7412722+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "ThumbnailPrepared",
+            "ElapsedMs": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "c7750cf2-a5ee-4cd1-8652-644fe4ed70ce",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 108,
+          "Utc": "2026-10-28T19:26:26.7416208+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "Action": "RenderEditingPage"
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 109,
+          "Utc": "2026-10-28T19:26:26.7420258+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2101,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 110,
+          "Utc": "2026-10-28T19:26:26.7438815+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 111,
+          "Utc": "2026-10-28T19:26:26.7438848+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "ImageId": 0,
+            "ElapsedMs": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 112,
+          "Utc": "2026-10-28T19:26:26.7438974+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2104,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 113,
+          "Utc": "2026-10-28T19:26:26.7439003+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2112,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 114,
+          "Utc": "2026-10-28T19:26:26.7439035+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 115,
+          "Utc": "2026-10-28T19:26:26.7439073+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 116,
+          "Utc": "2026-10-28T19:26:26.7439093+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 117,
+          "Utc": "2026-10-28T19:26:26.7439108+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 118,
+          "Utc": "2026-10-28T19:26:26.743912+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 119,
+          "Utc": "2026-10-28T19:26:26.7439135+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 120,
+          "Utc": "2026-10-28T19:26:26.7439147+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 121,
+          "Utc": "2026-10-28T19:26:26.7439159+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 122,
+          "Utc": "2026-10-28T19:26:26.7439176+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 123,
+          "Utc": "2026-10-28T19:26:26.7439189+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 124,
+          "Utc": "2026-10-28T19:26:26.74392+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 2113,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 125,
+          "Utc": "2026-10-28T19:26:26.743923+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 17
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 126,
+          "Utc": "2026-10-28T19:26:26.7439256+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 127,
+          "Utc": "2026-10-28T19:26:26.7439271+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 128,
+          "Utc": "2026-10-28T19:26:26.7439287+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2105,
+          "Fields": {
+            "Count": 1
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            },
+            {},
+            {}
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 129,
+          "Utc": "2026-10-28T19:26:26.7439984+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Debug",
+          "EventId": 2210,
+          "Fields": {},
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 130,
+          "Utc": "2026-10-28T19:26:26.7440102+00:00",
+          "Category": "DocView.Application.DocumentEditingSession",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Unchanged",
+            "ElapsedMs": 2
+          },
+          "Scopes": [
+            {
+              "OperationId": "ca8a473d-f44b-4fe4-8812-6e9bd90f82f3",
+              "SourceId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+            }
+          ],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 131,
+          "Utc": "2026-10-28T19:26:26.744247+00:00",
+          "Category": "DocView.Presentation.Core.DocumentEditorViewModel",
+          "Level": "Debug",
+          "EventId": 2159,
+          "Fields": {
+            "ElapsedMs": 171.6172
+          },
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 132,
+          "Utc": "2026-10-28T19:26:28.7526934+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 133,
+          "Utc": "2026-10-28T19:26:28.7527183+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Completed",
+            "ElapsedMs": 90
+          },
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 134,
+          "Utc": "2026-10-28T19:26:28.8562009+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Debug",
+          "EventId": 2203,
+          "Fields": {},
+          "Scopes": [],
+          "ExceptionType": null
+        },
+        {
+          "Sequence": 135,
+          "Utc": "2026-10-28T19:26:28.856215+00:00",
+          "Category": "DocView.Infrastructure.ProcessEditingArtifactProvider",
+          "Level": "Information",
+          "EventId": 0,
+          "Fields": {
+            "Outcome": "Completed",
+            "ElapsedMs": 102
+          },
+          "Scopes": [],
+          "ExceptionType": null
+        }
+      ],
+      "Dropped": 0,
+      "MaximumEntries": 512,
+      "RenderedMessagesCaptured": false
+    },
+    "ActualReopenedOutputs": [],
+    "EditedOutputEvidence": {
+      "Before": null,
+      "Rotated": null,
+      "ParentApplyCapture": null,
+      "Applied": null,
+      "IndependentPixels": null
+    },
+    "ObservableEditorReadiness": "VisibleSelectedAnnotationsAndCurrentNativeFrame_EditorsIdle",
+    "ObservableEditorReadinessSatisfied": true,
+    "ReadinessContract": "Notifications after Dispatcher.ContextIdle; real selected annotations and matching current native frame; all editor rows idle; no render/thumbnail error; no injected read/inspection or retry.",
+    "HistoricalInitialTransientRace": "The earlier failed case captured revision0 before viewport annotation hydration advanced to revision1 between Seal and Save. This QA readiness change establishes a stable baseline; it does not claim that rapid ordinary UI release was repaired.",
+    "ActualValidationStatus": "",
+    "ReadyChecksPassed": true,
+    "OwnersDisposed": true,
+    "ProductMetadataPreparationFailure": null,
+    "Rows": [
+      {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "419a9c19-9893-42ec-bd80-1c11fc30902f"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 1,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": ""
+      },
+      {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "d25e8612-9d04-4a6f-ab35-46a934057213"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 0,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": ""
+      }
+    ],
+    "ActualPublication": null,
+    "Scope": "Real native local file import/editor/Apply; real owned Disk publication ONLY in explicit OwnedExport/OwnedExportRapid/OwnedExportEdited. Rapid bypasses QA viewport/metadata readiness; Edited uses public rotate and parent Apply plus independent Windows WIC pixels. No archive/SQL/mail/rights/author success substitutes. This is not ordinary app composition or legacy parity acceptance."
+  },
+  "ArchiveFixture": null,
+  "SqlCalls": 0,
+  "ActualSqlWrites": 0,
+  "ActualArchiveWrites": 0,
+  "ActualMailSends": 0,
+  "ActualWrites": null,
+  "WriteAccounting": "Local private artifacts and explicitly owned local exports are reported in LocalFixture; no global zero-filesystem-write claim",
+  "DeadlineExpired": false
+}

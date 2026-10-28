@@ -1,5 +1,14 @@
 # Actual product-view fixture host
 
+`DOCVIEW_QA_SOFTWARE_RENDER=1` is an explicit process-local diagnostic override for
+sessions where WPF clients capture white despite live UIA trees. It sets WPF
+`ProcessRenderMode=SoftwareOnly` before any Window is created and records both
+the override and effective process mode in `ready.json`. Unset/empty/0 preserves
+the default; other values fail. It changes no product setting, registry key,
+backend, desktop scale or PNG dimensions. These are actual desktop captures of
+the product views, but the renderer deviation must accompany them; they do not
+close ordinary application/default-renderer or physical150% acceptance.
+
 The unchanged two-argument mode shows the real `NativeSaveArchiveWindow` with
 synthetic archive choices. The optional third argument selects a second real view:
 

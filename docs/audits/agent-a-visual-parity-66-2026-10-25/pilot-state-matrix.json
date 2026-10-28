@@ -282,6 +282,15 @@
   },
   "CommittedProduct": "212e37d462e770edd39cda737660f72d72ff0451",
   "CurrentStatusPointer": "current-status.json",
-  "UpdatedAt": "2026-10-28T21:45:43.3083590+03:00",
-  "DpiEvidencePolicy": "Latest observed target-window96 is recorded per case with raw PhysicalMonitorDpi UNKNOWN. Root console100 report is separate corroboration. Current product150/minimum/wide matrix remains open; historical150 receipts retain their own pins."
+  "UpdatedAt": "2026-10-28T21:45:43.308359+03:00",
+  "DpiEvidencePolicy": "Latest observed target-window96 is recorded per case with raw PhysicalMonitorDpi UNKNOWN. Root console100 report is separate corroboration. Current product150/minimum/wide matrix remains open; historical150 receipts retain their own pins.",
+  "LatestSourceCheckpoint": {
+    "Product": "6c94d37e",
+    "SoftwareFixtures": "software-fixture-captures-2026-10-28/review.json",
+    "ActualMenusRename": "actual-c02-c03-gui-2026-10-28/report.json",
+    "NativeEntry": "native-main-attempts-2026-10-28/report.json",
+    "Regression": "final-checkpoint-2026-10-28/regression-results.json",
+    "FullMatrix": "OPEN_NOT_ACCEPTED",
+    "NoPhysical150Claim": true
+  }
 }

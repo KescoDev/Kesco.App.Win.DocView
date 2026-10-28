@@ -1,0 +1,48 @@
+{
+  "At": "2026-10-28T22:36:19.7893562+03:00",
+  "Status": "ACTUAL_PRODUCT_FIXTURE_DESKTOP_CAPTURES_WITH_DECLARED_SOFTWARE_RENDERER",
+  "ProductSource": "6c94d37e",
+  "Renderer": "SoftwareOnly diagnostic flag, no productsettingchange",
+  "TargetWindowDpi": 96,
+  "SeparateSessionObservation": "Effective OS primarymonitor100%,1monitor,consoleSession2; observationseparate, not retroactivepercaptureDPIconfirmation",
+  "RootVisualReview": "All4 rendered; corrected code summary mixedblack/blue/italic visible; C04 real3page field numeral1 visible width30DIP",
+  "Cases": [
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-SearchInitial-50b9a51f42bc4dcfad9e9b474e448257",
+      "State": "Filled",
+      "Mode": "SearchInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-ArchiveInitial-29723ce2fd124c26b149c6bf3887b96b",
+      "State": "Filled",
+      "Mode": "ArchiveInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-ab797d5a56934d77ae3a05a9fdcb7714",
+      "State": "Multiple",
+      "Mode": "DiskInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    },
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-EmailInitial-3d5c0b40c15b409ca8d3d77dd44f724f",
+      "State": "Empty",
+      "Mode": "EmailInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE"
+    }
+  ],
+  "NoPngResampling": true,
+  "NoScaleSimulation": true,
+  "SqlCalls": 0,
+  "ActualMailSends": 0,
+  "ActualArchiveSaves": 0,
+  "FullVisualAccepted": false,
+  "StillOpen": [
+    "OrdinaryMain/default-renderer",
+    "Actual150/latest1/119/1000/narrow/Enter",
+    "Realmenus/rename/childfocus",
+    "LegacyEmailEwsbaseline",
+    "Fullmatchedlegacyperstategeometry/pixeldiffs"
+  ]
+}

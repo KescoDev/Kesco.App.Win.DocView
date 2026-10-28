@@ -3,7 +3,7 @@
 28.10.2026. А66 ACTIVE в `codex/docview-rewrite`. Прочитанное назначение —
 `c52517af`, coordinator task `2c91d1bf`, review `e784a9da`.
 Исправления C01…03 committed/pushed в `212e37d4`; предшествующий metadata/native
-checkpoint — `e2207dfc`. C04 и последующие проверки имеют собственные
+checkpoint — `e2207dfc`. C04 committed `bfc84d5a`, Code summary — `6c94d37e`. Последующие проверки имеют собственные
 source/helper/product pins.
 
 GUI А65 остаётся **DEFERRED_BY_USER**, не PASS. Его IDs/receipts/pins сохранены;
@@ -108,3 +108,5 @@ Baseline pixels не перерисовываются и не масштабир
 ради скрытия конкретного дефекта. Полная equivalence восстановленного legacy
 source и исходного бинарника остаётся UNKNOWN. Текущие доказательства и открытые
 gates перечислены в current-status и state matrix, а не в историческом pointer.
+
+Свежие реальные снимки с явно указанным QA SoftwareOnly renderer: [capture review](../audits/agent-a-visual-parity-66-2026-10-25/software-fixture-captures-2026-10-28/review.json). Это рабочая диагностика текущего белого default-renderer client, не приёмка ordinary entry или150%. Итоговый regression —133/133, actual adapter races —9/9; полная visual matrix остаётся OPEN.

@@ -42,10 +42,13 @@
     "Page1/119/1000 + Enter + actualmenus/rename/childfocus GUI",
     "Ordinary product Main entry",
     "Genuine legacy Email EWS baseline",
-    "Legacy populated Disk instrumentation seam"
+    "Legacy populated Disk physical captures and matched profile matrix"
   ],
   "A65": "DEFERRED_BY_USER",
-  "Timer": "Disabled during active work; no duplicate created",
+  "Timer": "Activework checks disabled; existingtimer maymonitor idle externalGUIwait, no duplicate",
   "ProductionWrites": false,
-  "DistributionPublished": false
+  "DistributionPublished": false,
+  "SoftwareGui": "All4 actual views rendered with explicitly declared QA SoftwareOnly mode; numeral1visible; not ordinary/default-renderer or150 acceptance",
+  "ActualGuiMenusName": "../actual-c02-c03-gui-2026-10-28/report.json",
+  "NativeMainAttempts": "../native-main-attempts-2026-10-28/report.json"
 }

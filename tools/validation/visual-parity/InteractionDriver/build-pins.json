@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "ApiVersion": 1,
-  "BuiltUtc": "2026-10-28T13:18:36.9670670Z",
+  "BuiltUtc": "2026-10-28T19:41:53.7981670Z",
   "Build": "Native Release net10.0-windows",
   "Restore": "Offline official FlaUI5.0.0 locked cache",
   "BuildWarnings": 0,
@@ -9,13 +9,13 @@
   "SupervisorParse": "PASS",
   "PreviousProgramSha256": "B2E9A2EB02D2892FFFEC27BB291DC9BB86174773EEA31DDD244AA4A7051A0EC8",
   "CaptionActivation": "Explicit activate-owned only; shared physical HTCAPTION click; no forced foreground policy",
-  "SourceReview": "PENDING_MEDIUM_FOR_CAPTION_EXTENSION",
+  "SourceReview": "PENDING_MEDIUM_OUTPUT_CONTEXT_RENAME_CHILD_EXTENSION",
   "GuiExecution": "NOT_RUN_BY_AUTHOR",
   "BehavioralAcceptance": "OPEN",
   "Files": [
     {
       "Path": "Program.cs",
-      "Sha256": "B11541AA0A342DF67BC59AAF0E4F77369AFB28E9B82441A695B124392759A257"
+      "Sha256": "300D1BCBD8FD675CA09EC4E352B1BE724B02B99C938E85828AC66D0A69933CE4"
     },
     {
       "Path": "OwnedCaptionActivation.cs",
@@ -35,7 +35,7 @@
     },
     {
       "Path": "README.md",
-      "Sha256": "1CFA987A4F520ABCB8411617F941C4E31623F2D41F3B82B27269F89974FD2952"
+      "Sha256": "70AE8C098464ED84C02A87DC60FDE41B6CF717DCDBFDF0DD0A99818D2C3CDD85"
     },
     {
       "Path": "OWNED-CAPTION.md",
@@ -47,11 +47,21 @@
     },
     {
       "Path": "bin/tiff/Native/Release/net10.0-windows/InteractionDriver.exe",
-      "Sha256": "9CC073ECF50A790D27DDDDC883BA5B0939DB9037BF8BAEA75B73D94C4AF05670"
+      "Sha256": "BD9644A92784EF7C2D829210F1A5C65A5CC5E81628E663C4E5B5E13811E4A14D"
     },
     {
       "Path": "bin/tiff/Native/Release/net10.0-windows/InteractionDriver.dll",
-      "Sha256": "D72D2F534CDAE7C377909CDF08F03D0698A30251425B1243471652F4DC4B7030"
+      "Sha256": "ECE465C16ABC1C7D71A8315FFB60987E3CC170086E9FC9890DB9F06FF4CDB6C7"
     }
-  ]
+  ],
+  "PreviousProgramSha256BeforeOutputExtension": "B11541AA0A342DF67BC59AAF0E4F77369AFB28E9B82441A695B124392759A257",
+  "NewOutputCommands": [
+    "context-menu",
+    "inspect-child",
+    "cancel-child",
+    "click-safe-control role output-rename"
+  ],
+  "NativeOwnerChainRequired": true,
+  "ParentContentEnabledRequired": false,
+  "AutomaticPostTransitionFollowup": false
 }

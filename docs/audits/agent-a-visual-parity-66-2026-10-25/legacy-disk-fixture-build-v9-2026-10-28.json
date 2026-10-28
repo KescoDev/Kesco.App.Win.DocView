@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_V9_TWO_PHASE_BEFORESELECT_CENSUS_PENDING_MEDIUM_REVIEW_AND_ONE_ROOT_ATTEMPT",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v9-44daa4d6cbd341ef918b27608e1c000c",
+  "compileExitCode": 0,
+  "compiler": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+  "platform": "x86 winexe",
+  "normalApplicationBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "predecessor": "legacy-disk-fixture-build-v8-2026-10-28.json",
+  "knownV8Failure": "Actual regular DocumentModel has no ValidImages; regular and converted models/items have different references",
+  "phase1": "Before UpdateDocumentsWithDocumentsCollection, seal complete1/2 regular DocumentModel metadata/source/path/ID0/CanDownload2/caption and source/copy3796/E179 hashes. No nonexistent regular ValidImages or regular item.DocumentID assumptions.",
+  "phase2": "Public owned TreeView.BeforeSelect subscribed before update. UI snapshots actual converted form.documents under public SyncRoot; release lock, require full1/2 ToSend pairs, unique source-provenance path/metadata/rights/IDs0/itemParentRef/OriginFileName/Errorfalse, stable second ref snapshot and selected node membership; publish exact converted references before original AfterSelect/timer dispatch.",
+  "sourceOrdering": "Original positive route: BeforeSelect -> AfterSelect -> TryNotifyOfSelectedNode (NULL/reset then starts timer) -> NotifyOfSelectedNode -> NotifyOfSelectedImage -> form.SelectImage -> LoadDocumantModelItemToSend -> LoadImageModelUsingCacheAsync. Original Update converts asynchronously; no post-return ordering assumption.",
+  "partialSeam": "Leave unsealed, original selection continues. No poll binding/selection cancellation/timer change/handler replacement/reordering/private injection/message pumping. A codec before complete binding records BLOCKED_CONVERTED_CENSUS_BEFORE_DECODER and exits78.",
+  "attemptPolicy": "One reviewed root-owned actual run; missing full pre-dispatch seam => BLOCKED instrumentation, no wider observer/retry loop.",
+  "provenanceLimitation": "Source copy constructor copies unique path/metadata; no original-base reference backlink exists. No constructor-local instrumentation or source/binary equivalence claim.",
+  "codecPolicy": "Unchanged exact20-frame/source-line FileFormatException/-2146233033 JPEG->GIF->PNG->BMP only; per path same worker once each; Single4/Multiple8 total; TIFF/unknown/logger/ThreadException/Unhandled fatal; raw model refs twice, hashes each match.",
+  "readiness": "Unchanged genuine original TIFF3, pageindices0/1/2, compressed RAM E179/FileOperationFinished per own path, full completed probe census, queue idle, source/copy before-after hashes, actual disposal required.",
+  "startup": "Unchanged approved .NETFramework4.7.2 config/original manifest/dependency inventory",
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "bytes": 50667,
+      "sha256": "1B6332519B48020E08E010FEB0B3B42864AD120A7BA1D741B241D617821685C4"
+    },
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\README.md",
+      "bytes": 14469,
+      "sha256": "98DA771A656746604CCAB259F99BF217A4E413878DCFA88C714F906644D95EBB"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v9-44daa4d6cbd341ef918b27608e1c000c\\LegacyDiskFixture.exe",
+      "bytes": 59392,
+      "sha256": "D60A3BDB71712FE8DD7524BB97FF4FB9654916B0B477B1398CC36AA0D2C2F87F"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v9-44daa4d6cbd341ef918b27608e1c000c\\LegacyDiskFixture.exe.config",
+      "bytes": 119,
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v9-44daa4d6cbd341ef918b27608e1c000c\\original-embedded.manifest",
+      "bytes": 3953,
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v9-44daa4d6cbd341ef918b27608e1c000c\\legacy-dependencies.sha256",
+      "bytes": 4088,
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Controls\\SelectImagesControl.cs",
+      "bytes": 39064,
+      "sha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Dialogs\\SendDocumentsFromArchiveDialog.cs",
+      "bytes": 24987,
+      "sha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Controls\\SendFromArchiveDialogImageEditor.cs",
+      "bytes": 2444,
+      "sha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Components\\DocumentsCollection.cs",
+      "bytes": 3646,
+      "sha256": "685ACF9779CBCFEB68CAFD7F8C18DFF3759D44934C4F075BBB944249116A4D9B"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Components\\DocumentModelBase.cs",
+      "bytes": 6626,
+      "sha256": "E18DD53E387B562BCCC9AD3DB1E501068017D1FE603DFECF0910D4034734CB78"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Components\\DocumentModelToSend.cs",
+      "bytes": 3105,
+      "sha256": "AAE42673F43E472A9825263F232EDE1699EFE9A2877E43757502607FAEB959F9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Components\\DocumentModelItemToSend.cs",
+      "bytes": 9072,
+      "sha256": "7398E2C8AAA2FAF896A5B16E671A85DE65DD73F4EFB8A5DD56879EDBEF159B6F"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.Lib.Win.Document\\Classes\\SynchronizedObservableCollectionOfCollections.cs",
+      "bytes": 10868,
+      "sha256": "BC0DB98AC38E9BD71F23D6B84263AB9E44E460D80784EAF7358D5980B9246AC1"
+    }
+  ],
+  "execution": {
+    "actualV9RuntimeCollected": false,
+    "helperMainByAgent": false,
+    "sql": false,
+    "populatedBaselineAccepted": false,
+    "gui": false
+  },
+  "rootRuntime": {
+    "At": "2026-10-28T22:37:43.1122307+03:00",
+    "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-disk-v9-single-attempt-b325e5188b364a3a992f5b24185b4753",
+    "Readiness": "POPULATED_READY realDocuments2/treeRoots2/completedOwnedPaths2/pages3",
+    "Exit": 0,
+    "JobActive": 0,
+    "Capture": "Foregroundguard refused; no physicalbaselineaccepted",
+    "OriginalSourceAndCopies": "Afterclose hashes/actualmodels disposal checked by helper",
+    "Review": "Astra medium noP1/P2"
+  }
+}

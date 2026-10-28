@@ -1,0 +1,445 @@
+{
+  "SchemaVersion": 1,
+  "Pid": 10928,
+  "WindowHandle": 1966850,
+  "ParentWindowHandle": 1508108,
+  "ParentMenuWindowHandle": 7274580,
+  "BoundMenuAutomationId": "Editor.ThumbnailMenu",
+  "SourceOpenerAutomationId": "Output.ImageParameters",
+  "ActualRoot": {
+    "AutomationId": "",
+    "Name": "",
+    "ClassName": "Popup",
+    "ControlType": "Window",
+    "Enabled": "True",
+    "Offscreen": "False",
+    "HasKeyboardFocus": "False",
+    "IsKeyboardFocusable": "True",
+    "BoundsPx": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 1126,
+        "Y": 462
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 457,
+        "Height": 90
+      },
+      "X": 1126,
+      "Y": 462,
+      "Width": 457,
+      "Height": 90,
+      "Left": 1126,
+      "Top": 462,
+      "Right": 1583,
+      "Bottom": 552,
+      "IsEmpty": false
+    },
+    "Value": "\u003Cunsupported\u003E",
+    "Selected": "\u003Cunsupported\u003E",
+    "Patterns": {
+      "Value": false,
+      "Invoke": false,
+      "SelectionItem": false,
+      "ExpandCollapse": false,
+      "Text": false,
+      "RangeValue": false
+    }
+  },
+  "Nodes": [
+    {
+      "AutomationId": "",
+      "Name": "",
+      "ClassName": "MenuItem",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "True",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1129,
+          "Y": 465
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 451,
+          "Height": 84
+        },
+        "X": 1129,
+        "Y": 465,
+        "Width": 451,
+        "Height": 84,
+        "Left": 1129,
+        "Top": 465,
+        "Right": 1580,
+        "Bottom": 549,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": true,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "Output.ApplySelectedImages",
+      "Name": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "True",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1171,
+          "Y": 516
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 162,
+          "Height": 26
+        },
+        "X": 1171,
+        "Y": 516,
+        "Width": 162,
+        "Height": 26,
+        "Left": 1171,
+        "Top": 516,
+        "Right": 1333,
+        "Bottom": 542,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": true,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "False",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1182,
+          "Y": 521
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 140,
+          "Height": 16
+        },
+        "X": 1182,
+        "Y": 521,
+        "Width": 140,
+        "Height": 16,
+        "Left": 1182,
+        "Top": 521,
+        "Right": 1322,
+        "Bottom": 537,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "Output.ApplyAllImages",
+      "Name": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E \u0432\u0441\u0435\u043C",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "True",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1341,
+          "Y": 516
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 130,
+          "Height": 26
+        },
+        "X": 1341,
+        "Y": 516,
+        "Width": 130,
+        "Height": 26,
+        "Left": 1341,
+        "Top": 516,
+        "Right": 1471,
+        "Bottom": 542,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": true,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E \u0432\u0441\u0435\u043C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "False",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1352,
+          "Y": 521
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 108,
+          "Height": 16
+        },
+        "X": 1352,
+        "Y": 521,
+        "Width": 108,
+        "Height": 16,
+        "Left": 1352,
+        "Top": 521,
+        "Right": 1460,
+        "Bottom": 537,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0418\u043C\u044F \u0444\u0430\u0439\u043B\u0430:",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "False",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1170,
+          "Y": 471
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 63,
+          "Height": 16
+        },
+        "X": 1170,
+        "Y": 471,
+        "Width": 63,
+        "Height": 16,
+        "Left": 1170,
+        "Top": 471,
+        "Right": 1233,
+        "Bottom": 487,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "Output.Name",
+      "Name": "",
+      "ClassName": "TextBox",
+      "ControlType": "Edit",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "True",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1236,
+          "Y": 468
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 291,
+          "Height": 22
+        },
+        "X": 1236,
+        "Y": 468,
+        "Width": 291,
+        "Height": 22,
+        "Left": 1236,
+        "Top": 468,
+        "Right": 1527,
+        "Bottom": 490,
+        "IsEmpty": false
+      },
+      "Value": "",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": true,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": true,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "Output.PageMode",
+      "Name": "",
+      "ClassName": "ComboBox",
+      "ControlType": "ComboBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "True",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1167,
+          "Y": 490
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 140,
+          "Height": 22
+        },
+        "X": 1167,
+        "Y": 490,
+        "Width": 140,
+        "Height": 22,
+        "Left": 1167,
+        "Top": 490,
+        "Right": 1307,
+        "Bottom": 512,
+        "IsEmpty": false
+      },
+      "Value": "\u003Cunsupported\u003E",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": false,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": true,
+        "Text": false,
+        "RangeValue": false
+      }
+    },
+    {
+      "AutomationId": "Output.Pages",
+      "Name": "",
+      "ClassName": "TextBox",
+      "ControlType": "Edit",
+      "Enabled": "False",
+      "Offscreen": "False",
+      "HasKeyboardFocus": "False",
+      "IsKeyboardFocusable": "False",
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1307,
+          "Y": 490
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 220,
+          "Height": 22
+        },
+        "X": 1307,
+        "Y": 490,
+        "Width": 220,
+        "Height": 22,
+        "Left": 1307,
+        "Top": 490,
+        "Right": 1527,
+        "Bottom": 512,
+        "IsEmpty": false
+      },
+      "Value": "",
+      "Selected": "\u003Cunsupported\u003E",
+      "Patterns": {
+        "Value": true,
+        "Invoke": false,
+        "SelectionItem": false,
+        "ExpandCollapse": false,
+        "Text": true,
+        "RangeValue": false
+      }
+    }
+  ],
+  "WindowBoundsPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 1126,
+      "Y": 462
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 457,
+      "Height": 90
+    },
+    "X": 1126,
+    "Y": 462,
+    "Width": 457,
+    "Height": 90,
+    "Left": 1126,
+    "Top": 462,
+    "Right": 1583,
+    "Bottom": 552,
+    "IsEmpty": false
+  },
+  "ReadOnly": true,
+  "NoValuesOrCommandsChanged": true,
+  "ObservedUtc": "2026-10-28T20:00:03.93091Z"
+}

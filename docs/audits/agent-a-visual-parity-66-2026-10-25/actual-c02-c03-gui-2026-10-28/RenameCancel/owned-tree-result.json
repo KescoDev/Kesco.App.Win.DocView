@@ -1,0 +1,295 @@
+{
+  "SchemaVersion": 1,
+  "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+  "Error": null,
+  "RootPid": 5824,
+  "RootProcessStartedUtc": "2026-10-28T19:59:35.944579Z",
+  "Executable": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\FixtureHost\\bin\\tiff\\Native\\Release\\net10.0-windows\\FixtureHost.exe",
+  "FixtureSha256": "3E249975E16E76B9B5DF7DEF22444C0FFC42C18814146633560205B257944C75",
+  "Arguments": [
+    "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\actual-c02-c03-RenameCancel-7bc8fbccb19944a5b27e798f44b9a5f7\\view",
+    "0",
+    "DiskInitial"
+  ],
+  "TargetKind": "Fixture",
+  "NativeValidation": null,
+  "PrimaryUiBinding": null,
+  "JobAssignedBeforeResume": true,
+  "Resumed": true,
+  "KillOnJobClose": true,
+  "RootNaturalExitObserved": true,
+  "RootExitCode": 0,
+  "TimedOut": false,
+  "CleanupForced": false,
+  "CleanupReason": "None",
+  "NaturalTreeDrainCompleted": true,
+  "FinalJob": {
+    "TotalProcesses": 14,
+    "ActiveProcesses": 0,
+    "TotalTerminatedProcesses": 0,
+    "Pids": [],
+    "ActiveChildrenPids": []
+  },
+  "ObservedJobPids": [
+    3544,
+    3792,
+    4760,
+    5308,
+    5824,
+    10968,
+    12936,
+    12956,
+    13820,
+    13928,
+    13988,
+    17020,
+    18156,
+    18412
+  ],
+  "PidInventoryComplete": true,
+  "Observations": [
+    {
+      "Phase": "AfterResume",
+      "ElapsedMs": 55,
+      "Job": {
+        "TotalProcesses": 1,
+        "ActiveProcesses": 1,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824
+        ],
+        "ActiveChildrenPids": []
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 181,
+      "Job": {
+        "TotalProcesses": 2,
+        "ActiveProcesses": 2,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020
+        ],
+        "ActiveChildrenPids": [
+          17020
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 738,
+      "Job": {
+        "TotalProcesses": 4,
+        "ActiveProcesses": 4,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          18156,
+          12936
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          18156,
+          12936
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 849,
+      "Job": {
+        "TotalProcesses": 4,
+        "ActiveProcesses": 2,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020
+        ],
+        "ActiveChildrenPids": [
+          17020
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 961,
+      "Job": {
+        "TotalProcesses": 6,
+        "ActiveProcesses": 4,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          13928,
+          18412
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          13928,
+          18412
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 1072,
+      "Job": {
+        "TotalProcesses": 6,
+        "ActiveProcesses": 2,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020
+        ],
+        "ActiveChildrenPids": [
+          17020
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 1184,
+      "Job": {
+        "TotalProcesses": 8,
+        "ActiveProcesses": 4,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          5308,
+          12956
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          5308,
+          12956
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 1296,
+      "Job": {
+        "TotalProcesses": 8,
+        "ActiveProcesses": 2,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020
+        ],
+        "ActiveChildrenPids": [
+          17020
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 1407,
+      "Job": {
+        "TotalProcesses": 10,
+        "ActiveProcesses": 4,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          3544,
+          13820
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          3544,
+          13820
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 9751,
+      "Job": {
+        "TotalProcesses": 12,
+        "ActiveProcesses": 6,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          3544,
+          13820,
+          3792,
+          10968
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          3544,
+          13820,
+          3792,
+          10968
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 9863,
+      "Job": {
+        "TotalProcesses": 14,
+        "ActiveProcesses": 6,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824,
+          17020,
+          3544,
+          13820,
+          4760,
+          13988
+        ],
+        "ActiveChildrenPids": [
+          17020,
+          3544,
+          13820,
+          4760,
+          13988
+        ]
+      }
+    },
+    {
+      "Phase": "Running",
+      "ElapsedMs": 9974,
+      "Job": {
+        "TotalProcesses": 14,
+        "ActiveProcesses": 1,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [
+          5824
+        ],
+        "ActiveChildrenPids": []
+      }
+    },
+    {
+      "Phase": "NaturalRootExitDrain",
+      "ElapsedMs": 9979,
+      "Job": {
+        "TotalProcesses": 14,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      }
+    },
+    {
+      "Phase": "BeforeJobClose",
+      "ElapsedMs": 9979,
+      "Job": {
+        "TotalProcesses": 14,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      }
+    }
+  ],
+  "ElapsedMs": 9981,
+  "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+  "FinishedUtc": "2026-10-28T19:59:45.8825339Z"
+}

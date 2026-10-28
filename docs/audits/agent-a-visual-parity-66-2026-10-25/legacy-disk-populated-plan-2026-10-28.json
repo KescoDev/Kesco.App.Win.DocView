@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "SOURCE_ONLY_PLAN_REQUIRES_ROOT_APPROVAL",
+  "purpose": "Genuine populated legacy Disk view: Empty, Single, Multiple own local TIFF files",
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "normalApplicationBaseline": false,
+  "implementationChanged": false,
+  "guiExecuted": false,
+  "sqlExecuted": false,
+  "copiesCreated": false,
+  "input": {
+    "source": "C:/docView_migration/TestScan/DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+    "bytes": 3796,
+    "sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "pages": 3,
+    "futureCopies": "Fresh owned output/input-a/DOCVIEW-TEST-v1-A66-local.tif and input-b/DOCVIEW-TEST-v1-A66-local.tif; same basename, distinct absolute paths; retain for audit",
+    "guard": "Check source and copies before load/after close. Copy bytes only under the fresh owned root; reject unexpected path, absent file, reparse/path escape or hash/size mismatch. Never rename/move/modify the original."
+  },
+  "rightsCorrection": {
+    "requestedEmailFlag": 1,
+    "diskRequiredDownloadFlag": 2,
+    "actualPredicate": "SelectImagesControl.CanAdd checks SendType.Disk -> SendRight.CanDownload. CanEmail is independent and would produce a genuine NoDiskRule rejection.",
+    "proposal": "Explicit CanDownload only for these own local-file visual fixtures. Do not query unsaved-document rights, grant rights, use CanAll, send or download. Root approval required for this correction."
+  },
+  "construction": {
+    "publicEntry": "Create the genuine Disk form with an empty FreeFolder collection first (same auto-Show/Load path as v4). Attach actual editor/selector events and observe initial quiescence. Build the fixed populated FreeFolder collection using AddDocumentAsFile(fi.Name,fi.FullName,CanDownload), then invoke public SelectImagesControl.UpdateDocumentsWithDocumentsCollection on the actual existing selector. This is the original AddFiles population route; no UI or model is replaced.",
+    "realInitialization": "The production private base constructor calls InitializeComponent, installs real controls/events and Show. Its public collection constructor then invokes actual SelectImagesControl.UpdateDocumentsWithDocumentsCollection.",
+    "publicLocalRoute": "UpdateDocuments -> background AddDoc -> dm.Tune (no-op for local non-DB) -> new DocumentModelToSend -> local DocumentModelItemToSend ID0 -> actual permission/file-access validation -> accepted collection/tree -> original selection timer/NotifyOfSelectedImage -> real editor.LoadDocumantModelItemToSend.",
+    "noBypass": "No fake rows, private field injection, constructor/Load replacement, parser stub, alternate bitmap mock, disabled connection patch or direct model assignment."
+  },
+  "localSafety": {
+    "identity": "DocumentModelBase preserves local DocumentID0. DocumentModelItemToSend local constructor uses ID0 and file path. Guard IsFile=true, IsDBDocument=false, own path and item IDs0 on every selected item.",
+    "tune": "DocumentEnvironment.TuneDocumentModel executes database work only if dm.IsDBDocument; local Tune is a no-op.",
+    "fileAccess": "DocumentModelItemToSend.CheckFileAccess uses FileMode.OpenOrCreate/FileAccess.Read/FileShare.None. Fixed copies must already exist before entry; verify hashes rather than interpreting absence as safe.",
+    "editor": "BuildPureImageModel chooses IsFile branch -> new ImageModel(fileName, actual logger, actual document caption). It reads compressed bytes into RAM and preserves native source decode/page models.",
+    "stamps": "SetStampsAndTitleOnImageModel requires dmi.ID>0; local ID0 skips database image/stamp/title lookup. BuildPureImageModelAsDBImage likewise requires positive document/image IDs.",
+    "annotations": "ImageModel TIFF annotations are read from the compressed in-memory bytes using Tiff.ClientOpen; AdaptTiffAnnotations adjusts annotation alpha in memory. No annotation SQL found in this local path.",
+    "docImageSourceOrIsValid": "The inspected legacy local path does not use a DocImageSource or IsValid-named backend. Actual local admission is Error/CheckFileAccess; do not substitute that for an actual DB authorization proof.",
+    "connection": "Retain minimal helper config, full dependency/exe pins, no real document connection assignment, AssertDisconnected before/after init/population/selection/close, and no PrinterList.Load. Existing no Email/Download/catalog/person-search invocation boundaries remain.",
+    "logger": "DocumentImageEditorLogger delegates exceptions to Env.WriteToLog. Keep FirstChance fail-fast; no caught failure may continue into this logger as baseline success.",
+    "pageView": "SendDocumentsFromArchiveDialog removes SavePageView and CanSetStamps from the actual editor settings; retain those flags and do not re-enable them. No page-view persistence route should be introduced."
+  },
+  "asynchronousReadiness": {
+    "events": "Attach public AfterChangeCurrentImageModel/FileOperationFinished before the public populated update. A populated constructor can finish worker work before helper event attachment, so prefer genuine empty ctor/Load followed by public collection update. Initial AfterChange alone is insufficient: thumbnails and setup are later tasks.",
+    "sourceEnd": "DocumentImageEditorControl.LoadImageModelAsync final FileOperationFinished runs after update, thumbnails and SetupAllUIsAfterLoading. Match the event to the approved selected source path and success state.",
+    "queue": "DocViewImageEditor has a real task queue and a separate delayed LastProcess callback. Read-only diagnostics may observe queue empty/canExecute=true and native freeze state after FileOperationFinished, under a bounded deadline. Never clear/replace tasks or force completion to claim readiness.",
+    "publicFacts": [
+      "Actual input and accepted DocumentModelToSend collection counts0/1/2; all local IDs0, expected permission and no rejected items.",
+      "Actual selected parent.FileName/OriginFileName and ImageIdentifierCurrent.FileName equal one approved own path.",
+      "Public ImageModelCurrent is the real working RAM model: Tiff, ImageFailed=false, Count/PagesChosenCount3, unmodified; observe fileBytes hash as read-only evidence if needed, never inject it.",
+      "Public PageModelCurrent and all three source PageNumberInitial indices are recorded, expected0/1/2; no helper render/decode calls used as readiness substitutes.",
+      "Actual tree/root captions, document captions, attachment count/byte statistics and real page/toolbar controls are captured; never overwrite captions to make a reference match.",
+      "Root Inspector real desktop PNG plus UIA/runtime passport, repeated unchanged capture and no overlays/resampling remain mandatory."
+    ],
+    "multiple": "Observe both genuine rows by public SetSelectedNodeOnProcessingDoc/SetSelectedNodeOnImageToSend on actual populated objects, or actual tree UI input. Wait for each corresponding original load completion; do not call editor load directly to bypass the selector.",
+    "deadline": "Keep owned60-second UI and90-second external limits; add a bounded populated-readiness wait. Timeout, premature close or unknown failures are incomplete diagnostics, not PASS."
+  },
+  "sameBasename": {
+    "sourceBehavior": "TheDocIsNew compares local FileName. ImageIdentifier cache identity also uses full original FileName. DocumentName is a caption, not the local identity key.",
+    "requiredObservation": "Two copies with the same basename must be checked for two actual roots/items and distinct full-path identities; capture behavior rather than inferring it from source.",
+    "override": "If binary behavior merges equal captions, record the discrepancy and preserve the explicit R64-C02 identity requirement in WPF. Do not reproduce a name-grouping bug or fabricate two legacy rows."
+  },
+  "formatProbePlan": {
+    "knownType": "System.IO.FileFormatException",
+    "knownHResult": -2146233033,
+    "existingDiskBoundary": "Disk v4 currently fails any such model probe. Populated input needs a separately reviewed exact ownership/frame boundary, not a blanket type/HResult ignore.",
+    "expectedSource": "ImageModel(string,logger,caption) -> TryReadFile -> TryReadTiffJpgPngGifBmp -> ReadWriteDrawExtensions.FindDecoderForTiffAndPlainImageAndSetFormat. Actual WPF decoder probes may throw before normal TIFF fallback.",
+    "proposal": "First controlled diagnostic may fail to capture exact observed stack. Only root-reviewed exact source/binary frames, owned local-file load phase, model assembly identity, own selected paths/hashes and small per-source/per-decoder budget may classify expected fallback. Require eventual real Tiff/3-page/RAM-hash success. Reject DB/PDF/logger/network/actions and all unknown stacks/threads.",
+    "threading": "Decode occurs on original worker tasks, not a helper constructor thread. Do not copy the Archive helper thread-local constructor allowance unchanged. Event/context ownership and exact frame evidence must establish this worker path.",
+    "retained": "The original exception must unwind through its original decoder catch; ThreadException/Unhandled and unrelated exceptions stay fatal. Existing optional accessibility callback boundary stays separately constrained. Serialize multi-thread evidence writes."
+  },
+  "closeAndOwnership": {
+    "beforeClose": "State guards must retain createEmailControl absent and disconnected environment; read-only actual CreateDownloadControl.downloadStarted=false and choosePathStarted=false, empty destination/reason, all local items SendType=None/LogId0/FaxID0/HasBeenPrinted=false. Do not invoke Download/choose-path/Send. Wait for native load completion/queue quiescence before Cancel; bounded deferral only, never clear/replace tasks to claim readiness.",
+    "dispose": "After genuine quiescence close Cancel, dispose the actual owned form/editor so its real Disposed cache-clear path disposes ImageModels/PageModels. Observe IsDisposing and source/copy hashes after disposal; retain the fixture copies.",
+    "sourceLimitations": "DocumentModel creates a FileSystemWatcher for each existing local file; no public disposal API is shown. DocViewImageEditor also owns timers without an explicit public join API. These remain contained by this dedicated helper process and actual process exit; do not claim independent in-app lifetime cleanup.",
+    "readMetadata": "FileSystemWatcher includes LastAccess, so source read metadata can cause notifications without byte changes. Record actual flags and byte hashes separately; do not claim all file metadata is unchanged.",
+    "process": "Only the spawned helper/tree is controlled by the supervisor. Incomplete quiescence/cleanup is a failed diagnostic; force-stop only the owned process at the existing hard deadline."
+  },
+  "approvalAndGaps": [
+    "Approve CanDownload in place of CanEmail for local Disk acceptance before implementation.",
+    "Approve exact worker format-probe observation only after source/stack review; never blanket-ignore decode failures.",
+    "Review native background close/cleanup containment and deadline protocol before populated runtime.",
+    "Root alone runs GUI/Inspector; no SQL/LDAP/Download/Send/printing and no non-owned file/profile writes.",
+    "All populated visual/behavior/physical DPI results remain NOT_RUN; source/binary equivalence remains UNKNOWN."
+  ],
+  "sourcePins": [
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/LegacyDiskFixture.cs",
+      "sha256": "ADD1BAC690DA8ED9509E95D48C4FF0E6CEBE5BCC41ACE22349207BA17B2AE336"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/DocumentsCollection.cs",
+      "sha256": "685ACF9779CBCFEB68CAFD7F8C18DFF3759D44934C4F075BBB944249116A4D9B"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/DocumentModel.cs",
+      "sha256": "FA69E3FE9C08B7E0AC8CA9AD98443BB3EFE815E48A50CCCAACD768CDE1DEB258"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/DocumentModelBase.cs",
+      "sha256": "E18DD53E387B562BCCC9AD3DB1E501068017D1FE603DFECF0910D4034734CB78"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/DocumentModelToSend.cs",
+      "sha256": "AAE42673F43E472A9825263F232EDE1699EFE9A2877E43757502607FAEB959F9"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/DocumentModelItemToSend.cs",
+      "sha256": "7398E2C8AAA2FAF896A5B16E671A85DE65DD73F4EFB8A5DD56879EDBEF159B6F"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Components/ImageIdentifier.cs",
+      "sha256": "5441345EBC09DDABA21F5D8539EC64BB9895612521DC7E2D5F5EB41BA1C920A8"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Controls/SelectImagesControl.cs",
+      "sha256": "E84DA586AD281AE8312DA4D0CB59A110A45FE1EF7F42885DA8AD040DD9D84423"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Dialogs/SendDocumentsFromArchiveDialog.cs",
+      "sha256": "8DF6D65BD267BDEDE283F5ACC7116D3FE107492A5EAC79E46DFF0F360FF4B4A6"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Controls/SendFromArchiveDialogImageEditor.cs",
+      "sha256": "3C617A77CCAC892FFBED30018620B60D494B4D8B79BD4B57CA665BD16C005ED8"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Controls/DocViewImageEditor.cs",
+      "sha256": "DA008BDFD4DD1BB2BE0EC972415CFD94B19F7244AEDFBB2B5DD2F0E74D46BFFC"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.DocumentImageEditor/ImageEditorControlAbstract.cs",
+      "sha256": "F40096BA9298C28DC6BB503317A6F967BCE2258905734501027B3DAE910B2E95"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.DocumentImageEditor/DocumentImageEditorControl.cs",
+      "sha256": "CB8955652C2158CA6EF2FE3CCE7731F0577C23E52D8EE958D5473ACE0ECBEF42"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.DocumentImageEditor/Models/ImageModel.cs",
+      "sha256": "3AB702F894A4CCB87C83E4461D26286D08D40341802E6F42F72F21FEAF390C0C"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.DocumentImageEditor/Models/PageModel.cs",
+      "sha256": "178A0B5F835EF55278A729F3DA26250FD8F53BB9674AE89C13A1AA0088D45FF8"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.DocumentImageEditor/Tools/ReadWriteDrawExtensions.cs",
+      "sha256": "5C32A08D55B42923A5AE956FF8D5226865FB4BB086B4F688CE8D5711B508636D"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Data/DALC/Documents/SendRightsHolder.cs",
+      "sha256": "9F9A1ADB4079196E3116BBE09386BBD4D32859262EF57A4AAEAD21B5A95E9AD8"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/DocumentEnvironment.cs",
+      "sha256": "8226EEA4C117EE4D552C5C930961CC9D3E83ADA183FB5213F092583A2447A84A"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Controls/CreateDownloadControl.cs",
+      "sha256": "72F1A01B69E28F2FC610D5A86795AD6497D4649DFEE202D9B8F5169FAD280708"
+    },
+    {
+      "path": "C:/Dev/StandRecovery-2026-10-25/legacy-reference/Kesco.Lib.Win.Document/Classes/DocumentImageEditorLogger.cs",
+      "sha256": "0D5D3BD7C19ED9B6169AFF19760FFDB219E67A4552388B650B63C3DDB4A4F04F"
+    }
+  ]
+}

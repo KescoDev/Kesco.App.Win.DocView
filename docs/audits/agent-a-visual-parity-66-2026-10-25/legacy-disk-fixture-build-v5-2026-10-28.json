@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_TRACE_FIRST_NOT_EXECUTED_PENDING_MEDIUM_REVIEW",
+  "purpose": "Genuine legacy Disk Empty/Single/Multiple owned TIFF inputs",
+  "normalApplicationBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "buildDirectory": "C:/Dev/StandRecovery-2026-10-27/a66-legacy-disk-fixture-v5-e896a6f4eab74a68817602ea78c422d0",
+  "compileExitCode": 0,
+  "compiler": "C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe",
+  "platform": "x86 winexe",
+  "startup": ".NETFramework4.7.2; exact original embedded manifest",
+  "allowedStates": [
+    "Empty",
+    "Single",
+    "Multiple"
+  ],
+  "stateVariable": "DOCVIEW_QA_DISK_STATE",
+  "input": {
+    "original": "C:/docView_migration/TestScan/DOCVIEW-TEST-v1-A65-342b26bacc114d878c5e041cab372449.tif",
+    "bytes": 3796,
+    "sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "freshCopies": "owned output/input-a and input-b/DOCVIEW-TEST-v1-A66-local.tif; same basename, distinct paths; retained",
+    "originalPassedToLegacy": false
+  },
+  "construction": "Original empty Disk public ctor autoShow+Load, attach genuine editor FileOperationFinished, observe initial queue/timer idle, public FreeFolder.AddDocumentAsFile(fi.Name,ownPath,CanDownload2), actual selector.UpdateDocumentsWithDocumentsCollection. No model/row injection or original source change.",
+  "rights": "Explicit CanDownload2 for fixed own local files; genuine Disk acceptance rejects CanEmail1. No permission provider, CanAll, grant or send/download action.",
+  "codecPolicy": {
+    "name": "TRACE_AND_FAIL_FIRST",
+    "allowedCodecExceptions": 0,
+    "actualStackCollected": false,
+    "firstControlledRunMayExit78": true,
+    "purpose": "Capture actual async decode stack and read-only owned current context before any allowance; legacy logger/catch continuation is not reached.",
+    "candidate": "FileFormatException/HResult-2146233033; current context must be own local DocumentID0/itemID0 and expected path/hash. No allowance is implemented by this source; TIFF/unknown frames stay fatal.",
+    "nextStep": "Root Medium review, one owned diagnostic run, exact trace review, then a separately pinned narrow JPEG/GIF/PNG/BMP-only observation if proven. Do not copy Archive constructor thread-local allowance to timer-created workers."
+  },
+  "guards": [
+    "Original EXE/dependency inventory/config/manifest hashes and process-local fresh HKCU override through process exit retained.",
+    "IsConnectedDocs=false; no createEmailControl; actual downloadStarted/choosePathStarted=false; destination/reason empty; no printer enumeration.",
+    "Actual accepted local documents have CanDownload2, document/item IDs0, source own full paths, SendType.None/LogId0/FaxID0/unprinted.",
+    "Actual FileOperationFinished(success,approved path), real working model Tiff/count3/unmodified, raw RAM hash, page source indices0/1/2 and current page required.",
+    "Native taskQueue empty/canExecute=true/isFreezing=false and selector timer disabled are observed read-only; no task clearing, private setters or forced completion.",
+    "Multiple requires two real roots and distinct full FileName identities; second public selector action loads the second real document. R64-C02 identity requirement is not replaced by a legacy name merge.",
+    "Source/copy hashes before and after; a ten-second bounded populated close drain under existing60/90-second limits; actual form disposal must dispose observed image models.",
+    "Native timers/watchers are process-contained until own process exit; independent legacy in-app lifetime cleanup is not proven."
+  ],
+  "readiness": "POPULATED_READY is required for populated acceptance. REAL_CTOR_AND_LOAD_COMPLETED_BEFORE_MESSAGE_LOOP alone is insufficient.",
+  "sourcePlan": "legacy-disk-populated-plan-2026-10-28.json",
+  "pins": [
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/LegacyDiskFixture.cs",
+      "sha256": "E146B270E686A8BE4D571DDFD9263CD3D76C00D7AF067E4DB7AF1F70DC61FF06"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/Run-LegacyDiskFixture.ps1",
+      "sha256": "882DB01D183D8841305D376E449009561D33F874210AE847C8274790DC34B9B8"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/legacy-dependencies.sha256",
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/original-embedded.manifest",
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "docs/audits/agent-a-visual-parity-66-2026-10-25/legacy-disk-fixture/README.md",
+      "sha256": "7B4504009A82A6721C4D7DF26B8E05F5F56FD3C3334987A64D7C503C2DCE6E72"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v5-e896a6f4eab74a68817602ea78c422d0\\LegacyDiskFixture.exe",
+      "sha256": "D557A211B471EBFED12B76F9C51F6C7A2A563F2841AB22061A69B1843F21266F"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v5-e896a6f4eab74a68817602ea78c422d0\\LegacyDiskFixture.exe.config",
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    }
+  ],
+  "execution": {
+    "gui": false,
+    "legacyAssemblyRuntime": false,
+    "sql": false,
+    "copiesCreated": false,
+    "originalSourceOrBinaryChanged": false,
+    "productChanged": false,
+    "wpfHelpersChanged": false,
+    "runtimePass": false
+  },
+  "rootHandoff": "Exact Medium source review before root-controlled supervisor execution. First populated run is trace-first, may intentionally fail78, and is not a visual PASS."
+}

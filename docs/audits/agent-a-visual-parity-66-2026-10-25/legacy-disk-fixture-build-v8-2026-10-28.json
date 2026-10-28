@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-28",
+  "status": "COMPILE_ONLY_V8_MISSING_PROPERTY_CENSUS_DIAGNOSTIC_PENDING_ROOT_RUN",
+  "buildDirectory": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v8-b07b07824d4043819a5b35c1fe7e0b50",
+  "compileExitCode": 0,
+  "purpose": "Record fixed safe owner.GetType.FullName and requested property immediately before existing MissingMemberException; census/codec/rights/source guards unchanged",
+  "predecessor": "legacy-disk-fixture-build-v7-2026-10-28.json",
+  "normalApplicationBaseline": false,
+  "sourceBinaryEquivalence": "UNKNOWN",
+  "pins": [
+    {
+      "path": "C:\\Dev\\DocView\\docs\\audits\\agent-a-visual-parity-66-2026-10-25\\legacy-disk-fixture\\LegacyDiskFixture.cs",
+      "bytes": 44330,
+      "sha256": "4DF9A7E093962D4EE10835F16CAB4E9FA329FAB8A35A34E79BB8E55DA103FA95"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v8-b07b07824d4043819a5b35c1fe7e0b50\\LegacyDiskFixture.exe",
+      "bytes": 53248,
+      "sha256": "0E330C90D10D3D5960123179725D8C55D2EFDF46E6FAB9365E329D6764575EA8"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v8-b07b07824d4043819a5b35c1fe7e0b50\\LegacyDiskFixture.exe.config",
+      "bytes": 119,
+      "sha256": "8DA1911D3F4F6D2E035B117897C496ABB47372EED545830FAD2E21CE3FCAE1EE"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v8-b07b07824d4043819a5b35c1fe7e0b50\\original-embedded.manifest",
+      "bytes": 3953,
+      "sha256": "64AFE0E34CA7746B8F2B954779DAFCA0CC3DDE79F7466C3C7BDF6E55FABD9FB9"
+    },
+    {
+      "path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-disk-fixture-v8-b07b07824d4043819a5b35c1fe7e0b50\\legacy-dependencies.sha256",
+      "bytes": 4088,
+      "sha256": "3BB4CB9AC2EDD9590339B27BFE8C1E15E5552808BC0801C15781CED1E565C770"
+    }
+  ],
+  "executedByAgent": false,
+  "gui": false,
+  "sql": false
+}

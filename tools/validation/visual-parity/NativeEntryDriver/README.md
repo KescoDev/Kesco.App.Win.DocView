@@ -61,6 +61,7 @@ collapsed by UIA RuntimeId, and live candidates by runtime equality.
 | Cancel | Save.Native.Archive.Window | Save.Native.Archive.Cancel Invoke |
 | SelectArchiveOne | Save.Native.Archive.Window | Only source-caption archive1/OTR-AGENT-W-DEV, then chooser-only Save.Native.Archive.Accept |
 | Cancel | Save.New.Window | Save.New.Cancel Invoke |
+| Cancel | Settings.News.Window | Settings.News.Close Invoke; normal close only, no ShowNews configuration change |
 | Cancel | ArchiveOutput.Window / B15.Compose | Exact-root native Escape pair |
 
 Open the actual top menu, inspect its visible items, then invoke the desired entry.
@@ -99,6 +100,33 @@ it never redirects input automatically. Result is
 `PUBLIC_UI_DISPATCHED_REQUIRES_FRESH_INSPECTION`, not behavioral PASS. EWS missing
 returns code3/`BLOCKED_NATIVE_EWS_UNCONFIGURED` without invocation or invented config.
 Failure/partial returns code2. Root validates the resulting ordinary forms.
+
+Startup News is an explicitly known owned child: Inspect/ActivateOwned retain all
+created-PID/Main native Owner-chain/SID/start/image/bundle/foreground/held guards.
+Cancel requires the exact observed Settings.News.Close Button. Its source handler
+in StartupNewsWindow calls Close; the owned OnClosing path cancels the pending read
+and disposes its browser. It does not save settings or alter the database ShowNews
+preference. No generic settings window or Close route is enabled. After close,
+root freshly inspects the actual owned Main before the next menu action; dispatch
+alone does not prove close/drain or turn the previous timed-out attempt into PASS.
+
+Final narrow News exception: **only** Inspect/Cancel of Settings.News.Window may
+run while foreground is its exact created-PID DocView.MainWindow. Both native
+handles/UIA root IDs, start/image/bundle/SID/session and every same-PID native Owner
+hop to Main remain required. News must expose an actually nonmodal Window pattern;
+own Main must be visible/enabled. No foreign PID/foreground/auth/modal window is
+allowed. For this exact case alone UIA focus may be inside the own Main (same PID),
+with the same modal/security refusal checks; name/Apply/other child guards remain
+strict. Cancel still invokes only the unique observed Settings.News.Close Button,
+never keyboard/mouse, values, settings or a focus-policy API.
+
+Startup News snapshots are **always metadata-only**, regardless of foreground,
+with `PhysicalCaptureStatus: NOT_CAPTURED_STARTUP_NEWS_METADATA_ONLY` and no PNG.
+News is not an A66 visual pilot, so Main/covered pixels can never be mislabeled as
+a News capture or news visual PASS. The physical capture path for every other
+root retains its original strict exact-foreground checks unchanged. Root waits
+for actual News drain and freshly inspects each own Main menu/entry level before
+the next automated action; prior no-input/timed-out cases remain incomplete.
 
 External deadline28s, internal22s, UIA timeouts2s. Wrapper kills only its newly
 created driver tree; native app lifetime remains with OwnedFixtureRunner. Main

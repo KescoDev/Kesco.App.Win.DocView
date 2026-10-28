@@ -11,7 +11,7 @@ internal static class Program
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static readonly List<object> Events = [];
-    private static readonly string[] Roots = ["DocView.MainWindow", "Found.Window", "Save.Native.Archive.Window", "Save.New.Window", "ArchiveOutput.Window", "B15.Compose"];
+    private static readonly string[] Roots = ["DocView.MainWindow", "Found.Window", "Save.Native.Archive.Window", "Save.New.Window", "ArchiveOutput.Window", "B15.Compose", "Settings.News.Window"];
     private static Request request = null!;
     private static JsonElement owner;
     private static NativeMainPolicy.Validation validation = null!;
@@ -155,9 +155,27 @@ internal static class Program
         if (Clock.Elapsed > TimeSpan.FromSeconds(22)) throw new TimeoutException("Internal driver budget exhausted.");
         RequireNativePid(Hwnd); RequireNativePid(new IntPtr(request.MainWindowHandle));
         if (process.HasExited || process.StartTime.ToUniversalTime() != owner.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime()
-            || GetForegroundWindow() != Hwnd || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _)
+            || (GetForegroundWindow() != Hwnd && !NewsBehindExactOwnMain()) || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _)
             || !GetWindowRect(Hwnd, out var r) || r.Right <= r.Left || r.Bottom <= r.Top) throw new InvalidOperationException("Owned enabled foreground/desktop/identity unavailable; no auth/security bypass.");
         return Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
+    }
+    private static bool NewsBehindExactOwnMain()
+    {
+        // Sole background exception: read/normal Close of this known nonmodal owned News child.
+        // It never admits another PID/foreground, other dialogs or keyboard/mouse/value commands.
+        if (request.ExpectedRootAutomationId != "Settings.News.Window" || request.Command is not ("Inspect" or "Cancel") || root is null || main is null
+            || GetForegroundWindow() != new IntPtr(request.MainWindowHandle) || !IsWindowVisible(new IntPtr(request.MainWindowHandle)) || !IsWindowEnabled(new IntPtr(request.MainWindowHandle))) return false;
+        RequireNativePid(Hwnd); RequireNativePid(new IntPtr(request.MainWindowHandle));
+        if (root.AutomationId != "Settings.News.Window" || root.Properties.ProcessId.Value != process.Id || main.AutomationId != "DocView.MainWindow"
+            || main.Properties.ProcessId.Value != process.Id || !root.Patterns.Window.IsSupported || root.Patterns.Window.Pattern.IsModal.Value) return false;
+        IntPtr current = Hwnd;
+        for (int i = 0; i < 16 && current != IntPtr.Zero; i++, current = GetWindow(current, 4))
+        {
+            GetWindowThreadProcessId(current, out uint pid);
+            if (pid != process.Id) return false;
+            if (current == new IntPtr(request.MainWindowHandle)) return true;
+        }
+        return false;
     }
     private static Rectangle ObserveForCaptionActivation()
     {
@@ -174,9 +192,14 @@ internal static class Program
         RequireClearInput(phase); RequireNoOtherMain();
         if (Observe() != initialBounds || root.AutomationId != request.ExpectedRootAutomationId || root.Properties.ProcessId.Value != process.Id) throw new InvalidOperationException("Owned root/bounds changed before operation.");
         var focus = automation.FocusedElement();
-        if (focus is not null && !Within(focus, root)) throw new InvalidOperationException("Focus outside exact known root.");
+        bool newsBehindMain = NewsBehindExactOwnMain();
+        if (newsBehindMain && focus is not null && focus.Properties.ProcessId.Value != process.Id) throw new InvalidOperationException("Foreign PID focus cannot use the own-Main News exception.");
+        bool newsMainFocus = newsBehindMain && focus is not null && focus.Properties.ProcessId.Value == process.Id && Within(focus, main);
+        if (focus is not null && !Within(focus, root) && !newsMainFocus) throw new InvalidOperationException("Focus outside exact known root.");
         if (root.FindAllDescendants().Any(e => !e.IsOffscreen && (e.ClassName.Contains("ContentDialog", StringComparison.OrdinalIgnoreCase) || e.ClassName is "#32770" or "TaskDialog")))
             throw new InvalidOperationException("Unexpected modal/auth/security/picker UI; no interaction.");
+        if (newsBehindMain && main.FindAllDescendants().Any(e => !e.IsOffscreen && (e.ClassName.Contains("ContentDialog", StringComparison.OrdinalIgnoreCase) || e.ClassName is "#32770" or "TaskDialog")))
+            throw new InvalidOperationException("Unexpected modal/auth/security/picker in own Main prevents News closure.");
     }
     private static bool Within(AutomationElement e, AutomationElement ancestor)
     {
@@ -202,6 +225,7 @@ internal static class Program
             "Found.Window" => ("Found.Close", ["Button"], false, false),
             "Save.Native.Archive.Window" => ("Save.Native.Archive.Cancel", ["Button"], false, false),
             "Save.New.Window" => ("Save.New.Cancel", ["Button"], false, false),
+            "Settings.News.Window" => ("Settings.News.Close", ["Button"], false, false),
             "ArchiveOutput.Window" or "B15.Compose" => ("", [], false, true),
             _ => throw new ArgumentException("No cancel route for this root.")
         };
@@ -308,6 +332,16 @@ internal static class Program
         // Collapse duplicated UIA paths by actual runtime equality for a reusable one-control observation.
         var unique = nodes.GroupBy(e => string.Join("/", e.FrameworkAutomationElement.RuntimeId)).Select(group => group.First()).ToArray();
         var focus = automation.FocusedElement();
+        if (root.AutomationId == "Settings.News.Window")
+        {
+            bool newsBehindMain = NewsBehindExactOwnMain();
+            object? newsFocus = focus is not null && focus.Properties.ProcessId.Value == process.Id &&
+                (Within(focus, root) || newsBehindMain && Within(focus, main)) ? Fact(focus) : null;
+            Write(phase + ".json", new { Pid = process.Id, ProcessStartedUtc = process.StartTime.ToUniversalTime(), request.MainWindowHandle, WindowHandle = request.WindowHandle,
+                Root = Fact(root), Focus = newsFocus, Nodes = unique.Select(Fact).ToArray(), PhysicalCaptureStatus = "NOT_CAPTURED_STARTUP_NEWS_METADATA_ONLY",
+                NewsBehindExactOwnMain = newsBehindMain, NoNewsVisualAcceptanceClaim = true, ObservedUtc = DateTime.UtcNow });
+            return; // News is not an A66 visual pilot. Never capture potentially obscured News pixels, under any foreground.
+        }
         Write(phase + ".json", new { Pid = process.Id, ProcessStartedUtc = process.StartTime.ToUniversalTime(), request.MainWindowHandle, WindowHandle = request.WindowHandle,
             Root = Fact(root), Focus = focus is not null && Within(focus, root) ? Fact(focus) : null, Nodes = unique.Select(Fact).ToArray(), ObservedUtc = DateTime.UtcNow });
         if (Observe() != initialBounds) throw new InvalidOperationException("Target changed before capture.");
