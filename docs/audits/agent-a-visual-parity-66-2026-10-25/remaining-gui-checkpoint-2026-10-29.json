@@ -1,6 +1,6 @@
 {
   "SchemaVersion": 1,
-  "AsOf": "2026-10-29T17:22:34.6945183+03:00",
+  "AsOf": "2026-10-29T17:33:48.1707674+03:00",
   "Task": "A66",
   "Scope": "Actual WPF views in explicitly declared SoftwareOnly diagnostic fixture; not ordinary application/legacy/150 acceptance",
   "FullA66Complete": false,
@@ -139,8 +139,8 @@
     "Physical150 complete matrix",
     "Ordinary Main/default renderer acceptance",
     "Real legacy Email/EWS baseline",
-    "Same-instance narrow-to-wide restore and full toolbar overflow keyboard behavior",
-    "Rename EnterAccept/Escape extra native popup classification; model/name/focus correct, full GUI verdict open"
+    "Rename EnterAccept/Escape extra native popup classification; model/name/focus correct, full GUI verdict open",
+    "Complete toolbar overflow keyboard behavior"
   ],
   "PageIntent": {
     "Raw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-results-ff8301b5b1f34669b7de3f38cdc9ac07.json",
@@ -191,5 +191,31 @@
     "Repeated133Tests": false,
     "NoFullVisualPass": true,
     "DriverBuildErrors": 0
+  },
+  "SameInstanceResize": {
+    "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\same-window-resize29-b1a09786e06b4f6ab94ec95a53a73109",
+    "Sequence": [
+      "minimum",
+      "wide",
+      "minimum"
+    ],
+    "SamePid": 17852,
+    "InitialClient": "284x261",
+    "WideClient": "1920x1009",
+    "FinalClient": "284x261",
+    "WideThumbnailWidth": 150,
+    "MinimumThumbnailWidth": 50,
+    "PreferredWidthPreserved": 150,
+    "WideHeaderHorizontalScrollbar": "Collapsed",
+    "MinimumHeaderHorizontalScrollbar": "Visible",
+    "FinalPageViewport": "25x75",
+    "ActualPageCount": 1000,
+    "ActualPageNumber": 1,
+    "CurrentNativeFrameMatches": true,
+    "NaturalExitCode": 0,
+    "CleanupForced": false,
+    "FinalActiveProcesses": 0,
+    "Physical150Acceptance": false,
+    "SourceProfile": "Native/cacheOFF; explicitly declared process-local SoftwareOnly diagnostic"
   }
 }

@@ -12,7 +12,7 @@ internal static partial class Program
 {
     // Exact shown product visual tree only. No private fields, UIA input, measurement,
     // layout forcing, handle creation, metadata demand or editor command is performed.
-    private static void WritePublicVisualGeometry(Window window, string path, object modelFacts)
+    private static void WritePublicVisualGeometry(Window window, string path, object modelFacts, bool beforeReadiness = true)
     {
         var wanted = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -41,8 +41,10 @@ internal static partial class Program
             Status = "NOT_READY_PUBLIC_LAYOUT_OBSERVATION", ReadyChecksPassed = false, BehaviorAcceptance = false, VisualAcceptance = false,
             Pid = Environment.ProcessId, WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ObservedUtc = DateTimeOffset.UtcNow,
             RootAutomationId = AutomationProperties.GetAutomationId(window), NormalApplicationComposition = false, LegacyBaseline = false,
-            ActualProductVisualTree = true, PublicGettersOnly = true, BeforeExistingStrongReadinessAwait = true,
-            Scope = "One admitted PageCount1000 scene after existing ContextIdle and one ApplicationIdle callback. No ready/deadline changes; geometry is evidence, not a diagnosis or PASS.",
+            ActualProductVisualTree = true, PublicGettersOnly = true, BeforeExistingStrongReadinessAwait = beforeReadiness,
+            Scope = beforeReadiness
+                ? "One admitted PageCount1000 scene before strong readiness. No ready/deadline changes; geometry is evidence, not PASS."
+                : "Fixed diagnostic resize after initial strong readiness and dispatcher idle; current geometry/model getters only. No fresh readiness or behavioral/visual acceptance claim.",
             Model = modelFacts,
             MatchedIds = selected.Select(element => AutomationProperties.GetAutomationId(element)).ToArray(),
             Nodes = ordered.Select(element => new

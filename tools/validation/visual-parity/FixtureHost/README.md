@@ -188,3 +188,11 @@ not a measured layout defect. ready/closed include effect counters, current
 model state, source pins and owned release facts. This is a product-view QA
 fixture; ordinary native save behavior, actual legacy settings and visual
 parity require separate root evidence. Existing modes retain their behavior.
+
+The optional `DOCVIEW_QA_OUTPUT_RESIZE=1` protocol accepts only fresh
+`resize-wide.request` / `resize-minimum.request` in this instance's private output.
+It maximizes this same product Window or returns it to its declared MinWidth/MinHeight,
+then awaits bounded dispatcher idle and writes getter-only `resize-*.json` geometry.
+It performs no editor commands, input, DPI changes or arbitrary dimensions.
+These observations occur after initial readiness and do not claim fresh behavioral
+or visual acceptance. Resize/report failure still runs mandatory owned cleanup.

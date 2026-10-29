@@ -106,8 +106,37 @@ internal static partial class Program
                 RuntimeControls = RuntimeControlFacts(window, includeUnidentifiedText: true) }, new JsonSerializerOptions { WriteIndented = true }));
             // Owned fixture lifetime; close-file is a test protocol, never a substitute for user keyboard acceptance.
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-            try { while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request"))) await Task.Delay(50, limit.Token); } catch (OperationCanceledException) { }
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? observationFailure = null;
+            try
+            {
+                while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request")))
+                {
+                    if (outputFixture is not null && Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_RESIZE") == "1")
+                    {
+                        foreach (string resize in new[] { "wide", "minimum" })
+                        {
+                            string receipt = Path.Combine(output, "resize-" + resize + ".json");
+                            if (!File.Exists(Path.Combine(output, "resize-" + resize + ".request")) || File.Exists(receipt)) continue;
+                            limit.Token.ThrowIfCancellationRequested();
+                            if (resize == "wide") window.WindowState = WindowState.Maximized;
+                            else
+                            {
+                                window.WindowState = WindowState.Normal;
+                                window.Width = window.MinWidth; window.Height = window.MinHeight;
+                            }
+                            await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle, limit.Token);
+                            await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle, limit.Token);
+                            limit.Token.ThrowIfCancellationRequested();
+                            WritePublicVisualGeometry(window, receipt, new { FixedDiagnosticResize = resize,
+                                ActualProductView = true, PhysicalDpiSimulation = false, NormalApplicationComposition = false,
+                                OutputFixture = outputFixture.Facts() }, beforeReadiness: false);
+                        }
+                    }
+                    await Task.Delay(50, limit.Token);
+                }
+            }
+            catch (OperationCanceledException) when (limit.IsCancellationRequested) { }
+            catch (Exception error) { observationFailure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error); }
             try
             {
                 if (archiveFixture is not null)
@@ -140,7 +169,11 @@ internal static partial class Program
                         OutputFixture = outputFixture.Facts() }, new JsonSerializerOptions { WriteIndented = true });
                 }
             }
-            catch (Exception error) { observationFailure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error); }
+            catch (Exception error)
+            {
+                observationFailure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(observationFailure is null
+                    ? error : new AggregateException("Diagnostic resize and preclose observation failed.", observationFailure.SourceException, error));
+            }
             finally
             {
                 try
