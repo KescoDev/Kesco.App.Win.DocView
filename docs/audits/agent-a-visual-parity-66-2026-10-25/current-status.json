@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-29T17:22:34.7194103+03:00",
+  "asOf": "2026-10-29T17:40:35.6937031+03:00",
   "task": "A66",
   "status": "PRODUCT_FIXES_SUBMITTED_FULL_GUI_ACCEPTANCE_OPEN",
   "branch": "codex/docview-rewrite",
@@ -25,7 +25,7 @@
       "receipt": "r66-c01-person-publication-2026-10-28.json",
       "productAssemblySha256": "B27A19E0FD15CC2898B3A36F07453B83206E269993131B3BA480831B4CA1E1A1",
       "helperAssemblySha256": "E7B33D4B8C1801CFDA7AE54422D8931D43E346E7208A047C9498CB1D1578E540",
-      "shownChooserGui": "PASS_SCOPED: actual Person1 child Apply/Cancel and focused-button Enter variants, IDs/remember/focus verified, no SQL/native writes; remaining-gui-checkpoint-2026-10-29.json",
+      "shownChooserGui": "PASS_SCOPED: shown Person1 Apply/Cancel and focused-button Enter, IDs/remember/focus. Tab/ShiftTab stay inside actual child; Escape leaves child open as source defines. Legacy keyboard parity OPEN. remaining-gui-checkpoint-2026-10-29.json",
       "commit": "212e37d462e770edd39cda737660f72d72ff0451"
     },
     "C02": {
@@ -34,7 +34,7 @@
       "tests": "8/8 shared C02/C03 interaction suite",
       "loadedCoreSha256": "3E6FE8E6972B7985A4F16B95E864D7A0E89465E65D2430C2C7009434C95C0F38",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c02-c03-test-pins.json",
-      "actualPageThumbnailMenuGui": "PASS_SCOPED: real menus; actual Apply selected/all graph scopes and Span2-3 intent+unchangedneighbor confirmed. List mode physical hit guard BLOCKED; no full visual acceptance. remaining-gui-checkpoint-2026-10-29.json",
+      "actualPageThumbnailMenuGui": "PASS_SCOPED: real menus; actual Apply selected/all graph scopes; Span2-3 and List2,3 intent+unchangedneighbor confirmed; zero publication/SQL. remaining-gui-checkpoint-2026-10-29.json",
       "commit": "212e37d462e770edd39cda737660f72d72ff0451"
     },
     "C03": {
@@ -47,7 +47,7 @@
     },
     "C04": {
       "status": "SOURCE_HEADLESS_AND_SOFTWARE_FIXTURE_NUMERAL1_PASS_FULL_DPI_MATRIX_OPEN",
-      "observation": "Actual Native SoftwareOnly page119/1000 typed+Enter with correct active native frame; current minimum300 and wide strongready/captured at windowDPI96. Physical150/fullmatrix/overflowkeyboard OPEN.",
+      "observation": "Native SoftwareOnly119/1000 typed+Enter matching activeframe; minimum300/wide capture and same-instance minimum→wide→minimum verified at windowDPI96, preferredthumb150 restored. Physical150/fullmatrix/overflowkeyboard OPEN.",
       "required": "1/119/1000 at100/150, ordinary/minimum/wide, Enter and toolbar overflow",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
       "headlessPhysicalDpiAcceptance": false,

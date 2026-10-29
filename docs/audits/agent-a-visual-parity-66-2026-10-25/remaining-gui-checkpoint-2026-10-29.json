@@ -182,7 +182,24 @@
       }
     ],
     "Span23": "Actual source popup choice, collapsed selection and Output.Pages 2-3 observed; graph/neighbor unchanged",
-    "List23": "BLOCKED physical hit guard before choice; no behavioral PASS"
+    "List23": "PASS_SCOPED: actual thumbnail-menu source popup selection and collapsed combo observed; first row mode2/Pages2,3; graph, neighbor, identity unchanged; zero publication/SQL",
+    "ListFollowup": {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-ThumbnailMenuList23-eb40ff924bb640b78e41daccf38a5e86",
+      "NaturalExitZero": true,
+      "Sha256": "40428A0511C6B267C2AD03E6C39CBE4140372CE31984F6E72DFFFF3A9E2D2D5A",
+      "SourceOnlyCounters": {
+        "Forbidden": 0,
+        "Archive": 0,
+        "Seal": 0,
+        "Prepare": 0,
+        "Save": 0,
+        "Sql": 0,
+        "Mail": 0,
+        "Published": 0
+      },
+      "GraphAssertions": "MATCHED_REQUIRES_ROOT_REVIEW",
+      "Raw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-results-43f59652723f4708b58dcfdeb6dd8674.json"
+    }
   },
   "Validation": {
     "NativeFixtureBuildErrors": 0,
@@ -217,5 +234,23 @@
     "FinalActiveProcesses": 0,
     "Physical150Acceptance": false,
     "SourceProfile": "Native/cacheOFF; explicitly declared process-local SoftwareOnly diagnostic"
+  },
+  "ChooserKeyboard": {
+    "NaturalExitZero": true,
+    "Forbidden": 0,
+    "Raw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-tab-results.json",
+    "ParentFocus": "Save.New.PersonInput",
+    "EscapeBehavior": "Actual child remains open, consistent with source having no Escape handler; no assumed cancel",
+    "FinalPersons": [],
+    "Native": 0,
+    "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-tab-Cancel-3edb1113305545a59cff783f7db0a54b",
+    "Observations": [
+      null,
+      null,
+      null
+    ],
+    "LegacyKeyboardParity": false,
+    "Sql": 0,
+    "RememberCalls": 0
   }
 }

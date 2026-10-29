@@ -539,7 +539,20 @@ internal static partial class Program
         var pointRoot = PageChoiceInput ? new IntPtr(owner.ChoicePopupWindowHandle) : ParameterInput ? new IntPtr(owner.ParameterSubmenuWindowHandle) : Hwnd;
         var hit = WindowFromPoint(point); GetWindowThreadProcessId(hit, out uint pid);
         if (pid != owner.Pid || hit != pointRoot && !IsChild(pointRoot, hit)) throw new InvalidOperationException("Physical point is obscured or outside root-owned child HWND.");
-        if (!Within(automation.FromPoint(new Point(point.X, point.Y)), expected)) throw new InvalidOperationException("Physical hit does not resolve to the exact allowed control or its descendant.");
+        var pointElement = automation.FromPoint(new Point(point.X, point.Y));
+        // This WPF popup's ControlView parent walk can skip the ListBoxItem peer.
+        // Accept only equality with its one freshly enumerated, source-verified Text child.
+        bool exactChoiceTextHit = PageChoiceInput && pointElement.Properties.ProcessId.ValueOrDefault == owner.Pid
+            && VerifyPageChoicePopup().Any(item => item.Equals(expected))
+            && expected.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Text)) is { Length: 1 } choiceText
+            && choiceText[0].Equals(pointElement);
+        if (!Within(pointElement, expected) && !exactChoiceTextHit)
+        {
+            Write("owned-point-mismatch.json", new { ReadOnly = true, InputAuthorized = false,
+                owner.Pid, NativePointWindow = hit.ToInt64(), PointX = point.X, PointY = point.Y,
+                Expected = Fact(expected), ActualOwnedHit = pointElement.Properties.ProcessId.ValueOrDefault == owner.Pid ? Fact(pointElement) : null });
+            throw new InvalidOperationException("Physical hit does not resolve to the exact allowed control or its descendant.");
+        }
     }
     private static void RequireFocus()
     {
