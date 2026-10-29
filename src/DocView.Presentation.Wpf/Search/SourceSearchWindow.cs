@@ -194,7 +194,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var button = new Button { Content = caption, Height = 23 }; DesktopLanguagePresentation.Mark(button, System.Windows.Controls.Button.ContentProperty);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += async (_, _) => { if (!closing && !childOpen) await action(); };
-        return button;
+        return LegacySearchVisuals.SearchAction(button);
     }
     private void Changed(object? sender, PropertyChangedEventArgs args) => Render();
     /// <summary>Rebuilds bounded row models only on a changed draft; virtualized controls realize visible rows lazily.</summary>

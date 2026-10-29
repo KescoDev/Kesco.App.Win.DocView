@@ -16,6 +16,40 @@ internal static class LegacySearchVisuals
 {
     private static readonly DependencyProperty HighContrastProperty = DependencyProperty.RegisterAttached(
         "HighContrast", typeof(bool), typeof(LegacySearchVisuals), new FrameworkPropertyMetadata(false));
+    /// <summary>Replaces only Search action chrome; the Button retains its layout, content, input and accessibility.</summary>
+    internal static Button SearchAction(Button button)
+    {
+        if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy || SystemParameters.HighContrast) return button;
+        var style = new Style(typeof(Button), button.Style ?? System.Windows.Application.Current.TryFindResource(typeof(Button)) as Style);
+        var root = new FrameworkElementFactory(typeof(Grid));
+        var chrome = new FrameworkElementFactory(typeof(LegacySearchButtonChrome));
+        chrome.SetValue(UIElement.IsHitTestVisibleProperty, false);
+        // The transparent themed corners composite over the actual Search parent
+        // surface, not WPF's unrelated Button.Background interior color.
+        chrome.SetValue(LegacySearchButtonChrome.SurfaceProperty, InterfaceBrushes.Control);
+        Bind(chrome, LegacySearchButtonChrome.HotProperty, nameof(UIElement.IsMouseOver));
+        Bind(chrome, LegacySearchButtonChrome.PressedProperty, nameof(ButtonBase.IsPressed));
+        Bind(chrome, LegacySearchButtonChrome.DefaultedProperty, nameof(Button.IsDefaulted));
+        root.AppendChild(chrome);
+        var contentFrame = new FrameworkElementFactory(typeof(Border));
+        contentFrame.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        contentFrame.SetValue(Border.BorderBrushProperty, Brushes.Transparent);
+        Bind(contentFrame, Border.BorderThicknessProperty, nameof(Control.BorderThickness));
+        Bind(contentFrame, Border.PaddingProperty, nameof(Control.Padding));
+        var content = new FrameworkElementFactory(typeof(ContentPresenter));
+        content.SetValue(ContentPresenter.ContentSourceProperty, "Content");
+        content.SetValue(ContentPresenter.RecognizesAccessKeyProperty, true);
+        Bind(content, FrameworkElement.HorizontalAlignmentProperty, nameof(Control.HorizontalContentAlignment));
+        Bind(content, FrameworkElement.VerticalAlignmentProperty, nameof(Control.VerticalContentAlignment));
+        Bind(content, UIElement.SnapsToDevicePixelsProperty, nameof(UIElement.SnapsToDevicePixels));
+        contentFrame.AppendChild(content); root.AppendChild(contentFrame);
+        style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(Button)) { VisualTree = root }));
+        var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+        disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        style.Triggers.Add(disabled);
+        button.Style = style;
+        return button;
+    }
     internal static Style? CheckBoxStyle(bool conditionRow)
     {
         if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return null;
