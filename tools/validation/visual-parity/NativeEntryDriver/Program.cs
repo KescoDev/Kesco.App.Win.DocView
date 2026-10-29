@@ -29,12 +29,26 @@ internal static class Program
     {
         try
         {
+            BootstrapMarker("MAIN_ENTER");
             if (args.Length != 1) throw new ArgumentException("NativeEntryDriver <root-authored-request.json>; use Run-NativeEntry.ps1.");
-            request = NativeMainPolicy.Read<Request>(NativeMainPolicy.QaPath(args[0]));
+            BootstrapMarker("BEFORE_REQUEST_QAPATH");
+            string requestPath = NativeMainPolicy.QaPath(args[0]);
+            BootstrapMarker("AFTER_REQUEST_QAPATH");
+            BootstrapMarker("BEFORE_REQUEST_READ_DESERIALIZE");
+            request = NativeMainPolicy.Read<Request>(requestPath);
+            BootstrapMarker("AFTER_REQUEST_READ_DESERIALIZE");
+            BootstrapMarker("BEFORE_SCHEMA_CHECK");
             if (request.SchemaVersion != 1 || !Roots.Contains(request.ExpectedRootAutomationId)) throw new ArgumentException("Fixed known native UI root required.");
+            BootstrapMarker("AFTER_SCHEMA_CHECK");
+            BootstrapMarker("BEFORE_OUTPUT_QAPATH");
             output = NativeMainPolicy.QaPath(request.OutputDirectory);
+            BootstrapMarker("AFTER_OUTPUT_QAPATH");
+            BootstrapMarker("BEFORE_OUTPUT_EXISTS_CHECK");
             if (Directory.Exists(output)) throw new IOException("Fresh output required.");
+            BootstrapMarker("AFTER_OUTPUT_EXISTS_CHECK");
+            BootstrapMarker("BEFORE_OUTPUT_CREATE_DIRECTORY");
             Directory.CreateDirectory(output);
+            BootstrapMarker("AFTER_OUTPUT_CREATE_DIRECTORY");
             NativeMainPolicy.RequireHash(NativeMainPolicy.QaPath(request.OwnerFile), request.OwnerSha256);
             owner = NativeMainPolicy.Read<JsonElement>(request.OwnerFile);
             if (owner.GetProperty("Purpose").GetString() != "A66_ROOT_OWNED_NATIVE_MAIN_TREE" || owner.GetProperty("TargetKind").GetString() != "NativeMain"
@@ -134,6 +148,11 @@ internal static class Program
             return 2;
         }
         finally { process?.Dispose(); }
+    }
+    private static void BootstrapMarker(string stage)
+    {
+        Console.Error.WriteLine($"NATIVE_ENTRY_BOOTSTRAP {stage} pid={Environment.ProcessId} timestamp={Stopwatch.GetTimestamp()}");
+        Console.Error.Flush();
     }
     private static void RequireNoOtherMain()
     {
@@ -381,6 +400,7 @@ internal static class Program
             "OpenSendMenu" => ("Menu.Send", ["MenuItem"], true, false),
             "OpenSearch" => ("Menu.Search", ["MenuItem"], false, false),
             "OpenSave" => ("Menu.Save", ["MenuItem"], false, false),
+            "OpenSaveToolbar" => ("Menu.Save", ["Button"], false, false),
             "OpenDisk" => ("Menu.ArchiveImageOutput", ["MenuItem"], false, false),
             "OpenEmail" => ("Menu.Email", ["MenuItem", "Button"], false, false),
             "Exit" => ("Menu.Exit", ["MenuItem"], false, false),
@@ -401,7 +421,72 @@ internal static class Program
     {
         if (!types.Contains(request.ObservedControlType)) throw new InvalidOperationException("Observed type is outside source-fixed control set.");
         if (request.Command == "OpenSave") return ResolveOpenSaveMenuItem();
+        if (request.Command == "OpenSaveToolbar") return ResolveOpenSaveToolbar();
         return ResolveObservedExact(id, request.ObservedControlType, request.ObservedName);
+    }
+    private sealed record ToolbarAncestor(int? Pid, string? RuntimeId, string? AutomationId, string? ControlType, bool? RootMatch, string? Unsupported);
+    private sealed record SaveToolbarBinding(bool Valid, string Reason, string? MainRuntimeId, string? ToolbarRuntimeId, ToolbarAncestor[] Ancestors);
+    private static SaveToolbarBinding? ObserveSaveToolbarBinding(AutomationElement element)
+    {
+        if (root.AutomationId != "DocView.MainWindow" || element.Properties.ProcessId.Value != process.Id || element.Properties.AutomationId.ValueOrDefault != "Menu.Save" || element.ControlType.ToString() != "Button") return null;
+        var ancestors = new List<ToolbarAncestor>(); string? toolbar = null;
+        var walker = automation.TreeWalkerFactory.GetControlViewWalker(); AutomationElement? current;
+        try { current = walker.GetParent(element); }
+        catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { return Finish(false, "INITIAL_PARENT_UNSUPPORTED"); }
+        for (int depth = 0; current is not null && depth < 40; depth++)
+        {
+            int pid;
+            try { pid = current.Properties.ProcessId.Value; }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { ancestors.Add(new(null, null, null, null, null, "ProcessId")); return Finish(false, "ANCESTOR_PID_UNSUPPORTED"); }
+            if (pid != process.Id) { ancestors.Add(new(pid, null, null, null, null, "ForeignPidStopNoContent")); return Finish(false, "FOREIGN_ANCESTOR_REFUSED"); }
+            string? runtime = null, id = null, type = null; bool? matchesRoot = null;
+            try
+            {
+                if (current.FrameworkAutomationElement.RuntimeId.Value is not int[] { Length: > 0 } values)
+                { ancestors.Add(new(pid, null, null, null, null, "RuntimeIdEmpty")); return Finish(false, "ANCESTOR_RUNTIME_UNAVAILABLE"); }
+                runtime = string.Join("/", values.Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                id = current.Properties.AutomationId.Value; type = current.ControlType.ToString(); matchesRoot = current.Equals(root);
+            }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException)
+            { ancestors.Add(new(pid, runtime, id, type, matchesRoot, "AncestorProperty")); return Finish(false, "ANCESTOR_PROPERTY_UNSUPPORTED"); }
+            ancestors.Add(new(pid, runtime, id, type, matchesRoot, null));
+            if (matchesRoot == true) return Finish(toolbar is not null, toolbar is null ? "SOURCE_TOOLBAR_ANCESTOR_MISSING" : "ACTUAL_MAIN_TOOLBAR_CHAIN_OBSERVED");
+            if (type == "ToolBar" || id == "Archive.MainToolbar")
+            {
+                if (toolbar is not null || type != "ToolBar" || id != "Archive.MainToolbar") return Finish(false, "WRONG_OR_REPEATED_TOOLBAR_ANCESTOR");
+                toolbar = runtime;
+            }
+            try { current = walker.GetParent(current); }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { return Finish(false, "NEXT_PARENT_UNSUPPORTED"); }
+        }
+        return Finish(false, current is null ? "CHAIN_ENDED_BEFORE_MAIN" : "ANCESTOR_BUDGET_REACHED");
+        SaveToolbarBinding Finish(bool valid, string reason) => new(valid, reason, valid ? RuntimeIdKey(root) : null, toolbar, ancestors.ToArray());
+    }
+    private static AutomationElement ResolveOpenSaveToolbar()
+    {
+        const string caption = "Сохранить документ в архив (F2)";
+        if (root.AutomationId != "DocView.MainWindow" || Hwnd != new IntPtr(request.MainWindowHandle) || request.ObservedControlType != "Button" || request.ObservedName != caption)
+            throw new InvalidOperationException("OpenSaveToolbar permits only the fixed source Main Save toolbar Button; no menu or generic fallback.");
+        var observed = NativeMainPolicy.Read<JsonElement>(NativeMainPolicy.QaPath(request.ObservationFile!));
+        DateTime utc = observed.GetProperty("ObservedUtc").GetDateTime().ToUniversalTime();
+        if (observed.GetProperty("Pid").GetInt32() != process.Id || observed.GetProperty("WindowHandle").GetInt64() != request.WindowHandle
+            || observed.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime() != process.StartTime.ToUniversalTime()
+            || utc > DateTime.UtcNow.AddSeconds(5) || DateTime.UtcNow - utc > TimeSpan.FromMinutes(2)) throw new InvalidOperationException("Fresh exact owned Main toolbar observation required.");
+        var facts = observed.GetProperty("Nodes").EnumerateArray().Where(e => e.GetProperty("AutomationId").GetString() == "Menu.Save"
+            && e.GetProperty("ControlType").GetString() == "Button" && e.GetProperty("Name").GetString() == caption
+            && e.GetProperty("Enabled").GetBoolean() && !e.GetProperty("Offscreen").GetBoolean()
+            && e.TryGetProperty("SaveToolbarBinding", out var binding) && binding.ValueKind == JsonValueKind.Object && binding.GetProperty("Valid").GetBoolean()).ToArray();
+        if (facts.Length != 1) throw new InvalidOperationException("One observed fixed source Save toolbar Button/binding required; no first/name-only selection.");
+        string runtime = facts[0].GetProperty("RuntimeId").GetString() ?? throw new InvalidOperationException("Actual toolbar Button RuntimeId missing.");
+        var expected = facts[0].GetProperty("SaveToolbarBinding").Deserialize<SaveToolbarBinding>(Json)!;
+        var matches = root.FindAllDescendants(cf => cf.ByAutomationId("Menu.Save")).Where(e => e.Properties.ProcessId.Value == process.Id && e.ControlType.ToString() == "Button"
+            && e.Name == caption && e.IsEnabled && !e.IsOffscreen && RuntimeIdKey(e) == runtime).Where(e =>
+            {
+                var live = ObserveSaveToolbarBinding(e);
+                return live is { Valid: true } && live.MainRuntimeId == expected.MainRuntimeId && live.ToolbarRuntimeId == expected.ToolbarRuntimeId && live.Ancestors.SequenceEqual(expected.Ancestors);
+            }).GroupBy(RuntimeIdKey).Select(g => g.First()).ToArray();
+        if (!expected.Valid || matches.Length != 1) throw new InvalidOperationException("Actual fixed Save toolbar runtime/entire source ancestor binding changed; fresh observation required.");
+        return matches[0];
     }
     private sealed record DocumentMenuScope(string MainRuntimeId, string ArchiveMenuRuntimeId, string DocumentMenuRuntimeId, bool DocumentExpanded);
     private static DocumentMenuScope? ObserveDocumentMenuScope(AutomationElement element)
@@ -430,6 +515,73 @@ internal static class Program
             }
         }
         return null;
+    }
+    private static object? ObserveSaveMenuAncestryDiagnostic(AutomationElement element)
+    {
+        if (root.AutomationId != "DocView.MainWindow" || element.Properties.AutomationId.ValueOrDefault != "Menu.Save" || element.ControlType.ToString() != "MenuItem") return null;
+        var ancestors = new List<object>(); var reasons = new List<string>();
+        int documents = 0, menus = 0; bool rootMatched = false; bool? expandSupported = null; string? expandState = null;
+        var walker = automation.TreeWalkerFactory.GetControlViewWalker(); AutomationElement? current;
+        try { current = walker.GetParent(element); }
+        catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { return Finish("INITIAL_PARENT_UNSUPPORTED"); }
+        for (int depth = 0; current is not null && depth < 40; depth++)
+        {
+            int pid;
+            try { pid = current.Properties.ProcessId.Value; }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException)
+            { ancestors.Add(new { Depth = depth, Pid = (int?)null, UnsupportedProperty = "ProcessId", NoFurtherContentRead = true }); return Finish("ANCESTOR_PID_UNSUPPORTED"); }
+            if (pid != process.Id)
+            { ancestors.Add(new { Depth = depth, Pid = pid, NoFurtherContentRead = true }); return Finish("FOREIGN_PID_STOPPED_BEFORE_CONTENT"); }
+            string? id = null, role = null, runtime = null; bool? matchesRoot = null;
+            var unsupported = new List<string>();
+            try
+            {
+                if (current.FrameworkAutomationElement.RuntimeId.Value is int[] { Length: > 0 } value)
+                    runtime = string.Join("/", value.Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                else unsupported.Add("RuntimeIdEmpty");
+            }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { unsupported.Add("RuntimeId"); }
+            try { id = current.Properties.AutomationId.Value; } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { unsupported.Add("AutomationId"); }
+            try { role = current.ControlType.ToString(); } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { unsupported.Add("ControlType"); }
+            try { matchesRoot = current.Equals(root); } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { unsupported.Add("RootMatch"); }
+            ancestors.Add(new { Depth = depth, Pid = pid, RuntimeId = runtime, AutomationId = id, ControlType = role, RootMatch = matchesRoot, UnsupportedProperties = unsupported.ToArray() });
+            if (unsupported.Count != 0) return Finish("ANCESTOR_PROPERTY_UNSUPPORTED");
+            if (matchesRoot == true)
+            {
+                rootMatched = true;
+                if (documents == 0) reasons.Add("MISSING_DOCUMENT_ANCESTOR");
+                if (menus == 0) reasons.Add("MISSING_ARCHIVE_MENU_ANCESTOR");
+                if (expandSupported == false) reasons.Add("DOCUMENT_EXPAND_PATTERN_UNSUPPORTED");
+                return Finish("REACHED_ACTUAL_MAIN_ROOT");
+            }
+            if (id == "Menu.Document")
+            {
+                documents++;
+                if (documents > 1) reasons.Add("REPEATED_DOCUMENT_ID");
+                if (menus > 0) reasons.Add("DOCUMENT_AFTER_ARCHIVE_ANCESTOR");
+                if (role != "MenuItem") reasons.Add("DOCUMENT_WRONG_CONTROL_TYPE");
+                try { expandSupported = current.Patterns.ExpandCollapse.IsSupported; if (expandSupported == true) expandState = current.Patterns.ExpandCollapse.Pattern.ExpandCollapseState.Value.ToString(); }
+                catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { reasons.Add("DOCUMENT_EXPAND_METADATA_UNSUPPORTED"); }
+            }
+            if (id == "Archive.Menu")
+            {
+                menus++;
+                if (menus > 1) reasons.Add("REPEATED_ARCHIVE_MENU_ID");
+                if (documents == 0) reasons.Add("ARCHIVE_ANCESTOR_BEFORE_DOCUMENT");
+                if (role is not ("MenuBar" or "Menu")) reasons.Add("ARCHIVE_MENU_WRONG_CONTROL_TYPE");
+            }
+            try { current = walker.GetParent(current); }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { return Finish("NEXT_PARENT_UNSUPPORTED"); }
+        }
+        return Finish(current is null ? "PARENT_CHAIN_ENDED_BEFORE_MAIN" : "ANCESTOR_BUDGET_40_REACHED");
+        object Finish(string stopReason)
+        {
+            var diagnostic = new { Action = "ReadOnlySaveMenuAncestryDiagnostic", TargetRuntimeId = RuntimeIdKey(element), MaximumAncestors = 40,
+                StopReason = stopReason, Reasons = reasons.ToArray(), RootMatched = rootMatched, DocumentAncestorCount = documents, ArchiveMenuAncestorCount = menus,
+                DocumentExpandSupported = expandSupported, DocumentExpandState = expandState, Ancestors = ancestors.ToArray(), AuthorizationChanged = false, NoInputOrStateDispatch = true };
+            Events.Add(diagnostic); // Retain diagnostics even if the unchanged authorization scope later refuses/throws.
+            return diagnostic;
+        }
     }
     private static AutomationElement ResolveOpenSaveMenuItem()
     {
@@ -540,7 +692,7 @@ internal static class Program
         if (held.Length != 0) throw new InvalidOperationException("Held modifier/button/Escape; no user-key releases.");
     }
     private static object Fact(AutomationElement e) => new { AutomationId = e.Properties.AutomationId.ValueOrDefault, Name = e.Properties.Name.ValueOrDefault,
-        RuntimeId = RuntimeIdKey(e), DocumentMenuScope = ObserveDocumentMenuScope(e),
+        RuntimeId = RuntimeIdKey(e), SaveToolbarBinding = ObserveSaveToolbarBinding(e), SaveMenuAncestryDiagnostic = ObserveSaveMenuAncestryDiagnostic(e), DocumentMenuScope = ObserveDocumentMenuScope(e),
         ControlType = e.ControlType.ToString(), Enabled = e.IsEnabled, Offscreen = e.IsOffscreen, BoundsPx = e.BoundingRectangle,
         Focused = e.Properties.HasKeyboardFocus.ValueOrDefault, Value = e.Patterns.Value.IsSupported ? e.Patterns.Value.Pattern.Value.Value : null,
         Patterns = new { Invoke = e.Patterns.Invoke.IsSupported, ExpandCollapse = e.Patterns.ExpandCollapse.IsSupported, SelectionItem = e.Patterns.SelectionItem.IsSupported } };

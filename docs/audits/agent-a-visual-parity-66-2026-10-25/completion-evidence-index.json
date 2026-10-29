@@ -1,6 +1,6 @@
 {
   "Scope": "Accessible sanitized excerpts; original raw receipts retained outside Git. No secret, user-document bytes or PNG resampling. Missing old per-case driver pins explicitly NOT_CAPTURED; no reconstructed hash claims.",
-  "AsOf": "2026-10-30T02:01:20.9694157+03:00",
+  "AsOf": "2026-10-30T02:41:04.3069963+03:00",
   "SchemaVersion": 1,
   "FullA66Complete": false,
   "Cases": [
@@ -6628,6 +6628,62 @@
       "Artifact": "completion-evidence/Main-profile-restoration.json",
       "Residual": "Nonatomic guarded single-file recovery with preservation; original timestamps not restored",
       "Sha256": "B654FDCCDE97C4CC9F5C25F2447A3B06E8505CA88BEAAEC0D4E009D7F01E3B5B"
+    },
+    {
+      "CaseId": "legacy-search-filled-physical100-current",
+      "Status": "GENUINE_LEGACY_CAPTURE_PHYSICAL100_NATURAL_EXIT0_JOB0",
+      "Artifact": "completion-evidence/Legacy-Search-Filled-100-current/passport.json",
+      "PhysicalScaleEvidence": "completion-evidence/Legacy-Search-Filled-100-current/physical100-proof.json",
+      "Workflow": "completion-evidence/Legacy-Search-Filled-100-current/workflow-result.json",
+      "ClientPx": {
+        "Width": 560,
+        "Height": 446
+      },
+      "LegacyHelperSha256": "801FCC958B5563C534EBAB5EB2FEA302477EFDB7EF7E84C2D289049D424974DA",
+      "LegacyProductSha256": "9F50671222BE5E041D0E6336084C477DC8893B9B6793F9ABFB4B86F17EFA9803",
+      "Residual": "WPF pair/comparison pending; diagnostic legacy fixture differs from ordinary application composition; no full parity claim",
+      "RawPassportPreserved": true,
+      "RootVisualReview": "Real client screenshot inspected; Filled code666001 and controls visible; no resampling"
+    },
+    {
+      "CaseId": "wpf-search-filled-default-physical100-current",
+      "Status": "ACTUAL_WPF_DEFAULT_CAPTURE_PHYSICAL100_NATURAL_EXIT0_JOB0",
+      "Artifact": "completion-evidence/WPF-Search-Filled-100-default-current/passport.json",
+      "PhysicalScaleEvidence": "completion-evidence/WPF-Search-Filled-100-default-current/physical100-proof.json",
+      "RuntimePins": "completion-evidence/WPF-Search-Filled-100-default-current/fixture-ready.json",
+      "ClosedFacts": "completion-evidence/WPF-Search-Filled-100-default-current/closed.json",
+      "ClientPx": {
+        "Width": 560,
+        "Height": 446
+      },
+      "Residual": "Measured legacy/new comparison pending; fixture composition distinct from ordinary Main; full150/state matrix OPEN",
+      "RawPassportPreserved": true
+    },
+    {
+      "CaseId": "search-filled-default-physical100-measured-comparison",
+      "Status": "DIFFERENCES_MEASURED_NOT_ACCEPTED",
+      "Artifact": "completion-evidence/Search-Filled-100-default-comparison/report.html",
+      "Summary": "completion-evidence/Search-Filled-100-default-comparison/measured-summary.json",
+      "Mapping": "completion-evidence/Search-Filled-100-default-comparison/mapping.json",
+      "Pins": "completion-evidence/Search-Filled-100-default-comparison/evidence-pins.json",
+      "ChangedPixels": 14104,
+      "MappedRuntimePairs": 34,
+      "Masks": [],
+      "Resampling": false,
+      "GeometryToleranceDip": 1,
+      "Residual": "Footer button visual surface defect confirmed: exactbounds,6986changedpixels. Ten peer-inset geometry differences have matching containing rows; codevalue/suffix width cause under investigation. No parity PASS."
+    },
+    {
+      "Artifact": "completion-evidence/Main-save-driver-diagnostics.json",
+      "Residual": "Wrong assumed popup ancestry diagnosed, strict menu route still blocked; no Save dispatch",
+      "CaseId": "main-save-menu-driver-failures",
+      "Status": "NOT_RUN_DRIVER_DIAGNOSTICS"
+    },
+    {
+      "Artifact": "completion-evidence/Main-save-toolbar-chooser-transition-incomplete.json",
+      "Residual": "Toolbar+chooser1 transition observed; stable requisites inspection/cancel/Exit not accepted; forced own cleanup/job0; no document Save",
+      "CaseId": "main-save-explicit-toolbar-chooser-transition",
+      "Status": "INCOMPLETE_REQUISITES_READINESS_LIFETIME"
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

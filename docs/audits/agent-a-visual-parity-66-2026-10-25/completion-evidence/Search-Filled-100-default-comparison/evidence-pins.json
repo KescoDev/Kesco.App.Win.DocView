@@ -1,0 +1,65 @@
+{
+  "EvidenceOnly": true,
+  "NoGuiOrProductSourceChanges": true,
+  "Files": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-comparison-inputs30-7344dbf2b95d4fe2a1b3a8037201692b\\mapping.json",
+      "Sha256": "4380580936cb098d2d04813dcd0eedbd82ad46bc635b0a061f4521c9ce8585a7"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-comparison-inputs30-7344dbf2b95d4fe2a1b3a8037201692b\\mapping-validation.json",
+      "Sha256": "fcf3edc3f90afaba21cedee8799e0367c645c29ca58db770614fed4959ca0072"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-comparison-inputs30-7344dbf2b95d4fe2a1b3a8037201692b\\measured-summary.json",
+      "Sha256": "f5293a1787a873e623c4c518d0fc5d3f89d03a2fad40ae79657132c2b246c388"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\comparison-input\\passport.json",
+      "Sha256": "7da9cdaca5226500f129c88b8757de4e778c743894c8da8a3f91570c25737ede"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-filled100-default30-7537fb75c5224ec3bae4d563908df1cc\\comparison-input\\passport.json",
+      "Sha256": "1499306c491771ab0100eb8a939561fae942eae526b9e5cc81759d5f04633bc6"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\comparison.json",
+      "Sha256": "6310a5dd090f1e02a30ffbc2586b66aa5a84bff334e9bad7861e38979caf6fd7"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\report.html",
+      "Sha256": "afceeaa6be632eb825662ccb507059471804118bc60c9eb8790e23c05df3a241"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\reference.png",
+      "Sha256": "3ef5322f377de4c540e3d2ebeae13f8b2298b0954370e909f28752d4d84045e5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\actual.png",
+      "Sha256": "7c0d46bee7d0f1da569f1cffa5ce6362c53ba7e65a71236d44178db45efe59ad"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\overlay.png",
+      "Sha256": "a78f6c8d19ed19b900275559d1bacc7bf2e59e9eda6e646073c3f7a6768617e0"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\diff.png",
+      "Sha256": "d41bd1656b8ede00d664b22b49e78fc97399c1acfbf8437bde7dab310f2f196c"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\compare.mjs",
+      "Sha256": "f860ccbb550da6d11f59641ccaed19e09cae797e6b5950d1d008b94fd552dd60"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\semantic-mapping.mjs",
+      "Sha256": "ddf88e552104fc802b6861d103a6a9aed260e45a6b87ba9a927191a236a8684a"
+    }
+  ],
+  "RawActualPassport": {
+    "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-filled100-default30-7537fb75c5224ec3bae4d563908df1cc\\capture\\passport.json",
+    "Sha256": "3df453c5582393a1559ca96bbae762472b1d7d22f9fbaf7dd6cc0e19f432a506",
+    "Unchanged": true
+  },
+  "ComparisonClientEqualsRawClient": true,
+  "OnlyThreePhysicalFieldsAndProvenanceChanged": true
+}

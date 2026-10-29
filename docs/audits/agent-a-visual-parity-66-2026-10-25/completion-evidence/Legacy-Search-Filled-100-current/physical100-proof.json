@@ -1,0 +1,13 @@
+{
+  "CoordinateDpi": 96,
+  "PhysicalHardwarePpiNotClaimed": true,
+  "RawPassportSha256": "C309703AD3A15EC45DCC421BD257FD4FDF47CFC394B4E6F507E0A4C3D69050F8",
+  "Status": "INDEPENDENT_NATIVE100_BEFORE_AFTER_OBSERVED_REQUIRES_REVIEW",
+  "SchemaVersion": 1,
+  "After": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\physical100-after.json",
+  "ScalePercent": 100,
+  "NoResample": true,
+  "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\capture\\passport.json",
+  "RawPassportNotRewritten": true,
+  "Before": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\physical100-before.json"
+}

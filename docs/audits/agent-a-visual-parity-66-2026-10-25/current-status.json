@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T02:01:21.0060530+03:00",
+  "asOf": "2026-10-30T02:40:29.5979140+03:00",
   "task": "A66",
   "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
@@ -9,7 +9,7 @@
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
     "committedProduct": "7df347e1",
-    "workingTree": "A66 active. F01 current layout/history/splitters/keyboard/dropdown/page1000 and F02 tooltip/owner-close scoped evidence retained. Ordinary Main Search and own TIFF Disk entries cancelled with natural Exit0/job0. Save-only scoped selector follow-up and profile restoration pending; genuine legacy100/physical150/full matrix remain open. Save-only follow-up failed before dispatch (empty News binder and early driver timeout), forced own cleanup/job0; no identical retry. Original profile bytes restored exactly F246 with both versions retained. Legacy100 capture preparation continues.",
+    "workingTree": "A66 active. Search Filled legacy/WPF100 actual captures560x446 and measured report retained; actionable footer chrome difference reproduced, narrow product fix in progress. Ordinary Main Search/Disk entries scoped verified; toolbar Save entry+archive1chooser transition observed, requisites stable-readiness/Cancel/ordinaryExit not accepted (forced own cleanup/job0). Bounded readiness correction pending. Original profile bytes F246 intact. Full physical150/three-pilot state matrix and legacy Email profile remain OPEN.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
@@ -589,5 +589,17 @@
     "C05": "Current summary corrected; historical receipts untouched",
     "Task": "7d714359",
     "C04": "Remaining GUI matrix open"
+  },
+  "searchPhysical100Pair": {
+    "Wpf": "completion-evidence/WPF-Search-Filled-100-default-current/passport.json",
+    "IndependentScalePercent": 100,
+    "ClientHeight": 446,
+    "VisualObservation": "14104 changedpixels. Fourfooterbuttonbounds match exactly butnativevisualsurface differs6986pixels; narrowfixinprogress. All10containingrowsmatch despiteUIApeer4pxinsets; codevalue/suffixwidthcauseunderinvestigation.",
+    "Status": "BOTH_ACTUAL_CAPTURES_AND_MEASURED_DIFFERENCES_RETAINED",
+    "FullParity": false,
+    "BothNaturalExit0Job0": true,
+    "ClientWidth": 560,
+    "DefaultWpfRenderer": true,
+    "Legacy": "completion-evidence/Legacy-Search-Filled-100-current/passport.json"
   }
 }

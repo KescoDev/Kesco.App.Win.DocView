@@ -1,0 +1,1095 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c",
+  "Status": "INCOMPLETE_LIFETIME_NOT_ACCEPTED",
+  "RawWorkflowSha256": "D3524E62CC38697C0AA1B32D888F250E5C6D5B53B456C871541EEBF699E762B6",
+  "Scope": "Explicit ordinary source toolbar entry and archive1 chooser transition; requisites inspection/cancel/lifetime incomplete",
+  "Bundle": {
+    "DriverDllPin": "F8250CF474833CB9877223E252984B98C46BA3540393A1E3CACBED2C56260898",
+    "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01",
+    "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+    "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+    "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB"
+  },
+  "Steps": [
+    {
+      "Utc": "2026-10-29T23:31:21.5138984Z",
+      "Facts": {
+        "Pid": 13384,
+        "Deadline": 180,
+        "Start": "2026-10-29T23:31:21.4711327Z"
+      },
+      "ElapsedMs": 5523,
+      "Kind": "OwnedAppStarted"
+    },
+    {
+      "Utc": "2026-10-29T23:31:22.450376Z",
+      "Facts": {
+        "Main": 21169494,
+        "SkipPilots": false,
+        "Native": {
+          "Hwnd": 21169494,
+          "Pid": 13384,
+          "Tid": 10984,
+          "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;1322cd68-9d0f-4e07-b85f-db1f3bf5df7d]",
+          "Title": "Архив документов",
+          "Owner": 0,
+          "Visible": true,
+          "Enabled": true,
+          "BoundsAvailable": true,
+          "Width": 1936,
+          "Height": 1048
+        },
+        "StartupSeconds": 6.4588513
+      },
+      "ElapsedMs": 6459,
+      "Kind": "ActualNativeMainCandidate"
+    },
+    {
+      "Utc": "2026-10-29T23:31:24.9997883Z",
+      "Facts": {
+        "BinderExit": 1,
+        "Status": "BLOCKED_OR_PARTIAL_READONLY_MAIN_BINDING",
+        "HeaderHit": {
+          "X": 221,
+          "Y": 219,
+          "HitHwnd": 852560,
+          "HitPid": 17092,
+          "HitNativeRoot": 852560,
+          "IsExactMainOrOwnNativeChild": false,
+          "NoForeignWindowContentRead": true
+        },
+        "Result": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\readonly-ready-roles\\failure.json"
+      },
+      "ElapsedMs": 9008,
+      "Kind": "ReadOnlyMainRoleProof"
+    },
+    {
+      "Utc": "2026-10-29T23:31:32.2193411Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\01-MaximizeOwnedMain",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 16227,
+      "Kind": "MaximizeOwnedMain"
+    },
+    {
+      "Utc": "2026-10-29T23:31:38.0720746Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\02-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 22080,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:31:39.5416622Z",
+      "Facts": {
+        "Hwnd": 12058988,
+        "Root": "Settings.News.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\03-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 23550,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:31:41.0040102Z",
+      "Facts": {
+        "Hwnd": 12058988,
+        "Root": "Settings.News.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\04-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 25012,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:31:41.0072051Z",
+      "Facts": {
+        "Hwnd": 12058988,
+        "NoRetryAfterPartialOrUnknown": true,
+        "Role": "Settings.News.Window"
+      },
+      "ElapsedMs": 25015,
+      "Kind": "KnownChildCancelAttemptArmed"
+    },
+    {
+      "Utc": "2026-10-29T23:31:43.2365564Z",
+      "Facts": {
+        "Hwnd": 12058988,
+        "Root": "Settings.News.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\05-Cancel",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 27245,
+      "Kind": "Cancel"
+    },
+    {
+      "Utc": "2026-10-29T23:31:49.5325408Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\06-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 33541,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:31:56.1138729Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\07-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 40122,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:32:02.7898431Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\08-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 46798,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:32:02.8007812Z",
+      "Facts": {
+        "Observation": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\08-Inspect\\after.json",
+        "Source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\a66-native-source.tif",
+        "ExactExternalFilePath": true
+      },
+      "ElapsedMs": 46809,
+      "Kind": "IndependentOwnCliSourceContextVerified"
+    },
+    {
+      "Utc": "2026-10-29T23:32:02.8021699Z",
+      "Facts": {
+        "Sql0NotClaimed": true,
+        "DocumentSaveAcceptForbidden": true,
+        "PreliminaryDiscoveryMayHaveEffects": true,
+        "OwnMarkedStandActor4Archive1": true
+      },
+      "ElapsedMs": 46810,
+      "Kind": "ArchiveDiscoveryBoundary"
+    },
+    {
+      "Utc": "2026-10-29T23:32:08.6738536Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\09-OpenSaveToolbar",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 52682,
+      "Kind": "OpenSaveToolbar"
+    },
+    {
+      "Utc": "2026-10-29T23:32:10.6407751Z",
+      "Facts": {
+        "Hwnd": 6291594,
+        "Root": "Save.Native.Archive.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\10-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 54649,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:32:12.1665499Z",
+      "Facts": {
+        "Hwnd": 6291594,
+        "Root": "Save.Native.Archive.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\11-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 56175,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:32:12.1858127Z",
+      "Facts": {
+        "Observation": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\11-Inspect\\after.json",
+        "ArchiveId": 1,
+        "NoRetryOrCancelAfterUnknown": true,
+        "DocumentSaveAcceptForbidden": true,
+        "Chooser": 6291594
+      },
+      "ElapsedMs": 56194,
+      "Kind": "Archive1ChooserTransitionAttemptArmed"
+    },
+    {
+      "Utc": "2026-10-29T23:32:14.1741911Z",
+      "Facts": {
+        "Hwnd": 6291594,
+        "Root": "Save.Native.Archive.Window",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\12-SelectArchiveOne",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 58182,
+      "Kind": "SelectArchiveOne"
+    },
+    {
+      "Utc": "2026-10-29T23:32:14.1768395Z",
+      "Facts": {
+        "FormerChooser": 6291594,
+        "NoRepeat": true,
+        "NativeExists": false
+      },
+      "ElapsedMs": 58185,
+      "Kind": "OldArchiveChooserActuallyGone"
+    },
+    {
+      "Utc": "2026-10-29T23:32:14.2874106Z",
+      "Facts": {
+        "Error": "Foreign/wrong foreground: no input, automatic activation, raise or retry.",
+        "RemainingMs": 121705
+      },
+      "ElapsedMs": 58296,
+      "Kind": "WorkflowStoppedNoRetry"
+    },
+    {
+      "Utc": "2026-10-29T23:32:14.2922718Z",
+      "Facts": {
+        "Hwnd": 6291594,
+        "BindingPreservedForOwnedJobCleanup": true,
+        "Role": "Save.Native.Archive.Window"
+      },
+      "ElapsedMs": 58300,
+      "Kind": "CleanupCancelOrTransitionNotRetried"
+    },
+    {
+      "Utc": "2026-10-29T23:32:22.2120763Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\13-Inspect",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 66220,
+      "Kind": "Inspect"
+    },
+    {
+      "Utc": "2026-10-29T23:32:29.1366011Z",
+      "Facts": {
+        "Hwnd": 21169494,
+        "Root": "DocView.MainWindow",
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\14-OpenDocumentMenu",
+        "DriverExit": 0
+      },
+      "ElapsedMs": 73145,
+      "Kind": "OpenDocumentMenu"
+    },
+    {
+      "Utc": "2026-10-29T23:32:37.174904Z",
+      "Facts": {
+        "Error": "Owned helper deadline expired; partial evidence retained, no retry."
+      },
+      "ElapsedMs": 81183,
+      "Kind": "SafeExitBlockedNoForeignFallback"
+    }
+  ],
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "INCOMPLETE_OR_FAILED",
+    "Error": null,
+    "RootPid": 13384,
+    "RootProcessStartedUtc": "2026-10-29T23:31:21.4711327Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle\\DocView.exe",
+    "FixtureSha256": "5ABFE8165F5ED493D17FF605CF8AEDFE71F8B2447326C53C6FEE0C61709AEE6C",
+    "Arguments": [
+      "--full-page-cache",
+      "false",
+      "--log-directory",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\logs",
+      "--log-level",
+      "Information",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\a66-native-source.tif"
+    ],
+    "TargetKind": "NativeMain",
+    "NativeValidation": {
+      "PreflightFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\preflight.json",
+      "PreflightSha256": "B6C7B98CB77EDE6328EF089F4BC9CE2D6D536C7B81114AD2B817F750232F8A9E",
+      "BundleManifestFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+      "BundleManifestSha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+      "BundleRoot": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+      "ProfileBackupFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-toolbar-requisites30-99037881b9414353b1e0c86d551dc19c\\profile-backup\\backup.json",
+      "ProfileBackupSha256": "06E1C62D97461EB37F278F22391DAE1BAD2B1EB79E9180C4AB702F1A2BA0F155",
+      "UserSid": "S-1-5-21-3771566008-2195342133-474061919-1001",
+      "SessionId": 2,
+      "EwsConfigured": false,
+      "IpcRoute": "DocView.Launch.v2.71F40DC0685201809F8DDEC3AA9D4A531625892881CD2C2C58FE043E10187BD5",
+      "ProofKind": "Root attestation plus local file/process/pipe checks; not independent SQL/rights proof",
+      "ElectionRace": "Pre-create and pre-resume absence checks cannot reserve the product route; require an exclusive quiet session and actual own-PID Main UI binding. Never follow another owner."
+    },
+    "PrimaryUiBinding": {
+      "Valid": true,
+      "Issue": "ToolObservedOwnPidMainRequiresReview"
+    },
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": false,
+    "RootExitCode": null,
+    "TimedOut": true,
+    "CleanupForced": true,
+    "CleanupReason": "RootDeadlineExpired",
+    "NaturalTreeDrainCompleted": false,
+    "FinalJob": {
+      "TotalProcesses": 9,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      1976,
+      3804,
+      6000,
+      6300,
+      10056,
+      13384,
+      14400
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 5394,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 5511,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 7956,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384,
+            6300,
+            10056
+          ],
+          "ActiveChildrenPids": [
+            6300,
+            10056
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 8178,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 8400,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384,
+            14400,
+            3804
+          ],
+          "ActiveChildrenPids": [
+            14400,
+            3804
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 8511,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 8622,
+        "Job": {
+          "TotalProcesses": 7,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384,
+            6000,
+            1976
+          ],
+          "ActiveChildrenPids": [
+            6000,
+            1976
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 52745,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13384,
+            6000,
+            1976
+          ],
+          "ActiveChildrenPids": [
+            6000,
+            1976
+          ]
+        }
+      },
+      {
+        "Phase": "TerminateOwnedJob",
+        "Reason": "RootDeadlineExpired",
+        "ElapsedMs": 180004
+      },
+      {
+        "Phase": "AfterForcedCleanup",
+        "ElapsedMs": 180004,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 180004,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 180011,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-29T23:34:16.1025109Z"
+  },
+  "ChooserOnlyDispatch": {
+    "SchemaVersion": 1,
+    "Status": "PUBLIC_UI_DISPATCHED_REQUIRES_FRESH_INSPECTION",
+    "Command": "SelectArchiveOne",
+    "Pid": 13384,
+    "MainWindowHandle": 21169494,
+    "WindowHandle": 6291594,
+    "ExpectedRootAutomationId": "Save.Native.Archive.Window",
+    "Events": [
+      {
+        "Action": "InputStateGuard",
+        "Phase": "BeforeArchiveOneSelection",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "ReadOnlyDialogGuardObservation",
+        "Phase": "BeforeArchiveOneSelection:Target",
+        "NodesInspected": 9,
+        "UnsupportedNodes": [
+          {
+            "Role": "TitleBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "TitleBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": null
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "SystemMenuBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuItem",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": false,
+              "Value": null
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "Button",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "Close"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Закрыть"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          }
+        ],
+        "BlockedReason": null,
+        "NoInputOrWindowStateDispatchInThisGuard": true,
+        "ObservedUtc": "2026-10-29T23:32:13.6630511Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "BeforeArchiveOneExpand",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "ReadOnlyDialogGuardObservation",
+        "Phase": "BeforeArchiveOneExpand:Target",
+        "NodesInspected": 9,
+        "UnsupportedNodes": [
+          {
+            "Role": "TitleBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "TitleBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": null
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "SystemMenuBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuItem",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": false,
+              "Value": null
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "Button",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "Close"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Закрыть"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          }
+        ],
+        "BlockedReason": null,
+        "NoInputOrWindowStateDispatchInThisGuard": true,
+        "ObservedUtc": "2026-10-29T23:32:13.7206038Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "ImmediatelyBeforeArchiveOneExpand",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "AfterArchiveOneExpand",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "ReadOnlyDialogGuardObservation",
+        "Phase": "AfterArchiveOneExpand:Target",
+        "NodesInspected": 14,
+        "UnsupportedNodes": [
+          {
+            "Role": "TitleBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "TitleBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": null
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "SystemMenuBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuItem",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": false,
+              "Value": null
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "Button",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "Close"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Закрыть"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          }
+        ],
+        "BlockedReason": null,
+        "NoInputOrWindowStateDispatchInThisGuard": true,
+        "ObservedUtc": "2026-10-29T23:32:13.9126603Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "BeforeArchiveOneSelect",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "ReadOnlyDialogGuardObservation",
+        "Phase": "BeforeArchiveOneSelect:Target",
+        "NodesInspected": 14,
+        "UnsupportedNodes": [
+          {
+            "Role": "TitleBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "TitleBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": null
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "SystemMenuBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuItem",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": false,
+              "Value": null
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "Button",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "Close"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Закрыть"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          }
+        ],
+        "BlockedReason": null,
+        "NoInputOrWindowStateDispatchInThisGuard": true,
+        "ObservedUtc": "2026-10-29T23:32:14.0101665Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "ImmediatelyBeforeArchiveOneSelect",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "SelectOnlyArchiveOne",
+        "Caption": "Архив № 1 (OTR-AGENT-W-DEV)",
+        "ArchiveIdFromPinnedSourceCaption": 1,
+        "Pattern": "SelectionItem.Select",
+        "Utc": "2026-10-29T23:32:14.0204841Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "BeforeArchiveOneChooserAccept",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "ReadOnlyDialogGuardObservation",
+        "Phase": "BeforeArchiveOneChooserAccept:Target",
+        "NodesInspected": 14,
+        "UnsupportedNodes": [
+          {
+            "Role": "TitleBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "TitleBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": null
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuBar",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "SystemMenuBar"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "MenuItem",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": false,
+              "Value": null
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Система"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          },
+          {
+            "Role": "Button",
+            "ClassName": null,
+            "ClassNameSupported": false,
+            "Offscreen": false,
+            "DialogRelevantRole": false,
+            "AutomationId": {
+              "Available": true,
+              "Value": "Close"
+            },
+            "Name": {
+              "Available": true,
+              "Value": "Закрыть"
+            },
+            "NativeWindowHandle": {
+              "Available": false,
+              "Value": null
+            },
+            "Decision": "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY",
+            "ReadOnly": true
+          }
+        ],
+        "BlockedReason": null,
+        "NoInputOrWindowStateDispatchInThisGuard": true,
+        "ObservedUtc": "2026-10-29T23:32:14.0704466Z"
+      },
+      {
+        "Action": "InputStateGuard",
+        "Phase": "ImmediatelyBeforeArchiveOneChooserAccept",
+        "HeldVirtualKeys": []
+      },
+      {
+        "Action": "AcceptOnlyArchiveOneChooserSelection",
+        "AutomationId": "Save.Native.Archive.Accept",
+        "Caption": "Архив № 1 (OTR-AGENT-W-DEV)",
+        "ArchiveIdFromPinnedSourceCaption": 1,
+        "SourceContract": "NativeSaveArchiveWindow.Selected assignment + Close; not document Save dispatch",
+        "Utc": "2026-10-29T23:32:14.1484356Z"
+      }
+    ],
+    "ElapsedMs": 1917
+  },
+  "RootReadOnlyNativeCensus": {
+    "Windows": [
+      {
+        "Hwnd": 20775268,
+        "Pid": 13384,
+        "Title": "",
+        "Class": "HwndWrapper[DocView.Presentation.Wpf;;814da4cb-252c-4663-aa02-9264b322a6b5]",
+        "Owner": 21169494,
+        "Enabled": true
+      },
+      {
+        "Hwnd": 9371764,
+        "Pid": 13384,
+        "Title": "Сохранение документа в архив",
+        "Class": "HwndWrapper[DocView.Presentation.Wpf;;e5118af7-6796-4584-84a2-e97a2be1cd2b]",
+        "Owner": 21169494,
+        "Enabled": true
+      },
+      {
+        "Hwnd": 21169494,
+        "Pid": 13384,
+        "Title": "Архив документов",
+        "Class": "HwndWrapper[DocView.Presentation.Wpf;;1322cd68-9d0f-4e07-b85f-db1f3bf5df7d]",
+        "Owner": 0,
+        "Enabled": true
+      }
+    ],
+    "ForegroundHwnd": 21169494,
+    "ForegroundPid": 13384
+  },
+  "ArchiveChooserTransitionAttempted": true,
+  "DocumentSaveAcceptCommandsIssued": false,
+  "EffectfulDiscoveryOnOwnMarkedTestStandAuthorized": true,
+  "Sql0NotClaimedForDiscovery": true,
+  "FullA66Complete": false,
+  "CurrentProfileSha256": "F246BBA88946A46710F15E56389770BBFB2165EC4DFAA301DD72FC40454FB57F"
+}

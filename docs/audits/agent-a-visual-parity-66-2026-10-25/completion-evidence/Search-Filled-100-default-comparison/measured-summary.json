@@ -1,0 +1,590 @@
+{
+  "Status": "ACTUAL_DEFAULT100_SEARCH_FILLED_DIFFERENCES_MEASURED_NOT_ACCEPTED",
+  "Report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-default-comparison30-c012106921244eb8900aaf493764b0f9\\report.html",
+  "Reference": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\comparison-input",
+  "Actual": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-filled100-default30-7537fb75c5224ec3bae4d563908df1cc\\comparison-input",
+  "Dimensions": {
+    "Width": 560,
+    "Height": 446,
+    "IndependentCoordinateDpi": 96
+  },
+  "ChangedPixels": 14104,
+  "Policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "geometryToleranceDip": 1,
+    "masks": [],
+    "resampling": false
+  },
+  "MappedPairs": 34,
+  "GeometryEqual": 22,
+  "GeometryDifferent": 12,
+  "PixelChangedMappedRegions": 31,
+  "Buttons": [
+    {
+      "SemanticId": "search.clear",
+      "Expected": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "Actual": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 1481,
+      "InteriorSample": {
+        "X": 13,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          221,
+          221,
+          221,
+          255
+        ]
+      },
+      "Classification": "Visible rendered fill/border/corner/default-state difference, not accepted as rendering noise; exact cause/state requires separate evidence"
+    },
+    {
+      "SemanticId": "search.save-as",
+      "Expected": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "Actual": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 2401,
+      "InteriorSample": {
+        "X": 437,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          221,
+          221,
+          221,
+          255
+        ]
+      },
+      "Classification": "Visible rendered fill/border/corner/default-state difference, not accepted as rendering noise; exact cause/state requires separate evidence"
+    },
+    {
+      "SemanticId": "search.search",
+      "Expected": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "Actual": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 1612,
+      "InteriorSample": {
+        "X": 271,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          221,
+          221,
+          221,
+          255
+        ]
+      },
+      "Classification": "Visible rendered fill/border/corner/default-state difference, not accepted as rendering noise; exact cause/state requires separate evidence"
+    },
+    {
+      "SemanticId": "search.close",
+      "Expected": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "Actual": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 1492,
+      "InteriorSample": {
+        "X": 354,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          221,
+          221,
+          221,
+          255
+        ]
+      },
+      "Classification": "Visible rendered fill/border/corner/default-state difference, not accepted as rendering noise; exact cause/state requires separate evidence"
+    }
+  ],
+  "ConditionPeerGeometry": [
+    {
+      "SemanticId": "search.condition.0",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 46,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 13,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.1",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 63,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 6,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.2",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 80,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 21,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.3",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 97,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 10,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.4",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 114,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 27,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.5",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 131,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 18,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.6",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 148,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 19,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.7",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 165,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 9,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.8",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 182,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 36,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    },
+    {
+      "SemanticId": "search.condition.9",
+      "ReferencePeerType": "ListItem",
+      "ActualPeerType": "CheckBox",
+      "ReportedDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      },
+      "ActualCheckBoxBounds": {
+        "X": 6,
+        "Y": 199,
+        "Width": 552,
+        "Height": 17
+      },
+      "ActualContainingRowBounds": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowEqualsReference": true,
+      "ChangedPixels": 27,
+      "Classification": "Different UIA peer boundary: containing row geometry matches exactly. Does not prove a4pixel visual glyph shift. Pixel differences remain unmasked and require review"
+    }
+  ],
+  "CodeSummary": [
+    {
+      "SemanticId": "search.code-summary.prefix",
+      "Expected": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 424,
+      "Classification": "Measured value/suffix metrics and pixels differ; font/measurement/provider-padding cause not established"
+    },
+    {
+      "SemanticId": "search.code-summary.value",
+      "Expected": {
+        "X": 137,
+        "Y": 284,
+        "Width": 46,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 137,
+        "Y": 284,
+        "Width": 42,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ChangedPixels": 225,
+      "Classification": "Measured value/suffix metrics and pixels differ; font/measurement/provider-padding cause not established"
+    },
+    {
+      "SemanticId": "search.code-summary.suffix",
+      "Expected": {
+        "X": 183,
+        "Y": 284,
+        "Width": 9,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 179,
+        "Y": 284,
+        "Width": 5,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": -4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ChangedPixels": 11,
+      "Classification": "Measured value/suffix metrics and pixels differ; font/measurement/provider-padding cause not established"
+    }
+  ],
+  "UnmappedActionable": {
+    "Reference": 0,
+    "Actual": 12,
+    "AllAccountedIn": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-comparison-inputs30-7344dbf2b95d4fe2a1b3a8037201692b\\mapping-validation.json",
+    "IgnoredPixels": false
+  },
+  "Review": {
+    "RawPairViewed": true,
+    "OverlayViewed": true,
+    "DiffViewed": true,
+    "SourceFontCauseNotAssumed": true,
+    "ButtonsNotClassifiedAsNoise": true,
+    "FullVisualAcceptance": false
+  },
+  "ComparisonPassed": false,
+  "RuntimeComparisonPassed": false
+}

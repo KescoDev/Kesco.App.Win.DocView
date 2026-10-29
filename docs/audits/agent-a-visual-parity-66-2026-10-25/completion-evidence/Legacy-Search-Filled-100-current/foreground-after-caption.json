@@ -1,0 +1,10 @@
+{
+  "NoFurtherActivationAllowed": true,
+  "ExpectedHwnd": 18285108,
+  "ObservedUtc": "2026-10-29T23:13:05.0399871Z",
+  "Foreground": {
+    "Hwnd": 18285108,
+    "Pid": 13536,
+    "ForeignContentNotRead": true
+  }
+}

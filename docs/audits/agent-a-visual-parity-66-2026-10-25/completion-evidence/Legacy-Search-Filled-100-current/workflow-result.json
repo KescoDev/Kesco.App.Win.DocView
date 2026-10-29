@@ -1,0 +1,116 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac",
+  "Status": "GENUINE_FILLED100_CAPTURE_REQUIRES_ROOT_REVIEW",
+  "CaptureStatus": "ACTUAL_PHYSICAL_PIXELS_AND_UIA_RETAINED_REQUIRES_ROOT_REVIEW",
+  "RequestedScalePercent": 100,
+  "NormalApplicationBaseline": false,
+  "GenuineBinaryForm": true,
+  "SourceBinaryEquivalence": "UNKNOWN",
+  "FullVisualAcceptance": false,
+  "OnlyOneReviewedCaptionActivation": true,
+  "NoOtherInput": true,
+  "NoProfileOrSqlActionsByWorkflow": true,
+  "HelperOwnQaProfileEffectsRemainDeclared": true,
+  "NoResample": true,
+  "ActivationAttempted": true,
+  "Activation": {
+    "Request": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\activation-request.json",
+    "Evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\activation",
+    "NoRetryOrHtCaptionFallback": true,
+    "OnlyExistingCaptionProtocol": true,
+    "DeadlineSeconds": 20
+  },
+  "Capture": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\capture",
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 13536,
+    "RootProcessStartedUtc": "2026-10-29T23:13:03.0963093Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c\\LegacySearchFixture.exe",
+    "FixtureSha256": "801FCC958B5563C534EBAB5EB2FEA302477EFDB7EF7E84C2D289049D424974DA",
+    "Arguments": [
+      "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.App.Win.DocView\\bin\\Debug\\DocView.exe",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\view"
+    ],
+    "TargetKind": "Fixture",
+    "NativeValidation": null,
+    "PrimaryUiBinding": null,
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 1,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      13536
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 57,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13536
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 183,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            13536
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 60468,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 60468,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 60469,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-29T23:14:03.5217613Z"
+  },
+  "OwnedNaturalExit0Job0": true,
+  "GenuineCancelCloseObserved": true
+}

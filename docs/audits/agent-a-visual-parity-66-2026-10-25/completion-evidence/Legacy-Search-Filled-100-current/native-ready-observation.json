@@ -1,0 +1,50 @@
+{
+  "ChosenForm": {
+    "Hwnd": 18285108,
+    "Pid": 13536,
+    "Tid": 16156,
+    "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+    "Title": "A66 — заполненный поиск",
+    "Enabled": true,
+    "Owner": 0,
+    "BoundsAvailable": true,
+    "Left": 672,
+    "Top": 273,
+    "Width": 576,
+    "Height": 485,
+    "ClientAvailable": true,
+    "ClientWidth": 560,
+    "ClientHeight": 446,
+    "TargetWindowDpi": 96
+  },
+  "Pid": 13536,
+  "BeforeActivationNoInput": true,
+  "ProcessStartedUtc": "2026-10-29T23:13:03.0963093Z",
+  "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c\\LegacySearchFixture.exe",
+  "NativeWindows": [
+    {
+      "Hwnd": 18285108,
+      "Pid": 13536,
+      "Tid": 16156,
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "Title": "A66 — заполненный поиск",
+      "Enabled": true,
+      "Owner": 0,
+      "BoundsAvailable": true,
+      "Left": 672,
+      "Top": 273,
+      "Width": 576,
+      "Height": 485,
+      "ClientAvailable": true,
+      "ClientWidth": 560,
+      "ClientHeight": 446,
+      "TargetWindowDpi": 96
+    }
+  ],
+  "Foreground": {
+    "Hwnd": 852560,
+    "Pid": 17092,
+    "ForeignContentNotRead": true
+  },
+  "StrongRuntimeFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\view\\runtime.txt"
+}

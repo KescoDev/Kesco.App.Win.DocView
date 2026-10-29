@@ -63,6 +63,7 @@ one alias. Live candidates retain the existing runtime-equality check.
 | OpenSendMenu | DocView.MainWindow | Menu.Send Expand |
 | OpenSearch | DocView.MainWindow | Menu.Search Invoke |
 | OpenSave | DocView.MainWindow | Only the Menu.Save MenuItem inside expanded Archive.Menu → Menu.Document; approved discovery may have preliminary effects |
+| OpenSaveToolbar | DocView.MainWindow | Separate explicit source toolbar Button Menu.Save, name Сохранить документ в архив (F2); not a fallback for OpenSave |
 | OpenDisk | DocView.MainWindow | Menu.ArchiveImageOutput Invoke; current own local TIFF uses local capture |
 | OpenEmail | DocView.MainWindow | Menu.Email Invoke; root-attested existing EWS configuration required |
 | Exit | DocView.MainWindow | Menu.Exit Invoke |
@@ -129,6 +130,42 @@ if ($nodes.Count -ne 1) { throw 'Fresh unique Document-submenu Save item require
 
 Obtain this snapshot after OpenDocumentMenu and use it once. The prior completed
 Search/Disk checks need no repeat for this source-only selector correction.
+
+`OpenSaveToolbar` is a separately selected fixed route, explicitly authorized by
+root. `MainWindow.Layout.cs` creates ToolBar `Archive.MainToolbar` and borrows the
+Save command into Button `Menu.Save` with exact AutomationName
+`Сохранить документ в архив (F2)`. It does not silently replace a failed OpenSave
+menu request or declare the unresolved WPF popup/menu ancestry accepted.
+
+Fresh Main snapshots record `SaveToolbarBinding` for this Button: up to40 actual
+same-PID control-view ancestors, their nonempty integer RuntimeIds, IDs/types and
+root match. A valid binding requires exactly ToolBar `Archive.MainToolbar` and
+the actual Main. Foreign ancestry stops at PID-only metadata; unsupported/missing/
+repeated/wrong toolbar ancestry is invalid. Root must select the unique fresh
+ID+Button+exact-name+runtime+valid-binding observation. The driver checks its
+PID/start/HWND/age≤2minutes, enabled/onscreen state, Button RuntimeId and entire
+live ancestor sequence/toolbar/Main RuntimeIds twice through the existing
+pre-dispatch resolver/guard flow. There is no name-only/index/menu fallback.
+
+```powershell
+$buttons = @($snapshot.Nodes | Where-Object {
+    $_.AutomationId -ceq 'Menu.Save' -and $_.ControlType -ceq 'Button' -and
+    $_.Name -ceq 'Сохранить документ в архив (F2)' -and $_.RuntimeId -and
+    $_.Enabled -eq $true -and $_.Offscreen -eq $false -and
+    $_.SaveToolbarBinding -and $_.SaveToolbarBinding.Valid -eq $true -and
+    $_.SaveToolbarBinding.MainRuntimeId -ceq $snapshot.Root.RuntimeId
+})
+if ($buttons.Count -ne 1) { throw 'Fresh unique bound Main Save toolbar Button required' }
+# Use this unique result's type/name with Command=OpenSaveToolbar. Runtime and
+# the entire actual ToolBar/Main ancestor sequence are revalidated by the driver.
+```
+
+All existing job/stand/bundle/foreground/focus/modal/held guards remain. This
+entry can perform approved marked-test-stand discovery; it is not a SQL0 claim.
+Archive1 chooser selection is still only SelectArchiveOne, and Save.New.Accept,
+Send/Print/Scan and deferred A65/recovery/Completed routes remain forbidden.
+Root may inspect/cancel requisites and use ordinary Menu.Exit; this source author
+performed no GUI, build, SQL or profile action.
 
 `ActivateOwned` is the sole foreground exception before a legitimate physical
 owned-caption click. Exact job/bundle/SID/PID/start/primary Main UIA/known child

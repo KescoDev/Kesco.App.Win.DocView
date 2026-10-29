@@ -1,0 +1,164 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Driver failures and actual popup ancestry; Save entry NOT_RUN",
+  "Cases": [
+    {
+      "Case": "native-main-save-only30-d818d5cd57a945cca9d48311fa94aed9",
+      "RawReceiptSha256": "D2DE5ECF5DCCC69246EABE0E9C2A25E71A8556FB1586BFFD2992718477C1CA49",
+      "Status": "INCOMPLETE_LIFETIME_NOT_ACCEPTED",
+      "Error": "System.Management.Automation.RuntimeException: Owned helper deadline expired; partial evidence retained, no retry.",
+      "Bundle": {
+        "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+        "DriverDllPin": "4B6BCFD313FA872E7C391C9D741CE7574041056B7F51258CDD48FC74C6BF576C",
+        "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01",
+        "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+        "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json"
+      },
+      "NaturalExit0Job0": false,
+      "RootExitCode": null,
+      "CleanupForced": true,
+      "TimedOut": true,
+      "FinalJob": {
+        "TotalProcesses": 7,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      },
+      "SaveDispatched": false,
+      "NoDocumentSaveAccept": true
+    },
+    {
+      "Case": "native-main-save-bootstrap30-adb4ef4c34184c259c01b8cfa71ad19c",
+      "RawReceiptSha256": "04B290BF2C3C2764F877AD8F1CC481B63F1FA718F53A73172AFFE59FEA7168EA",
+      "Status": "INCOMPLETE_OR_BLOCKED",
+      "Error": "System.Management.Automation.RuntimeException: Fresh unique Document-submenu Save item required; no toolbar fallback.",
+      "Bundle": {
+        "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+        "DriverDllPin": "ECF971992BE79655770D109A58DF12848E73B64024D9DEDA6331167C1AD70492",
+        "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+        "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+        "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01"
+      },
+      "NaturalExit0Job0": true,
+      "RootExitCode": 0,
+      "CleanupForced": false,
+      "TimedOut": false,
+      "FinalJob": {
+        "TotalProcesses": 9,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      },
+      "SaveDispatched": false,
+      "NoDocumentSaveAccept": true
+    },
+    {
+      "Case": "native-main-save-ancestry30-1fe441ea367a42d5a3303ea4b30a5c1d",
+      "RawReceiptSha256": "FD1228F4B93212F037EA638FE2E63A24A2B02C4239C6093A37DDD172DD809581",
+      "Status": "INCOMPLETE_OR_BLOCKED",
+      "Error": "System.Management.Automation.RuntimeException: Fresh unique Document-submenu Save item required; no toolbar fallback.",
+      "Bundle": {
+        "DriverDllPin": "3E34659C074BCF22D3BC7F9EC7DAD24646CCC411A8A9E677AFFD0B67690E77B3",
+        "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+        "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+        "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+        "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01"
+      },
+      "NaturalExit0Job0": true,
+      "RootExitCode": 0,
+      "CleanupForced": false,
+      "TimedOut": false,
+      "FinalJob": {
+        "TotalProcesses": 9,
+        "ActiveProcesses": 0,
+        "TotalTerminatedProcesses": 0,
+        "Pids": [],
+        "ActiveChildrenPids": []
+      },
+      "SaveDispatched": false,
+      "NoDocumentSaveAccept": true
+    }
+  ],
+  "ActualSaveMenuFact": [
+    {
+      "AutomationId": "Menu.Save",
+      "Name": "Сохранить...",
+      "RuntimeId": "7/9280/50717571",
+      "SaveMenuAncestryDiagnostic": {
+        "Action": "ReadOnlySaveMenuAncestryDiagnostic",
+        "TargetRuntimeId": "7/9280/50717571",
+        "MaximumAncestors": 40,
+        "StopReason": "REACHED_ACTUAL_MAIN_ROOT",
+        "Reasons": [
+          "MISSING_DOCUMENT_ANCESTOR",
+          "MISSING_ARCHIVE_MENU_ANCESTOR"
+        ],
+        "RootMatched": true,
+        "DocumentAncestorCount": 0,
+        "ArchiveMenuAncestorCount": 0,
+        "DocumentExpandSupported": null,
+        "DocumentExpandState": null,
+        "Ancestors": [
+          {
+            "Depth": 0,
+            "Pid": 9280,
+            "RuntimeId": "42/20447588",
+            "AutomationId": "",
+            "ControlType": "Window",
+            "RootMatch": false,
+            "UnsupportedProperties": []
+          },
+          {
+            "Depth": 1,
+            "Pid": 9280,
+            "RuntimeId": "42/1967298",
+            "AutomationId": "DocView.MainWindow",
+            "ControlType": "Window",
+            "RootMatch": true,
+            "UnsupportedProperties": []
+          }
+        ],
+        "AuthorizationChanged": false,
+        "NoInputOrStateDispatch": true
+      },
+      "DocumentMenuScope": null,
+      "ControlType": "MenuItem",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 3,
+          "Y": 142
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 345,
+          "Height": 22
+        },
+        "X": 3,
+        "Y": 142,
+        "Width": 345,
+        "Height": 22,
+        "Left": 3,
+        "Top": 142,
+        "Right": 348,
+        "Bottom": 164,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    }
+  ],
+  "SourceObservationRawSha256": "5D14BD9183E9F43E5492CE16B6EDA4E63FC0B6EC061314C27919C6524B89A915",
+  "Finding": "Actual source Save MenuItem has an own popup Window parent then Main; Document and Archive.Menu are independent header tree, so assumed ancestry guard refused. Authorization not relaxed.",
+  "CurrentProfileRestoredOriginalSha256": "F246BBA88946A46710F15E56389770BBFB2165EC4DFAA301DD72FC40454FB57F",
+  "FullA66Complete": false
+}

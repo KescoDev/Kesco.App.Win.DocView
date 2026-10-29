@@ -1,0 +1,16 @@
+{
+  "ProcessStartedUtc": "2026-10-29T23:19:12.8837597Z",
+  "NoScaleChange": true,
+  "ObservedUtc": "2026-10-29T23:19:13.7337675Z",
+  "TargetWindowDpi": 96,
+  "NativeScale": {
+    "Hwnd": 5308518,
+    "Pid": 556,
+    "MonitorHandle": 65537,
+    "HResult": 0,
+    "ScalePercent": 100,
+    "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+    "IndependentOfGetDpiForWindow": true,
+    "ReadOnly": true
+  }
+}
