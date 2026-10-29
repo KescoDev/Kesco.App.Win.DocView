@@ -72,7 +72,7 @@ internal sealed class OutputEditorLayout : DockPanel
             if (double.IsFinite(availableSize.Height))
             {
                 double fixedHeight = view.DesiredSize.Height + (footer?.DesiredSize.Height ?? 0);
-                double bodyChrome = area.Margin.Top + area.Margin.Bottom + PageChromeHeight();
+                double bodyChrome = area.Margin.Top + area.Margin.Bottom + PageChromeCapacityHeight();
                 // The minimum visible page/status region is one actual source control
                 // row, not a new fixed reserve or a larger window minimum.
                 double total = wrappedHeight + fixedHeight + bodyChrome + row.Height;
@@ -104,12 +104,14 @@ internal sealed class OutputEditorLayout : DockPanel
         return new Size(width, height);
     }
 
-    private double PageChromeHeight()
+    private double PageChromeCapacityHeight()
     {
         Thickness border = pageClient is Control control ? control.BorderThickness : pageClient is Border frame ? frame.BorderThickness : default;
         Thickness padding = pageClient is Control padded ? padded.Padding : pageClient is Border paddedFrame ? paddedFrame.Padding : default;
         double chrome = border.Top + border.Bottom + padding.Top + padding.Bottom;
-        if (pageClient is ScrollViewer scroll && scroll.ComputedHorizontalScrollBarVisibility == Visibility.Visible)
+        // Reserve the real scrollbar capacity independently of the previous viewport.
+        // Computed visibility is an output of layout and would make the header choice history-dependent.
+        if (pageClient is ScrollViewer)
             chrome += SystemParameters.HorizontalScrollBarHeight;
         return double.IsFinite(chrome) && chrome >= 0 ? chrome : 0;
     }

@@ -84,6 +84,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             var menu = new ContextMenu(); var local = new MenuItem { Header = "Добавить файлы…" }; local.Click += async (_, _) => await RunViewActionAsync(AddFileAsync); menu.Items.Add(local); tree.ContextMenu = menu;
         }
         var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };
+        AutomationProperties.SetAutomationId(splitter, "Output.ImagesSplitter");
         void ConstrainSelectionWidth()
         {
             if (splitter.IsDragging || !double.IsFinite(body.ActualWidth) || body.ActualWidth <= 0) return;
