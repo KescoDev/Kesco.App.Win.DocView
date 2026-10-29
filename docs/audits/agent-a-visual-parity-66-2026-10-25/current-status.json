@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-29T00:04:57.0670026+03:00",
+  "asOf": "2026-10-29T15:23:44.6191344+03:00",
   "task": "A66",
   "status": "PRODUCT_FIXES_SUBMITTED_FULL_GUI_ACCEPTANCE_OPEN",
   "branch": "codex/docview-rewrite",
@@ -382,11 +382,12 @@
   "confirmedOpenFindings": [
     {
       "id": "SEARCH_FILLED_SUMMARY",
-      "status": "ACTUAL_GUI_DIFFERENCE_FIX_PENDING",
+      "status": "CODE_FIXED_SCOPED_SOFTWARE_CAPTURE_OBSERVED_FULL_PARITY_OPEN",
       "legacy": "документ имеет код: [ 666001 ] — black prefix plus blue code",
-      "wpf": "код документа: Коды через запятую (без пробелов): 666001 — whole line blue",
-      "evidence": "Fresh legacy-filled capture and c01-c04-gui-cases SearchFilled; exact case directories above",
-      "next": "Narrow source-backed Code summary formatter plan; preserve child edit/link identity"
+      "wpf": "6c94d37e: plain prefix and blue italic value, unchanged XML/identity; actual SoftwareOnly capture observed",
+      "evidence": "search-code-summary-fix-2026-10-28.json; software-fixture-captures-2026-10-28/SearchInitial-Filled",
+      "next": "Matching legacy/new geometry/pixel comparison and actual child link interaction; full parity open",
+      "historicalWpf": "код документа: Коды через запятую (без пробелов): 666001 — whole line blue"
     },
     {
       "id": "PAGE_NUMBER_READABILITY",
@@ -395,12 +396,11 @@
     }
   ],
   "remainingAcceptance": [
-    "Latest product physical150 matrix and ordinary/minimum-supported/wide sizes; historical150 is not current acceptance.",
-    "Fresh same-DPI legacy/new overlays, per-control geometry/pixels, calibrated repeat/control defects and classified residuals for all three pilots.",
-    "Shown child chooser/keyboard/focus and actual loaded page/thumbnail menu/rename interactions.",
-    "Ordinary Main/normal application entry of each pilot; a fixture capture does not establish it.",
-    "Genuine legacy Email/EWS baseline and populated legacy Disk decode/ownership review.",
-    "Search Filled summary correction; C04 page-number rendering and Enter/overflow matrix."
+    "Latest100/150 ordinary/minimum/wide physical matrix, including C04 page1/119/1000 Enter/overflow.",
+    "Matching legacy/new per-control geometry/pixel comparisons; Code summary is code fixed and scoped capture observed, full parity open.",
+    "C01 shown chooser/keyboard/focus; C02 range/list changes and actual Apply; C03 Accept/reset/Enter/Esc. Menu-open and RenameCancel/focus already verified in limited scope.",
+    "Ordinary Main entry; startup-news/foreground is an unresolved check blocker, not a proven product defect.",
+    "Genuine legacy Email/EWS baseline; populated Disk runtime decoding passed v9 but matched physical comparison remains open."
   ],
   "dpiEvidence": {
     "latestObservedTargetWindowDpi": 96,
@@ -575,5 +575,13 @@
     "Need": "Visible RDP150 and actualinteractiveMain/newsactivation; genuinelegacyEmailEWSbaseline/configuration",
     "Queue": "No nextindependenttaskstarted whileA66acceptanceopen",
     "Timer": "Enableexisting10minutecheck onlyonidle; no duplicate; outstandingA66guardsremain"
+  },
+  "coordinatorReview29": {
+    "Commit": "339f98e6",
+    "C01C03": "Accepted code and presented scoped checks; do not repeat",
+    "ReadHead": "3bf75447",
+    "C05": "Current summary corrected; historical receipts untouched",
+    "Task": "7d714359",
+    "C04": "Remaining GUI matrix open"
   }
 }

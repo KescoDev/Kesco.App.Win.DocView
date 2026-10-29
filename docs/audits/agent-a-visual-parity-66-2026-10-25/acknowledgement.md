@@ -21,3 +21,7 @@
 Обновления remote толькоAGENTS/tasks/review объединены обычным merge bb51edea с локальным productcheckpoint e2207dfc; незакоммиченные QA/исторические материалы сохранены, protected path не затрагивался. Следующий шаг — атомарная публикация выбора лиц до допуска OK; параллельно управляемая rename-сессия и доступность параметров живого editor. Проверки на управляемых fake providers допускаются независимо отGUI. Блокеры legacyEmail testLDAP/EWS и физ150/Settings отдельноOPEN, они не задерживают C01…03.
 
 Действующее назначение моделей: GPT-6.1 Sol high — исполнители; Astra medium — только code review. Таймер остаётся временно отключён на время активной работы; новая задача/ветка не создаётся. Native/cacheOFF/RAM lifetime/SQL0+120/faxes paused сохранены, дистрибутив не публикуется.
+
+## Review 29.10 — 2026-10-29T15:23:44.6711633+03:00
+Прочитан remote3bf75447, review339f98e6 и task7d714359; ветка codex/docview-rewrite. Продолжаю тот же А66: C01–C03 приняты в указанном scope, не переделываю. GUI А65 DEFERRED_BY_USER. Первый шаг — C05 текущая сводка/matrix; далее независимая подготовка показанных chooser/Apply/rename Accept и C04. Блокеры150/default renderer/ordinaryMain/legacyEWS сохраняются адресно, без повторения одинаковых неуспешных запусков. Таймер отключён на активную работу. Локальные A65report и DisplayScaleDriver сохранены path-scoped stash и восстановлены после FF; stash оставлен дополнительной копией. Последние модели пользователя: Sol6.1 medium; Astra low только code review.
+

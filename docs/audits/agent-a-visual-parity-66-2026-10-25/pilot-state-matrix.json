@@ -99,7 +99,7 @@
           "Case": "filled-title",
           "Status": "ACTUAL_PAIRED_GUI_DIFFERENCE_CONFIRMED",
           "CurrentEvidenceId": "SearchInitial-Filled-96",
-          "Issue": "Code summary black prefix/blue value differs from WPF whole-blue descriptor/value line; correction pending"
+          "Issue": "Code fixed6c94d37e and scoped SoftwareOnly capture observed; matching-profile full visual parity remains open"
         },
         {
           "Case": "150",
