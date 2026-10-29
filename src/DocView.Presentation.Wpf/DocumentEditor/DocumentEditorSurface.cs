@@ -145,10 +145,11 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         }
         var area = new Grid { Margin = new Thickness(3, 0, 3, 0) }; area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
-        if (outputCopy) ConfigureOutputLayout(area, area.ColumnDefinitions[2]);
         var footer = new DockPanel { LastChildFill = true, MinHeight = 28 };
-        footer.Children.Add(status); SetDock(footer, Dock.Bottom); Children.Add(footer);
-        AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(new AdornerDecorator { Child = area });
+        footer.Children.Add(status);
+        AutomationProperties.SetAutomationId(status, "Editor.Status");
+        if (outputCopy) ConfigureOutputLayout(area, area.ColumnDefinitions[2], footer);
+        else { SetDock(footer, Dock.Bottom); Children.Add(footer); Children.Add(new AdornerDecorator { Child = area }); }
         AutomationProperties.SetAutomationId(thumbnailSplitter, "Editor.ThumbnailSplitter");
         ImageResizeGesture.Track(thumbnailSplitter, this, logger, "EditorThumbnailSplitter");
         // Start the owned consumer only after the visual tree and trusted resources were constructed successfully.

@@ -10,6 +10,7 @@ namespace DocView.Presentation.Wpf;
 internal sealed partial class DocumentEditorSurface
 {
     private Button? outputNameButton;
+    private OutputEditorChrome? outputChrome;
     /// <summary>Connects the shared output chrome to its actual row without adding state to the editor graph.</summary>
     internal void ConfigureOutputName(ImageOutputRow row, Func<Task> rename)
     {
@@ -21,10 +22,9 @@ internal sealed partial class DocumentEditorSurface
     private void CreateOutputCopyChrome()
     {
         var chrome = new OutputEditorChrome(showThumbnails);
+        outputChrome = chrome;
         outputNameButton = chrome.Control<Button>("Editor.OutputName");
         refreshers.Add(() => { outputNameButton.IsEnabled = !closing && editor.CanEdit; chrome.Control<Button>("Editor.Apply").Visibility = editor.CanEdit ? Visibility.Visible : Visibility.Collapsed; });
-        var outputHeader = CreateOutputHeaderViewport(chrome.Output);
-        SetDock(outputHeader, Dock.Top); Children.Add(outputHeader); SetDock(chrome.View, Dock.Top); Children.Add(chrome.View);
         void Choice<T>(string id, AsyncUiCommand command, Func<T?> current) where T : struct, Enum
         {
             var combo = chrome.Control<ComboBox>(id);

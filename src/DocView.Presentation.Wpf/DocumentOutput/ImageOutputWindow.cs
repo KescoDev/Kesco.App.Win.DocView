@@ -90,14 +90,15 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             // Width retains the initial/user-requested fixed-panel size. Only its current layout
             // maximum shrinks, so widening restores that preference without overwriting a drag.
             double rightMinimum = body.ColumnDefinitions[2].MinWidth;
-            if (tabs.SelectedIndex == 0 && editorHost.Content is DocumentEditorSurface surface && surface.IsVisible &&
-                surface.IsMeasureValid && surface.IsArrangeValid && tabs.IsMeasureValid && tabs.IsArrangeValid &&
-                surface.ActualWidth > 0 && tabs.ActualWidth > 0 &&
-                double.IsFinite(surface.ActualWidth) && double.IsFinite(tabs.ActualWidth) &&
-                double.IsFinite(surface.OutputMinimumWidth) && surface.OutputMinimumWidth > 0)
+            if (tabs.SelectedIndex == 0 && editorHost.Content is FrameworkElement editor && editor.IsVisible &&
+                editor.IsMeasureValid && editor.IsArrangeValid && tabs.IsMeasureValid && tabs.IsArrangeValid &&
+                editor.ActualWidth > 0 && tabs.ActualWidth > 0 &&
+                double.IsFinite(editor.ActualWidth) && double.IsFinite(tabs.ActualWidth))
             {
-                double chrome = tabs.ActualWidth - surface.ActualWidth + tabs.Margin.Left + tabs.Margin.Right;
-                if (double.IsFinite(chrome) && chrome >= 0) rightMinimum = Math.Max(rightMinimum, surface.OutputMinimumWidth + chrome);
+                double required = editor switch { DocumentEditorSurface surface => surface.OutputMinimumWidth, OutputEditorLayout layout => layout.MinimumContentWidth, _ => 0 };
+                double chrome = tabs.ActualWidth - editor.ActualWidth + tabs.Margin.Left + tabs.Margin.Right;
+                if (double.IsFinite(required) && required > 0 && double.IsFinite(chrome) && chrome >= 0)
+                    rightMinimum = Math.Max(rightMinimum, required + chrome);
             }
             double maximum = Math.Max(selectionColumn.MinWidth,
                 body.ActualWidth - body.ColumnDefinitions[1].Width.Value - rightMinimum);
@@ -125,6 +126,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         var editTab = new TabItem { Header = "Редактирование", Content = editorBody }; tabs.Items.Add(editTab);
         editorBody.Children.Add(editorHost);
         editorHost.Content = emptyEditor = new OutputEditorChrome().Unavailable("");
+        ObserveUnavailableLayout(emptyEditor);
         var transport = new DockPanel();
         var commands = new StackPanel { Orientation = Orientation.Horizontal };
         execute = Action(model.Mode == OutputTransport.Email ? "Отправить" : "Выгрузить", model.Mode == OutputTransport.Email ? "B15.Send" : "ArchiveOutput.Save", model.ExecuteAsync);
@@ -399,7 +401,11 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         changing = true;
         try
         {
-            if (row.Editor is null) { editorHost.Content = new OutputEditorChrome().Unavailable(row.Source.Refusal); return; }
+            if (row.Editor is null)
+            {
+                var unavailable = new OutputEditorChrome().Unavailable(row.Source.Refusal);
+                ObserveUnavailableLayout(unavailable); editorHost.Content = unavailable; return;
+            }
             if (!imageSurfaces.TryGetValue(row, out var surface))
             {
                 surface = new DocumentEditorSurface(row.Editor, logging, outputCopy: true); imageSurfaces.Add(row, surface); surfaces.Add(surface);
@@ -413,6 +419,13 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             editorHost.Content = surface;
         }
         finally { changing = false; }
+    }
+    private void ObserveUnavailableLayout(FrameworkElement editor)
+    {
+        if (editor is not OutputEditorLayout layout) return;
+        layout.MinimumContentWidthChanged += () => constrainOutputWidth?.Invoke();
+        layout.SizeChanged += (_, _) => constrainOutputWidth?.Invoke();
+        layout.Loaded += (_, _) => constrainOutputWidth?.Invoke();
     }
     private void Changed(object? sender, PropertyChangedEventArgs args)
     {

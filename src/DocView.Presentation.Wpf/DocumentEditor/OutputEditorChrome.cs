@@ -76,14 +76,12 @@ internal sealed class OutputEditorChrome
         Control<Button>("Editor.Apply").Visibility = Visibility.Collapsed;
         var format = Control<ComboBox>("Editor.Format"); format.Items.Insert(0, new ComboBoxItem { Content = "?" }); format.SelectedIndex = 0;
         Control<ComboBox>("Editor.Color").SelectedValue = EditingColorMode.Color;
-        var panel = new DockPanel(); DockPanel.SetDock(Output, Dock.Top); DockPanel.SetDock(View, Dock.Top);
-        panel.Children.Add(Output); panel.Children.Add(View);
         var area = new Grid { Margin = new Thickness(3, 0, 3, 26) };
         area.ColumnDefinitions.Add(new() { Width = new GridLength(150) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(new Border { BorderThickness = new Thickness(1), BorderBrush = InterfaceBrushes.ControlDark, Background = InterfaceBrushes.Control });
         var page = new Border { BorderThickness = new Thickness(1), BorderBrush = InterfaceBrushes.ControlDark, Background = InterfaceBrushes.AliceBlue };
         Grid.SetColumn(page, 2); area.Children.Add(page);
         if (!string.IsNullOrEmpty(reason)) { var message = new TextBlock { Text = reason, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) }; page.Child = message; }
-        panel.Children.Add(area); return panel;
+        return new OutputEditorLayout(Output, View, area, area, area.ColumnDefinitions[0], area.ColumnDefinitions[1], area.ColumnDefinitions[2], page);
     }
 }
