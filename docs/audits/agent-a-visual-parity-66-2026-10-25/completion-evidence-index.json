@@ -1,6 +1,6 @@
 {
   "Scope": "Accessible sanitized excerpts; original raw receipts retained outside Git. No secret, user-document bytes or PNG resampling. Missing old per-case driver pins explicitly NOT_CAPTURED; no reconstructed hash claims.",
-  "AsOf": "2026-10-30T00:32:18.7984934+03:00",
+  "AsOf": "2026-10-30T01:06:17.9245266+03:00",
   "SchemaVersion": 1,
   "FullA66Complete": false,
   "Cases": [
@@ -5772,8 +5772,848 @@
       "Artifacts": [
         "completion-evidence/F01-live-geometry-followup.json"
       ]
+    },
+    {
+      "RuntimePins": {
+        "FixtureDll": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943",
+        "DriverDll": "650BEB836588B9F24C6B6345B7CCE011361D3720BFFE0A3484C402676835B8D6",
+        "LayoutSource": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+        "WpfDll": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4"
+      },
+      "RenderingMode": "Default",
+      "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943",
+      "ProductBinarySha256": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4",
+      "Residual": "Full100/150 pilot comparisons and ordinaryMain not inferred",
+      "Requirement": "R66-F01/F03",
+      "Status": "PASS_SCOPED_CURRENT_SOURCE_HISTORY_INVARIANCE",
+      "Expected": "Same final522x329 has same usable viewport and retained frame irrespective of prior height",
+      "Artifacts": [
+        "completion-evidence/F01-final-width522-height329.png",
+        "completion-evidence/F01-final-width522-height329-after345.png"
+      ],
+      "Actual": "Both final states header27/page viewport120; natural root0/job0, no publishing",
+      "Case": "F01-final-history-identical-size-screen",
+      "SourceSha256": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "D4CC64ED59DC49999EC1938390050CF7BACBD09D57DB437ECEBE5F9C46C2629B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+          "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+          "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+          "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+          "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+          "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+          "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+          "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+          "Sha256": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+          "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ]
+    },
+    {
+      "DriverBinarySha256": "650BEB836588B9F24C6B6345B7CCE011361D3720BFFE0A3484C402676835B8D6",
+      "SourceSha256": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "D4CC64ED59DC49999EC1938390050CF7BACBD09D57DB437ECEBE5F9C46C2629B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+          "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+          "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+          "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+          "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+          "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+          "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+          "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+          "Sha256": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+          "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "Provenance": {
+        "NormalApplicationComposition": false,
+        "SoftwareOverride": false,
+        "Physical150": "NOT_CONFIRMED",
+        "FixtureState": "Multiple",
+        "SyntheticLocalOnly": true,
+        "LegacyBaseline": false,
+        "NativeBackend": "Native",
+        "ActualProductView": true,
+        "Renderer": "Default",
+        "VisualDpiScale": 1
+      },
+      "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943",
+      "ProductSourceCommit": "7df347e1",
+      "Requirement": "R66-F01/R66-F02/F03",
+      "Case": "F01-toolbar-stage3",
+      "Artifacts": [
+        "completion-evidence/F01-toolbar-keyboard-and-owner-close.json",
+        "completion-evidence/F01-toolbar-keyboard-stage3-100.png"
+      ],
+      "SourceHead": "81e33cd20611a696459c67140276d0f6f11f1b0a",
+      "Status": "OBSERVED_SCOPED_TAB_SHIFT_TAB_ZOOM100_EXPAND",
+      "Expected": "Actual bound native overflow: focus zoom Edit, Tab to ZoomIn, ShiftTab back to Edit, fixed zoom100 then Expand; known tooltip provenance permits no tooltip input.",
+      "Residual": "Scoped SoftwareOnly/native fixture keyboard observations only; no dropdown Enter in this stage. Full F01, physical150, ordinary Main and full legacy matrix remain open.",
+      "ProductBinarySha256": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4",
+      "EvidenceSection": "Cases/F01-toolbar-stage3",
+      "FullA66Complete": false,
+      "Actual": {
+        "RowChecks": [
+          {
+            "RevisionAfter": 1,
+            "FrameAcceptanceScope": "SELECTED_ROW_ONLY",
+            "NameUnchanged": true,
+            "FrameMatchesActive": true,
+            "IncludedBefore": true,
+            "Ordinal": 0,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 1,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          },
+          {
+            "RevisionAfter": 0,
+            "FrameAcceptanceScope": "NOT_SELECTED_N_A_NO_FRAME_REQUIRED",
+            "NameUnchanged": true,
+            "FrameMatchesActive": false,
+            "IncludedBefore": true,
+            "Ordinal": 1,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 0,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          }
+        ],
+        "Lifecycle": {
+          "RootExitCode": 0,
+          "NaturalRootExit": true,
+          "SourceWindowActuallyClosed": true,
+          "TimedOut": false,
+          "Forced": false,
+          "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+          "ActiveJobProcesses": 0
+        },
+        "Counters": {
+          "Prepare": 0,
+          "Save": 0,
+          "Published": 0,
+          "Forbidden": 0,
+          "Seal": 0,
+          "MailSends": 0,
+          "SqlWrites": 0,
+          "ArchiveWrites": 0,
+          "ClosedPublished": 0,
+          "Sql": 0
+        },
+        "OwnerClose": "NOT_APPLICABLE_TOOLBAR_CASE",
+        "NativeChain": {
+          "Main": 5505138,
+          "ZoomDropdown": 3604608,
+          "ObserverProvenance": {
+            "Pid": 16968,
+            "StartedUtc": "2026-10-29T21:24:55.0038746Z",
+            "Script": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\F02-ObservePopupReadOnly.ps1",
+            "ScriptSha256": "9E0CC8B4DEB54BA2B7C4A5ED2E20462BA62A4DBF924444D14601AD0901072250",
+            "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-stage3-known-tooltip-LayoutParent-707d9cf4603e4162a6fbc18b5e5d7b3e\\observer-zoom-dropdown"
+          },
+          "ToolbarNative": {
+            "Hwnd": 38928436,
+            "Exists": true,
+            "Pid": 3968,
+            "Tid": 16072,
+            "Owned": true,
+            "Visible": true,
+            "Enabled": true,
+            "ClassName": "HwndWrapper[FixtureHost;;63bf6363-8f52-4485-a7e7-e50745defcd3]",
+            "Title": "",
+            "Owner": 5505138,
+            "RootOwner": 5505138,
+            "RectangleAvailable": true,
+            "Left": 1005,
+            "Top": 377,
+            "Width": 199,
+            "Height": 59
+          },
+          "Toolbar": 38928436,
+          "ZoomNative": {
+            "Hwnd": 3604608,
+            "Exists": true,
+            "Pid": 3968,
+            "Tid": 16072,
+            "Owned": true,
+            "Visible": true,
+            "Enabled": true,
+            "ClassName": "HwndWrapper[FixtureHost;;eb7b6ea4-e183-4bf7-8f33-09b3cbf22283]",
+            "Title": "",
+            "Owner": 38928436,
+            "RootOwner": 5505138,
+            "RectangleAvailable": true,
+            "Left": 1010,
+            "Top": 403,
+            "Width": 163,
+            "Height": 199
+          },
+          "EvidenceOrigin": "Captured owned native popup observer candidate facts; Source control binding separately revalidated by input driver",
+          "ChainMatches": true,
+          "AllCandidates": [
+            {
+              "StillVisibleAtEnd": true,
+              "FirstObservedMs": 65,
+              "Native": {
+                "Hwnd": 38928436,
+                "Exists": true,
+                "Pid": 3968,
+                "Tid": 16072,
+                "Owned": true,
+                "Visible": true,
+                "Enabled": true,
+                "ClassName": "HwndWrapper[FixtureHost;;63bf6363-8f52-4485-a7e7-e50745defcd3]",
+                "Title": "",
+                "Owner": 5505138,
+                "RootOwner": 5505138,
+                "RectangleAvailable": true,
+                "Left": 1005,
+                "Top": 377,
+                "Width": 199,
+                "Height": 59
+              },
+              "LastObservedMs": 7937,
+              "UIAClassification": "CAPTURED_REQUIRES_CLASSIFICATION"
+            },
+            {
+              "StillVisibleAtEnd": true,
+              "FirstObservedMs": 3667,
+              "Native": {
+                "Hwnd": 3604608,
+                "Exists": true,
+                "Pid": 3968,
+                "Tid": 16072,
+                "Owned": true,
+                "Visible": true,
+                "Enabled": true,
+                "ClassName": "HwndWrapper[FixtureHost;;eb7b6ea4-e183-4bf7-8f33-09b3cbf22283]",
+                "Title": "",
+                "Owner": 38928436,
+                "RootOwner": 5505138,
+                "RectangleAvailable": true,
+                "Left": 1010,
+                "Top": 403,
+                "Width": 163,
+                "Height": 199
+              },
+              "LastObservedMs": 7937,
+              "UIAClassification": "CAPTURED_REQUIRES_CLASSIFICATION"
+            }
+          ]
+        },
+        "ScopedChecks": {
+          "TabIsZoomIn": true,
+          "ActualNativeZoomDropdownObserved": true,
+          "AllFourInputBatchesAccepted": true,
+          "FourObservedToolbarSteps": true,
+          "Fixed100ValueObserved": true,
+          "ExpandDispatchRecorded": true,
+          "FocusZoomIsEdit": true,
+          "SelectedFrameVerified": true,
+          "ShiftTabReturnsEdit": true,
+          "UnselectedSecondFrame": "N_A_NOT_SELECTED_NO_FRAME_CLAIM"
+        }
+      }
+    },
+    {
+      "DriverBinarySha256": "4E4EC2AB7F273910066DB1BE090B2DCE2D790CE1D5E1BF11CAE0B1BFB8E20178",
+      "SourceSha256": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "D4CC64ED59DC49999EC1938390050CF7BACBD09D57DB437ECEBE5F9C46C2629B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+          "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+          "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+          "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+          "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+          "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+          "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+          "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+          "Sha256": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+          "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "Provenance": {
+        "NormalApplicationComposition": false,
+        "SoftwareOverride": false,
+        "Physical150": "NOT_CONFIRMED",
+        "FixtureState": "Multiple",
+        "SyntheticLocalOnly": true,
+        "LegacyBaseline": false,
+        "NativeBackend": "Native",
+        "ActualProductView": true,
+        "Renderer": "Default",
+        "VisualDpiScale": 1
+      },
+      "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943",
+      "ProductSourceCommit": "7df347e1",
+      "Requirement": "R66-F01/R66-F02/F03",
+      "Case": "F01-toolbar-stage4",
+      "Artifacts": [
+        "completion-evidence/F01-toolbar-keyboard-and-owner-close.json",
+        "completion-evidence/F01-toolbar-native-zoom-dropdown.png",
+        "completion-evidence/F01-toolbar-collapsed-after-enter100.png"
+      ],
+      "SourceHead": "72e16d2cb5a03320b1ad07d4ca34982c4fd02749",
+      "Status": "OBSERVED_SINGLE_ENTER_NATIVE_DROPDOWN_CLOSE_AND_FRAME",
+      "Expected": "Native zoom dropdown is sole visible-item authority; already-focused bound toolbar Edit100 receives one Enter pair. Actual dropdown HWND disappears; original native toolbar freshly reports Collapsed/value100/Edit focus; selected native frame remains current.",
+      "Residual": "Logical aliases remain metadata only, never selection/Enter authority. Only selected first row frame is verified; unselected second row false is N/A. Full F01/physical150/full matrix remain open.",
+      "ProductBinarySha256": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4",
+      "EvidenceSection": "Cases/F01-toolbar-stage4",
+      "FullA66Complete": false,
+      "Actual": {
+        "RowChecks": [
+          {
+            "RevisionAfter": 1,
+            "FrameAcceptanceScope": "SELECTED_ROW_ONLY",
+            "NameUnchanged": true,
+            "FrameMatchesActive": true,
+            "IncludedBefore": true,
+            "Ordinal": 0,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 1,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          },
+          {
+            "RevisionAfter": 0,
+            "FrameAcceptanceScope": "NOT_SELECTED_N_A_NO_FRAME_REQUIRED",
+            "NameUnchanged": true,
+            "FrameMatchesActive": false,
+            "IncludedBefore": true,
+            "Ordinal": 1,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 0,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          }
+        ],
+        "Lifecycle": {
+          "RootExitCode": 0,
+          "NaturalRootExit": true,
+          "SourceWindowActuallyClosed": true,
+          "TimedOut": false,
+          "Forced": false,
+          "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+          "ActiveJobProcesses": 0
+        },
+        "Counters": {
+          "Prepare": 0,
+          "Save": 0,
+          "Published": 0,
+          "Forbidden": 0,
+          "Seal": 0,
+          "MailSends": 0,
+          "SqlWrites": 0,
+          "ArchiveWrites": 0,
+          "ClosedPublished": 0,
+          "Sql": 0
+        },
+        "OwnerClose": "NOT_APPLICABLE_TOOLBAR_CASE",
+        "NativeChain": {
+          "Main": 3736970,
+          "ZoomDropdown": 3211456,
+          "ObserverProvenance": {
+            "Pid": 4668,
+            "StartedUtc": "2026-10-29T21:52:52.8089834Z",
+            "Script": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\F02-ObservePopupReadOnly.ps1",
+            "ScriptSha256": "9E0CC8B4DEB54BA2B7C4A5ED2E20462BA62A4DBF924444D14601AD0901072250",
+            "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-stage4-provider-safe-LayoutParent-dfc5abb6c6b64f4a8d7424000e8edd7f\\observer-zoom-dropdown"
+          },
+          "ToolbarNative": {
+            "Hwnd": 6881396,
+            "Exists": true,
+            "Pid": 15188,
+            "Tid": 6236,
+            "Owned": true,
+            "Visible": true,
+            "Enabled": true,
+            "ClassName": "HwndWrapper[FixtureHost;;23ea59c4-f527-4a5e-af3e-c035d0c552ef]",
+            "Title": "",
+            "Owner": 3736970,
+            "RootOwner": 3736970,
+            "RectangleAvailable": true,
+            "Left": 1005,
+            "Top": 377,
+            "Width": 199,
+            "Height": 59
+          },
+          "Toolbar": 6881396,
+          "ZoomNative": {
+            "Hwnd": 3211456,
+            "Exists": true,
+            "Pid": 15188,
+            "Tid": 6236,
+            "Owned": true,
+            "Visible": true,
+            "Enabled": true,
+            "ClassName": "HwndWrapper[FixtureHost;;218f32b7-fc43-495f-a770-110e92501f1e]",
+            "Title": "",
+            "Owner": 6881396,
+            "RootOwner": 3736970,
+            "RectangleAvailable": true,
+            "Left": 1010,
+            "Top": 403,
+            "Width": 163,
+            "Height": 199
+          },
+          "EvidenceOrigin": "Captured owned native popup observer candidate facts; Source control binding separately revalidated by input driver",
+          "ChainMatches": true,
+          "AllCandidates": [
+            {
+              "StillVisibleAtEnd": true,
+              "FirstObservedMs": 59,
+              "Native": {
+                "Hwnd": 6881396,
+                "Exists": true,
+                "Pid": 15188,
+                "Tid": 6236,
+                "Owned": true,
+                "Visible": true,
+                "Enabled": true,
+                "ClassName": "HwndWrapper[FixtureHost;;23ea59c4-f527-4a5e-af3e-c035d0c552ef]",
+                "Title": "",
+                "Owner": 3736970,
+                "RootOwner": 3736970,
+                "RectangleAvailable": true,
+                "Left": 1005,
+                "Top": 377,
+                "Width": 199,
+                "Height": 59
+              },
+              "LastObservedMs": 7948,
+              "UIAClassification": "CAPTURED_REQUIRES_CLASSIFICATION"
+            },
+            {
+              "StillVisibleAtEnd": true,
+              "FirstObservedMs": 3655,
+              "Native": {
+                "Hwnd": 3211456,
+                "Exists": true,
+                "Pid": 15188,
+                "Tid": 6236,
+                "Owned": true,
+                "Visible": true,
+                "Enabled": true,
+                "ClassName": "HwndWrapper[FixtureHost;;218f32b7-fc43-495f-a770-110e92501f1e]",
+                "Title": "",
+                "Owner": 6881396,
+                "RootOwner": 3736970,
+                "RectangleAvailable": true,
+                "Left": 1010,
+                "Top": 403,
+                "Width": 163,
+                "Height": 199
+              },
+              "LastObservedMs": 7948,
+              "UIAClassification": "CAPTURED_REQUIRES_CLASSIFICATION"
+            }
+          ]
+        },
+        "ScopedChecks": {
+          "UnselectedSecondFrame": "N_A_NOT_SELECTED",
+          "AliasInputAuthorizedFalse": true,
+          "ActualComboCollapsed": true,
+          "ActualEditFocus100": true,
+          "SelectedFrameVerified": true,
+          "DropdownNativeGone": true,
+          "ActualComboValue100": true,
+          "ExactlyOneEnterPair": true
+        }
+      }
+    },
+    {
+      "DriverBinarySha256": "NOT_CAPTURED",
+      "SourceSha256": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "08A667941AADDD2FD512963F560DD9C654F00257F2FDBA19CF3DDD7268C29A5D",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+          "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+          "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+          "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+          "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+          "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+          "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+          "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+          "Sha256": "66BD772F04FEB49137E11BB6BE4EF4DFA1ED1FDB557F27382B3178603C5FA31B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+          "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "Provenance": {
+        "NormalApplicationComposition": false,
+        "SoftwareOverride": true,
+        "Physical150": "NOT_CONFIRMED",
+        "FixtureState": "Multiple",
+        "SyntheticLocalOnly": true,
+        "LegacyBaseline": false,
+        "NativeBackend": "Native",
+        "ActualProductView": true,
+        "Renderer": "SoftwareOnly",
+        "VisualDpiScale": 1
+      },
+      "FixtureBinarySha256": "A043B794BA9CFD14FD68BD4EF1A0F0C37B504008D82744CA099ED4C29711BECA",
+      "ProductSourceCommit": "NOT_CAPTURED",
+      "Requirement": "R66-F01/R66-F02/F03",
+      "Case": "F02-rename-owner-close",
+      "Artifacts": [
+        "completion-evidence/F01-toolbar-keyboard-and-owner-close.json"
+      ],
+      "SourceHead": "NOT_CAPTURED",
+      "Status": "OBSERVED_UNCOMMITTED_DRAFT_DISCARDED_ON_OWNED_CLOSE",
+      "Expected": "Own fixture owner closes while exact rename child holds uncommitted A66-GUI-LOCAL-RENAMED; AFTER actual owner close both retained row Names remain empty and the job naturally exits0 with publication0.",
+      "Residual": "Owned fixture close protocol, not ordinary Main/tray close acceptance. Historical runtime pins retained; driver/source-head pin is NOT_CAPTURED. Full matrix remains open.",
+      "ProductBinarySha256": "EF5A7FFE5D0234C093595B250F847D6AFEA72E99B6240FAEDA8DB20400192808",
+      "EvidenceSection": "Cases/F02-rename-owner-close",
+      "FullA66Complete": false,
+      "Actual": {
+        "RowChecks": [
+          {
+            "RevisionAfter": 1,
+            "FrameAcceptanceScope": "SELECTED_ROW_ONLY",
+            "NameUnchanged": true,
+            "FrameMatchesActive": true,
+            "IncludedBefore": true,
+            "Ordinal": 0,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 1,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          },
+          {
+            "RevisionAfter": 0,
+            "FrameAcceptanceScope": "NOT_SELECTED_N_A_NO_FRAME_REQUIRED",
+            "NameUnchanged": true,
+            "FrameMatchesActive": false,
+            "IncludedBefore": true,
+            "Ordinal": 1,
+            "IdentityUnchanged": true,
+            "RevisionBefore": 0,
+            "ActivePageUnchanged": true,
+            "SelectedPageIdsUnchanged": true,
+            "IncludedAfter": true
+          }
+        ],
+        "Lifecycle": {
+          "RootExitCode": 0,
+          "NaturalRootExit": true,
+          "SourceWindowActuallyClosed": true,
+          "TimedOut": false,
+          "Forced": false,
+          "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+          "ActiveJobProcesses": 0
+        },
+        "Counters": {
+          "Prepare": 0,
+          "Save": 0,
+          "Published": 0,
+          "Forbidden": 0,
+          "Seal": 0,
+          "MailSends": 0,
+          "SqlWrites": 0,
+          "ArchiveWrites": 0,
+          "ClosedPublished": 0,
+          "Sql": 0
+        },
+        "OwnerClose": {
+          "ActualClosedNames": [
+            "",
+            ""
+          ],
+          "InitialChildValue": "DOCVIEW-TEST-v1-A66",
+          "ExactRenameChildHwnd": 15597652,
+          "BothClosedNamesEmpty": true,
+          "NoNameAcceptanceClaim": true,
+          "ActualClosedFacts": {
+            "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\rename-f02-owner-close-RenameOwnerClose-ac58a444a959453a8e5c74038b230070\\view\\closed.json",
+            "Bytes": 181413,
+            "Sha256": "53D9C72181497B9DD0D76FC17F1D71F77A00D421A7B989A460154620252B119A"
+          },
+          "ActualUncommittedDraft": "A66-GUI-LOCAL-RENAMED",
+          "BeforeCloseAloneNotUsedAsClosureProof": true,
+          "ActualSourceWindowClosed": true,
+          "CloseRoute": "Owned FixtureHost close protocol; actual product CloseOwnedAsync lifetime; not an Accept gesture or ordinary Main/tray route"
+        },
+        "NativeChain": "NOT_APPLICABLE_OWNER_CLOSE",
+        "ScopedChecks": {
+          "NoAcceptGestureClaimed": true,
+          "ClosedRowsStillBothIncluded": true,
+          "ActualOwnerClosed": true,
+          "ClosedBothNamesEmpty": true,
+          "ActualDraftObserved": true,
+          "ClosedPublicationZero": true
+        }
+      }
+    },
+    {
+      "Case": "F01-page1000-narrow-current",
+      "Residual": "Physical150 and matching legacy comparison not inferred",
+      "Actual": "1000/index999/CurrentFrameMatchesActive true/IsRendering false/natural0job0",
+      "ProductBinarySha256": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4",
+      "SourceSha256": [
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+          "Sha256": "D4CC64ED59DC49999EC1938390050CF7BACBD09D57DB437ECEBE5F9C46C2629B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+          "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+          "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+          "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+          "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+          "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+          "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+          "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+          "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+          "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+          "Sha256": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        },
+        {
+          "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+          "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+          "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+        }
+      ],
+      "Expected": "Narrow field1000 and active source999/nativeframe",
+      "Requirement": "C04/F01/F03",
+      "Artifacts": [
+        "completion-evidence/F01-page1000-narrow.json",
+        "completion-evidence/F01-page1000-narrow.png"
+      ],
+      "Status": "PASS_SCOPED_CURRENT_DEFAULT_NATIVE_FRAME",
+      "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943"
     }
   ],
-  "Status": "IN_PROGRESS_F01_F02_F03",
+  "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",
   "CurrentProductSourceCommit": "7df347e1"
 }

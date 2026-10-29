@@ -1,0 +1,89 @@
+{
+  "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943",
+  "ExpectedPage": 1000,
+  "ActualRow": {
+    "PageCount": 1000,
+    "SourceCurrentPageNumber": 1000,
+    "PageNumberText": "1000",
+    "ActiveSourcePageIndex": 999,
+    "CurrentFrameMatchesActive": true,
+    "IsRendering": false
+  },
+  "Requirement": "C04/F01",
+  "ProductBinarySha256": "B16AB46C2D3E17492637C449482685B31E4D12211D090C3CA5DC60AC5FCAEEA4",
+  "SourcePins": [
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs",
+      "Sha256": "D4CC64ED59DC49999EC1938390050CF7BACBD09D57DB437ECEBE5F9C46C2629B",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs",
+      "Sha256": "5B8311AFE1EB13BE1C0E22BFB7287DF75315E6876073D78CD4B1CF73629062F1",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs",
+      "Sha256": "93BB7DAB61989114E668865B5F398240D3CBCA6317189D6B99F5A9DF67E1FE8C",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs",
+      "Sha256": "FA379EE74A566DC0EA10B87054C7606F3363A4C7FDDDCEAA007471FE66F84F34",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs",
+      "Sha256": "D7B486469632F7E1D8FFF756DD0E8212E58348921B161EED1837C3D0A14617F7",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs",
+      "Sha256": "B79E82DCAC746DFD27CD09E9F73E97C957696EA826FBFB5F0D8BAE7156667B65",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs",
+      "Sha256": "ACF7F6EEFBFA125CF1A10326ABCDDB27320F4F9A65C76F3E048A96317F34C3EB",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs",
+      "Sha256": "085DB14E3C145E9007883F86DF2173D3C641FC71C416A4554FE11A37BAA2D2DB",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs",
+      "Sha256": "3862A292D395D559845C8CC4DB216D84F5C9675A682E37B838A3A16295566FE2",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs",
+      "Sha256": "3A7DBA44ABE2B449E77640EAC127C8D2965BEE0C6C3C787A37D8020F4705B5B2",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs",
+      "Sha256": "1E436CB1175D24D424687387344E92F4E4CB15584EB97DF5C46720EBD271B80B",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs",
+      "Sha256": "D08EA3FC95FB413D955526BA619537362D0B508198482871D583096BE32C9F99",
+      "Meaning": "Audited source pin; separate product assembly hash is authoritative runtime binary pin; code equivalence is not inferred from paths alone"
+    }
+  ],
+  "RenderingMode": "Default",
+  "NativeJobResult": {
+    "RootExitCode": 0,
+    "CleanupForced": false,
+    "TimedOut": false,
+    "FinalJob": {
+      "TotalProcesses": 14,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    }
+  }
+}
