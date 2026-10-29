@@ -1,0 +1,776 @@
+{
+  "InternalDispatchCount": "NOT_OBSERVED",
+  "RawSummarySha256": "C86A72975B3E9E75A59371F9E491B57E07DE3655AA2FFCD43BEB987D6F8B6D6E",
+  "Checks": [
+    {
+      "Check": "NaturalExit0Job0",
+      "Matches": true,
+      "Actual": {
+        "Exit": 0,
+        "Forced": false,
+        "Active": 0
+      }
+    },
+    {
+      "Check": "ExactMultipleApplyNativeSoftwareScope",
+      "Matches": true,
+      "Actual": {
+        "Software": true,
+        "Backend": "Native",
+        "State": "MultipleApply"
+      }
+    },
+    {
+      "Check": "SourceOnlyCounters0",
+      "Matches": true,
+      "Actual": {
+        "Save": 0,
+        "Mail": 0,
+        "Forbidden": 0,
+        "Archive": 0,
+        "Sql": 0,
+        "Prepare": 0,
+        "Published": 0,
+        "Seal": 0
+      }
+    },
+    {
+      "Check": "SourceBytesUnchanged",
+      "Matches": true,
+      "Actual": {
+        "Before": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+        "After": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8"
+      }
+    },
+    {
+      "Check": "PreDisposeReadonlyAndActualClosed",
+      "Matches": true,
+      "Actual": [
+        {
+          "WindowType": "DocView.Presentation.Wpf.ImageOutputWindow",
+          "AutomationId": "ArchiveOutput.Window",
+          "Title": "Отправка файлов",
+          "IsVisible": true,
+          "IsActive": true,
+          "IsEnabled": true,
+          "ExistingWindowHandle": 9372034,
+          "OwnerReference": null
+        }
+      ]
+    },
+    {
+      "Check": "SelectedIdentityUnchanged",
+      "Matches": true,
+      "Actual": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "6768e6ed-ea1a-4f76-83f7-478f698024bd"
+      }
+    },
+    {
+      "Check": "CheckedImageProfileUnchanged",
+      "Matches": true,
+      "Actual": [
+        true,
+        false
+      ]
+    },
+    {
+      "Check": "Row0/DocumentIdentity preserved",
+      "Matches": true,
+      "Actual": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "6768e6ed-ea1a-4f76-83f7-478f698024bd"
+      }
+    },
+    {
+      "Check": "Row0/Name preserved",
+      "Matches": true,
+      "Actual": ""
+    },
+    {
+      "Check": "Row0/Included preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row0/PageCount preserved",
+      "Matches": true,
+      "Actual": 3
+    },
+    {
+      "Check": "Row0/ActivePageId preserved",
+      "Matches": true,
+      "Actual": "71b64c9c-0af7-4972-bc77-aea9893d42a1"
+    },
+    {
+      "Check": "Row0/SelectedPageIds preserved",
+      "Matches": true,
+      "Actual": [
+        "71b64c9c-0af7-4972-bc77-aea9893d42a1"
+      ]
+    },
+    {
+      "Check": "Row0/PageMode preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row0/Pages preserved",
+      "Matches": true,
+      "Actual": ""
+    },
+    {
+      "Check": "Row0/expected revision",
+      "Matches": true,
+      "Actual": {
+        "Expected": 3,
+        "Before": 2,
+        "TargetedImage": true,
+        "After": 3
+      }
+    },
+    {
+      "Check": "Row0/graph identity format pagecount",
+      "Matches": true,
+      "Actual": {
+        "Count": 3,
+        "Format": "Tiff",
+        "Identity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "6768e6ed-ea1a-4f76-83f7-478f698024bd"
+        }
+      }
+    },
+    {
+      "Check": "Row0/Page0/Id preserved",
+      "Matches": true,
+      "Actual": "71b64c9c-0af7-4972-bc77-aea9893d42a1"
+    },
+    {
+      "Check": "Row0/Page0/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "2765b962-2f59-418a-afba-89bf47be91a7"
+    },
+    {
+      "Check": "Row0/Page0/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row0/Page0/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row0/Page0/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row0/Page0/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row0/Page0/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page0/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page0/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row0/Page0/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row0/Page0/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page0/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page0/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row0/Page0/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row0/Page0/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Grayscale",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "Row0/Page1/Id preserved",
+      "Matches": true,
+      "Actual": "d600f745-8fcc-4ac5-b0ad-c56603d81a17"
+    },
+    {
+      "Check": "Row0/Page1/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "2765b962-2f59-418a-afba-89bf47be91a7"
+    },
+    {
+      "Check": "Row0/Page1/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 1
+    },
+    {
+      "Check": "Row0/Page1/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row0/Page1/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row0/Page1/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row0/Page1/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page1/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page1/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row0/Page1/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row0/Page1/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page1/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page1/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row0/Page1/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row0/Page1/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Preserve",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "Row0/Page2/Id preserved",
+      "Matches": true,
+      "Actual": "bf65fa1c-53ae-4708-8694-301818eb8fa2"
+    },
+    {
+      "Check": "Row0/Page2/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "2765b962-2f59-418a-afba-89bf47be91a7"
+    },
+    {
+      "Check": "Row0/Page2/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 2
+    },
+    {
+      "Check": "Row0/Page2/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row0/Page2/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row0/Page2/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row0/Page2/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page2/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row0/Page2/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row0/Page2/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row0/Page2/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page2/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row0/Page2/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row0/Page2/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row0/Page2/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Preserve",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "Row1/DocumentIdentity preserved",
+      "Matches": true,
+      "Actual": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "4143e8e1-824b-4a23-90b4-85e429eb794f"
+      }
+    },
+    {
+      "Check": "Row1/Name preserved",
+      "Matches": true,
+      "Actual": ""
+    },
+    {
+      "Check": "Row1/Included preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/PageCount preserved",
+      "Matches": true,
+      "Actual": 3
+    },
+    {
+      "Check": "Row1/ActivePageId preserved",
+      "Matches": true,
+      "Actual": "a89f8f8a-dc07-433c-9895-e74543a9f00e"
+    },
+    {
+      "Check": "Row1/SelectedPageIds preserved",
+      "Matches": true,
+      "Actual": [
+        "a89f8f8a-dc07-433c-9895-e74543a9f00e"
+      ]
+    },
+    {
+      "Check": "Row1/PageMode preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row1/Pages preserved",
+      "Matches": true,
+      "Actual": ""
+    },
+    {
+      "Check": "Row1/expected revision",
+      "Matches": true,
+      "Actual": {
+        "Expected": 1,
+        "Before": 0,
+        "TargetedImage": true,
+        "After": 1
+      }
+    },
+    {
+      "Check": "Row1/graph identity format pagecount",
+      "Matches": true,
+      "Actual": {
+        "Count": 3,
+        "Format": "Tiff",
+        "Identity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "4143e8e1-824b-4a23-90b4-85e429eb794f"
+        }
+      }
+    },
+    {
+      "Check": "Row1/Page0/Id preserved",
+      "Matches": true,
+      "Actual": "a89f8f8a-dc07-433c-9895-e74543a9f00e"
+    },
+    {
+      "Check": "Row1/Page0/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "f28a9695-3ae1-4d94-978b-29da1f1e09cb"
+    },
+    {
+      "Check": "Row1/Page0/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row1/Page0/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row1/Page0/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row1/Page0/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row1/Page0/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page0/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page0/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row1/Page0/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row1/Page0/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page0/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page0/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row1/Page0/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row1/Page0/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Preserve",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "Row1/Page1/Id preserved",
+      "Matches": true,
+      "Actual": "70c74951-834a-4bd0-9b46-4c341d4169ff"
+    },
+    {
+      "Check": "Row1/Page1/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "f28a9695-3ae1-4d94-978b-29da1f1e09cb"
+    },
+    {
+      "Check": "Row1/Page1/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 1
+    },
+    {
+      "Check": "Row1/Page1/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row1/Page1/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row1/Page1/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row1/Page1/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page1/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page1/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row1/Page1/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row1/Page1/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page1/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page1/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row1/Page1/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row1/Page1/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Preserve",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "Row1/Page2/Id preserved",
+      "Matches": true,
+      "Actual": "99506402-e4cc-41da-8417-d26818330fcf"
+    },
+    {
+      "Check": "Row1/Page2/ArtifactId preserved",
+      "Matches": true,
+      "Actual": "f28a9695-3ae1-4d94-978b-29da1f1e09cb"
+    },
+    {
+      "Check": "Row1/Page2/SourcePageIndex preserved",
+      "Matches": true,
+      "Actual": 2
+    },
+    {
+      "Check": "Row1/Page2/IsIncluded preserved",
+      "Matches": true,
+      "Actual": true
+    },
+    {
+      "Check": "Row1/Page2/Width preserved",
+      "Matches": true,
+      "Actual": 64
+    },
+    {
+      "Check": "Row1/Page2/Height preserved",
+      "Matches": true,
+      "Actual": 96
+    },
+    {
+      "Check": "Row1/Page2/DpiX preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page2/DpiY preserved",
+      "Matches": true,
+      "Actual": 300
+    },
+    {
+      "Check": "Row1/Page2/Crop preserved",
+      "Matches": true,
+      "Actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    {
+      "Check": "Row1/Page2/QuarterTurns preserved",
+      "Matches": true,
+      "Actual": 0
+    },
+    {
+      "Check": "Row1/Page2/FlipX preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page2/FlipY preserved",
+      "Matches": true,
+      "Actual": false
+    },
+    {
+      "Check": "Row1/Page2/Annotations preserved",
+      "Matches": true,
+      "Actual": "Keep"
+    },
+    {
+      "Check": "Row1/Page2/Stamps preserved",
+      "Matches": true,
+      "Actual": "Burn"
+    },
+    {
+      "Check": "Row1/Page2/color scope",
+      "Matches": true,
+      "Actual": {
+        "Expected": "Grayscale",
+        "Before": "Preserve",
+        "After": "Grayscale"
+      }
+    },
+    {
+      "Check": "ActualCLRApplyChildClosedParentVisibleEnabled",
+      "Matches": true,
+      "Actual": [
+        {
+          "WindowType": "DocView.Presentation.Wpf.ImageOutputWindow",
+          "AutomationId": "ArchiveOutput.Window",
+          "Title": "Отправка файлов",
+          "IsVisible": true,
+          "IsActive": true,
+          "IsEnabled": true,
+          "ExistingWindowHandle": 9372034,
+          "OwnerReference": null
+        }
+      ]
+    },
+    {
+      "Check": "ExactlyOneRecordedOKRequest",
+      "Matches": true,
+      "Actual": [
+        "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\apply-acceptance29-ApplyAll-135d1c077cdc499d9f2f7d538eb26564\\17-apply-confirm-request.json"
+      ]
+    },
+    {
+      "Check": "SingleAcceptedPhysicalOKGesture",
+      "Matches": true,
+      "Actual": [
+        {
+          "Action": "mouse-click",
+          "RequestedEvents": 2,
+          "AcceptedEvents": 2,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-29T13:35:03.7137506Z"
+        }
+      ]
+    }
+  ],
+  "Failed": 0,
+  "ActualOkGestures": 1,
+  "PosthocAnalyzerSha256": "A112637F7FD9391A4DF353F2793ED59B2A72416708F8B0356832B56E2BC949F7",
+  "ChecksCount": 120,
+  "Case": "C02-ApplyAll",
+  "NotUnitTests": true
+}

@@ -1,0 +1,137 @@
+{
+  "SchemaVersion": 1,
+  "Purpose": "A66_NATIVE_MAIN_STARTUP_SELECTION_SOURCE_PROOF",
+  "ObservedUtc": "2026-10-29T20:51:19.4474437Z",
+  "SourceRoot": "C:\\Dev\\DocView",
+  "Status": "PUBLIC_SOURCE_NO_AUTOMATIC_WORK_DOCUMENT_PREVIEW_REQUIRES_ROOT_REVIEW",
+  "RuntimeVerificationPerformed": false,
+  "BehavioralAcceptance": false,
+  "SourceRefs": [
+    {
+      "Path": "src/DocView.Presentation.Core/Archive/ArchiveViewModel.cs",
+      "SHA256": "42EAB99168F81C6C796633744322C08AB2203D1B65F154FABD622528730C3696",
+      "MethodsAndLines": "Method start lines: RefreshCurrentAsync 132; RefreshCoreAsync 135; SelectFolderPageAsync 159; SelectDocumentsAsync 194; SelectDocumentAsync 204; LoadPageAsync 408; ReportError 425"
+    },
+    {
+      "Path": "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.cs",
+      "SHA256": "C6FE566AC2D841C1E997C0ACCB48F3655249B0347062FB20E5FF39B9CEE632C2",
+      "MethodsAndLines": "Definition/start lines: selection field 43; constructor 58; IsShared 72; IsSearch 76; IsCatalog 90; SelectDocumentsAsync 188; RefreshAsync 205; PinAndSelectAsync 236; RestoreSingleSelectionAsync 274; Publish 363"
+    },
+    {
+      "Path": "src/DocView.Presentation.Core/Archive/ArchiveWorkspaceViewModel.Navigation.cs",
+      "SHA256": "11E8753973C3FDC8254EC9FF978130FE431337895F13DD0BB181F19584FC7BC3",
+      "MethodsAndLines": "Method start lines: PrepareNavigationAsync 33; ReviewNavigationAsync 40; no startup row assignment"
+    },
+    {
+      "Path": "src/DocView.Presentation.Core/Archive/WorkspaceSelection.cs",
+      "SHA256": "2C2328437D8DAC8CE9939A5CC602F65534232DB8273FD014D8CFFCD0E7763AFD",
+      "MethodsAndLines": "Definition/start lines: empty selected dictionary 12; SetContext 22; ReplaceVisible 25; Visible 36; ObservePage 38; Reconcile 41"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.cs",
+      "SHA256": "59E971B00C6E706A3E5C67F5874B57B0D329BD3AA9E48A9BE5FEA5CD904C2A88",
+      "MethodsAndLines": "Definition/start lines: new workspace 134; tree selection guard 249; grid SelectionChanged 364; Loaded 392; CreateDocumentGrid 441; ModelChanged 520"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Display.cs",
+      "SHA256": "8C6B0974579F7F4FD4CF1F2710AB27A93D0B443204D3AE6C2A252E075EE7E0CC",
+      "MethodsAndLines": "Method start lines: SyncVisibleSelection 105; InitializeDisplayAsync 118"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.Startup.cs",
+      "SHA256": "CB26DA447473A6333327966A3527994206B52412E4505C50099EEE55365D5BDC",
+      "MethodsAndLines": "InitializeWorkspaceCoreAsync 19-62; model.RefreshAsync 38; Catalog.LoadPinnedAsync 40; launches.MarkReady 58"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/MainWindow/MainWindow.LegacyLaunch.cs",
+      "SHA256": "C5C7072CEAD10B4779301024CDE25B17E2E56C461C5A8C12715C3AF06BD585C4",
+      "MethodsAndLines": "Case start line: OpenFileLaunch 90; calls OpenExternalFileAsync after workspace readiness"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Controls/IncrementalGrid59.cs",
+      "SHA256": "C3E2147C2FF08F717D3B4A9C019B1AF99D547AC95D422F2D5A21E832A4D43D9E",
+      "MethodsAndLines": "Definition/start lines: IncrementalRows59<T> 97; IncrementalRows59.Set 100; only collection clear/append; IncrementalGrid59 schedules list reads, not row selection"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Workspace/DocumentRowSelection60.cs",
+      "SHA256": "FEC2631F3E4CFC7A820213DCA75B93B2C14B384531FA94A791FBF3A657EECF78",
+      "MethodsAndLines": "Method start lines: constructor 17; MouseDown 52; Select 69; KeyDown 95; no Loaded/first-row selection callback"
+    },
+    {
+      "Path": "src/DocView.Presentation.Wpf/Program.cs",
+      "SHA256": "7F2EEBE6D0A22FF9B59FE3CA5C0423FE99E7569665CB9B28FE4EF4394747E5E6",
+      "MethodsAndLines": "startup launch queued 64; native display store 703-704; ShowAndJoinAsync 836"
+    },
+    {
+      "Path": "tools/validation/visual-parity/OwnedFixtureRunner/NativeMainPolicy.cs",
+      "SHA256": "67A1E7C63ED96C90028ABCBA373EDDC5E0A7A4FE3BA96E2B43A66F690C662282",
+      "MethodsAndLines": "ProfileFiles 12; preflight/backup binding 120-138; exact 6/7 CLI arguments 140-147"
+    },
+    {
+      "Path": "tools/validation/visual-parity/NativeEntryDriver/Protect-NativeProfile.ps1",
+      "SHA256": "F724354673A05C02BA86170991BDF905ED08C49BE3B35FA46EA915282F09088A",
+      "MethodsAndLines": "known five-file scope; Backup/SealAfter/Restore; no SQL/workspace/journal/registry isolation"
+    }
+  ],
+  "SourceContract": [
+    "A new ArchiveWorkspaceViewModel starts in Work context with an empty WorkspaceSelection. No remembered document ID is assigned by these constructors.",
+    "WorkspaceSelection.SetContext clears on null/changed context/order. ObservePage replaces values only for keys already selected. Neither method adds the first row to an empty selection.",
+    "ArchiveViewModel.RefreshCurrentAsync -> RefreshCoreAsync clears SelectedWorkItemIds, SelectedDocument, Details, preview and messages. It selects the first authorized FOLDER only, then LoadPageAsync fills Documents without SelectDocumentAsync.",
+    "ArchiveWorkspace.RefreshAsync captures an initially empty chosen set. Its surviving-neighbor fallback requires chosen.Count==1; RestoreSingleSelectionAsync requires selection.Count==1 and VisibleSelection.Count==1. Both are false for initial empty selection.",
+    "The public work-document admission path is SelectDocumentsAsync -> SelectDocumentAsync(non-null visible row) -> LoadDocumentAsync -> preview.RunContentSelectionAsync/SelectDocumentAsync. Initial list publication does not call this chain.",
+    "WPF ModelChanged wraps IncrementalRows59.Set with restoringGridSelection. SelectionChanged ignores restoringGridSelection and workspace.IsApplyingState. IncrementalRows59 only clears/appends row objects; it does not set SelectedItem or CurrentItem.",
+    "SyncVisibleSelection restores the model visible selection; its fallback requires an ALREADY-existing Details card. Startup Details is null. DocumentRowSelection60 selects only in mouse/key handlers; it installs no Loaded/first-row selection callback.",
+    "Startup Catalog.LoadPinnedAsync is followed by publication of navigation nodes. The inspected workspace Publish path neither calls SelectPinnedAsync nor switches from initial Work context. The WPF pinned-node selection path requires an actual tree selection; PinAndSelectAsync is reached from explicit confirmed Links popup pin handling, not the startup caller.",
+    "Initial source error handlers set status/error and leave the cleared card/selection; they do not choose a fallback document. Display initialization configures sort/layout, not a document identity."
+  ],
+  "CliContract": {
+    "RequiredArguments": [
+      "--full-page-cache",
+      "false",
+      "--log-directory",
+      "NEW_PRIVATE_QA_LOG_DIRECTORY",
+      "--log-level",
+      "Information"
+    ],
+    "OptionalSeventhArgument": "Absolute root-pinned a66-native-source.tif equal to preflight SourceFixtureFile and SHA256",
+    "ImportantLimit": "The TIFF argument is queued as an OpenFileLaunch, and workspace refresh runs before launches.MarkReady. CLI alone is not startup isolation; the no-auto-selection source chain above supplies the relevant exclusion argument."
+  },
+  "DeferredA65": {
+    "DocumentImagePairs": [
+      "37326/447",
+      "37327/448"
+    ],
+    "Boundary": "Do not intentionally reopen these document/image pairs, execute their deferred GUI sequence, or replay Completed records. Merely returning their metadata among authorized work-list rows is not that GUI reopen/admission.",
+    "Conclusion": "For a fresh owned Main with empty selection, no forwarded/open-document command and no row/pin input, the inspected initial Work-list path does not automatically call document preview admission merely because these IDs are listed."
+  },
+  "LoadPinnedScopeLimit": "Catalog.LoadPinnedAsync implementation was not read in this narrow audit. Evidence covers its WPF startup caller, workspace publication/selection routing and explicit pinned-node input path; it does not claim an independent catalog-provider or protected-host audit.",
+  "RequiredRootConditions": [
+    "Fresh actual marked local test-stand preflight: current SID/session, unique actor4 DOCVIEW-TEST-v1, archive1/owned paths, fax pause scope, no existing DocView/IPC owner.",
+    "Fresh pinned Native product bundle and root-created job-before-resume owner receipt; actual own-PID Main identity, not forwarding.",
+    "No intentional document-row, pinned-document, deferred A65 reopen/recovery/Completed action; the pinned own TIFF is the only explicit file-open startup request.",
+    "Corroborate initial empty grid selection/card and subsequent exact own External.FilePath/native frame with readonly actual evidence; source review is not runtime PASS.",
+    "The existing five display/layout/column profile files require backup and explicitly reviewed owned postflight seal/restore. They are not SQL/workspace selection isolation and do not justify additional preference writes."
+  ],
+  "ChangesPerformed": {
+    "Product": false,
+    "Profile": false,
+    "Sql": false,
+    "Gui": false,
+    "Build": false,
+    "Git": false,
+    "ProtectedSourceReadOrHash": false,
+    "EvidenceWriteOnly": true
+  },
+  "AdditionalRootPins": [
+    {
+      "Sha256": "D3725C0D9FA300B6B68E5088F1F341B33F95189B4617A88EC1C2C3DB3B808476",
+      "Path": "src/DocView.Presentation.Core/CatalogViewModel/CatalogViewModel.Pins.cs",
+      "Fact": "LoadPinnedAsync/ReloadPinsAsync builds authorized metadata nodes, does not call SelectPinnedAsync/LoadNodePageAsync; initial previous roots empty."
+    },
+    {
+      "Sha256": "FBFDDB77D1568F6BC6E8AB6D950D4C550A334E40CA30706D2958C8A49907EE6B",
+      "Path": "src/DocView.Presentation.Core/CatalogViewModel/CatalogDocumentNode.cs",
+      "Fact": "New pinned node selected/expanded default false; placeholder children contain no content admission."
+    }
+  ]
+}

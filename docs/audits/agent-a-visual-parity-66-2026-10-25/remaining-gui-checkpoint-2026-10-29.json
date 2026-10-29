@@ -245,9 +245,153 @@
     "Native": 0,
     "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-tab-Cancel-3edb1113305545a59cff783f7db0a54b",
     "Observations": [
-      null,
-      null,
-      null
+      {
+        "Command": "archive-person-tab",
+        "ObservedUtc": "2026-10-29T14:39:10.1879509Z",
+        "Focus": {
+          "AutomationId": "Lookup.Apply",
+          "Name": "Применить",
+          "ClassName": "Button",
+          "ControlType": "Button",
+          "Enabled": "True",
+          "Offscreen": "False",
+          "HasKeyboardFocus": "True",
+          "IsKeyboardFocusable": "True",
+          "BoundsPx": {
+            "Location": {
+              "IsEmpty": false,
+              "X": 732,
+              "Y": 784
+            },
+            "Size": {
+              "IsEmpty": false,
+              "Width": 75,
+              "Height": 22
+            },
+            "X": 732,
+            "Y": 784,
+            "Width": 75,
+            "Height": 22,
+            "Left": 732,
+            "Top": 784,
+            "Right": 807,
+            "Bottom": 806,
+            "IsEmpty": false
+          },
+          "Value": "<unsupported>",
+          "Selected": "<unsupported>",
+          "SelectedChoices": "<unsupported>",
+          "ToggleState": "<unsupported>",
+          "Patterns": {
+            "Value": false,
+            "Invoke": true,
+            "SelectionItem": false,
+            "ExpandCollapse": false,
+            "Toggle": false,
+            "Text": false,
+            "RangeValue": false
+          }
+        },
+        "AccessibleArtifact": "completion-evidence/C01-Keyboard.json"
+      },
+      {
+        "Command": "archive-person-shifttab",
+        "ObservedUtc": "2026-10-29T14:39:15.2743771Z",
+        "Focus": {
+          "AutomationId": "Lookup.Search",
+          "Name": "Найти",
+          "ClassName": "Button",
+          "ControlType": "Button",
+          "Enabled": "True",
+          "Offscreen": "False",
+          "HasKeyboardFocus": "True",
+          "IsKeyboardFocusable": "True",
+          "BoundsPx": {
+            "Location": {
+              "IsEmpty": false,
+              "X": 1247,
+              "Y": 249
+            },
+            "Size": {
+              "IsEmpty": false,
+              "Width": 49,
+              "Height": 22
+            },
+            "X": 1247,
+            "Y": 249,
+            "Width": 49,
+            "Height": 22,
+            "Left": 1247,
+            "Top": 249,
+            "Right": 1296,
+            "Bottom": 271,
+            "IsEmpty": false
+          },
+          "Value": "<unsupported>",
+          "Selected": "<unsupported>",
+          "SelectedChoices": "<unsupported>",
+          "ToggleState": "<unsupported>",
+          "Patterns": {
+            "Value": false,
+            "Invoke": true,
+            "SelectionItem": false,
+            "ExpandCollapse": false,
+            "Toggle": false,
+            "Text": false,
+            "RangeValue": false
+          }
+        },
+        "AccessibleArtifact": "completion-evidence/C01-Keyboard.json"
+      },
+      {
+        "Command": "archive-person-escape",
+        "ObservedUtc": "2026-10-29T14:39:20.1618491Z",
+        "Focus": {
+          "AutomationId": "Lookup.Text",
+          "Name": "Поиск в справочнике",
+          "ClassName": "TextBox",
+          "ControlType": "Edit",
+          "Enabled": "True",
+          "Offscreen": "False",
+          "HasKeyboardFocus": "True",
+          "IsKeyboardFocusable": "True",
+          "BoundsPx": {
+            "Location": {
+              "IsEmpty": false,
+              "X": 621,
+              "Y": 249
+            },
+            "Size": {
+              "IsEmpty": false,
+              "Width": 626,
+              "Height": 22
+            },
+            "X": 621,
+            "Y": 249,
+            "Width": 626,
+            "Height": 22,
+            "Left": 621,
+            "Top": 249,
+            "Right": 1247,
+            "Bottom": 271,
+            "IsEmpty": false
+          },
+          "Value": "",
+          "Selected": "<unsupported>",
+          "SelectedChoices": "<unsupported>",
+          "ToggleState": "<unsupported>",
+          "Patterns": {
+            "Value": true,
+            "Invoke": false,
+            "SelectionItem": false,
+            "ExpandCollapse": false,
+            "Toggle": false,
+            "Text": true,
+            "RangeValue": false
+          }
+        },
+        "AccessibleArtifact": "completion-evidence/C01-Keyboard.json"
+      }
     ],
     "LegacyKeyboardParity": false,
     "Sql": 0,

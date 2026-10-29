@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "Status": "ACTIVE_PARTIAL_MATRIX_NOT_ACCEPTED",
-  "TaskCommit": "2c91d1bf2f536b7875e09cde4d89e3a7851c0f22",
+  "TaskCommit": "7d578a5d",
   "SourceCommit": "c52517af51e8d1a92600ee379b45485dc6e4f847",
   "Culture": "ru-RU",
   "AuthoredData": {
@@ -68,7 +68,7 @@
         "XmlSearchForm",
         "SearchOptionsDialog"
       ],
-      "RuntimeStatus": "ACTUAL_DIAGNOSTIC_GUI_96_CAPTURED_FILLED_SUMMARY_DEFECT_OPEN",
+      "RuntimeStatus": "CODE_SUMMARY_FIXED_SCOPED_GUI_FULL_PARITY_OPEN",
       "Modes": [
         "normal"
       ],
@@ -97,9 +97,10 @@
         },
         {
           "Case": "filled-title",
-          "Status": "ACTUAL_PAIRED_GUI_DIFFERENCE_CONFIRMED",
+          "Status": "SUMMARY_CODE_FIXED_6C94D37E_SCOPED_CAPTURE_FULL_PARITY_OPEN",
           "CurrentEvidenceId": "SearchInitial-Filled-96",
-          "Issue": "Code fixed6c94d37e and scoped SoftwareOnly capture observed; matching-profile full visual parity remains open"
+          "Issue": "Code fixed6c94d37e and scoped SoftwareOnly capture observed; matching-profile full visual parity remains open",
+          "Scope": "Historical blue-prefix defect fixed in6c94d37e; full paired visual verdict remains OPEN."
         },
         {
           "Case": "150",
@@ -119,7 +120,7 @@
         "AddDBDocDialog",
         "CorrectImageBeforeSavingDialog"
       ],
-      "RuntimeStatus": "GENUINE_INITIAL_BASELINE_AND_WPF_FILLED_96_CAPTURED_C01_HEADLESS_9_PASS_MATRIX_OPEN",
+      "RuntimeStatus": "SHOWN_CHOOSER_SCOPED_IDS_HISTORY_FOCUS_PASS_LEGACY_KEYBOARD_MATRIX_OPEN",
       "Modes": [
         "new-document",
         "new-image-existing-document"
@@ -155,9 +156,9 @@
         },
         {
           "Case": "person-publication/history",
-          "Status": "SOURCE_REVIEW_AND_NATIVE_HEADLESS_ADAPTER_9_PASS",
-          "Evidence": "r66-c01-person-publication-2026-10-28.json",
-          "Scope": "Actual Window and button handlers without Show/HWND; child chooser GUI/focus remains open"
+          "Status": "SOURCE_HEADLESS_AND_SHOWN_CHOOSER_SCOPED_PASS",
+          "Evidence": "completion-evidence-index.json",
+          "Scope": "Actual Person1 Apply/Cancel/focused-button Enter, IDs/history/focus confirmed; legacy browser keyboard/ordinary/150 remain OPEN"
         },
         {
           "Case": "legacy-filled/long",
@@ -219,19 +220,19 @@
         },
         {
           "Case": "page/thumbnail parameters and rename",
-          "Status": "STATIC_REVIEW_AND_CONTROLLED_CORE_8_PASS_SHOWN_INTERACTIONS_OPEN",
-          "Scope": "Shared8 C02/C03 tests, not8 per item; UI menu/focus/execute interaction requires its actual case"
+          "Status": "ACTUAL_MENU_APPLY_SPAN_LIST_SCOPED_PASS_RENAME_F02_OPEN",
+          "Scope": "Selected/all Apply, range/list intent and neighbor preserved; rename Enter/Escape popup classification remains F02"
         },
         {
           "Case": "page-number",
-          "Status": "R66_C04_HEADLESS_TEMPLATE_PASS_ROOT_NATIVE_BUILD_PASS_SHOWN_GUI_PENDING",
-          "Scope": "Exact-helper template has empty20/page1,119,1000 widths30/42/48 and no horizontal scroll. Physical100/150/minimum/wide/Enter remains root GUI acceptance."
+          "Status": "ACTUAL119_1000_ENTER_NATIVE_FRAME_SCOPED_PASS_F01_DEFECT_OPEN",
+          "Scope": "Intermediate173/174 width zero viewport before F01 fix; physical150 and overflow keyboard remain OPEN"
         },
         {
           "Case": "legacy populated Disk",
-          "Status": "V5_COMPILE_ONLY_TRACE_AND_FAIL_FIRST",
+          "Status": "V9_RUNTIME_DECODE_COMPLETED_MATCHED_CAPTURE_OPEN",
           "Evidence": "legacy-disk-fixture-build-v5-2026-10-28.json",
-          "Scope": "Zero allowed codec exceptions; no populated baseline claimed"
+          "Scope": "Own populated fixture runtime completed3pages; no matching full physical comparison verdict"
         },
         {
           "Case": "legacy Email",
@@ -280,18 +281,19 @@
     ],
     "RecoverExactOriginal": "git show c52517af51e8d1a92600ee379b45485dc6e4f847:docs/audits/agent-a-visual-parity-66-2026-10-25/pilot-state-matrix.json"
   },
-  "CommittedProduct": "212e37d462e770edd39cda737660f72d72ff0451",
+  "CommittedProduct": "7df347e1",
   "CurrentStatusPointer": "current-status.json",
-  "UpdatedAt": "2026-10-29T17:26:39.7007479+03:00",
+  "UpdatedAt": "2026-10-30T00:22:21.1244342+03:00",
   "DpiEvidencePolicy": "Latest observed target-window96 is recorded per case with raw PhysicalMonitorDpi UNKNOWN. Root console100 report is separate corroboration. Current product150/minimum/wide matrix remains open; historical150 receipts retain their own pins.",
   "LatestSourceCheckpoint": {
-    "Product": "6c94d37e",
+    "Product": "7df347e1",
     "SoftwareFixtures": "software-fixture-captures-2026-10-28/review.json",
     "ActualMenusRename": "actual-c02-c03-gui-2026-10-28/report.json",
     "NativeEntry": "native-main-attempts-2026-10-28/report.json",
     "Regression": "final-checkpoint-2026-10-28/regression-results.json",
     "FullMatrix": "OPEN_NOT_ACCEPTED",
     "NoPhysical150Claim": true,
-    "RemainingGui29": "remaining-gui-checkpoint-2026-10-29.json"
+    "RemainingGui29": "remaining-gui-checkpoint-2026-10-29.json",
+    "CompletionEvidenceIndex": "completion-evidence-index.json"
   }
 }

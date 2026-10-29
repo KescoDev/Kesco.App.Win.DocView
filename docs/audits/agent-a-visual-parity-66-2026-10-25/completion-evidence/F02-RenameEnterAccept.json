@@ -1,0 +1,244 @@
+{
+  "Case": "F02-RenameEnterAccept",
+  "Classification": "EXPECTED_NONACTIVATING_THUMBNAIL_TOOLTIP",
+  "Native": {
+    "Hwnd": 591042,
+    "Exists": true,
+    "Pid": 11768,
+    "Tid": 16796,
+    "Owned": true,
+    "Visible": true,
+    "Enabled": true,
+    "ClassName": "HwndWrapper[FixtureHost;;952e7227-7ad9-4472-accd-aa1fd1a3d48b]",
+    "Title": "",
+    "Owner": 17433342,
+    "RootOwner": 17433342,
+    "RectangleAvailable": true,
+    "Left": 960,
+    "Top": 513,
+    "Width": 206,
+    "Height": 26
+  },
+  "UIA": [
+    {
+      "Depth": 0,
+      "AutomationId": "",
+      "Name": "",
+      "ClassName": "Popup",
+      "ControlType": "Window",
+      "Enabled": true,
+      "Offscreen": false,
+      "Bounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 960,
+          "Y": 513
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 206,
+          "Height": 26
+        },
+        "X": 960,
+        "Y": 513,
+        "Width": 206,
+        "Height": 26,
+        "Left": 960,
+        "Top": 513,
+        "Right": 1166,
+        "Bottom": 539,
+        "IsEmpty": false
+      }
+    },
+    {
+      "Depth": 1,
+      "AutomationId": "",
+      "Name": "Миниатюра страницы 1 загружена",
+      "ClassName": "ToolTip",
+      "ControlType": "ToolTip",
+      "Enabled": true,
+      "Offscreen": false,
+      "Bounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 960,
+          "Y": 513
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 206,
+          "Height": 26
+        },
+        "X": 960,
+        "Y": 513,
+        "Width": 206,
+        "Height": 26,
+        "Left": 960,
+        "Top": 513,
+        "Right": 1166,
+        "Bottom": 539,
+        "IsEmpty": false
+      }
+    },
+    {
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "Миниатюра страницы 1 загружена",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "Bounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 967,
+          "Y": 518
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 192,
+          "Height": 16
+        },
+        "X": 967,
+        "Y": 518,
+        "Width": 192,
+        "Height": 16,
+        "Left": 967,
+        "Top": 518,
+        "Right": 1159,
+        "Bottom": 534,
+        "IsEmpty": false
+      }
+    }
+  ],
+  "Lifetime": {
+    "591042": {
+      "UIA": "CAPTURED_REQUIRES_CLASSIFICATION",
+      "LastObservedMs": 7967,
+      "Transitions": [],
+      "FirstObservationIsNotExactCreateTime": true,
+      "StillVisibleAtEnd": true,
+      "PresentAtLastSample": true,
+      "WasVisibleAtObserverStart": false,
+      "FirstObservedMs": 1689,
+      "InitialNative": {
+        "Hwnd": 591042,
+        "Exists": true,
+        "Pid": 11768,
+        "Tid": 16796,
+        "Owned": true,
+        "Visible": true,
+        "Enabled": true,
+        "ClassName": "HwndWrapper[FixtureHost;;952e7227-7ad9-4472-accd-aa1fd1a3d48b]",
+        "Title": "",
+        "Owner": 17433342,
+        "RootOwner": 17433342,
+        "RectangleAvailable": true,
+        "Left": 960,
+        "Top": 513,
+        "Width": 206,
+        "Height": 26
+      }
+    }
+  },
+  "VisibilityAtEnd": "Still visible at last sample; disappearance right-censored by bounded observer. Fixture later naturally closed with job0.",
+  "StableOwnerFocusLast500ms": true,
+  "LastNativeFocus": {
+    "ParentTid": 16796,
+    "Available": true,
+    "ActiveHwnd": 17433342,
+    "FocusHwnd": 17433342,
+    "FocusMatchesCreatedPid": true,
+    "ForegroundHwnd": 17433342,
+    "ForegroundPid": 11768,
+    "ForegroundTid": 16796,
+    "ForegroundMatchesCreatedPid": true,
+    "ForegroundIsReadyParent": true,
+    "ForeignTreeNotInspected": true
+  },
+  "FormerRenameChild": {
+    "Hwnd": 13304036,
+    "Exists": false,
+    "Pid": 0,
+    "Tid": 0,
+    "Owned": false,
+    "Visible": false,
+    "Enabled": false,
+    "ClassName": null,
+    "Title": null,
+    "Owner": 0,
+    "RootOwner": 0,
+    "RectangleAvailable": false,
+    "Left": 0,
+    "Top": 0,
+    "Width": 0,
+    "Height": 0
+  },
+  "ActualParentFocus": {
+    "AutomationId": "Editor.OutputName",
+    "Name": "Изменить имя документа",
+    "ClassName": "Button",
+    "ControlType": "Button",
+    "Enabled": "True",
+    "Offscreen": "False",
+    "HasKeyboardFocus": "True",
+    "IsKeyboardFocusable": "True",
+    "BoundsPx": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 924,
+        "Y": 302
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 100,
+        "Height": 21
+      },
+      "X": 924,
+      "Y": 302,
+      "Width": 100,
+      "Height": 21,
+      "Left": 924,
+      "Top": 302,
+      "Right": 1024,
+      "Bottom": 323,
+      "IsEmpty": false
+    },
+    "Value": "<unsupported>",
+    "Selected": "<unsupported>",
+    "SelectedChoices": "<unsupported>",
+    "ToggleState": "<unsupported>",
+    "Patterns": {
+      "Value": false,
+      "Invoke": true,
+      "SelectionItem": false,
+      "ExpandCollapse": false,
+      "Toggle": false,
+      "Text": false,
+      "RangeValue": false
+    }
+  },
+  "FinalNames": [
+    {
+      "Name": "A66-GUI-LOCAL-RENAMED"
+    },
+    {
+      "Name": ""
+    }
+  ],
+  "Counters": {
+    "Forbidden": 0,
+    "Seal": 0,
+    "Save": 0,
+    "Published": 0,
+    "Prepare": 0
+  },
+  "NaturalJobExit0": true,
+  "ProductCause": "EditorThumbnailLane assigns ToolTip from thumbnail.AccessibleDescription; no orphan dialog or failure UI",
+  "Source": {
+    "Sha256": "59F6896C229281B405CBC97FC766CE5BF4C0A5F52E768BA77FF64F17AC5F6C34",
+    "Path": "src/DocView.Presentation.Wpf/DocumentEditor/EditorThumbnailLane.cs"
+  },
+  "InternalCommitDispatchCount": "NOT_OBSERVED",
+  "NoPopupCloseOrForeignForegroundBypass": true
+}

@@ -1,0 +1,1150 @@
+[
+  {
+    "Phase": "width464",
+    "OriginalSha256": "FBBF384EFFF008A95CCD513A63118D931E091F5FB1471AE32B2BF14DCF7CE7AE",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:01.5971274+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 464,
+        "ActualHeight": 300,
+        "DesiredWidth": 464,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 464,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 184,
+        "ActualHeight": 225,
+        "DesiredWidth": 189,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 189,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 178,
+        "ActualHeight": 201,
+        "DesiredWidth": 178,
+        "DesiredHeight": 201,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 178,
+          "Height": 201,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 178,
+        "ActualHeight": 47,
+        "DesiredWidth": 178,
+        "DesiredHeight": 47,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 178,
+          "Height": 47,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 178,
+          "ViewportHeight": 30,
+          "ExtentWidth": 789,
+          "ExtentHeight": 30,
+          "ComputedHorizontalScrollBarVisibility": "Visible",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 783,
+        "ActualHeight": 27,
+        "DesiredWidth": 789,
+        "DesiredHeight": 30,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 789,
+          "Height": 30,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 172,
+        "ActualHeight": 32,
+        "DesiredWidth": 133,
+        "DesiredHeight": 35,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 47,
+          "Width": 178,
+          "Height": 35,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 31,
+        "ParentIndex": 29,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 25,
+        "ActualHeight": 91,
+        "DesiredWidth": 25,
+        "DesiredHeight": 38,
+        "LayoutSlot": {
+          "X": 147,
+          "Y": 0,
+          "Width": 25,
+          "Height": 91,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 25,
+          "ViewportHeight": 91,
+          "ExtentWidth": 25,
+          "ExtentHeight": 38,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "width465",
+    "OriginalSha256": "5FDCD0AA56E0E774D53CB385D13B3E4D0B9DAD8B950D0117E8AB9CEC92433A3F",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:02.5575666+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 465,
+        "ActualHeight": 300,
+        "DesiredWidth": 465,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 465,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 185,
+        "ActualHeight": 225,
+        "DesiredWidth": 190,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 190,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 179,
+        "ActualHeight": 201,
+        "DesiredWidth": 179,
+        "DesiredHeight": 201,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 179,
+          "Height": 201,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 179,
+        "ActualHeight": 182,
+        "DesiredWidth": 179,
+        "DesiredHeight": 182,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 179,
+          "Height": 182,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 179,
+          "ViewportHeight": 182,
+          "ExtentWidth": 179,
+          "ExtentHeight": 182,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 173,
+        "ActualHeight": 179,
+        "DesiredWidth": 179,
+        "DesiredHeight": 182,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 179,
+          "Height": 182,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 173,
+        "ActualHeight": 32,
+        "DesiredWidth": 133,
+        "DesiredHeight": 19,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 182,
+          "Width": 179,
+          "Height": 19,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 31,
+        "ParentIndex": 29,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 25,
+        "ActualHeight": 0,
+        "DesiredWidth": 25,
+        "DesiredHeight": 0,
+        "LayoutSlot": {
+          "X": 148,
+          "Y": 0,
+          "Width": 25,
+          "Height": 0,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 25,
+          "ViewportHeight": 0,
+          "ExtentWidth": 25,
+          "ExtentHeight": 0,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "width466",
+    "OriginalSha256": "E5FB59EE1F3A8383FE0507A3C2CF609670DD4B64B8A1CE504A3228D76C7DE313",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:03.5888963+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 466,
+        "ActualHeight": 300,
+        "DesiredWidth": 466,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 466,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 186,
+        "ActualHeight": 225,
+        "DesiredWidth": 191,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 191,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 180,
+        "ActualHeight": 201,
+        "DesiredWidth": 180,
+        "DesiredHeight": 201,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 180,
+          "Height": 201,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 180,
+        "ActualHeight": 182,
+        "DesiredWidth": 179,
+        "DesiredHeight": 182,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 180,
+          "Height": 182,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 180,
+          "ViewportHeight": 182,
+          "ExtentWidth": 179,
+          "ExtentHeight": 182,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 174,
+        "ActualHeight": 179,
+        "DesiredWidth": 179,
+        "DesiredHeight": 182,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 180,
+          "Height": 182,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 174,
+        "ActualHeight": 32,
+        "DesiredWidth": 133,
+        "DesiredHeight": 19,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 182,
+          "Width": 180,
+          "Height": 19,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 31,
+        "ParentIndex": 29,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 25,
+        "ActualHeight": 0,
+        "DesiredWidth": 25,
+        "DesiredHeight": 0,
+        "LayoutSlot": {
+          "X": 149,
+          "Y": 0,
+          "Width": 25,
+          "Height": 0,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 25,
+          "ViewportHeight": 0,
+          "ExtentWidth": 25,
+          "ExtentHeight": 0,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "width480",
+    "OriginalSha256": "83540642835F87A0C5F55A3C4CB20CBABF5DD6F1A04C005F06C74D0354B7ADE5",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:04.6131942+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 480,
+        "ActualHeight": 300,
+        "DesiredWidth": 480,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 480,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 200,
+        "ActualHeight": 225,
+        "DesiredWidth": 205,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 205,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 194,
+        "ActualHeight": 201,
+        "DesiredWidth": 194,
+        "DesiredHeight": 201,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 194,
+          "Height": 201,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 194,
+        "ActualHeight": 133,
+        "DesiredWidth": 190,
+        "DesiredHeight": 133,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 194,
+          "Height": 133,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 194,
+          "ViewportHeight": 133,
+          "ExtentWidth": 190,
+          "ExtentHeight": 133,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 188,
+        "ActualHeight": 130,
+        "DesiredWidth": 190,
+        "DesiredHeight": 133,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 194,
+          "Height": 133,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 188,
+        "ActualHeight": 32,
+        "DesiredWidth": 185,
+        "DesiredHeight": 35,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 133,
+          "Width": 194,
+          "Height": 35,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 32,
+        "ParentIndex": 30,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 33,
+        "ActualHeight": 5,
+        "DesiredWidth": 33,
+        "DesiredHeight": 5,
+        "LayoutSlot": {
+          "X": 155,
+          "Y": 0,
+          "Width": 33,
+          "Height": 5,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 16,
+          "ViewportHeight": 5,
+          "ExtentWidth": 16,
+          "ExtentHeight": 24,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Visible"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "width492",
+    "OriginalSha256": "5ACCB17DFBEE0F46F0920AF5994FA381517285F039583821E471FEBB934A44B0",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:05.6290042+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 492,
+        "ActualHeight": 300,
+        "DesiredWidth": 492,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 492,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 212,
+        "ActualHeight": 225,
+        "DesiredWidth": 217,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 217,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 206,
+        "ActualHeight": 201,
+        "DesiredWidth": 206,
+        "DesiredHeight": 201,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 206,
+          "Height": 201,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 206,
+        "ActualHeight": 133,
+        "DesiredWidth": 197,
+        "DesiredHeight": 133,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 206,
+          "Height": 133,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 206,
+          "ViewportHeight": 133,
+          "ExtentWidth": 197,
+          "ExtentHeight": 133,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 200,
+        "ActualHeight": 130,
+        "DesiredWidth": 197,
+        "DesiredHeight": 133,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 206,
+          "Height": 133,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 200,
+        "ActualHeight": 32,
+        "DesiredWidth": 185,
+        "DesiredHeight": 35,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 133,
+          "Width": 206,
+          "Height": 35,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 32,
+        "ParentIndex": 30,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 45,
+        "ActualHeight": 5,
+        "DesiredWidth": 45,
+        "DesiredHeight": 5,
+        "LayoutSlot": {
+          "X": 155,
+          "Y": 0,
+          "Width": 45,
+          "Height": 5,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 28,
+          "ViewportHeight": 5,
+          "ExtentWidth": 28,
+          "ExtentHeight": 42,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Visible"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "wide",
+    "OriginalSha256": "562C7CC2D300EE8552DF144299C0D9CD0621F99B1D43E886AF799FB09F566171",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:06.6532372+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 1936,
+        "ActualHeight": 1048,
+        "DesiredWidth": 1936,
+        "DesiredHeight": 1048,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 1936,
+          "Height": 1048,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 1656,
+        "ActualHeight": 973,
+        "DesiredWidth": 1661,
+        "DesiredHeight": 978,
+        "LayoutSlot": {
+          "X": 259,
+          "Y": 0,
+          "Width": 1661,
+          "Height": 978,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 1650,
+        "ActualHeight": 949,
+        "DesiredWidth": 1650,
+        "DesiredHeight": 949,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 1650,
+          "Height": 949,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 1650,
+        "ActualHeight": 30,
+        "DesiredWidth": 789,
+        "DesiredHeight": 30,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 1650,
+          "Height": 30,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 1650,
+          "ViewportHeight": 30,
+          "ExtentWidth": 789,
+          "ExtentHeight": 30,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 1644,
+        "ActualHeight": 27,
+        "DesiredWidth": 789,
+        "DesiredHeight": 30,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 1650,
+          "Height": 30,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 1644,
+        "ActualHeight": 32,
+        "DesiredWidth": 501,
+        "DesiredHeight": 35,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 30,
+          "Width": 1650,
+          "Height": 35,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 32,
+        "ParentIndex": 30,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 1489,
+        "ActualHeight": 856,
+        "DesiredWidth": 1489,
+        "DesiredHeight": 856,
+        "LayoutSlot": {
+          "X": 155,
+          "Y": 0,
+          "Width": 1489,
+          "Height": 856,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 1472,
+          "ViewportHeight": 856,
+          "ExtentWidth": 1472,
+          "ExtentHeight": 2208,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Visible"
+        }
+      }
+    ]
+  },
+  {
+    "Phase": "minimum",
+    "OriginalSha256": "02F7C1BBFA872C94ED485BF73DC269D51854659861C5DCA46C67BAC5F5483E7A",
+    "Pid": 17100,
+    "WindowHandle": 20054898,
+    "ObservedUtc": "2026-10-29T21:32:07.8703198+03:00",
+    "BeforeReadiness": false,
+    "Nodes": [
+      {
+        "Index": 0,
+        "ParentIndex": null,
+        "VisualType": "DocView.Presentation.Wpf.ImageOutputWindow",
+        "AutomationId": "ArchiveOutput.Window",
+        "ActualWidth": 300,
+        "ActualHeight": 300,
+        "DesiredWidth": 300,
+        "DesiredHeight": 300,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 300,
+          "Height": 300,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 8,
+        "ParentIndex": 5,
+        "VisualType": "System.Windows.Controls.TabControl",
+        "AutomationId": "Output.Tabs",
+        "ActualWidth": 92,
+        "ActualHeight": 225,
+        "DesiredWidth": 97,
+        "DesiredHeight": 230,
+        "LayoutSlot": {
+          "X": 187,
+          "Y": 0,
+          "Width": 97,
+          "Height": 230,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 15,
+        "ParentIndex": 14,
+        "VisualType": "DocView.Presentation.Wpf.DocumentEditorSurface",
+        "AutomationId": "Editor.Surface",
+        "ActualWidth": 86,
+        "ActualHeight": 185,
+        "DesiredWidth": 86,
+        "DesiredHeight": 185,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 86,
+          "Height": 185,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 16,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "",
+        "ActualWidth": 86,
+        "ActualHeight": 47,
+        "DesiredWidth": 86,
+        "DesiredHeight": 47,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 86,
+          "Height": 47,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 86,
+          "ViewportHeight": 30,
+          "ExtentWidth": 789,
+          "ExtentHeight": 30,
+          "ComputedHorizontalScrollBarVisibility": "Visible",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      },
+      {
+        "Index": 19,
+        "ParentIndex": 18,
+        "VisualType": "System.Windows.Controls.WrapPanel",
+        "AutomationId": "Editor.OutputToolbar",
+        "ActualWidth": 783,
+        "ActualHeight": 27,
+        "DesiredWidth": 789,
+        "DesiredHeight": 30,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 0,
+          "Width": 789,
+          "Height": 30,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 20,
+        "ParentIndex": 15,
+        "VisualType": "System.Windows.Controls.ToolBar",
+        "AutomationId": "Editor.ViewToolbar",
+        "ActualWidth": 80,
+        "ActualHeight": 32,
+        "DesiredWidth": 75,
+        "DesiredHeight": 35,
+        "LayoutSlot": {
+          "X": 0,
+          "Y": 47,
+          "Width": 86,
+          "Height": 35,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": null
+      },
+      {
+        "Index": 26,
+        "ParentIndex": 24,
+        "VisualType": "System.Windows.Controls.ScrollViewer",
+        "AutomationId": "Editor.PageScroll",
+        "ActualWidth": 25,
+        "ActualHeight": 75,
+        "DesiredWidth": 25,
+        "DesiredHeight": 38,
+        "LayoutSlot": {
+          "X": 55,
+          "Y": 0,
+          "Width": 25,
+          "Height": 75,
+          "IsEmpty": false
+        },
+        "Columns": null,
+        "Rows": null,
+        "Scroll": {
+          "ViewportWidth": 25,
+          "ViewportHeight": 75,
+          "ExtentWidth": 25,
+          "ExtentHeight": 38,
+          "ComputedHorizontalScrollBarVisibility": "Collapsed",
+          "ComputedVerticalScrollBarVisibility": "Collapsed"
+        }
+      }
+    ]
+  }
+]

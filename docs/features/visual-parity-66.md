@@ -1,10 +1,9 @@
 # Visual parity: Legacy components and three pilots
 
-28.10.2026. А66 ACTIVE в `codex/docview-rewrite`. Прочитанное назначение —
-`c52517af`, coordinator task `2c91d1bf`, review `e784a9da`.
-Исправления C01…03 committed/pushed в `212e37d4`; предшествующий metadata/native
-checkpoint — `e2207dfc`. C04 committed `bfc84d5a`, Code summary — `6c94d37e`. Последующие проверки имеют собственные
-source/helper/product pins.
+30.10.2026. А66 ACTIVE в `codex/docview-rewrite`. Актуальное поручение —
+`7d578a5d`, review `fbe95d80` (remote `d91da85d`), acknowledgement `81e33cd2`.
+Product layout checkpoint `7650d6c3`, GUI follow-ups `ff9b6f2a`/`b622deb4`.
+F01 source7df347e1 исправляет также воспроизведённую зависимость от истории scrollbar; финальные keyboard/матрица/evidence ещё в работе.
 
 GUI А65 остаётся **DEFERRED_BY_USER**, не PASS. Его IDs/receipts/pins сохранены;
 возврат требует отдельного назначения. **Полная visual acceptance А66 не получена.**
@@ -23,31 +22,33 @@ product/helper hashes. Один новый SHA не переносится ав�
 снимки или тесты. [Матрица состояний](../audits/agent-a-visual-parity-66-2026-10-25/pilot-state-matrix.json)
 разделяет фактические проверки и остающиеся оси.
 
-- **C01:** source review без P1/P2 по сообщению root; 9/9 Native headless
-  adapter checks прошли. Проверяется настоящее `DocumentSaveWindow`, публикация
-  IDs до OK, delayed/failed history, дубли, порядок и отмена. Окно не показывалось.
-  Chooser проверен на общей стадии принятия результата; GUI дочернего окна и
-  фокус остаются отдельной проверкой. [Квитанция C01](../audits/agent-a-visual-parity-66-2026-10-25/r66-c01-person-publication-2026-10-28.json).
-- **C02/C03:** source review прошёл; 8/8 общих controlled Core interaction tests
-  завершились успешно. Это не две независимые восьмёрки и не проверка показанных
-  меню страницы/миниатюр, rename-window/focus или ordinary entry. Точный test/Core
-  pin и TRX приведены в текущей сводке.
-- **C04:** исправленный candidate прошёл headless проверку точного helper и
-  настоящего шаблона: empty 20, страницы 1/119/1000 — ширины 30/42/48, без
-  horizontal scroll. Root Native build прошёл; фактический GUI-прогон идёт.
-  Это ещё не physical 100/150/minimum/wide/Enter acceptance.
+- **C01:** код и 9 headless adapter checks ранее приняты. В показанной SoftwareOnly
+  WPF fixture подтверждены Person1 Apply/Cancel и Enter на этих кнопках, IDs/history,
+  закрытие ребёнка и возврат фокуса. Tab/Shift+Tab/Escape наблюдались отдельно;
+  legacy FindAll — browser chooser, его keyboard parity требует runtime-эталона.
+- **C02:** реальные меню страницы/миниатюр, Span2–3/List2,3 и Apply selected/all
+  проверены в диагностическом scope, соседняя строка и независимые graph fields
+  сохранены. 120+120 — posthoc assertions двух GUI cases, не240 unit tests;
+  один physical OK не доказывает внутреннее число dispatch.
+- **C03/F02:** click Accept/reset, Cancel и multiline Enter проверены scoped.
+  Enter на OK/Escape подтверждены names/neighbor/focus; дополнительное окно
+  классифицировано native+UIA как штатный thumbnail ToolTip. Owner-close
+  отбрасывает незавершённый draft и естественно освобождает owned job.
+  Legacy browser chooser keyboard parity остаётся отдельной проверкой.
+- **C04/F01:** Source7df347e1 устраняет высотное обнуление на173–200 DIP и
+  воспроизведённую зависимость от истории scrollbar. Одинаковый final522×329
+  теперь даёт viewport120 при прямом/обратном переходах. Loaded/placeholders,
+  оба splitter, hide/show, images/tabs и обычный zoom100 проверены scoped.
+  Native toolbar overflow keyboard/dropdown ещё проверяется; full100/150
+  paired legacy/new и ordinary Main не объявлены завершёнными.
+- **Search summary:** source formatter исправлен в6c94d37e; старый статус
+  FIX_PENDING неактуален. Сопоставимая полная visual acceptance остаётся OPEN.
 
-Root получил свежий фактический Search Empty при target-window 96 DPI:
-client 560×446, 67 UIA nodes, activation OBSERVED. Затем сняты Search Filled,
-Archive Filled, Disk Multiple и Email Empty при 96 DPI. Это диагностические
-настоящие product views; paired visual acceptance им не присвоена. Raw Inspector
-поле physical monitor DPI остаётся UNKNOWN и сохранено; сообщение root о
-console 100% учитывается отдельно.
-
-У Search Filled подтверждён конкретный дефект: legacy показывает чёрный префикс
-«документ имеет код:» и синий код `[ 666001 ]`; WPF выводит всю descriptor/value
-строку синим. Исправление source-backed formatter ещё требуется. Наличие снимка
-Filled не означает принятия этого состояния.
+[Доступный evidence index](../audits/agent-a-visual-parity-66-2026-10-25/completion-evidence-index.json)
+содержит компактные обезличенные JSON/PNG с фактическими pins. Недостающий hash
+старого driver обозначен NOT_CAPTURED, не заменён текущим. Full ordinary Main,
+default renderer, matching legacy/new geometry/pixel и physical100/150 matrix
+пока OPEN; диагностический SoftwareOnly их не закрывает.
 
 [Native local pipeline proof](../audits/agent-a-visual-parity-66-2026-10-25/native-local-pipeline-2026-10-28/proof.json)
 закреплён на `e2207dfc`: Rapid/Edited выполнили по одному prepare/seal/save/publish

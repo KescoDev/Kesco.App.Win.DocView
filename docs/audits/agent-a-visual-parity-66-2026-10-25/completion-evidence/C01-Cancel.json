@@ -1,0 +1,34 @@
+{
+  "Keyboard": [],
+  "Remember": 0,
+  "Counters": {
+    "Forbidden": 0,
+    "Writes": 0,
+    "Native": 0,
+    "Sql": 0
+  },
+  "ActualIds": [],
+  "SourceBytesSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+  "OriginalPrecloseSha256": "741E72F3CC9463BDA0D03179F8807DCAE564A0093E7FB3EE6831E0C1883C303C",
+  "OwnerReleased": true,
+  "Case": "C01-Cancel",
+  "Provenance": "Getter observations from actual shown diagnostic WPF Save/Lookup; synthetic in-memory Person1, no native directory/SQL acceptance",
+  "ActualWindows": [
+    {
+      "WindowType": "DocView.Presentation.Wpf.DocumentSaveWindow",
+      "AutomationId": "Save.New.Window",
+      "Title": "Сохранение документа в архив",
+      "IsVisible": true,
+      "IsActive": true,
+      "IsEnabled": true,
+      "ExistingWindowHandle": 6817648,
+      "OwnerReference": null
+    }
+  ],
+  "Focus": {
+    "ElementType": "System.Windows.Controls.TextBox",
+    "AutomationId": "Save.New.PersonInput",
+    "IsInsideSaveWindow": true,
+    "OwningWindowAutomationId": "Save.New.Window"
+  }
+}

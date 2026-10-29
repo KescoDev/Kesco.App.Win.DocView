@@ -1,0 +1,317 @@
+{
+  "Keyboard": [
+    {
+      "ObservedUtc": "2026-10-29T14:39:10.1879509Z",
+      "ChildRoot": {
+        "AutomationId": "Lookup.Window",
+        "Name": "Выбор из справочника — Person",
+        "ClassName": "Window",
+        "ControlType": "Window",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "False",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 601,
+            "Y": 206
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 720,
+            "Height": 620
+          },
+          "X": 601,
+          "Y": 206,
+          "Width": 720,
+          "Height": 620,
+          "Left": 601,
+          "Top": 206,
+          "Right": 1321,
+          "Bottom": 826,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": false,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "Command": "archive-person-tab",
+      "Pid": 8692,
+      "Focus": {
+        "AutomationId": "Lookup.Apply",
+        "Name": "Применить",
+        "ClassName": "Button",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "True",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 732,
+            "Y": 784
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 75,
+            "Height": 22
+          },
+          "X": 732,
+          "Y": 784,
+          "Width": 75,
+          "Height": 22,
+          "Left": 732,
+          "Top": 784,
+          "Right": 807,
+          "Bottom": 806,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": true,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "WindowHandle": 26214868
+    },
+    {
+      "ObservedUtc": "2026-10-29T14:39:15.2743771Z",
+      "ChildRoot": {
+        "AutomationId": "Lookup.Window",
+        "Name": "Выбор из справочника — Person",
+        "ClassName": "Window",
+        "ControlType": "Window",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "False",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 601,
+            "Y": 206
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 720,
+            "Height": 620
+          },
+          "X": 601,
+          "Y": 206,
+          "Width": 720,
+          "Height": 620,
+          "Left": 601,
+          "Top": 206,
+          "Right": 1321,
+          "Bottom": 826,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": false,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "Command": "archive-person-shifttab",
+      "Pid": 8692,
+      "Focus": {
+        "AutomationId": "Lookup.Search",
+        "Name": "Найти",
+        "ClassName": "Button",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "True",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 1247,
+            "Y": 249
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 49,
+            "Height": 22
+          },
+          "X": 1247,
+          "Y": 249,
+          "Width": 49,
+          "Height": 22,
+          "Left": 1247,
+          "Top": 249,
+          "Right": 1296,
+          "Bottom": 271,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": true,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "WindowHandle": 26214868
+    },
+    {
+      "ObservedUtc": "2026-10-29T14:39:20.1618491Z",
+      "ChildRoot": {
+        "AutomationId": "Lookup.Window",
+        "Name": "Выбор из справочника — Person",
+        "ClassName": "Window",
+        "ControlType": "Window",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "False",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 601,
+            "Y": 206
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 720,
+            "Height": 620
+          },
+          "X": 601,
+          "Y": 206,
+          "Width": 720,
+          "Height": 620,
+          "Left": 601,
+          "Top": 206,
+          "Right": 1321,
+          "Bottom": 826,
+          "IsEmpty": false
+        },
+        "Value": "<unsupported>",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": false,
+          "Invoke": false,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": false,
+          "RangeValue": false
+        }
+      },
+      "Command": "archive-person-escape",
+      "Pid": 8692,
+      "Focus": {
+        "AutomationId": "Lookup.Text",
+        "Name": "Поиск в справочнике",
+        "ClassName": "TextBox",
+        "ControlType": "Edit",
+        "Enabled": "True",
+        "Offscreen": "False",
+        "HasKeyboardFocus": "True",
+        "IsKeyboardFocusable": "True",
+        "BoundsPx": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 621,
+            "Y": 249
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 626,
+            "Height": 22
+          },
+          "X": 621,
+          "Y": 249,
+          "Width": 626,
+          "Height": 22,
+          "Left": 621,
+          "Top": 249,
+          "Right": 1247,
+          "Bottom": 271,
+          "IsEmpty": false
+        },
+        "Value": "",
+        "Selected": "<unsupported>",
+        "SelectedChoices": "<unsupported>",
+        "ToggleState": "<unsupported>",
+        "Patterns": {
+          "Value": true,
+          "Invoke": false,
+          "SelectionItem": false,
+          "ExpandCollapse": false,
+          "Toggle": false,
+          "Text": true,
+          "RangeValue": false
+        }
+      },
+      "WindowHandle": 26214868
+    }
+  ],
+  "Remember": 0,
+  "Counters": {
+    "Forbidden": 0,
+    "Writes": 0,
+    "Native": 0,
+    "Sql": 0
+  },
+  "ActualIds": [],
+  "SourceBytesSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+  "OriginalPrecloseSha256": "6F2FC77CA9AE0E9E03F6585131EC8747EA5ACB21F911B073D3187EBCFF3010E5",
+  "OwnerReleased": true,
+  "Case": "C01-Keyboard",
+  "Provenance": "Getter observations from actual shown diagnostic WPF Save/Lookup; synthetic in-memory Person1, no native directory/SQL acceptance",
+  "ActualWindows": [
+    {
+      "WindowType": "DocView.Presentation.Wpf.DocumentSaveWindow",
+      "AutomationId": "Save.New.Window",
+      "Title": "Сохранение документа в архив",
+      "IsVisible": true,
+      "IsActive": true,
+      "IsEnabled": true,
+      "ExistingWindowHandle": 14418270,
+      "OwnerReference": null
+    }
+  ],
+  "Focus": {
+    "ElementType": "System.Windows.Controls.TextBox",
+    "AutomationId": "Save.New.PersonInput",
+    "IsInsideSaveWindow": true,
+    "OwningWindowAutomationId": "Save.New.Window"
+  }
+}
