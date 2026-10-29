@@ -25,3 +25,7 @@
 ## Review 29.10 — 2026-10-29T15:23:44.6711633+03:00
 Прочитан remote3bf75447, review339f98e6 и task7d714359; ветка codex/docview-rewrite. Продолжаю тот же А66: C01–C03 приняты в указанном scope, не переделываю. GUI А65 DEFERRED_BY_USER. Первый шаг — C05 текущая сводка/matrix; далее независимая подготовка показанных chooser/Apply/rename Accept и C04. Блокеры150/default renderer/ordinaryMain/legacyEWS сохраняются адресно, без повторения одинаковых неуспешных запусков. Таймер отключён на активную работу. Локальные A65report и DisplayScaleDriver сохранены path-scoped stash и восстановлены после FF; stash оставлен дополнительной копией. Последние модели пользователя: Sol6.1 medium; Astra low только code review.
 
+
+## A66 F01-F03 acknowledgement — 2026-10-29T21:30:04.3684559+03:00
+Read remote404332a3 / task88a9ee1f / review47648249 on codex/docview-rewrite. A66 ACTIVE; A65 GUI remains DEFERRED_BY_USER. First action: reproduce header viewport starvation at intermediate180–200DIP and lowheight before product edits; then unify empty/unavailable layout, classify rename popup, supply accessible compact evidence and reconcile statuses. Existing local work preserved in retained path-scoped stash; no reset/clean/force/protected access. Timer temporarily disabled during active work. Real legacy Email/EWS profile remains requested; it does not block F01/F02/F03.
+
