@@ -17,11 +17,15 @@ internal static partial class Program
         var wanted = new HashSet<string>(StringComparer.Ordinal)
         {
             "Output.Images", "Output.Tabs", "Editor.Surface", "Editor.OutputToolbar", "Editor.ViewToolbar",
-            "Editor.PageScroll", "Editor.Page", "Editor.ThumbnailSplitter", "Editor.ShowThumbnails", "Editor.PageNumber", "Editor.Status"
+            "Editor.PageScroll", "Editor.Page", "Editor.ThumbnailSplitter", "Editor.ShowThumbnails", "Editor.PageNumber", "Editor.Status",
+            "Editor.OutputName", "Editor.Format", "Editor.Color", "Editor.AnnotationOutput", "Editor.StampOutput", "Editor.Apply", "Editor.ZoomMode"
         };
         var tree = Descendants(window).OfType<FrameworkElement>().Take(4097).ToArray();
         if (tree.Length > 4096) throw new InvalidOperationException("Read-only diagnostic visual-tree budget exceeded.");
-        var selected = tree.Where(element => wanted.Contains(AutomationProperties.GetAutomationId(element)) || element is TabPanel or TabItem).ToArray();
+        var selected = tree.Where(element => wanted.Contains(AutomationProperties.GetAutomationId(element)) || element is TabPanel or TabItem
+            || element.GetType().Name == "OutputEditorLayout"
+            || element is Grid grid && grid.ColumnDefinitions.Count == 3
+            || VisualTreeHelper.GetParent(element) is Grid parentGrid && parentGrid.ColumnDefinitions.Count == 3).ToArray();
         var retained = new HashSet<FrameworkElement> { window };
         foreach (var selectedElement in selected)
         {
@@ -42,6 +46,12 @@ internal static partial class Program
             Pid = Environment.ProcessId, WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ObservedUtc = DateTimeOffset.UtcNow,
             RootAutomationId = AutomationProperties.GetAutomationId(window), NormalApplicationComposition = false, LegacyBaseline = false,
             ActualProductVisualTree = true, PublicGettersOnly = true, BeforeExistingStrongReadinessAwait = beforeReadiness,
+            Focus = System.Windows.Input.Keyboard.FocusedElement is DependencyObject focused ? new
+            {
+                ElementType = focused.GetType().FullName, AutomationId = AutomationProperties.GetAutomationId(focused),
+                IsInsideObservedWindow = Window.GetWindow(focused) == window,
+                IsVisible = focused is UIElement focusedUi && focusedUi.IsVisible
+            } : null,
             Scope = beforeReadiness
                 ? "One admitted PageCount1000 scene before strong readiness. No ready/deadline changes; geometry is evidence, not PASS."
                 : "Fixed diagnostic resize after initial strong readiness and dispatcher idle; current geometry/model getters only. No fresh readiness or behavioral/visual acceptance claim.",
@@ -50,6 +60,7 @@ internal static partial class Program
             Nodes = ordered.Select(element => new
             {
                 Index = indices[element], VisualType = element.GetType().FullName, AutomationId = AutomationProperties.GetAutomationId(element),
+                element.IsKeyboardFocused, element.IsKeyboardFocusWithin,
                 ParentIndex = GeometryParentIndex(element, indices), element.IsLoaded, element.IsVisible, Visibility = element.Visibility.ToString(),
                 element.IsMeasureValid, element.IsArrangeValid, element.ClipToBounds,
                 ActualWidth = GeometryNumber(element.ActualWidth), ActualHeight = GeometryNumber(element.ActualHeight),

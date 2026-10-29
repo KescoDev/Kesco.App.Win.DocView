@@ -528,3 +528,241 @@ effects remain denied by the existing fixture ports, and InMemoryRememberCalls
 is synthetic only. Helper changes do not alter product/Core, source registration,
 readiness, providers, output geometry or encoding. No build or GUI was executed
 by this source author; root review/build and actual observations remain required.
+
+### Fixed parent layout input: first stage only
+
+These commands accept only the actual ready `ArchiveOutput.Window` parent of a
+Native Disk FixtureHost, state **Multiple** (two distinct local three-page rows,
+both checked) or **PageCount1000** (one actual1000-page row). Source E179, actual
+counts/availability, strong-ready receipt and zero prepare/seal/save/publication/
+forbidden counters are checked. No child, submenu, choice popup, arbitrary key,
+text/value or coordinate parameter is admitted. Role is exactly `output-layout`.
+
+Each allowlist row points to a **new** parent inspection within60seconds. The
+new driver snapshots include actual `RuntimeId` and `ToggleState`. Reinspect with
+this build before every command; older snapshots lacking RuntimeId are refused.
+Exact observed runtime identity/type/class/name, enabled/onscreen controls and
+all original PID/start/executable/ready/foreground/focus/native hit/held-input
+guards remain. Offscreen focus/value operations are refused. Header buttons
+whose captions mention saving are never activated; the two exact annotation/
+stamp combos admit only source focus/Tab navigation despite their harmless
+`Сохранение ...` captions. Persistence/transport IDs remain unconditional denies.
+
+| Fixed command | AutomationId / observed type | Operation |
+| --- | --- | --- |
+| layout-thumbnails-toggle | Editor.ShowThumbnails / Button | One physical click |
+| layout-tab-edit / layout-tab-output | Output.Tabs / Tab | One physical click on the exact freshly observed source TabItem Редактирование/Выгрузка inside the source pair |
+| layout-image-first / layout-image-second | Output.Images / Tree | Exact source image SelectionItem.Select; Multiple only |
+| layout-focus-tree | Output.Images / Tree | Focus this visible tree; focus must remain in its already observed subtree |
+| layout-focus-page / layout-focus-zoom | Editor.PageNumber / Editor.ZoomMode, ComboBox | Focus the unique visible observed Edit inside the actual combo |
+| layout-focus-format / layout-focus-color / layout-focus-annotations / layout-focus-stamps | Editor.Format / Editor.Color / Editor.AnnotationOutput / Editor.StampOutput, ComboBox | Focus only, with owned observed focus retained inside that exact combo |
+| layout-tab / layout-shifttab | Exact source focus anchor below | One Tab/Shift+Tab from the already focused observed source control; no automatic refocus |
+| layout-zoom100 | Editor.ZoomMode / ComboBox | Guarded focus of its visible Edit, Ctrl+A, literal100%, one Enter |
+| layout-inner-drag-left10 / layout-inner-drag-right10 | Editor.ThumbnailSplitter / Thumb, class GridSplitter | Fixed10DIP physical drag converted by actual GetDpiForWindow |
+
+Tab anchors are only Output.Images, Editor.PageNumber, Editor.ZoomMode, the four
+header combos above, or source buttons Editor.OutputName, Editor.Apply,
+Editor.ShowThumbnails. Buttons admit only Tab/Shift+Tab from observed focus;
+these commands never click them or press Enter. Current focus must itself match
+the fresh observation RuntimeId. The existing fixed page-one/page1000 route is
+separate; it retains its own original generated-source contract and requires the
+selector to be visible. No generic Enter or Escape route is added.
+
+Image selection requires exactly two source document groups with disambiguated
+captions `DOCVIEW-TEST-v1-A66 (1)`/`(2)`, one actual image child under each, two
+distinct actual local registration identities in ready, and unique fresh runtime
+IDs for each group/image/checkbox. Captions alone cannot select an ambiguous row.
+Both live Included checkboxes must be observed On before Select. SelectionItem
+Select avoids a mouse click on that embedded checkbox. Root **must** freshly
+inspect afterwards and compare actual SelectedIdentity and unchanged Included
+flags in its public fixture facts; no post-dispatch behavioral PASS is inferred.
+
+Inner drag additionally binds exact observed Output.Tabs and Editor.PageScroll
+runtime identities and source class/type/adjacent geometry. It verifies the
+5DIP splitter width at native DPI, owns both physical endpoints inside the same
+native root and source tab, and prepositions the cursor through the original
+mouse guards. The held interval is **one** down/fixed-move/up SendInput batch;
+clear-held checks before/after are unchanged. Requested/accepted counts and
+actual endpoints are retained. No retry or corrective release occurs after a
+partial batch. Root must compare real column preferences/geometry after a fresh
+inspection; input acceptance alone does not establish a drag or restoration.
+
+Each input stops at native after-dispatch metadata. Root freshly inspects before
+another action. The unnamed **outer** splitter, toolbar overflow popup, combo
+dropdown popup, drag-Escape, arbitrary moves and offscreen setters remain outside
+this stage. No popup is inferred from same-PID alone, and no desktop/provider
+fallback is added. Product/FixtureHost changes, build and GUI execution were not
+performed by this source slice; root review/build and actual verification follow.
+
+### Second stage: identified outer drag and toolbar opener only
+
+`layout-outer-drag-left10` / `layout-outer-drag-right10` add only the product's
+source ID `Output.ImagesSplitter`, role `output-layout`, actual Thumb/GridSplitter.
+They retain the same ready Native Disk Multiple/PageCount1000 scope and fresh
+RuntimeId guards. The exact observed Output.Images TreeView must lie on its left
+and Output.Tabs TabControl on its right. Actual5DIP splitter width, existing4DIP
+tree-side margin, tab alignment/bottom5DIP margin and native DPI are checked.
+The fixed endpoint must hit the corresponding source body pane within the same
+native root. Preposition plus one down/move10DIP/up batch uses unchanged held-
+input/native-hit/foreground guards, with no coordinate parameter, retry or
+column Value setter. Root freshly verifies actual user-preferred width and
+minimum/intermediate/wide restoration; accepted input is not that evidence.
+
+`layout-toolbar-overflow-open` adds only exact `OverflowButton` / Button / class
+Button, role `output-layout`, uniquely inside the freshly observed
+`Editor.ViewToolbar` / ToolBar. Runtime identity/ancestry is rechecked by the
+physical hit guard before each mouse batch. A supported Toggle pattern must be
+Off before dispatch. One physical click then stops at native metadata.
+
+This is an opener, **not popup authority**. Root must separately observe and
+review the actual newly shown native popup HWND, PID/start/executable and Owner
+chain before any future input extension. No toolbar popup inspection/input,
+combo dropdown route, generic Button, unnamed outer selector, offscreen setter
+or new child binding is added. Previous stage guards and hard denials remain.
+
+### Dedicated six-control toolbar overflow binding
+
+This separate scope starts with the root's actual native popup observation after
+the opener. It supports **Multiple only**, retaining the exact ready Native Disk
+two-local-row/unsealed/zero-publication source profile. The ownership JSON keeps
+`WindowHandle` as the actual ready parent and adds `ToolbarOverflowWindowHandle`
+for the distinct proven native popup. ParentWindowHandle, parameter/choice fields
+must remain0. **Every other/generic command rejects this extra field.**
+
+The popup must be visible/enabled, same exact PID/start/executable, and have a
+direct native GW_OWNER to the ready ArchiveOutput.Window. Foreground must remain
+that ready parent; popup foreground is not an allowed exception. Only FromHandle
+of that exact popup may supply its UIA tree. Its actual root must be class Popup,
+type Window, with empty name/AutomationId and its native rectangle. No logical
+parent-tree or desktop fallback exists.
+
+Its exact six direct source children are Editor.ZoomMode (ComboBox, Масштаб
+просмотра), Editor.ZoomIn/ZoomOut (Buttons, Увеличить/Уменьшить),
+Editor.RotateLeft/RotateRight (Buttons, Повернуть влево/Повернуть вправо), and
+Editor.Fragment (Button, Выделить фрагмент). Only the actual zoom Edit
+PART_EditableTextBox and unnamed icon Images may be further descendants. Parent
+Editor.ViewToolbar's exact OverflowButton must support Toggle and stay On.
+Unexpected controls, a changed popup rectangle/owner or an expanded zoom dropdown
+block this scope. No unproven dropdown tree is traversed.
+
+`inspect-toolbar-overflow` takes empty AutomationId/Role/Key. It records exact
+popup facts/runtime IDs/focus, actual source opener and a popup rectangle PNG.
+Its observation `WindowHandle` is the **popup** and `ReadyParentWindowHandle` is
+the parent; root must use that pair when authoring the next allowlist. It is
+read-only and declares no behavioral PASS.
+
+Input role is only `output-toolbar-overflow`, with a fresh popup observation
+within60seconds and unique exact RuntimeId/name/type/class for the actual target.
+The observation must also contain the same source opener RuntimeId with Toggle
+On. Physical points must hit this native popup or its native child and the exact
+UIA target/descendant. Original held-input checks and parent foreground identity
+checks apply before each batch. Offscreen controls/setters remain refused.
+
+| Command | Exact observed selector | Fixed operation |
+| --- | --- | --- |
+| toolbar-overflow-focus-zoom | Editor.ZoomMode / ComboBox | Physical click on its actual visible source Edit, then require exact Edit focus |
+| toolbar-overflow-zoom100 | Editor.ZoomMode / ComboBox | Same focus, Ctrl+A, literal100%, one Enter |
+| toolbar-overflow-tab / toolbar-overflow-shifttab | One of the six source IDs or PART_EditableTextBox / actual type | One Tab/Shift+Tab from that already observed actual popup focus; no automatic refocus |
+| toolbar-overflow-expand-zoom | Editor.ZoomMode / ComboBox | Only supported Collapsed ExpandCollapse.Expand, with fresh actual focus already in this combo |
+
+The five buttons admit only Tab navigation, never click/Invoke/Enter. Parent
+focus before a fixed zoom focus operation is accepted only on the actual source
+overflow opener, not arbitrary parent controls. Every input stops at native
+after-dispatch metadata with no post-transition UIA traversal. Root rebinds and
+freshly inspects before another action. A newly created zoom dropdown requires
+separate native proof/review; no dropdown input, generic key/value/coordinate,
+new popup action or persistence/transport authority is granted here.
+
+This source slice changes only driver orchestration. Product/FixtureHost, build,
+GUI and Git mutations were not performed; root review/build precedes actual use.
+
+### One proven noninteractive source tooltip decorator
+
+The six-control toolbar signature may exclude **one** fully verified source
+tooltip decorator, not windows by class alone. Its positive native HWND must
+belong to the created PID and directly GW_OWNER to the exact bound toolbar popup.
+FromHandle must expose the same empty-name/empty-ID Popup/Window runtime peer.
+It must have exactly two descendants: ToolTip/ToolTip and TextBlock/Text, with
+the same caption matching exactly one of the six actual source controls.
+Both descendants must be nonfocusable; all three nodes must be unfocused and
+support no interactive Invoke/Value/RangeValue/selection/expand/toggle/scroll/
+transform/window/dock patterns. The native wrapper may report focusable, as
+observed, but must not hold keyboard focus. Native identity/owner are rechecked.
+
+Only those three freshly proven RuntimeIds are removed from the direct-control
+and descendant signature checks. They never enter input allowlists or become
+targets. `VerifiedTooltips` retains native HWND/owner/PID/caption/source-control
+and all three runtime IDs/facts in the read-only popup snapshot. No tooltip is
+closed. Source opener On, exact parent foreground, physical hit/focus/held-input
+guards and every other signature restriction remain. Unknown dialogs, menus,
+IME, changed tooltip contents or interactive/focused nodes still stop the route.
+
+### Final narrow zoom-dropdown confirmation:100% Enter only
+
+After root separately proves the actual zoom dropdown, add
+`ToolbarZoomDropdownWindowHandle` alongside the ready parent WindowHandle and
+ToolbarOverflowWindowHandle. The three HWNDs must be distinct, same owned
+PID/start/executable, with direct native dropdown→toolbar→ready-parent ownership.
+Ready parent remains foreground. Parameter/menu bindings stay0. Every generic
+and previous toolbar command rejects the extra dropdown HWND.
+
+`inspect-toolbar-zoom-dropdown` is read-only; request AutomationId/Role/Key are
+empty. Both popups come only from their exact native FromHandle roots. The
+toolbar keeps its six source controls, source opener supported/On, and the zoom
+combo supported/**Expanded** with actual combo/Edit value100%. This expanded
+proof is separate from the unchanged Collapsed requirement of old toolbar routes.
+Parent traversal stops at unbound popup/control nodes. Only the exact dropdown
+runtime subtree already proven from its native handle and fully proven source
+tooltips may be excluded from the parent toolbar signature.
+
+The dropdown signature is exactly12 direct ListBoxItem/ListItems in source order:
+По ширине, По высоте, Вся страница, Физический размер,10%,25%,33%,50%,75%,100%,
+200%,500%. Every item has one same-caption TextBlock/Text child and a distinct
+runtime identity. The Physical item is disabled. Hidden first items are metadata
+only: no selection-pattern support is required or used.100% must be enabled and
+visible within the exact native dropdown. No other choice can receive input.
+
+The only input is `toolbar-zoom-dropdown-enter100`; its request selector/role/key
+also remain empty. Ownership AllowedControls contains exactly one **proof file
+reference**, not an input selector:
+
+```json
+{
+  "Role": "toolbar-zoom-dropdown-proof",
+  "AutomationId": "Editor.ZoomMode",
+  "ControlType": "ComboBox",
+  "Name": "Масштаб просмотра",
+  "ObservationFile": "<fresh inspect-toolbar-zoom-dropdown after.json>"
+}
+```
+
+The observation must be within60seconds and match all three native root runtime
+IDs, source opener On identity, expanded100% combo and editable runtime IDs and
+actual focused target. Enter is allowed only when focus is already either the
+visible100% ListItem or the actual toolbar Edit containing100%. There is no focus
+setter, click, hidden selection, arbitrary value/key or coordinate input. Native
+point ownership and exact UIA hit, source focus, parent foreground and original
+held-key guards are rechecked, then exactly one Enter down/up batch is sent.
+
+After dispatch only native metadata is recorded. Root removes the dropdown field
+and separately inspects the original toolbar owner for Collapsed/value100%,
+dropdown hidden and actual matching native frame. This tool never follows a
+post-transition dropdown or declares that accepted input confirmed the result.
+
+Expanded WPF zoom combos may also expose logical ListBoxItem proxies with runtime
+IDs different from the actual native dropdown items. Only direct children of the
+exact source Editor.ZoomMode ComboBox, supported Expanded and value100%, may be
+excluded from the **parent metadata walk**: same PID, native-handle ValueOrDefault0, empty ID,
+class ListBoxItem/type ListItem, with unique captions in a monotonic subsequence
+of the declared12-name order (at most12; virtualization may expose a subset).
+These proxies are recorded in `ExcludedLogicalZoomAliases` and are never walked,
+selected or used as input targets. Unknown names/types/windows or ListItems
+outside this exact combo retain the original diagnostic and stop. Native
+FromHandle items remain authoritative; actual alias focus is recorded separately
+and explicitly rejected for Enter, even if its caption says100%.
+
+Logical-proxy HWND metadata may be unsupported. Its recorded evidence is exactly
+`NativeHandleEvidence=UNSUPPORTED_OR_ZERO`; default0 never claims an observed
+actual native handle0. Any nonzero value fails this read-only exclusion. This
+provider handling grants no input/focus authority: exact native FromHandle proof
+remains mandatory and logical aliases stay explicitly ineligible for Enter.

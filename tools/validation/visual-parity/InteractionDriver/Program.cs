@@ -36,7 +36,7 @@ internal static partial class Program
     private static IntPtr Hwnd => new(owner.WindowHandle);
     private static bool ChildMode => owner.ParentWindowHandle > 0;
     private static bool PopupChild => ChildMode && owner.ExpectedRootAutomationId is ("Editor.PageMenu" or "Editor.ThumbnailMenu");
-    private static bool NewOutputInput => PageChoiceInput || ParameterInput || ApplyInput || PageNavigationInput || RenameInput || request.Command is "context-menu" or "cancel-child" or "expand-parameters" || request.Command == "click-safe-control" && request.Role == "output-rename";
+    private static bool NewOutputInput => ToolbarZoomDropdownInput || ToolbarOverflowInput || LayoutInput || PageChoiceInput || ParameterInput || ApplyInput || PageNavigationInput || RenameInput || request.Command is "context-menu" or "cancel-child" or "expand-parameters" || request.Command == "click-safe-control" && request.Role == "output-rename";
     private static string output = "";
 
     [STAThread]
@@ -53,6 +53,9 @@ internal static partial class Program
             if (owner.SchemaVersion != 1 || owner.Purpose != "A66_ROOT_OWNED_FIXTURE" || !owner.RootCreatedProcess || owner.Scenario is not ("Search" or "Archive" or "Output" or "Display"))
                 throw new InvalidOperationException("Root-created fixture attestation required.");
             ValidateArchiveChooserRequest();
+            ValidateToolbarZoomDropdownRequest();
+            ValidateToolbarOverflowRequest();
+            ValidateLayoutRequest();
             if (ChildMode && !ArchiveChooserRoute && (owner.Scenario != "Output" || owner.ParentWindowHandle == owner.WindowHandle || !RenameInput && !ParameterInput && !PageChoiceInput && !ApplyInput && request.Command is not ("inspect-child" or "inspect-page-choices" or "cancel-child" or "expand-parameters")
                 || owner.ExpectedRootAutomationId is not ("Output.Name.Window" or "Editor.Apply.Window" or "Editor.PageMenu" or "Editor.ThumbnailMenu")))
                 throw new InvalidOperationException("Parent binding is only for fixed Output child inspect/cancel roots.");
@@ -93,6 +96,8 @@ internal static partial class Program
                 if (ready.GetProperty("Pid").GetInt32() != owner.Pid || ready.GetProperty("WindowHandle").GetInt64() != (ChildMode ? owner.ParentWindowHandle : owner.WindowHandle))
                     throw new InvalidOperationException("Ready PID/HWND differ from ownership receipt.");
                 if (RenameInput) VerifyRenameFixture(ready);
+                if (LayoutInput) VerifyLayoutFixture(ready);
+                if (ToolbarOverflowRoute) VerifyToolbarOverflowFixture(ready);
                 if (ArchiveChooserRoute) VerifyArchiveChooserFixture(ready);
                 if (PageNavigationInput) VerifyPageNavigationFixture(ready);
                 if (ParameterInput || PageChoiceInput || request.Command == "inspect-page-choices" || ApplyInput) VerifyParametersFixture(ready);
@@ -134,6 +139,18 @@ internal static partial class Program
                     pageChoiceBounds = PageChoiceRectangle();
                     VerifyPageChoicePopup();
                 }
+                if (ToolbarOverflowRoute)
+                {
+                    toolbarOverflowBounds = ObserveToolbarOverflowNative(false);
+                    toolbarOverflowRoot = automation.FromHandle(new IntPtr(owner.ToolbarOverflowWindowHandle));
+                    if (ToolbarZoomDropdownRoute)
+                    {
+                        toolbarZoomDropdownBounds = ObserveToolbarZoomDropdownNative(false);
+                        toolbarZoomDropdownRoot = automation.FromHandle(new IntPtr(owner.ToolbarZoomDropdownWindowHandle));
+                        VerifyToolbarZoomDropdownSignature();
+                    }
+                    else VerifyToolbarOverflowSignature();
+                }
                 if (NewOutputInput) VerifyOutputBinding();
                 if (activate)
                 {
@@ -154,6 +171,11 @@ internal static partial class Program
                     switch (request.Command)
                     {
                         case "inspect": case "display-inspect": case "inspect-child": case "inspect-page-choices": break;
+                        case "inspect-toolbar-overflow": break;
+                        case "inspect-toolbar-zoom-dropdown": break;
+                        case "toolbar-zoom-dropdown-enter100": ToolbarZoomDropdownAction(); break;
+                        case "toolbar-overflow-focus-zoom": case "toolbar-overflow-zoom100":
+                        case "toolbar-overflow-tab": case "toolbar-overflow-shifttab": case "toolbar-overflow-expand-zoom": ToolbarOverflowAction(); break;
                         case "click-safe-control": Click(ResolveAllowed()); break;
                         case "archive-person-inspect": VerifyArchiveChooserSignature(); break;
                         case "archive-person-open": case "archive-person-select-one": case "archive-person-choose-one":
@@ -171,6 +193,13 @@ internal static partial class Program
                         case "rename-authored-value": case "rename-restore": case "rename-accept":
                         case "rename-enter-value": case "rename-enter-accept": case "rename-escape": RenameAction(); break;
                         case "page-one": case "page119": case "page1000": NavigateFixedPage(); break;
+                        case "layout-thumbnails-toggle": case "layout-tab-edit": case "layout-tab-output":
+                        case "layout-image-first": case "layout-image-second":
+                        case "layout-focus-tree": case "layout-focus-page": case "layout-focus-zoom":
+                        case "layout-focus-format": case "layout-focus-color": case "layout-focus-annotations": case "layout-focus-stamps":
+                        case "layout-tab": case "layout-shifttab": case "layout-zoom100":
+                        case "layout-inner-drag-left10": case "layout-inner-drag-right10":
+                        case "layout-outer-drag-left10": case "layout-outer-drag-right10": case "layout-toolbar-overflow-open": OutputLayoutAction(); break;
                         case "parameters-page-all": case "parameters-page-span": case "parameters-page-list":
                         case "parameters-pages-span23": case "parameters-pages-list23":
                         case "parameters-apply-selected": case "parameters-apply-all": ParameterAction(); break;
@@ -188,7 +217,9 @@ internal static partial class Program
                             break;
                         default: throw new ArgumentException("Unsupported command.");
                     }
-                    if (ArchiveChooserInput) RecordAfterArchiveChooserInput();
+                    if (ToolbarZoomDropdownInput) RecordAfterToolbarZoomDropdownInput();
+                    else if (ToolbarOverflowInput) RecordAfterToolbarOverflowInput();
+                    else if (ArchiveChooserInput) RecordAfterArchiveChooserInput();
                     else if (NewOutputInput) RecordAfterOutputInput();
                     else if (request.Command != "close-request") Snapshot("after");
                 }
@@ -231,6 +262,8 @@ internal static partial class Program
         if (!GetCursorPos(out _) || target.HasExited || target.StartTime.ToUniversalTime() != owner.ProcessStartedUtc.ToUniversalTime()) throw new InvalidOperationException("Interactive desktop/identity unavailable.");
         var bounds = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
         if (stable && bounds != originalBounds) throw new InvalidOperationException("Window bounds changed.");
+        if (ToolbarOverflowRoute) ObserveToolbarOverflowNative(stable);
+        if (ToolbarZoomDropdownRoute) ObserveToolbarZoomDropdownNative(stable);
         if (NewOutputInput && root is not null) VerifyOutputBinding();
         return bounds;
     }
@@ -330,18 +363,23 @@ internal static partial class Program
         return false;
     }
     private static object Fact(AutomationElement e) => new { AutomationId = Safe(() => e.AutomationId), Name = Safe(() => e.Name),
+        RuntimeId = Safe(() => LayoutRuntimeId(e)),
+        NativeWindowHandle = Safe(() => e.Properties.NativeWindowHandle.ValueOrDefault.ToString()),
         ClassName = Safe(() => e.ClassName), ControlType = Safe(() => e.ControlType.ToString()), Enabled = Safe(() => e.IsEnabled.ToString()),
         Offscreen = Safe(() => e.IsOffscreen.ToString()), HasKeyboardFocus = Safe(() => e.Properties.HasKeyboardFocus.Value.ToString()),
         IsKeyboardFocusable = Safe(() => e.Properties.IsKeyboardFocusable.Value.ToString()), BoundsPx = e.BoundingRectangle,
         Value = Safe(() => e.Patterns.Value.IsSupported ? e.Patterns.Value.Pattern.Value.Value : "<unsupported>"),
         Selected = Safe(() => e.Patterns.SelectionItem.IsSupported ? e.Patterns.SelectionItem.Pattern.IsSelected.Value.ToString() : "<unsupported>"),
         SelectedChoices = Safe(() => e.Patterns.Selection.IsSupported ? string.Join("|", e.Patterns.Selection.Pattern.Selection.Value.Select(item => item.Name)) : "<unsupported>"),
+        ExpandCollapseState = Safe(() => e.Patterns.ExpandCollapse.IsSupported ? e.Patterns.ExpandCollapse.Pattern.ExpandCollapseState.Value.ToString() : "<unsupported>"),
         ToggleState = Safe(() => e.Patterns.Toggle.IsSupported ? e.Patterns.Toggle.Pattern.ToggleState.Value.ToString() : "<unsupported>"),
         Patterns = new { Value = e.Patterns.Value.IsSupported, Invoke = e.Patterns.Invoke.IsSupported, SelectionItem = e.Patterns.SelectionItem.IsSupported,
             ExpandCollapse = e.Patterns.ExpandCollapse.IsSupported, Toggle = e.Patterns.Toggle.IsSupported, Text = e.Patterns.Text.IsSupported, RangeValue = e.Patterns.RangeValue.IsSupported } };
     private static string Safe(Func<string> f) { try { return f(); } catch { return "<unavailable>"; } }
     private static void Snapshot(string phase)
     {
+        if (ToolbarZoomDropdownRoute) { SnapshotToolbarZoomDropdown(phase); return; }
+        if (ToolbarOverflowRoute) { SnapshotToolbarOverflow(phase); return; }
         if (owner.ChoicePopupWindowHandle != 0) { SnapshotPageChoicePopup(phase); return; }
         if (owner.ParameterSubmenuWindowHandle != 0) { SnapshotParameterSubmenu(phase); return; }
         Observe(true);
@@ -377,7 +415,7 @@ internal static partial class Program
             ?? throw new InvalidOperationException("Exact observed control/role absent from root allowlist.");
         if (string.IsNullOrEmpty(a.AutomationId)) throw new InvalidOperationException("Input requires a nonempty exact AutomationId.");
         var observation = Read<JsonElement>(QaPath(a.ObservationFile));
-        if (ArchiveChooserInput)
+        if (ArchiveChooserInput || LayoutInput)
         {
             var age = DateTime.UtcNow - observation.GetProperty("ObservedUtc").GetDateTime().ToUniversalTime();
             if (age < TimeSpan.Zero || age > TimeSpan.FromSeconds(60))
@@ -395,12 +433,14 @@ internal static partial class Program
         var e = matches[0];
         if (!Within(e, allowedRoot) || e.ControlType.ToString() != a.ControlType || e.Name != a.Name || !e.IsEnabled || e.IsOffscreen)
             throw new InvalidOperationException("Live enabled/onscreen owned control must match observed name/type.");
+        if (LayoutInput) RequireObservedLayoutNode(e, observation);
         if (a.AutomationId is "Save.New.Accept" or "ArchiveOutput.Save" or "B15.Send") throw new InvalidOperationException("Persistence and transport are unconditionally denied.");
         if (!ExactRenameAccept(a.AutomationId, a.Role, a.ControlType) && Regex.IsMatch(a.AutomationId, @"Accept|\.Send\b|\.Save\b|AddFiles|Download|Print|Scan", RegexOptions.IgnoreCase)
-            || !ExactApplyControl(a.AutomationId, a.Role, a.ControlType) && a.Role != "output-tab" && Regex.IsMatch(a.Name, @"Отправ|Сохран|Печат|Сканир|Добавить|Загрузить", RegexOptions.IgnoreCase))
+            || !ExactApplyControl(a.AutomationId, a.Role, a.ControlType) && !LayoutHarmlessCaption(a.AutomationId, a.ControlType) && a.Role != "output-tab" && Regex.IsMatch(a.Name, @"Отправ|Сохран|Печат|Сканир|Добавить|Загрузить", RegexOptions.IgnoreCase))
             throw new InvalidOperationException("Effectful action is never allowed.");
         bool safe = (owner.Scenario, a.Role, a.ControlType) switch
         {
+            ("Output", "output-layout", _) => LayoutInput && IsLayoutAnchor(a.AutomationId, a.ControlType),
             ("Search", "search-category", "TreeItem" or "ListItem" or "TabItem") => true,
             ("Search", "search-field", "Edit" or "ComboBox" or "Tree") => true,
             ("Archive", "archive-date", "Edit") => true,
@@ -513,7 +553,7 @@ internal static partial class Program
         Observe(true);
         var r = e.BoundingRectangle;
         var point = new POINT { X = (int)(r.Left + r.Width / 2), Y = (int)(r.Top + r.Height / 2) };
-        var clickBounds = PageChoiceInput ? pageChoiceBounds : ParameterInput ? parameterSubmenuBounds : originalBounds;
+        var clickBounds = ToolbarOverflowInput ? toolbarOverflowBounds : PageChoiceInput ? pageChoiceBounds : ParameterInput ? parameterSubmenuBounds : originalBounds;
         if (r.Width <= 0 || r.Height <= 0 || !clickBounds.Contains(point.X, point.Y)) throw new InvalidOperationException("Click must be inside owned window/control bounds.");
         CheckPoint(point, e);
         int x = GetSystemMetrics(76), y = GetSystemMetrics(77), w = GetSystemMetrics(78), h = GetSystemMetrics(79);
@@ -531,12 +571,14 @@ internal static partial class Program
     private static void CheckPoint(POINT point, AutomationElement expected)
     {
         Observe(true);
+        if (ToolbarOverflowInput) VerifyToolbarOverflowSignature();
+        if (request.Command == "layout-toolbar-overflow-open") VerifyLayoutOverflowButton(expected);
         if (ArchiveChooserInput) VerifyArchiveChooserSignature();
         if (ApplyInput) VerifyApplySignature();
         if (request.Command == "apply-confirm") VerifyApplyColorOnlyMask();
         if (ParameterInput || PageChoiceInput) ValidateParameterContext();
         if (PageChoiceInput) VerifyPageChoicePopup();
-        var pointRoot = PageChoiceInput ? new IntPtr(owner.ChoicePopupWindowHandle) : ParameterInput ? new IntPtr(owner.ParameterSubmenuWindowHandle) : Hwnd;
+        var pointRoot = ToolbarOverflowInput ? new IntPtr(owner.ToolbarOverflowWindowHandle) : PageChoiceInput ? new IntPtr(owner.ChoicePopupWindowHandle) : ParameterInput ? new IntPtr(owner.ParameterSubmenuWindowHandle) : Hwnd;
         var hit = WindowFromPoint(point); GetWindowThreadProcessId(hit, out uint pid);
         if (pid != owner.Pid || hit != pointRoot && !IsChild(pointRoot, hit)) throw new InvalidOperationException("Physical point is obscured or outside root-owned child HWND.");
         var pointElement = automation.FromPoint(new Point(point.X, point.Y));
@@ -557,6 +599,8 @@ internal static partial class Program
     private static void RequireFocus()
     {
         Observe(true); var f = automation.FocusedElement();
+        if (ToolbarZoomDropdownInput) { RequireToolbarZoomDropdownFocus(f); return; }
+        if (ToolbarOverflowInput) { RequireToolbarOverflowFocus(f); return; }
         if (ParameterInput || PageChoiceInput)
         {
             ValidateParameterContext();
@@ -637,7 +681,7 @@ internal static partial class Program
 
     private sealed record Request(string Command, string OwnershipFile, string OutputDirectory, string AutomationId = "", string Role = "", string Key = "");
     private sealed record Ownership(int SchemaVersion, string Purpose, bool RootCreatedProcess, int Pid, long WindowHandle, DateTime ProcessStartedUtc,
-        string Executable, string ReadyFile, string ExpectedRootAutomationId, string Scenario, Allowed[] AllowedControls, long ParentWindowHandle = 0, long ParameterSubmenuWindowHandle = 0, long ChoicePopupWindowHandle = 0);
+        string Executable, string ReadyFile, string ExpectedRootAutomationId, string Scenario, Allowed[] AllowedControls, long ParentWindowHandle = 0, long ParameterSubmenuWindowHandle = 0, long ChoicePopupWindowHandle = 0, long ToolbarOverflowWindowHandle = 0, long ToolbarZoomDropdownWindowHandle = 0);
     private sealed record Allowed(string Role, string AutomationId, string ControlType, string Name, string ObservationFile);
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }

@@ -107,13 +107,31 @@ internal static partial class Program
             // Owned fixture lifetime; close-file is a test protocol, never a substitute for user keyboard acceptance.
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             System.Runtime.ExceptionServices.ExceptionDispatchInfo? observationFailure = null;
+            bool renderDiagnosticCaptured = false;
             try
             {
                 while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request")))
                 {
+                    if (!renderDiagnosticCaptured && outputFixture is not null
+                        && Environment.GetEnvironmentVariable("DOCVIEW_QA_CAPTURE_RENDER_TREE") == "1")
+                    {
+                        limit.Token.ThrowIfCancellationRequested();
+                        CaptureRenderTreeDiagnostic(window, output);
+                        renderDiagnosticCaptured = true;
+                    }
                     if (outputFixture is not null && Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_RESIZE") == "1")
                     {
-                        foreach (string resize in new[] { "wide", "minimum" })
+                        for (int sample = 1; sample <= 24; sample++)
+                        {
+                            string observation = Path.Combine(output, "observe-layout-" + sample + ".json");
+                            if (!File.Exists(Path.Combine(output, "observe-layout-" + sample + ".request")) || File.Exists(observation)) continue;
+                            await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle, limit.Token);
+                            limit.Token.ThrowIfCancellationRequested();
+                            WritePublicVisualGeometry(window, observation, new { FixedGetterSample = sample,
+                                NoLayoutOrModelMutation = true, OutputFixture = outputFixture.Facts() }, beforeReadiness: false);
+                        }
+                        foreach (string resize in new[] { "wide", "minimum", "width464", "width465", "width466", "width480", "width492",
+                            "width480-return", "width466-return", "width465-return", "width464-return", "width522-height345", "width522-height329", "width522-height329-after345" })
                         {
                             string receipt = Path.Combine(output, "resize-" + resize + ".json");
                             if (!File.Exists(Path.Combine(output, "resize-" + resize + ".request")) || File.Exists(receipt)) continue;
@@ -122,14 +140,32 @@ internal static partial class Program
                             else
                             {
                                 window.WindowState = WindowState.Normal;
-                                window.Width = window.MinWidth; window.Height = window.MinHeight;
+                                // Fixed F01 low-height observations around the measured widest-control boundary.
+                                window.Width = resize switch { "width464" or "width464-return" => 464, "width465" or "width465-return" => 465,
+                                    "width466" or "width466-return" => 466, "width480" or "width480-return" => 480, "width492" => 492,
+                                    "width522-height345" or "width522-height329" or "width522-height329-after345" => 522, _ => window.MinWidth };
+                                window.Height = resize switch { "width522-height345" => 345, "width522-height329" or "width522-height329-after345" => 329, _ => window.MinHeight };
                             }
+                            if (Environment.GetEnvironmentVariable("DOCVIEW_QA_LAYOUT_TRACE") == "1")
+                                for (int sample = 0; sample < 16; sample++)
+                                {
+                                    await Task.Delay(40, limit.Token);
+                                    limit.Token.ThrowIfCancellationRequested();
+                                    WritePublicVisualGeometry(window, Path.Combine(output, "trace-" + resize + "-" + sample + ".json"),
+                                        new { Sample = sample, GetterTraceOnly = true, OutputFixture = outputFixture.Facts() }, beforeReadiness: false);
+                                }
                             await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle, limit.Token);
                             await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle, limit.Token);
                             limit.Token.ThrowIfCancellationRequested();
                             WritePublicVisualGeometry(window, receipt, new { FixedDiagnosticResize = resize,
                                 ActualProductView = true, PhysicalDpiSimulation = false, NormalApplicationComposition = false,
                                 OutputFixture = outputFixture.Facts() }, beforeReadiness: false);
+                            await Task.Delay(100, limit.Token);
+                            await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle, limit.Token);
+                            limit.Token.ThrowIfCancellationRequested();
+                            WritePublicVisualGeometry(window, Path.Combine(output, "resize-" + resize + "-stable.json"),
+                                new { FixedDiagnosticResize = resize, SecondGetterObservation = true,
+                                    OutputFixture = outputFixture.Facts() }, beforeReadiness: false);
                         }
                     }
                     await Task.Delay(50, limit.Token);

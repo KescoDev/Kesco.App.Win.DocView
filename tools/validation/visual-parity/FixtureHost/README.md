@@ -196,3 +196,11 @@ then awaits bounded dispatcher idle and writes getter-only `resize-*.json` geome
 It performs no editor commands, input, DPI changes or arbitrary dimensions.
 These observations occur after initial readiness and do not claim fresh behavioral
 or visual acceptance. Resize/report failure still runs mandatory owned cleanup.
+
+`DOCVIEW_QA_CAPTURE_RENDER_TREE=1` optionally writes `offscreen-live-tree.png`
+and a render-tier/session/DPI receipt after initial strong readiness. This renders
+the actual live content tree offscreen at its observed size; it is deliberately
+not a physical-screen screenshot or parity evidence. Compare it with a separate
+owned screen capture to investigate blank default-renderer frames. The option
+does not change RenderMode, DPI, layout, focus or editor commands. Failure uses
+the same mandatory owned cleanup and does not produce an acceptance claim.
