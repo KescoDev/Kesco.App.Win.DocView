@@ -105,6 +105,7 @@ internal static partial class Program
             OwnersReleased = true;
         }
         internal object Facts() => new {
+            SyntheticActorId = 1, SyntheticPersonId = 1, SyntheticPersonCaption = "Тестовая организация DocView",
             FixtureState = State, BackendShape = "NativeArchive with actual native directory controls; no native boundary or SQL composition",
             SourcePath = ArchiveFixtureInput, SourceSha256 = ArchiveFixtureSha, SourceBytes = 3796, SourcePagesRootDeclared = 3,
             SourceVerification = "Exact readonly SHA/length; no decode/admission/worker operation in initial fixture",

@@ -23,8 +23,8 @@ internal static partial class Program
     private static OutputInitialFixture CreateOutputInitialFixture(string mode, string? output = null)
     {
         string state = Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_STATE") ?? "Empty";
-        if (state is not ("Empty" or "Single" or "Multiple" or "LongValues" or "InvalidPages" or "SourceUnavailable" or "OwnedExport" or "OwnedExportRapid" or "OwnedExportEdited"))
-            throw new ArgumentException("Output fixture state must be Empty, Single, Multiple, LongValues, InvalidPages, SourceUnavailable, OwnedExport, OwnedExportRapid or OwnedExportEdited.");
+        if (state is not ("Empty" or "Single" or "Multiple" or "MultipleApply" or "LongValues" or "InvalidPages" or "SourceUnavailable" or "OwnedExport" or "OwnedExportRapid" or "OwnedExportEdited" or "PageCount119" or "PageCount1000"))
+            throw new ArgumentException("Unknown bounded output fixture state.");
         if (state != "Empty") return CreateLocalOutputFixture(mode, state, output ?? throw new ArgumentException("Populated local fixture requires the root-owned fresh output directory."));
         bool email = mode == "EmailInitial"; var transport = email ? OutputTransport.Email : OutputTransport.Download;
         var ports = new DeniedOutputPorts(); DeliveryCoordinator? delivery = null; MailComposeViewModel? mail = null;
@@ -115,6 +115,7 @@ internal static partial class Program
     private static OutputInitialFixture CreateLocalOutputFixture(string mode, string state, string output)
     {
         bool email = mode == "EmailInitial";
+        if (email && state == "MultipleApply") throw new ArgumentException("MultipleApply is an explicitly Disk-only local graph fixture.");
         if (email && (state is "OwnedExport" or "OwnedExportRapid" or "OwnedExportEdited")) throw new ArgumentException("OwnedExport states are Disk-only fixtures; Email transport is always denied.");
         string worker = ValidateOutputFixtureWorker();
         string root = RequireOutputOwnedPath(Path.Combine(Path.GetFullPath(output), "local-output-fixture"));
@@ -123,6 +124,7 @@ internal static partial class Program
         if (drive.DriveType != DriveType.Fixed || !drive.DriveFormat.Equals("NTFS", StringComparison.OrdinalIgnoreCase)) throw new IOException("Owned local fixture requires a fixed NTFS volume.");
         string observedInputHash = VerifyOutputFixtureInput(ArchiveFixtureInput);
         Directory.CreateDirectory(root);
+        var pageCountSource = state is "PageCount119" or "PageCount1000" ? CreateOwnedPageCountSource(root, state == "PageCount119" ? 119 : 1000) : null;
         var ports = new DeniedOutputPorts();
         var diagnosticLogs = new BoundedLocalFixtureLogs();
         var logging = LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug).AddProvider(diagnosticLogs));
@@ -130,7 +132,7 @@ internal static partial class Program
         var property = new DocumentPropertyService(ports, logging.CreateLogger<DocumentPropertyService>());
         var admission = new DocumentReleaseAdmission(ports, ports, ports, logging.CreateLogger<DocumentReleaseAdmission>());
         var workspace = new ImageOutputWorkspace(artifacts, ports, property, admission, ports, 1, "A66-OWNED-LOCAL-FIXTURE", logging);
-        var owned = new OwnedLocalOutputFixture(state, root, workspace, artifacts, ports, logging, diagnosticLogs, observedInputHash);
+        var owned = new OwnedLocalOutputFixture(state, root, workspace, artifacts, ports, logging, diagnosticLogs, observedInputHash, pageCountSource);
         var sources = new List<(EditingImportChoice Choice, string Name)>();
         if (state == "SourceUnavailable")
         {
@@ -138,7 +140,7 @@ internal static partial class Program
             if (File.Exists(missing) || Directory.Exists(missing)) throw new IOException("The owned missing-source test path unexpectedly exists.");
             sources.Add((artifacts.RegisterImport(missing), "DOCVIEW-TEST-v1-A66"));
         }
-        else if (state == "Multiple")
+        else if (state is "Multiple" or "MultipleApply")
         {
             foreach (string side in new[] { "a", "b" })
             {
@@ -147,7 +149,7 @@ internal static partial class Program
                 sources.Add((artifacts.RegisterImport(copy), "DOCVIEW-TEST-v1-A66"));
             }
         }
-        else sources.Add((artifacts.RegisterImport(ArchiveFixtureInput), "DOCVIEW-TEST-v1-A66"));
+        else sources.Add((artifacts.RegisterImport(pageCountSource?.Path ?? ArchiveFixtureInput), "DOCVIEW-TEST-v1-A66"));
         owned.Registrations.AddRange(sources.Select(source => source.Choice));
         DeliveryCoordinator? delivery = null; MailComposeViewModel? mail = null;
         if (email)
@@ -227,7 +229,7 @@ internal static partial class Program
     /// <summary>Capability-reducing QA wrapper around the real local/native workspace; it never fabricates admission, editors, facts or receipts.</summary>
     private sealed partial class OwnedLocalOutputFixture(string state, string root, ImageOutputWorkspace actual,
         ProcessEditingArtifactProvider artifacts, DeniedOutputPorts ports, ILoggerFactory logging,
-        BoundedLocalFixtureLogs diagnosticLogs, string observedInputHash) : IImageOutputWorkspace
+        BoundedLocalFixtureLogs diagnosticLogs, string observedInputHash, OwnedPageCountSource? pageCountSource) : IImageOutputWorkspace
     {
         internal List<EditingImportChoice> Registrations { get; } = [];
         internal string Destination { get; } = RequireOutputOwnedPath(Path.Combine(root, "export"));
@@ -244,6 +246,7 @@ internal static partial class Program
         private bool knownPrePublicationReviewRefusal;
         private object? actualExportDirectoryObservation;
         private bool observableEditorReadinessSatisfied;
+        private object? authoredApplyProfile;
         private string observableEditorReadiness = "NotObserved";
         internal void ObserveModel(ImageOutputViewModel model) => observedModel = model;
         public IReadOnlyList<ImageOutputWorkspaceItem> Items => actual.Items;
@@ -368,6 +371,20 @@ internal static partial class Program
                 // Attach first, then let genuine Loaded/layout/viewport producers publish their initial demand.
                 // Readiness follows actual state/frame notifications, never a sleep or an injected inspection.
                 await window.Dispatcher.InvokeAsync(() => { initialDispatcherIdleReached = true; Evaluate(); }, System.Windows.Threading.DispatcherPriority.ContextIdle, token);
+                if (state == "PageCount1000" && model.Items.Count == 1)
+                    await window.Dispatcher.InvokeAsync(() => WritePublicVisualGeometry(window,
+                        RequireOutputOwnedPath(Path.Combine(Path.GetDirectoryName(root)!, "observed-layout.json")),
+                        new { State = state, model.IsBusy, model.CanEdit, ActualRows = model.Items.Count,
+                            Rows = model.Items.Select(row => new { row.DocumentIdentity, row.Included,
+                                PageCount = row.Editor?.State?.Graph.Pages.Length, Availability = row.Editor?.State?.Availability.ToString(),
+                                SourceCurrentPageNumber = row.Editor?.CurrentPageNumber, ActivePageId = row.Editor?.ActivePage?.Id,
+                                ActiveAnnotationsReady = row.Editor?.ActiveAnnotations is not null,
+                                IsRendering = row.Editor?.IsRendering, IsLoadingThumbnails = row.Editor?.IsLoadingThumbnails,
+                                CurrentRenderedPage = row.Editor?.CurrentRenderedPage?.Page,
+                                CurrentRenderedRevision = row.Editor?.CurrentRenderedPage?.GraphRevision,
+                                RenderErrorPresent = !string.IsNullOrEmpty(row.Editor?.RenderError),
+                                ThumbnailErrorPresent = !string.IsNullOrEmpty(row.Editor?.ThumbnailError) }).ToArray() }),
+                        System.Windows.Threading.DispatcherPriority.ApplicationIdle, token);
                 await completion.Task;
                 CaptureStage("AfterObservableEditorReadiness");
             }
@@ -400,7 +417,7 @@ internal static partial class Program
         internal async Task ReadyAsync(ImageOutputViewModel model, Window window, bool email, CancellationToken token)
         {
             if (ready) return;
-            int expected = state == "SourceUnavailable" ? 0 : state == "Multiple" ? 2 : 1;
+            int expected = state == "SourceUnavailable" ? 0 : state is "Multiple" or "MultipleApply" ? 2 : 1;
             if (model.Items.Count != expected) throw new InvalidOperationException("Real local output fixture admission returned an unexpected row count.");
             if (state == "OwnedExportRapid")
             {
@@ -410,10 +427,11 @@ internal static partial class Program
             else await WaitForObservableEditorReadinessAsync(model, window, token);
             token.ThrowIfCancellationRequested();
             if (ports.DeniedCount != 0 || model.Items.Count != expected ||
-                state != "OwnedExportRapid" && model.Items.Any(row => row.Editor?.State?.Graph.Pages.Length != 3 || row.Editor?.State?.Availability != DocumentEditingAvailability.Available))
+                state != "OwnedExportRapid" && model.Items.Any(row => row.Editor?.State?.Graph.Pages.Length != (pageCountSource?.PageCount ?? 3) || row.Editor?.State?.Availability != DocumentEditingAvailability.Available))
                 throw new InvalidOperationException("Real local output fixture admission failed or escaped its approved scope.");
-            if (state == "Multiple" && (model.Items.Select(row => row.DocumentIdentity).Distinct().Count() != 2 || model.Items.Select(row => row.DocumentCaption).Distinct().Count() != 1))
+            if (state is "Multiple" or "MultipleApply" && (model.Items.Select(row => row.DocumentIdentity).Distinct().Count() != 2 || model.Items.Select(row => row.DocumentCaption).Distinct().Count() != 1))
                 throw new InvalidOperationException("Same-caption fixture did not retain two genuine local registration identities.");
+            if (state == "MultipleApply") await PrepareMultipleApplyProfileAsync(model, window, email, token);
             if (state == "SourceUnavailable" && model.Status.Length == 0) throw new InvalidOperationException("Real missing-source import did not expose an actual VM error.");
             if (state == "LongValues") model.Items[0].Name = "А66 — " + new string('И', 160);
             if (state == "InvalidPages")
@@ -447,7 +465,52 @@ internal static partial class Program
                 }
                 ObserveActualExportDirectory();
             }
-            token.ThrowIfCancellationRequested(); VerifyOutputFixtureInput(ArchiveFixtureInput); ready = true;
+            token.ThrowIfCancellationRequested(); VerifyOutputFixtureInput(ArchiveFixtureInput); pageCountSource?.Verify(); ready = true;
+        }
+        private async Task PrepareMultipleApplyProfileAsync(ImageOutputViewModel model, Window window, bool email, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (email || model.Mode != OutputTransport.Download || model.Items.Count != 2 || model.Selected != model.Items[0] ||
+                model.Items[0].Editor is not { } firstEditor || model.Items[1].Editor is not { } secondEditor ||
+                firstEditor.State?.Graph is not { } firstBefore || secondEditor.State?.Graph is not { } secondBefore ||
+                firstBefore.Pages.Length != 3 || secondBefore.Pages.Length != 3 ||
+                firstBefore.Pages.Concat(secondBefore.Pages).Any(page => !page.IsIncluded || page.Color != EditingColorMode.Preserve))
+                throw new InvalidOperationException("MultipleApply requires the original two genuine three-page Preserve-color graphs and first row active.");
+            var first = model.Items[0]; var second = model.Items[1]; Guid pageOne = firstBefore.Pages[0].Id;
+            firstEditor.SetSelection([pageOne], pageOne);
+            if (firstEditor.ActivePage?.Id != pageOne || firstEditor.SelectedPages.Count != 1 || !firstEditor.SelectedPages.Contains(pageOne) ||
+                !firstEditor.ColorCommand.CanExecute(EditingColorMode.Grayscale))
+                throw new InvalidOperationException("Public page1 selection/color command is unavailable for authored MultipleApply setup.");
+            CaptureStage("MultipleApplyBeforeAuthoredPageOneColor");
+            await firstEditor.ColorCommand.ExecuteAsync(EditingColorMode.Grayscale).WaitAsync(token);
+            token.ThrowIfCancellationRequested();
+            first.Included = true; second.Included = false;
+            await WaitForObservableEditorReadinessAsync(model, window, token);
+            token.ThrowIfCancellationRequested();
+            var firstAfter = firstEditor.State?.Graph; var secondAfter = secondEditor.State?.Graph;
+            if (firstAfter is null || secondAfter is null || model.Selected != first || !first.Included || second.Included ||
+                firstEditor.ActivePage?.Id != pageOne || firstEditor.SelectedPages.Count != 1 || !firstEditor.SelectedPages.Contains(pageOne) ||
+                !firstAfter.Pages.Select(page => page.Id).SequenceEqual(firstBefore.Pages.Select(page => page.Id)) ||
+                !secondAfter.Pages.Select(page => page.Id).SequenceEqual(secondBefore.Pages.Select(page => page.Id)) ||
+                firstAfter.Pages[0].Color != EditingColorMode.Grayscale || firstAfter.Pages.Skip(1).Any(page => page.Color != EditingColorMode.Preserve) ||
+                secondAfter.Pages.Any(page => page.Color != EditingColorMode.Preserve) || secondAfter.Revision != secondBefore.Revision ||
+                firstEditor.ColorCommand.Error.Length != 0 || ports.DeniedCount != 0 || prepareCalls != 0 || sealCalls != 0 || saveCalls != 0 || PublishedCount != 0)
+                throw new InvalidOperationException("Authored MultipleApply setup changed an unintended row/page or crossed the source-only boundary.");
+            authoredApplyProfile = new
+            {
+                Scope = "Authored local graph setup before GUI acceptance; public page1 ColorCommand only. No Apply/publication executed by fixture.",
+                PublicSetup = "firstEditor.SetSelection([page1.Id], page1.Id); ColorCommand.ExecuteAsync(Grayscale); first.Included=true; second.Included=false",
+                PublicColorCommandCalls = 1, ActualTemplateRowIdentity = first.DocumentIdentity,
+                CaptureTemplateControl = new { FirstCurrentPage = new { Id = firstEditor.ActivePage.Id, Color = firstEditor.ActivePage.Color.ToString(),
+                    SourceCurrentPageNumber = firstEditor.CurrentPageNumber, SelectedPageIds = firstEditor.SelectedPages.ToArray() } },
+                Before = new[] { EditedGraphFacts(first, firstBefore), EditedGraphFacts(second, secondBefore) },
+                AfterAuthoredSetup = new[] { EditedGraphFacts(first, firstAfter), EditedGraphFacts(second, secondAfter) },
+                FirstChecked = first.Included, SecondChecked = second.Included, StrongNativeReadinessRepeated = true,
+                ExpectedSelectedImageColorOnlyIntent = "All3 included pages in checked first row; unchecked neighbor untouched",
+                ExpectedAllImagesColorOnlyIntent = "All3 included pages in both real rows, including unchecked neighbor",
+                BehaviorAcceptance = false
+            };
+            CaptureStage("MultipleApplyAfterAuthoredPageOneColor");
         }
         internal void RecordFailure(ImageOutputViewModel model, Exception failure, string phase, string?[]? cleanupFailures = null)
         {
@@ -483,6 +546,9 @@ internal static partial class Program
         internal object Facts(ImageOutputViewModel model) => new
         {
             State = state, Root = root, Destination, SourceSha256 = ArchiveFixtureSha, WorkerManifestSha256 = OutputFixtureWorkerManifestSha,
+            GeneratedPageCountSource = pageCountSource,
+            AuthoredApplyProfile = authoredApplyProfile,
+            ActualAdmittedSourceSha256 = pageCountSource?.Sha256 ?? ArchiveFixtureSha, ExpectedAdmittedPageCount = pageCountSource?.PageCount ?? 3,
             WorkerConfiguredBackend = "Native", RealWorkspace = typeof(ImageOutputWorkspace).FullName, RealProvider = typeof(ProcessEditingArtifactProvider).FullName,
             SourceRegistrationCount = Registrations.Count, ActualRows = model.Items.Count, prepareCalls, sealCalls, saveCalls, PublishedCount,
             SaveMethodEntered = saveCalls > 0,
@@ -501,7 +567,16 @@ internal static partial class Program
             ActualValidationStatus = model.Status, ReadyChecksPassed = ready, OwnersDisposed = disposed,
             ProductMetadataPreparationFailure = model.MetadataPreparationFailure?.ToString(),
             Rows = model.Items.Select(row => new { row.DocumentIdentity, row.DocumentCaption, row.Name, row.AttachmentCaption, row.Included,
-                PageCount = row.Editor?.State?.Graph.Pages.Length, Revision = row.Editor?.State?.Graph.Revision, Availability = row.Editor?.State?.Availability.ToString(), row.PageMode, row.Pages }).ToArray(),
+                PageCount = row.Editor?.State?.Graph.Pages.Length, Revision = row.Editor?.State?.Graph.Revision, Availability = row.Editor?.State?.Availability.ToString(), row.PageMode, row.Pages,
+                SourceCurrentPageNumber = row.Editor?.CurrentPageNumber, PageNumberText = row.Editor?.PageNumber, ActivePageId = row.Editor?.ActivePage?.Id,
+                SelectedPageIds = row.Editor?.SelectedPages.ToArray(), SelectedPageCount = row.Editor?.SelectedPages.Count,
+                ActiveSourcePageIndex = row.Editor?.ActivePage?.SourcePageIndex,
+                CurrentRenderedPage = row.Editor?.CurrentRenderedPage?.Page, CurrentRenderedRevision = row.Editor?.CurrentRenderedPage?.GraphRevision,
+                IsRendering = row.Editor?.IsRendering, IsLoadingThumbnails = row.Editor?.IsLoadingThumbnails,
+                CurrentFrameMatchesActive = row.Editor?.ActivePage is { } active && row.Editor.CurrentRenderedPage is { } frame
+                    && frame.Page == active.Id && frame.GraphRevision == row.Editor.State?.Graph.Revision }).ToArray(),
+            SelectedIdentity = model.Selected?.DocumentIdentity,
+            ActualGraphFacts = model.Items.Select(row => row.Editor?.State?.Graph is { } graph ? EditedGraphFacts(row, graph) : null).ToArray(),
             ActualPublication = publication,
             Scope = "Real native local file import/editor/Apply; real owned Disk publication ONLY in explicit OwnedExport/OwnedExportRapid/OwnedExportEdited. Rapid bypasses QA viewport/metadata readiness; Edited uses public rotate and parent Apply plus independent Windows WIC pixels. No archive/SQL/mail/rights/author success substitutes. This is not ordinary app composition or legacy parity acceptance."
         };
@@ -510,7 +585,7 @@ internal static partial class Program
             if (disposed) return;
             await actual.DisposeAsync();
             foreach (var registration in Registrations) registration.Dispose();
-            await artifacts.DisposeAsync(); observedInputAfterCleanupHash = VerifyOutputFixtureInput(ArchiveFixtureInput); logging.Dispose(); disposed = true; ports.Disposed = true;
+            await artifacts.DisposeAsync(); observedInputAfterCleanupHash = VerifyOutputFixtureInput(ArchiveFixtureInput); pageCountSource?.Verify(); logging.Dispose(); disposed = true; ports.Disposed = true;
         }
     }
     /// <summary>Bounded per-fixture structured diagnostics only; no rendered messages, exception text, paths or document values.</summary>

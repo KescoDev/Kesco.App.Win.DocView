@@ -37,6 +37,7 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
     private bool changing, closing, allowClose;
     private Task shutdown = Task.CompletedTask;
     private OutputNameWindow? renameWindow;
+    private Action? constrainOutputWidth;
     internal Func<Window, CancellationToken, Task<ScopedDocumentChoice?>>? ChooseDocument { get; set; }
     internal Func<string, IEditingImportRegistration>? RegisterFile { get; set; }
     internal Func<Window, CancellationToken, Task<MailRecipient?>>? ChooseRecipient { get; set; }
@@ -71,7 +72,8 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
         DockPanel.SetDock(tools, Dock.Top); root.Children.Add(tools);
         DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         receipts.ItemsSource = model.Receipts; receipts.Visibility = Visibility.Collapsed; DockPanel.SetDock(receipts, Dock.Bottom); root.Children.Add(receipts);
-        body.ColumnDefinitions.Add(new() { Width = new GridLength(254), MinWidth = 75 });
+        var selectionColumn = new ColumnDefinition { Width = new GridLength(254), MinWidth = 75 };
+        body.ColumnDefinitions.Add(selectionColumn);
         body.ColumnDefinitions.Add(new() { Width = new GridLength(5) }); body.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star), MinWidth = 75 });
         AutomationProperties.SetAutomationId(tree, "Output.Images"); tree.SelectedItemChanged += (_, _) =>
         { if (!changing && tree.SelectedItem is TreeViewItem { Tag: ImageOutputRow row }) { model.Selected = row; ShowImage(row); } };
@@ -82,6 +84,42 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
             var menu = new ContextMenu(); var local = new MenuItem { Header = "Добавить файлы…" }; local.Click += async (_, _) => await RunViewActionAsync(AddFileAsync); menu.Items.Add(local); tree.ContextMenu = menu;
         }
         var splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Stretch, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext, ShowsPreview = true };
+        void ConstrainSelectionWidth()
+        {
+            if (splitter.IsDragging || !double.IsFinite(body.ActualWidth) || body.ActualWidth <= 0) return;
+            // Width retains the initial/user-requested fixed-panel size. Only its current layout
+            // maximum shrinks, so widening restores that preference without overwriting a drag.
+            double rightMinimum = body.ColumnDefinitions[2].MinWidth;
+            if (tabs.SelectedIndex == 0 && editorHost.Content is DocumentEditorSurface surface && surface.IsVisible &&
+                surface.IsMeasureValid && surface.IsArrangeValid && tabs.IsMeasureValid && tabs.IsArrangeValid &&
+                surface.ActualWidth > 0 && tabs.ActualWidth > 0 &&
+                double.IsFinite(surface.ActualWidth) && double.IsFinite(tabs.ActualWidth) &&
+                double.IsFinite(surface.OutputMinimumWidth) && surface.OutputMinimumWidth > 0)
+            {
+                double chrome = tabs.ActualWidth - surface.ActualWidth + tabs.Margin.Left + tabs.Margin.Right;
+                if (double.IsFinite(chrome) && chrome >= 0) rightMinimum = Math.Max(rightMinimum, surface.OutputMinimumWidth + chrome);
+            }
+            double maximum = Math.Max(selectionColumn.MinWidth,
+                body.ActualWidth - body.ColumnDefinitions[1].Width.Value - rightMinimum);
+            if (selectionColumn.MaxWidth != maximum) selectionColumn.MaxWidth = maximum;
+        }
+        bool widthConstraintQueued = false;
+        void RequestWidthConstraint()
+        {
+            if (closing || widthConstraintQueued) return;
+            widthConstraintQueued = true;
+            _ = Dispatcher.InvokeAsync(() =>
+            {
+                widthConstraintQueued = false;
+                if (!closing) ConstrainSelectionWidth();
+            }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+        constrainOutputWidth = RequestWidthConstraint;
+        body.Loaded += (_, _) => RequestWidthConstraint();
+        body.SizeChanged += (_, _) => RequestWidthConstraint();
+        splitter.DragCompleted += (_, _) => RequestWidthConstraint();
+        tabs.SizeChanged += (_, _) => RequestWidthConstraint();
+        tabs.SelectionChanged += (_, _) => RequestWidthConstraint();
         Grid.SetColumn(splitter, 1); body.Children.Add(splitter); Grid.SetColumn(tabs, 2); tabs.Margin = new Thickness(0, 0, 5, 5); body.Children.Add(tabs); root.Children.Add(body);
         AutomationProperties.SetAutomationId(tabs, "Output.Tabs");
         var editTab = new TabItem { Header = "Редактирование", Content = editorBody }; tabs.Items.Add(editTab);
@@ -368,6 +406,9 @@ public class ImageOutputWindow : Window, IOwnedLookupWindow
                 surface.ConfigureOutputName(row, () => RenameOutputAsync(row));
                 surface.ConfigureOutputParameters(current => BuildImageOptions(row, current),
                     () => !closing && model.CanEdit && ReferenceEquals(model.Selected, row) && model.Items.Contains(row));
+                surface.OutputMinimumWidthChanged += () => constrainOutputWidth?.Invoke();
+                surface.SizeChanged += (_, _) => constrainOutputWidth?.Invoke();
+                surface.Loaded += (_, _) => constrainOutputWidth?.Invoke();
             }
             editorHost.Content = surface;
         }

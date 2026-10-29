@@ -8,7 +8,7 @@ using FlaUI.Core.Capturing;
 using FlaUI.UIA3;
 
 // A root coordinator attests only its own diagnostic fixtures. This executable never launches a target.
-internal static class Program
+internal static partial class Program
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
     private static readonly List<object> Events = [];
@@ -30,11 +30,13 @@ internal static class Program
     private static AutomationElement? parentRoot;
     private static AutomationElement? parameterSubmenuRoot;
     private static Rectangle parameterSubmenuBounds;
+    private static AutomationElement? pageChoiceRoot;
+    private static Rectangle pageChoiceBounds;
     private static Rectangle originalBounds;
     private static IntPtr Hwnd => new(owner.WindowHandle);
     private static bool ChildMode => owner.ParentWindowHandle > 0;
     private static bool PopupChild => ChildMode && owner.ExpectedRootAutomationId is ("Editor.PageMenu" or "Editor.ThumbnailMenu");
-    private static bool NewOutputInput => request.Command is "context-menu" or "cancel-child" or "expand-parameters" || request.Command == "click-safe-control" && request.Role == "output-rename";
+    private static bool NewOutputInput => PageChoiceInput || ParameterInput || ApplyInput || PageNavigationInput || RenameInput || request.Command is "context-menu" or "cancel-child" or "expand-parameters" || request.Command == "click-safe-control" && request.Role == "output-rename";
     private static string output = "";
 
     [STAThread]
@@ -50,14 +52,27 @@ internal static class Program
             owner = Read<Ownership>(QaPath(request.OwnershipFile));
             if (owner.SchemaVersion != 1 || owner.Purpose != "A66_ROOT_OWNED_FIXTURE" || !owner.RootCreatedProcess || owner.Scenario is not ("Search" or "Archive" or "Output" or "Display"))
                 throw new InvalidOperationException("Root-created fixture attestation required.");
-            if (ChildMode && (owner.Scenario != "Output" || owner.ParentWindowHandle == owner.WindowHandle || request.Command is not ("inspect-child" or "cancel-child" or "expand-parameters")
+            ValidateArchiveChooserRequest();
+            if (ChildMode && !ArchiveChooserRoute && (owner.Scenario != "Output" || owner.ParentWindowHandle == owner.WindowHandle || !RenameInput && !ParameterInput && !PageChoiceInput && !ApplyInput && request.Command is not ("inspect-child" or "inspect-page-choices" or "cancel-child" or "expand-parameters")
                 || owner.ExpectedRootAutomationId is not ("Output.Name.Window" or "Editor.Apply.Window" or "Editor.PageMenu" or "Editor.ThumbnailMenu")))
                 throw new InvalidOperationException("Parent binding is only for fixed Output child inspect/cancel roots.");
             if (!ChildMode && request.Command is ("inspect-child" or "cancel-child" or "expand-parameters")) throw new InvalidOperationException("Child commands require explicit parent HWND binding.");
-            if (PopupChild && request.Command is not ("inspect-child" or "expand-parameters")) throw new InvalidOperationException("Known popup menu children only permit read-only inspection or fixed parameter expansion.");
+            if (RenameInput && (!ChildMode || PopupChild || owner.ExpectedRootAutomationId != "Output.Name.Window"))
+                throw new InvalidOperationException("Rename input requires its explicit exact child binding.");
+            if (PageNavigationInput && (ChildMode || owner.ParameterSubmenuWindowHandle != 0 || owner.Scenario != "Output" || owner.ExpectedRootAutomationId != "ArchiveOutput.Window"))
+                throw new InvalidOperationException("Fixed page navigation only permits the exact ready-bound Disk parent without child/submenu.");
+            if ((ParameterInput || PageChoiceInput || ApplyInput) && (!ChildMode || owner.Scenario != "Output" || request.Key.Length != 0)) throw new InvalidOperationException("Fixed parameter/Apply input requires explicit Output child binding and no arbitrary key.");
+            if (ParameterInput && (!PopupChild || owner.ParameterSubmenuWindowHandle == 0) || ApplyInput && (PopupChild || owner.ExpectedRootAutomationId != "Editor.Apply.Window" || owner.ParameterSubmenuWindowHandle != 0))
+                throw new InvalidOperationException("Fixed parameter input requires the actual bound submenu; Apply requires its exact actual child.");
+            if (PopupChild && !ParameterInput && !PageChoiceInput && request.Command is not ("inspect-child" or "inspect-page-choices" or "expand-parameters")) throw new InvalidOperationException("Known popup menu input is limited to fixed parameter commands.");
             if (request.Command == "expand-parameters" && !PopupChild) throw new InvalidOperationException("Parameter expansion is only permitted in the two known Output context menus.");
-            if (owner.ParameterSubmenuWindowHandle != 0 && (!PopupChild || request.Command != "inspect-child" || owner.ParameterSubmenuWindowHandle == owner.WindowHandle || owner.ParameterSubmenuWindowHandle == owner.ParentWindowHandle))
+            if (owner.ParameterSubmenuWindowHandle != 0 && (!PopupChild || !ParameterInput && !PageChoiceInput && request.Command is not ("inspect-child" or "inspect-page-choices") || owner.ParameterSubmenuWindowHandle == owner.WindowHandle || owner.ParameterSubmenuWindowHandle == owner.ParentWindowHandle))
                 throw new InvalidOperationException("Optional nested parameter HWND is only a distinct read-only submenu binding.");
+            if (owner.ChoicePopupWindowHandle != 0 && (!PopupChild || owner.ParameterSubmenuWindowHandle == 0 || !PageChoiceInput && request.Command != "inspect-page-choices"
+                || owner.ChoicePopupWindowHandle == owner.WindowHandle || owner.ChoicePopupWindowHandle == owner.ParentWindowHandle || owner.ChoicePopupWindowHandle == owner.ParameterSubmenuWindowHandle))
+                throw new InvalidOperationException("Choice popup must be a distinct actual bound native HWND for fixed inspection/choice only.");
+            if ((PageChoiceInput || request.Command == "inspect-page-choices") && owner.ChoicePopupWindowHandle == 0)
+                throw new InvalidOperationException("Actual explicit native page-choice popup binding required.");
             target = Process.GetProcessById(owner.Pid);
             if (target.StartTime.ToUniversalTime() != owner.ProcessStartedUtc.ToUniversalTime()) throw new InvalidOperationException("PID start-time mismatch.");
             string image = Path.GetFullPath(target.MainModule!.FileName);
@@ -77,6 +92,10 @@ internal static class Program
                 var ready = Read<JsonElement>(QaPath(owner.ReadyFile));
                 if (ready.GetProperty("Pid").GetInt32() != owner.Pid || ready.GetProperty("WindowHandle").GetInt64() != (ChildMode ? owner.ParentWindowHandle : owner.WindowHandle))
                     throw new InvalidOperationException("Ready PID/HWND differ from ownership receipt.");
+                if (RenameInput) VerifyRenameFixture(ready);
+                if (ArchiveChooserRoute) VerifyArchiveChooserFixture(ready);
+                if (PageNavigationInput) VerifyPageNavigationFixture(ready);
+                if (ParameterInput || PageChoiceInput || request.Command == "inspect-page-choices" || ApplyInput) VerifyParametersFixture(ready);
             }
             if (!SetProcessDpiAwarenessContext(new IntPtr(-4)) && GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext()) != 2)
                 throw new InvalidOperationException("Per-monitor physical-pixel awareness required.");
@@ -91,7 +110,7 @@ internal static class Program
                 if (ChildMode)
                 {
                     parentRoot = automation.FromHandle(new IntPtr(owner.ParentWindowHandle));
-                    VerifyOutputBinding();
+                    if (ArchiveChooserRoute) VerifyArchiveChooserBinding(); else VerifyOutputBinding();
                     if (PopupChild && root.Properties.AutomationId.ValueOrDefault != owner.ExpectedRootAutomationId)
                     {
                         // Lookup stays inside this exact native popup HWND; never inspect the desktop as a fallback.
@@ -108,6 +127,12 @@ internal static class Program
                     parameterSubmenuRoot = automation.FromHandle(new IntPtr(owner.ParameterSubmenuWindowHandle));
                     VerifyParameterSubmenu();
                     parameterSubmenuBounds = ParameterSubmenuRectangle();
+                }
+                if (owner.ChoicePopupWindowHandle != 0)
+                {
+                    pageChoiceRoot = automation.FromHandle(new IntPtr(owner.ChoicePopupWindowHandle));
+                    pageChoiceBounds = PageChoiceRectangle();
+                    VerifyPageChoicePopup();
                 }
                 if (NewOutputInput) VerifyOutputBinding();
                 if (activate)
@@ -128,8 +153,13 @@ internal static class Program
                     Snapshot("before");
                     switch (request.Command)
                     {
-                        case "inspect": case "display-inspect": case "inspect-child": break;
+                        case "inspect": case "display-inspect": case "inspect-child": case "inspect-page-choices": break;
                         case "click-safe-control": Click(ResolveAllowed()); break;
+                        case "archive-person-inspect": VerifyArchiveChooserSignature(); break;
+                        case "archive-person-open": case "archive-person-select-one": case "archive-person-choose-one":
+                        case "archive-person-apply": case "archive-person-cancel":
+                        case "archive-person-enter-apply": case "archive-person-enter-cancel":
+                        case "archive-person-tab": case "archive-person-shifttab": case "archive-person-escape": ArchiveChooserAction(); break;
                         case "context-menu":
                             if (request.Role is not ("output-context-page" or "output-context-thumbnail")) throw new InvalidOperationException("Right-click only permits observed Output page/thumbnail roles.");
                             Click(ResolveAllowed(), rightButton: true); break;
@@ -138,6 +168,16 @@ internal static class Program
                             if (request.AutomationId != cancel || request.Role != "output-child-cancel") throw new InvalidOperationException("Only the exact known child Cancel button is permitted.");
                             Click(ResolveAllowed()); break;
                         case "expand-parameters": ExpandParameters(); break;
+                        case "rename-authored-value": case "rename-restore": case "rename-accept":
+                        case "rename-enter-value": case "rename-enter-accept": case "rename-escape": RenameAction(); break;
+                        case "page-one": case "page119": case "page1000": NavigateFixedPage(); break;
+                        case "parameters-page-all": case "parameters-page-span": case "parameters-page-list":
+                        case "parameters-pages-span23": case "parameters-pages-list23":
+                        case "parameters-apply-selected": case "parameters-apply-all": ParameterAction(); break;
+                        case "parameters-expand-page-mode": ExpandPageMode(); break;
+                        case "parameters-choose-all": case "parameters-choose-span": case "parameters-choose-list": ChoosePageMode(); break;
+                        case "apply-color-on": case "apply-annotations-off": case "apply-stamps-off": case "apply-format-off":
+                        case "apply-confirm": ApplyAction(); break;
                         case "keys": Keys(); break;
                         case "date": Date(); break;
                         case "close-request":
@@ -148,11 +188,12 @@ internal static class Program
                             break;
                         default: throw new ArgumentException("Unsupported command.");
                     }
-                    if (NewOutputInput) RecordAfterOutputInput();
+                    if (ArchiveChooserInput) RecordAfterArchiveChooserInput();
+                    else if (NewOutputInput) RecordAfterOutputInput();
                     else if (request.Command != "close-request") Snapshot("after");
                 }
             }
-            Write("result.json", new { SchemaVersion = 1, Status = NewOutputInput ? "INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION" : "OBSERVED", request.Command, owner.Scenario, owner.Pid, owner.WindowHandle, owner.ParentWindowHandle, Events,
+            Write("result.json", new { SchemaVersion = 1, Status = NewOutputInput || ArchiveChooserInput ? "INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION" : "OBSERVED", request.Command, owner.Scenario, owner.Pid, owner.WindowHandle, owner.ParentWindowHandle, Events,
                 InputAcceptanceIsNotBehavioralPass = true, ElapsedMs = Clock.ElapsedMilliseconds, ObservedUtc = DateTime.UtcNow });
             return 0;
         }
@@ -181,6 +222,7 @@ internal static class Program
     }
     private static Rectangle Observe(bool stable)
     {
+        if (ArchiveChooserRoute) return ObserveArchiveChooser(stable);
         if (ChildMode) return ObserveChild(stable);
         if (Clock.Elapsed > TimeSpan.FromSeconds(22)) throw new TimeoutException("Internal 22-second budget exhausted; external supervisor remains mandatory.");
         GetWindowThreadProcessId(Hwnd, out uint pid);
@@ -198,9 +240,10 @@ internal static class Program
         // The disabled parent content during rename is intentional; never require it to be enabled.
         VerifyOutputBinding();
         var foreground = GetForegroundWindow();
-        bool popupForeground = PopupChild && request.Command is ("inspect-child" or "expand-parameters") && foreground == new IntPtr(owner.ParentWindowHandle);
-        bool boundSubmenuForeground = PopupChild && request.Command == "inspect-child" && owner.ParameterSubmenuWindowHandle != 0 && foreground == new IntPtr(owner.ParameterSubmenuWindowHandle);
-        bool allowedForeground = foreground == Hwnd || popupForeground || boundSubmenuForeground;
+        bool popupForeground = PopupChild && (ParameterInput || PageChoiceInput || request.Command is ("inspect-child" or "inspect-page-choices" or "expand-parameters")) && foreground == new IntPtr(owner.ParentWindowHandle);
+        bool boundSubmenuForeground = PopupChild && (ParameterInput || PageChoiceInput || request.Command is ("inspect-child" or "inspect-page-choices")) && owner.ParameterSubmenuWindowHandle != 0 && foreground == new IntPtr(owner.ParameterSubmenuWindowHandle);
+        bool choiceForeground = PopupChild && (PageChoiceInput || request.Command == "inspect-page-choices") && owner.ChoicePopupWindowHandle != 0 && foreground == new IntPtr(owner.ChoicePopupWindowHandle);
+        bool allowedForeground = foreground == Hwnd || popupForeground || boundSubmenuForeground || choiceForeground;
         if (!allowedForeground || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _) || !GetWindowRect(Hwnd, out var r)
             || r.Right <= r.Left || r.Bottom <= r.Top) throw new InvalidOperationException("Exact enabled child foreground/visibility required; known read-only menu popup may retain its bound parent foreground.");
         var bounds = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
@@ -240,6 +283,20 @@ internal static class Program
             }
             if (!reached || !viaBoundMenu) throw new InvalidOperationException("Nested parameter HWND must natively lead through the bound known menu HWND to its ready parent; no inferred/desktop fallback.");
         }
+        if (owner.ChoicePopupWindowHandle != 0)
+        {
+            bool viaSubmenu = false, viaMenu = false; reached = false; current = new IntPtr(owner.ChoicePopupWindowHandle);
+            for (int i = 0; i < 32 && current != IntPtr.Zero; i++)
+            {
+                GetWindowThreadProcessId(current, out uint pid);
+                if (pid != owner.Pid) throw new InvalidOperationException("Every choice-popup native Owner hop must belong to created PID.");
+                if (current == new IntPtr(owner.ParameterSubmenuWindowHandle)) viaSubmenu = true;
+                if (current == Hwnd) viaMenu = true;
+                if (current == parent) { reached = true; break; }
+                current = GetWindow(current, 4);
+            }
+            if (!reached || !viaSubmenu || !viaMenu) throw new InvalidOperationException("Choice popup must natively lead through exact submenu/menu/ready parent; logical-owner inference forbidden.");
+        }
     }
     private static void RecordAfterOutputInput()
     {
@@ -247,7 +304,7 @@ internal static class Program
         bool targetStillVisible = IsWindow(Hwnd) && IsWindowVisible(Hwnd);
         Write("after-dispatch.json", new { owner.Pid, owner.WindowHandle, owner.ParentWindowHandle, ForegroundHwnd = foreground.ToInt64(), ForegroundPid = pid,
             ForegroundIsOriginalTarget = foreground == Hwnd, ForegroundBelongsToCreatedPid = pid == owner.Pid, TargetStillVisible = targetStillVisible,
-            NoAutomaticFollowupInput = true, NextStep = "Root binds actual own child HWND externally and inspects it; after Cancel use fresh parent Inspect for focus-return proof.", ObservedUtc = DateTime.UtcNow });
+            NoAutomaticFollowupInput = true, NextStep = PageNavigationInput ? "Root freshly inspects the same parent and checks actual SourceCurrentPageNumber/rendered-page facts; text alone is not navigation proof." : "Root binds actual own child HWND externally and inspects it; after Cancel use fresh parent Inspect for focus-return proof.", ObservedUtc = DateTime.UtcNow });
         // No automatic post-transition UIA traversal: root must bind/verify the actual native
         // popup/child owner chain first, even when the parent remains foreground.
     }
@@ -278,11 +335,14 @@ internal static class Program
         IsKeyboardFocusable = Safe(() => e.Properties.IsKeyboardFocusable.Value.ToString()), BoundsPx = e.BoundingRectangle,
         Value = Safe(() => e.Patterns.Value.IsSupported ? e.Patterns.Value.Pattern.Value.Value : "<unsupported>"),
         Selected = Safe(() => e.Patterns.SelectionItem.IsSupported ? e.Patterns.SelectionItem.Pattern.IsSelected.Value.ToString() : "<unsupported>"),
+        SelectedChoices = Safe(() => e.Patterns.Selection.IsSupported ? string.Join("|", e.Patterns.Selection.Pattern.Selection.Value.Select(item => item.Name)) : "<unsupported>"),
+        ToggleState = Safe(() => e.Patterns.Toggle.IsSupported ? e.Patterns.Toggle.Pattern.ToggleState.Value.ToString() : "<unsupported>"),
         Patterns = new { Value = e.Patterns.Value.IsSupported, Invoke = e.Patterns.Invoke.IsSupported, SelectionItem = e.Patterns.SelectionItem.IsSupported,
-            ExpandCollapse = e.Patterns.ExpandCollapse.IsSupported, Text = e.Patterns.Text.IsSupported, RangeValue = e.Patterns.RangeValue.IsSupported } };
+            ExpandCollapse = e.Patterns.ExpandCollapse.IsSupported, Toggle = e.Patterns.Toggle.IsSupported, Text = e.Patterns.Text.IsSupported, RangeValue = e.Patterns.RangeValue.IsSupported } };
     private static string Safe(Func<string> f) { try { return f(); } catch { return "<unavailable>"; } }
     private static void Snapshot(string phase)
     {
+        if (owner.ChoicePopupWindowHandle != 0) { SnapshotPageChoicePopup(phase); return; }
         if (owner.ParameterSubmenuWindowHandle != 0) { SnapshotParameterSubmenu(phase); return; }
         Observe(true);
         AutomationElement[] nodes;
@@ -317,18 +377,27 @@ internal static class Program
             ?? throw new InvalidOperationException("Exact observed control/role absent from root allowlist.");
         if (string.IsNullOrEmpty(a.AutomationId)) throw new InvalidOperationException("Input requires a nonempty exact AutomationId.");
         var observation = Read<JsonElement>(QaPath(a.ObservationFile));
-        if (observation.GetProperty("Pid").GetInt32() != owner.Pid || observation.GetProperty("WindowHandle").GetInt64() != owner.WindowHandle)
+        if (ArchiveChooserInput)
+        {
+            var age = DateTime.UtcNow - observation.GetProperty("ObservedUtc").GetDateTime().ToUniversalTime();
+            if (age < TimeSpan.Zero || age > TimeSpan.FromSeconds(60))
+                throw new InvalidOperationException("Archive chooser input requires this exact root's observation within60seconds.");
+        }
+        long observationHwnd = ParameterInput ? owner.ParameterSubmenuWindowHandle : owner.WindowHandle;
+        if (observation.GetProperty("Pid").GetInt32() != owner.Pid || observation.GetProperty("WindowHandle").GetInt64() != observationHwnd)
             throw new InvalidOperationException("Observation belongs to another target.");
         var observed = observation.GetProperty("Nodes").EnumerateArray().Where(x => x.GetProperty("AutomationId").GetString() == a.AutomationId).ToArray();
         if (observed.Length != 1 || observed[0].GetProperty("ControlType").GetString() != a.ControlType || observed[0].GetProperty("Name").GetString() != a.Name)
             throw new InvalidOperationException("Selector must uniquely match exact observed control facts.");
-        var matches = root.FindAllDescendants(cf => cf.ByAutomationId(a.AutomationId));
+        var allowedRoot = ParameterInput ? parameterSubmenuRoot! : root;
+        var matches = allowedRoot.FindAllDescendants(cf => cf.ByAutomationId(a.AutomationId));
         if (matches.Length != 1) throw new InvalidOperationException("Missing or ambiguous live selector.");
         var e = matches[0];
-        if (!WithinRoot(e) || e.ControlType.ToString() != a.ControlType || e.Name != a.Name || !e.IsEnabled || e.IsOffscreen)
+        if (!Within(e, allowedRoot) || e.ControlType.ToString() != a.ControlType || e.Name != a.Name || !e.IsEnabled || e.IsOffscreen)
             throw new InvalidOperationException("Live enabled/onscreen owned control must match observed name/type.");
-        if (Regex.IsMatch(a.AutomationId, @"Accept|\.Send\b|\.Save\b|AddFiles|Download|Print|Scan", RegexOptions.IgnoreCase)
-            || a.Role != "output-tab" && Regex.IsMatch(a.Name, @"Отправ|Сохран|Печат|Сканир|Добавить|Загрузить", RegexOptions.IgnoreCase))
+        if (a.AutomationId is "Save.New.Accept" or "ArchiveOutput.Save" or "B15.Send") throw new InvalidOperationException("Persistence and transport are unconditionally denied.");
+        if (!ExactRenameAccept(a.AutomationId, a.Role, a.ControlType) && Regex.IsMatch(a.AutomationId, @"Accept|\.Send\b|\.Save\b|AddFiles|Download|Print|Scan", RegexOptions.IgnoreCase)
+            || !ExactApplyControl(a.AutomationId, a.Role, a.ControlType) && a.Role != "output-tab" && Regex.IsMatch(a.Name, @"Отправ|Сохран|Печат|Сканир|Добавить|Загрузить", RegexOptions.IgnoreCase))
             throw new InvalidOperationException("Effectful action is never allowed.");
         bool safe = (owner.Scenario, a.Role, a.ControlType) switch
         {
@@ -344,8 +413,17 @@ internal static class Program
                 (owner.ExpectedRootAutomationId == "Output.Name.Window" && a.AutomationId == "Output.Name.Cancel" || owner.ExpectedRootAutomationId == "Editor.Apply.Window" && a.AutomationId == "Editor.Apply.Cancel"),
             ("Output", "output-parameters-menu", "MenuItem") => request.Command == "expand-parameters" && PopupChild && owner.ParameterSubmenuWindowHandle == 0
                 && a.AutomationId == "Output.ImageParameters" && a.Name == "Параметры изображения",
+            ("Output", "output-rename-value", "Edit") => RenameInput && owner.ExpectedRootAutomationId == "Output.Name.Window" && a.AutomationId == "Output.Name.Value"
+                && request.Command is "rename-authored-value" or "rename-enter-value" or "rename-escape",
+            ("Output", "output-rename-restore", "Button") => RenameInput && owner.ExpectedRootAutomationId == "Output.Name.Window" && a.AutomationId == "Output.Name.Restore" && request.Command == "rename-restore",
+            ("Output", "output-rename-accept", "Button") => ExactRenameAccept(a.AutomationId, a.Role, a.ControlType),
+            ("Output", "output-page-number", "ComboBox") => PageNavigationInput && !ChildMode && owner.ParameterSubmenuWindowHandle == 0
+                && owner.ExpectedRootAutomationId == "ArchiveOutput.Window" && a.AutomationId == "Editor.PageNumber",
+            ("Output", "output-parameter", _) => ExactParameterControl(a.AutomationId, a.ControlType),
+            ("Output", "output-apply", _) => ExactApplyControl(a.AutomationId, a.Role, a.ControlType),
             _ => false
         };
+        if (ArchiveChooserInput) safe = ExactArchiveChooserControl(a.AutomationId, a.Role, a.ControlType);
         if (!safe) throw new InvalidOperationException("Scenario/role/type is outside bounded safe-input set.");
         return e;
     }
@@ -398,8 +476,8 @@ internal static class Program
     private static void VerifyParameterSubmenu()
     {
         Observe(true);
-        if (request.Command != "inspect-child" || !PopupChild || parameterSubmenuRoot is null || parameterSubmenuRoot.Properties.ProcessId.Value != owner.Pid)
-            throw new InvalidOperationException("Nested parameter popup is strictly read-only and must belong to the bound process.");
+        if (!ParameterInput && !PageChoiceInput && request.Command is not ("inspect-child" or "inspect-page-choices") || !PopupChild || parameterSubmenuRoot is null || parameterSubmenuRoot.Properties.ProcessId.Value != owner.Pid)
+            throw new InvalidOperationException("Nested parameter popup only permits inspection or fixed local parameter input.");
         var opener = ParameterOpener();
         if (!opener.Patterns.ExpandCollapse.IsSupported || opener.Patterns.ExpandCollapse.Pattern.ExpandCollapseState.Value.ToString() != "Expanded")
             throw new InvalidOperationException("Known source parameter opener must actually be expanded.");
@@ -423,7 +501,7 @@ internal static class Program
         if (nodes.Length > 400) throw new InvalidOperationException("Nested parameter tree budget exceeded.");
         Write(phase + ".json", new { SchemaVersion = 1, owner.Pid, WindowHandle = owner.ParameterSubmenuWindowHandle, owner.ParentWindowHandle,
             ParentMenuWindowHandle = owner.WindowHandle, BoundMenuAutomationId = owner.ExpectedRootAutomationId, SourceOpenerAutomationId = "Output.ImageParameters",
-            ActualRoot = Fact(parameterSubmenuRoot), Nodes = nodes.Select(Fact).ToArray(), WindowBoundsPx = bounds, ReadOnly = true, NoValuesOrCommandsChanged = true, ObservedUtc = DateTime.UtcNow });
+            ActualRoot = Fact(parameterSubmenuRoot), Nodes = nodes.Select(Fact).ToArray(), WindowBoundsPx = bounds, ReadOnly = !ParameterInput, NoValuesOrCommandsChanged = !ParameterInput, ObservedUtc = DateTime.UtcNow });
         VerifyParameterSubmenu();
         using var capture = FlaUI.Core.Capturing.Capture.Rectangle(bounds);
         VerifyParameterSubmenu();
@@ -435,7 +513,8 @@ internal static class Program
         Observe(true);
         var r = e.BoundingRectangle;
         var point = new POINT { X = (int)(r.Left + r.Width / 2), Y = (int)(r.Top + r.Height / 2) };
-        if (r.Width <= 0 || r.Height <= 0 || !originalBounds.Contains(point.X, point.Y)) throw new InvalidOperationException("Click must be inside owned window/control bounds.");
+        var clickBounds = PageChoiceInput ? pageChoiceBounds : ParameterInput ? parameterSubmenuBounds : originalBounds;
+        if (r.Width <= 0 || r.Height <= 0 || !clickBounds.Contains(point.X, point.Y)) throw new InvalidOperationException("Click must be inside owned window/control bounds.");
         CheckPoint(point, e);
         int x = GetSystemMetrics(76), y = GetSystemMetrics(77), w = GetSystemMetrics(78), h = GetSystemMetrics(79);
         if (w <= 1 || h <= 1) throw new InvalidOperationException("Virtual desktop geometry unavailable.");
@@ -451,13 +530,27 @@ internal static class Program
     }
     private static void CheckPoint(POINT point, AutomationElement expected)
     {
-        Observe(true); var hit = WindowFromPoint(point); GetWindowThreadProcessId(hit, out uint pid);
-        if (pid != owner.Pid || hit != Hwnd && !IsChild(Hwnd, hit)) throw new InvalidOperationException("Physical point is obscured or outside root-owned child HWND.");
+        Observe(true);
+        if (ArchiveChooserInput) VerifyArchiveChooserSignature();
+        if (ApplyInput) VerifyApplySignature();
+        if (request.Command == "apply-confirm") VerifyApplyColorOnlyMask();
+        if (ParameterInput || PageChoiceInput) ValidateParameterContext();
+        if (PageChoiceInput) VerifyPageChoicePopup();
+        var pointRoot = PageChoiceInput ? new IntPtr(owner.ChoicePopupWindowHandle) : ParameterInput ? new IntPtr(owner.ParameterSubmenuWindowHandle) : Hwnd;
+        var hit = WindowFromPoint(point); GetWindowThreadProcessId(hit, out uint pid);
+        if (pid != owner.Pid || hit != pointRoot && !IsChild(pointRoot, hit)) throw new InvalidOperationException("Physical point is obscured or outside root-owned child HWND.");
         if (!Within(automation.FromPoint(new Point(point.X, point.Y)), expected)) throw new InvalidOperationException("Physical hit does not resolve to the exact allowed control or its descendant.");
     }
     private static void RequireFocus()
     {
         Observe(true); var f = automation.FocusedElement();
+        if (ParameterInput || PageChoiceInput)
+        {
+            ValidateParameterContext();
+            if (PageChoiceInput) VerifyPageChoicePopup();
+            if (f is null || !(PageChoiceInput && Within(f, pageChoiceRoot!)) && !Within(f, parameterSubmenuRoot!) && !Within(f, parentRoot!) && !WithinRoot(f)) throw new InvalidOperationException("Parameter focus must remain within the exact bound choice/submenu/menu/ready parent.");
+            return;
+        }
         if (f is null || !WithinRoot(f)) throw new InvalidOperationException("Focused control is outside exact root.");
     }
     private static void Keys()
@@ -531,7 +624,7 @@ internal static class Program
 
     private sealed record Request(string Command, string OwnershipFile, string OutputDirectory, string AutomationId = "", string Role = "", string Key = "");
     private sealed record Ownership(int SchemaVersion, string Purpose, bool RootCreatedProcess, int Pid, long WindowHandle, DateTime ProcessStartedUtc,
-        string Executable, string ReadyFile, string ExpectedRootAutomationId, string Scenario, Allowed[] AllowedControls, long ParentWindowHandle = 0, long ParameterSubmenuWindowHandle = 0);
+        string Executable, string ReadyFile, string ExpectedRootAutomationId, string Scenario, Allowed[] AllowedControls, long ParentWindowHandle = 0, long ParameterSubmenuWindowHandle = 0, long ChoicePopupWindowHandle = 0);
     private sealed record Allowed(string Role, string AutomationId, string ControlType, string Name, string ObservationFile);
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }

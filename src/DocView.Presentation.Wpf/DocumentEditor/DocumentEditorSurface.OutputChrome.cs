@@ -23,7 +23,8 @@ internal sealed partial class DocumentEditorSurface
         var chrome = new OutputEditorChrome(showThumbnails);
         outputNameButton = chrome.Control<Button>("Editor.OutputName");
         refreshers.Add(() => { outputNameButton.IsEnabled = !closing && editor.CanEdit; chrome.Control<Button>("Editor.Apply").Visibility = editor.CanEdit ? Visibility.Visible : Visibility.Collapsed; });
-        SetDock(chrome.Output, Dock.Top); Children.Add(chrome.Output); SetDock(chrome.View, Dock.Top); Children.Add(chrome.View);
+        var outputHeader = CreateOutputHeaderViewport(chrome.Output);
+        SetDock(outputHeader, Dock.Top); Children.Add(outputHeader); SetDock(chrome.View, Dock.Top); Children.Add(chrome.View);
         void Choice<T>(string id, AsyncUiCommand command, Func<T?> current) where T : struct, Enum
         {
             var combo = chrome.Control<ComboBox>(id);

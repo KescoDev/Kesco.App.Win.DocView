@@ -46,7 +46,41 @@ internal static partial class Program
             window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             // Diagnostic host discovery only: expose this owned product-view fixture to window inventory tools.
             window.ShowInTaskbar = true;
+            string sizeDiagnostic = Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_SIZE") ?? "Ordinary";
+            if (sizeDiagnostic is not ("Ordinary" or "Minimum" or "Wide") || sizeDiagnostic != "Ordinary" && outputFixture is null)
+                throw new ArgumentException("Output size diagnostic accepts Ordinary/Minimum/Wide for actual output views only.");
+            if (sizeDiagnostic == "Minimum")
+            {
+                if (!double.IsFinite(window.MinWidth) || !double.IsFinite(window.MinHeight) || window.MinWidth <= 0 || window.MinHeight <= 0)
+                    throw new InvalidOperationException("The product must declare its supported minimum; no invented dimensions.");
+                window.Width = window.MinWidth; window.Height = window.MinHeight;
+            }
+            else if (sizeDiagnostic == "Wide") window.WindowState = WindowState.Maximized;
             if (archiveFixture is not null) archiveFixture.Show(); else window.Show(); await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            if (outputFixture is not null)
+            {
+                try
+                {
+                    using var shown = new FileStream(Path.Combine(output, "shown-not-ready.json"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    JsonSerializer.Serialize(shown, new { Status = "NOT_READY", ReadyChecksPassed = false, BehaviorAcceptance = false, VisualAcceptance = false,
+                        Pid = Environment.ProcessId, ObservedUtc = DateTimeOffset.UtcNow, WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(),
+                        ProcessExecutable = Environment.ProcessPath, ProductView = type.FullName, ActualProductView = true, FixtureMode = mode,
+                        ProductAssemblyPath = assembly.Location, ProductAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assembly.Location))),
+                        HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
+                        DiagnosticOutputSize = sizeDiagnostic, DiagnosticSoftwareRenderingOverride = softwareDiagnostic,
+                        NormalApplicationComposition = false, LegacyBaseline = false, ReadOnlyGettersOnly = true,
+                        BeforeExistingWaitReady = true, ActualGeometry = ShownWindowGeometry(window),
+                        OutputFixture = outputFixture.Facts(), LocalFixture = outputFixture.LocalFacts(),
+                        Scope = "Shown/ContextIdle identity and actual geometry only; admission, frame and strong readiness have not completed. No early ready or PASS." }, new JsonSerializerOptions { WriteIndented = true });
+                }
+                catch (Exception shownFailure)
+                {
+                    // Optional evidence must not bypass the existing owned-window cleanup.
+                    try { await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!; }
+                    catch (Exception cleanupFailure) { throw new AggregateException("Shown-not-ready observation and mandatory owned cleanup both failed.", shownFailure, cleanupFailure); }
+                    throw;
+                }
+            }
             if (searchFixture is not null) await searchFixture.WaitReadyAsync();
             if (outputFixture is not null) await outputFixture.WaitReadyAsync();
             if (archiveFixture is not null) await archiveFixture.WaitReadyAsync();
@@ -62,6 +96,7 @@ internal static partial class Program
                 DiagnosticShowInTaskbarOverride = true,
                 FixtureMode = mode, InitialState = mode switch { "ArchiveInitial" => $"Authored {archiveFixture!.State} new-document requisites; pinned three-page TIFF and fixture preferences", "SearchInitial" => $"Authored {searchFixture!.State} search; not saved-edit or review-only", "DiskInitial" => $"Authored {outputFixture!.State} local Disk; no archive or mail authority", "EmailInitial" => $"Authored {outputFixture!.State} Email; synthetic sender, no mail authority", _ => "Synthetic archive choices" },
                 DiagnosticSoftwareRenderingOverride = softwareDiagnostic, ProcessRenderMode = System.Windows.Media.RenderOptions.ProcessRenderMode.ToString(),
+                DiagnosticOutputSize = sizeDiagnostic, ProductMinWidth = window.MinWidth, ProductMinHeight = window.MinHeight,
                 SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SourcePins = ReviewedViewSourcePins(mode),
                 HelperAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))),
                 DeliberateButtonShiftDip = shift, Theme = "Legacy", Culture = CultureInfo.CurrentCulture.Name, UICulture = CultureInfo.CurrentUICulture.Name,
@@ -72,13 +107,56 @@ internal static partial class Program
             // Owned fixture lifetime; close-file is a test protocol, never a substitute for user keyboard acceptance.
             using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(2));
             try { while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request"))) await Task.Delay(50, limit.Token); } catch (OperationCanceledException) { }
-            await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? observationFailure = null;
+            try
+            {
+                if (archiveFixture is not null)
+                {
+                    // Getter-only evidence before the existing owned cleanup disposes the Save model.
+                    using var archiveObservation = new FileStream(Path.Combine(output, "archive-before-close-observation.json"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    var focused = System.Windows.Input.Keyboard.FocusedElement;
+                    JsonSerializer.Serialize(archiveObservation, new { Pid = Environment.ProcessId, ObservedUtc = DateTimeOffset.UtcNow,
+                        WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ReadOnlyGettersOnly = true,
+                        BeforeExistingCloseOwnedAsync = true, ActualProductView = true, NormalApplicationComposition = false,
+                        ActualApplicationWindows = ActualApplicationWindowFacts(), ArchiveFixture = archiveFixture.Facts(),
+                        Focus = focused is DependencyObject focusedObject ? new {
+                            ElementType = focusedObject.GetType().FullName,
+                            AutomationId = AutomationProperties.GetAutomationId(focusedObject),
+                            IsInsideSaveWindow = Window.GetWindow(focusedObject) == window,
+                            OwningWindowAutomationId = Window.GetWindow(focusedObject) is { } focusWindow ? AutomationProperties.GetAutomationId(focusWindow) : null
+                        } : null
+                    }, new JsonSerializerOptions { WriteIndented = true });
+                }
+                if (outputFixture is not null)
+                {
+                    // Preserve actual names/neighbors/navigation/frame before the existing close disposes editors.
+                    // No commands, readiness injection or product state assignment are performed here.
+                    using var observation = new FileStream(Path.Combine(output, "before-close-observation.json"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    JsonSerializer.Serialize(observation, new { Pid = Environment.ProcessId, ObservedUtc = DateTimeOffset.UtcNow,
+                        WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ReadOnlyGettersOnly = true, BeforeExistingCloseOwnedAsync = true,
+                        ActualProductView = true, NormalApplicationComposition = false, LegacyBaseline = false,
+                        DiagnosticSoftwareRenderingOverride = softwareDiagnostic, StableFrameMustBeReviewed = true,
+                        ActualApplicationWindows = ActualApplicationWindowFacts(),
+                        OutputFixture = outputFixture.Facts() }, new JsonSerializerOptions { WriteIndented = true });
+                }
+            }
+            catch (Exception error) { observationFailure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error); }
+            finally
+            {
+                try
+                {
+                    await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
+                    if (archiveFixture is not null) await archiveFixture.ReleaseAsync();
+                }
+                catch (Exception cleanupFailure) when (observationFailure is not null)
+                { throw new AggregateException("Output observation and mandatory owned cleanup both failed.", observationFailure.SourceException, cleanupFailure); }
+            }
+            observationFailure?.Throw(); // Failed observation never proceeds to a successful closed receipt.
             if (searchFixture is not null)
             {
                 await searchFixture.DrainObservationsAsync();
                 await searchFixture.Controller.DisposeAsync();
             }
-            if (archiveFixture is not null) await archiveFixture.ReleaseAsync();
             File.WriteAllText(Path.Combine(output, "closed.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId, FixtureMode = mode, SourceWindowClosed = !window.IsVisible,
                 SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SqlCalls = 0, ActualSqlWrites = 0, ActualArchiveWrites = 0, ActualMailSends = 0, ActualWrites = (int?)null,
                 WriteAccounting = "Local private artifacts and explicitly owned local exports are reported in LocalFixture; no global zero-filesystem-write claim", DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
@@ -88,4 +166,36 @@ internal static partial class Program
     }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject value)
     { yield return value; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(value); i++) foreach (var child in Descendants(VisualTreeHelper.GetChild(value, i))) yield return child; }
+
+    private static object[] ActualApplicationWindowFacts() => System.Windows.Application.Current.Windows.Cast<Window>().Select(candidate => (object)new
+    {
+        WindowType = candidate.GetType().FullName, AutomationId = AutomationProperties.GetAutomationId(candidate), candidate.Title,
+        candidate.IsVisible, candidate.IsActive, candidate.IsEnabled,
+        ExistingWindowHandle = new WindowInteropHelper(candidate).Handle.ToInt64(), // Handle getter only; never EnsureHandle.
+        OwnerReference = candidate.Owner is { } owner ? new
+        {
+            WindowType = owner.GetType().FullName, AutomationId = AutomationProperties.GetAutomationId(owner),
+            ExistingWindowHandle = new WindowInteropHelper(owner).Handle.ToInt64()
+        } : null
+    }).ToArray();
+
+    private static object ShownWindowGeometry(Window window)
+    {
+        var dpi = VisualTreeHelper.GetDpi(window);
+        bool clientAvailable = GetFixtureClientRect(new WindowInteropHelper(window).Handle, out var client);
+        return new
+        {
+            window.ActualWidth, window.ActualHeight, ProductMinWidth = window.MinWidth, ProductMinHeight = window.MinHeight,
+            WindowState = window.WindowState.ToString(), window.IsVisible,
+            NativeClientRectAvailable = clientAvailable,
+            NativeClientWidthPx = clientAvailable ? (int?)(client.Right - client.Left) : null,
+            NativeClientHeightPx = clientAvailable ? (int?)(client.Bottom - client.Top) : null,
+            ClientWidthDip = clientAvailable ? (double?)((client.Right - client.Left) / dpi.DpiScaleX) : null,
+            ClientHeightDip = clientAvailable ? (double?)((client.Bottom - client.Top) / dpi.DpiScaleY) : null,
+            TargetVisualDpiScaleX = dpi.DpiScaleX, TargetVisualDpiScaleY = dpi.DpiScaleY,
+            ClientDipDerivation = "Native GetClientRect divided by target VisualTreeHelper DPI; independent physical session DPI still requires external evidence."
+        };
+    }
+    [StructLayout(LayoutKind.Sequential)] private struct FixtureClientRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll", EntryPoint = "GetClientRect")] private static extern bool GetFixtureClientRect(IntPtr hwnd, out FixtureClientRect rectangle);
 }

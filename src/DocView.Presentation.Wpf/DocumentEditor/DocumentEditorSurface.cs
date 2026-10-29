@@ -145,6 +145,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         }
         var area = new Grid { Margin = new Thickness(3, 0, 3, 0) }; area.ColumnDefinitions.Add(thumbnailColumn); area.ColumnDefinitions.Add(splitterColumn); area.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         area.Children.Add(thumbnails); Grid.SetColumn(thumbnailSplitter, 1); area.Children.Add(thumbnailSplitter); Grid.SetColumn(scroll, 2); area.Children.Add(scroll);
+        if (outputCopy) ConfigureOutputLayout(area, area.ColumnDefinitions[2]);
         var footer = new DockPanel { LastChildFill = true, MinHeight = 28 };
         footer.Children.Add(status); SetDock(footer, Dock.Bottom); Children.Add(footer);
         AutomationProperties.SetAutomationId(status, "Editor.Status"); Children.Add(new AdornerDecorator { Child = area });
@@ -258,13 +259,14 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         bool visible = showThumbnails.IsChecked == true && editor.Pages.Count > 0;
         if (!visible && thumbnailColumn.Width.Value > 0)
         {
-            thumbnailWidth = thumbnailColumn.ActualWidth > 0 ? thumbnailColumn.ActualWidth : thumbnailColumn.Width.Value;
+            thumbnailWidth = outputCopy ? thumbnailColumn.Width.Value : thumbnailColumn.ActualWidth > 0 ? thumbnailColumn.ActualWidth : thumbnailColumn.Width.Value;
             thumbnailColumn.Width = new GridLength(0);
         }
         else if (visible && thumbnailColumn.Width.Value == 0)
             thumbnailColumn.Width = new GridLength(thumbnailWidth);
         splitterColumn.Width = new GridLength(visible ? 5 : 0);
         thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (outputCopy) ConstrainOutputLayout();
     }
     private void MeasureViewport()
     {

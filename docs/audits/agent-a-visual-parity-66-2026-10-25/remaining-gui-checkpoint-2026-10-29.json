@@ -1,0 +1,195 @@
+{
+  "SchemaVersion": 1,
+  "AsOf": "2026-10-29T17:22:34.6945183+03:00",
+  "Task": "A66",
+  "Scope": "Actual WPF views in explicitly declared SoftwareOnly diagnostic fixture; not ordinary application/legacy/150 acceptance",
+  "FullA66Complete": false,
+  "FullVisualAcceptance": false,
+  "Chooser": [
+    {
+      "Scenario": "Apply",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-caption-Apply-24ef0d637b3249bc855155a885f443b7",
+      "RawStatus": "GESTURES_OBSERVED_REQUIRES_MODEL_REVIEW",
+      "ActualPersonIds": [
+        1
+      ],
+      "RememberCalls": 1,
+      "Focus": {
+        "ElementType": "System.Windows.Controls.TextBox",
+        "AutomationId": "Save.New.PersonInput",
+        "IsInsideSaveWindow": true,
+        "OwningWindowAutomationId": "Save.New.Window"
+      },
+      "ExactChildExists": false,
+      "NaturalExitZero": true,
+      "Forbidden": 0,
+      "Sql": 0,
+      "Native": 0,
+      "Writes": 0
+    },
+    {
+      "Scenario": "Cancel",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-keyboard-Cancel-47255062e620429daf9cf4ab868fcd78",
+      "RawStatus": "GESTURES_OBSERVED_REQUIRES_MODEL_REVIEW",
+      "ActualPersonIds": [],
+      "RememberCalls": 0,
+      "Focus": {
+        "ElementType": "System.Windows.Controls.TextBox",
+        "AutomationId": "Save.New.PersonInput",
+        "IsInsideSaveWindow": true,
+        "OwningWindowAutomationId": "Save.New.Window"
+      },
+      "ExactChildExists": false,
+      "NaturalExitZero": true,
+      "Forbidden": 0,
+      "Sql": 0,
+      "Native": 0,
+      "Writes": 0
+    },
+    {
+      "Scenario": "EnterApply",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-keyboard-EnterApply-bc12c82ee1514440808c117c6965a5d7",
+      "RawStatus": "GESTURES_OBSERVED_REQUIRES_MODEL_REVIEW",
+      "ActualPersonIds": [
+        1
+      ],
+      "RememberCalls": 1,
+      "Focus": {
+        "ElementType": "System.Windows.Controls.TextBox",
+        "AutomationId": "Save.New.PersonInput",
+        "IsInsideSaveWindow": true,
+        "OwningWindowAutomationId": "Save.New.Window"
+      },
+      "ExactChildExists": false,
+      "NaturalExitZero": true,
+      "Forbidden": 0,
+      "Sql": 0,
+      "Native": 0,
+      "Writes": 0
+    },
+    {
+      "Scenario": "EnterCancel",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\chooser-acceptance29-keyboard-EnterCancel-50c8d07cde9f4a57bb076eea1c09d6f5",
+      "RawStatus": "GESTURES_OBSERVED_REQUIRES_MODEL_REVIEW",
+      "ActualPersonIds": [],
+      "RememberCalls": 0,
+      "Focus": {
+        "ElementType": "System.Windows.Controls.TextBox",
+        "AutomationId": "Save.New.PersonInput",
+        "IsInsideSaveWindow": true,
+        "OwningWindowAutomationId": "Save.New.Window"
+      },
+      "ExactChildExists": false,
+      "NaturalExitZero": true,
+      "Forbidden": 0,
+      "Sql": 0,
+      "Native": 0,
+      "Writes": 0
+    }
+  ],
+  "ApplyPosthoc": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\apply-acceptance29-posthoc-5b4b64a694cf4f9883382773b947edf3.json",
+  "ApplyChecks": {
+    "ActualOkGesturesPerCase": 1,
+    "Selected": 120,
+    "All": 120,
+    "Failed": 0,
+    "InternalDispatchCount": "NOT_OBSERVED"
+  },
+  "Navigation": [
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-11ad070b0e2c465e828698b1b87eebb2",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Mode": "DiskInitial",
+      "State": "PageCount119"
+    },
+    {
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\final-gui-DiskInitial-8bd98ab06f914c4a993a133363fd2fe2",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Mode": "DiskInitial",
+      "State": "PageCount1000"
+    }
+  ],
+  "MinimumAndWide": [
+    {
+      "Mode": "DiskInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\measured-layout-fix-DiskInitial-0158f9fcf0fb48fe9d5dc1d07e712c39",
+      "State": "PageCount1000"
+    },
+    {
+      "Mode": "DiskInitial",
+      "Capture": "OBSERVED_NOT_PARITY_ACCEPTANCE",
+      "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\measured-layout-fix-DiskInitial-9979c4a81ded4bda903d5253ee626fc1",
+      "State": "PageCount1000"
+    }
+  ],
+  "MinimumMeasured": {
+    "OutputToolbarHeightAfter": 27,
+    "BeforePageViewport": "25x0",
+    "Client": "284x261",
+    "Surface": "86x185",
+    "Window": "300x300",
+    "OutputToolbarHeightBefore": 205,
+    "PhysicalDpiAcceptance": false,
+    "AfterPageViewport": "25x75",
+    "WindowDpi": 96
+  },
+  "Open": [
+    "Matching real legacy/new captures and overlay/geometry verdict",
+    "Physical150 complete matrix",
+    "Ordinary Main/default renderer acceptance",
+    "Real legacy Email/EWS baseline",
+    "Same-instance narrow-to-wide restore and full toolbar overflow keyboard behavior",
+    "Rename EnterAccept/Escape extra native popup classification; model/name/focus correct, full GUI verdict open"
+  ],
+  "PageIntent": {
+    "Raw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-results-ff8301b5b1f34669b7de3f38cdc9ac07.json",
+    "Sha256": "7C918167E2E1602D72E7AA35E0ED21091C49490EAD7979EBB62261754D4801A2",
+    "Cases": [
+      {
+        "Scenario": "PageMenuSpan23",
+        "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-PageMenuSpan23-21a377f7e7d34f27945f101a91088f21",
+        "Status": "INPUT_AND_FRESH_OBSERVATIONS_RETAINED_REQUIRES_ROOT_REVIEW",
+        "NaturalExitZero": true,
+        "SourceOnlyCounters": {
+          "Prepare": 0,
+          "Archive": 0,
+          "Save": 0,
+          "Seal": 0,
+          "Mail": 0,
+          "Forbidden": 0,
+          "Sql": 0,
+          "Published": 0
+        },
+        "Failure": null
+      },
+      {
+        "Scenario": "ThumbnailMenuList23",
+        "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\page-intent-explicit29-ThumbnailMenuList23-08a1f81b695e43e18e1f514dff1a86ef",
+        "Status": "BLOCKED_OR_PARTIAL",
+        "NaturalExitZero": true,
+        "SourceOnlyCounters": {
+          "Prepare": 0,
+          "Archive": 0,
+          "Save": 0,
+          "Seal": 0,
+          "Mail": 0,
+          "Forbidden": 0,
+          "Sql": 0,
+          "Published": 0
+        },
+        "Failure": "System.Management.Automation.RuntimeException: Interaction driver incomplete; inspect retained evidence. No behavioral PASS inferred."
+      }
+    ],
+    "Span23": "Actual source popup choice, collapsed selection and Output.Pages 2-3 observed; graph/neighbor unchanged",
+    "List23": "BLOCKED physical hit guard before choice; no behavioral PASS"
+  },
+  "Validation": {
+    "NativeFixtureBuildErrors": 0,
+    "Reason": "Previous133 accepted; change concerns actual layout/helper guards, verified through relevant native fixture builds and scoped shown cases",
+    "NativeFixtureBuildWarnings": 10,
+    "Repeated133Tests": false,
+    "NoFullVisualPass": true,
+    "DriverBuildErrors": 0
+  }
+}

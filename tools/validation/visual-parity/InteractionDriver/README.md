@@ -289,3 +289,242 @@ remain required before acceptance.
 Source/build verification on 2026-10-27: offline locked restore and Native Release
 build passed with zero warnings/errors. GUI execution was intentionally delegated
 to the root coordinator; this tool has not yet established runtime acceptance.
+
+### Fixed local-name actions (2026-10-29 source slice; runtime not accepted)
+
+These additive commands require a freshly bound shown `Output.Name.Window`
+child and its exact ready parent/native Owner chain. They additionally require
+FixtureHost's unsealed **DiskInitial/Multiple** fixture with two real local rows,
+zero published outputs. No other process/state is eligible. Existing exact
+observation/selector/type/name, PID/start/exe/ready, enabled/onscreen/foreground,
+UIA descent, hit-point and held-input guards remain mandatory.
+
+| Command | Exact role / ID / type | Fixed operation |
+| --- | --- | --- |
+| rename-authored-value | output-rename-value / Output.Name.Value / Edit | Physical click, Ctrl+A, literal `A66-GUI-LOCAL-RENAMED` |
+| rename-enter-value | output-rename-value / Output.Name.Value / Edit | Physical click then Enter; source multiline behavior remains observable |
+| rename-escape | output-rename-value / Output.Name.Value / Edit | Physical click then Escape |
+| rename-restore | output-rename-restore / Output.Name.Restore / Button | One physical click |
+| rename-accept | output-rename-accept / Output.Name.Accept / Button | One physical click |
+| rename-enter-accept | output-rename-accept / Output.Name.Accept / Button | Guarded UIA focus to this exact visible hit-tested button, then one Enter batch; no preceding button click |
+
+No arbitrary text/value/key parameter is exposed. Each input command retains
+before evidence and after-dispatch native metadata, then stops. Root must freshly
+inspect/rebind the child or parent before further actions; no automatic input
+follows a foreground transition. Compare actual row name/identity, untouched
+neighbor and selected identity in fresh UIA evidence plus fixture ready/closed
+facts. Enter inside the multiline value must not be relabelled as acceptance;
+Enter on the exact Accept button is a distinct case. Disabled Restore is refused.
+
+`Output.Name.Accept` is the sole exact Accept exemption and requires its fixed
+command/role/type/child context; Save.New.Accept, ArchiveOutput.Save, B15.Send,
+and all other persistence/transport commands remain denied. The separate fixed
+local Apply extension below uses the actual `Editor.Apply.OK` ID, never Accept.
+No build, GUI or runtime
+PASS is implied by these instructions; root review and build-slot allocation
+precede execution.
+
+### Fixed navigation in the generated119/1000 Disk source
+
+`page-one`, `page119`, and `page1000` accept only the root-observed
+`output-page-number` / `Editor.PageNumber` / `ComboBox` selector. The target must
+be FixtureHost's actual ready-bound `ArchiveOutput.Window` parent, no child or
+submenu, with DiskInitial and exactly PageCount119 or PageCount1000. Page1000 is
+refused for119. The driver checks the generated file's exact private expected
+path, no reparse ancestors, byte budget/length and SHA256 against actual admission
+facts, plus original E179/count/single-row/unsealed/zero-publication proof.
+
+Within the exact observed ComboBox there must be one actual enabled, visible,
+focusable Edit and its bounds must fit inside that ComboBox. The driver physically
+clicks this viewport through the existing owned point/UIA hit guards, then sends
+Ctrl+A, the fixed literal1/119/1000, and one Enter batch. Every batch revalidates
+the exact combo/edit/focus and owned hit point, with existing process/foreground/
+held-input guards. No arbitrary text, key, range, selector or Apply command is
+added. Source generation and rename command behavior are unchanged.
+
+After dispatch the driver retains native metadata and stops. Root must compare
+fresh parent evidence with read-only fixture SourceCurrentPageNumber,
+ActivePageId and CurrentRenderedPage facts and graph source-page mapping; text
+alone does not prove navigation, readiness, unclipped display or overflow. These
+commands do not establish physical150%, default rendering, Main entry or parity.
+
+### Fixed local parameter and Color-only Apply extension (source awaiting review)
+
+The following additive commands require the actual unsealed DiskInitial/MultipleApply
+FixtureHost with exactly two admitted local rows, exactly three pages in each,
+and zero publication. They accept no arbitrary key, value, caption or index.
+Save.New.Accept, ArchiveOutput.Save and B15.Send are unconditional HARD_DENY,
+including if a caller authors an allowlist entry. No product code is changed.
+
+| Command | Exact role / ID / type | Fixed operation |
+| --- | --- | --- |
+| parameters-page-all | output-parameter / Output.PageMode / ComboBox | Source item Все страницы |
+| parameters-page-span | output-parameter / Output.PageMode / ComboBox | Source item Диапазон |
+| parameters-page-list | output-parameter / Output.PageMode / ComboBox | Source item Список страниц |
+| parameters-pages-span23 | output-parameter / Output.Pages / Edit | Actual Span required, physical click then Ctrl+A and literal `2-3` |
+| parameters-pages-list23 | output-parameter / Output.Pages / Edit | Actual List required, physical click then Ctrl+A and literal `2,3` |
+| parameters-apply-selected | output-parameter / Output.ApplySelectedImages / Button | One physical click opens actual child |
+| parameters-apply-all | output-parameter / Output.ApplyAllImages / Button | One physical click opens actual child |
+| apply-color-on | output-apply / Editor.Apply.Color / CheckBox | Establish On with zero or one click |
+| apply-annotations-off | output-apply / Editor.Apply.Annotations / CheckBox | Establish Off with zero or one click |
+| apply-stamps-off | output-apply / Editor.Apply.Stamps / CheckBox | Establish Off with zero or one click |
+| apply-format-off | output-apply / Editor.Apply.Format / CheckBox | Establish Off with zero or one click |
+| apply-confirm | output-apply / Editor.Apply.OK / Button | Require actual Color-only mask, then one physical click |
+
+Parameter commands use the separately bound ParameterSubmenuWindowHandle, same
+five-control source signature, expanded opener, exact submenu→menu→ready parent
+native owner chain, PID/start/exe/ready checks, fixed bounds and deadline. Input
+allowlist observations must name that submenu HWND rather than the outer menu.
+Each mouse/key batch checks actual native WindowFromPoint and UIA descent to its
+exact target. The exact ready parent may remain foreground for these WPF popup
+commands only. Unknown active modal/popup or foreign/missing focus is refused.
+After the physical edit click, actual focus must be that exact Edit inside the
+same submenu before Ctrl+A/literal input; parent focus cannot authorize typing.
+
+Page-mode changes use guarded focus on the exact combo and fixed Home/Down
+batches. All three source ListItem captions, their order and SelectionItem state
+must be available inside that actual combo and in the submenu observation; the
+Output.PageMode allowlist entry is also required for range/list text commands.
+Missing/virtualized items are a tool blocker. No dropdown/desktop discovery,
+unobserved index, Value setter or generic UIA selection fallback is provided.
+
+Freshly bind the actual Editor.Apply.Window after an Apply button click. Its
+four mask checkboxes and OK/Cancel buttons must be present uniquely. This route
+does not supply an allPages alternative to EditorOutputOptionsDialogViewModel,
+so Editor.Apply.ApplyToAll must be absent. Name/Apply modal input still requires
+the actual child foreground; the popup foreground exception never applies.
+Each checkbox command is separate; root obtains a fresh observation between
+commands. Indeterminate states and failed state changes are refused without retry.
+Confirm requires Color=On, Annotations/Stamps/Format=Off. This is a local graph
+options action, not output publication.
+
+Source semantics: PageMode All/Span/List and Pages are export intent. They do not
+define Apply page scope. ApplySelectedImages targets checked images; ApplyAllImages
+targets all admitted images. Both capture all included pages in each target. The
+source samples active-page color into the template. Root must author and record
+a genuinely different template/target color before GUI and compare actual graph
+page settings, revisions and untouched neighbors afterward. Selected-page2/3
+state must not be claimed as the scope of this cross-image Apply route.
+
+Inputs stop at native after-dispatch metadata. Root must freshly inspect/rebind
+after every operation, including the shown child and restored parent. One physical
+click receipt proves one gesture, not internal command dispatch multiplicity.
+Without existing passive diagnostics, internal command count remains NOT_OBSERVED.
+Transforms and unrelated output intent must remain unchanged; publication must
+remain zero. No GUI/build execution or visual/behavior PASS is implied by this
+source slice; root review and a build slot precede execution. Earlier read-only
+submenu documentation describes the historical commands; this is their sole
+bounded input extension.
+
+### Explicit native page-mode dropdown extension (source awaiting review)
+
+The collapsed WPF ComboBox did not expose three descendant ListItems in the
+retained actual run. The earlier Home/Down commands remain fail-closed under
+their original condition. This extension provides a separate observed route;
+it never manufactures hidden items or silently changes a selected model value.
+
+1. With the exact original submenu ownership and fresh observation, command
+   `parameters-expand-page-mode`, role `output-parameter`, ID `Output.PageMode`,
+   type ComboBox requires the source combo actually Collapsed. It checks the
+   existing five-control signature, opener, ready/process/native chain,
+   bounds/modal/focus/hit/held-input guards, then calls only its actual
+   ExpandCollapse.Expand. It stops at metadata without inspecting the dropdown.
+2. Root observes the newly visible native same-PID popup and supplies optional
+   `ChoicePopupWindowHandle` in addition to ParameterSubmenuWindowHandle. All
+   handles must be distinct. Every native Owner hop must stay in the created PID
+   and lead choice popup → exact submenu → exact menu → ready parent. Missing
+   linkage is BLOCKED; no logical/desktop ownership inference is permitted.
+3. `inspect-page-choices` performs read-only observation inside FromHandle of
+   that exact choice HWND. The source combo must remain Expanded; the actual
+   choice tree must contain one List, exactly three visible enabled ListItems in
+   source order: `Все страницы`, `Диапазон`, `Список страниц`. Their names/types,
+   SelectionItem states and contained pixel rectangles are mandatory. Exactly
+   one must actually be selected. More/missing/virtualized/unowned items block.
+4. Root authors one allowlist row from this new choice observation, role
+   `output-page-choice`, type ListItem, fixed exact source caption and the actual
+   observed AutomationId (which may be empty). Commands `parameters-choose-all`,
+   `parameters-choose-span`, `parameters-choose-list` accept that dedicated role
+   with request AutomationId and Key both empty. Their private resolver selects
+   only the corresponding fixed caption/source ordinal and rechecks the entire
+   observed/live three-item signature. Generic ResolveAllowed still rejects
+   empty IDs. No arbitrary name, index, Value/Selection setter, or key exists.
+5. The command physically clicks that actual visible ListItem once, through
+   native WindowFromPoint plus exact UIA descent. Each batch rechecks source
+   combo Expanded, popup signature, every native owner hop, bounds/visibility,
+   unknown modal, focus ownership and held input. WPF may retain the exact ready
+   parent foreground; the exception includes only the already bound menu,
+   submenu and choice HWND. Name/Apply modal foreground rules are unchanged.
+6. Dispatch stops at metadata. Root must freshly bind the original submenu
+   without ChoicePopupWindowHandle after actual dropdown closure, then inspect.
+   Facts include read-only `SelectedChoices` from the actual Selection pattern.
+   Existing fixed Pages literal commands require both that fresh observation
+   and the current collapsed combo to identify exactly the authored Span/List
+   selection. They no longer require three hidden collapsed children. A missing
+   Selection property/selected-item ownership remains BLOCKED without fallback.
+
+The sole fixture scope remains DiskInitial/MultipleApply with two real local
+three-page rows, unsealed and zero publication. Existing Apply/rename accepts,
+hard persistence/transport denials, after-transition fresh binding, deadlines
+and external supervision are unchanged. No build or GUI was executed by this
+source author; review and allocated root build/GUI slots precede execution.
+
+### Fixed Archive Person1 chooser extension (source awaiting review)
+
+This route admits only root-created FixtureHost/ArchiveInitial/Empty with type0,
+no initial persons/result/review, the pinned TIFF, synthetic actor1/person1 and
+zero forbidden/native/SQL/archive effects. Fixture metadata is authored memory
+data, never live directory or actor/rights acceptance. Save.New.Accept and every
+save/send/print/scan action remain denied, including the Save review action.
+
+Use the existing Run-Interaction.ps1 wrapper and a new request/output per action.
+Each request has Key empty and an exact role/ID from this table. Root creates
+AllowedControls from the immediately preceding exact-HWND observation (maximum
+age60seconds), preserving observed name/type; no desktop lookup is supported.
+
+| Command | AutomationId | Role | Type |
+| --- | --- | --- | --- |
+| archive-person-open | Save.New.FindAllPersons | archive-person-open | Button |
+| archive-person-select-one | Lookup.Item.1 | archive-person-row | DataItem |
+| archive-person-choose-one | Lookup.Choose | archive-person-choose | Button |
+| archive-person-apply / archive-person-enter-apply | Lookup.Apply | archive-person-apply | Button |
+| archive-person-cancel / archive-person-enter-cancel | Lookup.Cancel | archive-person-cancel | Button |
+| archive-person-tab / archive-person-shifttab / archive-person-escape | Lookup.Text | archive-person-keyboard | Edit |
+
+1. Bind the pristine ready Save.New.Window as Scenario Archive, parent handle0;
+   freshly inspect its controls, then dispatch archive-person-open. It performs
+   one physical click on FindAllPersons and stops at native metadata.
+2. Root records the shown child HWND and rebinds it as Lookup.Window with
+   ParentWindowHandle exactly the ready Save HWND. archive-person-inspect has
+   no ID/role/key. Only a DIRECT native GW_OWNER link in the same exact created
+   PID/start/executable is accepted. Parent must be visible with actual WPF/UIA IsEnabled=false; native WS_DISABLED is not required for this asynchronous modeless child;
+   child must be visible/enabled/foreground and the parent's last active popup.
+   No arbitrary Lookup.Window under another owner is accepted.
+3. The actual child must expose its complete source grid/list/button signature,
+   one visible Person1 row with authored caption Тестовая организация DocView,
+   and no other detached person selection. Unexpected UIA type/virtualization
+   or missing caption blocks the route without a hidden-item fallback.
+4. Click the row, freshly inspect/rebind, then click Choose. Choose additionally
+   requires actual SelectionItem selection on row1. Freshly inspect the detached
+   selected list before Apply, which requires exactly that caption. Apply here
+   changes only the parent draft's in-memory person IDs. Cancel may instead
+   discard the detached draft. Each command rechecks foreground/direct ownership,
+   signature, clear held inputs, fresh control facts and native/UIA hit position.
+5. Enter variants focus only the exact observed Apply/Cancel button (no click),
+   then send one Enter. Tab/ShiftTab/Escape focus the exact Lookup.Text control
+   and send one fixed chord. These are observations of actual source behavior:
+   Lookup.Text Enter normally searches; LookupWindow has no explicit Escape or
+   IsCancel handler. Escape closure is not assumed. The two Tab commands each
+   test one transition from the search field, not a complete traversal.
+6. Every input stops at after-dispatch.json; no stale post-transition tree access
+   or behavioral PASS occurs. Root freshly inspects the restored Save parent:
+   apply should publish [1], cancel should retain [], enabled/foreground parent
+   and focus Save.New.PersonInput must be observed independently. Closing via
+   existing close.request additionally records archive-before-close-observation
+   with actual model IDs/counters/windows/focus before normal owned cleanup.
+   This close protocol does not substitute for user keyboard acceptance.
+
+Use a fresh Empty fixture for each accept/cancel/keyboard branch. Native/SQL
+effects remain denied by the existing fixture ports, and InMemoryRememberCalls
+is synthetic only. Helper changes do not alter product/Core, source registration,
+readiness, providers, output geometry or encoding. No build or GUI was executed
+by this source author; root review/build and actual observations remain required.

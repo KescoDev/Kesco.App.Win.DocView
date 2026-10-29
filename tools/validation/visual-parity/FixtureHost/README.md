@@ -86,6 +86,67 @@ its release callback closes the delivery coordinator. Source pins include the
 exact common view/model/contracts and Email body/model files where applicable.
 ArchiveChoice and SearchInitial argument/lifetime behavior is unchanged.
 
+### Bounded real page-count datasets (source preparation only)
+
+`DOCVIEW_QA_OUTPUT_STATE=PageCount119` or `PageCount1000` with DiskInitial/EmailInitial
+creates a new private `local-output-fixture/input/DOCVIEW-TEST-v1-A66-<count>.tif`
+under the already approved fixed QA root. Windows WIC repeats the three pinned
+E179 authored color frames in order, using TIFF LZW. The generator verifies all
+64x96 frame pixels/order and actual WIC count, enforces a 20 MiB encoded budget,
+and records byte length/SHA256 plus source/frame pins in
+`generated-pagecount-source.json`. Native admission then opens that actual file
+through the existing workspace/provider/28-file frozen worker. The expected graph
+count changes only for these two explicit datasets; base three-page cases retain
+their existing input/count contract. No graph fields or counts are injected.
+
+The generated source hash/length are checked again after readiness and cleanup.
+ready/closed include the actual selected identity and read-only graph facts for
+each admitted row. No public editor command is executed to create these cases,
+and neither state enables publication. These are authored QA sources, not user
+corpus or proof of physical DPI/ordinary entry/legacy parity. The root must still
+observe real page navigation, displayed counts, Enter and overflow, using fresh
+owned evidence. A source/build review is required before GUI execution.
+
+Row facts additionally expose read-only `SourceCurrentPageNumber`, authored page
+input text, active page identity and current rendered page/revision. They are
+observations of the real editor, never assigned by the fixture. Root must check
+these against the actual graph/source order after fixed UI navigation; an edited
+ComboBox text alone is insufficient. Disposed-editor facts may lose the rendered
+frame, so pre-close observations are required for that comparison.
+
+For Output fixtures only, `before-close-observation.json` is written with
+CreateNew immediately before the existing CloseOwnedAsync call. It preserves
+actual names/neighbors/selection, row/graph facts and active/rendered page before
+editor disposal. It contains actual rendering flags and whether the current
+frame page/revision matches the active graph; no stable-frame PASS is inferred
+and no editor command is issued. Root must review those values and the captured
+screen before accepting navigation. Existing window-close behavior is unchanged.
+
+### MultipleApply: authored native Disk scene for meaningful Apply observation
+
+`DOCVIEW_QA_OUTPUT_STATE=MultipleApply` is DiskInitial only. It admits two actual
+three-page copies of the pinned E179 source through the existing Native workspace
+and frozen worker. After the initial strong native readiness, the fixture uses
+public `SetSelection([page1.Id], page1.Id)` and exactly one
+`ColorCommand.ExecuteAsync(EditingColorMode.Grayscale)` on the first editor.
+It sets the first row Included=true and second Included=false, then repeats the
+same strong metadata/render readiness before ready.json. It verifies original
+page IDs/order: first page Gray, first pages2/3 Preserve, all neighbor pages
+Preserve and the neighbor revision unchanged. Only the first page remains selected
+and active. No Apply or output preparation/seal/save is performed by this setup.
+
+`AuthoredApplyProfile` retains actual before/after graphs, first current page color
+and IDs, public setup calls and checked-image choices. Live row facts include
+actual selected page IDs/count, active page/current ordinal and graph colors.
+Root can compare a real color-only selected-images Apply (first row's all3
+included pages Gray, unchecked neighbor untouched) with all-images Apply (both
+rows' all3 pages Gray). These are expected intents, not GUI PASS claims. The
+product's actual CaptureParameters source reads the current first page's color
+and captures all included page IDs for each target image; page selection is not
+faked to expand that scope. The fixture does not inject graphs/counts or private
+state and grants no publication/SQL/Email authority. Existing Multiple, base
+three-page and generated119/1000 behavior stays unchanged.
+
 This demonstrates only safe **WPF diagnostic initial composition** after an
 actual launch. It does not repair or authorize the legacy Email constructor's
 EWS initialization, establish a real legacy Email baseline, prove populated
