@@ -1,0 +1,891 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Ordinary Native Main public Search and own local TIFF Disk entry inspection/cancel; not full parity",
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89",
+  "RawWorkflowSha256": "8F4D674160EB338595956BF559A0CFA9682AB8906052C7E8A4F6C29C9D4E457C",
+  "ProductCommit": "7df347e1",
+  "Bundle": {
+    "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01",
+    "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+    "DriverDllPin": "1FD48621E30F886C02B5F06D8E1D5A5507154F0674A2ACEAF2B3D5D97AB06139",
+    "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+    "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle"
+  },
+  "WorkflowStatus": "INCOMPLETE_OR_BLOCKED",
+  "Error": "System.Management.Automation.RuntimeException: Exact fresh observed selector missing/ambiguous: Menu.Save",
+  "Steps": [
+    {
+      "Facts": {
+        "Start": "2026-10-29T22:35:12.3771294Z",
+        "Deadline": 180,
+        "Pid": 16312
+      },
+      "Kind": "OwnedAppStarted",
+      "ElapsedMs": 1356,
+      "Utc": "2026-10-29T22:35:12.4669564Z"
+    },
+    {
+      "Facts": {
+        "Native": {
+          "Hwnd": 24118016,
+          "Pid": 16312,
+          "Tid": 11524,
+          "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;ec0bda01-2468-4f28-ab6f-b85a075d193d]",
+          "Title": "Архив документов",
+          "Owner": 0,
+          "Visible": true,
+          "Enabled": true,
+          "BoundsAvailable": true,
+          "Width": 1936,
+          "Height": 1048
+        },
+        "StartupSeconds": 2.2763489,
+        "SkipPilots": false,
+        "Main": 24118016
+      },
+      "Kind": "ActualNativeMainCandidate",
+      "ElapsedMs": 2276,
+      "Utc": "2026-10-29T22:35:13.38747Z"
+    },
+    {
+      "Facts": {
+        "HeaderHit": {
+          "X": 221,
+          "Y": 219,
+          "HitHwnd": 852560,
+          "HitPid": 17092,
+          "HitNativeRoot": 852560,
+          "IsExactMainOrOwnNativeChild": false,
+          "NoForeignWindowContentRead": true
+        },
+        "Status": "BLOCKED_OR_PARTIAL_READONLY_MAIN_BINDING",
+        "BinderExit": 1,
+        "Result": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\readonly-ready-roles\\failure.json"
+      },
+      "Kind": "ReadOnlyMainRoleProof",
+      "ElapsedMs": 4625,
+      "Utc": "2026-10-29T22:35:15.7361215Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\01-MaximizeOwnedMain",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "MaximizeOwnedMain",
+      "ElapsedMs": 9842,
+      "Utc": "2026-10-29T22:35:20.9538619Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\02-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 14510,
+      "Utc": "2026-10-29T22:35:25.6214537Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\03-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 28312052,
+        "Root": "Settings.News.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 15968,
+      "Utc": "2026-10-29T22:35:27.0791692Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\04-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 28312052,
+        "Root": "Settings.News.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 17403,
+      "Utc": "2026-10-29T22:35:28.5148134Z"
+    },
+    {
+      "Facts": {
+        "Role": "Settings.News.Window",
+        "NoRetryAfterPartialOrUnknown": true,
+        "Hwnd": 28312052
+      },
+      "Kind": "KnownChildCancelAttemptArmed",
+      "ElapsedMs": 17406,
+      "Utc": "2026-10-29T22:35:28.5175652Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\05-Cancel",
+        "DriverExit": 0,
+        "Hwnd": 28312052,
+        "Root": "Settings.News.Window"
+      },
+      "Kind": "Cancel",
+      "ElapsedMs": 19625,
+      "Utc": "2026-10-29T22:35:30.7364508Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\06-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 24582,
+      "Utc": "2026-10-29T22:35:35.6933889Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\07-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 29568,
+      "Utc": "2026-10-29T22:35:40.6790779Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\08-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 34785,
+      "Utc": "2026-10-29T22:35:45.8960879Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\09-OpenDocumentMenu",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenDocumentMenu",
+      "ElapsedMs": 39745,
+      "Utc": "2026-10-29T22:35:50.8567278Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\10-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 45650,
+      "Utc": "2026-10-29T22:35:56.7618177Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\11-OpenSearch",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenSearch",
+      "ElapsedMs": 51562,
+      "Utc": "2026-10-29T22:36:02.6733806Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\12-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 11010412,
+        "Root": "Found.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 53867,
+      "Utc": "2026-10-29T22:36:04.9784265Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\13-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 11010412,
+        "Root": "Found.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 56043,
+      "Utc": "2026-10-29T22:36:07.1544137Z"
+    },
+    {
+      "Facts": {
+        "Role": "Found.Window",
+        "NoRetryAfterPartialOrUnknown": true,
+        "Hwnd": 11010412
+      },
+      "Kind": "KnownChildCancelAttemptArmed",
+      "ElapsedMs": 56044,
+      "Utc": "2026-10-29T22:36:07.1557094Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\14-Cancel",
+        "DriverExit": 0,
+        "Hwnd": 11010412,
+        "Root": "Found.Window"
+      },
+      "Kind": "Cancel",
+      "ElapsedMs": 58194,
+      "Utc": "2026-10-29T22:36:09.3058034Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\15-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 63905,
+      "Utc": "2026-10-29T22:36:15.0162001Z"
+    },
+    {
+      "Facts": {
+        "Child": 11010412
+      },
+      "Kind": "SearchEntryObservedAndCancelled",
+      "ElapsedMs": 63906,
+      "Utc": "2026-10-29T22:36:15.0175284Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\16-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 69617,
+      "Utc": "2026-10-29T22:36:20.7288815Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\17-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 75449,
+      "Utc": "2026-10-29T22:36:26.5603448Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\18-OpenDocumentMenu",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenDocumentMenu",
+      "ElapsedMs": 81204,
+      "Utc": "2026-10-29T22:36:32.3159588Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\19-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 87731,
+      "Utc": "2026-10-29T22:36:38.8419943Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\20-OpenDisk",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenDisk",
+      "ElapsedMs": 94236,
+      "Utc": "2026-10-29T22:36:45.3470767Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\21-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 28901876,
+        "Root": "ArchiveOutput.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 96736,
+      "Utc": "2026-10-29T22:36:47.847881Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\22-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 28901876,
+        "Root": "ArchiveOutput.Window"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 99135,
+      "Utc": "2026-10-29T22:36:50.2468119Z"
+    },
+    {
+      "Facts": {
+        "Role": "ArchiveOutput.Window",
+        "NoRetryAfterPartialOrUnknown": true,
+        "Hwnd": 28901876
+      },
+      "Kind": "KnownChildCancelAttemptArmed",
+      "ElapsedMs": 99137,
+      "Utc": "2026-10-29T22:36:50.2481651Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\23-Cancel",
+        "DriverExit": 0,
+        "Hwnd": 28901876,
+        "Root": "ArchiveOutput.Window"
+      },
+      "Kind": "Cancel",
+      "ElapsedMs": 101348,
+      "Utc": "2026-10-29T22:36:52.4593209Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\24-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 107823,
+      "Utc": "2026-10-29T22:36:58.9344256Z"
+    },
+    {
+      "Facts": {
+        "Source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\a66-native-source.tif",
+        "Child": 28901876
+      },
+      "Kind": "LocalDiskEntryObservedAndCancelled",
+      "ElapsedMs": 107824,
+      "Utc": "2026-10-29T22:36:58.9359031Z"
+    },
+    {
+      "Facts": {
+        "Sql0NotClaimed": true,
+        "OwnMarkedStandActor4Archive1": true,
+        "DocumentSaveAcceptForbidden": true,
+        "PreliminaryDiscoveryMayHaveEffects": true
+      },
+      "Kind": "ArchiveDiscoveryBoundary",
+      "ElapsedMs": 107834,
+      "Utc": "2026-10-29T22:36:58.945015Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\25-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 114221,
+      "Utc": "2026-10-29T22:37:05.3321905Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\26-OpenDocumentMenu",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenDocumentMenu",
+      "ElapsedMs": 120542,
+      "Utc": "2026-10-29T22:37:11.6530185Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\27-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 127728,
+      "Utc": "2026-10-29T22:37:18.8391331Z"
+    },
+    {
+      "Facts": {
+        "Error": "Exact fresh observed selector missing/ambiguous: Menu.Save",
+        "RemainingMs": 52250
+      },
+      "Kind": "WorkflowStoppedNoRetry",
+      "ElapsedMs": 127750,
+      "Utc": "2026-10-29T22:37:18.8616513Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\29-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 134989,
+      "Utc": "2026-10-29T22:37:26.1000068Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\30-OpenDocumentMenu",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "OpenDocumentMenu",
+      "ElapsedMs": 142199,
+      "Utc": "2026-10-29T22:37:33.310363Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\31-Inspect",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Inspect",
+      "ElapsedMs": 149600,
+      "Utc": "2026-10-29T22:37:40.7119478Z"
+    },
+    {
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\32-Exit",
+        "DriverExit": 0,
+        "Hwnd": 24118016,
+        "Root": "DocView.MainWindow"
+      },
+      "Kind": "Exit",
+      "ElapsedMs": 156911,
+      "Utc": "2026-10-29T22:37:48.0223287Z"
+    },
+    {
+      "Facts": {
+        "Main": 24118016
+      },
+      "Kind": "OrdinaryMenuExitDispatched",
+      "ElapsedMs": 156913,
+      "Utc": "2026-10-29T22:37:48.0243716Z"
+    }
+  ],
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 16312,
+    "RootProcessStartedUtc": "2026-10-29T22:35:12.3771294Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle\\DocView.exe",
+    "FixtureSha256": "5ABFE8165F5ED493D17FF605CF8AEDFE71F8B2447326C53C6FEE0C61709AEE6C",
+    "Arguments": [
+      "--full-page-cache",
+      "false",
+      "--log-directory",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\logs",
+      "--log-level",
+      "Information",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\a66-native-source.tif"
+    ],
+    "TargetKind": "NativeMain",
+    "NativeValidation": {
+      "PreflightFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\preflight.json",
+      "PreflightSha256": "F4ECE1D8A9F989C8DF3061DAD68D50B13435F3EA9215CF02BBE6A9174E22BAC4",
+      "BundleManifestFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+      "BundleManifestSha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+      "BundleRoot": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+      "ProfileBackupFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\profile-backup\\backup.json",
+      "ProfileBackupSha256": "A2B3B2F07B6F2BB5703B4A25462F309CF9FEE81D6C604EF68B8A7F7228FECA74",
+      "UserSid": "S-1-5-21-3771566008-2195342133-474061919-1001",
+      "SessionId": 2,
+      "EwsConfigured": false,
+      "IpcRoute": "DocView.Launch.v2.71F40DC0685201809F8DDEC3AA9D4A531625892881CD2C2C58FE043E10187BD5",
+      "ProofKind": "Root attestation plus local file/process/pipe checks; not independent SQL/rights proof",
+      "ElectionRace": "Pre-create and pre-resume absence checks cannot reserve the product route; require an exclusive quiet session and actual own-PID Main UI binding. Never follow another owner."
+    },
+    "PrimaryUiBinding": {
+      "Valid": true,
+      "Issue": "ToolObservedOwnPidMainRequiresReview"
+    },
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 15,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      1600,
+      4712,
+      8316,
+      9540,
+      10392,
+      11692,
+      12484,
+      13568,
+      16096,
+      16204,
+      16312
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 1225,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 1356,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 3690,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            1600,
+            4712
+          ],
+          "ActiveChildrenPids": [
+            1600,
+            4712
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 3913,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4134,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            16204,
+            13568
+          ],
+          "ActiveChildrenPids": [
+            16204,
+            13568
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4245,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4356,
+        "Job": {
+          "TotalProcesses": 7,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 94299,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 5,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484,
+            8316,
+            9540
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484,
+            8316,
+            9540
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 94521,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 94633,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 5,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484,
+            10392,
+            16096
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484,
+            10392,
+            16096
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 94745,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 101300,
+        "Job": {
+          "TotalProcesses": 13,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 156953,
+        "Job": {
+          "TotalProcesses": 15,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312,
+            11692,
+            12484
+          ],
+          "ActiveChildrenPids": [
+            11692,
+            12484
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 157064,
+        "Job": {
+          "TotalProcesses": 15,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            16312
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 157191,
+        "Job": {
+          "TotalProcesses": 15,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 157191,
+        "Job": {
+          "TotalProcesses": 15,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 157198,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-29T22:37:48.3656833Z"
+  },
+  "ProfileReadonly": {
+    "RestorePerformed": false,
+    "Files": [
+      {
+        "BytesUnchanged": false,
+        "BeforeExists": true,
+        "AfterSha256": "E0258BFFCEECB309885C118DAE64F1D85AC2D03FEA73E096FBB681191451B562",
+        "RelativePath": "display-profiles.json",
+        "AfterExists": true,
+        "BeforeSha256": "F246BBA88946A46710F15E56389770BBFB2165EC4DFAA301DD72FC40454FB57F"
+      },
+      {
+        "BytesUnchanged": true,
+        "BeforeExists": false,
+        "AfterSha256": null,
+        "RelativePath": "ExternalDisplay/external-columns-1.json",
+        "AfterExists": false,
+        "BeforeSha256": null
+      },
+      {
+        "BytesUnchanged": true,
+        "BeforeExists": false,
+        "AfterSha256": null,
+        "RelativePath": "ExternalDisplay/external-columns-2.json",
+        "AfterExists": false,
+        "BeforeSha256": null
+      },
+      {
+        "BytesUnchanged": true,
+        "BeforeExists": false,
+        "AfterSha256": null,
+        "RelativePath": "ExternalDisplay/external-columns-4.json",
+        "AfterExists": false,
+        "BeforeSha256": null
+      },
+      {
+        "BytesUnchanged": true,
+        "BeforeExists": false,
+        "AfterSha256": null,
+        "RelativePath": "ExternalDisplay/external-columns-5.json",
+        "AfterExists": false,
+        "BeforeSha256": null
+      }
+    ],
+    "Scope": "Readonly exact five-file byte comparison only; not an ownership attribution, seal, or restore",
+    "AllBytesUnchanged": false,
+    "SealAfterPerformed": false,
+    "OwnedChangesOnlyConfirmed": "NOT_ATTESTED_ROOT_REVIEW_REQUIRED"
+  },
+  "ProfileReviewedSemanticDiff": [
+    {
+      "After": 179,
+      "Before": 179.20000000000002,
+      "Path": "$.Layout.Window.Left"
+    },
+    {
+      "After": 179,
+      "Before": 179.20000000000002,
+      "Path": "$.Layout.Window.Top"
+    },
+    {
+      "After": 530,
+      "Before": 530.4,
+      "Path": "$.Layout.Window.Height"
+    },
+    {
+      "After": true,
+      "Before": false,
+      "Path": "$.Layout.Window.Maximized"
+    }
+  ],
+  "ProfileRestored": false,
+  "ArchiveSaveDispatched": false,
+  "FullA66Complete": false,
+  "A65Replayed": false
+}

@@ -1,0 +1,49 @@
+{
+  "OriginalRestoreByteCopy": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\profile-restoration-root-23043050568e47838e5fa228a747e94c\\original-restore-bytes.bin",
+  "Status": "GUARDED_CONDITIONAL_SINGLE_FILE_RESTORE_COMPLETED_REQUIRES_ROOT_REVIEW",
+  "UserSid": "S-1-5-21-3771566008-2195342133-474061919-1001",
+  "OriginalTimestampsRestored": false,
+  "OtherFourFilesRemainAbsent": true,
+  "OriginalBackupFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89\\profile-backup\\baseline-0.bin",
+  "RestoredSha256": "F246BBA88946A46710F15E56389770BBFB2165EC4DFAA301DD72FC40454FB57F",
+  "NamespaceGapCrashRisk": true,
+  "ExpiredSealAfterNotUsedOrRetimestamped": true,
+  "SchemaVersion": 1,
+  "SessionId": 2,
+  "AtomicFilesystemCas": false,
+  "CurrentByteCopy": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\profile-restoration-root-23043050568e47838e5fa228a747e94c\\reviewed-current-byte-copy.bin",
+  "PreservedCurrentIdentity": {
+    "FinalPath": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\profile-restoration-root-23043050568e47838e5fa228a747e94c\\preserved-current-display-profiles.bin",
+    "Length": 1237,
+    "LastWriteUtcTicks": 639289102679934490,
+    "VolumeSerial": 509260897,
+    "FileId": "000100000007436E",
+    "LinkCount": 1,
+    "Reparse": false,
+    "Directory": false
+  },
+  "Target": "C:\\Users\\devadmin\\AppData\\Local\\DocView\\display-profiles.json",
+  "NoOverwriteForceRetryOrOtherProfileMutation": true,
+  "Before": {
+    "FinalPath": "C:\\Users\\devadmin\\AppData\\Local\\DocView\\display-profiles.json",
+    "Length": 1237,
+    "LastWriteUtcTicks": 639289102679934490,
+    "VolumeSerial": 509260897,
+    "FileId": "000100000007436E",
+    "LinkCount": 1,
+    "Reparse": false,
+    "Directory": false
+  },
+  "PreservedCurrent": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\profile-restoration-root-23043050568e47838e5fa228a747e94c\\preserved-current-display-profiles.bin",
+  "After": {
+    "FinalPath": "C:\\Users\\devadmin\\AppData\\Local\\DocView\\display-profiles.json",
+    "Length": 1270,
+    "LastWriteUtcTicks": 639289116304561028,
+    "VolumeSerial": 509260897,
+    "FileId": "00010000000743A8",
+    "LinkCount": 1,
+    "Reparse": false,
+    "Directory": false
+  },
+  "CaseRoot": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-provider-fixed30-1e0aa38b1be0479daab5b16ddcabfc89"
+}

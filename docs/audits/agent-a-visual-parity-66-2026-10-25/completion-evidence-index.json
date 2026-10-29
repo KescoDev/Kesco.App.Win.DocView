@@ -1,6 +1,6 @@
 {
   "Scope": "Accessible sanitized excerpts; original raw receipts retained outside Git. No secret, user-document bytes or PNG resampling. Missing old per-case driver pins explicitly NOT_CAPTURED; no reconstructed hash claims.",
-  "AsOf": "2026-10-30T01:06:17.9245266+03:00",
+  "AsOf": "2026-10-30T02:01:20.9694157+03:00",
   "SchemaVersion": 1,
   "FullA66Complete": false,
   "Cases": [
@@ -6612,6 +6612,22 @@
       ],
       "Status": "PASS_SCOPED_CURRENT_DEFAULT_NATIVE_FRAME",
       "FixtureBinarySha256": "1E2A349340307E7DFDAB47A47D40216B8D0C8007462E1E67E665FFE11EFC3943"
+    },
+    {
+      "CaseId": "ordinary-main-current-search-disk-cancel",
+      "Status": "PASS_SCOPED_ENTRIES_CANCEL_NATURAL_EXIT",
+      "ProductBinarySha256": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01",
+      "DriverBinarySha256": "1FD48621E30F886C02B5F06D8E1D5A5507154F0674A2ACEAF2B3D5D97AB06139",
+      "Artifact": "completion-evidence/Main-search-disk-cancel-only-current.json",
+      "Residual": "Save entry not dispatched in this case (duplicate selector); original profile bytes subsequently restored, see restoration artifact; full legacy100/150 parity OPEN",
+      "SourceCommit": "7df347e1"
+    },
+    {
+      "CaseId": "ordinary-main-profile-restoration",
+      "Status": "RESTORED_ORIGINAL_BYTES",
+      "Artifact": "completion-evidence/Main-profile-restoration.json",
+      "Residual": "Nonatomic guarded single-file recovery with preservation; original timestamps not restored",
+      "Sha256": "B654FDCCDE97C4CC9F5C25F2447A3B06E8505CA88BEAAEC0D4E009D7F01E3B5B"
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

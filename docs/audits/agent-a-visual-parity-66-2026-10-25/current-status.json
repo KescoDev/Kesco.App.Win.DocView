@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T00:22:21.0904620+03:00",
+  "asOf": "2026-10-30T02:01:21.0060530+03:00",
   "task": "A66",
-  "status": "ACTIVE_R66_F01_F02_F03_FULL_ACCEPTANCE_OPEN",
+  "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
   "sourceReferences": {
     "instructionsHead": "d91da85d",
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
     "committedProduct": "7df347e1",
-    "workingTree": "Final A66 verification active. F01 intermediate/empty/missing-source/splitter/switch/zoom cases collected; additional history-dependency reproduced and fixed, same522x329 both paths viewport120. F02 popup identified as normal thumbnail tooltip; owner-close naturally drained. Accessible compact evidence index under construction; toolbar keyboard/actual zoom dropdown and full pilot comparisons remain.",
+    "workingTree": "A66 active. F01 current layout/history/splitters/keyboard/dropdown/page1000 and F02 tooltip/owner-close scoped evidence retained. Ordinary Main Search and own TIFF Disk entries cancelled with natural Exit0/job0. Save-only scoped selector follow-up and profile restoration pending; genuine legacy100/physical150/full matrix remain open. Save-only follow-up failed before dispatch (empty News binder and early driver timeout), forced own cleanup/job0; no identical retry. Original profile bytes restored exactly F246 with both versions retained. Legacy100 capture preparation continues.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
@@ -47,7 +47,7 @@
     },
     "C04": {
       "status": "SOURCE_HEADLESS_AND_SOFTWARE_FIXTURE_NUMERAL1_PASS_FULL_DPI_MATRIX_OPEN",
-      "observation": "F01 source7df347e1 includes shared loaded/placeholder height budget and prior-scrollbar-independent capacity. Actual failing173/174/188/200 widths fixed, both splitters and preferences/switch/hide/tabs verified scoped; same522x329 direct/return nowviewport120. Native default plain source renders. Toolbar popup keyboard/dropdown final checks, 100/150 full pilot comparisons and ordinaryMain OPEN.",
+      "observation": "F01 source7df347e1 layout, actual toolbar keyboard/dropdown Enter100, narrow page1000 and selected native frame verified scoped. Ordinary Main Search/Disk cancel-only entries and natural Exit0/job0 observed. Save entry not dispatched due duplicate Menu.Save; reviewed scoped MenuItem fix built, follow-up pending. Genuine legacy comparisons and physical150 remain open.",
       "required": "1/119/1000 at100/150, ordinary/minimum/wide, Enter and toolbar overflow",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
       "headlessPhysicalDpiAcceptance": false,
@@ -57,6 +57,12 @@
       "status": "SUMMARY_AND_MATRIX_REFRESHED",
       "currentPointer": "current-status.json",
       "historicalSummary": "progress-2026-10-26.json"
+    },
+    "F01": {
+      "Actual": "Intermediate/placeholder/splitters/preferences/switch/tabs/history/keyboard/dropdown Enter100/narrowPage1000 verified. Full physical150/genuinelegacy comparisons not inferred.",
+      "Evidence": "completion-evidence-index.json",
+      "Status": "PASS_SCOPED_LIVE_CURRENT_LAYOUT_AND_KEYBOARD",
+      "ProductSourceCommit": "7df347e1"
     }
   },
   "regressionEvidence": {
@@ -396,12 +402,11 @@
     }
   ],
   "remainingAcceptance": [
-    "Finish exact native toolbar-overflow keyboard/zoom dropdown and current F01 final pinned coverage; normal source tooltips must be classified, not ignored by class.",
-    "Complete accessible F03 evidence/index/coverage reconciliation and final completion-report; historical missing driver pins remain explicitly labeled.",
-    "Current100/150 three-pilot genuine legacy/new comparisons with geometry/pixel verdict and remaining supported states/sizes.",
-    "OrdinaryMain fresh nativebundle/preflight/owned profile/run/Exit: public startup selection audit excludes automatic document preview, runtime still required.",
-    "Physical150: Windows scale100 remains; fresh standardSettings frame/native/UIA route lacks actualDisplay controls and guarded caption point; no scale selection. Manual150 step requested.",
-    "Authorized genuine legacyEmail/EWS and webPersonDialog runtime profile/endpoint needed; requested without secrets."
+    "Finish ordinaryMain entry/normalExit with freshNativebundle/stand/profile ownership; latest case becameUI-ready but foreignSettingscoveredHeader and180sjob timedout withoutinput, profilesunchanged. Changed one-shot standardwindowmanagement workflow being prepared, no identicalretry.",
+    "Complete current100/150 three-pilot genuinelegacy/new state/size geometry/pixel verdict and remaining normalMain modes.",
+    "Finalize unified completion-report/index/matrix/feature summary with exactpins and external conditions.",
+    "RealWindows150 stillnotselected; guardedSettingsUI activation checked, manualstep requested.",
+    "Authorized genuinelegacyEmail/EWS andwebPersonDialog runtimeprofile needed; requested withoutsecrets."
   ],
   "dpiEvidence": {
     "latestObservedTargetWindowDpi": 96,

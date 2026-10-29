@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using FlaUI.Core.AutomationElements;
 using FlaUI.UIA3;
@@ -20,6 +21,7 @@ internal static class Program
     private static AutomationElement root = null!, main = null!;
     private static Rectangle initialBounds;
     private static string output = "";
+    private static int dialogObservation;
     private static IntPtr Hwnd => new(request.WindowHandle);
 
     [STAThread]
@@ -58,9 +60,10 @@ internal static class Program
                 if (Hwnd != new IntPtr(request.MainWindowHandle) && !OwnedByMain(Hwnd)) throw new InvalidOperationException("Exact native child must be owned by this Main.");
                 root = automation.FromHandle(Hwnd);
                 if (root.AutomationId != request.ExpectedRootAutomationId || root.Properties.ProcessId.Value != pid) throw new InvalidOperationException("Exact known owned UI root mismatch.");
-                bool activate = request.Command == "ActivateOwned";
-                initialBounds = activate ? ObserveForCaptionActivation() : Observe();
-                if (activate)
+                bool activate = request.Command == "ActivateOwned", maximize = request.Command == "MaximizeOwnedMain";
+                initialBounds = maximize ? ObserveOwnedMainManagement() : activate ? ObserveForCaptionActivation() : Observe();
+                if (maximize) MaximizeOwnedMain();
+                else if (activate)
                 {
                     Write("before-activation.json", new { Pid = pid, request.WindowHandle, Root = Fact(root), WindowBoundsPx = initialBounds, ForegroundHwnd = GetForegroundWindow().ToInt64(), ForeignFocusNotInspected = true, ObservedUtc = DateTime.UtcNow });
                     void ValidateOwnedCaptionRoot()
@@ -120,7 +123,7 @@ internal static class Program
                         NextStep = "Root obtains fresh owned HWND/UIA snapshot before another operation; dispatch is not behavioral PASS." });
                 }
                 }
-                Write("result.json", new { SchemaVersion = 1, Status = request.Command is "Inspect" or "ActivateOwned" ? "OBSERVED_REQUIRES_REVIEW" : "PUBLIC_UI_DISPATCHED_REQUIRES_FRESH_INSPECTION",
+                Write("result.json", new { SchemaVersion = 1, Status = maximize ? "OWNED_MAIN_WINDOW_STATE_REQUIRES_FRESH_INSPECTION" : request.Command is "Inspect" or "ActivateOwned" ? "OBSERVED_REQUIRES_REVIEW" : "PUBLIC_UI_DISPATCHED_REQUIRES_FRESH_INSPECTION",
                     request.Command, Pid = pid, request.MainWindowHandle, request.WindowHandle, request.ExpectedRootAutomationId, Events, ElapsedMs = Clock.ElapsedMilliseconds });
             }
             return 0;
@@ -147,13 +150,29 @@ internal static class Program
     }
     private static bool OwnedByMain(IntPtr hwnd)
     {
-        for (int i = 0; i < 16 && hwnd != IntPtr.Zero; i++, hwnd = GetWindow(hwnd, 4)) if (hwnd == new IntPtr(request.MainWindowHandle)) return true;
+        for (int i = 0; i < 16 && hwnd != IntPtr.Zero; i++, hwnd = GetWindow(hwnd, 4))
+        {
+            RequireNativePid(hwnd); // Every native Owner hop, including Main, must remain in the created process.
+            if (hwnd == new IntPtr(request.MainWindowHandle)) return true;
+        }
         return false;
+    }
+    private static void RevalidateKnownRootOwnership()
+    {
+        var mainHandle = new IntPtr(request.MainWindowHandle);
+        RequireNativePid(mainHandle); RequireNativePid(Hwnd);
+        var liveMain = automation.FromHandle(mainHandle);
+        var liveRoot = automation.FromHandle(Hwnd);
+        if (liveMain.AutomationId != "DocView.MainWindow" || liveMain.Properties.ProcessId.Value != process.Id
+            || liveRoot.AutomationId != request.ExpectedRootAutomationId || liveRoot.Properties.ProcessId.Value != process.Id
+            || (Hwnd == mainHandle) != (request.ExpectedRootAutomationId == "DocView.MainWindow")
+            || Hwnd != mainHandle && !OwnedByMain(Hwnd))
+            throw new InvalidOperationException("Live known Main/root identity and entirely same-created-PID native Owner chain required.");
     }
     private static Rectangle Observe()
     {
         if (Clock.Elapsed > TimeSpan.FromSeconds(22)) throw new TimeoutException("Internal driver budget exhausted.");
-        RequireNativePid(Hwnd); RequireNativePid(new IntPtr(request.MainWindowHandle));
+        RevalidateKnownRootOwnership();
         if (process.HasExited || process.StartTime.ToUniversalTime() != owner.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime()
             || (GetForegroundWindow() != Hwnd && !NewsBehindExactOwnMain()) || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _)
             || !GetWindowRect(Hwnd, out var r) || r.Right <= r.Left || r.Bottom <= r.Top) throw new InvalidOperationException("Owned enabled foreground/desktop/identity unavailable; no auth/security bypass.");
@@ -180,7 +199,7 @@ internal static class Program
     private static Rectangle ObserveForCaptionActivation()
     {
         if (request.Command != "ActivateOwned" || Clock.Elapsed > TimeSpan.FromSeconds(22)) throw new InvalidOperationException("Foreground exception belongs only to bounded created-PID caption activation.");
-        RequireNativePid(Hwnd); RequireNativePid(new IntPtr(request.MainWindowHandle));
+        RevalidateKnownRootOwnership();
         if (process.HasExited || process.StartTime.ToUniversalTime() != owner.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime()
             || !process.MainModule!.FileName.Equals(owner.GetProperty("Executable").GetString(), StringComparison.OrdinalIgnoreCase)
             || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _) || !GetWindowRect(Hwnd, out var r) || r.Right <= r.Left || r.Bottom <= r.Top)
@@ -196,10 +215,158 @@ internal static class Program
         if (newsBehindMain && focus is not null && focus.Properties.ProcessId.Value != process.Id) throw new InvalidOperationException("Foreign PID focus cannot use the own-Main News exception.");
         bool newsMainFocus = newsBehindMain && focus is not null && focus.Properties.ProcessId.Value == process.Id && Within(focus, main);
         if (focus is not null && !Within(focus, root) && !newsMainFocus) throw new InvalidOperationException("Focus outside exact known root.");
-        if (root.FindAllDescendants().Any(e => !e.IsOffscreen && (e.ClassName.Contains("ContentDialog", StringComparison.OrdinalIgnoreCase) || e.ClassName is "#32770" or "TaskDialog")))
-            throw new InvalidOperationException("Unexpected modal/auth/security/picker UI; no interaction.");
-        if (newsBehindMain && main.FindAllDescendants().Any(e => !e.IsOffscreen && (e.ClassName.Contains("ContentDialog", StringComparison.OrdinalIgnoreCase) || e.ClassName is "#32770" or "TaskDialog")))
-            throw new InvalidOperationException("Unexpected modal/auth/security/picker in own Main prevents News closure.");
+        RequireNoDialogSurface(root, phase + ":Target");
+        if (newsBehindMain) RequireNoDialogSurface(main, phase + ":OwnMainBehindNews");
+    }
+    private static void RequireNoDialogSurface(AutomationElement scope, string phase)
+    {
+        var nodes = scope.FindAllDescendants();
+        if (nodes.Length > 2000) throw new InvalidOperationException("Dialog guard node budget exceeded.");
+        var unavailable = new List<object>(); string? blocked = null;
+        foreach (var element in nodes)
+        {
+            string? role = null, className = null; bool? offscreen = null; bool classSupported = true;
+            try { role = element.ControlType.ToString(); } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { }
+            try { offscreen = element.IsOffscreen; } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { }
+            try { className = element.ClassName; } catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { classSupported = false; }
+            bool relevant = role is null or "Unknown" or "Window" or "Pane" or "Custom";
+            bool forbiddenClass = className is not null && (className.Contains("ContentDialog", StringComparison.OrdinalIgnoreCase) || className is "#32770" or "TaskDialog");
+            if (!classSupported || string.IsNullOrEmpty(className) && relevant || role is null || offscreen is null)
+            {
+                unavailable.Add(new { Role = role, ClassName = className, ClassNameSupported = classSupported, Offscreen = offscreen, DialogRelevantRole = relevant,
+                    AutomationId = Metadata(() => element.AutomationId), Name = Metadata(() => element.Name), NativeWindowHandle = Metadata(() => element.Properties.NativeWindowHandle.Value.ToString()),
+                    Decision = forbiddenClass && offscreen != true ? "FAIL_CLOSED_KNOWN_DIALOG_CLASS" : relevant ? "FAIL_CLOSED_RELEVANT_ROLE" : "EXCLUDED_ORDINARY_NON_DIALOG_ROLE_ONLY", ReadOnly = true });
+                if (relevant) blocked ??= "Relevant Window/Pane/Custom or unknown role has unsupported dialog-classification metadata.";
+            }
+            if (forbiddenClass && offscreen != true) blocked ??= "Visible or visibility-unknown modal/auth/security/picker class observed.";
+        }
+        var facts = new { Action = "ReadOnlyDialogGuardObservation", Phase = phase, NodesInspected = nodes.Length, UnsupportedNodes = unavailable.ToArray(),
+            BlockedReason = blocked, NoInputOrWindowStateDispatchInThisGuard = true, ObservedUtc = DateTime.UtcNow };
+        Events.Add(facts); Write($"dialog-guard-{++dialogObservation:D2}.json", facts);
+        if (blocked is not null) throw new InvalidOperationException(blocked);
+        static object Metadata(Func<string> read)
+        {
+            try { return new { Available = true, Value = (string?)read() }; }
+            catch (FlaUI.Core.Exceptions.PropertyNotSupportedException) { return new { Available = false, Value = (string?)null }; }
+        }
+    }
+    private static Rectangle ObserveOwnedMainManagement()
+    {
+        if (request.Command != "MaximizeOwnedMain" || !request.RootOwnedMainWindowManagementAuthorized
+            || request.ExpectedRootAutomationId != "DocView.MainWindow" || Hwnd != new IntPtr(request.MainWindowHandle))
+            throw new InvalidOperationException("Explicit root-owned Main standard-window-management authority required; no generic foreground exception.");
+        if (Clock.Elapsed > TimeSpan.FromSeconds(22)) throw new TimeoutException("Owned Main management budget exhausted.");
+        RevalidateKnownRootOwnership(); RequireNoOtherMain(); RequireManagementDesktop();
+        if (process.HasExited || process.StartTime.ToUniversalTime() != owner.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime()
+            || !process.MainModule!.FileName.Equals(owner.GetProperty("Executable").GetString(), StringComparison.OrdinalIgnoreCase)
+            || !IsWindowVisible(Hwnd) || !IsWindowEnabled(Hwnd) || !GetCursorPos(out _) || !GetWindowRect(Hwnd, out var bounds)
+            || bounds.Right <= bounds.Left || bounds.Bottom <= bounds.Top || !root.IsEnabled || !root.Patterns.Window.IsSupported || root.Patterns.Window.Pattern.IsModal.Value)
+            throw new InvalidOperationException("Actual visible enabled nonmodal created-PID Main required for standard window management.");
+        IntPtr popup = GetLastActivePopup(Hwnd);
+        if (popup == IntPtr.Zero) throw new InvalidOperationException("Actual last-active-popup state unavailable.");
+        if (popup != Hwnd)
+        {
+            RequireNativePid(popup);
+            if (!OwnedByMain(popup) || !IsWindowVisible(popup) || !IsWindowEnabled(popup) || GetLastActivePopup(popup) != popup)
+                throw new InvalidOperationException("Unknown/disabled/nested active popup blocks Main window management.");
+            var news = automation.FromHandle(popup);
+            if (news.AutomationId != "Settings.News.Window" || news.Properties.ProcessId.Value != process.Id
+                || !news.Patterns.Window.IsSupported || news.Patterns.Window.Pattern.IsModal.Value || !news.IsEnabled)
+                throw new InvalidOperationException("Only the actual known nonmodal owned News may coexist with Main management.");
+        }
+        RequireNoDialogSurface(root, "OwnedMainManagement:BeforeAnyStateDispatch");
+        return Rectangle.FromLTRB(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+    }
+    private static void RequireManagementDesktop()
+    {
+        IntPtr input = OpenInputDesktop(0, false, 1);
+        if (input == IntPtr.Zero) throw new InvalidOperationException("Default input desktop unavailable.");
+        try
+        {
+            if (Name(input) != "Default" || Name(GetThreadDesktop(GetCurrentThreadId())) != "Default" || Name(GetProcessWindowStation()) != "WinSta0")
+                throw new InvalidOperationException("Only current Default/WinSta0 is permitted; no desktop/session/security switch.");
+        }
+        finally { CloseDesktop(input); }
+        static string Name(IntPtr handle)
+        {
+            var value = new StringBuilder(256);
+            if (handle == IntPtr.Zero || !GetUserObjectInformationW(handle, 2, value, value.Capacity * 2, out _)) throw new InvalidOperationException("Desktop/station name unavailable.");
+            return value.ToString();
+        }
+    }
+    private static void ValidateManagementRoleProof()
+    {
+        string file = NativeMainPolicy.QaPath(request.RoleProofFile ?? ""); NativeMainPolicy.RequireHash(file, request.RoleProofSha256);
+        var proof = NativeMainPolicy.Read<JsonElement>(file);
+        DateTime observed = proof.GetProperty("ObservedUtc").GetDateTime().ToUniversalTime();
+        if (observed > DateTime.UtcNow.AddSeconds(5) || DateTime.UtcNow - observed > TimeSpan.FromMinutes(2)
+            || proof.GetProperty("Purpose").GetString() != "A66_NATIVE_MAIN_READONLY_ROLE_HEADER_BINDER_NOT_PRIMARY_ACCEPTANCE"
+            || proof.GetProperty("Pid").GetInt32() != process.Id || proof.GetProperty("MainWindowHandle").GetInt64() != request.MainWindowHandle
+            || proof.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime() != process.StartTime.ToUniversalTime()
+            || !Path.GetFullPath(proof.GetProperty("OwnerFile").GetString()!).Equals(Path.GetFullPath(request.OwnerFile), StringComparison.OrdinalIgnoreCase)
+            || proof.GetProperty("OwnerSha256").GetString() != request.OwnerSha256
+            || proof.GetProperty("BundleManifestSha256").GetString() != validation.BundleManifestSha256)
+            throw new InvalidOperationException("Fresh exact owner/job/PID/start/Main/bundle readonly role proof required.");
+        var nodes = proof.TryGetProperty("Nodes", out var accepted) ? accepted : proof.GetProperty("ActualNodes");
+        var roles = nodes.EnumerateArray().Where(e => e.GetProperty("Role").GetString() == "MainRoot").ToArray();
+        if (roles.Length != 1 || roles[0].GetProperty("Pid").GetInt32() != process.Id || roles[0].GetProperty("AutomationId").GetString() != "DocView.MainWindow"
+            || roles[0].GetProperty("ControlType").GetString() != "Window" || !roles[0].GetProperty("Enabled").GetBoolean()
+            || roles[0].GetProperty("RuntimeId").GetString() != RuntimeIdKey(root))
+            throw new InvalidOperationException("Actual current Main source role/RuntimeId must match readonly proof; a splash/title guess is insufficient.");
+        // A physically covered menu header is allowed only for this standard OS
+        // window-state operation. It never authorizes a client/header/leaf click.
+    }
+    private static object ManagementFacts(Rectangle bounds)
+    {
+        var placement = new WINDOWPLACEMENT { Length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>() };
+        if (!GetWindowPlacement(Hwnd, ref placement)) throw new InvalidOperationException("Actual Main placement unavailable.");
+        IntPtr foreground = GetForegroundWindow(); GetWindowThreadProcessId(foreground, out uint foregroundPid);
+        return new { Pid = process.Id, request.MainWindowHandle, ProcessStartedUtc = process.StartTime.ToUniversalTime(), Root = Fact(root), RuntimeId = RuntimeIdKey(root),
+            BoundsPx = bounds, NativeMaximized = IsZoomed(Hwnd), VisualState = root.Patterns.Window.Pattern.WindowVisualState.Value.ToString(),
+            Placement = new { placement.Flags, placement.ShowCmd, MinX = placement.Min.X, MinY = placement.Min.Y, MaxX = placement.Max.X, MaxY = placement.Max.Y,
+                NormalLeft = placement.Normal.Left, NormalTop = placement.Normal.Top, NormalRight = placement.Normal.Right, NormalBottom = placement.Normal.Bottom },
+            ForegroundHwnd = foreground.ToInt64(), ForegroundPid = foregroundPid, ForegroundIsMain = foreground == Hwnd, ObservedUtc = DateTime.UtcNow };
+    }
+    private static bool MainMaximized()
+    {
+        var placement = new WINDOWPLACEMENT { Length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>() };
+        if (!GetWindowPlacement(Hwnd, ref placement)) throw new InvalidOperationException("Actual Main placement unavailable.");
+        return IsZoomed(Hwnd) && placement.ShowCmd == 3 && root.Patterns.Window.Pattern.WindowVisualState.Value.ToString() == "Maximized";
+    }
+    private static void MaximizeOwnedMain()
+    {
+        bool attempted = false, returned = false;
+        try
+        {
+            ValidateManagementRoleProof(); RequireClearInput("BeforeOwnedMainManagement");
+            var beforeBounds = ObserveOwnedMainManagement(); Write("before-window-management.json", ManagementFacts(beforeBounds));
+            var pattern = root.Patterns.Window.Pattern;
+            string state = pattern.WindowVisualState.Value.ToString();
+            if (state == "Maximized" && MainMaximized())
+            {
+                Write("after-window-management.json", new { Status = "ALREADY_MAXIMIZED_NO_CALL_REQUIRES_STRICT_MAIN_INSPECTION", DispatchCalls = 0, Facts = ManagementFacts(beforeBounds), NoActivationClaim = true });
+                return;
+            }
+            if (state != "Normal" || !pattern.CanMaximize.Value) throw new InvalidOperationException("Only actual Normal/CanMaximize Main may receive one maximize; minimized/unsupported state refused.");
+            ValidateManagementRoleProof();
+            if (ObserveOwnedMainManagement() != beforeBounds || pattern.WindowVisualState.Value.ToString() != "Normal") throw new InvalidOperationException("Main changed before one maximize dispatch.");
+            Write("window-management-attempt.json", new { Status = "ONE_MAXIMIZE_ARMED_OUTCOME_UNKNOWN_UNTIL_AFTER_FACTS", MaximumCalls = 1, request.MainWindowHandle, request.RoleProofFile, request.RoleProofSha256 });
+            RequireClearInput("ImmediatelyBeforeOwnedMainMaximize"); attempted = true;
+            pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized); returned = true;
+            var settle = Stopwatch.StartNew(); Rectangle afterBounds;
+            do { Thread.Sleep(60); afterBounds = ObserveOwnedMainManagement(); if (MainMaximized()) break; }
+            while (settle.Elapsed < TimeSpan.FromSeconds(2));
+            Write("after-window-management.json", new { Status = "AFTER_SINGLE_MAIN_MAXIMIZE_ATTEMPT_REQUIRES_STRICT_INSPECTION", Attempted = attempted, CallReturned = returned,
+                MaximumCalls = 1, Facts = ManagementFacts(afterBounds), NaturalForegroundMayChange = true, NoForcedForegroundPolicy = true, NoClientInputOrLeafAction = true, NoPrimaryBindingOrPng = true });
+            if (!MainMaximized()) throw new InvalidOperationException("One maximize not corroborated; no retry or coordinate correction.");
+            RequireClearInput("AfterOwnedMainMaximize");
+        }
+        catch
+        {
+            Write("window-management-partial.json", new { Status = "FAILED_OR_PARTIAL_WINDOW_STATE_MAY_HAVE_CHANGED", Attempted = attempted, CallReturned = returned,
+                MaximumCalls = 1, NoRetryRestoreClientInputOrForegroundBypass = true });
+            throw;
+        }
     }
     private static bool Within(AutomationElement e, AutomationElement ancestor)
     {
@@ -213,7 +380,7 @@ internal static class Program
             "OpenDocumentMenu" => ("Menu.Document", ["MenuItem"], true, false),
             "OpenSendMenu" => ("Menu.Send", ["MenuItem"], true, false),
             "OpenSearch" => ("Menu.Search", ["MenuItem"], false, false),
-            "OpenSave" => ("Menu.Save", ["MenuItem", "Button"], false, false),
+            "OpenSave" => ("Menu.Save", ["MenuItem"], false, false),
             "OpenDisk" => ("Menu.ArchiveImageOutput", ["MenuItem"], false, false),
             "OpenEmail" => ("Menu.Email", ["MenuItem", "Button"], false, false),
             "Exit" => ("Menu.Exit", ["MenuItem"], false, false),
@@ -233,7 +400,58 @@ internal static class Program
     private static AutomationElement ResolveObserved(string id, string[] types)
     {
         if (!types.Contains(request.ObservedControlType)) throw new InvalidOperationException("Observed type is outside source-fixed control set.");
+        if (request.Command == "OpenSave") return ResolveOpenSaveMenuItem();
         return ResolveObservedExact(id, request.ObservedControlType, request.ObservedName);
+    }
+    private sealed record DocumentMenuScope(string MainRuntimeId, string ArchiveMenuRuntimeId, string DocumentMenuRuntimeId, bool DocumentExpanded);
+    private static DocumentMenuScope? ObserveDocumentMenuScope(AutomationElement element)
+    {
+        if (root.AutomationId != "DocView.MainWindow" || element.Properties.AutomationId.ValueOrDefault != "Menu.Save" || element.ControlType.ToString() != "MenuItem") return null;
+        AutomationElement? document = null, menu = null;
+        var current = automation.TreeWalkerFactory.GetControlViewWalker().GetParent(element);
+        for (int depth = 0; current is not null && depth < 40; depth++, current = automation.TreeWalkerFactory.GetControlViewWalker().GetParent(current))
+        {
+            if (current.Properties.ProcessId.Value != process.Id) throw new InvalidOperationException("Foreign UIA ancestor cannot establish Document menu scope.");
+            if (current.Equals(root))
+            {
+                if (document is null || menu is null || !document.Patterns.ExpandCollapse.IsSupported) return null;
+                return new(RuntimeIdKey(root), RuntimeIdKey(menu), RuntimeIdKey(document), document.Patterns.ExpandCollapse.Pattern.ExpandCollapseState.Value.ToString() == "Expanded");
+            }
+            string id = current.Properties.AutomationId.ValueOrDefault;
+            if (id == "Menu.Document")
+            {
+                if (document is not null || menu is not null || current.ControlType.ToString() != "MenuItem") return null;
+                document = current;
+            }
+            if (id == "Archive.Menu")
+            {
+                if (document is null || menu is not null || current.ControlType.ToString() is not ("MenuBar" or "Menu")) return null;
+                menu = current;
+            }
+        }
+        return null;
+    }
+    private static AutomationElement ResolveOpenSaveMenuItem()
+    {
+        if (root.AutomationId != "DocView.MainWindow" || Hwnd != new IntPtr(request.MainWindowHandle) || request.ObservedControlType != "MenuItem")
+            throw new InvalidOperationException("OpenSave permits only the actual Main Document-submenu MenuItem, never the toolbar button.");
+        var observed = NativeMainPolicy.Read<JsonElement>(NativeMainPolicy.QaPath(request.ObservationFile!));
+        DateTime utc = observed.GetProperty("ObservedUtc").GetDateTime().ToUniversalTime();
+        if (observed.GetProperty("Pid").GetInt32() != process.Id || observed.GetProperty("WindowHandle").GetInt64() != request.WindowHandle
+            || observed.GetProperty("ProcessStartedUtc").GetDateTime().ToUniversalTime() != process.StartTime.ToUniversalTime()
+            || utc > DateTime.UtcNow.AddSeconds(5) || DateTime.UtcNow - utc > TimeSpan.FromMinutes(2)) throw new InvalidOperationException("Fresh exact owned Main observation required for OpenSave.");
+        var facts = observed.GetProperty("Nodes").EnumerateArray().Where(e => e.GetProperty("AutomationId").GetString() == "Menu.Save"
+            && e.GetProperty("ControlType").GetString() == "MenuItem" && e.GetProperty("Name").GetString() == request.ObservedName
+            && e.GetProperty("Enabled").GetBoolean() && !e.GetProperty("Offscreen").GetBoolean()
+            && e.TryGetProperty("DocumentMenuScope", out var scope) && scope.ValueKind == JsonValueKind.Object && scope.GetProperty("DocumentExpanded").GetBoolean()).ToArray();
+        if (facts.Length != 1) throw new InvalidOperationException("One observed enabled Save MenuItem under expanded Archive.Menu/Document menu required; no name/index fallback.");
+        var expectedScope = facts[0].GetProperty("DocumentMenuScope").Deserialize<DocumentMenuScope>(Json)!;
+        string runtimeId = facts[0].GetProperty("RuntimeId").GetString() ?? throw new InvalidOperationException("Observed actual Save RuntimeId missing.");
+        var matches = root.FindAllDescendants(cf => cf.ByAutomationId("Menu.Save")).Where(e => e.Properties.ProcessId.Value == process.Id
+            && e.ControlType.ToString() == "MenuItem" && e.Name == request.ObservedName && e.IsEnabled && !e.IsOffscreen
+            && RuntimeIdKey(e) == runtimeId && ObserveDocumentMenuScope(e) == expectedScope).GroupBy(RuntimeIdKey).Select(g => g.First()).ToArray();
+        if (!expectedScope.DocumentExpanded || matches.Length != 1) throw new InvalidOperationException("Live exact Save item/runtime/source ancestry changed; reopen and freshly inspect Document menu.");
+        return matches[0];
     }
     private static AutomationElement ResolveObservedExact(string id, string controlType, string name)
     {
@@ -269,7 +487,7 @@ internal static class Program
             Guard("AfterArchiveOneExpand");
             var items = root.FindAllDescendants().Where(e => e.ControlType.ToString() == "ListItem" && e.Properties.ProcessId.Value == process.Id
                 && Within(e, root) && e.Patterns.SelectionItem.IsSupported && e.Patterns.SelectionItem.Pattern.SelectionContainer.Value.Equals(combo)).ToArray();
-            var unique = items.GroupBy(e => string.Join("/", e.FrameworkAutomationElement.RuntimeId)).Select(g => g.First()).ToArray();
+            var unique = items.GroupBy(RuntimeIdKey).Select(g => g.First()).ToArray();
             Write("archive-choices.json", new { Pid = process.Id, request.WindowHandle, FixedTargetArchiveId = 1, FixedTargetServer = "OTR-AGENT-W-DEV",
                 Choices = unique.Select(e => new { ObservedCaption = Caption(e), e.IsEnabled, e.IsOffscreen }).ToArray() });
             var matches = unique.Where(e => Caption(e) == caption && e.IsEnabled && !e.IsOffscreen).ToArray();
@@ -322,15 +540,22 @@ internal static class Program
         if (held.Length != 0) throw new InvalidOperationException("Held modifier/button/Escape; no user-key releases.");
     }
     private static object Fact(AutomationElement e) => new { AutomationId = e.Properties.AutomationId.ValueOrDefault, Name = e.Properties.Name.ValueOrDefault,
+        RuntimeId = RuntimeIdKey(e), DocumentMenuScope = ObserveDocumentMenuScope(e),
         ControlType = e.ControlType.ToString(), Enabled = e.IsEnabled, Offscreen = e.IsOffscreen, BoundsPx = e.BoundingRectangle,
         Focused = e.Properties.HasKeyboardFocus.ValueOrDefault, Value = e.Patterns.Value.IsSupported ? e.Patterns.Value.Pattern.Value.Value : null,
         Patterns = new { Invoke = e.Patterns.Invoke.IsSupported, ExpandCollapse = e.Patterns.ExpandCollapse.IsSupported, SelectionItem = e.Patterns.SelectionItem.IsSupported } };
+    private static string RuntimeIdKey(AutomationElement element)
+    {
+        if (element.FrameworkAutomationElement.RuntimeId.Value is not int[] { Length: > 0 } runtimeId)
+            throw new InvalidOperationException("Actual nonempty integer UIA RuntimeId required; unsupported identity cannot collapse snapshot or chooser aliases.");
+        return string.Join("/", runtimeId.Select(value => value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
     private static void Snapshot(string phase)
     {
         if (Observe() != initialBounds) throw new InvalidOperationException("Target bounds changed during read-only capture.");
         var nodes = root.FindAllDescendants(); if (nodes.Length > 2000) throw new InvalidOperationException("UIA node budget exceeded.");
         // Collapse duplicated UIA paths by actual runtime equality for a reusable one-control observation.
-        var unique = nodes.GroupBy(e => string.Join("/", e.FrameworkAutomationElement.RuntimeId)).Select(group => group.First()).ToArray();
+        var unique = nodes.GroupBy(RuntimeIdKey).Select(group => group.First()).ToArray();
         var focus = automation.FocusedElement();
         if (root.AutomationId == "Settings.News.Window")
         {
@@ -363,9 +588,11 @@ internal static class Program
     }
     private static void Write(string file, object value) => File.WriteAllText(Path.Combine(output, file), JsonSerializer.Serialize(value, Json));
     private sealed record Request(int SchemaVersion, string OwnerFile, string OwnerSha256, long MainWindowHandle, long WindowHandle, string ExpectedRootAutomationId,
-        string OutputDirectory, string Command, string? ObservationFile = null, string ObservedControlType = "", string ObservedName = "");
+        string OutputDirectory, string Command, string? ObservationFile = null, string ObservedControlType = "", string ObservedName = "",
+        bool RootOwnedMainWindowManagementAuthorized = false, string? RoleProofFile = null, string? RoleProofSha256 = null);
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] private struct WINDOWPLACEMENT { public uint Length, Flags, ShowCmd; public POINT Min, Max; public RECT Normal; }
     [StructLayout(LayoutKind.Sequential)] private struct INPUT { public uint Type; public UNION Data; }
     [StructLayout(LayoutKind.Explicit)] private struct UNION { [FieldOffset(0)] public KEYBDINPUT Keyboard; [FieldOffset(0)] public MOUSEINPUT Mouse; }
     [StructLayout(LayoutKind.Sequential)] private struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr Extra; }
@@ -373,6 +600,15 @@ internal static class Program
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint command);
+    [DllImport("user32.dll")] private static extern IntPtr GetLastActivePopup(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowPlacement(IntPtr hwnd, ref WINDOWPLACEMENT placement);
+    [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+    [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr handle);
+    [DllImport("user32.dll")] private static extern IntPtr GetProcessWindowStation();
+    [DllImport("user32.dll")] private static extern IntPtr GetThreadDesktop(uint threadId);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetUserObjectInformationW(IntPtr handle, int index, StringBuilder value, int length, out int needed);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT bounds);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
