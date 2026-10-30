@@ -1,0 +1,17 @@
+{
+  "Command": "search-hscroll-hover-thumb",
+  "Pid": 3388,
+  "WindowHandle": 7341858,
+  "ProcessStartedUtc": "2026-10-30T05:10:04.1753654Z",
+  "Start": {
+    "X": 916,
+    "Y": 571
+  },
+  "End": null,
+  "PhysicalPixelDelta": 0,
+  "NoRetryOrReverse": true,
+  "NoControlStateSetterOrSemanticScroll": true,
+  "NextStep": "Root requests fixed public observation2 after stock hover gate activates; no down until fresh actual hot/enabled thumb witness.",
+  "BehaviorOrVisualAcceptance": false,
+  "ObservedUtc": "2026-10-30T05:10:13.8245645Z"
+}

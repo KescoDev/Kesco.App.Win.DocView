@@ -1,0 +1,184 @@
+{
+  "scope": "Blocked cases preserved; no repeat/raw rewriting",
+  "cases": [
+    {
+      "id": "418",
+      "source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-hscroll100-threadscope30-418dfb571fc54d8ca2ad5d57e9bd6e03",
+      "status": "INCOMPLETE_OR_BLOCKED",
+      "error": "System.Management.Automation.RuntimeException: Insufficient existing90s lifetime for cold/hover/one drag/post-observer/capture with20s cleanup reserve.",
+      "natural0Job0": true,
+      "countersClean": true,
+      "dpiRestored": true,
+      "rawPins": [
+        {
+          "file": "workflow-result.json",
+          "sha256": "7771a79b4ba54556dafd697ed7a0414b90dcb0e6b0010454b9d1460179855078",
+          "rawUnchanged": true
+        },
+        {
+          "file": "view/closed.json",
+          "sha256": "b9cf52156ebca11458bd9cd65063ec2e0c11fd65f0e74c4f3c4f3a0badfce450",
+          "rawUnchanged": true
+        },
+        {
+          "file": "supervisor/result.json",
+          "sha256": "55e361820fac7981450eca75a652b1ddada9ad067e24d4c72eb931ff5e12e69c",
+          "rawUnchanged": true
+        },
+        {
+          "file": "native-sized-observation.json",
+          "sha256": "3cdede13bbcb3eaa91bad36f54e42f29f8b150069a6962ac5b8a66390eb7132f",
+          "rawUnchanged": true
+        },
+        {
+          "file": "sizing/fixed-search-size.json",
+          "sha256": "baa86698ac500996d7ce67ada8d379eee84dd9164d0a2a5f234c9a0eefd6d47f",
+          "rawUnchanged": true
+        },
+        {
+          "file": "physical100-before.json",
+          "sha256": "fe1b71e312d95cb7b739d819f519f5d605bda8555838e3ab9e05ed1183b9d0b4",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-before.json",
+          "sha256": "7f08456d669a2f54cdf51e8b31b760882ee0a48b58b4b3015809ff17674a0fa9",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-entered.json",
+          "sha256": "1cf72f04035d1914f24dd2b5232bb43aa2fe7fab6d28d27da657bbbb3affd78f",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-restored.json",
+          "sha256": "44f6f51154b675ad429c06e8caa62f5a3903c946aeafbd6c86f9535ed5dbcdcd",
+          "rawUnchanged": true
+        }
+      ],
+      "fullBehaviorOrVisualPass": false,
+      "hoverAndDragNotAttempted": true,
+      "blockedAt": "73-second remaining gate"
+    },
+    {
+      "id": "fddf",
+      "source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-hscroll-behavior100-threadscope30-fddf07599963494f85e596a35df47c52",
+      "status": "INCOMPLETE_OR_BLOCKED",
+      "error": "System.Management.Automation.RuntimeException: Interaction driver incomplete; inspect retained evidence. No behavioral PASS inferred.",
+      "natural0Job0": true,
+      "countersClean": true,
+      "dpiRestored": true,
+      "rawPins": [
+        {
+          "file": "workflow-result.json",
+          "sha256": "41bee55db65e0973060656bab3c3a7f5bfeea0b629b9054dadd5502e309fa310",
+          "rawUnchanged": true
+        },
+        {
+          "file": "view/closed.json",
+          "sha256": "04bc423917092ec8c6d787198aaac17a249fb6450bcb42a9b1c4784776770abf",
+          "rawUnchanged": true
+        },
+        {
+          "file": "supervisor/result.json",
+          "sha256": "04684b9ed8417c39a7db3dfac688c5d18df58b05b5cfeac1e5e6b93fef3b2312",
+          "rawUnchanged": true
+        },
+        {
+          "file": "native-sized-observation.json",
+          "sha256": "7a7167360a2bae0485ea1d177a3d78d155243566f07058352c97f9fa56c1dc52",
+          "rawUnchanged": true
+        },
+        {
+          "file": "sizing/fixed-search-size.json",
+          "sha256": "2537e38c8560e24ffe25a822286a27078462deb35cac5dc32395c3d959319486",
+          "rawUnchanged": true
+        },
+        {
+          "file": "physical100-before.json",
+          "sha256": "78cf7c6a4ab76b2ec85d8629eecb6871f0a8997c4d6750e73883d900853e0bc0",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-before.json",
+          "sha256": "859073d8b563c80352669d5a87088d92670f1a11f5f81ca0552c0dd334c886d5",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-entered.json",
+          "sha256": "40f8274df44ed628b7128ec56016bf46b2f96d532b1aead24e6da90e644ed378",
+          "rawUnchanged": true
+        },
+        {
+          "file": "observer-thread-dpi-restored.json",
+          "sha256": "77c7a26b8cf34db451616e1dc420df34d03bd34d4ed55ecc4499cfb5a7fc122f",
+          "rawUnchanged": true
+        },
+        {
+          "file": "view/observe-search-layout-1.json",
+          "sha256": "a85e15a3c4b4e2c37941a33ef13c879ade82c33d8344b7c5e345deb038a83869",
+          "rawUnchanged": true
+        },
+        {
+          "file": "view/observe-search-layout-2.json",
+          "sha256": "c07bca76d2bc3ee698cc78c9a318142cdb881f17d1c9753319b747028e769e4a",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-hover/result.json",
+          "sha256": "edb2c91e385862ece9d18aeb001fe1097ae583fb6ec87df7b6a3d99177947fac",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-hover/search-hscroll-dispatch.json",
+          "sha256": "038c10e6ce2dd5400d65fe6d7c3cf4277dabb0208848e2783f034eb59cc69e08",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-hover/scroll-pattern-after.json",
+          "sha256": "0be441ac751e005f77415815108e3e9008a0908d34fb28b8b02bdbaa765c10dc",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-drag/failure.json",
+          "sha256": "61f9a7df114ea58efb9a71ab2eafdb045cf2582bed1f1a96fa7f520d216cf9db",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-drag/drag-hit-proof.json",
+          "sha256": "1225045a51b4c66777c921cd5f4d39b59a15d1aa9fc71fa60964486f62c268cb",
+          "rawUnchanged": true
+        },
+        {
+          "file": "hscroll-drag/driver-supervisor.json",
+          "sha256": "96e074eef62d2797a84b9b1792b4b34aab44f32b6c136bea2d7a5ed7f5a2dc79",
+          "rawUnchanged": true
+        }
+      ],
+      "fullBehaviorOrVisualPass": false,
+      "hover": {
+        "barHot": true,
+        "trackEnabled": true,
+        "thumbEnabled": true,
+        "thumbHot": true,
+        "offset": 0
+      },
+      "scrollPattern": {
+        "Supported": true,
+        "ReadOnly": true,
+        "HorizontalScrollable": true,
+        "HorizontalPercent": 0,
+        "HorizontalViewSize": 91.36690647482014,
+        "NoScrollOrSetScrollPercentInvoked": true
+      },
+      "dragDownNotDispatched": true,
+      "dragNativeEvents": 0,
+      "rawThumbMissing": true,
+      "driverElapsedMs": 1058
+    }
+  ],
+  "chosenProposal": "A: one fixed supported Found.Options SetScrollPercent horizontal100 / verticalNoScroll(-1), then fresh actualpublicoffset48/queryunchanged/ownedcleanup",
+  "physicalThumbDrag": "NOT_RUN; existing raw-peer guard remains",
+  "alternativeB": "Separate live<=250ms public witness inside final callback plus receipt4 adds IPC/timing/race complexity; defer",
+  "noSourceBuildGuiGitChanges": true
+}

@@ -1,0 +1,25 @@
+{
+  "ProcessStartedUtc": "2026-10-30T05:05:15.0439662Z",
+  "FixedProfile": "minimum",
+  "NoRetry": true,
+  "SizingReceipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-hscroll100-threadscope30-418dfb571fc54d8ca2ad5d57e9bd6e03\\sizing\\fixed-search-size.json",
+  "ChosenWindow": {
+    "Hwnd": 9504836,
+    "Pid": 13536,
+    "Tid": 13764,
+    "ClassName": "HwndWrapper[FixtureHost;;459de03f-2198-4fc9-a9dd-a8a5a1a029d8]",
+    "Title": "Поиск документа",
+    "Enabled": true,
+    "Owner": 0,
+    "BoundsAvailable": true,
+    "Left": 672,
+    "Top": 274,
+    "Width": 528,
+    "Height": 456,
+    "ClientAvailable": true,
+    "ClientWidth": 512,
+    "ClientHeight": 417,
+    "TargetWindowDpi": 96
+  },
+  "ObservedUtc": "2026-10-30T05:05:33.1307874Z"
+}

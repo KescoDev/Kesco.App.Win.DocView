@@ -1,0 +1,16 @@
+{
+  "NativeScale": {
+    "Hwnd": 7341858,
+    "Pid": 3388,
+    "MonitorHandle": 65537,
+    "HResult": 0,
+    "ScalePercent": 100,
+    "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+    "IndependentOfGetDpiForWindow": true,
+    "ReadOnly": true
+  },
+  "TargetWindowDpi": 96,
+  "ObservedUtc": "2026-10-30T05:10:04.9920026Z",
+  "NoScaleChange": true,
+  "ProcessStartedUtc": "2026-10-30T05:10:04.1753654Z"
+}

@@ -6766,8 +6766,22 @@
       "Status": "PASS_SCOPED_GAP4_AND_ONE_POINTER_WITNESS",
       "Artifact": "completion-evidence/Disk-gap4-pointer-current.json",
       "Residual": "Viewport legacy419/148/355/380 vs current419/142/354/383: X corrected, Y−6/W−1/H+3 OPEN. Context-menu input only; new innerdrag guard not runtime-tested. No full parity."
+    },
+    {
+      "CaseId": "disk-live-vertical-current",
+      "SourceCommit": "a99698f9",
+      "Status": "ACTUAL_VIEWPORT_GEOMETRY_MEASURED_F01_RECHECK_PENDING",
+      "Artifact": "completion-evidence/Disk-live-vertical-current/summary.json",
+      "Screenshot": "completion-evidence/Disk-live-vertical-current/client.png",
+      "Residual": "Current419/148/354/379 vs legacy419/148/355/380. Pointer workflow incomplete due receipt read-sharing race, preserved without replay. F01 minimum/history/overflow recheck pending."
+    },
+    {
+      "CaseId": "search-hscroll-blocked-attempts",
+      "Status": "PHYSICAL_DRAG_NOT_RUN_GUARDS_STOPPED_BEFORE_DOWN",
+      "Artifact": "completion-evidence/Search-hscroll-blocked-attempts/summary.json",
+      "Residual": "418: budget guard before hover. fddf: hover activates Track/Thumb, raw Thumb peer unavailable; drag Events empty, no DOWN. Both natural0/job0/effects0. Functional semantic-scroll test planned separately; no drag PASS."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",
-  "CurrentProductSourceCommit": "22d28927"
+  "CurrentProductSourceCommit": "a99698f9"
 }

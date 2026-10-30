@@ -1,0 +1,42 @@
+{
+  "SchemaVersion": 1,
+  "Status": "OBSERVED",
+  "Command": "search-hscroll-hover-thumb",
+  "Scenario": "Search",
+  "Pid": 3388,
+  "WindowHandle": 7341858,
+  "ParentWindowHandle": 0,
+  "Events": [
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-hover-thumb",
+      "Phase": "BeforeTargetRevalidation",
+      "Held": [],
+      "Utc": "2026-10-30T05:10:13.6261706Z"
+    },
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-hover-thumb",
+      "Phase": "ImmediatelyBeforeSendInput",
+      "Held": [],
+      "Utc": "2026-10-30T05:10:13.7197563Z"
+    },
+    {
+      "Action": "search-hscroll-hover-thumb",
+      "RequestedEvents": 1,
+      "AcceptedEvents": 1,
+      "LastWin32Error": 0,
+      "Utc": "2026-10-30T05:10:13.7208907Z"
+    },
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-hover-thumb",
+      "Phase": "AfterBatch",
+      "Held": [],
+      "Utc": "2026-10-30T05:10:13.8209595Z"
+    }
+  ],
+  "InputAcceptanceIsNotBehavioralPass": true,
+  "ElapsedMs": 1925,
+  "ObservedUtc": "2026-10-30T05:10:14.5094159Z"
+}

@@ -1,0 +1,110 @@
+{
+  "Status": "FIXED_SOURCE_SEARCH_GEOMETRY_OBSERVED_REQUIRES_CAPTURE",
+  "Before": {
+    "Outer": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 672,
+        "Y": 274
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 576,
+        "Height": 485
+      },
+      "X": 672,
+      "Y": 274,
+      "Width": 576,
+      "Height": 485,
+      "Left": 672,
+      "Top": 274,
+      "Right": 1248,
+      "Bottom": 759,
+      "IsEmpty": false
+    },
+    "ClientWidth": 560,
+    "ClientHeight": 446,
+    "Dpi": 96,
+    "Monitor": 65537,
+    "WorkArea": {
+      "Location": {
+        "IsEmpty": true,
+        "X": 0,
+        "Y": 0
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 1920,
+        "Height": 1032
+      },
+      "X": 0,
+      "Y": 0,
+      "Width": 1920,
+      "Height": 1032,
+      "Left": 0,
+      "Top": 0,
+      "Right": 1920,
+      "Bottom": 1032,
+      "IsEmpty": false
+    },
+    "MonitorScale": 100,
+    "RootRuntimeId": "42,9504836"
+  },
+  "After": {
+    "Outer": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 672,
+        "Y": 274
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 528,
+        "Height": 456
+      },
+      "X": 672,
+      "Y": 274,
+      "Width": 528,
+      "Height": 456,
+      "Left": 672,
+      "Top": 274,
+      "Right": 1200,
+      "Bottom": 730,
+      "IsEmpty": false
+    },
+    "ClientWidth": 512,
+    "ClientHeight": 417,
+    "Dpi": 96,
+    "Monitor": 65537,
+    "WorkArea": {
+      "Location": {
+        "IsEmpty": true,
+        "X": 0,
+        "Y": 0
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 1920,
+        "Height": 1032
+      },
+      "X": 0,
+      "Y": 0,
+      "Width": 1920,
+      "Height": 1032,
+      "Left": 0,
+      "Top": 0,
+      "Right": 1920,
+      "Bottom": 1032,
+      "IsEmpty": false
+    },
+    "MonitorScale": 100,
+    "RootRuntimeId": "42,9504836"
+  },
+  "StableSamples": 3,
+  "ExpectedClientWidth": 512,
+  "ExpectedClientHeight": 417,
+  "GeometryObservationOnlyNotWpfLayoutValidity": true,
+  "NoActivationOrZOrderChange": true,
+  "SingleDispatch": true,
+  "BehavioralOrVisualAcceptance": false
+}

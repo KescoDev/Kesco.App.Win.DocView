@@ -1,0 +1,12 @@
+{
+  "CheckedAt": "2026-10-30T07:52:39.7682155+03:00",
+  "Scope": "Published evidence-index relative artifacts and six current Search HTML reports",
+  "RelativeIndexPaths": 60,
+  "MissingIndexPaths": 0,
+  "HtmlReports": 6,
+  "HtmlLocalResources": 24,
+  "MissingHtmlResources": 0,
+  "FullVisualAcceptance": false,
+  "FullA66Complete": false,
+  "Note": "File accessibility check only; not behavioral, pixel or physical DPI acceptance."
+}

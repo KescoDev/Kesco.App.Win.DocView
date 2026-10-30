@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T07:45:52.2253010+03:00",
+  "asOf": "2026-10-30T08:13:20.3449978+03:00",
   "task": "A66",
   "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
@@ -8,8 +8,8 @@
     "instructionsHead": "d91da85d",
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
-    "committedProduct": "22d28927",
-    "workingTree": "A66 ACTIVE. Search c7c2eb48 actual minimum Empty normal thumb matches legacy exactly; scrollbar band8/full4586 differences remain. Enabled paint follows bar while actual Aero2 child hover gates remain. Real drag proof pending. Output gap22d28927 actual4px/viewport354/clientX419 verified with current pointer roundtrip, unchanged graph and natural0job0; remaining vertical/width/style/data/full150 matrix OPEN. A65 GUI deferred; local work preserved.",
+    "committedProduct": "a99698f9",
+    "workingTree": "A66 ACTIVE. Live output vertical geometry actual419/148/354/379 vs legacy419/148/355/380; F01 new-height recheck pending. Pointer workflow1e6 incomplete on public JSON read-sharing race, natural0job0/effects0; no replay. Search native thumb normal matches, hscroll hover enables actualTrack/Thumb but drag blocked beforeDOWN due missing rawThumb peer. Fixed semantic-scroll or stronger live proof under analysis; no fake drag PASS. Physical150/fullmatrix/remainingvisualgaps OPEN; A65 GUI deferred.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
