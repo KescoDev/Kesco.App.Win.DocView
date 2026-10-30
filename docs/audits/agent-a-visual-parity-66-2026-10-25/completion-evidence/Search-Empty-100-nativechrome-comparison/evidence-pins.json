@@ -1,0 +1,33 @@
+{
+  "Pins": [
+    {
+      "NaturalExit0Job0": true,
+      "Side": "Reference",
+      "DerivedPassportSha256": "C88885CA108FF0BEC06C18AEACCDD88E4B11403D2ECC0504AA33BA15121A16EE",
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2\\capture\\passport.json",
+      "DerivedPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-empty100-comparison-inputs30-c153db6c61d74b4cab0e6befdbc07ceb\\reference\\passport.json",
+      "PngSha256": "9747CAC4195EA713300C6EF650484FF968B488C540E60DC8C1144E7965ED48AE",
+      "RawPassportSha256": "623A30BEFD7B5314254E6B604C663E050246F8C2ADE9BFF0F433E5A72BA85227",
+      "Lifecycle": "GENUINE_EMPTY100_CAPTURE_REQUIRES_ROOT_REVIEW"
+    },
+    {
+      "NaturalExit0Job0": true,
+      "Side": "Actual",
+      "DerivedPassportSha256": "94E978EF4FA9C9FA28B168D3B81D862DC2710ED1D02F0E56FC2015B1399A88CD",
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-empty100-default30-9ba2981e1ffa45ba833fdadb547d9a50\\capture\\passport.json",
+      "DerivedPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-empty100-comparison-inputs30-c153db6c61d74b4cab0e6befdbc07ceb\\actual\\passport.json",
+      "PngSha256": "265559B5D6B9C68BEC8AF2C488D31EE823E6D9D0DF4234C2496F181EB3CF7158",
+      "RawPassportSha256": "7401B8EF4385907725DBDC7BAF9E3C71BE224F232E76F8158E37E6407CF0C932",
+      "Lifecycle": "WPF_SEARCH_EMPTY_DEFAULT100_CAPTURE_REQUIRES_REVIEW"
+    }
+  ],
+  "SchemaVersion": 1,
+  "CodeSummary": "EXPECTED_ABSENT_BOTH",
+  "Inputs": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-empty100-comparison-inputs30-c153db6c61d74b4cab0e6befdbc07ceb",
+  "Report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-empty100-comparison30-a4c0d0dac69d4da9b5b955aead52996b",
+  "RawPassportsPreserved": true,
+  "Pairs": 31,
+  "Mapping": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-empty100-comparison-inputs30-c153db6c61d74b4cab0e6befdbc07ceb\\mapping.json",
+  "VisualAcceptance": false,
+  "State": "Empty"
+}

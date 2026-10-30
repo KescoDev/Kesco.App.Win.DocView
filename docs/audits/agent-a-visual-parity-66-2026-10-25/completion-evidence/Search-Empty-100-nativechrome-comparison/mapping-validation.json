@@ -1,0 +1,248 @@
+{
+  "Status": "ALL31_EXACT_RUNTIME_SELECTORS_VALIDATED_NOT_VISUAL_PASS",
+  "MappingSha256": "3A8B5D1B7CDDA9A14104D5393C7F1BC69A4CC47FDC3E3BCB05B3A380BF54B574",
+  "PairCount": 31,
+  "CodeSummary": "EXPECTED_ABSENT_BOTH",
+  "UnmappedActionable": {
+    "reference": [],
+    "actual": [
+      {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = False, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+  },
+  "ObservedWrapperAccounting": [
+    {
+      "ObservedCheckboxId": "Found.Option.КодДокумента",
+      "MappedSemanticId": "search.condition.0",
+      "Node": {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = False, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 24,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.СтрокаПоиска",
+      "MappedSemanticId": "search.condition.1",
+      "Node": {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 27,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ЛицаКонтрагенты",
+      "MappedSemanticId": "search.condition.2",
+      "Node": {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 30,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ТипДокумента",
+      "MappedSemanticId": "search.condition.3",
+      "Node": {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 33,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Название",
+      "MappedSemanticId": "search.condition.4",
+      "Node": {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 36,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Номер",
+      "MappedSemanticId": "search.condition.5",
+      "Node": {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 39,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Дата",
+      "MappedSemanticId": "search.condition.6",
+      "Node": {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 42,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Описание",
+      "MappedSemanticId": "search.condition.7",
+      "Node": {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 45,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ВРаботе",
+      "MappedSemanticId": "search.condition.8",
+      "Node": {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 48,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Document.ChangedBy",
+      "MappedSemanticId": "search.condition.9",
+      "Node": {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 51,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    }
+  ],
+  "AllActionableAccounted": true,
+  "RawPassportsUnchanged": true,
+  "ComparatorSha256": "F860CCBB550DA6D11F59641CCAED19E09CAE797E6B5950D1D008B94FD552DD60",
+  "SemanticToolSha256": "DDF88E552104FC802B6861D103A6A9AED260E45A6B87BA9A927191A236A8684A"
+}

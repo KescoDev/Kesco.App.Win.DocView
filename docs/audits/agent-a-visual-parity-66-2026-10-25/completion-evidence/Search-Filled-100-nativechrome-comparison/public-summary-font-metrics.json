@@ -1,0 +1,229 @@
+{
+  "ReadyFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\view\\ready.json",
+  "ReadySha256": "42d68b8c970fa54bb3d9f06fd7e2638a84ba47605ed5ad855e9c2c45cc9cf3bf",
+  "ProductAssemblySha256": "7352B8BAF33BA9F11CFF09A30867F24E5E8DA97584724B6C5624AFA7D859CCFF",
+  "HelperAssemblySha256": "F5613B5589D14D0E715916EA695D9060C1B2C466B209CFCC54F4D12C47E82A87",
+  "Metrics": {
+    "Status": "ACTUAL_PUBLIC_SUMMARY_FONT_GETTERS",
+    "ReadOnlyGettersOnly": true,
+    "NoMeasureArrangeOrLayoutCalls": true,
+    "NoFontTextOrStateAssignments": true,
+    "WindowVisible": true,
+    "ExpectedAuthoredCode": true,
+    "Link": {
+      "ActualType": "System.Windows.Controls.Button",
+      "Id": "Found.Summary.0",
+      "Content": "666001",
+      "Source": "Verdana",
+      "FontSize": 10.666666666666666,
+      "FontStyle": "Normal",
+      "FontWeight": "Normal",
+      "FontStretch": "Normal",
+      "Language": "en-us",
+      "TextFormattingMode": "Display",
+      "TextRenderingMode": "Auto",
+      "ActualWidth": 42,
+      "ActualHeight": 18,
+      "DesiredSize": {
+        "IsEmpty": false,
+        "Width": 42,
+        "Height": 18
+      },
+      "RenderSize": {
+        "IsEmpty": false,
+        "Width": 42,
+        "Height": 18
+      },
+      "Padding": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 0,
+        "Bottom": 0
+      },
+      "BorderThickness": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 0,
+        "Bottom": 0
+      },
+      "Margin": {
+        "Left": 0,
+        "Top": 0,
+        "Right": 0,
+        "Bottom": 0
+      },
+      "IsVisible": true,
+      "IsEnabled": true,
+      "IsKeyboardFocused": false,
+      "IsMouseOver": false
+    },
+    "TextBlocks": [
+      {
+        "ActualType": "System.Windows.Controls.TextBlock",
+        "Text": "документ имеет код: [",
+        "Source": "Verdana",
+        "FontSize": 10.666666666666666,
+        "FontStyle": "Normal",
+        "FontWeight": "Normal",
+        "FontStretch": "Normal",
+        "Language": "en-us",
+        "FlowDirection": "LeftToRight",
+        "TextFormattingMode": "Display",
+        "TextRenderingMode": "Auto",
+        "ActualWidth": 132,
+        "ActualHeight": 18,
+        "DesiredSize": {
+          "IsEmpty": false,
+          "Width": 132,
+          "Height": 18
+        },
+        "RenderSize": {
+          "IsEmpty": false,
+          "Width": 132,
+          "Height": 18
+        },
+        "Padding": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "Margin": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "IsMeasureValid": true,
+        "IsArrangeValid": true,
+        "Runs": [
+          {
+            "Text": "документ имеет код: [",
+            "Source": "Verdana",
+            "FontSize": 10.666666666666666,
+            "FontStyle": "Normal",
+            "FontWeight": "Normal",
+            "FontStretch": "Normal",
+            "Language": "en-us",
+            "TextFormattingMode": "Display",
+            "TextRenderingMode": "Auto",
+            "RunIsContentNotVisual": true
+          }
+        ]
+      },
+      {
+        "ActualType": "DocView.Presentation.Wpf.SearchCodeSummaryRuns",
+        "Text": "",
+        "Source": "Verdana",
+        "FontSize": 10.666666666666666,
+        "FontStyle": "Normal",
+        "FontWeight": "Normal",
+        "FontStretch": "Normal",
+        "Language": "en-us",
+        "FlowDirection": "LeftToRight",
+        "TextFormattingMode": "Display",
+        "TextRenderingMode": "Auto",
+        "ActualWidth": 42,
+        "ActualHeight": 18,
+        "DesiredSize": {
+          "IsEmpty": false,
+          "Width": 42,
+          "Height": 13
+        },
+        "RenderSize": {
+          "IsEmpty": false,
+          "Width": 42,
+          "Height": 18
+        },
+        "Padding": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "Margin": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "IsMeasureValid": true,
+        "IsArrangeValid": true,
+        "Runs": [
+          {
+            "Text": "666001",
+            "Source": "Verdana",
+            "FontSize": 10.666666666666666,
+            "FontStyle": "Italic",
+            "FontWeight": "Normal",
+            "FontStretch": "Normal",
+            "Language": "en-us",
+            "TextFormattingMode": "Display",
+            "TextRenderingMode": "Auto",
+            "RunIsContentNotVisual": true
+          }
+        ]
+      },
+      {
+        "ActualType": "System.Windows.Controls.TextBlock",
+        "Text": "]",
+        "Source": "Verdana",
+        "FontSize": 10.666666666666666,
+        "FontStyle": "Normal",
+        "FontWeight": "Normal",
+        "FontStretch": "Normal",
+        "Language": "en-us",
+        "FlowDirection": "LeftToRight",
+        "TextFormattingMode": "Display",
+        "TextRenderingMode": "Auto",
+        "ActualWidth": 5,
+        "ActualHeight": 18,
+        "DesiredSize": {
+          "IsEmpty": false,
+          "Width": 5,
+          "Height": 18
+        },
+        "RenderSize": {
+          "IsEmpty": false,
+          "Width": 5,
+          "Height": 18
+        },
+        "Padding": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "Margin": {
+          "Left": 0,
+          "Top": 0,
+          "Right": 0,
+          "Bottom": 0
+        },
+        "IsMeasureValid": true,
+        "IsArrangeValid": true,
+        "Runs": [
+          {
+            "Text": "]",
+            "Source": "Verdana",
+            "FontSize": 10.666666666666666,
+            "FontStyle": "Normal",
+            "FontWeight": "Normal",
+            "FontStretch": "Normal",
+            "Language": "en-us",
+            "TextFormattingMode": "Display",
+            "TextRenderingMode": "Auto",
+            "RunIsContentNotVisual": true
+          }
+        ]
+      }
+    ],
+    "Scope": "Actual source view controls and inline font properties only; no framework measurement oracle or source/binary equivalence claim."
+  },
+  "Findings": [
+    "Actual numeric666001 Run is Verdana10.6666667DIP/Italic/Normal weight, en-us, Display formatting, Auto rendering",
+    "Value host TextBlock Desired42x13 /Actual42x18, Button42x18, padding/border0; suffix5x18; prefix132x18",
+    "Matching nominal family/size and actual WPF italic confirmed; actual legacy style/compatible engine pending separate genuine getter probe",
+    "No source font/metric cause or rendering-noise acceptance inferred"
+  ]
+}

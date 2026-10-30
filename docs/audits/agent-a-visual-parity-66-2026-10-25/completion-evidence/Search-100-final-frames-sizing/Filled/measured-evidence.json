@@ -1,0 +1,1348 @@
+{
+  "state": "Filled",
+  "report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-sized100-comparison30-5536ccaf4200404ebd1b3c60a50182a2\\Filled\\report\\report.html",
+  "changedPixels": 5238,
+  "roles": 34,
+  "geometryUnchangedVersusPreviousWpf": 31,
+  "geometry": [
+    {
+      "id": "search.categories",
+      "old": {
+        "X": 0,
+        "Y": 0,
+        "Width": 560,
+        "Height": 44
+      },
+      "current": {
+        "X": 0,
+        "Y": 0,
+        "Width": 560,
+        "Height": 44
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.conditions",
+      "old": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "current": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.summary",
+      "old": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "current": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.splitter",
+      "old": {
+        "X": 0,
+        "Y": 276,
+        "Width": 560,
+        "Height": 3
+      },
+      "current": {
+        "X": 0,
+        "Y": 276,
+        "Width": 560,
+        "Height": 3
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.in-found",
+      "old": {
+        "X": 8,
+        "Y": 382,
+        "Width": 140,
+        "Height": 24
+      },
+      "current": {
+        "X": 8,
+        "Y": 382,
+        "Width": 140,
+        "Height": 24
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.add-found",
+      "old": {
+        "X": 176,
+        "Y": 382,
+        "Width": 160,
+        "Height": 24
+      },
+      "current": {
+        "X": 176,
+        "Y": 382,
+        "Width": 160,
+        "Height": 24
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.clear",
+      "old": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "current": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.save-as",
+      "old": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "current": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.search",
+      "old": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "current": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.close",
+      "old": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "current": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.window",
+      "old": {
+        "X": -8,
+        "Y": -31,
+        "Width": 576,
+        "Height": 485
+      },
+      "current": {
+        "X": -8,
+        "Y": -31,
+        "Width": 576,
+        "Height": 485
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.0",
+      "old": {
+        "X": 2,
+        "Y": 20,
+        "Width": 63,
+        "Height": 18
+      },
+      "current": {
+        "X": 2,
+        "Y": 20,
+        "Width": 63,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.1",
+      "old": {
+        "X": 65,
+        "Y": 20,
+        "Width": 82,
+        "Height": 18
+      },
+      "current": {
+        "X": 65,
+        "Y": 20,
+        "Width": 82,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.2",
+      "old": {
+        "X": 147,
+        "Y": 20,
+        "Width": 65,
+        "Height": 18
+      },
+      "current": {
+        "X": 147,
+        "Y": 20,
+        "Width": 65,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.3",
+      "old": {
+        "X": 212,
+        "Y": 20,
+        "Width": 70,
+        "Height": 18
+      },
+      "current": {
+        "X": 212,
+        "Y": 20,
+        "Width": 70,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.4",
+      "old": {
+        "X": 282,
+        "Y": 20,
+        "Width": 86,
+        "Height": 18
+      },
+      "current": {
+        "X": 282,
+        "Y": 20,
+        "Width": 86,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.5",
+      "old": {
+        "X": 2,
+        "Y": 2,
+        "Width": 195,
+        "Height": 18
+      },
+      "current": {
+        "X": 2,
+        "Y": 2,
+        "Width": 195,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.6",
+      "old": {
+        "X": 197,
+        "Y": 2,
+        "Width": 43,
+        "Height": 18
+      },
+      "current": {
+        "X": 197,
+        "Y": 2,
+        "Width": 43,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.category.7",
+      "old": {
+        "X": 240,
+        "Y": 2,
+        "Width": 75,
+        "Height": 18
+      },
+      "current": {
+        "X": 240,
+        "Y": 2,
+        "Width": 75,
+        "Height": 18
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.0",
+      "old": {
+        "X": 6,
+        "Y": 46,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 46,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.1",
+      "old": {
+        "X": 6,
+        "Y": 63,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 63,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.2",
+      "old": {
+        "X": 6,
+        "Y": 80,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 80,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.3",
+      "old": {
+        "X": 6,
+        "Y": 97,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 97,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.4",
+      "old": {
+        "X": 6,
+        "Y": 114,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 114,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.5",
+      "old": {
+        "X": 6,
+        "Y": 131,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 131,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.6",
+      "old": {
+        "X": 6,
+        "Y": 148,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 148,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.7",
+      "old": {
+        "X": 6,
+        "Y": 165,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 165,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.8",
+      "old": {
+        "X": 6,
+        "Y": 182,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 182,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.condition.9",
+      "old": {
+        "X": 6,
+        "Y": 199,
+        "Width": 552,
+        "Height": 17
+      },
+      "current": {
+        "X": 6,
+        "Y": 199,
+        "Width": 552,
+        "Height": 17
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.code-summary.prefix",
+      "old": {
+        "X": 6,
+        "Y": 285,
+        "Width": 132,
+        "Height": 18
+      },
+      "current": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      },
+      "unchanged": false
+    },
+    {
+      "id": "search.code-summary.value",
+      "old": {
+        "X": 138,
+        "Y": 285,
+        "Width": 42,
+        "Height": 18
+      },
+      "current": {
+        "X": 137,
+        "Y": 284,
+        "Width": 46,
+        "Height": 18
+      },
+      "unchanged": false
+    },
+    {
+      "id": "search.code-summary.suffix",
+      "old": {
+        "X": 180,
+        "Y": 285,
+        "Width": 5,
+        "Height": 18
+      },
+      "current": {
+        "X": 183,
+        "Y": 284,
+        "Width": 9,
+        "Height": 18
+      },
+      "unchanged": false
+    },
+    {
+      "id": "search.nonclient.system-menu",
+      "old": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      },
+      "current": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      },
+      "unchanged": true
+    },
+    {
+      "id": "search.nonclient.close",
+      "old": {
+        "X": 527,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      },
+      "current": {
+        "X": 527,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      },
+      "unchanged": true
+    }
+  ],
+  "regions": [
+    {
+      "id": "search.conditions",
+      "bounds": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "oldWholeChanged": 186,
+      "newWholeChanged": 186,
+      "oldPerimeter2Changed": 0,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 186,
+      "newInteriorChanged": 186
+    },
+    {
+      "id": "search.summary",
+      "bounds": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "oldWholeChanged": 642,
+      "newWholeChanged": 655,
+      "oldPerimeter2Changed": 2,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 640,
+      "newInteriorChanged": 655
+    },
+    {
+      "id": "search.clear",
+      "bounds": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "oldWholeChanged": 210,
+      "newWholeChanged": 210,
+      "oldPerimeter2Changed": 0,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 210,
+      "newInteriorChanged": 210
+    },
+    {
+      "id": "search.save-as",
+      "bounds": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "oldWholeChanged": 433,
+      "newWholeChanged": 433,
+      "oldPerimeter2Changed": 0,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 433,
+      "newInteriorChanged": 433
+    },
+    {
+      "id": "search.search",
+      "bounds": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "oldWholeChanged": 186,
+      "newWholeChanged": 186,
+      "oldPerimeter2Changed": 0,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 186,
+      "newInteriorChanged": 186
+    },
+    {
+      "id": "search.close",
+      "bounds": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "oldWholeChanged": 184,
+      "newWholeChanged": 184,
+      "oldPerimeter2Changed": 0,
+      "newPerimeter2Changed": 0,
+      "oldInteriorChanged": 184,
+      "newInteriorChanged": 184
+    }
+  ],
+  "palettes": [
+    {
+      "id": "search.clear",
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Очистить",
+          "actual": "Очистить"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      },
+      "reference": [
+        [
+          "253,253,253,255",
+          1094
+        ],
+        [
+          "0,0,0,255",
+          26
+        ],
+        [
+          "70,154,222,255",
+          23
+        ],
+        [
+          "253,189,115,255",
+          20
+        ],
+        [
+          "253,253,189,255",
+          18
+        ],
+        [
+          "0,70,154,255",
+          18
+        ],
+        [
+          "222,154,70,255",
+          16
+        ]
+      ],
+      "old": [
+        [
+          "253,253,253,255",
+          1081
+        ],
+        [
+          "55,52,138,255",
+          41
+        ],
+        [
+          "253,217,143,255",
+          38
+        ],
+        [
+          "214,252,253,255",
+          35
+        ],
+        [
+          "0,0,0,255",
+          22
+        ],
+        [
+          "214,216,143,255",
+          8
+        ],
+        [
+          "55,2,0,255",
+          8
+        ]
+      ],
+      "current": [
+        [
+          "253,253,253,255",
+          1081
+        ],
+        [
+          "55,52,138,255",
+          41
+        ],
+        [
+          "253,217,143,255",
+          38
+        ],
+        [
+          "214,252,253,255",
+          35
+        ],
+        [
+          "0,0,0,255",
+          22
+        ],
+        [
+          "214,216,143,255",
+          8
+        ],
+        [
+          "55,2,0,255",
+          8
+        ]
+      ]
+    },
+    {
+      "id": "search.save-as",
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Сохранить запрос",
+          "actual": "Сохранить запрос"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      },
+      "reference": [
+        [
+          "253,253,253,255",
+          1749
+        ],
+        [
+          "0,0,0,255",
+          67
+        ],
+        [
+          "253,189,115,255",
+          56
+        ],
+        [
+          "189,115,0,255",
+          41
+        ],
+        [
+          "0,70,154,255",
+          41
+        ],
+        [
+          "222,253,253,255",
+          40
+        ],
+        [
+          "115,189,253,255",
+          34
+        ]
+      ],
+      "old": [
+        [
+          "253,253,253,255",
+          1723
+        ],
+        [
+          "253,216,140,255",
+          64
+        ],
+        [
+          "52,52,140,255",
+          64
+        ],
+        [
+          "216,253,253,255",
+          53
+        ],
+        [
+          "0,0,0,255",
+          51
+        ],
+        [
+          "216,216,140,255",
+          24
+        ],
+        [
+          "52,0,0,255",
+          21
+        ]
+      ],
+      "current": [
+        [
+          "253,253,253,255",
+          1723
+        ],
+        [
+          "253,216,140,255",
+          64
+        ],
+        [
+          "52,52,140,255",
+          64
+        ],
+        [
+          "216,253,253,255",
+          53
+        ],
+        [
+          "0,0,0,255",
+          51
+        ],
+        [
+          "216,216,140,255",
+          24
+        ],
+        [
+          "52,0,0,255",
+          21
+        ]
+      ]
+    },
+    {
+      "id": "search.search",
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Искать",
+          "actual": "Искать"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      },
+      "reference": [
+        [
+          "253,253,253,255",
+          1138
+        ],
+        [
+          "0,0,0,255",
+          24
+        ],
+        [
+          "253,253,189,255",
+          23
+        ],
+        [
+          "115,0,115,255",
+          21
+        ],
+        [
+          "189,253,253,255",
+          20
+        ],
+        [
+          "253,189,115,255",
+          16
+        ],
+        [
+          "0,70,154,255",
+          15
+        ]
+      ],
+      "old": [
+        [
+          "253,253,253,255",
+          1128
+        ],
+        [
+          "253,216,140,255",
+          34
+        ],
+        [
+          "52,52,140,255",
+          33
+        ],
+        [
+          "216,253,253,255",
+          33
+        ],
+        [
+          "0,0,0,255",
+          19
+        ],
+        [
+          "253,253,180,255",
+          10
+        ],
+        [
+          "99,180,253,255",
+          9
+        ]
+      ],
+      "current": [
+        [
+          "253,253,253,255",
+          1128
+        ],
+        [
+          "253,216,140,255",
+          34
+        ],
+        [
+          "52,52,140,255",
+          33
+        ],
+        [
+          "216,253,253,255",
+          33
+        ],
+        [
+          "0,0,0,255",
+          19
+        ],
+        [
+          "253,253,180,255",
+          10
+        ],
+        [
+          "99,180,253,255",
+          9
+        ]
+      ]
+    },
+    {
+      "id": "search.close",
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Отмена",
+          "actual": "Отмена"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      },
+      "reference": [
+        [
+          "253,253,253,255",
+          1128
+        ],
+        [
+          "0,0,0,255",
+          31
+        ],
+        [
+          "253,189,115,255",
+          16
+        ],
+        [
+          "115,189,253,255",
+          15
+        ],
+        [
+          "0,70,154,255",
+          15
+        ],
+        [
+          "222,253,253,255",
+          14
+        ],
+        [
+          "253,253,189,255",
+          12
+        ]
+      ],
+      "old": [
+        [
+          "253,253,253,255",
+          1119
+        ],
+        [
+          "253,216,140,255",
+          33
+        ],
+        [
+          "52,52,140,255",
+          32
+        ],
+        [
+          "216,253,253,255",
+          29
+        ],
+        [
+          "0,0,0,255",
+          26
+        ],
+        [
+          "140,216,253,255",
+          7
+        ],
+        [
+          "250,250,250,255",
+          6
+        ]
+      ],
+      "current": [
+        [
+          "253,253,253,255",
+          1119
+        ],
+        [
+          "253,216,140,255",
+          33
+        ],
+        [
+          "52,52,140,255",
+          32
+        ],
+        [
+          "216,253,253,255",
+          29
+        ],
+        [
+          "0,0,0,255",
+          26
+        ],
+        [
+          "140,216,253,255",
+          7
+        ],
+        [
+          "250,250,250,255",
+          6
+        ]
+      ]
+    }
+  ],
+  "unmappedActionable": {
+    "reference": [],
+    "actual": [
+      {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = True, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 55,
+        "AutomationId": "",
+        "Name": "SummaryRow { Option = SearchEditorOption { Index = 0, Name = КодДокумента, Attributes = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.String], Fixed = False }, Caption = документ имеет код: [666001], Editable = True, CodeSummary = SearchDocumentCodeSummary { Prefix = документ имеет код: [, LinkParts = System.Collections.ObjectModel.ReadOnlyCollection`1[DocView.Presentation.Core.SearchDocumentCodeSummaryPart], Suffix = ], LinkText = 666001, Caption = документ имеет код: [666001] }, AutomationId = Found.Summary.0, HasCodeSummary = True }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 57,
+        "AutomationId": "Found.Summary.0",
+        "Name": "документ имеет код: [666001]",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+  },
+  "observer": {
+    "before": {
+      "NativeThreadId": 7000,
+      "Context": 24593,
+      "Awareness": 1,
+      "VisibleOwnObserverWindows": 0,
+      "OnlyCurrentObserverThread": true,
+      "ProcessAndTargetAwarenessUnchanged": true,
+      "OsScaleUnchanged": true
+    },
+    "entered": {
+      "Scope": "CURRENT_OBSERVER_THREAD_ONLY",
+      "Awareness": 2,
+      "LastErrorDiagnostic": 0,
+      "ReturnedRestoreCookie": 2147508241,
+      "CurrentContext": 34,
+      "NativeThreadId": 7000
+    },
+    "restored": {
+      "NativeThreadId": 7000,
+      "OriginalThreadId": 7000,
+      "RestoreCookie": 2147508241,
+      "BeforeRestoreContext": 34,
+      "RestoreReturnedContext": 34,
+      "RestoredContext": 24593,
+      "RestoredAwareness": 1,
+      "OriginalAwareness": 1,
+      "LastErrorDiagnostic": 0,
+      "RestoredExactCookie": true,
+      "AfterOwnedCleanup": true
+    }
+  },
+  "independentPhysical100": [
+    {
+      "ProcessStartedUtc": "2026-10-30T01:40:38.6308759Z",
+      "NoScaleChange": true,
+      "ObservedUtc": "2026-10-30T01:40:55.2122569Z",
+      "TargetWindowDpi": 96,
+      "NativeScale": {
+        "Hwnd": 1704262,
+        "Pid": 5072,
+        "MonitorHandle": 65537,
+        "HResult": 0,
+        "ScalePercent": 100,
+        "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+        "IndependentOfGetDpiForWindow": true,
+        "ReadOnly": true
+      }
+    },
+    {
+      "ProcessStartedUtc": "2026-10-30T01:40:38.6308759Z",
+      "ObservedUtc": "2026-10-30T01:40:57.2160182Z",
+      "NoScaleChange": true,
+      "NativeScale": {
+        "Hwnd": 1704262,
+        "Pid": 5072,
+        "MonitorHandle": 65537,
+        "HResult": 0,
+        "ScalePercent": 100,
+        "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+        "IndependentOfGetDpiForWindow": true,
+        "ReadOnly": true
+      }
+    }
+  ],
+  "workflow": {
+    "Natural0Job0": true,
+    "CountersClean": true
+  },
+  "rawUnchanged": true,
+  "pins": {
+    "rawPassport": "dac535f55c44c1a04c65d333e27b379a43e150db6900ae164587a69bc8dd4d79",
+    "derivedPassport": "253b6d97e4ba65f86798e07402888a17b04d937b1d3e1ac061038db4505c56c6",
+    "rawPng": "7169bb4866d1bce3509f1f2003907bda1a16670b3caf9fc5f83c8e7d78e4136a",
+    "copiedPng": "7169bb4866d1bce3509f1f2003907bda1a16670b3caf9fc5f83c8e7d78e4136a",
+    "mapping": "fe536d042d8fa55318bfc241bb999fae8d1315c0543a696ff184927cbefe3078",
+    "comparison": "d1114cbe7bae94a1e5ff2632b6c0560b597b45605a94f45635b1cd61111e8725"
+  },
+  "fullVisualAcceptance": false
+}

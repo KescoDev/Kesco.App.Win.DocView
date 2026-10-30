@@ -1,0 +1,640 @@
+{
+  "Status": "SUPPLEMENTARY_MEASUREMENTS_NOT_GLYPH_OR_CAUSE_ATTRIBUTION",
+  "Policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "masks": [],
+    "resampling": false
+  },
+  "TextRegionMeaning": "Actual WPF UIA text-layout rectangle measured at identical native coordinates in each image; legacy text is part of native Button and has no separately measured UIA text rectangle. Counts include any intersecting chrome/background; not an isolated glyph mask.",
+  "Regions": [
+    {
+      "label": "Found.ClearCriteria/full-button",
+      "bounds": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "changedPixels": 245,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1009
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 162
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 26
+        },
+        {
+          "rgba": "254,252,250,255",
+          "pixels": 15
+        },
+        {
+          "rgba": "249,249,221,255",
+          "pixels": 14
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1081
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 162
+        },
+        {
+          "rgba": "135,134,178,255",
+          "pixels": 41
+        },
+        {
+          "rgba": "249,226,181,255",
+          "pixels": 38
+        },
+        {
+          "rgba": "224,248,249,255",
+          "pixels": 35
+        }
+      ]
+    },
+    {
+      "label": "Found.ClearCriteria/top-interior-background-strip",
+      "bounds": {
+        "X": 13,
+        "Y": 417,
+        "Width": 65,
+        "Height": 2
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 130
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 130
+        }
+      ]
+    },
+    {
+      "label": "Found.ClearCriteria/actual-WPF-text-layout-rectangle-in-both-native-images",
+      "bounds": {
+        "X": 22,
+        "Y": 419,
+        "Width": 47,
+        "Height": 13
+      },
+      "changedPixels": 245,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 304
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 26
+        },
+        {
+          "rgba": "254,252,250,255",
+          "pixels": 15
+        },
+        {
+          "rgba": "249,249,221,255",
+          "pixels": 14
+        },
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 13
+        },
+        {
+          "rgba": "249,221,192,255",
+          "pixels": 11
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 368
+        },
+        {
+          "rgba": "135,134,178,255",
+          "pixels": 41
+        },
+        {
+          "rgba": "249,226,181,255",
+          "pixels": 35
+        },
+        {
+          "rgba": "224,248,249,255",
+          "pixels": 35
+        },
+        {
+          "rgba": "109,109,109,255",
+          "pixels": 22
+        },
+        {
+          "rgba": "224,225,181,255",
+          "pixels": 8
+        }
+      ]
+    },
+    {
+      "label": "Found.SaveAs/full-button",
+      "bounds": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "changedPixels": 491,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1578
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 286
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 252
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 67
+        },
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 39
+        },
+        {
+          "rgba": "249,221,192,255",
+          "pixels": 29
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1723
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 286
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 252
+        },
+        {
+          "rgba": "249,225,180,255",
+          "pixels": 64
+        },
+        {
+          "rgba": "134,134,180,255",
+          "pixels": 64
+        },
+        {
+          "rgba": "225,249,249,255",
+          "pixels": 53
+        }
+      ]
+    },
+    {
+      "label": "Found.SaveAs/top-interior-background-strip",
+      "bounds": {
+        "X": 437,
+        "Y": 417,
+        "Width": 110,
+        "Height": 2
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 220
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 220
+        }
+      ]
+    },
+    {
+      "label": "Found.SaveAs/actual-WPF-text-layout-rectangle-in-both-native-images",
+      "bounds": {
+        "X": 446,
+        "Y": 419,
+        "Width": 92,
+        "Height": 13
+      },
+      "changedPixels": 490,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 602
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 67
+        },
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 39
+        },
+        {
+          "rgba": "249,221,192,255",
+          "pixels": 29
+        },
+        {
+          "rgba": "250,249,249,255",
+          "pixels": 26
+        },
+        {
+          "rgba": "160,176,209,255",
+          "pixels": 25
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 740
+        },
+        {
+          "rgba": "134,134,180,255",
+          "pixels": 64
+        },
+        {
+          "rgba": "249,225,180,255",
+          "pixels": 61
+        },
+        {
+          "rgba": "225,249,249,255",
+          "pixels": 53
+        },
+        {
+          "rgba": "109,109,109,255",
+          "pixels": 51
+        },
+        {
+          "rgba": "225,225,180,255",
+          "pixels": 24
+        }
+      ]
+    },
+    {
+      "label": "Found.Search/full-button",
+      "bounds": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "changedPixels": 204,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1065
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 162
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 24
+        },
+        {
+          "rgba": "192,160,192,255",
+          "pixels": 18
+        },
+        {
+          "rgba": "249,249,221,255",
+          "pixels": 17
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 1128
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "233,233,233,255",
+          "pixels": 162
+        },
+        {
+          "rgba": "249,225,180,255",
+          "pixels": 34
+        },
+        {
+          "rgba": "134,134,180,255",
+          "pixels": 33
+        },
+        {
+          "rgba": "225,249,249,255",
+          "pixels": 33
+        }
+      ]
+    },
+    {
+      "label": "Found.Search/top-interior-background-strip",
+      "bounds": {
+        "X": 271,
+        "Y": 417,
+        "Width": 65,
+        "Height": 2
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 130
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 130
+        }
+      ]
+    },
+    {
+      "label": "Found.Search/actual-WPF-text-layout-rectangle-in-both-native-images",
+      "bounds": {
+        "X": 285,
+        "Y": 419,
+        "Width": 37,
+        "Height": 13
+      },
+      "changedPixels": 204,
+      "referenceDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 223
+        },
+        {
+          "rgba": "160,160,160,255",
+          "pixels": 24
+        },
+        {
+          "rgba": "192,160,192,255",
+          "pixels": 18
+        },
+        {
+          "rgba": "249,249,221,255",
+          "pixels": 17
+        },
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 15
+        },
+        {
+          "rgba": "223,255,253,255",
+          "pixels": 14
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "249,249,249,255",
+          "pixels": 280
+        },
+        {
+          "rgba": "249,225,180,255",
+          "pixels": 34
+        },
+        {
+          "rgba": "134,134,180,255",
+          "pixels": 33
+        },
+        {
+          "rgba": "225,249,249,255",
+          "pixels": 33
+        },
+        {
+          "rgba": "109,109,109,255",
+          "pixels": 19
+        },
+        {
+          "rgba": "249,249,203,255",
+          "pixels": 10
+        }
+      ]
+    },
+    {
+      "label": "Found.Close/full-button",
+      "bounds": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "changedPixels": 184,
+      "referenceDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 1128
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "208,208,208,255",
+          "pixels": 94
+        },
+        {
+          "rgba": "186,186,186,255",
+          "pixels": 65
+        },
+        {
+          "rgba": "0,0,0,255",
+          "pixels": 31
+        },
+        {
+          "rgba": "253,189,115,255",
+          "pixels": 16
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 1119
+        },
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 196
+        },
+        {
+          "rgba": "208,208,208,255",
+          "pixels": 94
+        },
+        {
+          "rgba": "186,186,186,255",
+          "pixels": 65
+        },
+        {
+          "rgba": "253,216,140,255",
+          "pixels": 33
+        },
+        {
+          "rgba": "52,52,140,255",
+          "pixels": 32
+        }
+      ]
+    },
+    {
+      "label": "Found.Close/top-interior-background-strip",
+      "bounds": {
+        "X": 354,
+        "Y": 417,
+        "Width": 65,
+        "Height": 2
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 130
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 130
+        }
+      ]
+    },
+    {
+      "label": "Found.Close/actual-WPF-text-layout-rectangle-in-both-native-images",
+      "bounds": {
+        "X": 367,
+        "Y": 419,
+        "Width": 39,
+        "Height": 13
+      },
+      "changedPixels": 186,
+      "referenceDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 312
+        },
+        {
+          "rgba": "0,0,0,255",
+          "pixels": 31
+        },
+        {
+          "rgba": "253,189,115,255",
+          "pixels": 16
+        },
+        {
+          "rgba": "0,70,154,255",
+          "pixels": 15
+        },
+        {
+          "rgba": "222,253,253,255",
+          "pixels": 13
+        },
+        {
+          "rgba": "253,253,189,255",
+          "pixels": 12
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "253,253,253,255",
+          "pixels": 302
+        },
+        {
+          "rgba": "52,52,140,255",
+          "pixels": 32
+        },
+        {
+          "rgba": "253,216,140,255",
+          "pixels": 30
+        },
+        {
+          "rgba": "216,253,253,255",
+          "pixels": 29
+        },
+        {
+          "rgba": "0,0,0,255",
+          "pixels": 26
+        },
+        {
+          "rgba": "140,216,253,255",
+          "pixels": 7
+        }
+      ]
+    },
+    {
+      "label": "empty-summary-interior",
+      "bounds": {
+        "X": 4,
+        "Y": 283,
+        "Width": 552,
+        "Height": 95
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 52440
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "255,255,255,255",
+          "pixels": 52440
+        }
+      ]
+    },
+    {
+      "label": "footer-parent-background-gap",
+      "bounds": {
+        "X": 100,
+        "Y": 417,
+        "Width": 100,
+        "Height": 16
+      },
+      "changedPixels": 0,
+      "referenceDominantColors": [
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 1600
+        }
+      ],
+      "actualDominantColors": [
+        {
+          "rgba": "240,240,240,255",
+          "pixels": 1600
+        }
+      ]
+    }
+  ]
+}

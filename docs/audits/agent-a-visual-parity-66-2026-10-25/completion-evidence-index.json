@@ -1,6 +1,6 @@
 {
   "Scope": "Accessible sanitized excerpts; original raw receipts retained outside Git. No secret, user-document bytes or PNG resampling. Missing old per-case driver pins explicitly NOT_CAPTURED; no reconstructed hash claims.",
-  "AsOf": "2026-10-30T02:41:04.3069963+03:00",
+  "AsOf": "2026-10-30T04:45:32.0384353+03:00",
   "SchemaVersion": 1,
   "FullA66Complete": false,
   "Cases": [
@@ -6684,6 +6684,22 @@
       "Residual": "Toolbar+chooser1 transition observed; stable requisites inspection/cancel/Exit not accepted; forced own cleanup/job0; no document Save",
       "CaseId": "main-save-explicit-toolbar-chooser-transition",
       "Status": "INCOMPLETE_REQUISITES_READINESS_LIFETIME"
+    },
+    {
+      "Screenshot": "completion-evidence/Main-Save-Requisites-Cancel-current/after.png",
+      "Artifact": "completion-evidence/Main-Save-Requisites-Cancel-current/workflow-result.json",
+      "Residual": "Frozen7df Save implementation; explicit own-caption activation; no document Save/bytes/A65 acceptance",
+      "Status": "PASS_SCOPED_ORDINARY_ENTRY_CANCEL_EXIT",
+      "CaseId": "native-main-save-requisites-cancel-natural"
+    },
+    {
+      "CaseId": "search100-final-frames-sizing",
+      "Status": "GEOMETRY_AND_PERIMETERS_MATCH_RESIDUAL_TEXT_OPEN",
+      "Filled": "completion-evidence/Search-100-final-frames-sizing/Filled/report/report.html",
+      "SourceCommit": "5b601020",
+      "Residual": "Filled5238/Empty4578 changedpixels; no text noise/fullparity acceptance; narrow/wide/multipart/150 remaining",
+      "Artifact": "completion-evidence/Search-100-final-frames-sizing/summary.json",
+      "Empty": "completion-evidence/Search-100-final-frames-sizing/Empty/report/report.html"
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

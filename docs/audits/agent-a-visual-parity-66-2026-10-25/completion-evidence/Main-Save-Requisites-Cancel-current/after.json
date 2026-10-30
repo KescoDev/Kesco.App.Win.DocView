@@ -1,0 +1,1491 @@
+{
+  "Pid": 10560,
+  "ProcessStartedUtc": "2026-10-29T23:54:03.3599474Z",
+  "MainWindowHandle": 12190708,
+  "WindowHandle": 3736770,
+  "Root": {
+    "AutomationId": "Save.New.Window",
+    "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u0432 \u0430\u0440\u0445\u0438\u0432",
+    "RuntimeId": "42/3736770",
+    "SaveToolbarBinding": null,
+    "SaveMenuAncestryDiagnostic": null,
+    "DocumentMenuScope": null,
+    "ControlType": "Window",
+    "Enabled": true,
+    "Offscreen": false,
+    "BoundsPx": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 793,
+        "Y": 313
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 335,
+        "Height": 418
+      },
+      "X": 793,
+      "Y": 313,
+      "Width": 335,
+      "Height": 418,
+      "Left": 793,
+      "Top": 313,
+      "Right": 1128,
+      "Bottom": 731,
+      "IsEmpty": false
+    },
+    "Focused": true,
+    "Value": null,
+    "Patterns": {
+      "Invoke": false,
+      "ExpandCollapse": false,
+      "SelectionItem": false
+    }
+  },
+  "Focus": {
+    "AutomationId": "Save.New.Window",
+    "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u0432 \u0430\u0440\u0445\u0438\u0432",
+    "RuntimeId": "42/3736770",
+    "SaveToolbarBinding": null,
+    "SaveMenuAncestryDiagnostic": null,
+    "DocumentMenuScope": null,
+    "ControlType": "Window",
+    "Enabled": true,
+    "Offscreen": false,
+    "BoundsPx": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 793,
+        "Y": 313
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 335,
+        "Height": 418
+      },
+      "X": 793,
+      "Y": 313,
+      "Width": 335,
+      "Height": 418,
+      "Left": 793,
+      "Top": 313,
+      "Right": 1128,
+      "Bottom": 731,
+      "IsEmpty": false
+    },
+    "Focused": true,
+    "Value": null,
+    "Patterns": {
+      "Invoke": false,
+      "ExpandCollapse": false,
+      "SelectionItem": false
+    }
+  },
+  "Nodes": [
+    {
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "RuntimeId": "42/3736770/3/-2147483647/3736770/-2/0",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "TitleBar",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 817,
+          "Y": 316
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 303,
+          "Height": 28
+        },
+        "X": 817,
+        "Y": 316,
+        "Width": 303,
+        "Height": 28,
+        "Left": 817,
+        "Top": 316,
+        "Right": 1120,
+        "Bottom": 344,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u0432 \u0430\u0440\u0445\u0438\u0432",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "SystemMenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "RuntimeId": "42/3736770/3/-2147483646/10560/131096/0",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "MenuBar",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 801,
+          "Y": 321
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 22,
+          "Height": 22
+        },
+        "X": 801,
+        "Y": 321,
+        "Width": 22,
+        "Height": 22,
+        "Left": 801,
+        "Top": 321,
+        "Right": 823,
+        "Bottom": 343,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": null,
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "RuntimeId": "42/3736770/3/-2147483646/10560/131096/1",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "MenuItem",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 801,
+          "Y": 321
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 22,
+          "Height": 22
+        },
+        "X": 801,
+        "Y": 321,
+        "Width": 22,
+        "Height": 22,
+        "Left": 801,
+        "Top": 321,
+        "Right": 823,
+        "Bottom": 343,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": true,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Close",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "RuntimeId": "42/3736770/3/-2147483647/3736770/-2/5",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1087,
+          "Y": 314
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 34,
+          "Height": 30
+        },
+        "X": 1087,
+        "Y": 314,
+        "Width": 34,
+        "Height": 30,
+        "Left": 1087,
+        "Top": 314,
+        "Right": 1121,
+        "Bottom": 344,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Accept",
+      "Name": "OK",
+      "RuntimeId": "7/10560/6483464",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 942,
+          "Y": 687
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 80,
+          "Height": 25
+        },
+        "X": 942,
+        "Y": 687,
+        "Width": 80,
+        "Height": 25,
+        "Left": 942,
+        "Top": 687,
+        "Right": 1022,
+        "Bottom": 712,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "OK",
+      "RuntimeId": "7/10560/498728",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 974,
+          "Y": 693
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 16,
+          "Height": 12
+        },
+        "X": 974,
+        "Y": 693,
+        "Width": 16,
+        "Height": 12,
+        "Left": 974,
+        "Top": 693,
+        "Right": 990,
+        "Bottom": 705,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Cancel",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "RuntimeId": "7/10560/21963697",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1031,
+          "Y": 687
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 79,
+          "Height": 25
+        },
+        "X": 1031,
+        "Y": 687,
+        "Width": 79,
+        "Height": 25,
+        "Left": 1031,
+        "Top": 687,
+        "Right": 1110,
+        "Bottom": 712,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "RuntimeId": "7/10560/17176176",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1051,
+          "Y": 693
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 40,
+          "Height": 12
+        },
+        "X": 1051,
+        "Y": 693,
+        "Width": 40,
+        "Height": 12,
+        "Left": 1051,
+        "Top": 693,
+        "Right": 1091,
+        "Bottom": 705,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Status",
+      "Name": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u0430\u0439\u043B \u0438 \u0437\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0440\u0435\u043A\u0432\u0438\u0437\u0438\u0442\u044B \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430.",
+      "RuntimeId": "7/10560/17092615",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 805,
+          "Y": 675
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 137,
+          "Height": 37
+        },
+        "X": 805,
+        "Y": 675,
+        "Width": 137,
+        "Height": 37,
+        "Left": 805,
+        "Top": 675,
+        "Right": 942,
+        "Bottom": 712,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "RuntimeId": "7/10560/9477739",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Group",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 805,
+          "Y": 344
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 297,
+          "Height": 186
+        },
+        "X": 805,
+        "Y": 344,
+        "Width": 297,
+        "Height": 186,
+        "Left": 805,
+        "Top": 344,
+        "Right": 1102,
+        "Bottom": 530,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "RuntimeId": "7/10560/20877415",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 814,
+          "Y": 345
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 51,
+          "Height": 12
+        },
+        "X": 814,
+        "Y": 345,
+        "Width": 51,
+        "Height": 12,
+        "Left": 814,
+        "Top": 345,
+        "Right": 865,
+        "Bottom": 357,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0422\u0438\u043F:",
+      "RuntimeId": "7/10560/2970949",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 814,
+          "Y": 365
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 70,
+          "Height": 18
+        },
+        "X": 814,
+        "Y": 365,
+        "Width": 70,
+        "Height": 18,
+        "Left": 814,
+        "Top": 365,
+        "Right": 884,
+        "Bottom": 383,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.ChooseType",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "RuntimeId": "7/10560/17616418",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1029,
+          "Y": 359
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 66,
+          "Height": 22
+        },
+        "X": 1029,
+        "Y": 359,
+        "Width": 66,
+        "Height": 22,
+        "Left": 1029,
+        "Top": 359,
+        "Right": 1095,
+        "Bottom": 381,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C",
+      "RuntimeId": "7/10560/32328430",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1039,
+          "Y": 364
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 45,
+          "Height": 12
+        },
+        "X": 1039,
+        "Y": 364,
+        "Width": 45,
+        "Height": 12,
+        "Left": 1039,
+        "Top": 364,
+        "Right": 1084,
+        "Bottom": 376,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Type",
+      "Name": "\u0422\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "RuntimeId": "7/10560/27686842",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "ComboBox",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 884,
+          "Y": 359
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 138,
+          "Height": 34
+        },
+        "X": 884,
+        "Y": 359,
+        "Width": 138,
+        "Height": 34,
+        "Left": 884,
+        "Top": 359,
+        "Right": 1022,
+        "Bottom": 393,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": true,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.CustomName",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u0442\u043B\u0438\u0447\u043D\u043E\u0435 \u043E\u0442 \u0442\u0438\u043F\u0430",
+      "RuntimeId": "7/10560/48564684",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "CheckBox",
+      "Enabled": false,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 836,
+          "Y": 406
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 259,
+          "Height": 19
+        },
+        "X": 836,
+        "Y": 406,
+        "Width": 259,
+        "Height": 19,
+        "Left": 836,
+        "Top": 406,
+        "Right": 1095,
+        "Bottom": 425,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u0442\u043B\u0438\u0447\u043D\u043E\u0435 \u043E\u0442 \u0442\u0438\u043F\u0430",
+      "RuntimeId": "7/10560/24384626",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": false,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 845,
+          "Y": 405
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 230,
+          "Height": 12
+        },
+        "X": 845,
+        "Y": 405,
+        "Width": 230,
+        "Height": 12,
+        "Left": 845,
+        "Top": 405,
+        "Right": 1075,
+        "Bottom": 417,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Name",
+      "Name": "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "RuntimeId": "7/10560/49963153",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Edit",
+      "Enabled": false,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 884,
+          "Y": 427
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 21
+        },
+        "X": 884,
+        "Y": 427,
+        "Width": 211,
+        "Height": 21,
+        "Left": 884,
+        "Top": 427,
+        "Right": 1095,
+        "Bottom": 448,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041D\u043E\u043C\u0435\u0440:",
+      "RuntimeId": "7/10560/45541223",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 816,
+          "Y": 458
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 68,
+          "Height": 18
+        },
+        "X": 816,
+        "Y": 458,
+        "Width": 68,
+        "Height": 18,
+        "Left": 816,
+        "Top": 458,
+        "Right": 884,
+        "Bottom": 476,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Number",
+      "Name": "\u041D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "RuntimeId": "7/10560/65987666",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Edit",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 884,
+          "Y": 455
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 20
+        },
+        "X": 884,
+        "Y": 455,
+        "Width": 211,
+        "Height": 20,
+        "Left": 884,
+        "Top": 455,
+        "Right": 1095,
+        "Bottom": 475,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.NoNumber",
+      "Name": "\u0443 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440\u0430",
+      "RuntimeId": "7/10560/11844225",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "CheckBox",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 884,
+          "Y": 480
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 18
+        },
+        "X": 884,
+        "Y": 480,
+        "Width": 211,
+        "Height": 18,
+        "Left": 884,
+        "Top": 480,
+        "Right": 1095,
+        "Bottom": 498,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0443 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 \u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440\u0430",
+      "RuntimeId": "7/10560/52533297",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 904,
+          "Y": 479
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 125,
+          "Height": 12
+        },
+        "X": 904,
+        "Y": 479,
+        "Width": 125,
+        "Height": 12,
+        "Left": 904,
+        "Top": 479,
+        "Right": 1029,
+        "Bottom": 491,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0414\u0430\u0442\u0430:",
+      "RuntimeId": "7/10560/19757200",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 816,
+          "Y": 508
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 68,
+          "Height": 18
+        },
+        "X": 816,
+        "Y": 508,
+        "Width": 68,
+        "Height": 18,
+        "Left": 816,
+        "Top": 508,
+        "Right": 884,
+        "Bottom": 526,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Date",
+      "Name": "\u0414\u0430\u0442\u0430",
+      "RuntimeId": "7/10560/47189039",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Custom",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 884,
+          "Y": 502
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 22
+        },
+        "X": 884,
+        "Y": 502,
+        "Width": 211,
+        "Height": 22,
+        "Left": 884,
+        "Top": 502,
+        "Right": 1095,
+        "Bottom": 524,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": true,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "PART_Button",
+      "Name": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C",
+      "RuntimeId": "7/10560/55517016",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1069,
+          "Y": 505
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 20,
+          "Height": 16
+        },
+        "X": 1069,
+        "Y": 505,
+        "Width": 20,
+        "Height": 16,
+        "Left": 1069,
+        "Top": 505,
+        "Right": 1089,
+        "Bottom": 521,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "PART_TextBox",
+      "Name": "\u0414\u0430\u0442\u0430",
+      "RuntimeId": "7/10560/55252129",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Edit",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 887,
+          "Y": 505
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 179,
+          "Height": 16
+        },
+        "X": 887,
+        "Y": 505,
+        "Width": 179,
+        "Height": 16,
+        "Left": 887,
+        "Top": 505,
+        "Right": 1066,
+        "Bottom": 521,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "RuntimeId": "7/10560/25243036",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Group",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 805,
+          "Y": 530
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 297,
+          "Height": 125
+        },
+        "X": 805,
+        "Y": 530,
+        "Width": 297,
+        "Height": 125,
+        "Left": 805,
+        "Top": 530,
+        "Right": 1102,
+        "Bottom": 655,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "RuntimeId": "7/10560/56101750",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 814,
+          "Y": 530
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 94,
+          "Height": 12
+        },
+        "X": 814,
+        "Y": 530,
+        "Width": 94,
+        "Height": 12,
+        "Left": 814,
+        "Top": 530,
+        "Right": 908,
+        "Bottom": 542,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.PersonInput",
+      "Name": "",
+      "RuntimeId": "7/10560/30848493",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Edit",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 808,
+          "Y": 547
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 20
+        },
+        "X": 808,
+        "Y": 547,
+        "Width": 211,
+        "Height": 20,
+        "Left": 808,
+        "Top": 547,
+        "Right": 1019,
+        "Bottom": 567,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": "",
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.Persons",
+      "Name": "\u0412\u044B\u0431\u043E\u0440 \u043B\u0438\u0446",
+      "RuntimeId": "7/10560/65486093",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "List",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 808,
+          "Y": 570
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 211,
+          "Height": 77
+        },
+        "X": 808,
+        "Y": 570,
+        "Width": 211,
+        "Height": 77,
+        "Left": 808,
+        "Top": 570,
+        "Right": 1019,
+        "Bottom": 647,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.ChoosePersons",
+      "Name": "\u041D\u0430\u0439\u0442\u0438\u2026",
+      "RuntimeId": "7/10560/61296034",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1023,
+          "Y": 545
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 74,
+          "Height": 22
+        },
+        "X": 1023,
+        "Y": 545,
+        "Width": 74,
+        "Height": 22,
+        "Left": 1023,
+        "Top": 545,
+        "Right": 1097,
+        "Bottom": 567,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041D\u0430\u0439\u0442\u0438\u2026",
+      "RuntimeId": "7/10560/46012842",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1041,
+          "Y": 550
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 38,
+          "Height": 12
+        },
+        "X": 1041,
+        "Y": 550,
+        "Width": 38,
+        "Height": 12,
+        "Left": 1041,
+        "Top": 550,
+        "Right": 1079,
+        "Bottom": 562,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.FindAllPersons",
+      "Name": "\u041D\u0430\u0439\u0442\u0438 \u0432\u0441\u0435\u0445",
+      "RuntimeId": "7/10560/24264761",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1023,
+          "Y": 574
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 74,
+          "Height": 22
+        },
+        "X": 1023,
+        "Y": 574,
+        "Width": 74,
+        "Height": 22,
+        "Left": 1023,
+        "Top": 574,
+        "Right": 1097,
+        "Bottom": 596,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u041D\u0430\u0439\u0442\u0438 \u0432\u0441\u0435\u0445",
+      "RuntimeId": "7/10560/58650943",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": true,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1031,
+          "Y": 579
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 57,
+          "Height": 12
+        },
+        "X": 1031,
+        "Y": 579,
+        "Width": 57,
+        "Height": 12,
+        "Left": 1031,
+        "Top": 579,
+        "Right": 1088,
+        "Bottom": 591,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "Save.New.RemovePersons",
+      "Name": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+      "RuntimeId": "7/10560/7103992",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Button",
+      "Enabled": false,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1023,
+          "Y": 606
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 74,
+          "Height": 21
+        },
+        "X": 1023,
+        "Y": 606,
+        "Width": 74,
+        "Height": 21,
+        "Left": 1023,
+        "Top": 606,
+        "Right": 1097,
+        "Bottom": 627,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": true,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    },
+    {
+      "AutomationId": "",
+      "Name": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+      "RuntimeId": "7/10560/47006443",
+      "SaveToolbarBinding": null,
+      "SaveMenuAncestryDiagnostic": null,
+      "DocumentMenuScope": null,
+      "ControlType": "Text",
+      "Enabled": false,
+      "Offscreen": false,
+      "BoundsPx": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1039,
+          "Y": 610
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 43,
+          "Height": 12
+        },
+        "X": 1039,
+        "Y": 610,
+        "Width": 43,
+        "Height": 12,
+        "Left": 1039,
+        "Top": 610,
+        "Right": 1082,
+        "Bottom": 622,
+        "IsEmpty": false
+      },
+      "Focused": false,
+      "Value": null,
+      "Patterns": {
+        "Invoke": false,
+        "ExpandCollapse": false,
+        "SelectionItem": false
+      }
+    }
+  ],
+  "ObservedUtc": "2026-10-29T23:55:05.5429362Z"
+}

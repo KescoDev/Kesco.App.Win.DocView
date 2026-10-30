@@ -1,0 +1,939 @@
+{
+  "Status": "READONLY_NATIVE_PIXEL_EVIDENCE_NOT_RUNTIME_BORDERSTYLE_GETTER",
+  "Policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "masks": [],
+    "resampling": false
+  },
+  "Regions": [
+    {
+      "label": "conditions",
+      "bounds": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "horizontal": [
+        {
+          "edge": "top",
+          "offset": 0,
+          "x": 0,
+          "y": 44,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 560,
+          "referenceCenterRgba": [
+            130,
+            135,
+            144,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 0,
+          "x": 0,
+          "y": 275,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 560,
+          "referenceCenterRgba": [
+            130,
+            135,
+            144,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 1,
+          "x": 0,
+          "y": 45,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 1,
+          "x": 0,
+          "y": 274,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 2,
+          "x": 0,
+          "y": 46,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 2,
+          "x": 0,
+          "y": 273,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 3,
+          "x": 0,
+          "y": 47,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 3,
+          "x": 0,
+          "y": 272,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 4,
+          "x": 0,
+          "y": 48,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 4,
+          "x": 0,
+          "y": 271,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "vertical": [
+        {
+          "edge": "left",
+          "offset": 0,
+          "x": 0,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 232,
+          "referenceCenterRgba": [
+            130,
+            135,
+            144,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 0,
+          "x": 559,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 232,
+          "referenceCenterRgba": [
+            130,
+            135,
+            144,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 1,
+          "x": 1,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 1,
+          "x": 558,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 2,
+          "x": 2,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 2,
+          "x": 557,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 3,
+          "x": 3,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 3,
+          "x": 556,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 4,
+          "x": 4,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 4,
+          "x": 555,
+          "y": 44,
+          "width": 1,
+          "height": 232,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "disjointTwoPixelPerimeter": [
+        {
+          "x": 0,
+          "y": 44,
+          "width": 560,
+          "height": 2,
+          "changedPixels": 562
+        },
+        {
+          "x": 0,
+          "y": 274,
+          "width": 560,
+          "height": 2,
+          "changedPixels": 562
+        },
+        {
+          "x": 0,
+          "y": 46,
+          "width": 2,
+          "height": 228,
+          "changedPixels": 228
+        },
+        {
+          "x": 558,
+          "y": 46,
+          "width": 2,
+          "height": 228,
+          "changedPixels": 228
+        }
+      ],
+      "perimeterChangedPixels": 1580
+    },
+    {
+      "label": "summary",
+      "bounds": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "horizontal": [
+        {
+          "edge": "top",
+          "offset": 0,
+          "x": 0,
+          "y": 279,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 1,
+          "referenceCenterRgba": [
+            160,
+            160,
+            160,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 0,
+          "x": 0,
+          "y": 381,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 560,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 1,
+          "x": 0,
+          "y": 280,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 558,
+          "referenceCenterRgba": [
+            105,
+            105,
+            105,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 1,
+          "x": 0,
+          "y": 380,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 1,
+          "referenceCenterRgba": [
+            227,
+            227,
+            227,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 2,
+          "x": 0,
+          "y": 281,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 2,
+          "x": 0,
+          "y": 379,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 3,
+          "x": 0,
+          "y": 282,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 3,
+          "x": 0,
+          "y": 378,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "top",
+          "offset": 4,
+          "x": 0,
+          "y": 283,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "bottom",
+          "offset": 4,
+          "x": 0,
+          "y": 377,
+          "width": 560,
+          "height": 1,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "vertical": [
+        {
+          "edge": "left",
+          "offset": 0,
+          "x": 0,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 1,
+          "referenceCenterRgba": [
+            160,
+            160,
+            160,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 0,
+          "x": 559,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 103,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            171,
+            173,
+            179,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 1,
+          "x": 1,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 101,
+          "referenceCenterRgba": [
+            105,
+            105,
+            105,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 1,
+          "x": 558,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 1,
+          "referenceCenterRgba": [
+            227,
+            227,
+            227,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 2,
+          "x": 2,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 2,
+          "x": 557,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 3,
+          "x": 3,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 3,
+          "x": 556,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "left",
+          "offset": 4,
+          "x": 4,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "edge": "right",
+          "offset": 4,
+          "x": 555,
+          "y": 279,
+          "width": 1,
+          "height": 103,
+          "changedPixels": 2,
+          "referenceCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "actualCenterRgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "disjointTwoPixelPerimeter": [
+        {
+          "x": 0,
+          "y": 279,
+          "width": 560,
+          "height": 2,
+          "changedPixels": 559
+        },
+        {
+          "x": 0,
+          "y": 380,
+          "width": 560,
+          "height": 2,
+          "changedPixels": 561
+        },
+        {
+          "x": 0,
+          "y": 281,
+          "width": 2,
+          "height": 99,
+          "changedPixels": 99
+        },
+        {
+          "x": 558,
+          "y": 281,
+          "width": 2,
+          "height": 99,
+          "changedPixels": 99
+        }
+      ],
+      "perimeterChangedPixels": 1318
+    }
+  ]
+}

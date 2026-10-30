@@ -1,0 +1,2709 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26",
+  "Status": "PUBLIC_ENTRY_OBSERVATIONS_RETAINED_REQUIRES_ROOT_REVIEW",
+  "SourceProductCommit": "7df347e1",
+  "NormalApplicationComposition": true,
+  "BehavioralPass": false,
+  "LegacyParity": false,
+  "SourcePinsRequiredBeforeRootRun": true,
+  "NoAutomaticSealOrRestore": true,
+  "WorkflowScope": "SaveToolbarThenArchive1ChooserAcceptOnlyRequisitesInspectCancel",
+  "SearchAndDiskPilotsIssued": false,
+  "Bundle": {
+    "WpfPin": "A4A66B6FC09A7530C656C5801C5DC6FA2E138F23DC9E8343DEACA29EDBE13A01",
+    "Sha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+    "Root": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+    "Manifest": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+    "DriverDllPin": "F8250CF474833CB9877223E252984B98C46BA3540393A1E3CACBED2C56260898"
+  },
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 10560,
+    "RootProcessStartedUtc": "2026-10-29T23:54:03.3599474Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle\\DocView.exe",
+    "FixtureSha256": "5ABFE8165F5ED493D17FF605CF8AEDFE71F8B2447326C53C6FEE0C61709AEE6C",
+    "Arguments": [
+      "--full-page-cache",
+      "false",
+      "--log-directory",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\logs",
+      "--log-level",
+      "Information",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\a66-native-source.tif"
+    ],
+    "TargetKind": "NativeMain",
+    "NativeValidation": {
+      "PreflightFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\preflight.json",
+      "PreflightSha256": "250C18C50B16B84AFA0FA647B48B142C95D052BD3F177B3C6F8B7EB207CACEB0",
+      "BundleManifestFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\bundle.json",
+      "BundleManifestSha256": "0AAEC5A4EAE206FD9D46854AD934EB9BAB063F105E9A8C7BC07CFF507BC341FB",
+      "BundleRoot": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-current-1da581869b534058b557a6f1b97a1e76\\native-main-bundle",
+      "ProfileBackupFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\profile-backup\\backup.json",
+      "ProfileBackupSha256": "2FFE0A749532A9ACCC8903E8197D74CAC490041889E041B2ACC3531E92D76BD7",
+      "UserSid": "S-1-5-21-3771566008-2195342133-474061919-1001",
+      "SessionId": 2,
+      "EwsConfigured": false,
+      "IpcRoute": "DocView.Launch.v2.71F40DC0685201809F8DDEC3AA9D4A531625892881CD2C2C58FE043E10187BD5",
+      "ProofKind": "Root attestation plus local file/process/pipe checks; not independent SQL/rights proof",
+      "ElectionRace": "Pre-create and pre-resume absence checks cannot reserve the product route; require an exclusive quiet session and actual own-PID Main UI binding. Never follow another owner."
+    },
+    "PrimaryUiBinding": {
+      "Valid": true,
+      "Issue": "ToolObservedOwnPidMainRequiresReview"
+    },
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 11,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      952,
+      7880,
+      8796,
+      8980,
+      9156,
+      9980,
+      10560,
+      13928,
+      14796,
+      15232,
+      15736
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 1291,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 1408,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 3743,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            8980,
+            952
+          ],
+          "ActiveChildrenPids": [
+            8980,
+            952
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 3853,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 2,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            952
+          ],
+          "ActiveChildrenPids": [
+            952
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 3964,
+        "Job": {
+          "TotalProcesses": 3,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4187,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            9980,
+            14796
+          ],
+          "ActiveChildrenPids": [
+            9980,
+            14796
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4298,
+        "Job": {
+          "TotalProcesses": 5,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 4410,
+        "Job": {
+          "TotalProcesses": 7,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            7880,
+            15736
+          ],
+          "ActiveChildrenPids": [
+            7880,
+            15736
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 46160,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 5,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            7880,
+            15736,
+            8796,
+            9156
+          ],
+          "ActiveChildrenPids": [
+            7880,
+            15736,
+            8796,
+            9156
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 46271,
+        "Job": {
+          "TotalProcesses": 9,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            7880,
+            15736
+          ],
+          "ActiveChildrenPids": [
+            7880,
+            15736
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 106062,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 5,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            7880,
+            15736,
+            13928,
+            15232
+          ],
+          "ActiveChildrenPids": [
+            7880,
+            15736,
+            13928,
+            15232
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 106174,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 3,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560,
+            7880,
+            15736
+          ],
+          "ActiveChildrenPids": [
+            7880,
+            15736
+          ]
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 106284,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            10560
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 106343,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 106343,
+        "Job": {
+          "TotalProcesses": 11,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 106347,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-29T23:55:48.4339963Z"
+  },
+  "OwnedNaturalExit0Job0": true,
+  "ExitRequested": true,
+  "Steps": [
+    {
+      "Kind": "OwnedAppStarted",
+      "Facts": {
+        "Start": "2026-10-29T23:54:03.3599474Z",
+        "Deadline": 180,
+        "Pid": 10560
+      },
+      "ElapsedMs": 1432,
+      "Utc": "2026-10-29T23:54:03.4557404Z"
+    },
+    {
+      "Kind": "ActualNativeMainCandidate",
+      "Facts": {
+        "StartupSeconds": 2.375596,
+        "Main": 12190708,
+        "SkipPilots": false,
+        "Native": {
+          "Hwnd": 12190708,
+          "Pid": 10560,
+          "Tid": 11476,
+          "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;c098ef85-f437-4f40-818f-2f195d873d1a]",
+          "Title": "Архив документов",
+          "Owner": 0,
+          "Visible": true,
+          "Enabled": true,
+          "BoundsAvailable": true,
+          "Width": 1936,
+          "Height": 1048
+        }
+      },
+      "ElapsedMs": 2375,
+      "Utc": "2026-10-29T23:54:04.4002112Z"
+    },
+    {
+      "Kind": "ReadOnlyMainRoleProof",
+      "Facts": {
+        "Status": "BLOCKED_OR_PARTIAL_READONLY_MAIN_BINDING",
+        "HeaderHit": {
+          "X": 221,
+          "Y": 219,
+          "HitHwnd": 8323688,
+          "HitPid": 12908,
+          "HitNativeRoot": 852560,
+          "IsExactMainOrOwnNativeChild": false,
+          "NoForeignWindowContentRead": true
+        },
+        "Result": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\readonly-ready-roles\\failure.json",
+        "BinderExit": 1
+      },
+      "ElapsedMs": 4903,
+      "Utc": "2026-10-29T23:54:06.9280594Z"
+    },
+    {
+      "Kind": "MaximizeOwnedMain",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\01-MaximizeOwnedMain",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 9476,
+      "Utc": "2026-10-29T23:54:11.5009538Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\02-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 15436,
+      "Utc": "2026-10-29T23:54:17.4613178Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\03-Inspect",
+        "DriverExit": 0,
+        "Root": "Settings.News.Window",
+        "Hwnd": 21168600
+      },
+      "ElapsedMs": 16902,
+      "Utc": "2026-10-29T23:54:18.9272345Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\04-Inspect",
+        "DriverExit": 0,
+        "Root": "Settings.News.Window",
+        "Hwnd": 21168600
+      },
+      "ElapsedMs": 18390,
+      "Utc": "2026-10-29T23:54:20.4150269Z"
+    },
+    {
+      "Kind": "KnownChildCancelAttemptArmed",
+      "Facts": {
+        "NoRetryAfterPartialOrUnknown": true,
+        "Role": "Settings.News.Window",
+        "Hwnd": 21168600
+      },
+      "ElapsedMs": 18393,
+      "Utc": "2026-10-29T23:54:20.4180729Z"
+    },
+    {
+      "Kind": "Cancel",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\05-Cancel",
+        "DriverExit": 0,
+        "Root": "Settings.News.Window",
+        "Hwnd": 21168600
+      },
+      "ElapsedMs": 20640,
+      "Utc": "2026-10-29T23:54:22.6652592Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\06-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 27126,
+      "Utc": "2026-10-29T23:54:29.1505466Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\07-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 33656,
+      "Utc": "2026-10-29T23:54:35.6812101Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\08-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 40186,
+      "Utc": "2026-10-29T23:54:42.2109765Z"
+    },
+    {
+      "Kind": "IndependentOwnCliSourceContextVerified",
+      "Facts": {
+        "Source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\a66-native-source.tif",
+        "ExactExternalFilePath": true,
+        "Observation": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\08-Inspect\\after.json"
+      },
+      "ElapsedMs": 40199,
+      "Utc": "2026-10-29T23:54:42.2237264Z"
+    },
+    {
+      "Kind": "ArchiveDiscoveryBoundary",
+      "Facts": {
+        "Sql0NotClaimed": true,
+        "OwnMarkedStandActor4Archive1": true,
+        "DocumentSaveAcceptForbidden": true,
+        "PreliminaryDiscoveryMayHaveEffects": true
+      },
+      "ElapsedMs": 40200,
+      "Utc": "2026-10-29T23:54:42.2250956Z"
+    },
+    {
+      "Kind": "OpenSaveToolbar",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\09-OpenSaveToolbar",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 46103,
+      "Utc": "2026-10-29T23:54:48.1280602Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\10-Inspect",
+        "DriverExit": 0,
+        "Root": "Save.Native.Archive.Window",
+        "Hwnd": 15597676
+      },
+      "ElapsedMs": 47932,
+      "Utc": "2026-10-29T23:54:49.9568842Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\11-Inspect",
+        "DriverExit": 0,
+        "Root": "Save.Native.Archive.Window",
+        "Hwnd": 15597676
+      },
+      "ElapsedMs": 49469,
+      "Utc": "2026-10-29T23:54:51.4937006Z"
+    },
+    {
+      "Kind": "Archive1ChooserTransitionAttemptArmed",
+      "Facts": {
+        "Chooser": 15597676,
+        "DocumentSaveAcceptForbidden": true,
+        "Observation": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\11-Inspect\\after.json",
+        "ArchiveId": 1,
+        "NoRetryOrCancelAfterUnknown": true
+      },
+      "ElapsedMs": 49474,
+      "Utc": "2026-10-29T23:54:51.4987163Z"
+    },
+    {
+      "Kind": "SelectArchiveOne",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\12-SelectArchiveOne",
+        "DriverExit": 0,
+        "Root": "Save.Native.Archive.Window",
+        "Hwnd": 15597676
+      },
+      "ElapsedMs": 51486,
+      "Utc": "2026-10-29T23:54:53.5108500Z"
+    },
+    {
+      "Kind": "OldArchiveChooserActuallyGone",
+      "Facts": {
+        "NativeExists": false,
+        "FormerChooser": 15597676,
+        "NoRepeat": true
+      },
+      "ElapsedMs": 51489,
+      "Utc": "2026-10-29T23:54:53.5134898Z"
+    },
+    {
+      "Kind": "SaveRequisitesNativeForegroundReadiness",
+      "Facts": {
+        "NoActivationOrInvocationRetry": true,
+        "NoProductFocusDiagnosis": true,
+        "NativeReady": false,
+        "Samples": [
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 406
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 406
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 92
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 406
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 186
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 406
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 282
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 376
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 470
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 566
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 662
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 756
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 852
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 947
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1043
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1142
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1237
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1333
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1412
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1509
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1604
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1701
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1797
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1893
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 1989
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2085
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2182
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2281
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2378
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2461
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2558
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2653
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2749
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2845
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 2928
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3027
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3126
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3224
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3306
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3404
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3501
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3595
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3690
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3772
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3868
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 3967
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4066
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4161
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4241
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4339
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4438
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4535
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4616
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4714
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4814
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4910
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 4991
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5090
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5186
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5283
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5366
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5462
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5561
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5659
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5743
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5838
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 5937
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6035
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6133
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6232
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6330
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6427
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6509
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6607
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6704
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6802
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6883
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 6980
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7076
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7174
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7272
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7369
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7467
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7565
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7647
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7747
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7842
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 7941
+          },
+          {
+            "NoInput": true,
+            "Candidate": {
+              "Hwnd": 3736770,
+              "Pid": 10560,
+              "Tid": 11476,
+              "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+              "Title": "Сохранение документа в архив",
+              "Owner": 12190708,
+              "Visible": true,
+              "Enabled": true,
+              "BoundsAvailable": true,
+              "Width": 335,
+              "Height": 418
+            },
+            "Foreground": {
+              "Hwnd": 12190708,
+              "Pid": 10560
+            },
+            "ReadOnly": true,
+            "ElapsedMs": 8037
+          }
+        ],
+        "Hwnd": 3736770,
+        "MaximumSeconds": 8
+      },
+      "ElapsedMs": 59634,
+      "Utc": "2026-10-29T23:55:01.6593306Z"
+    },
+    {
+      "Kind": "ExplicitRequisitesCaptionPreconditions",
+      "Facts": {
+        "UnknownVisibleOwnCount": 0,
+        "OwnNativeWindows": [
+          {
+            "Hwnd": 3736770,
+            "Pid": 10560,
+            "Tid": 11476,
+            "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+            "Title": "Сохранение документа в архив",
+            "Owner": 12190708,
+            "Visible": true,
+            "Enabled": true,
+            "BoundsAvailable": true,
+            "Width": 335,
+            "Height": 418
+          },
+          {
+            "Hwnd": 12190708,
+            "Pid": 10560,
+            "Tid": 11476,
+            "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;c098ef85-f437-4f40-818f-2f195d873d1a]",
+            "Title": "Архив документов",
+            "Owner": 0,
+            "Visible": true,
+            "Enabled": true,
+            "BoundsAvailable": true,
+            "Width": 1936,
+            "Height": 1048
+          }
+        ],
+        "Candidate": 3736770,
+        "Foreground": {
+          "Hwnd": 12190708,
+          "Pid": 10560
+        },
+        "NoInputYet": true,
+        "ExplicitSwitch": true
+      },
+      "ElapsedMs": 59641,
+      "Utc": "2026-10-29T23:55:01.6664027Z"
+    },
+    {
+      "Kind": "ExplicitOwnedRequisitesCaptionAttemptArmed",
+      "Facts": {
+        "NoCoordinatesOrForceForeground": true,
+        "DriverMustVerifyActualUiaRootBeforeCaptionInput": true,
+        "ActualForegroundOwnMain": true,
+        "Hwnd": 3736770,
+        "Role": "Save.New.Window",
+        "NoRetry": true,
+        "NoProductFocusBugClaim": true
+      },
+      "ElapsedMs": 59646,
+      "Utc": "2026-10-29T23:55:01.6708119Z"
+    },
+    {
+      "Kind": "ActivateOwned",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\13-ActivateOwned",
+        "DriverExit": 0,
+        "Root": "Save.New.Window",
+        "Hwnd": 3736770
+      },
+      "ElapsedMs": 61577,
+      "Utc": "2026-10-29T23:55:03.6016475Z"
+    },
+    {
+      "Kind": "ExplicitOwnedRequisitesCaptionForegroundObserved",
+      "Facts": {
+        "Foreground": {
+          "Hwnd": 3736770,
+          "Pid": 10560
+        },
+        "FreshFirstInspectStillRequired": true,
+        "Hwnd": 3736770,
+        "ActualNative": {
+          "Hwnd": 3736770,
+          "Pid": 10560,
+          "Tid": 11476,
+          "ClassName": "HwndWrapper[DocView.Presentation.Wpf;;a48cd7e6-c22f-4e02-a3ab-303c530f2db2]",
+          "Title": "Сохранение документа в архив",
+          "Owner": 12190708,
+          "Visible": true,
+          "Enabled": true,
+          "BoundsAvailable": true,
+          "Width": 335,
+          "Height": 418
+        }
+      },
+      "ElapsedMs": 61581,
+      "Utc": "2026-10-29T23:55:03.6060500Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\14-Inspect",
+        "DriverExit": 0,
+        "Root": "Save.New.Window",
+        "Hwnd": 3736770
+      },
+      "ElapsedMs": 63578,
+      "Utc": "2026-10-29T23:55:05.6031487Z"
+    },
+    {
+      "Kind": "ActualOwnedSaveRequisitesObserved",
+      "Facts": {
+        "ExpectedRoot": "Save.New.Window",
+        "OldChooser": 15597676,
+        "OldChooserGone": true,
+        "NewHwnd": 3736770,
+        "NativeOwnerMainVerified": true
+      },
+      "ElapsedMs": 63581,
+      "Utc": "2026-10-29T23:55:05.6059675Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\15-Inspect",
+        "DriverExit": 0,
+        "Root": "Save.New.Window",
+        "Hwnd": 3736770
+      },
+      "ElapsedMs": 65558,
+      "Utc": "2026-10-29T23:55:07.5830434Z"
+    },
+    {
+      "Kind": "KnownChildCancelAttemptArmed",
+      "Facts": {
+        "NoRetryAfterPartialOrUnknown": true,
+        "Role": "Save.New.Window",
+        "Hwnd": 3736770
+      },
+      "ElapsedMs": 65561,
+      "Utc": "2026-10-29T23:55:07.5855117Z"
+    },
+    {
+      "Kind": "Cancel",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\16-Cancel",
+        "DriverExit": 0,
+        "Root": "Save.New.Window",
+        "Hwnd": 3736770
+      },
+      "ElapsedMs": 67534,
+      "Utc": "2026-10-29T23:55:09.5592663Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\17-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 75306,
+      "Utc": "2026-10-29T23:55:17.3312111Z"
+    },
+    {
+      "Kind": "SaveRequisitesCancelledWithoutSaveAccept",
+      "Facts": {
+        "DocumentSaveAcceptIssued": false,
+        "Hwnd": 3736770,
+        "CancelOnly": "Save.New.Cancel"
+      },
+      "ElapsedMs": 75310,
+      "Utc": "2026-10-29T23:55:17.3349562Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\18-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 82934,
+      "Utc": "2026-10-29T23:55:24.9593429Z"
+    },
+    {
+      "Kind": "OpenDocumentMenu",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\19-OpenDocumentMenu",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 89681,
+      "Utc": "2026-10-29T23:55:31.7061641Z"
+    },
+    {
+      "Kind": "Inspect",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\20-Inspect",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 98388,
+      "Utc": "2026-10-29T23:55:40.4131664Z"
+    },
+    {
+      "Kind": "Exit",
+      "Facts": {
+        "Output": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\native-main-save-requisites-readonlybudget30-4a09f7ce5a2b492e86c151cba4aeae26\\21-Exit",
+        "DriverExit": 0,
+        "Root": "DocView.MainWindow",
+        "Hwnd": 12190708
+      },
+      "ElapsedMs": 106057,
+      "Utc": "2026-10-29T23:55:48.0821364Z"
+    },
+    {
+      "Kind": "OrdinaryMenuExitDispatched",
+      "Facts": {
+        "Main": 12190708
+      },
+      "ElapsedMs": 106061,
+      "Utc": "2026-10-29T23:55:48.0856393Z"
+    }
+  ],
+  "ApplicationDeadlineSeconds": 180,
+  "NoDeadlineExtension": true,
+  "NoNativeApplicationKilledByWorkflow": true,
+  "NoAutomaticProfileSealOrRestore": true,
+  "A65ReopenOrCompletedCommandsIssued": false,
+  "MailPrintScanCommandsIssued": false,
+  "DocumentSaveAcceptCommandsIssued": false,
+  "ArchiveChooserTransitionAttempted": true,
+  "AllowOwnedRequisitesCaption": true,
+  "RequisitesCaptionDispatchAttempted": true
+}

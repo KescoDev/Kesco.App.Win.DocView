@@ -1,0 +1,123 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2",
+  "Status": "GENUINE_EMPTY100_CAPTURE_REQUIRES_ROOT_REVIEW",
+  "CaptureStatus": "ACTUAL_PHYSICAL_PIXELS_AND_UIA_RETAINED_REQUIRES_ROOT_REVIEW",
+  "RequestedScalePercent": 100,
+  "State": "Empty",
+  "ExpectedTitle": "Поиск документа",
+  "ExpectedConstructor": "XmlSearchForm()",
+  "NormalApplicationBaseline": false,
+  "GenuineBinaryForm": true,
+  "SourceBinaryEquivalence": "UNKNOWN",
+  "FullVisualAcceptance": false,
+  "OnlyOneReviewedCaptionActivation": true,
+  "NoOtherInput": true,
+  "NoProfileOrSqlActionsByWorkflow": true,
+  "HelperOwnQaProfileEffectsRemainDeclared": true,
+  "NoResample": true,
+  "ActivationAttempted": true,
+  "Activation": {
+    "Evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2\\activation",
+    "DeadlineSeconds": 20,
+    "Request": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2\\activation-request.json",
+    "OnlyExistingCaptionProtocol": true,
+    "NoRetryOrHtCaptionFallback": true
+  },
+  "ClientPx": {
+    "Width": 560,
+    "Height": 446
+  },
+  "Capture": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2\\capture",
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 11804,
+    "RootProcessStartedUtc": "2026-10-30T00:24:30.3636919Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-legacy-search-fixture-v7-c978f2d649ab46aa8a65da2cbe79842c\\LegacySearchFixture.exe",
+    "FixtureSha256": "801FCC958B5563C534EBAB5EB2FEA302477EFDB7EF7E84C2D289049D424974DA",
+    "Arguments": [
+      "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.App.Win.DocView\\bin\\Debug\\DocView.exe",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-empty100-caption30-4b05a731f9d04c558c595f208cb81ed2\\view"
+    ],
+    "TargetKind": "Fixture",
+    "NativeValidation": null,
+    "PrimaryUiBinding": null,
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 1,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      11804
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 53,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            11804
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 181,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            11804
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 60417,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 60417,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 60418,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-30T00:25:30.7414613Z"
+  },
+  "OwnedNaturalExit0Job0": true,
+  "GenuineCancelCloseObserved": true
+}

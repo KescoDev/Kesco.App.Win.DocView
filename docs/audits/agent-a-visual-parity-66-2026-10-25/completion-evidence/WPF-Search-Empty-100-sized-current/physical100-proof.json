@@ -1,0 +1,11 @@
+{
+  "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-empty100-threadscope30-496f17d2a3be488684fa3801cc1f2f25\\capture\\passport.json",
+  "RawPassportNotRewritten": true,
+  "RawPassportSha256": "B7E809CD1CD0218EF2FF67FC3E14669D51B80FA3FD1D65EB0F23301369375A94",
+  "CoordinateDpi": 96,
+  "Before": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-empty100-threadscope30-496f17d2a3be488684fa3801cc1f2f25\\physical100-before.json",
+  "NoResample": true,
+  "Status": "INDEPENDENT_NATIVE100_BEFORE_AFTER_OBSERVED_REQUIRES_REVIEW",
+  "After": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-empty100-threadscope30-496f17d2a3be488684fa3801cc1f2f25\\physical100-after.json",
+  "ScalePercent": 100
+}

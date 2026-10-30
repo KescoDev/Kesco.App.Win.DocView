@@ -1,0 +1,1276 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 13428,
+  "ProcessStartedUtc": "2026-10-30T00:02:55.2220712Z",
+  "ProcessName": "FixtureHost",
+  "WindowHandle": 4980928,
+  "ClientPx": {
+    "Width": 560,
+    "Height": 446
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 672,
+      "Y": 274
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 576,
+      "Height": 485
+    },
+    "X": 672,
+    "Y": 274,
+    "Width": 576,
+    "Height": 485,
+    "Left": 672,
+    "Top": 274,
+    "Right": 1248,
+    "Bottom": 759,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": null,
+  "PhysicalMonitorDpiStatus": "UNKNOWN",
+  "PhysicalMonitorDpiEvidence": null,
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-30T00:02:57.8950749Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "Found.Window",
+      "Name": "A66 \u2014 \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u043D\u044B\u0439 \u043F\u043E\u0438\u0441\u043A",
+      "ClassName": "Window",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -8,
+        "Y": -31,
+        "Width": 576,
+        "Height": 485
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 16,
+        "Y": -28,
+        "Width": 544,
+        "Height": 28
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "SystemMenuBar",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 3,
+      "AutomationId": "\u003Cunsupported\u003E",
+      "Name": "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "Close",
+      "Name": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+      "ClassName": "\u003Cunsupported\u003E",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 527,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.Categories",
+      "Name": "",
+      "ClassName": "TabControl",
+      "ControlType": "Tab",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 0,
+        "Width": 560,
+        "Height": 44
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.0",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 20,
+        "Width": 63,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 6,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 22,
+        "Width": 51,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.1",
+      "Name": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 65,
+        "Y": 20,
+        "Width": 82,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 8,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 71,
+        "Y": 22,
+        "Width": 70,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.2",
+      "Name": "\u042D\u043B.\u0424\u043E\u0440\u043C\u0430",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 147,
+        "Y": 20,
+        "Width": 65,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 10,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u042D\u043B.\u0424\u043E\u0440\u043C\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 153,
+        "Y": 22,
+        "Width": 53,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.3",
+      "Name": "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 212,
+        "Y": 20,
+        "Width": 70,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 12,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 218,
+        "Y": 22,
+        "Width": 58,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.4",
+      "Name": "\u0424\u0438\u043D.\u043E\u043F\u0435\u0440\u0430\u0446\u0438\u0438",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 282,
+        "Y": 20,
+        "Width": 86,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 14,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0424\u0438\u043D.\u043E\u043F\u0435\u0440\u0430\u0446\u0438\u0438",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 288,
+        "Y": 22,
+        "Width": 74,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.5",
+      "Name": "\u041F\u043E\u0434\u043F\u0438\u0441\u0438 \u0438 \u0448\u0442\u0430\u043C\u043F\u044B \u043D\u0430 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0438",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 2,
+        "Width": 195,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 16,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u041F\u043E\u0434\u043F\u0438\u0441\u0438 \u0438 \u0448\u0442\u0430\u043C\u043F\u044B \u043D\u0430 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0438",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 4,
+        "Width": 183,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.6",
+      "Name": "\u0421\u0432\u044F\u0437\u0438",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 197,
+        "Y": 2,
+        "Width": 43,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 18,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0421\u0432\u044F\u0437\u0438",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 203,
+        "Y": 4,
+        "Width": 31,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 5,
+      "Depth": 2,
+      "AutomationId": "Found.Category.7",
+      "Name": "\u0411\u0443\u0445\u0433\u0430\u043B\u0442\u0435\u0440\u0438\u044F",
+      "ClassName": "TabItem",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 240,
+        "Y": 2,
+        "Width": 75,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 20,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0411\u0443\u0445\u0433\u0430\u043B\u0442\u0435\u0440\u0438\u044F",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 246,
+        "Y": 4,
+        "Width": 63,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.Options",
+      "Name": "",
+      "ClassName": "ListBox",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u041A\u043E\u0434\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Caption = \u043A\u043E\u0434 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Selected = True, Editable = True, AutomationId = Found.Option.\u041A\u043E\u0434\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 23,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u041A\u043E\u0434\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "Name": "\u043A\u043E\u0434 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 46,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 24,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u043A\u043E\u0434 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 48,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u0421\u0442\u0440\u043E\u043A\u0430\u041F\u043E\u0438\u0441\u043A\u0430, Caption = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442, Selected = False, Editable = True, AutomationId = Found.Option.\u0421\u0442\u0440\u043E\u043A\u0430\u041F\u043E\u0438\u0441\u043A\u0430 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 26,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u0421\u0442\u0440\u043E\u043A\u0430\u041F\u043E\u0438\u0441\u043A\u0430",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 63,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 27,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 65,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u041B\u0438\u0446\u0430\u041A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B, Caption = \u043B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B, Selected = False, Editable = True, AutomationId = Found.Option.\u041B\u0438\u0446\u0430\u041A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 30,
+      "Parent": 29,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u041B\u0438\u0446\u0430\u041A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "Name": "\u043B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 80,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 31,
+      "Parent": 30,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u043B\u0438\u0446\u0430-\u043A\u043E\u043D\u0442\u0440\u0430\u0433\u0435\u043D\u0442\u044B",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 82,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 32,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u0422\u0438\u043F\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Caption = \u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Selected = False, Editable = True, AutomationId = Found.Option.\u0422\u0438\u043F\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 33,
+      "Parent": 32,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u0422\u0438\u043F\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "Name": "\u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 97,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 34,
+      "Parent": 33,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u0442\u0438\u043F \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 99,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 35,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, Caption = \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Selected = False, Editable = True, AutomationId = Found.Option.\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 36,
+      "Parent": 35,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435",
+      "Name": "\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 114,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 37,
+      "Parent": 36,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 116,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 38,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u041D\u043E\u043C\u0435\u0440, Caption = \u043D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Selected = False, Editable = True, AutomationId = Found.Option.\u041D\u043E\u043C\u0435\u0440 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 39,
+      "Parent": 38,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u041D\u043E\u043C\u0435\u0440",
+      "Name": "\u043D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 131,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 40,
+      "Parent": 39,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u043D\u043E\u043C\u0435\u0440 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 133,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 41,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u0414\u0430\u0442\u0430, Caption = \u0434\u0430\u0442\u0430 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Selected = False, Editable = True, AutomationId = Found.Option.\u0414\u0430\u0442\u0430 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 42,
+      "Parent": 41,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u0414\u0430\u0442\u0430",
+      "Name": "\u0434\u0430\u0442\u0430 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 148,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 43,
+      "Parent": 42,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u0434\u0430\u0442\u0430 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 150,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 44,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435, Caption = \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435, Selected = False, Editable = True, AutomationId = Found.Option.\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 45,
+      "Parent": 44,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+      "Name": "\u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 165,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 46,
+      "Parent": 45,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 167,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 47,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = \u0412\u0420\u0430\u0431\u043E\u0442\u0435, Caption = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0431\u043E\u0442\u0435, Selected = False, Editable = True, AutomationId = Found.Option.\u0412\u0420\u0430\u0431\u043E\u0442\u0435 }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 48,
+      "Parent": 47,
+      "Depth": 3,
+      "AutomationId": "Found.Option.\u0412\u0420\u0430\u0431\u043E\u0442\u0435",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0431\u043E\u0442\u0435",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 182,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 49,
+      "Parent": 48,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u043D\u0430\u0445\u043E\u0434\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0431\u043E\u0442\u0435",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 184,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 50,
+      "Parent": 22,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Document.ChangedBy, Caption = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u043C, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 51,
+      "Parent": 50,
+      "Depth": 3,
+      "AutomationId": "Found.Option.Document.ChangedBy",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u043C",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 6,
+        "Y": 199,
+        "Width": 552,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 52,
+      "Parent": 51,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437\u043C\u0435\u043D\u0435\u043D \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u043C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 24,
+        "Y": 201,
+        "Width": 534,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 53,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.SummarySplitter",
+      "Name": "\u0420\u0430\u0437\u043C\u0435\u0440 \u0441\u043F\u0438\u0441\u043A\u0430 \u0443\u0441\u043B\u043E\u0432\u0438\u0439 \u043F\u043E\u0438\u0441\u043A\u0430",
+      "ClassName": "GridSplitter",
+      "ControlType": "Thumb",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 276,
+        "Width": 560,
+        "Height": 3
+      }
+    },
+    {
+      "Index": 54,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.Summary",
+      "Name": "",
+      "ClassName": "ListBox",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      }
+    },
+    {
+      "Index": 55,
+      "Parent": 54,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "SummaryRow { Option = SearchEditorOption { Index = 0, Name = \u041A\u043E\u0434\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0430, Attributes = System.Collections.ObjectModel.ReadOnlyDictionary\u00602[System.String,System.String], Fixed = False }, Caption = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043A\u043E\u0434: [666001], Editable = True, CodeSummary = SearchDocumentCodeSummary { Prefix = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043A\u043E\u0434: [, LinkParts = System.Collections.ObjectModel.ReadOnlyCollection\u00601[DocView.Presentation.Core.SearchDocumentCodeSummaryPart], Suffix = ], LinkText = 666001, Caption = \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043A\u043E\u0434: [666001] }, AutomationId = Found.Summary.0, HasCodeSummary = True }",
+      "ClassName": "ListBoxItem",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 5,
+        "Y": 284,
+        "Width": 550,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 56,
+      "Parent": 55,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043A\u043E\u0434: [",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 57,
+      "Parent": 55,
+      "Depth": 3,
+      "AutomationId": "Found.Summary.0",
+      "Name": "\u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u043C\u0435\u0435\u0442 \u043A\u043E\u0434: [666001]",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 137,
+        "Y": 284,
+        "Width": 42,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 58,
+      "Parent": 57,
+      "Depth": 4,
+      "AutomationId": "",
+      "Name": "666001",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 137,
+        "Y": 284,
+        "Width": 42,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 59,
+      "Parent": 55,
+      "Depth": 3,
+      "AutomationId": "",
+      "Name": "]",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 179,
+        "Y": 284,
+        "Width": 5,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 60,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.InFound",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C \u0432 \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 382,
+        "Width": 140,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 61,
+      "Parent": 60,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C \u0432 \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 26,
+        "Y": 386,
+        "Width": 122,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 62,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.AddFound",
+      "Name": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C\u0443",
+      "ClassName": "CheckBox",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 176,
+        "Y": 382,
+        "Width": 160,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 63,
+      "Parent": 62,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A \u043D\u0430\u0439\u0434\u0435\u043D\u043D\u043E\u043C\u0443",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 194,
+        "Y": 386,
+        "Width": 142,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 64,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.ClearCriteria",
+      "Name": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 65,
+      "Parent": 64,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 22,
+        "Y": 419,
+        "Width": 47,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 66,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.SaveAs",
+      "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 67,
+      "Parent": 66,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 446,
+        "Y": 419,
+        "Width": 92,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 68,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.Search",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 69,
+      "Parent": 68,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u0418\u0441\u043A\u0430\u0442\u044C",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 285,
+        "Y": 419,
+        "Width": 37,
+        "Height": 13
+      }
+    },
+    {
+      "Index": 70,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "Found.Close",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "Button",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 71,
+      "Parent": 70,
+      "Depth": 2,
+      "AutomationId": "",
+      "Name": "\u041E\u0442\u043C\u0435\u043D\u0430",
+      "ClassName": "TextBlock",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 367,
+        "Y": 419,
+        "Width": 39,
+        "Height": 13
+      }
+    }
+  ]
+}

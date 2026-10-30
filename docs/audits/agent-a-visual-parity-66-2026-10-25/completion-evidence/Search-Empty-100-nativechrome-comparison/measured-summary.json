@@ -1,0 +1,1331 @@
+{
+  "RuntimeUnmappedReference": [],
+  "RuntimeUnmappedActual": [
+    {
+      "ObservedCheckboxId": "Found.Option.КодДокумента",
+      "MappedSemanticId": "search.condition.0",
+      "Node": {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = False, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 24,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.СтрокаПоиска",
+      "MappedSemanticId": "search.condition.1",
+      "Node": {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 27,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ЛицаКонтрагенты",
+      "MappedSemanticId": "search.condition.2",
+      "Node": {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 30,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ТипДокумента",
+      "MappedSemanticId": "search.condition.3",
+      "Node": {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 33,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Название",
+      "MappedSemanticId": "search.condition.4",
+      "Node": {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 36,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Номер",
+      "MappedSemanticId": "search.condition.5",
+      "Node": {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 39,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Дата",
+      "MappedSemanticId": "search.condition.6",
+      "Node": {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 42,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Описание",
+      "MappedSemanticId": "search.condition.7",
+      "Node": {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 45,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.ВРаботе",
+      "MappedSemanticId": "search.condition.8",
+      "Node": {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 48,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    },
+    {
+      "ObservedCheckboxId": "Found.Option.Document.ChangedBy",
+      "MappedSemanticId": "search.condition.9",
+      "Node": {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ObservedCheckboxIndex": 51,
+      "Classification": "Observed WPF ListItem container of mapped condition checkbox; retained actionable accounting, not omitted",
+      "ActualParent": 22
+    }
+  ],
+  "Footer": [
+    {
+      "id": "search.clear",
+      "status": "different",
+      "expected": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 245,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Очистить",
+          "actual": "Очистить"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.save-as",
+      "status": "different",
+      "expected": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "actual": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 491,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Сохранить запрос",
+          "actual": "Сохранить запрос"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.search",
+      "status": "different",
+      "expected": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 204,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Искать",
+          "actual": "Искать"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.close",
+      "status": "different",
+      "expected": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 184,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Отмена",
+          "actual": "Отмена"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    }
+  ],
+  "State": "Empty",
+  "ChangedPixels": 7537,
+  "FullAcceptance": false,
+  "Status": "MEASURED_DIFFERENCES_REQUIRES_ROOT_VISUAL_REVIEW",
+  "ExpectedCodeSummary": "ABSENT_BOTH",
+  "AllMappedBoundsExactlyEqual": false,
+  "AllActionableAccounted": true,
+  "Pairs": 31,
+  "NoMask": true,
+  "NoResample": true,
+  "FooterChangedPixels": 1124.0,
+  "GeometryDifferences": [
+    {
+      "id": "search.condition.0",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 46,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 13,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "код документа",
+          "actual": "код документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.1",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 63,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 6,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "документ",
+          "actual": "документ"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.2",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 80,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 21,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "лица-контрагенты",
+          "actual": "лица-контрагенты"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.3",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 97,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 10,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "тип документа",
+          "actual": "тип документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.4",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 114,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 27,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "название документа",
+          "actual": "название документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.5",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 131,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 18,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "номер документа",
+          "actual": "номер документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.6",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 148,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 19,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "дата документа",
+          "actual": "дата документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.7",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 165,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 9,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "описание",
+          "actual": "описание"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.8",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 182,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 36,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "документ находится в работе",
+          "actual": "документ находится в работе"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.condition.9",
+      "status": "different",
+      "expected": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      },
+      "actual": {
+        "X": 6,
+        "Y": 199,
+        "Width": 552,
+        "Height": 17
+      },
+      "deltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 27,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "документ изменен сотрудником",
+          "actual": "документ изменен сотрудником"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "ListItem",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    }
+  ],
+  "Regions": [
+    {
+      "id": "search.categories",
+      "status": "different",
+      "expected": {
+        "X": 0,
+        "Y": 0,
+        "Width": 560,
+        "Height": 44
+      },
+      "actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 560,
+        "Height": 44
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 2838,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "",
+          "actual": ""
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Tab",
+          "actual": "Tab"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.conditions",
+      "status": "different",
+      "expected": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "actual": {
+        "X": 0,
+        "Y": 44,
+        "Width": 560,
+        "Height": 232
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1766,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "",
+          "actual": ""
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "List",
+          "actual": "List"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.summary",
+      "status": "different",
+      "expected": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "actual": {
+        "X": 0,
+        "Y": 279,
+        "Width": 560,
+        "Height": 103
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1318,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "",
+          "actual": ""
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Pane",
+          "actual": "List"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.in-found",
+      "status": "different",
+      "expected": {
+        "X": 8,
+        "Y": 382,
+        "Width": 140,
+        "Height": 24
+      },
+      "actual": {
+        "X": 8,
+        "Y": 382,
+        "Width": 140,
+        "Height": 24
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 236,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Искать в найденном",
+          "actual": "Искать в найденном"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "CheckBox",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "search.add-found",
+      "status": "different",
+      "expected": {
+        "X": 176,
+        "Y": 382,
+        "Width": 160,
+        "Height": 24
+      },
+      "actual": {
+        "X": 176,
+        "Y": 382,
+        "Width": 160,
+        "Height": 24
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 255,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Добавить к найденному",
+          "actual": "Добавить к найденному"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "CheckBox",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    }
+  ]
+}

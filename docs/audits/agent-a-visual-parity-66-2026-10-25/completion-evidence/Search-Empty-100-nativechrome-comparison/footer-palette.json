@@ -1,0 +1,696 @@
+{
+  "Status": "DIAGNOSTIC_PALETTE_NOT_THEME_TEXT_CONTRACT",
+  "RectangleMeaning": "Fixed button inset4 horizontally/3 vertically, only for color-frequency inspection; no comparator acceptance mask",
+  "ComparatorUnchanged": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "masks": [],
+    "resampling": false
+  },
+  "Buttons": [
+    {
+      "AutomationId": "Found.ClearCriteria",
+      "Enabled": "False",
+      "diagnosticRectangle": {
+        "X": 12,
+        "Y": 417,
+        "Width": 67,
+        "Height": 17
+      },
+      "reference": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 819,
+        "nonFlatPixels": 320,
+        "dominantColors": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 26
+          },
+          {
+            "rgba": "254,252,250,255",
+            "pixels": 15
+          },
+          {
+            "rgba": "249,249,221,255",
+            "pixels": 14
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "249,221,192,255",
+            "pixels": 11
+          },
+          {
+            "rgba": "192,160,192,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "223,255,253,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "251,249,249,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "176,208,240,255",
+            "pixels": 9
+          },
+          {
+            "rgba": "160,176,209,255",
+            "pixels": 9
+          },
+          {
+            "rgba": "249,249,235,255",
+            "pixels": 8
+          },
+          {
+            "rgba": "160,176,207,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "235,207,176,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "250,249,249,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "192,160,160,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "207,176,160,255",
+            "pixels": 5
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 26
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "176,176,176,255",
+            "pixels": 2
+          }
+        ]
+      },
+      "actual": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 891,
+        "nonFlatPixels": 248,
+        "dominantColors": [
+          {
+            "rgba": "135,134,178,255",
+            "pixels": 41
+          },
+          {
+            "rgba": "249,226,181,255",
+            "pixels": 38
+          },
+          {
+            "rgba": "224,248,249,255",
+            "pixels": 35
+          },
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 22
+          },
+          {
+            "rgba": "224,225,181,255",
+            "pixels": 8
+          },
+          {
+            "rgba": "135,110,109,255",
+            "pixels": 8
+          },
+          {
+            "rgba": "156,201,247,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "178,224,248,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "249,249,204,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "249,249,226,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "109,133,178,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "247,249,249,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "226,181,135,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "181,135,134,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "159,111,156,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "224,248,226,255",
+            "pixels": 4
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 22
+          }
+        ]
+      }
+    },
+    {
+      "AutomationId": "Found.SaveAs",
+      "Enabled": "False",
+      "diagnosticRectangle": {
+        "X": 436,
+        "Y": 417,
+        "Width": 112,
+        "Height": 17
+      },
+      "reference": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 1298,
+        "nonFlatPixels": 606,
+        "dominantColors": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 67
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 39
+          },
+          {
+            "rgba": "249,221,192,255",
+            "pixels": 29
+          },
+          {
+            "rgba": "250,249,249,255",
+            "pixels": 26
+          },
+          {
+            "rgba": "160,176,209,255",
+            "pixels": 25
+          },
+          {
+            "rgba": "221,192,160,255",
+            "pixels": 22
+          },
+          {
+            "rgba": "253,222,192,255",
+            "pixels": 20
+          },
+          {
+            "rgba": "241,254,252,255",
+            "pixels": 16
+          },
+          {
+            "rgba": "254,252,250,255",
+            "pixels": 15
+          },
+          {
+            "rgba": "160,192,221,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "255,253,251,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "225,194,160,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "192,223,255,255",
+            "pixels": 13
+          },
+          {
+            "rgba": "251,253,255,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "160,176,207,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "253,251,249,255",
+            "pixels": 10
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 67
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 39
+          },
+          {
+            "rgba": "176,176,176,255",
+            "pixels": 1
+          }
+        ]
+      },
+      "actual": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 1443,
+        "nonFlatPixels": 461,
+        "dominantColors": [
+          {
+            "rgba": "249,225,180,255",
+            "pixels": 64
+          },
+          {
+            "rgba": "134,134,180,255",
+            "pixels": 64
+          },
+          {
+            "rgba": "225,249,249,255",
+            "pixels": 53
+          },
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 51
+          },
+          {
+            "rgba": "225,225,180,255",
+            "pixels": 24
+          },
+          {
+            "rgba": "134,109,109,255",
+            "pixels": 21
+          },
+          {
+            "rgba": "158,203,249,255",
+            "pixels": 20
+          },
+          {
+            "rgba": "109,134,180,255",
+            "pixels": 19
+          },
+          {
+            "rgba": "225,180,134,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "249,249,225,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "180,225,249,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "203,249,249,255",
+            "pixels": 11
+          },
+          {
+            "rgba": "180,134,109,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "249,249,203,255",
+            "pixels": 9
+          },
+          {
+            "rgba": "158,109,109,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "180,134,134,255",
+            "pixels": 7
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 51
+          },
+          {
+            "rgba": "134,134,134,255",
+            "pixels": 2
+          }
+        ]
+      }
+    },
+    {
+      "AutomationId": "Found.Search",
+      "Enabled": "False",
+      "diagnosticRectangle": {
+        "X": 270,
+        "Y": 417,
+        "Width": 67,
+        "Height": 17
+      },
+      "reference": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 875,
+        "nonFlatPixels": 264,
+        "dominantColors": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 24
+          },
+          {
+            "rgba": "192,160,192,255",
+            "pixels": 18
+          },
+          {
+            "rgba": "249,249,221,255",
+            "pixels": 17
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 15
+          },
+          {
+            "rgba": "223,255,253,255",
+            "pixels": 14
+          },
+          {
+            "rgba": "251,249,249,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "249,221,192,255",
+            "pixels": 11
+          },
+          {
+            "rgba": "253,251,249,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "250,249,249,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "160,176,207,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "160,176,209,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "192,160,160,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "160,192,221,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "249,249,251,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "235,207,176,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "225,194,160,255",
+            "pixels": 4
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "160,160,160,255",
+            "pixels": 24
+          },
+          {
+            "rgba": "255,255,255,255",
+            "pixels": 15
+          }
+        ]
+      },
+      "actual": {
+        "flatBackgroundExcluded": "249,249,249,255",
+        "flatBackgroundPixels": 938,
+        "nonFlatPixels": 201,
+        "dominantColors": [
+          {
+            "rgba": "249,225,180,255",
+            "pixels": 34
+          },
+          {
+            "rgba": "134,134,180,255",
+            "pixels": 33
+          },
+          {
+            "rgba": "225,249,249,255",
+            "pixels": 33
+          },
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 19
+          },
+          {
+            "rgba": "249,249,203,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "158,203,249,255",
+            "pixels": 9
+          },
+          {
+            "rgba": "109,134,180,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "158,109,109,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "134,109,109,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "180,225,249,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "225,180,134,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "180,134,109,255",
+            "pixels": 3
+          },
+          {
+            "rgba": "158,109,134,255",
+            "pixels": 3
+          },
+          {
+            "rgba": "225,225,180,255",
+            "pixels": 3
+          },
+          {
+            "rgba": "109,109,134,255",
+            "pixels": 3
+          },
+          {
+            "rgba": "203,249,249,255",
+            "pixels": 3
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "109,109,109,255",
+            "pixels": 19
+          },
+          {
+            "rgba": "134,134,134,255",
+            "pixels": 1
+          }
+        ]
+      }
+    },
+    {
+      "AutomationId": "Found.Close",
+      "Enabled": "True",
+      "diagnosticRectangle": {
+        "X": 353,
+        "Y": 417,
+        "Width": 67,
+        "Height": 17
+      },
+      "reference": {
+        "flatBackgroundExcluded": "253,253,253,255",
+        "flatBackgroundPixels": 938,
+        "nonFlatPixels": 201,
+        "dominantColors": [
+          {
+            "rgba": "0,0,0,255",
+            "pixels": 31
+          },
+          {
+            "rgba": "253,189,115,255",
+            "pixels": 16
+          },
+          {
+            "rgba": "115,189,253,255",
+            "pixels": 15
+          },
+          {
+            "rgba": "0,70,154,255",
+            "pixels": 15
+          },
+          {
+            "rgba": "222,253,253,255",
+            "pixels": 14
+          },
+          {
+            "rgba": "253,253,189,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "222,154,70,255",
+            "pixels": 12
+          },
+          {
+            "rgba": "70,154,222,255",
+            "pixels": 11
+          },
+          {
+            "rgba": "189,115,0,255",
+            "pixels": 10
+          },
+          {
+            "rgba": "189,253,253,255",
+            "pixels": 9
+          },
+          {
+            "rgba": "115,0,115,255",
+            "pixels": 8
+          },
+          {
+            "rgba": "253,253,222,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "154,70,0,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "154,222,253,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "0,115,189,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "154,70,70,255",
+            "pixels": 4
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "0,0,0,255",
+            "pixels": 31
+          }
+        ]
+      },
+      "actual": {
+        "flatBackgroundExcluded": "253,253,253,255",
+        "flatBackgroundPixels": 929,
+        "nonFlatPixels": 210,
+        "dominantColors": [
+          {
+            "rgba": "253,216,140,255",
+            "pixels": 33
+          },
+          {
+            "rgba": "52,52,140,255",
+            "pixels": 32
+          },
+          {
+            "rgba": "216,253,253,255",
+            "pixels": 29
+          },
+          {
+            "rgba": "0,0,0,255",
+            "pixels": 26
+          },
+          {
+            "rgba": "140,216,253,255",
+            "pixels": 7
+          },
+          {
+            "rgba": "0,99,180,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "0,52,140,255",
+            "pixels": 6
+          },
+          {
+            "rgba": "253,253,216,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "140,52,0,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "253,253,180,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "52,0,0,255",
+            "pixels": 5
+          },
+          {
+            "rgba": "216,140,52,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "99,180,253,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "99,0,99,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "180,253,253,255",
+            "pixels": 4
+          },
+          {
+            "rgba": "140,52,52,255",
+            "pixels": 3
+          }
+        ],
+        "allGrayscale": [
+          {
+            "rgba": "0,0,0,255",
+            "pixels": 26
+          }
+        ]
+      }
+    }
+  ]
+}

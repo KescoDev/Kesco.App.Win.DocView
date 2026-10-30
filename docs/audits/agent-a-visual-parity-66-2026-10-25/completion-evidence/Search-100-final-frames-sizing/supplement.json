@@ -1,0 +1,390 @@
+[
+  {
+    "state": "Filled",
+    "summaryPerimeterRemaining": [],
+    "footerPalette": [
+      {
+        "id": "search.clear",
+        "referenceGray160": 0,
+        "actualGray160": 0,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 0,
+        "actualBackground249": 0
+      },
+      {
+        "id": "search.save-as",
+        "referenceGray160": 0,
+        "actualGray160": 0,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 0,
+        "actualBackground249": 0
+      },
+      {
+        "id": "search.search",
+        "referenceGray160": 0,
+        "actualGray160": 0,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 0,
+        "actualBackground249": 0
+      },
+      {
+        "id": "search.close",
+        "referenceGray160": 0,
+        "actualGray160": 0,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 0,
+        "actualBackground249": 0
+      }
+    ],
+    "conditionParentRows": [
+      {
+        "id": "Found.Option.КодДокумента",
+        "checkbox": {
+          "X": 6,
+          "Y": 46,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 46,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.СтрокаПоиска",
+        "checkbox": {
+          "X": 6,
+          "Y": 63,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 63,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ЛицаКонтрагенты",
+        "checkbox": {
+          "X": 6,
+          "Y": 80,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 80,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ТипДокумента",
+        "checkbox": {
+          "X": 6,
+          "Y": 97,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 97,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Название",
+        "checkbox": {
+          "X": 6,
+          "Y": 114,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 114,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Номер",
+        "checkbox": {
+          "X": 6,
+          "Y": 131,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 131,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Дата",
+        "checkbox": {
+          "X": 6,
+          "Y": 148,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 148,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Описание",
+        "checkbox": {
+          "X": 6,
+          "Y": 165,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 165,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ВРаботе",
+        "checkbox": {
+          "X": 6,
+          "Y": 182,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 182,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Document.ChangedBy",
+        "checkbox": {
+          "X": 6,
+          "Y": 199,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 199,
+          "Width": 556,
+          "Height": 17
+        }
+      }
+    ]
+  },
+  {
+    "state": "Empty",
+    "summaryPerimeterRemaining": [],
+    "footerPalette": [
+      {
+        "id": "search.clear",
+        "referenceGray160": 26,
+        "actualGray160": 22,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 1009,
+        "actualBackground249": 1081
+      },
+      {
+        "id": "search.save-as",
+        "referenceGray160": 67,
+        "actualGray160": 51,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 1578,
+        "actualBackground249": 1723
+      },
+      {
+        "id": "search.search",
+        "referenceGray160": 24,
+        "actualGray160": 19,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 1065,
+        "actualBackground249": 1128
+      },
+      {
+        "id": "search.close",
+        "referenceGray160": 0,
+        "actualGray160": 0,
+        "referenceGray128": 0,
+        "actualGray128": 0,
+        "referenceBackground249": 0,
+        "actualBackground249": 0
+      }
+    ],
+    "conditionParentRows": [
+      {
+        "id": "Found.Option.КодДокумента",
+        "checkbox": {
+          "X": 6,
+          "Y": 46,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 46,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.СтрокаПоиска",
+        "checkbox": {
+          "X": 6,
+          "Y": 63,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 63,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ЛицаКонтрагенты",
+        "checkbox": {
+          "X": 6,
+          "Y": 80,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 80,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ТипДокумента",
+        "checkbox": {
+          "X": 6,
+          "Y": 97,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 97,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Название",
+        "checkbox": {
+          "X": 6,
+          "Y": 114,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 114,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Номер",
+        "checkbox": {
+          "X": 6,
+          "Y": 131,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 131,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Дата",
+        "checkbox": {
+          "X": 6,
+          "Y": 148,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 148,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Описание",
+        "checkbox": {
+          "X": 6,
+          "Y": 165,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 165,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ВРаботе",
+        "checkbox": {
+          "X": 6,
+          "Y": 182,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 182,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Document.ChangedBy",
+        "checkbox": {
+          "X": 6,
+          "Y": 199,
+          "Width": 552,
+          "Height": 17
+        },
+        "parent": {
+          "X": 2,
+          "Y": 199,
+          "Width": 556,
+          "Height": 17
+        }
+      }
+    ]
+  }
+]

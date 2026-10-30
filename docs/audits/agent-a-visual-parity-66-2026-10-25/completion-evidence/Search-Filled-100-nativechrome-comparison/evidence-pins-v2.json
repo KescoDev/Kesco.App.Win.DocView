@@ -1,0 +1,70 @@
+{
+  "Files": [
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\mapping.json",
+      "Sha256": "3037ef7375f1a4ebc40dc82e155b11b1fcf2bd812dc6e90394841763114b3ad2"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\mapping-validation.json",
+      "Sha256": "91670743d889b76525a435f4f08bb2077d69b0b0f09aa7c8c3c21163ae33a102"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\measured-summary.json",
+      "Sha256": "bb36baa35e79b2f833d7afc5d974b8e968d3c85feace3993dd966cb771eae5df"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\public-summary-font-metrics.json",
+      "Sha256": "d8542a10fe39fa5572c98b58331a4f5c5c0ca8a06b29a5c6f59d738124961eec"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\comparison-input\\passport.json",
+      "Sha256": "7da9cdaca5226500f129c88b8757de4e778c743894c8da8a3f91570c25737ede"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\comparison-input\\passport.json",
+      "Sha256": "54756171f324868805615269e163b7172005d4f1ae4182166797395a5454e75a"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\comparison.json",
+      "Sha256": "8ae2b89ad11d0ad0f83873f9f53258e1e92b77a07de7d9101ab43b9192e11029"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\report.html",
+      "Sha256": "3b7838d68df8ce60144502e7ab8eba842f0be3fbd7b670f10c3dc26d5289cf10"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\reference.png",
+      "Sha256": "3ef5322f377de4c540e3d2ebeae13f8b2298b0954370e909f28752d4d84045e5"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\actual.png",
+      "Sha256": "86f0a685b67f108908646c8e0a6b12389dae9216322185daa4ef0a76ddf58f94"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\overlay.png",
+      "Sha256": "e6fbbad4a568a5f2a11dd4993f15673931f47b9700c7324964fbfa0fe6c1926b"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\diff.png",
+      "Sha256": "b92dcb236bdc7c0ab50ccea02d0f9be8dcd8d98d235fdbaedc547c09d4d7a85b"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\compare.mjs",
+      "Sha256": "f860ccbb550da6d11f59641ccaed19e09cae797e6b5950d1d008b94fd552dd60"
+    },
+    {
+      "Path": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\semantic-mapping.mjs",
+      "Sha256": "ddf88e552104fc802b6861d103a6a9aed260e45a6b87ba9a927191a236a8684a"
+    },
+    {
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\measured-summary-v2.json",
+      "Sha256": "d6e5f9e95d7f53d0ca81e67c6f561a4f0d26cfc8a963d57ef59292fb84c3e520"
+    }
+  ],
+  "RawActualPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\capture\\passport.json",
+  "RawActualSha256": "ebfd8ccc34b1e25e6680c843d5ee7c74d6a7dc5d89ae4dae74d31d4fd967c83e",
+  "RawLegacyBaselineUnmodified": true,
+  "OnlyThreePhysicalFieldsAndProvenanceChanged": true,
+  "SourceCodeUnmodified": true,
+  "AuthoritativeSummary": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\measured-summary-v2.json"
+}

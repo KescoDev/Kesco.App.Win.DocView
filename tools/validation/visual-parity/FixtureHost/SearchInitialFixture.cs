@@ -43,6 +43,7 @@ internal static partial class Program
     }
     private sealed record SearchInitialFixture(Window Window, FoundSearchViewModel Controller, EmptySearchPorts Ports, string State, string AuthoredXml, SearchCriterionFixture? Child)
     {
+        private object? summarySizingReadiness;
         internal Task DrainObservationsAsync() => Child?.DrainAsync() ?? Task.CompletedTask;
         internal async Task WaitReadyAsync()
         {
@@ -51,6 +52,7 @@ internal static partial class Program
             { if (elapsed.Elapsed > TimeSpan.FromSeconds(10) || !Window.IsVisible) throw new InvalidOperationException("Actual source Search initial criteria did not stabilize."); await Task.Delay(20); }
             if (Controller.CriteriaDocument.Options.Count != (State == "Empty" ? 0 : 1) || Controller.CriteriaCategory != 0 || Ports.ForbiddenCalls != 0)
                 throw new InvalidOperationException("SourceSearch did not retain the explicitly authored fixture state.");
+            if (State == "Filled") summarySizingReadiness = await WaitForSearchSummarySizingObservationAsync(Window);
         }
         internal object Facts() => new { State, Xml = AuthoredXml, ActualXml = Controller.CriteriaDocument?.Xml, CriteriaLoaded = Controller.CriteriaDocument is not null, CriteriaCategory = Controller.CriteriaCategory,
             SelectedCriteriaCount = Controller.CriteriaDocument?.Options.Count, Controller.IsBusy, Controller.SupportsCriteriaEditor, Controller.SupportsSavedQueries,
@@ -58,9 +60,11 @@ internal static partial class Program
             DisplayedConditions = Descendants(Window).OfType<CheckBox>().Where(control => AutomationProperties.GetAutomationId(control).StartsWith("Found.Option.", StringComparison.Ordinal))
                 .Select(control => new { Id = AutomationProperties.GetAutomationId(control), Caption = control.Content as string, control.IsChecked, control.IsEnabled }).ToArray(),
             DisplayedSummary = Descendants(Window).OfType<Button>().Where(control => AutomationProperties.GetAutomationId(control).StartsWith("Found.Summary.", StringComparison.Ordinal))
-                .Select(control => new { Id = AutomationProperties.GetAutomationId(control), Caption = control.Content as string, control.IsEnabled }).ToArray(),
+                .Select(control => new { Id = AutomationProperties.GetAutomationId(control), Caption = SearchSummaryLinkText(control), control.IsEnabled }).ToArray(),
             ChildCriterionDelegate = Child is null ? "Cancel only; no lookup provider" : "Actual production SearchDocumentIdsWindow; pure SearchIdListDraft; other criterion families declined",
             CriterionChild = Child?.Facts(), SaveDialogDelegate = "Cancel only; no persistence authority",
+            SummaryFontMetrics = SearchSummaryFontFacts(Window),
+            SummarySizingReadiness = summarySizingReadiness,
             NormalApplicationComposition = false, BehaviorAcceptance = false };
     }
     private sealed class EmptySearchPorts : IFoundSearchStore, ISavedQueryStore
@@ -97,7 +101,7 @@ internal static partial class Program
         string[] relatives = mode switch
         {
             "ArchiveInitial" => ["src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Layout.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Directories.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Persons.cs", "src/DocView.Presentation.Wpf/DocumentSave/DocumentSaveWindow.Lifetime.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveViewModel.cs", "src/DocView.Presentation.Core/DocumentSave/DocumentSaveDialogServices.cs"],
-            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs", "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs", "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs", "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs", "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs", "src/DocView.Presentation.Core/Search/SearchDocumentCodeSummary.cs", "src/DocView.Presentation.Wpf/Search/SearchCodeSummaryView.cs"],
+            "SearchInitial" => ["src/DocView.Presentation.Wpf/Search/SourceSearchWindow.cs", "src/DocView.Presentation.Wpf/Search/SearchCategoryPanel.cs", "src/DocView.Presentation.Wpf/Search/LegacySearchVisuals.cs", "src/DocView.Presentation.Wpf/Search/SearchDocumentIdsWindow.cs", "src/DocView.Presentation.Core/Search/SearchIdListDraft.cs", "src/DocView.Presentation.Core/Search/SearchDocumentCodeSummary.cs", "src/DocView.Presentation.Wpf/Search/SearchCodeSummaryView.cs", "src/DocView.Presentation.Wpf/Search/LegacySearchSummaryMeasurement.cs"],
             "DiskInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs", "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs"],
             "EmailInitial" => ["src/DocView.Presentation.Wpf/DocumentOutput/ImageOutputWindow.cs", "src/DocView.Presentation.Core/DocumentOutput/ImageOutputViewModel.cs", "src/DocView.Presentation.Core/Mail/MailComposeViewModel.cs", "src/DocView.Presentation.Wpf/DocumentOutput/MailRichTextEditor.cs", "src/DocView.Application/DocumentOutput/ImageOutputWorkspaceContracts.cs", "src/DocView.Presentation.Wpf/DocumentOutput/OutputNameWindow.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Menus.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.Navigation.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputPageNumberWidth.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputLayout.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.OutputChrome.cs", "src/DocView.Presentation.Wpf/DocumentEditor/OutputEditorLayout.cs", "src/DocView.Presentation.Wpf/DocumentEditor/DocumentEditorSurface.cs"],
             _ => ["src/DocView.Presentation.Wpf/DocumentSave/NativeSaveArchiveWindow.cs"]

@@ -1,0 +1,626 @@
+{
+  "Status": "NATIVE_FOOTER_IMPROVEMENT_MEASURED_FULL_PARITY_NOT_PASSED",
+  "Report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison30-3a0ff5b5fed34d7ba4c22d811f4d2835\\report.html",
+  "Reference": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\comparison-input",
+  "Actual": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\comparison-input",
+  "Dimensions": {
+    "Width": 560,
+    "Height": 446,
+    "CoordinateDpi": 96
+  },
+  "Policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "geometryToleranceDip": 1,
+    "masks": [],
+    "resampling": false
+  },
+  "ChangedPixelsBefore": 14104,
+  "ChangedPixelsNow": 8131,
+  "FooterChangedPixelsBefore": 6986,
+  "FooterChangedPixelsNow": 1013,
+  "FooterDifferenceReduction": 5973,
+  "Buttons": [
+    {
+      "SemanticId": "search.clear",
+      "ExpectedBounds": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "ActualBounds": {
+        "X": 8,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "OldChangedPixels": 1481,
+      "NewChangedPixels": 210,
+      "InteriorSample": {
+        "X": 13,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          253,
+          253,
+          253,
+          255
+        ]
+      },
+      "ActualUiaTextChildren": [
+        {
+          "Name": "Очистить",
+          "Bounds": {
+            "X": 22,
+            "Y": 419,
+            "Width": 47,
+            "Height": 13
+          }
+        }
+      ],
+      "ReferenceSeparateTextPeer": false,
+      "AuxiliaryDarkInkBounds": {
+        "Method": "Within control interior4px, allRGB<128 and channelSpread<60; caption-ink diagnostic only, not advance width or comparator mask",
+        "Reference": {
+          "X": 24,
+          "Y": 420,
+          "Width": 44,
+          "Height": 9,
+          "DarkPixelCount": 28
+        },
+        "Actual": {
+          "X": 24,
+          "Y": 421,
+          "Width": 43,
+          "Height": 9,
+          "DarkPixelCount": 34
+        }
+      },
+      "Classification": "Native fill/corners now visibly match more closely; remaining caption/state/render differences remain measured, not accepted as noise"
+    },
+    {
+      "SemanticId": "search.save-as",
+      "ExpectedBounds": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "ActualBounds": {
+        "X": 432,
+        "Y": 414,
+        "Width": 120,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "OldChangedPixels": 2401,
+      "NewChangedPixels": 433,
+      "InteriorSample": {
+        "X": 437,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          253,
+          253,
+          253,
+          255
+        ]
+      },
+      "ActualUiaTextChildren": [
+        {
+          "Name": "Сохранить запрос",
+          "Bounds": {
+            "X": 446,
+            "Y": 419,
+            "Width": 92,
+            "Height": 13
+          }
+        }
+      ],
+      "ReferenceSeparateTextPeer": false,
+      "AuxiliaryDarkInkBounds": {
+        "Method": "Within control interior4px, allRGB<128 and channelSpread<60; caption-ink diagnostic only, not advance width or comparator mask",
+        "Reference": {
+          "X": 448,
+          "Y": 420,
+          "Width": 89,
+          "Height": 9,
+          "DarkPixelCount": 68
+        },
+        "Actual": {
+          "X": 448,
+          "Y": 421,
+          "Width": 88,
+          "Height": 9,
+          "DarkPixelCount": 83
+        }
+      },
+      "Classification": "Native fill/corners now visibly match more closely; remaining caption/state/render differences remain measured, not accepted as noise"
+    },
+    {
+      "SemanticId": "search.search",
+      "ExpectedBounds": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "ActualBounds": {
+        "X": 266,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "OldChangedPixels": 1612,
+      "NewChangedPixels": 186,
+      "InteriorSample": {
+        "X": 271,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          253,
+          253,
+          253,
+          255
+        ]
+      },
+      "ActualUiaTextChildren": [
+        {
+          "Name": "Искать",
+          "Bounds": {
+            "X": 285,
+            "Y": 419,
+            "Width": 37,
+            "Height": 13
+          }
+        }
+      ],
+      "ReferenceSeparateTextPeer": false,
+      "AuxiliaryDarkInkBounds": {
+        "Method": "Within control interior4px, allRGB<128 and channelSpread<60; caption-ink diagnostic only, not advance width or comparator mask",
+        "Reference": {
+          "X": 296,
+          "Y": 423,
+          "Width": 25,
+          "Height": 6,
+          "DarkPixelCount": 24
+        },
+        "Actual": {
+          "X": 286,
+          "Y": 423,
+          "Width": 34,
+          "Height": 7,
+          "DarkPixelCount": 32
+        }
+      },
+      "Classification": "Native fill/corners now visibly match more closely; remaining caption/state/render differences remain measured, not accepted as noise"
+    },
+    {
+      "SemanticId": "search.close",
+      "ExpectedBounds": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "ActualBounds": {
+        "X": 349,
+        "Y": 414,
+        "Width": 75,
+        "Height": 23
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "OldChangedPixels": 1492,
+      "NewChangedPixels": 184,
+      "InteriorSample": {
+        "X": 354,
+        "Y": 419,
+        "ReferenceRgba": [
+          253,
+          253,
+          253,
+          255
+        ],
+        "ActualRgba": [
+          253,
+          253,
+          253,
+          255
+        ]
+      },
+      "ActualUiaTextChildren": [
+        {
+          "Name": "Отмена",
+          "Bounds": {
+            "X": 367,
+            "Y": 419,
+            "Width": 39,
+            "Height": 13
+          }
+        }
+      ],
+      "ReferenceSeparateTextPeer": false,
+      "AuxiliaryDarkInkBounds": {
+        "Method": "Within control interior4px, allRGB<128 and channelSpread<60; caption-ink diagnostic only, not advance width or comparator mask",
+        "Reference": {
+          "X": 370,
+          "Y": 420,
+          "Width": 36,
+          "Height": 9,
+          "DarkPixelCount": 34
+        },
+        "Actual": {
+          "X": 369,
+          "Y": 421,
+          "Width": 35,
+          "Height": 9,
+          "DarkPixelCount": 38
+        }
+      },
+      "Classification": "Native fill/corners now visibly match more closely; remaining caption/state/render differences remain measured, not accepted as noise"
+    }
+  ],
+  "GeometryPairs": 34,
+  "GeometryDifferent": 12,
+  "RegionPixelsDifferent": 31,
+  "ConditionPeerGeometry": [
+    {
+      "SemanticId": "search.condition.0",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 46,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 13,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.1",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 63,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 6,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.2",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 80,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 21,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.3",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 97,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 10,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.4",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 114,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 27,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.5",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 131,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 18,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.6",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 148,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 19,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.7",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 165,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 9,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.8",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 182,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 36,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    },
+    {
+      "SemanticId": "search.condition.9",
+      "ReportedPeerDeltaDip": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ContainingRowBounds": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      },
+      "ReferenceBounds": {
+        "X": 2,
+        "Y": 199,
+        "Width": 556,
+        "Height": 17
+      },
+      "ContainingRowMatches": true,
+      "ChangedPixels": 27,
+      "Classification": "UIA ListItem versus CheckBox peer inset; containing rows match, all pixels remain compared"
+    }
+  ],
+  "CodeSummary": [
+    {
+      "SemanticId": "search.code-summary.prefix",
+      "Expected": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "ChangedPixels": 424
+    },
+    {
+      "SemanticId": "search.code-summary.value",
+      "Expected": {
+        "X": 137,
+        "Y": 284,
+        "Width": 46,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 137,
+        "Y": 284,
+        "Width": 42,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ChangedPixels": 225
+    },
+    {
+      "SemanticId": "search.code-summary.suffix",
+      "Expected": {
+        "X": 183,
+        "Y": 284,
+        "Width": 9,
+        "Height": 18
+      },
+      "Actual": {
+        "X": 179,
+        "Y": 284,
+        "Width": 5,
+        "Height": 18
+      },
+      "DeltaDip": {
+        "X": -4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      },
+      "ChangedPixels": 11
+    }
+  ],
+  "RemainingReview": [
+    "Category tab pixel rendering/style differs despite exact bounds",
+    "Summary/conditions borders and summary text metrics remain pixel differences",
+    "Code46to42 and suffix9to5/xminus4 persist; actualWPF font metrics captured, legacy getter probe pending",
+    "Ten criterion peer inset differences are not inferred product row shifts; all containing rows match",
+    "Twelve actual actionable UIA wrappers/edit-link accounted in mapping-validation, never removed from raster comparison"
+  ],
+  "RawEvidenceUnchanged": true,
+  "ComparisonPassed": false,
+  "FullVisualAcceptance": false,
+  "ReviewedActualPng": true,
+  "ReviewedDiffPng": true
+}

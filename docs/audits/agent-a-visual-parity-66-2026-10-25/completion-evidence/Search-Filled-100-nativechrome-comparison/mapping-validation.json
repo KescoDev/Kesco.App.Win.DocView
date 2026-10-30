@@ -1,0 +1,293 @@
+{
+  "Status": "ALL34_EXACT_RUNTIME_SELECTORS_VALIDATED_NOT_VISUAL_PASS",
+  "MappingSha256": "3037ef7375f1a4ebc40dc82e155b11b1fcf2bd812dc6e90394841763114b3ad2",
+  "PairCount": 34,
+  "UnmappedActionable": {
+    "reference": [],
+    "actual": [
+      {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = True, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 55,
+        "AutomationId": "",
+        "Name": "SummaryRow { Option = SearchEditorOption { Index = 0, Name = КодДокумента, Attributes = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.String], Fixed = False }, Caption = документ имеет код: [666001], Editable = True, CodeSummary = SearchDocumentCodeSummary { Prefix = документ имеет код: [, LinkParts = System.Collections.ObjectModel.ReadOnlyCollection`1[DocView.Presentation.Core.SearchDocumentCodeSummaryPart], Suffix = ], LinkText = 666001, Caption = документ имеет код: [666001] }, AutomationId = Found.Summary.0, HasCodeSummary = True }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 57,
+        "AutomationId": "Found.Summary.0",
+        "Name": "документ имеет код: [666001]",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+  },
+  "Accounting": [
+    {
+      "index": 23,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = True, Editable = True, AutomationId = Found.Option.КодДокумента }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.0"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 26,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.1"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 29,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.2"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 32,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.3"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 35,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.4"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 38,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.5"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 41,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.6"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 44,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.7"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 47,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.8"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 50,
+      "AutomationId": "",
+      "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF ListBoxItem selection container around mapped criterion CheckBox. Technical DTO accessibility name remains a measured review item; no behavior-equivalence claim.",
+      "related": [
+        "search.condition.9"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 55,
+      "AutomationId": "",
+      "Name": "SummaryRow { Option = SearchEditorOption { Index = 0, Name = КодДокумента, Attributes = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.String], Fixed = False }, Caption = документ имеет код: [666001], Editable = True, CodeSummary = SearchDocumentCodeSummary { Prefix = документ имеет код: [, LinkParts = System.Collections.ObjectModel.ReadOnlyCollection`1[DocView.Presentation.Core.SearchDocumentCodeSummaryPart], Suffix = ], LinkText = 666001, Caption = документ имеет код: [666001] }, AutomationId = Found.Summary.0, HasCodeSummary = True }",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF summary selection container around mapped summary/value text. Technical DTO accessibility name remains for review.",
+      "related": [
+        "search.summary",
+        "search.code-summary.prefix",
+        "search.code-summary.value",
+        "search.code-summary.suffix"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    },
+    {
+      "index": 57,
+      "AutomationId": "Found.Summary.0",
+      "Name": "документ имеет код: [666001]",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "side": "actual",
+      "reason": "WPF dedicated editable-code Button contains mapped666001 Text. Legacy exposes value as Text, with no separate actionable UIA peer. Captured pixels are compared; click/behavior equivalence is unverified in this pair.",
+      "related": [
+        "search.code-summary.value"
+      ],
+      "ReviewRequired": true,
+      "IgnoredForPixelComparison": false
+    }
+  ],
+  "AllUnmappedActionableAccounted": true
+}

@@ -1,0 +1,11 @@
+{
+  "Before": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\physical100-before.json",
+  "RawPassportSha256": "EBFD8CCC34B1E25E6680C843D5EE7C74D6A7DC5D89AE4DAE74D31D4FD967C83E",
+  "Status": "INDEPENDENT_NATIVE100_BEFORE_AFTER_OBSERVED_REQUIRES_REVIEW",
+  "ScalePercent": 100,
+  "CoordinateDpi": 96,
+  "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\capture\\passport.json",
+  "RawPassportNotRewritten": true,
+  "After": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-nativechrome-ready10030-36a980352e514a55822fba36cf9fa43d\\physical100-after.json",
+  "NoResample": true
+}

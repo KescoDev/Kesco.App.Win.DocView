@@ -1,0 +1,469 @@
+{
+  "SchemaVersion": 1,
+  "Purpose": "LegacyWpfRuntimeComparison",
+  "Status": "RUNTIME_CONFIRMED",
+  "Form": "Search",
+  "State": "Filled normal XmlSearchForm(string,EnabledFeatures.All), actual physical100%,560x446",
+  "Provenance": {
+    "ReferencePassportSha256": "7da9cdaca5226500f129c88b8757de4e778c743894c8da8a3f91570c25737ede",
+    "ActualPassportSha256": "253b6d97e4ba65f86798e07402888a17b04d937b1d3e1ac061038db4505c56c6",
+    "Reference": "Immutable genuine legacy Filled physical100 baseline C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-filled100-caption30-b21e8dd064af4c45996148a8e65db0ac\\comparison-input",
+    "Actual": "Fresh actual Default WPF Filled frames/disabled palette capture C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-sized-filled100-threadscope30-8b64baa192304b6f9ef5a0c750dbf5ce",
+    "Mapping": "Same 34 roles/selectors rebound, policy unchanged",
+    "ReviewedBy": "Codex runtime evidence rebinding; root viewed fresh actual pair; visual verdict remains separate",
+    "SeedMappingFile": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search-filled100-nativechrome-comparison-inputs30-6031544510ca440a9f155db75d1ff47f\\mapping.json",
+    "SeedMappingSha256": "3037ef7375f1a4ebc40dc82e155b11b1fcf2bd812dc6e90394841763114b3ad2"
+  },
+  "Elements": [
+    {
+      "SemanticId": "search.categories",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "tab",
+        "ControlType": "Tab"
+      },
+      "Actual": {
+        "AutomationId": "Found.Categories",
+        "ControlType": "Tab"
+      }
+    },
+    {
+      "SemanticId": "search.conditions",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "lv",
+        "ControlType": "List"
+      },
+      "Actual": {
+        "AutomationId": "Found.Options",
+        "ControlType": "List"
+      }
+    },
+    {
+      "SemanticId": "search.summary",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "searchHTMLRepresentation",
+        "ControlType": "Pane"
+      },
+      "Actual": {
+        "AutomationId": "Found.Summary",
+        "ControlType": "List"
+      }
+    },
+    {
+      "SemanticId": "search.splitter",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "splitter1",
+        "ControlType": "Pane"
+      },
+      "Actual": {
+        "AutomationId": "Found.SummarySplitter",
+        "ControlType": "Thumb",
+        "Name": "Размер списка условий поиска"
+      }
+    },
+    {
+      "SemanticId": "search.in-found",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "cbInFound",
+        "ControlType": "CheckBox",
+        "Name": "Искать в найденном"
+      },
+      "Actual": {
+        "AutomationId": "Found.InFound",
+        "ControlType": "CheckBox",
+        "Name": "Искать в найденном"
+      }
+    },
+    {
+      "SemanticId": "search.add-found",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "cbToFound",
+        "ControlType": "CheckBox",
+        "Name": "Добавить к найденному"
+      },
+      "Actual": {
+        "AutomationId": "Found.AddFound",
+        "ControlType": "CheckBox",
+        "Name": "Добавить к найденному"
+      }
+    },
+    {
+      "SemanticId": "search.clear",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "bClear",
+        "ControlType": "Button",
+        "Name": "Очистить"
+      },
+      "Actual": {
+        "AutomationId": "Found.ClearCriteria",
+        "ControlType": "Button",
+        "Name": "Очистить"
+      }
+    },
+    {
+      "SemanticId": "search.save-as",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "bSaveAs",
+        "ControlType": "Button",
+        "Name": "Сохранить запрос"
+      },
+      "Actual": {
+        "AutomationId": "Found.SaveAs",
+        "ControlType": "Button",
+        "Name": "Сохранить запрос"
+      }
+    },
+    {
+      "SemanticId": "search.search",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "bSearch",
+        "ControlType": "Button",
+        "Name": "Искать"
+      },
+      "Actual": {
+        "AutomationId": "Found.Search",
+        "ControlType": "Button",
+        "Name": "Искать"
+      }
+    },
+    {
+      "SemanticId": "search.close",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "bCancel",
+        "ControlType": "Button",
+        "Name": "Отмена"
+      },
+      "Actual": {
+        "AutomationId": "Found.Close",
+        "ControlType": "Button",
+        "Name": "Отмена"
+      }
+    },
+    {
+      "SemanticId": "search.window",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "OptionsDialog",
+        "ControlType": "Window"
+      },
+      "Actual": {
+        "AutomationId": "Found.Window",
+        "ControlType": "Window"
+      }
+    },
+    {
+      "SemanticId": "search.category.0",
+      "Required": true,
+      "Reference": {
+        "Name": "Документ",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.0",
+        "Name": "Документ",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.1",
+      "Required": true,
+      "Reference": {
+        "Name": "Изображение",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.1",
+        "Name": "Изображение",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.2",
+      "Required": true,
+      "Reference": {
+        "Name": "Эл.Форма",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.2",
+        "Name": "Эл.Форма",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.3",
+      "Required": true,
+      "Reference": {
+        "Name": "Сообщения",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.3",
+        "Name": "Сообщения",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.4",
+      "Required": true,
+      "Reference": {
+        "Name": "Фин.операции",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.4",
+        "Name": "Фин.операции",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.5",
+      "Required": true,
+      "Reference": {
+        "Name": "Подписи и штампы на изображении",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.5",
+        "Name": "Подписи и штампы на изображении",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.6",
+      "Required": true,
+      "Reference": {
+        "Name": "Связи",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.6",
+        "Name": "Связи",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.category.7",
+      "Required": true,
+      "Reference": {
+        "Name": "Бухгалтерия",
+        "ControlType": "TabItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Category.7",
+        "Name": "Бухгалтерия",
+        "ControlType": "TabItem"
+      }
+    },
+    {
+      "SemanticId": "search.condition.0",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-0",
+        "Name": "код документа",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.КодДокумента",
+        "Name": "код документа",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.1",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-1",
+        "Name": "документ",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.СтрокаПоиска",
+        "Name": "документ",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.2",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-2",
+        "Name": "лица-контрагенты",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.ЛицаКонтрагенты",
+        "Name": "лица-контрагенты",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.3",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-3",
+        "Name": "тип документа",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.ТипДокумента",
+        "Name": "тип документа",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.4",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-4",
+        "Name": "название документа",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.Название",
+        "Name": "название документа",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.5",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-5",
+        "Name": "номер документа",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.Номер",
+        "Name": "номер документа",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.6",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-6",
+        "Name": "дата документа",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.Дата",
+        "Name": "дата документа",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.7",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-7",
+        "Name": "описание",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.Описание",
+        "Name": "описание",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.8",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-8",
+        "Name": "документ находится в работе",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.ВРаботе",
+        "Name": "документ находится в работе",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.condition.9",
+      "Required": true,
+      "Reference": {
+        "AutomationId": "ListViewItem-9",
+        "Name": "документ изменен сотрудником",
+        "ControlType": "ListItem"
+      },
+      "Actual": {
+        "AutomationId": "Found.Option.Document.ChangedBy",
+        "Name": "документ изменен сотрудником",
+        "ControlType": "CheckBox"
+      }
+    },
+    {
+      "SemanticId": "search.code-summary.prefix",
+      "Required": true,
+      "Reference": {
+        "Name": "документ имеет код: [",
+        "ControlType": "Text"
+      },
+      "Actual": {
+        "Name": "документ имеет код: [",
+        "ControlType": "Text"
+      }
+    },
+    {
+      "SemanticId": "search.code-summary.value",
+      "Required": true,
+      "Reference": {
+        "Name": "666001",
+        "ControlType": "Text"
+      },
+      "Actual": {
+        "Name": "666001",
+        "ControlType": "Text"
+      }
+    },
+    {
+      "SemanticId": "search.code-summary.suffix",
+      "Required": true,
+      "Reference": {
+        "Name": "]",
+        "ControlType": "Text"
+      },
+      "Actual": {
+        "Name": "]",
+        "ControlType": "Text"
+      }
+    },
+    {
+      "SemanticId": "search.nonclient.system-menu",
+      "Required": true,
+      "Reference": {
+        "Name": "Система",
+        "ControlType": "MenuItem"
+      },
+      "Actual": {
+        "Name": "Система",
+        "ControlType": "MenuItem"
+      }
+    },
+    {
+      "SemanticId": "search.nonclient.close",
+      "Required": true,
+      "Reference": {
+        "Name": "Закрыть",
+        "ControlType": "Button"
+      },
+      "Actual": {
+        "AutomationId": "Close",
+        "Name": "Закрыть",
+        "ControlType": "Button"
+      }
+    }
+  ]
+}
