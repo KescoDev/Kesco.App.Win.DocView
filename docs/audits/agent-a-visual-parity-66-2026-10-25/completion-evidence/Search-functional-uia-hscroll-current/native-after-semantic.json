@@ -1,0 +1,31 @@
+{
+  "NoVisualAcceptance": true,
+  "ObservedUtc": "2026-10-30T05:27:04.3952382Z",
+  "NativeWindow": {
+    "Hwnd": 3670344,
+    "Pid": 7652,
+    "Tid": 4672,
+    "ClassName": "HwndWrapper[FixtureHost;;d22a88de-71a1-40ad-adcc-56b0d9d0022d]",
+    "Title": "Поиск документа",
+    "Enabled": true,
+    "Owner": 0,
+    "BoundsAvailable": true,
+    "Left": 672,
+    "Top": 274,
+    "Width": 528,
+    "Height": 456,
+    "ClientAvailable": true,
+    "ClientWidth": 512,
+    "ClientHeight": 417,
+    "TargetWindowDpi": 96
+  },
+  "NoFinalInspector": true,
+  "ProcessStartedUtc": "2026-10-30T05:26:48.5567237Z",
+  "Foreground": {
+    "Hwnd": 3670344,
+    "Pid": 7652,
+    "ForeignContentNotRead": true
+  },
+  "WindowHandle": 3670344,
+  "Pid": 7652
+}

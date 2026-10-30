@@ -1,0 +1,41 @@
+{
+  "SchemaVersion": 1,
+  "Status": "FUNCTIONAL_UIA_HSCROLL_ONLY",
+  "Command": "search-hscroll-to-end100",
+  "Scenario": "Search",
+  "Pid": 7652,
+  "WindowHandle": 3670344,
+  "ParentWindowHandle": 0,
+  "Events": [
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-to-end100",
+      "Phase": "BeforeSemanticTargetValidation",
+      "Held": [],
+      "Utc": "2026-10-30T05:27:03.236756Z"
+    },
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-to-end100",
+      "Phase": "ImmediatelyBeforeOneSetScrollPercent",
+      "Held": [],
+      "Utc": "2026-10-30T05:27:03.4401578Z"
+    },
+    {
+      "Action": "FixedSemanticScrollAttempted",
+      "HorizontalPercent": 100,
+      "VerticalNoScroll": -1,
+      "ThumbDrag": "NOT_RUN"
+    },
+    {
+      "Action": "InputStateGuard",
+      "Batch": "search-hscroll-to-end100",
+      "Phase": "AfterSemanticDispatch",
+      "Held": [],
+      "Utc": "2026-10-30T05:27:03.4483216Z"
+    }
+  ],
+  "InputAcceptanceIsNotBehavioralPass": true,
+  "ElapsedMs": 1887,
+  "ObservedUtc": "2026-10-30T05:27:04.1446828Z"
+}

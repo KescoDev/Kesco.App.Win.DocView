@@ -1,0 +1,169 @@
+{
+  "status": "FUNCTIONAL_UIA_HSCROLL_ONLY",
+  "thumbDrag": "NOT_RUN",
+  "source": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-uia-hscroll100-threadscope30-56c068324ef14b07b856964a19cac754",
+  "pid": 7652,
+  "processStartedUtc": "2026-10-30T05:26:48.5567237Z",
+  "windowHandle": 3670344,
+  "semanticCommand": {
+    "setScrollPercentCalls": 1,
+    "horizontal100": true,
+    "verticalNoScroll": -1,
+    "noRetryOrReverse": true,
+    "noPhysicalInputInThisSemanticCommand": true,
+    "captionSetupIsSeparate": true
+  },
+  "actualPublicBeforeAfter": {
+    "viewport": [
+      508,
+      508
+    ],
+    "extent": [
+      556,
+      556
+    ],
+    "horizontalOffset": [
+      0,
+      48
+    ],
+    "barValue": [
+      0,
+      48
+    ],
+    "verticalOffset": [
+      0,
+      0
+    ],
+    "thumbBefore": {
+      "X": 19,
+      "Y": 257,
+      "Width": 433,
+      "Height": 17,
+      "IsEmpty": false
+    },
+    "thumbAfter": {
+      "X": 60,
+      "Y": 257,
+      "Width": 433,
+      "Height": 17,
+      "IsEmpty": false
+    },
+    "stableSamples": [
+      3,
+      3
+    ]
+  },
+  "uiaCorroboration": {
+    "percent": [
+      0,
+      100
+    ],
+    "viewSize": [
+      91.36690647482014,
+      91.36690647482014
+    ]
+  },
+  "queryUnchanged": true,
+  "effects0": true,
+  "natural0Job0": true,
+  "dpiRestored": true,
+  "physicalThumbLimitation": "Prior fddf raw Thumb peer absent; physical fail-closed guard unchanged. This semantic case did not exercise or prove Thumb dragging.",
+  "fullVisual150OrPhysicalBehaviorAcceptance": false,
+  "rawPins": [
+    {
+      "file": "workflow-result.json",
+      "sha256": "b05394731da18603d67845f90f4ed67f6218187d7256c3cc1ab8b452cf50fef2",
+      "rawUnchanged": true
+    },
+    {
+      "file": "hscroll-public-result.json",
+      "sha256": "0663d5628da8361b81be7d79d573a09273273560ca07facf6f1e009fbde5ec73",
+      "rawUnchanged": true
+    },
+    {
+      "file": "hscroll-semantic/search-hscroll-semantic-dispatch.json",
+      "sha256": "dc906adf77a6e5bee417f0d591405a282462999f510ed0cf39c357bb4b953f9b",
+      "rawUnchanged": true
+    },
+    {
+      "file": "hscroll-semantic/result.json",
+      "sha256": "dc3ff19120b1b8a033558c0275bc8f3ed7209df4d1cfc0b7359eb6cbd60c5d38",
+      "rawUnchanged": true
+    },
+    {
+      "file": "hscroll-semantic/scroll-pattern-before.json",
+      "sha256": "5b20aa235ec113683dec52d7bdb3ef64129285be7ead8be5181707bc2d6d1759",
+      "rawUnchanged": true
+    },
+    {
+      "file": "hscroll-semantic/scroll-pattern-after.json",
+      "sha256": "ffd88289dab6405f65bae93cca482e6aa892df87facf0453f995c7616122564a",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/search-hscroll-to-end100.dispatch.json",
+      "sha256": "50b8f7bd0cecc56e510c23d77c1df479b024a2dff8fb3f14e3dd7b846cb1a37e",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/observe-search-layout-1.json",
+      "sha256": "a057491a0f393c5597992e6907a05f2583cb622d3f5fc72cd473830e9c2e4b3a",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/observe-search-layout-2.json",
+      "sha256": "1432cbba6804e756c1a3aba98668f2fdd261f550dfc5bd147d2a8de2bbe0ad5d",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/closed.json",
+      "sha256": "5c9fa0f202970ede9d93d4ce33b50c7a1288d1935004533b90a82778382a649d",
+      "rawUnchanged": true
+    },
+    {
+      "file": "supervisor/result.json",
+      "sha256": "587d44936bf045ef2265b35630ada5f55fa77c23a85b5a693915752fd2f0398f",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-before.json",
+      "sha256": "040b45ab40a495953d190741e1698316b9094decc8bb9c55692ee669b02dccae",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-after.json",
+      "sha256": "5081cd120452ac57aa3b754cd5e2cb29b2c4d2147986a35a18d2368b5fdf7f33",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-proof.json",
+      "sha256": "02135edfc2ef9eddd1320cac6d01b61d75348214aa6ba1c42199f98c1b044f02",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-before.json",
+      "sha256": "2b5f499d1e2868e4b190c738385c7da4a1e4743b1e7dfcabc42ce4e4061a78b4",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-entered.json",
+      "sha256": "133f08619d69cdb29eafe6008e35face0c174164942e4acb469aaf154acd51ec",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-restored.json",
+      "sha256": "3c54a761036284563d4ed13c5179b76833ec7c14497b757d01f5f4ca9954118a",
+      "rawUnchanged": true
+    },
+    {
+      "file": "native-sized-observation.json",
+      "sha256": "c8ac0639d2b5e1f11203e0e6952a3f4de706953bf21842e5b4fec821a04f9e36",
+      "rawUnchanged": true
+    },
+    {
+      "file": "native-after-semantic.json",
+      "sha256": "17fbb5e15b31fa10dcd23d83bbf8b90f53ec3fe7fe19f2d35c3b6e9e9d0f330c",
+      "rawUnchanged": true
+    }
+  ]
+}

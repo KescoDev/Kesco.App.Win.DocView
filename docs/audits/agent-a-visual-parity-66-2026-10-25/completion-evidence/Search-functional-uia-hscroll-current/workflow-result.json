@@ -1,0 +1,145 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-uia-hscroll100-threadscope30-56c068324ef14b07b856964a19cac754",
+  "Status": "FUNCTIONAL_UIA_HSCROLL_ONLY_REQUIRES_ROOT_REVIEW",
+  "BehaviorStatus": "FUNCTIONAL_UIA_HSCROLL_ONLY",
+  "FinalInspectorOmitted": true,
+  "FinalClientPassportProduced": false,
+  "FixtureMode": "SearchInitial",
+  "State": "Empty",
+  "RequestedScalePercent": 100,
+  "Renderer": "Default",
+  "NativeBuildPath": true,
+  "NoCriteriaSearchSaveOrPublishingInput": true,
+  "OnlyCaptionActivationIfNeeded": true,
+  "NormalApplicationComposition": false,
+  "LegacyParity": false,
+  "FullVisualAcceptance": false,
+  "NoResample": true,
+  "ReviewedBinaryPins": {
+    "FixtureDll": "4C9F966C066D37825E710F01ACA7873FAFD5FB95F03E367BE540645D3D80DCF0",
+    "WpfDll": "E648A7568CB8F07E57D4911B85BB03DBF3879C345C19586555BBE90FB1BFE453",
+    "FixtureExe": "B0130406800E525F9BCCF4AF16E73146D3660FD0FAB8DFBA84E666F07A5CD1D9",
+    "CoreDll": "BAD66DFBB8D39F89A5A7E59303910019D9E0E173BBE40AD3547A7FEF669DE530"
+  },
+  "ActivationAttempted": true,
+  "FixedResizeProfile": "minimum",
+  "RequestedClientWidth": 512,
+  "RequestedClientHeight": 417,
+  "SizingInspectAttempted": true,
+  "FixedResizeAttempted": true,
+  "SearchLayoutObserverAttempted": true,
+  "SearchLayoutReceipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-uia-hscroll100-threadscope30-56c068324ef14b07b856964a19cac754\\view\\observe-search-layout-1.json",
+  "SearchLayoutObserverCompleted": true,
+  "SearchLayoutStableSamples": 3,
+  "FunctionalScope": "FUNCTIONAL_UIA_HSCROLL_ONLY",
+  "ThumbDrag": "NOT_RUN",
+  "ScrollbarBehaviorAcceptance": false,
+  "SemanticScrollAttempted": true,
+  "SemanticActualOffset": 48.0,
+  "ClientPx": {
+    "Height": 417,
+    "Width": 512
+  },
+  "ActualNativeSizeVerified": true,
+  "OnlyFixtureCloseRequestWritten": true,
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 7652,
+    "RootProcessStartedUtc": "2026-10-30T05:26:48.5567237Z",
+    "Executable": "C:\\Dev\\DocView\\tools\\validation\\visual-parity\\FixtureHost\\bin\\tiff\\Native\\Release\\net10.0-windows\\FixtureHost.exe",
+    "FixtureSha256": "B0130406800E525F9BCCF4AF16E73146D3660FD0FAB8DFBA84E666F07A5CD1D9",
+    "Arguments": [
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-uia-hscroll100-threadscope30-56c068324ef14b07b856964a19cac754\\view",
+      "0",
+      "SearchInitial"
+    ],
+    "TargetKind": "Fixture",
+    "NativeValidation": null,
+    "PrimaryUiBinding": null,
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 2,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      7652,
+      13932
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 53,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            7652
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 190,
+        "Job": {
+          "TotalProcesses": 2,
+          "ActiveProcesses": 2,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            7652,
+            13932
+          ],
+          "ActiveChildrenPids": [
+            13932
+          ]
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 15969,
+        "Job": {
+          "TotalProcesses": 2,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 15970,
+        "Job": {
+          "TotalProcesses": 2,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 15971,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-30T05:27:04.4868213Z"
+  },
+  "OwnedNaturalExit0Job0": true,
+  "ClosedCountersClean": true,
+  "ClosedEvidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-uia-hscroll100-threadscope30-56c068324ef14b07b856964a19cac754\\view\\closed.json",
+  "SearchQueryUnchangedAfterGesture": true,
+  "ObserverThreadDpiRestored": true
+}

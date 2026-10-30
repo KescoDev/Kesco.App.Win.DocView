@@ -6780,6 +6780,12 @@
       "Status": "PHYSICAL_DRAG_NOT_RUN_GUARDS_STOPPED_BEFORE_DOWN",
       "Artifact": "completion-evidence/Search-hscroll-blocked-attempts/summary.json",
       "Residual": "418: budget guard before hover. fddf: hover activates Track/Thumb, raw Thumb peer unavailable; drag Events empty, no DOWN. Both natural0/job0/effects0. Functional semantic-scroll test planned separately; no drag PASS."
+    },
+    {
+      "CaseId": "search-functional-uia-hscroll-current",
+      "Status": "PASS_SCOPED_ONE_FUNCTIONAL_UIA_SCROLL",
+      "Artifact": "completion-evidence/Search-functional-uia-hscroll-current/summary.json",
+      "Residual": "One fixed UIA Set100/-1: offset0→48, thumbX19→60, viewport/extent/query/vertical/effects unchanged, natural0/job0. THUMB_DRAG_NOT_RUN; full visual/DPI matrix OPEN."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

@@ -1,0 +1,16 @@
+{
+  "Status": "FUNCTIONAL_UIA_HSCROLL_ONLY",
+  "Command": "search-hscroll-to-end100",
+  "Pid": 7652,
+  "WindowHandle": 3670344,
+  "ProcessStartedUtc": "2026-10-30T05:26:48.5567237Z",
+  "SetScrollPercentCalls": 1,
+  "HorizontalPercent": 100,
+  "VerticalNoScroll": -1,
+  "ThumbDrag": "NOT_RUN",
+  "NoRetryOrReverse": true,
+  "NoPhysicalMouseInput": true,
+  "RequiresFreshPublicObservation2Offset48": true,
+  "FullBehaviorOrVisualAcceptance": false,
+  "ObservedUtc": "2026-10-30T05:27:03.4575409Z"
+}

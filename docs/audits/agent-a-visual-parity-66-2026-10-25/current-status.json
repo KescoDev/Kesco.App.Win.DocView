@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T08:13:20.3449978+03:00",
+  "asOf": "2026-10-30T08:32:42.1711439+03:00",
   "task": "A66",
   "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
@@ -9,7 +9,7 @@
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
     "committedProduct": "a99698f9",
-    "workingTree": "A66 ACTIVE. Live output vertical geometry actual419/148/354/379 vs legacy419/148/355/380; F01 new-height recheck pending. Pointer workflow1e6 incomplete on public JSON read-sharing race, natural0job0/effects0; no replay. Search native thumb normal matches, hscroll hover enables actualTrack/Thumb but drag blocked beforeDOWN due missing rawThumb peer. Fixed semantic-scroll or stronger live proof under analysis; no fake drag PASS. Physical150/fullmatrix/remainingvisualgaps OPEN; A65 GUI deferred.",
+    "workingTree": "A66 ACTIVE. Output vertical geometry current419/148/354/379 vs legacy419/148/355/380; ordinary current F01 manual100 and inner drag pair scoped verified, low/page1000/history/overflow recheck pending. Search native thumb normal matches; functional UIA offset0→48/query unchanged/effects0/natural0job0 verified. Physical Thumb-drag NOT_RUN due missing raw peer. Full physical150/pilot parity and other visual gaps OPEN; A65 GUI deferred.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
@@ -62,7 +62,14 @@
       "Actual": "Intermediate/placeholder/splitters/preferences/switch/tabs/history/keyboard/dropdown Enter100/narrowPage1000 verified. Full physical150/genuinelegacy comparisons not inferred.",
       "Evidence": "completion-evidence-index.json",
       "Status": "PASS_SCOPED_LIVE_CURRENT_LAYOUT_AND_KEYBOARD",
-      "ProductSourceCommit": "7df347e1"
+      "ProductSourceCommit": "7df347e1",
+      "CurrentVerticalRecheck": {
+        "SourceCommit": "a99698f9",
+        "OrdinaryCase": "fcf90e81764348ae90109c3b298fa477",
+        "OrdinaryStatus": "MANUAL100_AND_BOTH_INNER_DRAGS_OBSERVED_NATURAL0_JOB0",
+        "LowHeightPage1000HistoryOverflow": "PENDING",
+        "FullRecheckComplete": false
+      }
     }
   },
   "regressionEvidence": {
