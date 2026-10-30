@@ -30,11 +30,8 @@ internal static class LegacySearchVisuals
     internal static FrameworkElement SummaryFrame(ListBox list)
     {
         if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return list;
-        // The original one-unit border plus one-unit ListBox padding already reserves two units.
-        // Keep that content origin while reserving both frame lines outside the ScrollViewer.
-        list.BorderThickness = new Thickness(2);
+        // Retain the actual ListBox inset; the frame changes painting only.
         list.BorderBrush = Brushes.Transparent;
-        list.Padding = new Thickness(0);
         var frame = new Grid();
         frame.Children.Add(list);
         frame.Children.Add(new LegacySearchSummaryFrame { IsHitTestVisible = false, Focusable = false });

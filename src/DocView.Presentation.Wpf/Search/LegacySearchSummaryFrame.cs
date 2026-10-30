@@ -34,10 +34,10 @@ internal sealed class LegacySearchSummaryFrame : FrameworkElement
         void DrawLayer(double inset, Brush shadow, Brush light)
         {
             double width = ActualWidth - 2 * inset, height = ActualHeight - 2 * inset;
-            // Vertical edges own their corner pixels, as on the native sunken frame.
+            // Bottom and right light edges own their corners on the native sunken frame.
             context.DrawRectangle(shadow, null, new Rect(inset, inset, width, 1));
-            context.DrawRectangle(light, null, new Rect(inset, inset + height - 1, width, 1));
             context.DrawRectangle(shadow, null, new Rect(inset, inset, 1, height));
+            context.DrawRectangle(light, null, new Rect(inset, inset + height - 1, width, 1));
             context.DrawRectangle(light, null, new Rect(inset + width - 1, inset, 1, height));
         }
     }
