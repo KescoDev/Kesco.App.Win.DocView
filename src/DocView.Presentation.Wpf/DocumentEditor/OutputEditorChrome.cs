@@ -1,8 +1,10 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DocView.Domain;
 
 namespace DocView.Presentation.Wpf;
@@ -13,6 +15,9 @@ internal sealed class OutputEditorChrome
     internal WrapPanel Output { get; } = new() { Margin = new Thickness(3, 3, 3, 0), MinHeight = 27 };
     internal ToolBar View { get; } = new() { Margin = new Thickness(3, 0, 3, 3), MinHeight = 32, Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent };
     private readonly Dictionary<string, FrameworkElement> controls = [];
+    private bool liveVerticalGeometry, viewTemplateListening;
+    private DependencyPropertyDescriptor? viewTemplateDescriptor;
+    private DispatcherOperation? viewInsetUpdate;
     internal T Control<T>(string id) where T : FrameworkElement => (T)controls[id];
     internal OutputEditorChrome(ToggleButton? thumbnails = null)
     {
@@ -46,6 +51,68 @@ internal sealed class OutputEditorChrome
     {
         AutomationProperties.SetAutomationId(control, id); AutomationProperties.SetName(control, caption); controls.Add(id, control);
         if (parent is Panel panel) panel.Children.Add(control); else ((ItemsControl)parent).Items.Add(control);
+    }
+    /// <summary>Applies measured live output row spacing without changing the unavailable chrome or toolbar template.</summary>
+    internal void ConfigureLiveVerticalGeometry()
+    {
+        if (liveVerticalGeometry) return;
+        liveVerticalGeometry = true;
+        Output.Margin = new Thickness(Output.Margin.Left, 3, Output.Margin.Right, 3);
+        foreach (var label in Output.Children.OfType<TextBlock>())
+        {
+            label.Margin = new Thickness(label.Margin.Left, 0, label.Margin.Right, 0);
+            label.VerticalAlignment = VerticalAlignment.Top;
+        }
+        foreach (string id in new[] { "Editor.OutputName", "Editor.Format", "Editor.Color", "Editor.AnnotationOutput", "Editor.StampOutput", "Editor.Apply" })
+        {
+            var control = controls[id];
+            control.Margin = new Thickness(control.Margin.Left, 3, control.Margin.Right, 3);
+        }
+        Control<Button>("Editor.Apply").Height = 21; // Same source row as the 21-unit output choices.
+        View.MinHeight = 27;
+        View.Margin = new Thickness(View.Margin.Left, 3, View.Margin.Right, 3);
+        View.Loaded += LiveViewLoaded;
+        View.Unloaded += LiveViewUnloaded;
+        if (View.IsLoaded) StartLiveViewObservation();
+    }
+    private void LiveViewLoaded(object sender, RoutedEventArgs args)
+    {
+        if (ReferenceEquals(args.OriginalSource, View)) StartLiveViewObservation();
+    }
+    private void StartLiveViewObservation()
+    {
+        if (!viewTemplateListening)
+        {
+            viewTemplateDescriptor = DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.Control.TemplateProperty, typeof(ToolBar));
+            viewTemplateDescriptor?.AddValueChanged(View, LiveViewTemplateChanged);
+            viewTemplateListening = viewTemplateDescriptor is not null;
+        }
+        UpdateLiveViewPartInsets();
+    }
+    private void LiveViewUnloaded(object sender, RoutedEventArgs args)
+    {
+        if (!ReferenceEquals(args.OriginalSource, View)) return;
+        viewInsetUpdate?.Abort(); viewInsetUpdate = null;
+        if (viewTemplateListening) viewTemplateDescriptor?.RemoveValueChanged(View, LiveViewTemplateChanged);
+        viewTemplateListening = false; viewTemplateDescriptor = null;
+    }
+    private void LiveViewTemplateChanged(object? sender, EventArgs args)
+    {
+        if (!View.IsLoaded || !viewTemplateListening || View.Dispatcher.HasShutdownStarted ||
+            viewInsetUpdate is { Status: DispatcherOperationStatus.Pending }) return;
+        // Let WPF generate its new template normally. One bounded public named-part lookup follows.
+        viewInsetUpdate = View.Dispatcher.InvokeAsync(() => { viewInsetUpdate = null; UpdateLiveViewPartInsets(); }, DispatcherPriority.Loaded);
+    }
+    private void UpdateLiveViewPartInsets()
+    {
+        if (!View.IsLoaded) return;
+        ToolBarPanel? panel;
+        try { panel = View.Template?.FindName("PART_ToolBarPanel", View) as ToolBarPanel; }
+        catch (InvalidOperationException) { return; } // Missing/not-generated template retains stock readable layout.
+        if (panel is null || !panel.IsItemsHost || !ReferenceEquals(panel.TemplatedParent, View)) return;
+        var margin = panel.Margin;
+        if (margin.Top != 0 || margin.Bottom != 0)
+            panel.SetCurrentValue(FrameworkElement.MarginProperty, new Thickness(margin.Left, 0, margin.Right, 0));
     }
     private void Choice<T>(string id, Dictionary<T, string> choices, double width) where T : struct, Enum
     {

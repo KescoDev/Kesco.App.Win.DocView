@@ -17,6 +17,13 @@ internal sealed partial class DocumentEditorSurface
         thumbnailSplitter.Width = OutputThumbnailGap;
         splitterColumn.Width = new GridLength(OutputThumbnailGap);
         var chrome = outputChrome ?? throw new InvalidOperationException("Output chrome must exist before its shared layout.");
+        chrome.ConfigureLiveVerticalGeometry();
+        area.Margin = new Thickness(area.Margin.Left, 3, area.Margin.Right, 3);
+        footer.MinHeight = 17;
+        footer.Margin = new Thickness(footer.Margin.Left, 3, footer.Margin.Right, 3);
+        status.MinHeight = 17;
+        status.Margin = new Thickness(status.Margin.Left, 0, status.Margin.Right, 0);
+        status.VerticalAlignment = VerticalAlignment.Top;
         outputLayout = new OutputEditorLayout(chrome.Output, chrome.View, new AdornerDecorator { Child = area }, area,
             thumbnailColumn, splitterColumn, pageColumn, scroll, footer, thumbnailSplitter);
         outputLayout.MinimumContentWidthChanged += () => OutputMinimumWidthChanged?.Invoke();
