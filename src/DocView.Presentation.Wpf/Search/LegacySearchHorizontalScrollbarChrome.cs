@@ -142,7 +142,9 @@ internal static class LegacySearchHorizontalScrollbarChrome
             this.part = part; this.parentHandle = parentHandle; Layer = layer;
             IsHitTestVisible = false; Focusable = false; ClipToBounds = true;
             void Bind(DependencyProperty property, object source, string path) => BindingOperations.SetBinding(this, property, new Binding(path) { Source = source, Mode = BindingMode.OneWay });
-            Bind(EnabledProperty, control, nameof(IsEnabled)); Bind(HotProperty, control, nameof(IsMouseOver));
+            // Aero2 gates child input on bar hover. Native disabled painting
+            // follows the owning bar; the real child input gate stays intact.
+            Bind(EnabledProperty, bar, nameof(IsEnabled)); Bind(HotProperty, control, nameof(IsMouseOver));
             Bind(BarHotProperty, bar, nameof(IsMouseOver));
             if (control is Thumb) Bind(DraggingProperty, control, nameof(Thumb.IsDragging));
             if (control is RepeatButton) Bind(PressedProperty, control, nameof(ButtonBase.IsPressed));
