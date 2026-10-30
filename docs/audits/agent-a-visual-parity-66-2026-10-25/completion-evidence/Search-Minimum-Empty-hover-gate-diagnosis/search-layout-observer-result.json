@@ -1,0 +1,124 @@
+{
+  "CleanupReserveMs": 20000,
+  "WindowHandle": 3604958,
+  "ThumbAdorners": [
+    {
+      "Geometry": {
+        "Type": "DocView.Presentation.Wpf.LegacySearchHorizontalScrollbarChrome+NativePart",
+        "Id": "",
+        "Name": "",
+        "IsLoaded": true,
+        "IsVisible": true,
+        "Visibility": "Visible",
+        "IsEnabled": true,
+        "IsMouseOver": false,
+        "IsMouseDirectlyOver": false,
+        "IsMouseCaptured": false,
+        "IsKeyboardFocused": false,
+        "IsKeyboardFocusWithin": false,
+        "IsHitTestVisible": false,
+        "Focusable": false,
+        "IsMeasureValid": true,
+        "IsArrangeValid": true,
+        "Width": "NaN",
+        "Height": "NaN",
+        "MinWidth": 0,
+        "MaxWidth": "Infinity",
+        "ActualWidth": 433,
+        "ActualHeight": 17,
+        "Desired": {
+          "X": 0,
+          "Y": 0,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "Render": {
+          "X": 0,
+          "Y": 0,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "BoundsWindowDip": {
+          "X": 19,
+          "Y": 257,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "ClipToBounds": true
+      },
+      "AdornedMatchesControl": true,
+      "Flags": [
+        {
+          "Name": "NativeEnabled",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsEnabled",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeHot",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsMouseOver",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeDragging",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsDragging",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeBarHot",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsMouseOver",
+          "SourceType": "System.Windows.Controls.Primitives.ScrollBar",
+          "SourceIsAdornedControl": false,
+          "SourceIsBar": true,
+          "SourceIsEnabled": true,
+          "SourceIsMouseOver": false
+        }
+      ]
+    }
+  ],
+  "MouseWindowDip": {
+    "X": -680,
+    "Y": -305
+  },
+  "BehaviorOrVisualAcceptance": false,
+  "MaximumWaitMs": 5000,
+  "ThumbEnabled": false,
+  "ReceiptSha256": "E0F6FC6D54360F425CEB2198C63ABD37C55E1B8B9AD48EAD1CA3DE2AC8657B9E",
+  "Pid": 8656,
+  "ProcessStartedUtc": "2026-10-30T04:28:06.6272067Z",
+  "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\view\\observe-search-layout-1.json",
+  "WaitElapsedMs": 280,
+  "ObservedUtc": "2026-10-30T04:28:35.2035569Z",
+  "NoFurtherInputOrRetry": true,
+  "BarEnabled": true
+}

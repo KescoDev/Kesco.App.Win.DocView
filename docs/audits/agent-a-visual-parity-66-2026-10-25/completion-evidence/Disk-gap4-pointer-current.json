@@ -1,0 +1,404 @@
+{
+  "SchemaVersion": 1,
+  "GraphFactsUnchanged": true,
+  "GraphSamplesIncludingBeforeClose": 3,
+  "ViewportScreenClientBridge": {
+    "ClientX": 419,
+    "ObservedClientOriginX": 568,
+    "ScreenX": 987
+  },
+  "DriverScope": {
+    "ActualDriverDll": "A13AF7119FCF234E5706B4345093A720CE35824E43D35EE6A65580F7C75B0D43",
+    "Guard7B48": "Reviewed source, NOT_BUILT/NOT_RUNTIME_TESTED in this case",
+    "Command": "context-menu ONLY",
+    "InnerDrag": "NOT_RUN"
+  },
+  "LegacySplitterWidthGetter": "NOT_CAPTURED: actual gap4 derived from panel bounds",
+  "InputPackets": [
+    {
+      "Action": "mouse-move",
+      "RequestedEvents": 1,
+      "AcceptedEvents": 1,
+      "LastWin32Error": 0,
+      "Utc": "2026-10-30T04:40:02.6374963Z"
+    },
+    {
+      "Action": "mouse-right-click",
+      "RequestedEvents": 2,
+      "AcceptedEvents": 2,
+      "LastWin32Error": 0,
+      "Utc": "2026-10-30T04:40:02.7697291Z"
+    }
+  ],
+  "DeltaNewVersusGap5": {
+    "Width": 1,
+    "X": -1,
+    "Height": 0,
+    "Y": 0
+  },
+  "RemainingGeometry": "width-1/Y-6/H+3 OPEN; no vertical or ancestorwidth correction claim",
+  "Status": "SCOPED_GAP4_GEOMETRY_AND_ONE_POINTER_WITNESS_INDEPENDENTLY_VERIFIED",
+  "ActualSinglePointerWitness": {
+    "Status": "ACTUAL_PUBLIC_RIGHT_BUTTON_COORDINATE_WITNESS_REQUIRES_REVIEW",
+    "Pid": 14320,
+    "WindowHandle": 23725398,
+    "ObservedUtc": "2026-10-30T07:40:02.7711913+03:00",
+    "Timestamp": 412930656,
+    "RoutedEvent": "PreviewMouseRightButtonDown",
+    "ChangedButton": "Right",
+    "ButtonState": "Pressed",
+    "PageAutomationId": "Editor.Page",
+    "PageType": "DocView.Presentation.Wpf.EditorPageCanvas",
+    "PageBoundsClientDip": {
+      "IsEmpty": false,
+      "Location": {
+        "X": 469,
+        "Y": 142
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 255,
+        "Height": 383
+      },
+      "X": 469,
+      "Y": 142,
+      "Width": 255,
+      "Height": 383,
+      "Left": 469,
+      "Top": 142,
+      "Right": 724,
+      "Bottom": 525,
+      "TopLeft": {
+        "X": 469,
+        "Y": 142
+      },
+      "TopRight": {
+        "X": 724,
+        "Y": 142
+      },
+      "BottomLeft": {
+        "X": 469,
+        "Y": 525
+      },
+      "BottomRight": {
+        "X": 724,
+        "Y": 525
+      }
+    },
+    "PageRenderSize": {
+      "IsEmpty": false,
+      "Width": 255,
+      "Height": 383
+    },
+    "PageLocalPoint": {
+      "X": 127,
+      "Y": 191
+    },
+    "ScreenPoint": {
+      "X": 1164,
+      "Y": 580
+    },
+    "PageLocalRoundTrip": {
+      "X": 127,
+      "Y": 191
+    },
+    "DisplayedNativePoint": {
+      "X": 31.83289817232376,
+      "Y": 47.87467362924282
+    },
+    "DisplayGeometry": {
+      "Width": 64,
+      "Height": 96,
+      "DpiX": 300,
+      "DpiY": 300,
+      "Space": 0,
+      "Bounds": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    "Width": 255.33333333333334,
+    "Height": 383,
+    "DisplayMode": "FitPage",
+    "DisplayScale": 1,
+    "DisplayScrollX": 0,
+    "DisplayScrollY": 0,
+    "SelectedIdentity": {
+      "ArchiveDocumentId": null,
+      "LocalRegistrationId": "92223b6a-4854-41fa-9691-4b4d3686272e"
+    },
+    "ExpectedRegistrationB": "92223b6a-4854-41fa-9691-4b4d3686272e",
+    "ActivePage": "9c9d39e9-3394-44b8-b17e-8e41ecd30336",
+    "SourcePageIndex": 0,
+    "Crop": {
+      "X": 0,
+      "Y": 0,
+      "Width": 64,
+      "Height": 96,
+      "Right": 64,
+      "Bottom": 96,
+      "IsFinite": true
+    },
+    "Transform": {
+      "QuarterTurns": 0,
+      "FlipX": false,
+      "FlipY": false
+    },
+    "FramePage": "9c9d39e9-3394-44b8-b17e-8e41ecd30336",
+    "FrameRevision": 1,
+    "GraphRevision": 1,
+    "FrameMatchesCurrent": true,
+    "HandledBeforeObserver": false,
+    "HandledAfterObserver": false,
+    "NoHandledMutation": true,
+    "PublicGettersOnly": true,
+    "Scope": "Actual public event.GetPosition(page), PointToScreen/PointFromScreen and current DisplayLayout.ToDisplayedNative. No private canvas callback or source inverse invoked."
+  },
+  "PageCanvas": {
+    "CenterDeltaPixels": 0.5,
+    "Meaning": "0.5px integer rounding for even354 viewport/odd255 page, within existing1px tolerance",
+    "Bounds": {
+      "X": 469,
+      "Y": 142,
+      "Width": 255,
+      "Height": 383
+    }
+  },
+  "ActualOwnSources": [
+    {
+      "Sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-bd7c5cee40644f079253bf86d85d0a43\\view\\local-output-fixture\\input\\a\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Bytes": 3796,
+      "Key": "a",
+      "Registration": "6e8f37ac-f925-40ad-8b03-8f52c9a1947e"
+    },
+    {
+      "Sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-bd7c5cee40644f079253bf86d85d0a43\\view\\local-output-fixture\\input\\b\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Bytes": 3796,
+      "Key": "b",
+      "Registration": "92223b6a-4854-41fa-9691-4b4d3686272e"
+    }
+  ],
+  "RuntimePins": {
+    "DriverExe": "8B4C98B748F93A85F6267BFFE11D16D3505E582C9BCA1DDECC4C8458BE81C150",
+    "DriverDll": "A13AF7119FCF234E5706B4345093A720CE35824E43D35EE6A65580F7C75B0D43",
+    "WpfDll": "E4505461471314D1B851443D4D901F88E68FA395F1F2F6C9C9C1A9BBF7F21783",
+    "CoreDll": "4398A30D926196E6E95B8016B59BF75C4724FC1A98317CA56EC1C296E211F924",
+    "FixtureExe": "978CB5B2C24E5283116CEB920A3D0BD68829C1CB548E67CFD987BC85BCE257F7",
+    "FixtureDll": "ABCEBABC404A65101721A839E3238A93D427CC0896152B87F3BD7BE5790F1E11"
+  },
+  "RawPins": [
+    {
+      "RelativePath": "request.json",
+      "Bytes": 705,
+      "Sha256": "A2F61DEDC136AC207412CF8EBA4A586EB8A322570F8256515CF2652026E033BD"
+    },
+    {
+      "RelativePath": "supervisor\\owner.json",
+      "Bytes": 1591,
+      "Sha256": "825C9F1724B6992B414EDE59085F43450DD4E12F98661152547E05E894DF560C"
+    },
+    {
+      "RelativePath": "supervisor\\result.json",
+      "Bytes": 6950,
+      "Sha256": "638CF44CCF21C3447CB0041125D8E9E8F47C9B2344B7BBB22F7297BE5E71A85C"
+    },
+    {
+      "RelativePath": "view\\ready.json",
+      "Bytes": 298645,
+      "Sha256": "6C681530D041A3D68BA6BEA4740AD2067FBD92BAF295B29F53228CF4F89CE8FC"
+    },
+    {
+      "RelativePath": "view\\observe-layout-1.json",
+      "Bytes": 233935,
+      "Sha256": "A4DB78010F15D981EEA374EF3F599518E1252DB81B3C30165903FCE3C98E7BED"
+    },
+    {
+      "RelativePath": "view\\observe-layout-2.json",
+      "Bytes": 238139,
+      "Sha256": "50215316473817EE2D3540C50BA6F1DF47CA580A76014A3D41A33A52F12715B0"
+    },
+    {
+      "RelativePath": "view\\before-close-observation.json",
+      "Bytes": 130647,
+      "Sha256": "71DD8A6DD7C35CC15B91D11518B1702E073F3BF2BC071D280E47907F5C28DCC0"
+    },
+    {
+      "RelativePath": "view\\closed.json",
+      "Bytes": 253870,
+      "Sha256": "D02323973397FDDDF91B764A1E2C03A7B16A4EC6983AA2EF39C84AC66D515CAA"
+    },
+    {
+      "RelativePath": "capture\\passport.json",
+      "Bytes": 36884,
+      "Sha256": "A1C7B8E782687D2A4E4D45F917E70570BC5C29AB91904400C00D9A8A11F60498"
+    },
+    {
+      "RelativePath": "capture\\client.png",
+      "Bytes": 26497,
+      "Sha256": "C9778A657D9C4F61331BC2009A06DC890F5E6636A30328DADD45C6B09F1A60F1"
+    },
+    {
+      "RelativePath": "01-pointer-inspect\\after.json",
+      "Bytes": 112499,
+      "Sha256": "86C9AD369D7C595DAB95BC7AA9470307A949EFAF013FD91584C8C2546C264432"
+    },
+    {
+      "RelativePath": "02-pointer-context-menu\\before.json",
+      "Bytes": 112499,
+      "Sha256": "4E4387B8036DC06A642D008EF79CDE49196198A14F47E4540AF06D48BC1F4A97"
+    },
+    {
+      "RelativePath": "02-pointer-context-menu\\after-dispatch.json",
+      "Bytes": 474,
+      "Sha256": "936273CC377B33F4D5E5F5D036743B369DBABFC2DE49982BEB5511592CBC885C"
+    },
+    {
+      "RelativePath": "02-pointer-context-menu\\result.json",
+      "Bytes": 1848,
+      "Sha256": "78AFE641258C6E78E0826207E64270613A6B8312F1D40F71617429C714DAD732"
+    },
+    {
+      "RelativePath": "02-pointer-context-menu\\driver-supervisor.json",
+      "Bytes": 395,
+      "Sha256": "12A5D5A72487D019B4DE17B5D7B58A1E92263BF60ECABF3E46BD0AE097EA27CB"
+    },
+    {
+      "RelativePath": "workflow-result.json",
+      "Bytes": 260758,
+      "Sha256": "322193C8C58190F8B2F61EC8C1B8089D198625B4F55287C584BDDD5B8AF8950C"
+    },
+    {
+      "RelativePath": "pointer-witness-validation.json",
+      "Bytes": 10965,
+      "Sha256": "172A9CB5E394A0A1CD76838597A9CF9950EDA5C235C1753034D9C462B8BE59CD"
+    },
+    {
+      "RelativePath": "observer-thread-dpi-restored.json",
+      "Bytes": 333,
+      "Sha256": "E948059962109247787C7DF529A395CB76E728C5349BDD02EDE2705B14862591"
+    },
+    {
+      "RelativePath": "physical100-before.json",
+      "Bytes": 454,
+      "Sha256": "5BA04F28256F76C00A751E2CA93C6A437963C2E915674B1C1996EDCCF8B3AF7D"
+    },
+    {
+      "RelativePath": "physical100-after.json",
+      "Bytes": 428,
+      "Sha256": "96650151EB501E209A7115E556BF13244EF1099C3C61C67ED33B6F427FDCCCC2"
+    }
+  ],
+  "PublicGraphFactsSha256": "B36638FED079EB04F6EF79F05F90C8D634522DDEBEE7657B02AA8A57A66276CC",
+  "Cleanup": {
+    "RootExit": 0,
+    "TimedOut": false,
+    "OwnerReleaseCalls": 1,
+    "PointerObserverDetached": true,
+    "ExtraWitnesses": 0,
+    "ElapsedMs": 8778,
+    "OwnersDisposed": true,
+    "NaturalDrain": true,
+    "SourceAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "Forced": false,
+    "FinalWitnessCount": 1,
+    "DpiRestored": true,
+    "TerminatedByJob": 0,
+    "EffectsZero": true,
+    "ActiveJob": 0
+  },
+  "DeltaNewVersusLegacy": {
+    "Width": -1,
+    "X": 0,
+    "Height": 3,
+    "Y": -6
+  },
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-bd7c5cee40644f079253bf86d85d0a43",
+  "NoGuiBuildGitProductProtectedActionsByAnalyst": true,
+  "ThreeWayGeometry": [
+    {
+      "DirectSplitterBounds": null,
+      "Thumbnails": {
+        "X": 265,
+        "Y": 148,
+        "Width": 150,
+        "Height": 380
+      },
+      "Sha256": "93F7D8181A440E2E570E5DE827783203709D2AD637A7B771FAAC9719414528DE",
+      "CombinedAreaWidth": 509,
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-disk-multiple100-v10-threadscope30-a439f79dd8144e56894dbcd2c45a8b47\\capture\\passport.json",
+      "Viewport": {
+        "X": 419,
+        "Y": 148,
+        "Width": 355,
+        "Height": 380
+      },
+      "Kind": "Legacy",
+      "DerivedGap": 4
+    },
+    {
+      "DirectSplitterBounds": {
+        "X": 415,
+        "Y": 142,
+        "Width": 5,
+        "Height": 383
+      },
+      "Thumbnails": {
+        "X": 265,
+        "Y": 142,
+        "Width": 150,
+        "Height": 383
+      },
+      "Sha256": "9C1B8D85D50CCFFE803092C51B1890085AA77E523A4DCACCDCDD7F292FA97873",
+      "CombinedAreaWidth": 508,
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-multiple100-legacy-aligned-threadscope30-62995b74cb9c47518c4f17287359f4b0\\capture\\passport.json",
+      "Viewport": {
+        "X": 420,
+        "Y": 142,
+        "Width": 353,
+        "Height": 383
+      },
+      "Kind": "WpfGap5",
+      "DerivedGap": 5
+    },
+    {
+      "DirectSplitterBounds": {
+        "X": 415,
+        "Y": 142,
+        "Width": 4,
+        "Height": 383
+      },
+      "Thumbnails": {
+        "X": 265,
+        "Y": 142,
+        "Width": 150,
+        "Height": 383
+      },
+      "Sha256": "A1C7B8E782687D2A4E4D45F917E70570BC5C29AB91904400C00D9A8A11F60498",
+      "CombinedAreaWidth": 508,
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-bd7c5cee40644f079253bf86d85d0a43\\capture\\passport.json",
+      "Viewport": {
+        "X": 419,
+        "Y": 142,
+        "Width": 354,
+        "Height": 383
+      },
+      "Kind": "WpfGap4",
+      "DerivedGap": 4
+    }
+  ],
+  "NoBroadPointerOrFullParityAcceptance": true,
+  "IndependentOwnerChronologyAndScale": {
+    "ScalePercent": 100,
+    "Monitor": 65537,
+    "WitnessBracketedBySamples": true,
+    "ExactPidWindowStartMatched": true,
+    "RootDeadlineSeconds": 90
+  }
+}

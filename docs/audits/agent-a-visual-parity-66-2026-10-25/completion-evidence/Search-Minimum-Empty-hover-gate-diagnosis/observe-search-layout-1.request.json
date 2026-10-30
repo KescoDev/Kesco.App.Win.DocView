@@ -1,0 +1,13 @@
+{
+  "Pid": 8656,
+  "Purpose": "A66_OWNED_SEARCH_PUBLIC_LAYOUT_OBSERVATION",
+  "Sample": 1,
+  "WindowHandle": 3604958,
+  "SchemaVersion": 1,
+  "ExpectedRootAutomationId": "Found.Window",
+  "ProcessStartedUtc": "2026-10-30T04:28:06.6272067Z",
+  "RootCreatedProcess": true,
+  "CreatedUtc": "2026-10-30T04:28:34.9088438Z",
+  "State": "Empty",
+  "FixtureMode": "SearchInitial"
+}

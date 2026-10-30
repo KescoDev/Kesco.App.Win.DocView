@@ -1,0 +1,11 @@
+{
+  "Status": "INDEPENDENT_NATIVE100_BEFORE_AFTER_OBSERVED_REQUIRES_REVIEW",
+  "After": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\physical100-after.json",
+  "ScalePercent": 100,
+  "RawPassportSha256": "D8BA12686B45FDBFDCB09BA1860A654A0E33D47CCAF4E862F7B0CB36F4EE7907",
+  "CoordinateDpi": 96,
+  "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\capture\\passport.json",
+  "NoResample": true,
+  "RawPassportNotRewritten": true,
+  "Before": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\physical100-before.json"
+}

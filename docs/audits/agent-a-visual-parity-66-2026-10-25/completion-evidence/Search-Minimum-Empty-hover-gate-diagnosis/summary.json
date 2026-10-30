@@ -1,0 +1,229 @@
+{
+  "Scope": "Actual public observer; no overall visual/drag acceptance",
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338",
+  "Pid": 8656,
+  "ProcessStartedUtc": "2026-10-30T04:28:06.6272067Z",
+  "WindowHandle": 3604958,
+  "ObservedUtc": "2026-10-30T04:28:35.1260477Z",
+  "StableSamples": 3,
+  "Viewport": 508,
+  "Extent": 556,
+  "Scrollable": 48,
+  "Offset": 0,
+  "BarEnabled": true,
+  "BarMinimum": 0,
+  "BarMaximum": 48,
+  "BarViewport": 508,
+  "BarMouseOver": false,
+  "TrackEnabled": false,
+  "ThumbEnabled": false,
+  "ThumbBounds": {
+    "X": 19,
+    "Y": 257,
+    "Width": 433,
+    "Height": 17,
+    "IsEmpty": false
+  },
+  "ThumbDragging": false,
+  "ThumbAdorners": [
+    {
+      "Geometry": {
+        "Type": "DocView.Presentation.Wpf.LegacySearchHorizontalScrollbarChrome+NativePart",
+        "Id": "",
+        "Name": "",
+        "IsLoaded": true,
+        "IsVisible": true,
+        "Visibility": "Visible",
+        "IsEnabled": true,
+        "IsMouseOver": false,
+        "IsMouseDirectlyOver": false,
+        "IsMouseCaptured": false,
+        "IsKeyboardFocused": false,
+        "IsKeyboardFocusWithin": false,
+        "IsHitTestVisible": false,
+        "Focusable": false,
+        "IsMeasureValid": true,
+        "IsArrangeValid": true,
+        "Width": "NaN",
+        "Height": "NaN",
+        "MinWidth": 0,
+        "MaxWidth": "Infinity",
+        "ActualWidth": 433,
+        "ActualHeight": 17,
+        "Desired": {
+          "X": 0,
+          "Y": 0,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "Render": {
+          "X": 0,
+          "Y": 0,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "BoundsWindowDip": {
+          "X": 19,
+          "Y": 257,
+          "Width": 433,
+          "Height": 17,
+          "IsEmpty": false
+        },
+        "ClipToBounds": true
+      },
+      "AdornedMatchesControl": true,
+      "Flags": [
+        {
+          "Name": "NativeEnabled",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsEnabled",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeHot",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsMouseOver",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeDragging",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsDragging",
+          "SourceType": "System.Windows.Controls.Primitives.Thumb",
+          "SourceIsAdornedControl": true,
+          "SourceIsBar": false,
+          "SourceIsEnabled": false,
+          "SourceIsMouseOver": false
+        },
+        {
+          "Name": "NativeBarHot",
+          "Value": false,
+          "LocalValueType": "System.Windows.Data.BindingExpression",
+          "BindingStatus": "Active",
+          "BindingHasError": false,
+          "Path": "IsMouseOver",
+          "SourceType": "System.Windows.Controls.Primitives.ScrollBar",
+          "SourceIsAdornedControl": false,
+          "SourceIsBar": true,
+          "SourceIsEnabled": true,
+          "SourceIsMouseOver": false
+        }
+      ]
+    }
+  ],
+  "Buttons": [
+    {
+      "Command": "LineLeft",
+      "Enabled": false,
+      "Pressed": false,
+      "MouseOver": false
+    },
+    {
+      "Command": "PageLeft",
+      "Enabled": false,
+      "Pressed": false,
+      "MouseOver": false
+    },
+    {
+      "Command": "PageRight",
+      "Enabled": false,
+      "Pressed": false,
+      "MouseOver": false
+    },
+    {
+      "Command": "LineRight",
+      "Enabled": false,
+      "Pressed": false,
+      "MouseOver": false
+    }
+  ],
+  "SourceCause": "WPF10 Aero2 horizontal template gates Track and small RepeatButtons with TemplateBinding IsMouseOver; public observations consistent with idle hover gate, not disabled owning bar",
+  "SourceLinks": [
+    "https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Aero2/Themes/Aero2.NormalColor.xaml#L4846",
+    "https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/ScrollViewer.cs#L2359"
+  ],
+  "Natural0Job0": true,
+  "CountersClean": true,
+  "ObserverRestored": true,
+  "RawPins": [
+    {
+      "File": "observe-search-layout-1.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\view\\observe-search-layout-1.json",
+      "Sha256": "E0F6FC6D54360F425CEB2198C63ABD37C55E1B8B9AD48EAD1CA3DE2AC8657B9E",
+      "RawUnchanged": true
+    },
+    {
+      "File": "observe-search-layout-1.request.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\view\\observe-search-layout-1.request.json",
+      "Sha256": "896A56264EDCCA02A20BC75DFD759EC93A1B1BD46D0C321E0286E5C3310FD317",
+      "RawUnchanged": true
+    },
+    {
+      "File": "search-layout-observer-result.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\search-layout-observer-result.json",
+      "Sha256": "963349B6F51074BEEA040654BFB10B0CC50F1C878ED2FBB6261C16DB33785A1D",
+      "RawUnchanged": true
+    },
+    {
+      "File": "physical100-before.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\physical100-before.json",
+      "Sha256": "B3F839BDC6C6CA56CBC83A3F1376B9E4B1C2FCE12B8FEA62A97136732AD039B2",
+      "RawUnchanged": true
+    },
+    {
+      "File": "physical100-after.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\physical100-after.json",
+      "Sha256": "76DF3AE33C1F429E13C2CF03E506AC6443472EF95378A0DD5D3ACFBAD0892B73",
+      "RawUnchanged": true
+    },
+    {
+      "File": "physical100-proof.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\physical100-proof.json",
+      "Sha256": "C7E9FD2C4B1AA3DD89DED3BCA01D557027C6B49102C753C9F719B8038F869B7D",
+      "RawUnchanged": true
+    },
+    {
+      "File": "observer-thread-dpi-before.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\observer-thread-dpi-before.json",
+      "Sha256": "2A0FB305F78DDB8AA0BE4A7C6971DE6CB8EAB2BD01E2AF007A8DD8D30F0C6A0B",
+      "RawUnchanged": true
+    },
+    {
+      "File": "observer-thread-dpi-entered.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\observer-thread-dpi-entered.json",
+      "Sha256": "F7BFA268AEB15CEF5A95D06DFD077A1A1D8635A0DEFB58EF5DFB518728EDE2E1",
+      "RawUnchanged": true
+    },
+    {
+      "File": "observer-thread-dpi-restored.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\observer-thread-dpi-restored.json",
+      "Sha256": "24E99FF2423E1DF8245AA1E3CCA86A6C48276EACA59D983AF820E05096B99E31",
+      "RawUnchanged": true
+    },
+    {
+      "File": "workflow-result.json",
+      "RawSource": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-35acd9e7263f40ff85e1b42eaf54c338\\workflow-result.json",
+      "Sha256": "7DB6465FDF6DA5EA8A12051A68BDA75216CEB3484AB4F6FB7D6345A76FB484EF",
+      "RawUnchanged": true
+    }
+  ]
+}

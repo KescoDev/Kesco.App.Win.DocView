@@ -6745,8 +6745,29 @@
       "Status": "PASS_ONE_SCOPED_PUBLIC_POINTER_WITNESS",
       "Artifact": "completion-evidence/Disk-centered-pointer-current.json",
       "Residual": "One actual right-button coordinate witness only; no annotation drag or broad pointer/full parity acceptance. Identity/frame/graph preserved; naturalExit0/job0 and zero effects."
+    },
+    {
+      "CaseId": "search-minimum-empty-enabled-chrome-current",
+      "SourceCommit": "c7c2eb48",
+      "Status": "THUMB_NORMAL_RASTER_MATCH_REMAINING_VISUAL_DIFFERENCES",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-enabled-chrome-current/report/report.html",
+      "Measured": "completion-evidence/Search-Minimum-Empty-enabled-chrome-current/measured-evidence.json",
+      "Residual": "Whole4586/scrollbar8 differences; native thin thumb matches. Real drag and full matrix remain OPEN. No masks/resampling or full acceptance."
+    },
+    {
+      "CaseId": "search-minimum-empty-hover-gate-diagnosis",
+      "Status": "ACTUAL_PUBLIC_IDLE_STATE_DIAGNOSIS",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-hover-gate-diagnosis/summary.json",
+      "Residual": "Before c7c2eb48: enabled bar with stock Aero2 hover-gated disabled children caused wrong disabled painting. Read-only facts; not drag acceptance."
+    },
+    {
+      "CaseId": "disk-gap4-pointer-current",
+      "SourceCommit": "22d28927",
+      "Status": "PASS_SCOPED_GAP4_AND_ONE_POINTER_WITNESS",
+      "Artifact": "completion-evidence/Disk-gap4-pointer-current.json",
+      "Residual": "Viewport legacy419/148/355/380 vs current419/142/354/383: X corrected, Y−6/W−1/H+3 OPEN. Context-menu input only; new innerdrag guard not runtime-tested. No full parity."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",
-  "CurrentProductSourceCommit": "3795877c"
+  "CurrentProductSourceCommit": "22d28927"
 }
