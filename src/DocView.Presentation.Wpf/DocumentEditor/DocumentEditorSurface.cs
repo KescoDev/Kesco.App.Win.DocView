@@ -266,7 +266,7 @@ internal sealed partial class DocumentEditorSurface : DockPanel, IAsyncDisposabl
         }
         else if (visible && thumbnailColumn.Width.Value == 0)
             thumbnailColumn.Width = new GridLength(thumbnailWidth);
-        splitterColumn.Width = new GridLength(visible ? 5 : 0);
+        splitterColumn.Width = new GridLength(visible ? (outputCopy ? OutputThumbnailGap : 5) : 0);
         thumbnails.Visibility = thumbnailSplitter.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (outputCopy) ConstrainOutputLayout();
     }

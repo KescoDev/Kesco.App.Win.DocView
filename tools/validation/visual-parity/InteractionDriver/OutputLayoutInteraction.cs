@@ -266,7 +266,7 @@ internal static partial class Program
         var bounds = splitter.BoundingRectangle;
         if (bounds.Width <= 0 || bounds.Height <= 0 || !originalBounds.Contains(bounds)) throw new InvalidOperationException("Actual inner splitter bounds must fit inside the exact owned root.");
         uint dpi = GetLayoutWindowDpi(Hwnd);
-        if (dpi == 0 || Math.Abs(bounds.Width - 5d * dpi / 96d) > 1) throw new InvalidOperationException("Actual native DPI and source5DIP splitter width required.");
+        if (dpi == 0 || Math.Abs(bounds.Width - 4d * dpi / 96d) > 1) throw new InvalidOperationException("Actual native DPI and source4DIP output inner splitter width required.");
         int delta = (int)Math.Round(10d * dpi / 96d) * (request.Command == "layout-inner-drag-left10" ? -1 : 1);
         var start = new POINT { X = bounds.Left + bounds.Width / 2, Y = bounds.Top + bounds.Height / 2 };
         var end = new POINT { X = start.X + delta, Y = start.Y };

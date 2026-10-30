@@ -621,7 +621,7 @@ flags in its public fixture facts; no post-dispatch behavioral PASS is inferred.
 
 Inner drag additionally binds exact observed Output.Tabs and Editor.PageScroll
 runtime identities and source class/type/adjacent geometry. It verifies the
-5DIP splitter width at native DPI, owns both physical endpoints inside the same
+4DIP output inner splitter width at native DPI, owns both physical endpoints inside the same
 native root and source tab, and prepositions the cursor through the original
 mouse guards. The held interval is **one** down/fixed-move/up SendInput batch;
 clear-held checks before/after are unchanged. Requested/accepted counts and

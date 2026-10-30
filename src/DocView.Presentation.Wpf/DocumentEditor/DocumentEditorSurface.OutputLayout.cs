@@ -7,12 +7,15 @@ namespace DocView.Presentation.Wpf;
 
 internal sealed partial class DocumentEditorSurface
 {
+    private const double OutputThumbnailGap = 4;
     private OutputEditorLayout? outputLayout;
     internal double OutputMinimumWidth => outputLayout?.MinimumContentWidth ?? 0;
     internal event Action? OutputMinimumWidthChanged;
 
     private void ConfigureOutputLayout(Grid area, ColumnDefinition pageColumn, FrameworkElement footer)
     {
+        thumbnailSplitter.Width = OutputThumbnailGap;
+        splitterColumn.Width = new GridLength(OutputThumbnailGap);
         var chrome = outputChrome ?? throw new InvalidOperationException("Output chrome must exist before its shared layout.");
         outputLayout = new OutputEditorLayout(chrome.Output, chrome.View, new AdornerDecorator { Child = area }, area,
             thumbnailColumn, splitterColumn, pageColumn, scroll, footer, thumbnailSplitter);
