@@ -72,7 +72,21 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         categories.Template = new ControlTemplate(typeof(TabControl)) { VisualTree = headers };
         AutomationProperties.SetAutomationId(categories, "Found.Categories"); root.Children.Add(categories);
         foreach (var group in SearchSourceCatalog.Categories)
-        { var tab = new TabItem { Header = group.Caption, Tag = group.Id, Height = 18, Margin = new Thickness(0), Padding = new Thickness(6, 1, 6, 1) }; AutomationProperties.SetAutomationId(tab, $"Found.Category.{group.Id}"); categories.Items.Add(tab); }
+        {
+            var tab = new TabItem { Header = group.Caption, Tag = group.Id, Height = 18, Margin = new Thickness(0) };
+            if (ExperimentalVisualTheme.Current == DocView.Infrastructure.InterfaceVariant.Legacy)
+            {
+                // Retain the header's measured size while positioning selected
+                // and inactive captions through the existing theme template.
+                var style = new Style(typeof(TabItem), tab.Style ?? TryFindResource(typeof(TabItem)) as Style);
+                style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(6, 2, 6, 0)));
+                style.Triggers.Add(new Trigger { Property = TabItem.IsSelectedProperty, Value = true,
+                    Setters = { new Setter(Control.PaddingProperty, new Thickness(6, 0, 6, 2)) } });
+                tab.Style = style;
+            }
+            else tab.Padding = new Thickness(6, 1, 6, 1);
+            AutomationProperties.SetAutomationId(tab, $"Found.Category.{group.Id}"); categories.Items.Add(tab);
+        }
         categories.SelectionChanged += async (_, args) =>
         {
             if (ReferenceEquals(args.Source, categories) && categories.Template.FindName("Headers", categories) is SearchCategoryPanel panel) panel.InvalidateArrange();
