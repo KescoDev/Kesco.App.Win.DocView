@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T07:11:35.9082079+03:00",
+  "asOf": "2026-10-30T07:16:25.0556868+03:00",
   "task": "A66",
   "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
@@ -9,7 +9,7 @@
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
     "committedProduct": "3795877c",
-    "workingTree": "A66 ACTIVE. Search native horizontal scrollbar chrome has a current minimum Empty capture with naturalExit0/job0; exact legacy comparison pending. Disk aligned FitPage→100% and inner splitter out/back verified with unchanged graph, identity and zero controlled effects; pointer NOT_RUN. Archive chrome/data and remaining pilot/DPI matrix remain OPEN. A65 GUI deferred; original local work preserved.",
+    "workingTree": "A66 ACTIVE. Product3795877c actual minimum Empty scrollbar-band differences870 versus prior7365; native thin thumb line is still missing, not accepted. Public runtime state observation and pointer check are in preparation. Disk FitPage→100% and splitter out/back scoped verified; full pilot/DPI matrix OPEN. A65 GUI deferred; original local work preserved.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",
