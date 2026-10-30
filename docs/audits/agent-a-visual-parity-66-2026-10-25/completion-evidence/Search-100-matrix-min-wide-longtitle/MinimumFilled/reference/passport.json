@@ -1,0 +1,1014 @@
+{
+  "Tool": "FlaUI read-only inspector",
+  "Backend": "UIA3",
+  "FlaUI": "5.0.0",
+  "Pid": 17692,
+  "ProcessStartedUtc": "2026-10-30T02:02:45.1657244Z",
+  "ProcessName": "LegacySearchFixture",
+  "WindowHandle": 2622228,
+  "ClientPx": {
+    "Width": 512,
+    "Height": 417
+  },
+  "TargetWindowDpi": 96,
+  "TargetWindowDpiScale": 1,
+  "TargetWindowDpiAwareness": 1,
+  "ObserverDpiAwareness": 2,
+  "CaptureIdentityAndBoundsRevalidatedBeforeAndAfter": true,
+  "WindowScreenPx": {
+    "Location": {
+      "IsEmpty": false,
+      "X": 672,
+      "Y": 273
+    },
+    "Size": {
+      "IsEmpty": false,
+      "Width": 528,
+      "Height": 456
+    },
+    "X": 672,
+    "Y": 273,
+    "Width": 528,
+    "Height": 456,
+    "Left": 672,
+    "Top": 273,
+    "Right": 1200,
+    "Bottom": 729,
+    "IsEmpty": false
+  },
+  "PhysicalMonitorDpi": 96,
+  "PhysicalMonitorDpiStatus": "CONFIRMED",
+  "PhysicalMonitorDpiEvidence": "Independent monitor100 before/after C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-minimum-filled100-threadscope30-bd8754813d114644b7eb4f58ca3024ff\\physical100-proof.json SHA256 d773e8ce793d6a67490660cb2dafb60352a099b08c706ecd402a8a15e9703a51",
+  "CoordinateSpaces": {
+    "Capture": "Native desktop screen pixels",
+    "Client": "ClientToScreen/GetClientRect observed by per-monitor-aware inspector",
+    "Uia": "UIA screen physical bounding rectangles translated by client origin"
+  },
+  "Capture": "Physical desktop pixels; target must be unobscured; no resampling",
+  "FontProperties": "UIA does not expose complete WPF/WinForms font/layout properties; supplement runtime/source passport",
+  "ObservedUtc": "2026-10-30T02:02:58.8088718Z",
+  "Nodes": [
+    {
+      "Index": 0,
+      "Parent": null,
+      "Depth": 0,
+      "AutomationId": "OptionsDialog",
+      "Name": "A66 — заполненный поиск",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Window",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": -8,
+        "Y": -31,
+        "Width": 528,
+        "Height": 456
+      }
+    },
+    {
+      "Index": 1,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "searchHTMLRepresentation",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 279,
+        "Width": 512,
+        "Height": 74
+      }
+    },
+    {
+      "Index": 2,
+      "Parent": 1,
+      "Depth": 2,
+      "AutomationId": "mainPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 279,
+        "Width": 512,
+        "Height": 74
+      }
+    },
+    {
+      "Index": 3,
+      "Parent": 2,
+      "Depth": 3,
+      "AutomationId": "7078620",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 5,
+        "Y": 284,
+        "Width": 187,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 4,
+      "Parent": 3,
+      "Depth": 4,
+      "AutomationId": "31982540",
+      "Name": "документ имеет код: [",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 5,
+        "Y": 284,
+        "Width": 132,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 5,
+      "Parent": 3,
+      "Depth": 4,
+      "AutomationId": "12846068",
+      "Name": "666001",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 137,
+        "Y": 284,
+        "Width": 46,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 6,
+      "Parent": 3,
+      "Depth": 4,
+      "AutomationId": "7013250",
+      "Name": "]",
+      "ClassName": "WindowsForms10.STATIC.app.0.1a0e24_r7_ad1",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 183,
+        "Y": 284,
+        "Width": 9,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "splitter1",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 276,
+        "Width": 512,
+        "Height": 3
+      }
+    },
+    {
+      "Index": 8,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "lv",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysListView32.app.0.1a0e24_r7_ad1",
+      "ControlType": "List",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 44,
+        "Width": 512,
+        "Height": 232
+      }
+    },
+    {
+      "Index": 9,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "NonClientHorizontalScrollBar",
+      "Name": "По горизонтали",
+      "ClassName": "<unsupported>",
+      "ControlType": "ScrollBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 257,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 10,
+      "Parent": 9,
+      "Depth": 3,
+      "AutomationId": "UpButton",
+      "Name": "Колонка влево",
+      "ClassName": "<unsupported>",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 257,
+        "Width": 17,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 11,
+      "Parent": 9,
+      "Depth": 3,
+      "AutomationId": "ScrollbarThumb",
+      "Name": "Положение",
+      "ClassName": "<unsupported>",
+      "ControlType": "Thumb",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 19,
+        "Y": 257,
+        "Width": 433,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 12,
+      "Parent": 9,
+      "Depth": 3,
+      "AutomationId": "DownPageButton",
+      "Name": "Переместить вправо",
+      "ClassName": "<unsupported>",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 452,
+        "Y": 257,
+        "Width": 41,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 13,
+      "Parent": 9,
+      "Depth": 3,
+      "AutomationId": "DownButton",
+      "Name": "Колонка вправо",
+      "ClassName": "<unsupported>",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 493,
+        "Y": 257,
+        "Width": 17,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 14,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-0",
+      "Name": "код документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 46,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 15,
+      "Parent": 14,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "код документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 46,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 16,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-1",
+      "Name": "документ",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 63,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 17,
+      "Parent": 16,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "документ",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 63,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 18,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-2",
+      "Name": "лица-контрагенты",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 80,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 19,
+      "Parent": 18,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "лица-контрагенты",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 80,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 20,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-3",
+      "Name": "тип документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 97,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 21,
+      "Parent": 20,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "тип документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 97,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 22,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-4",
+      "Name": "название документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 114,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 23,
+      "Parent": 22,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "название документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 114,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 24,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-5",
+      "Name": "номер документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 131,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 25,
+      "Parent": 24,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "номер документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 131,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 26,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-6",
+      "Name": "дата документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 148,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 27,
+      "Parent": 26,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "дата документа",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 148,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 28,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-7",
+      "Name": "описание",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 165,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 29,
+      "Parent": 28,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "описание",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 165,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 30,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-8",
+      "Name": "документ находится в работе",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 182,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 31,
+      "Parent": 30,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "документ находится в работе",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 182,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 32,
+      "Parent": 8,
+      "Depth": 2,
+      "AutomationId": "ListViewItem-9",
+      "Name": "документ изменен сотрудником",
+      "ClassName": "<unsupported>",
+      "ControlType": "ListItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 199,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 33,
+      "Parent": 32,
+      "Depth": 3,
+      "AutomationId": "ListViewSubItem-0",
+      "Name": "документ изменен сотрудником",
+      "ClassName": "<unsupported>",
+      "ControlType": "Text",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 199,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 34,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "tab",
+      "Name": "",
+      "ClassName": "WindowsForms10.SysTabControl32.app.0.1a0e24_r7_ad1",
+      "ControlType": "Tab",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 0,
+        "Width": 512,
+        "Height": 44
+      }
+    },
+    {
+      "Index": 35,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Документ",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 20,
+        "Width": 63,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 36,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Изображение",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 65,
+        "Y": 20,
+        "Width": 82,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 37,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Эл.Форма",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 147,
+        "Y": 20,
+        "Width": 65,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 38,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Сообщения",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 212,
+        "Y": 20,
+        "Width": 70,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 39,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Фин.операции",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 282,
+        "Y": 20,
+        "Width": 86,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 40,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Подписи и штампы на изображении",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 2,
+        "Width": 195,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 41,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Связи",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 197,
+        "Y": 2,
+        "Width": 43,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 42,
+      "Parent": 34,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Бухгалтерия",
+      "ClassName": "<unsupported>",
+      "ControlType": "TabItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 240,
+        "Y": 2,
+        "Width": 75,
+        "Height": 18
+      }
+    },
+    {
+      "Index": 43,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "searchCheckBoxesPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 353,
+        "Width": 512,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 44,
+      "Parent": 43,
+      "Depth": 2,
+      "AutomationId": "cbToFound",
+      "Name": "Добавить к найденному",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 176,
+        "Y": 353,
+        "Width": 160,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 45,
+      "Parent": 43,
+      "Depth": 2,
+      "AutomationId": "cbInFound",
+      "Name": "Искать в найденном",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "CheckBox",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 353,
+        "Width": 140,
+        "Height": 24
+      }
+    },
+    {
+      "Index": 46,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "clearButtonPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": 377,
+        "Width": 512,
+        "Height": 40
+      }
+    },
+    {
+      "Index": 47,
+      "Parent": 46,
+      "Depth": 2,
+      "AutomationId": "searchButtonsPanel",
+      "Name": "",
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "ControlType": "Pane",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 210,
+        "Y": 377,
+        "Width": 302,
+        "Height": 40
+      }
+    },
+    {
+      "Index": 48,
+      "Parent": 47,
+      "Depth": 3,
+      "AutomationId": "bSaveAs",
+      "Name": "Сохранить запрос",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 384,
+        "Y": 385,
+        "Width": 120,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 49,
+      "Parent": 47,
+      "Depth": 3,
+      "AutomationId": "bSearch",
+      "Name": "Искать",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 218,
+        "Y": 385,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 50,
+      "Parent": 47,
+      "Depth": 3,
+      "AutomationId": "bCancel",
+      "Name": "Отмена",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 301,
+        "Y": 385,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 51,
+      "Parent": 46,
+      "Depth": 2,
+      "AutomationId": "bClear",
+      "Name": "Очистить",
+      "ClassName": "WindowsForms10.BUTTON.app.0.1a0e24_r7_ad1",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 8,
+        "Y": 385,
+        "Width": 75,
+        "Height": 23
+      }
+    },
+    {
+      "Index": 52,
+      "Parent": 0,
+      "Depth": 1,
+      "AutomationId": "TitleBar",
+      "Name": null,
+      "ClassName": "<unsupported>",
+      "ControlType": "TitleBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 16,
+        "Y": -28,
+        "Width": 496,
+        "Height": 28
+      }
+    },
+    {
+      "Index": 53,
+      "Parent": 52,
+      "Depth": 2,
+      "AutomationId": "MenuBar",
+      "Name": "Система",
+      "ClassName": "<unsupported>",
+      "ControlType": "MenuBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 54,
+      "Parent": 53,
+      "Depth": 3,
+      "AutomationId": "<unsupported>",
+      "Name": "Система",
+      "ClassName": "<unsupported>",
+      "ControlType": "MenuItem",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      }
+    },
+    {
+      "Index": 55,
+      "Parent": 52,
+      "Depth": 2,
+      "AutomationId": "<unsupported>",
+      "Name": "Закрыть",
+      "ClassName": "<unsupported>",
+      "ControlType": "Button",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 479,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      }
+    }
+  ],
+  "DerivedPassportProvenance": {
+    "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-search-minimum-filled100-threadscope30-bd8754813d114644b7eb4f58ca3024ff\\capture\\passport.json",
+    "RawSha256": "80477b46c77ac588ec24a8fd49b8c32a5f91fa766b4ddd5ea9599965631e87a3",
+    "OnlyFieldsChanged": [
+      "PhysicalMonitorDpi",
+      "PhysicalMonitorDpiStatus",
+      "PhysicalMonitorDpiEvidence"
+    ],
+    "Purpose": "Comparator supplement only; immutable raw unchanged; no resampling"
+  }
+}

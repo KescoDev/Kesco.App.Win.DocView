@@ -1,0 +1,970 @@
+{
+  "id": "WideEmpty",
+  "state": "Empty",
+  "profile": "wide",
+  "report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\search100-final-matrix-comparison30-da283788729f4410808922e6aba4bf56\\WideEmpty\\report\\report.html",
+  "changedPixels": 4568,
+  "roles": 31,
+  "same": 2,
+  "different": 29,
+  "geometryChanges": [
+    {
+      "id": "search.condition.0",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.1",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.2",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.3",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.4",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.5",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.6",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.7",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.8",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    },
+    {
+      "id": "search.condition.9",
+      "delta": {
+        "X": 4,
+        "Y": 0,
+        "Width": -4,
+        "Height": 0
+      }
+    }
+  ],
+  "regions": [
+    {
+      "id": "search.categories",
+      "reference": {
+        "X": 0,
+        "Y": 0,
+        "Width": 1000,
+        "Height": 26
+      },
+      "actual": {
+        "X": 0,
+        "Y": 0,
+        "Width": 1000,
+        "Height": 26
+      },
+      "pixels": 2828,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.conditions",
+      "reference": {
+        "X": 0,
+        "Y": 26,
+        "Width": 1000,
+        "Height": 232
+      },
+      "actual": {
+        "X": 0,
+        "Y": 26,
+        "Width": 1000,
+        "Height": 232
+      },
+      "pixels": 186,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.summary",
+      "reference": {
+        "X": 0,
+        "Y": 261,
+        "Width": 1000,
+        "Height": 275
+      },
+      "actual": {
+        "X": 0,
+        "Y": 261,
+        "Width": 1000,
+        "Height": 275
+      },
+      "pixels": 0,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.clear",
+      "reference": {
+        "X": 8,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 8,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "pixels": 228,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.save-as",
+      "reference": {
+        "X": 872,
+        "Y": 568,
+        "Width": 120,
+        "Height": 23
+      },
+      "actual": {
+        "X": 872,
+        "Y": 568,
+        "Width": 120,
+        "Height": 23
+      },
+      "pixels": 461,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.search",
+      "reference": {
+        "X": 706,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 706,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "pixels": 190,
+      "geometryChanged": false
+    },
+    {
+      "id": "search.close",
+      "reference": {
+        "X": 789,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "actual": {
+        "X": 789,
+        "Y": 568,
+        "Width": 75,
+        "Height": 23
+      },
+      "pixels": 184,
+      "geometryChanged": false
+    }
+  ],
+  "rows": {
+    "reference": [
+      {
+        "id": "ListViewItem-0",
+        "bounds": {
+          "X": 2,
+          "Y": 28,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-1",
+        "bounds": {
+          "X": 2,
+          "Y": 45,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-2",
+        "bounds": {
+          "X": 2,
+          "Y": 62,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-3",
+        "bounds": {
+          "X": 2,
+          "Y": 79,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-4",
+        "bounds": {
+          "X": 2,
+          "Y": 96,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-5",
+        "bounds": {
+          "X": 2,
+          "Y": 113,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-6",
+        "bounds": {
+          "X": 2,
+          "Y": 130,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-7",
+        "bounds": {
+          "X": 2,
+          "Y": 147,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-8",
+        "bounds": {
+          "X": 2,
+          "Y": 164,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "id": "ListViewItem-9",
+        "bounds": {
+          "X": 2,
+          "Y": 181,
+          "Width": 556,
+          "Height": 17
+        }
+      }
+    ],
+    "actualParents": [
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 28,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 45,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 62,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 79,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 96,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 113,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 130,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 147,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 164,
+          "Width": 556,
+          "Height": 17
+        }
+      },
+      {
+        "bounds": {
+          "X": 2,
+          "Y": 181,
+          "Width": 556,
+          "Height": 17
+        }
+      }
+    ],
+    "actualCheckboxes": [
+      {
+        "id": "Found.Option.КодДокумента",
+        "bounds": {
+          "X": 6,
+          "Y": 28,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.СтрокаПоиска",
+        "bounds": {
+          "X": 6,
+          "Y": 45,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ЛицаКонтрагенты",
+        "bounds": {
+          "X": 6,
+          "Y": 62,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ТипДокумента",
+        "bounds": {
+          "X": 6,
+          "Y": 79,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Название",
+        "bounds": {
+          "X": 6,
+          "Y": 96,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Номер",
+        "bounds": {
+          "X": 6,
+          "Y": 113,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Дата",
+        "bounds": {
+          "X": 6,
+          "Y": 130,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Описание",
+        "bounds": {
+          "X": 6,
+          "Y": 147,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.ВРаботе",
+        "bounds": {
+          "X": 6,
+          "Y": 164,
+          "Width": 552,
+          "Height": 17
+        }
+      },
+      {
+        "id": "Found.Option.Document.ChangedBy",
+        "bounds": {
+          "X": 6,
+          "Y": 181,
+          "Width": 552,
+          "Height": 17
+        }
+      }
+    ],
+    "SourceContract": "Legacy sole column initialized at Load; native minimum scalar case225668 proves556column/page508. This case row UIA rectangles are measured; native-provider clipping and WPF control rectangles differ.",
+    "WpfPublicScrollViewerViewportExtent": "NOT_RECORDED_POST_RESIZE; no inference from pre-resize ready snapshot"
+  },
+  "scrollbarControlView": {
+    "reference": [],
+    "actual": [],
+    "VisibilityBoundary": "WPF bar presence/absence requires native PNG/public visual facts; missing ControlView peer alone is not proof"
+  },
+  "header": null,
+  "unmappedActionable": {
+    "reference": [],
+    "actual": [
+      {
+        "index": 23,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = False, Editable = True, AutomationId = Found.Option.КодДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 26,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = СтрокаПоиска, Caption = документ, Selected = False, Editable = True, AutomationId = Found.Option.СтрокаПоиска }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 29,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ЛицаКонтрагенты, Caption = лица-контрагенты, Selected = False, Editable = True, AutomationId = Found.Option.ЛицаКонтрагенты }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 32,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ТипДокумента, Caption = тип документа, Selected = False, Editable = True, AutomationId = Found.Option.ТипДокумента }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 35,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Название, Caption = название документа, Selected = False, Editable = True, AutomationId = Found.Option.Название }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 38,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Номер, Caption = номер документа, Selected = False, Editable = True, AutomationId = Found.Option.Номер }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 41,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Дата, Caption = дата документа, Selected = False, Editable = True, AutomationId = Found.Option.Дата }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 44,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Описание, Caption = описание, Selected = False, Editable = True, AutomationId = Found.Option.Описание }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 47,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = ВРаботе, Caption = документ находится в работе, Selected = False, Editable = True, AutomationId = Found.Option.ВРаботе }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 50,
+        "AutomationId": "",
+        "Name": "ConditionRow { Name = Document.ChangedBy, Caption = документ изменен сотрудником, Selected = False, Editable = True, AutomationId = Found.Option.Document.ChangedBy }",
+        "ControlType": "ListItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+  },
+  "reference": {
+    "Natural0Job0": true,
+    "CountersOrGenuineCancelClean": true,
+    "observer": {
+      "before": {
+        "NativeThreadId": 8612,
+        "Context": 24593,
+        "Awareness": 1,
+        "VisibleOwnObserverWindows": 0,
+        "OnlyCurrentObserverThread": true,
+        "ProcessAndTargetAwarenessUnchanged": true,
+        "OsScaleUnchanged": true
+      },
+      "entered": {
+        "ReturnedRestoreCookie": 2147508241,
+        "Awareness": 2,
+        "LastErrorDiagnostic": 0,
+        "Scope": "CURRENT_OBSERVER_THREAD_ONLY",
+        "CurrentContext": 34,
+        "NativeThreadId": 8612
+      },
+      "restored": {
+        "NativeThreadId": 8612,
+        "OriginalThreadId": 8612,
+        "RestoreCookie": 2147508241,
+        "BeforeRestoreContext": 34,
+        "RestoreReturnedContext": 34,
+        "RestoredContext": 24593,
+        "RestoredAwareness": 1,
+        "OriginalAwareness": 1,
+        "LastErrorDiagnostic": 0,
+        "RestoredExactCookie": true,
+        "AfterOwnedCleanup": true
+      }
+    },
+    "independent100": [
+      {
+        "NoScaleChange": true,
+        "ObservedUtc": "2026-10-30T02:57:29.4102015Z",
+        "TargetWindowDpi": 96,
+        "ProcessStartedUtc": "2026-10-30T02:57:28.8666923Z",
+        "NativeScale": {
+          "Hwnd": 24051796,
+          "Pid": 2964,
+          "MonitorHandle": 65537,
+          "HResult": 0,
+          "ScalePercent": 100,
+          "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+          "IndependentOfGetDpiForWindow": true,
+          "ReadOnly": true
+        }
+      },
+      {
+        "NoScaleChange": true,
+        "ObservedUtc": "2026-10-30T02:57:40.3450013Z",
+        "ProcessStartedUtc": "2026-10-30T02:57:28.8666923Z",
+        "NativeScale": {
+          "Hwnd": 24051796,
+          "Pid": 2964,
+          "MonitorHandle": 65537,
+          "HResult": 0,
+          "ScalePercent": 100,
+          "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+          "IndependentOfGetDpiForWindow": true,
+          "ReadOnly": true
+        }
+      }
+    ],
+    "sizing": {
+      "Status": "FIXED_SOURCE_SEARCH_GEOMETRY_OBSERVED_REQUIRES_CAPTURE",
+      "Before": {
+        "Outer": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 672,
+            "Y": 273
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 576,
+            "Height": 485
+          },
+          "X": 672,
+          "Y": 273,
+          "Width": 576,
+          "Height": 485,
+          "Left": 672,
+          "Top": 273,
+          "Right": 1248,
+          "Bottom": 758,
+          "IsEmpty": false
+        },
+        "ClientWidth": 560,
+        "ClientHeight": 446,
+        "Dpi": 96,
+        "Monitor": 65537,
+        "WorkArea": {
+          "Location": {
+            "IsEmpty": true,
+            "X": 0,
+            "Y": 0
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1920,
+            "Height": 1032
+          },
+          "X": 0,
+          "Y": 0,
+          "Width": 1920,
+          "Height": 1032,
+          "Left": 0,
+          "Top": 0,
+          "Right": 1920,
+          "Bottom": 1032,
+          "IsEmpty": false
+        },
+        "MonitorScale": 100,
+        "RootRuntimeId": "42,24051796"
+      },
+      "After": {
+        "Outer": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 672,
+            "Y": 273
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1016,
+            "Height": 639
+          },
+          "X": 672,
+          "Y": 273,
+          "Width": 1016,
+          "Height": 639,
+          "Left": 672,
+          "Top": 273,
+          "Right": 1688,
+          "Bottom": 912,
+          "IsEmpty": false
+        },
+        "ClientWidth": 1000,
+        "ClientHeight": 600,
+        "Dpi": 96,
+        "Monitor": 65537,
+        "WorkArea": {
+          "Location": {
+            "IsEmpty": true,
+            "X": 0,
+            "Y": 0
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1920,
+            "Height": 1032
+          },
+          "X": 0,
+          "Y": 0,
+          "Width": 1920,
+          "Height": 1032,
+          "Left": 0,
+          "Top": 0,
+          "Right": 1920,
+          "Bottom": 1032,
+          "IsEmpty": false
+        },
+        "MonitorScale": 100,
+        "RootRuntimeId": "42,24051796"
+      },
+      "StableSamples": 3,
+      "ExpectedClientWidth": 1000,
+      "ExpectedClientHeight": 600,
+      "GeometryObservationOnlyNotWpfLayoutValidity": true,
+      "NoActivationOrZOrderChange": true,
+      "SingleDispatch": true,
+      "BehavioralOrVisualAcceptance": false
+    },
+    "rawUnchanged": true,
+    "pins": {
+      "rawPassport": "a632e5fd14bb90066ebd3c2e97d74a85fc002ef6796d601dc505e7d6f912f221",
+      "derivedPassport": "27be59c1c2d394664c5effad8faf60acf979b49b56b42caefe56267aa8917d3e",
+      "rawPng": "5f58489a064d0a917063360b7b9f271eae93bf3ad9084fd48a3fbc0e96bb47dc",
+      "copiedPng": "5f58489a064d0a917063360b7b9f271eae93bf3ad9084fd48a3fbc0e96bb47dc"
+    }
+  },
+  "actual": {
+    "Natural0Job0": true,
+    "CountersOrGenuineCancelClean": true,
+    "observer": {
+      "before": {
+        "NativeThreadId": 14852,
+        "Context": 24593,
+        "Awareness": 1,
+        "VisibleOwnObserverWindows": 0,
+        "OnlyCurrentObserverThread": true,
+        "ProcessAndTargetAwarenessUnchanged": true,
+        "OsScaleUnchanged": true
+      },
+      "entered": {
+        "ReturnedRestoreCookie": 2147508241,
+        "NativeThreadId": 14852,
+        "LastErrorDiagnostic": 0,
+        "Scope": "CURRENT_OBSERVER_THREAD_ONLY",
+        "CurrentContext": 34,
+        "Awareness": 2
+      },
+      "restored": {
+        "NativeThreadId": 14852,
+        "OriginalThreadId": 14852,
+        "RestoreCookie": 2147508241,
+        "BeforeRestoreContext": 34,
+        "RestoreReturnedContext": 34,
+        "RestoredContext": 24593,
+        "RestoredAwareness": 1,
+        "OriginalAwareness": 1,
+        "LastErrorDiagnostic": 0,
+        "RestoredExactCookie": true,
+        "AfterOwnedCleanup": true
+      }
+    },
+    "independent100": [
+      {
+        "TargetWindowDpi": 96,
+        "NativeScale": {
+          "Hwnd": 24117332,
+          "Pid": 2748,
+          "MonitorHandle": 65537,
+          "HResult": 0,
+          "ScalePercent": 100,
+          "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+          "IndependentOfGetDpiForWindow": true,
+          "ReadOnly": true
+        },
+        "NoScaleChange": true,
+        "ObservedUtc": "2026-10-30T02:59:55.5931524Z",
+        "ProcessStartedUtc": "2026-10-30T02:59:54.7710123Z"
+      },
+      {
+        "NoScaleChange": true,
+        "NativeScale": {
+          "Hwnd": 24117332,
+          "Pid": 2748,
+          "MonitorHandle": 65537,
+          "HResult": 0,
+          "ScalePercent": 100,
+          "Method": "MonitorFromWindow(MONITOR_DEFAULTTONULL)+GetScaleFactorForMonitor",
+          "IndependentOfGetDpiForWindow": true,
+          "ReadOnly": true
+        },
+        "ObservedUtc": "2026-10-30T03:00:03.6777269Z",
+        "ProcessStartedUtc": "2026-10-30T02:59:54.7710123Z"
+      }
+    ],
+    "sizing": {
+      "Status": "FIXED_SOURCE_SEARCH_GEOMETRY_OBSERVED_REQUIRES_CAPTURE",
+      "Before": {
+        "Outer": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 672,
+            "Y": 274
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 576,
+            "Height": 485
+          },
+          "X": 672,
+          "Y": 274,
+          "Width": 576,
+          "Height": 485,
+          "Left": 672,
+          "Top": 274,
+          "Right": 1248,
+          "Bottom": 759,
+          "IsEmpty": false
+        },
+        "ClientWidth": 560,
+        "ClientHeight": 446,
+        "Dpi": 96,
+        "Monitor": 65537,
+        "WorkArea": {
+          "Location": {
+            "IsEmpty": true,
+            "X": 0,
+            "Y": 0
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1920,
+            "Height": 1032
+          },
+          "X": 0,
+          "Y": 0,
+          "Width": 1920,
+          "Height": 1032,
+          "Left": 0,
+          "Top": 0,
+          "Right": 1920,
+          "Bottom": 1032,
+          "IsEmpty": false
+        },
+        "MonitorScale": 100,
+        "RootRuntimeId": "42,24117332"
+      },
+      "After": {
+        "Outer": {
+          "Location": {
+            "IsEmpty": false,
+            "X": 672,
+            "Y": 274
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1016,
+            "Height": 639
+          },
+          "X": 672,
+          "Y": 274,
+          "Width": 1016,
+          "Height": 639,
+          "Left": 672,
+          "Top": 274,
+          "Right": 1688,
+          "Bottom": 913,
+          "IsEmpty": false
+        },
+        "ClientWidth": 1000,
+        "ClientHeight": 600,
+        "Dpi": 96,
+        "Monitor": 65537,
+        "WorkArea": {
+          "Location": {
+            "IsEmpty": true,
+            "X": 0,
+            "Y": 0
+          },
+          "Size": {
+            "IsEmpty": false,
+            "Width": 1920,
+            "Height": 1032
+          },
+          "X": 0,
+          "Y": 0,
+          "Width": 1920,
+          "Height": 1032,
+          "Left": 0,
+          "Top": 0,
+          "Right": 1920,
+          "Bottom": 1032,
+          "IsEmpty": false
+        },
+        "MonitorScale": 100,
+        "RootRuntimeId": "42,24117332"
+      },
+      "StableSamples": 3,
+      "ExpectedClientWidth": 1000,
+      "ExpectedClientHeight": 600,
+      "GeometryObservationOnlyNotWpfLayoutValidity": true,
+      "NoActivationOrZOrderChange": true,
+      "SingleDispatch": true,
+      "BehavioralOrVisualAcceptance": false
+    },
+    "rawUnchanged": true,
+    "pins": {
+      "rawPassport": "e72c65d44a99e39c70b66268683c72a214da242ff8783f57bd2da49abdf17628",
+      "derivedPassport": "63585e08d600e6951863c912838d846b4030f384d56aedf5d48606bf8ec45df3",
+      "rawPng": "f01bca019320bb138fd2c7396a9205c223134fd05d99e34d5d157eee4d5d4902",
+      "copiedPng": "f01bca019320bb138fd2c7396a9205c223134fd05d99e34d5d157eee4d5d4902"
+    }
+  },
+  "policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "geometryToleranceDip": 1,
+    "masks": [],
+    "resampling": false
+  },
+  "runtimeComparisonPassed": false,
+  "full150OrBehaviorAcceptance": false,
+  "pins": {
+    "mapping": "8b352e3bb08a2864fd11a86bc60ba8200ad174ac7fb72f84297b2f096b360cca",
+    "comparison": "16af0e6e069f864d229edec1d4553c03376fd434f28af02b5911d59bcd441af3"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "Scope": "Accessible sanitized excerpts; original raw receipts retained outside Git. No secret, user-document bytes or PNG resampling. Missing old per-case driver pins explicitly NOT_CAPTURED; no reconstructed hash claims.",
-  "AsOf": "2026-10-30T06:31:15.0929714+03:00",
+  "AsOf": "2026-10-30T07:13:29.0066187+03:00",
   "SchemaVersion": 1,
   "FullA66Complete": false,
   "Cases": [
@@ -6718,6 +6718,18 @@
       "Status": "PASS_SCOPED_FIT_MANUAL_AND_SPLITTER_RETURN",
       "Artifact": "completion-evidence/Disk-centered-fit-manual-splitter-current.json",
       "Residual": "Pointer NOT_RUN; full visual/DPI acceptance OPEN. Actual B identity and graph unchanged, naturalExit0/job0, zero controlled effects."
+    },
+    {
+      "CaseId": "search100-retained-column-pre-native-chrome",
+      "Status": "DIFFERENCES_MEASURED_NOT_ACCEPTED",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-retained-column/measured-evidence.json",
+      "Residual": "Product30025669 history: real horizontal scrollbar and retained column; thumb style differs. Superseded chrome3795877c comparison pending."
+    },
+    {
+      "CaseId": "search100-minimum-wide-longtitle-pre-native-chrome",
+      "Status": "DIFFERENCES_MEASURED_NOT_ACCEPTED",
+      "Artifact": "completion-evidence/Search-100-matrix-min-wide-longtitle/summary.json",
+      "Residual": "Product30025669 history; actual minimum/wide/LongTitle at physical100. Full150 and parity OPEN; does not validate later3795877c chrome."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

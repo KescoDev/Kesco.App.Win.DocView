@@ -1,0 +1,79 @@
+[
+  {
+    "id": "WideEmpty",
+    "perimeters": [
+      {
+        "id": "search.conditions",
+        "changed": 0
+      },
+      {
+        "id": "search.summary",
+        "changed": 0
+      }
+    ],
+    "horizontalScrollbarVisibilityFromPng": "ABSENT_BOTH",
+    "minimumScrollbarBand": null,
+    "title": null
+  },
+  {
+    "id": "WideFilled",
+    "perimeters": [
+      {
+        "id": "search.conditions",
+        "changed": 0
+      },
+      {
+        "id": "search.summary",
+        "changed": 0
+      }
+    ],
+    "horizontalScrollbarVisibilityFromPng": "ABSENT_BOTH",
+    "minimumScrollbarBand": null,
+    "title": null
+  },
+  {
+    "id": "LongTitleOrdinary",
+    "perimeters": [
+      {
+        "id": "search.conditions",
+        "changed": 0
+      },
+      {
+        "id": "search.summary",
+        "changed": 0
+      }
+    ],
+    "horizontalScrollbarVisibilityFromPng": "ABSENT_BOTH",
+    "minimumScrollbarBand": null,
+    "title": {
+      "captionTextBand": {
+        "policy": 0,
+        "strictRgbaPixels": 0
+      },
+      "iconArea": {
+        "policy": 145,
+        "strictRgbaPixels": 227
+      },
+      "Visibility": "Ellipsis visible in both raw window PNGs, same caption text band raster; full metadata matches but complete title is not simultaneously visible. Icon area remains different."
+    }
+  },
+  {
+    "id": "MinimumFilled",
+    "perimeters": [
+      {
+        "id": "search.conditions",
+        "changed": 0
+      },
+      {
+        "id": "search.summary",
+        "changed": 0
+      }
+    ],
+    "horizontalScrollbarVisibilityFromPng": "PRESENT_BOTH; fat WPF paint remains open",
+    "minimumScrollbarBand": {
+      "policy": 7365,
+      "strictRgbaPixels": 7482
+    },
+    "title": null
+  }
+]
