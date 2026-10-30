@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using DocView.Presentation.Core;
 
 namespace DocView.Presentation.Wpf;
 
@@ -21,4 +22,16 @@ internal sealed partial class DocumentEditorSurface
     }
 
     private void ConstrainOutputLayout() => outputLayout?.SetThumbnailsVisible(showThumbnails.IsChecked == true && editor.Pages.Count > 0);
+
+    /// <summary>Centers a fitting output page horizontally while preserving manual and oversized scrolling.</summary>
+    private void UpdateOutputPageAlignment()
+    {
+        if (!outputCopy) return;
+        double viewportWidth = scroll.ViewportWidth;
+        bool center = (editor.DisplayMode is EditorDisplayMode.FitPage or EditorDisplayMode.FitWidth) &&
+            editor.DisplayLayout is { } layout && double.IsFinite(layout.Width) && layout.Width > 0 &&
+            double.IsFinite(viewportWidth) && viewportWidth > 0 && layout.Width <= viewportWidth;
+        var alignment = center ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        if (page.HorizontalAlignment != alignment) page.HorizontalAlignment = alignment;
+    }
 }
