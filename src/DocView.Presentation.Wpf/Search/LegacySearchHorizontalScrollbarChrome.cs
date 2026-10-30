@@ -186,7 +186,10 @@ internal static class LegacySearchHorizontalScrollbarChrome
         {
             if (GetDpiForWindow(hwnd) != dpi) return null;
             theme = OpenThemeDataForDpi(hwnd, "SCROLLBAR", dpi);
-            if (theme == IntPtr.Zero || !IsThemePartDefined(theme, part, 0) || IsThemeBackgroundPartiallyTransparent(theme, part, state)) return null;
+            if (theme == IntPtr.Zero || !IsThemePartDefined(theme, part, 0)) return null;
+            // Normal horizontal arrows compose on the opaque system control surface.
+            // Other partially transparent assets retain the existing WPF fallback.
+            if (IsThemeBackgroundPartiallyTransparent(theme, part, state) && !(part == 1 && state is 9 or 13)) return null;
             dc = CreateCompatibleDC(IntPtr.Zero); if (dc == IntPtr.Zero) return null;
             var info = new BitmapInfo { Header = new BitmapHeader { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 } };
             bitmap = CreateDIBSection(dc, ref info, 0, out var bits, IntPtr.Zero, 0); if (bitmap == IntPtr.Zero || bits == IntPtr.Zero) return null;
@@ -196,8 +199,8 @@ internal static class LegacySearchHorizontalScrollbarChrome
             Marshal.Copy(pixels, 0, bits, pixels.Length); var rectangle = new NativeRect { Right = width, Bottom = height };
             if (DrawThemeBackground(theme, dc, part, state, ref rectangle, IntPtr.Zero) < 0 || !GdiFlush()) return null;
             Marshal.Copy(bits, pixels, 0, pixels.Length);
-            // BI_RGB GDI does not define the high byte. Only opaque parts are
-            // admitted above; their RGB is already composited over our surface.
+            // BI_RGB GDI does not define the high byte. Native RGB is already
+            // composited over our opaque system control surface.
             for (int i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
             var image = BitmapSource.Create(width, height, dpi, dpi, PixelFormats.Bgra32, null, pixels, width * 4); image.Freeze(); return image;
         }
