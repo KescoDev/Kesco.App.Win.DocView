@@ -57,6 +57,7 @@ internal static partial class Program
             ValidateToolbarOverflowRequest();
             ValidateLayoutRequest();
             ValidateSearchSizingRequest();
+            ValidateSearchHorizontalScrollRequest();
             if (ChildMode && !ArchiveChooserRoute && (owner.Scenario != "Output" || owner.ParentWindowHandle == owner.WindowHandle || !RenameInput && !ParameterInput && !PageChoiceInput && !ApplyInput && request.Command is not ("inspect-child" or "inspect-page-choices" or "cancel-child" or "expand-parameters")
                 || owner.ExpectedRootAutomationId is not ("Output.Name.Window" or "Editor.Apply.Window" or "Editor.PageMenu" or "Editor.ThumbnailMenu")))
                 throw new InvalidOperationException("Parent binding is only for fixed Output child inspect/cancel roots.");
@@ -101,6 +102,7 @@ internal static partial class Program
                 if (ToolbarOverflowRoute) VerifyToolbarOverflowFixture(ready);
                 if (ArchiveChooserRoute) VerifyArchiveChooserFixture(ready);
                 if (SearchSizingInput) VerifySearchSizingFixture(ready);
+                if (SearchHorizontalScrollInput) VerifySearchHorizontalScrollFixture(ready);
                 if (PageNavigationInput) VerifyPageNavigationFixture(ready);
                 if (ParameterInput || PageChoiceInput || request.Command == "inspect-page-choices" || ApplyInput) VerifyParametersFixture(ready);
             }
@@ -176,6 +178,8 @@ internal static partial class Program
                         case "inspect-toolbar-overflow": break;
                         case "inspect-toolbar-zoom-dropdown": break;
                         case "search-size-minimum": case "search-size-wide-client": ResizeFixedSearch(); break;
+                        case "search-hscroll-hover-thumb": case "search-hscroll-drag-right10": SearchHorizontalScrollAction(); break;
+                        case "search-hscroll-to-end100": SearchHorizontalScrollToEnd(); break;
                         case "toolbar-zoom-dropdown-enter100": ToolbarZoomDropdownAction(); break;
                         case "toolbar-overflow-focus-zoom": case "toolbar-overflow-zoom100":
                         case "toolbar-overflow-tab": case "toolbar-overflow-shifttab": case "toolbar-overflow-expand-zoom": ToolbarOverflowAction(); break;
@@ -227,7 +231,7 @@ internal static partial class Program
                     else if (request.Command != "close-request") Snapshot("after");
                 }
             }
-            Write("result.json", new { SchemaVersion = 1, Status = SearchSizingInput ? "FIXED_SEARCH_SIZE_OBSERVED_REQUIRES_REVIEW" : NewOutputInput || ArchiveChooserInput ? "INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION" : "OBSERVED", request.Command, owner.Scenario, owner.Pid, owner.WindowHandle, owner.ParentWindowHandle, Events,
+            Write("result.json", new { SchemaVersion = 1, Status = request.Command == "search-hscroll-to-end100" ? "FUNCTIONAL_UIA_HSCROLL_ONLY" : SearchSizingInput ? "FIXED_SEARCH_SIZE_OBSERVED_REQUIRES_REVIEW" : NewOutputInput || ArchiveChooserInput ? "INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION" : "OBSERVED", request.Command, owner.Scenario, owner.Pid, owner.WindowHandle, owner.ParentWindowHandle, Events,
                 InputAcceptanceIsNotBehavioralPass = true, ElapsedMs = Clock.ElapsedMilliseconds, ObservedUtc = DateTime.UtcNow });
             return 0;
         }

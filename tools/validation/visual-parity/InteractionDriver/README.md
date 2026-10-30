@@ -1,5 +1,52 @@
 # A66 bounded physical interaction driver — API v1
 
+## Fixed Search horizontal thumb gesture
+
+The separate `search-hscroll-to-end100` semantic command uses the same exact
+owned Default/minimum Empty/physical100 List/job/runtime/foreground/focus/held
+guards and cold public receipt1 (508viewport/556extent/48range/0offset). It
+requires supported ScrollPattern, HorizontallyScrollable=true, current horizontal
+percent0 and view-size508/556*100. Exactly one fixed SetScrollPercent(100,-1)
+leaves the vertical axis untouched; no caller percentage/key/coordinates,
+alternate route, retry or reverse. A CreateNew marker records the attempt.
+Read-only UIA polling corroborates percent100; Root must obtain public receipt2
+with actual offset48/barValue48/same extent and unchanged query/effects before
+owned cleanup. Status is `FUNCTIONAL_UIA_HSCROLL_ONLY`, `THUMB_DRAG_NOT_RUN`;
+this does not prove dragging. Physical raw-peer guards below are unchanged.
+
+`search-hscroll-hover-thumb` and `search-hscroll-drag-right10` admit only an owned
+Default-rendered WPF `SearchInitial` Empty/category0 fixture at actual physical100,
+outer528x456/client512x417. The parent root is `Found.Window`; the only allowlisted
+control is `Found.Options`/List with `Role="search-hscroll"`, its exact observed
+Name and fresh60s driver snapshot/runtime identity. All optional child/popup HWNDs
+and nonempty Key are denied. There are no supplied coordinates, values or sizes.
+Created job/PID/start/helper-image/runner proof uses the existing sizing verifier.
+
+Root atomically publishes fixed public observer requests in this own `view`
+directory. Receipt1 is the cold source geometry before hover; receipt2 must follow
+the one move and prove actual bar/track/thumb enabled, mouse over the actual thumb,
+no dragging/capture and pointer at its fresh source-derived center. Both require
+stable3, same PID/start/HWND and exact viewport508/extent556/range48/offset0. Only
+the hover move tolerates the stock idle child-disabled input gate. No gate is set
+or forced. Native client origin converts the public DIP rectangle at confirmed96DPI.
+
+Each command requires unchanged own foreground/root/monitor/work area, physical
+native and UIA hit inside the exact List, and existing before/after held-input
+guards. Drag also requires the cursor still at the observed start. An actual raw
+Thumb peer is mandatory before down, must be enabled and match the public
+rectangle, and is rechecked inside final Send validation. An absent or
+contradictory peer blocks; a public-only witness never authorizes drag. Only the
+hover move may proceed without that raw peer. The endpoint is fixed10physical pixels
+right, inside the actual thumb/track/root. One move batch or one down/move/up
+batch only; a CreateNew per-case dispatch marker prevents repetition.
+
+ScrollPattern support and horizontal properties are read and recorded only.
+Neither Scroll nor SetScrollPercent is called. Root must request public receipt3
+after the drag and check actual offset>0 and<=48, unchanged extent/viewport,
+increased actual thumb X and unchanged authored query/selection/effect counters,
+then close through the existing owned protocol. No reverse, retry, publisher or
+behavior/visual acceptance is added. The observer accepts exactly samples1–3.
+
 ## Fixed Search capture sizes
 
 `search-size-minimum` and `search-size-wide-client` resize only the exact created

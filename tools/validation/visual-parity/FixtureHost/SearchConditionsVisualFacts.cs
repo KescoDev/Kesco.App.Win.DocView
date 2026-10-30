@@ -16,7 +16,7 @@ internal static partial class Program
 {
     private static async Task ObserveSearchConditionsRequestsAsync(Window window, string output, string state, CancellationToken token)
     {
-        for (int sample = 1; sample <= 2; sample++)
+        for (int sample = 1; sample <= 3; sample++)
         {
             string request = Path.Combine(output, $"observe-search-layout-{sample}.request.json");
             string receipt = Path.Combine(output, $"observe-search-layout-{sample}.json");
