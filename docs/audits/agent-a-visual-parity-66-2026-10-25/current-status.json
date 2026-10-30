@@ -47,7 +47,7 @@
     },
     "C04": {
       "status": "SOURCE_HEADLESS_AND_SOFTWARE_FIXTURE_NUMERAL1_PASS_FULL_DPI_MATRIX_OPEN",
-      "observation": "F01 source7df347e1 layout, actual toolbar keyboard/dropdown Enter100, narrow page1000 and selected native frame verified scoped. Ordinary Main Search/Disk cancel-only entries and natural Exit0/job0 observed. Save entry not dispatched due duplicate Menu.Save; reviewed scoped MenuItem fix built, follow-up pending. Genuine legacy comparisons and physical150 remain open.",
+      "observation": "F01 source7df347e1 actual toolbar keyboard/dropdown Enter100, narrow page1000 and selected native frame verified scoped. Ordinary Main Search/Disk cancel-only and Save toolbar→archive chooser→Save.New Inspect/Cancel→Exit natural0/job0 are scoped observed. Save MenuItem route remains driver-blocked; no actual Save/A65 acceptance. Full physical150 remains open.",
       "required": "1/119/1000 at100/150, ordinary/minimum/wide, Enter and toolbar overflow",
       "evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\c04-text-viewport-final-pins.json",
       "headlessPhysicalDpiAcceptance": false,

@@ -295,5 +295,15 @@
     "NoPhysical150Claim": true,
     "RemainingGui29": "remaining-gui-checkpoint-2026-10-29.json",
     "CompletionEvidenceIndex": "completion-evidence-index.json"
+  },
+  "CurrentMeasuredContinuation": {
+    "AsOf": "2026-10-30T07:14:40.5974367+03:00",
+    "Product": "3795877c",
+    "FullAcceptance": false,
+    "Search100": "Ordinary Empty/Filled and minimum/wide/LongTitle reports published; retained column confirmed. Current native scrollbar raster differs in actual minimum Empty; diagnosis active. No physical150 PASS.",
+    "Archive100": "Filled legacy/current comparison published; grid160 and target row Y match, remaining chrome/data/caret open.",
+    "Disk100": "Aligned selected B/FitPage centered; actual FitPage→100% and splitter out/back scoped PASS with unchanged graph/identity and zero effects. Pointer NOT_RUN; extent/tree/header/status differences open.",
+    "EvidenceIndex": "completion-evidence-index.json",
+    "A65Gui": "DEFERRED_BY_USER"
   }
 }
