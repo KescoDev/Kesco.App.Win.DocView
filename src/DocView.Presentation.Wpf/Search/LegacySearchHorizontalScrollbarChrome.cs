@@ -11,7 +11,7 @@ using System.Windows.Threading;
 
 namespace DocView.Presentation.Wpf;
 
-/// <summary>Native Search horizontal thumb/arrow painting over the existing WPF controls.</summary>
+/// <summary>Native Search horizontal thumb, arrow and normal page painting over existing WPF controls.</summary>
 /// <remarks>Adorners have no hit target or measure effect on the adorned controls. Original templates,
 /// track, commands, ranges, capture and automation stay in place, including every fallback path.</remarks>
 internal static class LegacySearchHorizontalScrollbarChrome
@@ -83,8 +83,10 @@ internal static class LegacySearchHorizontalScrollbarChrome
                 var buttons = VisualChildren(bar).OfType<RepeatButton>().ToArray();
                 var left = buttons.Where(button => button.Command == ScrollBar.LineLeftCommand).Take(2).ToArray();
                 var right = buttons.Where(button => button.Command == ScrollBar.LineRightCommand).Take(2).ToArray();
-                if (left.Length != 1 || right.Length != 1) { Clear(); return; }
-                var wanted = new[] { (Control: (Control)thumb, Role: Part.Thumb), (Control: (Control)left[0], Role: Part.Left), (Control: (Control)right[0], Role: Part.Right) };
+                if (left.Length != 1 || right.Length != 1 || track.DecreaseRepeatButton is not { } pageLeft || track.IncreaseRepeatButton is not { } pageRight ||
+                    pageLeft.Command != ScrollBar.PageLeftCommand || pageRight.Command != ScrollBar.PageRightCommand) { Clear(); return; }
+                var wanted = new[] { (Control: (Control)thumb, Role: Part.Thumb), (Control: (Control)left[0], Role: Part.Left), (Control: (Control)right[0], Role: Part.Right),
+                    (Control: (Control)pageLeft, Role: Part.PageLeft), (Control: (Control)pageRight, Role: Part.PageRight) };
                 foreach (var old in parts.Keys.Where(control => !wanted.Any(item => ReferenceEquals(item.Control, control)) ||
                     AdornerLayer.GetAdornerLayer(control) != parts[control].Layer).ToArray()) Remove(old);
                 foreach (var item in wanted)
@@ -121,7 +123,7 @@ internal static class LegacySearchHorizontalScrollbarChrome
             for (int i = VisualTreeHelper.GetChildrenCount(current) - 1; i >= 0; i--) stack.Push(VisualTreeHelper.GetChild(current, i));
         }
     }
-    private enum Part { Thumb, Left, Right }
+    private enum Part { Thumb, Left, Right, PageLeft, PageRight }
     private sealed class NativePart : Adorner
     {
         private static readonly DependencyProperty EnabledProperty = Flag("NativeEnabled", true);
@@ -155,6 +157,7 @@ internal static class LegacySearchHorizontalScrollbarChrome
         private int State()
         {
             bool enabled = (bool)GetValue(EnabledProperty), hot = (bool)GetValue(HotProperty), barHot = (bool)GetValue(BarHotProperty);
+            if (part is Part.PageLeft or Part.PageRight) return 1;
             if (part == Part.Thumb) return !enabled ? 4 : (bool)GetValue(DraggingProperty) ? 3 : hot ? 2 : barHot ? 5 : 1;
             int normal = part == Part.Left ? 9 : 13;
             return !enabled ? normal + 3 : (bool)GetValue(PressedProperty) ? normal + 2 : hot ? normal + 1 : barHot ? part == Part.Left ? 19 : 20 : normal;
@@ -163,6 +166,10 @@ internal static class LegacySearchHorizontalScrollbarChrome
         {
             base.OnRender(context);
             if (SystemParameters.HighContrast || !AdornedElement.IsVisible) return;
+            // Only idle normal page painting is supported. The real RepeatButton
+            // remains in charge of input; unproven states keep its original paint.
+            if ((part is Part.PageLeft or Part.PageRight) && (!(bool)GetValue(EnabledProperty) || (bool)GetValue(HotProperty) ||
+                (bool)GetValue(PressedProperty) || (bool)GetValue(BarHotProperty))) return;
             var size = AdornedElement.RenderSize; var dpi = VisualTreeHelper.GetDpi(AdornedElement);
             if (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0) return;
             double px = Math.Round(size.Width * dpi.DpiScaleX), py = Math.Round(size.Height * dpi.DpiScaleY);
@@ -172,7 +179,8 @@ internal static class LegacySearchHorizontalScrollbarChrome
             var key = (hwnd, (int)px, (int)py, targetDpi, State());
             if (!rasterAttempted || rasterKey != key)
             {
-                raster = DrawPart(hwnd, (int)px, (int)py, targetDpi, part == Part.Thumb ? 2 : 1, key.Item5);
+                int nativePart = part switch { Part.Thumb => 2, Part.PageLeft => 4, Part.PageRight => 5, _ => 1 };
+                raster = DrawPart(hwnd, (int)px, (int)py, targetDpi, nativePart, key.Item5);
                 rasterKey = key; rasterAttempted = true;
             }
             if (raster is not null) context.DrawImage(raster, new Rect(size));
