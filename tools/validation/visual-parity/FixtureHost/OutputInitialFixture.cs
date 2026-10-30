@@ -8,6 +8,8 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
@@ -257,6 +259,11 @@ internal static partial class Program
         private sealed record AlignmentSource(string Key, string Path, Guid RegistrationId, string Caption, long Bytes, string Sha256);
         private readonly List<AlignmentSource> alignmentSources = [];
         private object? authoredLegacyAlignmentProfile;
+        private FrameworkElement? alignmentPointerPage;
+        private MouseButtonEventHandler? alignmentPointerHandler;
+        private RoutedEventHandler? alignmentPointerUnloaded;
+        private readonly List<object> alignmentPointerWitnesses = [];
+        private int alignmentPointerExtraEvents;
         private string observableEditorReadiness = "NotObserved";
         internal void ObserveModel(ImageOutputViewModel model) => observedModel = model;
         internal void RegisterAlignmentSource(string key, string path, Guid registrationId, string caption)
@@ -524,6 +531,75 @@ internal static partial class Program
                 Scope = "Separate authored fixture profile: exact source bytes/captions, distinct own registrations, source B/page1/FitPage. No export/mail/SQL or private callbacks."
             };
             CaptureStage("AfterAuthoredLegacyAlignmentActualFrame");
+            AttachAlignmentPointerWitness(model, window, editor, selectedBinding.RegistrationId);
+        }
+        private void AttachAlignmentPointerWitness(ImageOutputViewModel model, Window window, DocumentEditorViewModel editor, Guid registrationB)
+        {
+            var pages = Descendants(window).OfType<FrameworkElement>().Where(element => element.IsVisible &&
+                AutomationProperties.GetAutomationId(element) == "Editor.Page" && Window.GetWindow(element) == window).Take(2).ToArray();
+            if (!legacyAlignment || alignmentPointerPage is not null || pages.Length != 1)
+                throw new InvalidOperationException("Unique actual visible aligned Editor.Page required for the public pointer witness.");
+            var page = pages[0];
+            alignmentPointerPage = page;
+            alignmentPointerHandler = (_, args) =>
+            {
+                // Public routed-event observation only. Never set Handled, focus, selection, commands or layout.
+                if (!ready || args.ChangedButton != MouseButton.Right || args.ButtonState != MouseButtonState.Pressed) return;
+                if (alignmentPointerWitnesses.Count != 0) { alignmentPointerExtraEvents++; return; }
+                bool handledBefore = args.Handled;
+                try
+                {
+                    var selectedNow = model.Selected;
+                    if (selectedNow is null || selectedNow.DocumentIdentity.LocalRegistrationId != registrationB || selectedNow.Editor != editor ||
+                        editor.DisplayMode != EditorDisplayMode.FitPage || editor.IsRendering ||
+                        editor.DisplayLayout is not { } layout || editor.ActivePage is not { } active ||
+                        editor.State?.Graph is not { } graph || editor.CurrentRenderedPage is not { } frame ||
+                        frame.Page != active.Id || frame.GraphRevision != graph.Revision || !page.IsLoaded || !page.IsVisible ||
+                        Window.GetWindow(page) != window)
+                    {
+                        alignmentPointerWitnesses.Add(new { Status = "BLOCKED_CURRENT_SELECTED_B_FITPAGE_FRAME", HandledBeforeObserver = handledBefore, HandledAfterObserver = args.Handled });
+                        return;
+                    }
+                    var localPoint = args.GetPosition(page);
+                    var screenPoint = page.PointToScreen(localPoint);
+                    var roundTrip = page.PointFromScreen(screenPoint);
+                    var nativePoint = layout.ToDisplayedNative(new(localPoint.X, localPoint.Y));
+                    var clientBounds = page.TransformToAncestor(window).TransformBounds(new Rect(new Point(), page.RenderSize));
+                    alignmentPointerWitnesses.Add(new {
+                        Status = "ACTUAL_PUBLIC_RIGHT_BUTTON_COORDINATE_WITNESS_REQUIRES_REVIEW", Pid = Environment.ProcessId,
+                        WindowHandle = new WindowInteropHelper(window).Handle.ToInt64(), ObservedUtc = DateTimeOffset.UtcNow,
+                        args.Timestamp, RoutedEvent = args.RoutedEvent.Name, ChangedButton = args.ChangedButton.ToString(),
+                        ButtonState = args.ButtonState.ToString(), PageAutomationId = AutomationProperties.GetAutomationId(page),
+                        PageType = page.GetType().FullName, PageBoundsClientDip = clientBounds, PageRenderSize = page.RenderSize,
+                        PageLocalPoint = localPoint, ScreenPoint = screenPoint, PageLocalRoundTrip = roundTrip,
+                        DisplayedNativePoint = nativePoint, DisplayGeometry = layout.Geometry, layout.Width, layout.Height,
+                        DisplayMode = editor.DisplayMode.ToString(), editor.DisplayScale, editor.DisplayScrollX, editor.DisplayScrollY,
+                        SelectedIdentity = selectedNow.DocumentIdentity, ExpectedRegistrationB = registrationB,
+                        ActivePage = active.Id, active.SourcePageIndex, active.Crop, active.Transform,
+                        FramePage = frame.Page, FrameRevision = frame.GraphRevision, GraphRevision = graph.Revision,
+                        FrameMatchesCurrent = true, HandledBeforeObserver = handledBefore, HandledAfterObserver = args.Handled,
+                        NoHandledMutation = handledBefore == args.Handled, PublicGettersOnly = true,
+                        Scope = "Actual public event.GetPosition(page), PointToScreen/PointFromScreen and current DisplayLayout.ToDisplayedNative. No private canvas callback or source inverse invoked."
+                    });
+                }
+                catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+                {
+                    alignmentPointerWitnesses.Add(new { Status = "BLOCKED_PUBLIC_COORDINATE_GETTER", ErrorType = error.GetType().Name,
+                        HandledBeforeObserver = handledBefore, HandledAfterObserver = args.Handled });
+                }
+            };
+            alignmentPointerUnloaded = (_, _) => DetachAlignmentPointerWitness();
+            page.AddHandler(UIElement.PreviewMouseRightButtonDownEvent, alignmentPointerHandler, handledEventsToo: true);
+            page.Unloaded += alignmentPointerUnloaded;
+        }
+        private void DetachAlignmentPointerWitness()
+        {
+            if (alignmentPointerPage is { } page && alignmentPointerHandler is { } handler)
+            {
+                page.RemoveHandler(UIElement.PreviewMouseRightButtonDownEvent, handler);
+                if (alignmentPointerUnloaded is { } unloaded) page.Unloaded -= unloaded;
+            }
+            alignmentPointerPage = null; alignmentPointerHandler = null; alignmentPointerUnloaded = null;
         }
         private async Task PrepareMultipleApplyProfileAsync(ImageOutputViewModel model, Window window, bool email, CancellationToken token)
         {
@@ -608,6 +684,9 @@ internal static partial class Program
             AuthoredApplyProfile = authoredApplyProfile,
             AlignmentProfile = legacyAlignment ? "LegacyMultipleFitPage" : null,
             AuthoredLegacyAlignment = authoredLegacyAlignmentProfile,
+            AlignmentPointerWitness = new { Profile = legacyAlignment ? "LegacyMultipleFitPage" : null,
+                Attached = alignmentPointerPage is not null, ExtraRightButtonEvents = alignmentPointerExtraEvents,
+                Observations = alignmentPointerWitnesses.ToArray(), BehavioralAcceptance = false },
             ActualAdmittedSourceSha256 = pageCountSource?.Sha256 ?? ArchiveFixtureSha, ExpectedAdmittedPageCount = pageCountSource?.PageCount ?? 3,
             WorkerConfiguredBackend = "Native", RealWorkspace = typeof(ImageOutputWorkspace).FullName, RealProvider = typeof(ProcessEditingArtifactProvider).FullName,
             SourceRegistrationCount = Registrations.Count, ActualRows = model.Items.Count, prepareCalls, sealCalls, saveCalls, PublishedCount,
@@ -642,6 +721,7 @@ internal static partial class Program
         };
         public async ValueTask DisposeAsync()
         {
+            DetachAlignmentPointerWitness();
             if (disposed) return;
             await actual.DisposeAsync();
             foreach (var registration in Registrations) registration.Dispose();

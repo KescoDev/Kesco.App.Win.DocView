@@ -1,0 +1,549 @@
+{
+  "Pointer": "NOT_RUN",
+  "Budget": {
+    "AllInputHelperDeadlinesSeconds": 10,
+    "ActualRootLifetimeMs": 20282,
+    "DragPairGateSeconds": 75,
+    "ExactStopwatchRemaining": "NOT_CAPTURED; conservative lowerbounds derived fromlaunchrequest write beforeclockstart andactualdispatchUTC",
+    "RequestedRootDeadlineSeconds": 90,
+    "NoHelperTimeout": true,
+    "CleanupReserveSeconds": 20
+  },
+  "RawEvidencePins": [
+    {
+      "RelativePath": "request.json",
+      "Bytes": 713,
+      "Sha256": "8ED1845A6164114EA0B7CFACB4CD180077AB3555FB73B7A6366847E20A60C1A9"
+    },
+    {
+      "RelativePath": "supervisor\\owner.json",
+      "Bytes": 1598,
+      "Sha256": "933034EC968B5FD1ED03F43AEAF393386B077FFC5AE7298F9B7EF9D6A6E77D38"
+    },
+    {
+      "RelativePath": "supervisor\\result.json",
+      "Bytes": 6916,
+      "Sha256": "83882B21AF2909A3905BC79B282C731C8FF034E68711F271340746B83F5E5D5B"
+    },
+    {
+      "RelativePath": "view\\ready.json",
+      "Bytes": 296982,
+      "Sha256": "39CFC0ADF06B44171A4E0BF2A028372943033D2EC15EC142ADBFE1277971F914"
+    },
+    {
+      "RelativePath": "view\\before-close-observation.json",
+      "Bytes": 144324,
+      "Sha256": "ABE8D658D872F7441718F352A26C763D7BE002778D5684C1CE13A143FDF38A54"
+    },
+    {
+      "RelativePath": "view\\closed.json",
+      "Bytes": 280415,
+      "Sha256": "67275DAEDA498312A55F57B112E68C433731F44EBB5DBE4E6784AAA6E4D4FDF8"
+    },
+    {
+      "RelativePath": "workflow-result.json",
+      "Bytes": 265868,
+      "Sha256": "B2E223978A6E8DF696D00D855FFDD474231FFFD27F0F2D6A7FD2D10FE8F96FEA"
+    },
+    {
+      "RelativePath": "targeted-validation.json",
+      "Bytes": 24587,
+      "Sha256": "83352ECEBED1D19EBD83D1D52EFFB3CFFEB4E5D52F783B67F8D5EEB868B0EB90"
+    },
+    {
+      "RelativePath": "observer-thread-dpi-restored.json",
+      "Bytes": 333,
+      "Sha256": "86CA8A4FA1997637D72B53BC657C7AC232A0940977302136E6DCA05138723212"
+    },
+    {
+      "RelativePath": "01-inspect\\after.json",
+      "Bytes": 112418,
+      "Sha256": "34658561D196446FB385924E1489382B0A0A2B2C69AC619121AFDD986E952588"
+    },
+    {
+      "RelativePath": "01-inspect\\driver-supervisor.json",
+      "Bytes": 392,
+      "Sha256": "9542765C5A92CC951805C9943177DCA113E508D8A1FCC3DB52E613661BF1B829"
+    },
+    {
+      "RelativePath": "03-inspect\\after.json",
+      "Bytes": 112266,
+      "Sha256": "7F6B3791CC52166CDEF5D80E260CC6987B643300E7D549DEAA4D392AEF779960"
+    },
+    {
+      "RelativePath": "03-inspect\\driver-supervisor.json",
+      "Bytes": 392,
+      "Sha256": "154C905CC4840D54FA690C2AE7DFF5EFEEC6F75C7D5B505C37E58C2F9235EBE3"
+    },
+    {
+      "RelativePath": "05-inspect\\after.json",
+      "Bytes": 112193,
+      "Sha256": "95CD96607EA7E3C35306F6241D88388953CFB0BA5A79C498687333AF1F9589D2"
+    },
+    {
+      "RelativePath": "05-inspect\\driver-supervisor.json",
+      "Bytes": 392,
+      "Sha256": "5269A45A1CD9C799D0B14DEF821AB6E7DEAA6A45E48281C57B78FE2E00335FBD"
+    },
+    {
+      "RelativePath": "07-inspect\\after.json",
+      "Bytes": 112193,
+      "Sha256": "E0B1291B76BADCE48D025F9876CCC44843DE89CF430FBED49E6D753337574D87"
+    },
+    {
+      "RelativePath": "07-inspect\\driver-supervisor.json",
+      "Bytes": 392,
+      "Sha256": "A9732F0FE555AEE35A9F09679F047BD317B9AB14410140A0A65E172CA36C8E05"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\result.json",
+      "Bytes": 4824,
+      "Sha256": "617395FD50812EAFD5F1DCA4343DDA33B937C5D01B598D83ADA34718A7312785"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\after-dispatch.json",
+      "Bytes": 473,
+      "Sha256": "EE409DF8D1B3BE6CB6ABF07F7705791210DC14B21CF460041ED3801732017726"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\driver-supervisor.json",
+      "Bytes": 399,
+      "Sha256": "1FE026A9E8B9B0E993E4086F76F713A2ADE9D8C20C8FB6DFEC50805CECBCA9DA"
+    },
+    {
+      "RelativePath": "04-layout-inner-drag-left10\\result.json",
+      "Bytes": 3930,
+      "Sha256": "8A7FD9F663347D68354D9406A1AA82B68D4BF10A1796DB271624EFA7A8A30203"
+    },
+    {
+      "RelativePath": "04-layout-inner-drag-left10\\after-dispatch.json",
+      "Bytes": 473,
+      "Sha256": "A61ABC6051D71760D54E2CB59EF7595197B813F7421004D33E9542ED2154EA75"
+    },
+    {
+      "RelativePath": "04-layout-inner-drag-left10\\driver-supervisor.json",
+      "Bytes": 409,
+      "Sha256": "9043FD0C6A38E73CD3CE386D81627CCFCA5F2E39CB2595459E8E2DB4B76B8E1D"
+    },
+    {
+      "RelativePath": "06-layout-inner-drag-right10\\result.json",
+      "Bytes": 3929,
+      "Sha256": "5F75F7473426DCFFB8FF2A2FFC273A9B4112F2ADA63E90415880DE171D6ED521"
+    },
+    {
+      "RelativePath": "06-layout-inner-drag-right10\\after-dispatch.json",
+      "Bytes": 473,
+      "Sha256": "21424C53F8BA2988C44AA5003C71B53EBCB60EA14C0BCB8CE883B31BD62A4314"
+    },
+    {
+      "RelativePath": "06-layout-inner-drag-right10\\driver-supervisor.json",
+      "Bytes": 410,
+      "Sha256": "2471782F214F948D67B60B969C08D3C0604B88CC6397211744B1C87EAF74BCA2"
+    },
+    {
+      "RelativePath": "view\\observe-layout-1.json",
+      "Bytes": 233026,
+      "Sha256": "73C35AE0FEA095FB4388EA9B3FBE78EFE6200A9BA1F48E5BAF4AE37C788FEA28"
+    },
+    {
+      "RelativePath": "view\\observe-layout-2.json",
+      "Bytes": 249696,
+      "Sha256": "B10C184E0AA9E37B2E0DEA2720D8615B19760C14FF614CEF17F810E72E92CAC8"
+    },
+    {
+      "RelativePath": "view\\observe-layout-3.json",
+      "Bytes": 251169,
+      "Sha256": "5AEE8726B9A66293D753A7821155710D23E5A060CDFC3FACFE2B60A4050C16FF"
+    },
+    {
+      "RelativePath": "view\\observe-layout-4.json",
+      "Bytes": 252593,
+      "Sha256": "C8C945183C995763869841F41C28DFA3EE8D7749783A7DC5D2A6F6AAE2531F57"
+    }
+  ],
+  "ManualPageSize": [
+    64,
+    96
+  ],
+  "ActualViewportWidths": [
+    353,
+    353,
+    363,
+    353
+  ],
+  "ManualModeProof": "Fresh03/05/07 UIA100% plusactual64x96 page, notstatus text orimmutableReadyFitPage",
+  "Status": "INDEPENDENT_SCOPED_VIEW_TRANSITION_AND_VIEWPORT_GEOMETRY_CHECKS_SATISFIED_REQUIRES_ROOT_REVIEW",
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-centered-validation30-ced6acc55b434a8197c862fe133d9b03",
+  "PairedViewportRestored": true,
+  "NoFullVisualOrPointerAcceptance": true,
+  "SchemaVersion": 1,
+  "BinaryPins": {
+    "DriverDll": "A13AF7119FCF234E5706B4345093A720CE35824E43D35EE6A65580F7C75B0D43",
+    "WpfDll": "6E8CCFBA62A9E372A09E33C4D6DC138E58F17FEFCD74FAB09F9A71AA3E8D638B",
+    "FixtureExe": "D4A8053D9895B6D1AF58E37F555727E79CE5F94DDE61289E7579A7BA3820C105",
+    "FixtureDll": "2BE7604D552F3FF2A13CEDC294A9C7C30ADB83C2CD571C33BD367AE5DA22BC8D",
+    "CoreDll": "9969F3A2DE2A3243B689DBCDB8727A403648BC6DB55165A2CCCCC170124C6ED6"
+  },
+  "Cleanup": {
+    "Forbidden": 0,
+    "NaturalTreeDrain": true,
+    "ObserverRestored": true,
+    "Save": 0,
+    "OwnersDisposed": true,
+    "Forced": false,
+    "ActiveJobProcesses": 0,
+    "SourceAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "Prepare": 0,
+    "RootExit": 0,
+    "ArchiveWrites": 0,
+    "MailSends": 0,
+    "Disposed": true,
+    "Published": 0,
+    "TerminatedByJob": 0,
+    "OwnerReleaseCalls": 1,
+    "Seal": 0,
+    "SqlWrites": 0,
+    "TimedOut": false
+  },
+  "ActualGraphBytesUnchanged": true,
+  "Steps": [
+    {
+      "ViewportBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 988,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 353,
+          "Height": 383
+        },
+        "X": 988,
+        "Y": 389,
+        "Width": 353,
+        "Height": 383,
+        "Left": 988,
+        "Top": 389,
+        "Right": 1341,
+        "Bottom": 772,
+        "IsEmpty": false
+      },
+      "DeadlineSeconds": 10,
+      "InputDirectory": "02-layout-zoom100",
+      "RemainingLowerBoundAtDispatchResultSeconds": 80.2665704,
+      "Packets": [
+        {
+          "Action": "layout-zoom-select-all",
+          "RequestedEvents": 4,
+          "AcceptedEvents": 4,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:48.3285138Z"
+        },
+        {
+          "Action": "layout-fixed-zoom100",
+          "RequestedEvents": 8,
+          "AcceptedEvents": 8,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:48.6205635Z"
+        },
+        {
+          "Action": "layout-zoom-single-enter",
+          "RequestedEvents": 2,
+          "AcceptedEvents": 2,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:48.9003067Z"
+        }
+      ],
+      "PageBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 988,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 988,
+        "Y": 389,
+        "Width": 64,
+        "Height": 96,
+        "Left": 988,
+        "Top": 389,
+        "Right": 1052,
+        "Bottom": 485,
+        "IsEmpty": false
+      },
+      "Command": "layout-zoom100",
+      "ActualZoomValue": "100%",
+      "DriverElapsedMs": 2116,
+      "LeftGap": 0,
+      "InspectUtc": "2026-10-30T03:52:50.2544881Z",
+      "DispatchUtc": "2026-10-30T03:52:49.0077431Z",
+      "FreshReadOnlyInspect": "03-inspect"
+    },
+    {
+      "ViewportBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 978,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 363,
+          "Height": 383
+        },
+        "X": 978,
+        "Y": 389,
+        "Width": 363,
+        "Height": 383,
+        "Left": 978,
+        "Top": 389,
+        "Right": 1341,
+        "Bottom": 772,
+        "IsEmpty": false
+      },
+      "DeadlineSeconds": 10,
+      "InputDirectory": "04-layout-inner-drag-left10",
+      "RemainingLowerBoundAtDispatchResultSeconds": 76.112171,
+      "Packets": [
+        {
+          "Action": "layout-inner-drag-position",
+          "RequestedEvents": 1,
+          "AcceptedEvents": 1,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:52.7943126Z"
+        },
+        {
+          "Action": "layout-inner-drag-fixed10",
+          "RequestedEvents": 3,
+          "AcceptedEvents": 3,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:53.0609764Z"
+        }
+      ],
+      "PageBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 978,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 978,
+        "Y": 389,
+        "Width": 64,
+        "Height": 96,
+        "Left": 978,
+        "Top": 389,
+        "Right": 1042,
+        "Bottom": 485,
+        "IsEmpty": false
+      },
+      "Command": "layout-inner-drag-left10",
+      "ActualZoomValue": "100%",
+      "DriverElapsedMs": 1926,
+      "LeftGap": 0,
+      "InspectUtc": "2026-10-30T03:52:54.3557821Z",
+      "DispatchUtc": "2026-10-30T03:52:53.1621425Z",
+      "FreshReadOnlyInspect": "05-inspect"
+    },
+    {
+      "ViewportBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 988,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 353,
+          "Height": 383
+        },
+        "X": 988,
+        "Y": 389,
+        "Width": 353,
+        "Height": 383,
+        "Left": 988,
+        "Top": 389,
+        "Right": 1341,
+        "Bottom": 772,
+        "IsEmpty": false
+      },
+      "DeadlineSeconds": 10,
+      "InputDirectory": "06-layout-inner-drag-right10",
+      "RemainingLowerBoundAtDispatchResultSeconds": 72.0784764,
+      "Packets": [
+        {
+          "Action": "layout-inner-drag-position",
+          "RequestedEvents": 1,
+          "AcceptedEvents": 1,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:56.8429726Z"
+        },
+        {
+          "Action": "layout-inner-drag-fixed10",
+          "RequestedEvents": 3,
+          "AcceptedEvents": 3,
+          "LastWin32Error": 0,
+          "Utc": "2026-10-30T03:52:57.0954177Z"
+        }
+      ],
+      "PageBounds": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 988,
+          "Y": 389
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 988,
+        "Y": 389,
+        "Width": 64,
+        "Height": 96,
+        "Left": 988,
+        "Top": 389,
+        "Right": 1052,
+        "Bottom": 485,
+        "IsEmpty": false
+      },
+      "Command": "layout-inner-drag-right10",
+      "ActualZoomValue": "100%",
+      "DriverElapsedMs": 1891,
+      "LeftGap": 0,
+      "InspectUtc": "2026-10-30T03:52:58.4043361Z",
+      "DispatchUtc": "2026-10-30T03:52:57.1958371Z",
+      "FreshReadOnlyInspect": "07-inspect"
+    }
+  ],
+  "PublicSamples": [
+    {
+      "GraphSha256": "6644B36CD3F58E149F4C9347D55CB7D9B1A48B06C8950EE3FA62E2A2668449BC",
+      "ObservedUtc": "2026-10-30T06:52:46.7219956+03:00",
+      "ActivePage": "de559ecb-4bad-4bf3-a03e-308900bac445",
+      "Sample": 1,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "c933bb9a-f40a-44ba-83ce-8753b11c1e6b"
+      },
+      "EffectsZero": true,
+      "Revision": 1,
+      "FrameMatches": true,
+      "SourceIndex": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-centered-validation30-ced6acc55b434a8197c862fe133d9b03\\view\\observe-layout-1.json",
+      "BothRowsIncluded": true,
+      "RenderedRevision": 1
+    },
+    {
+      "GraphSha256": "6644B36CD3F58E149F4C9347D55CB7D9B1A48B06C8950EE3FA62E2A2668449BC",
+      "ObservedUtc": "2026-10-30T06:52:51.0706265+03:00",
+      "ActivePage": "de559ecb-4bad-4bf3-a03e-308900bac445",
+      "Sample": 2,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "c933bb9a-f40a-44ba-83ce-8753b11c1e6b"
+      },
+      "EffectsZero": true,
+      "Revision": 1,
+      "FrameMatches": true,
+      "SourceIndex": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-centered-validation30-ced6acc55b434a8197c862fe133d9b03\\view\\observe-layout-2.json",
+      "BothRowsIncluded": true,
+      "RenderedRevision": 1
+    },
+    {
+      "GraphSha256": "6644B36CD3F58E149F4C9347D55CB7D9B1A48B06C8950EE3FA62E2A2668449BC",
+      "ObservedUtc": "2026-10-30T06:52:55.1229018+03:00",
+      "ActivePage": "de559ecb-4bad-4bf3-a03e-308900bac445",
+      "Sample": 3,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "c933bb9a-f40a-44ba-83ce-8753b11c1e6b"
+      },
+      "EffectsZero": true,
+      "Revision": 1,
+      "FrameMatches": true,
+      "SourceIndex": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-centered-validation30-ced6acc55b434a8197c862fe133d9b03\\view\\observe-layout-3.json",
+      "BothRowsIncluded": true,
+      "RenderedRevision": 1
+    },
+    {
+      "GraphSha256": "6644B36CD3F58E149F4C9347D55CB7D9B1A48B06C8950EE3FA62E2A2668449BC",
+      "ObservedUtc": "2026-10-30T06:52:59.205538+03:00",
+      "ActivePage": "de559ecb-4bad-4bf3-a03e-308900bac445",
+      "Sample": 4,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "c933bb9a-f40a-44ba-83ce-8753b11c1e6b"
+      },
+      "EffectsZero": true,
+      "Revision": 1,
+      "FrameMatches": true,
+      "SourceIndex": 0,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-centered-validation30-ced6acc55b434a8197c862fe133d9b03\\view\\observe-layout-4.json",
+      "BothRowsIncluded": true,
+      "RenderedRevision": 1
+    }
+  ],
+  "NoSourceGuiBuildGitActionsByAnalyst": true,
+  "ActualGraphSha256": "6644B36CD3F58E149F4C9347D55CB7D9B1A48B06C8950EE3FA62E2A2668449BC",
+  "InitialMode": "ActualUIA Вся страница; page255x383 centered49/49 inviewport353x383",
+  "GraphSampleCountIncludingBeforeClose": 5,
+  "InitialActualUIA": {
+    "Page": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 1037,
+        "Y": 389
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 255,
+        "Height": 383
+      },
+      "X": 1037,
+      "Y": 389,
+      "Width": 255,
+      "Height": 383,
+      "Left": 1037,
+      "Top": 389,
+      "Right": 1292,
+      "Bottom": 772,
+      "IsEmpty": false
+    },
+    "HorizontalCenterDelta": 0.0,
+    "Viewport": {
+      "Location": {
+        "IsEmpty": false,
+        "X": 988,
+        "Y": 389
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 353,
+        "Height": 383
+      },
+      "X": 988,
+      "Y": 389,
+      "Width": 353,
+      "Height": 383,
+      "Left": 988,
+      "Top": 389,
+      "Right": 1341,
+      "Bottom": 772,
+      "IsEmpty": false
+    },
+    "Value": "Вся страница"
+  },
+  "GraphDigestMeaning": "SHA256 of the public LocalFixture.ActualGraphFacts consistently serialized across four live samples and before-close; independent of workflow status text."
+}
