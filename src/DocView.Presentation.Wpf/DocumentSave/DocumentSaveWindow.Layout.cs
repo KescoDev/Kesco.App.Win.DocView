@@ -19,7 +19,7 @@ internal sealed partial class DocumentSaveWindow
     private void BuildRequisites(StackPanel left)
     {
         // These are client-DIP constraints from the actual default-font form, not window-chrome offsets.
-        var fields = new Grid { Margin = new Thickness(3, 2, 1, 0) };
+        var fields = new Grid { Margin = new Thickness(3, 2, 1, 0), VerticalAlignment = VerticalAlignment.Top };
         fields.ColumnDefinitions.Add(new() { Width = new GridLength(70) });
         fields.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
         foreach (var height in new double[] { 34, 11, 18, 1, 20, 7, 20, 5, 18, 4, 22 })
