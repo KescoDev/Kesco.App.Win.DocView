@@ -6786,8 +6786,38 @@
       "Status": "PASS_SCOPED_ONE_FUNCTIONAL_UIA_SCROLL",
       "Artifact": "completion-evidence/Search-functional-uia-hscroll-current/summary.json",
       "Residual": "One fixed UIA Set100/-1: offset0→48, thumbX19→60, viewport/extent/query/vertical/effects unchanged, natural0/job0. THUMB_DRAG_NOT_RUN; full visual/DPI matrix OPEN."
+    },
+    {
+      "CaseId": "search-minimum-empty-normal-arrows-current",
+      "SourceCommit": "82bab018",
+      "Status": "NORMAL_ARROWS_THUMB_STRICT_MATCH_PAGE_TRACK_41_STRICT_OPEN",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-normal-arrows-current/report/report.html",
+      "Strict": "completion-evidence/Search-Minimum-Empty-normal-arrows-current/strict-parts-and-lifecycle.json",
+      "Residual": "Scrollbar unchanged-policy0; strict arrows/thumb0, page-track41 top-line pixels remain. Whole4578. No noise/full visual/hover/pressed/disabled/HC/150 acceptance."
+    },
+    {
+      "CaseId": "f01-vertical-ordinary-current",
+      "SourceCommit": "a99698f9",
+      "Status": "PASS_SCOPED_MANUAL100_AND_INNER_SPLITTER_RETURN",
+      "Artifact": "completion-evidence/F01-vertical-ordinary-current.json",
+      "Residual": "Actualviewport354×379 and4pxsplitter; manual100/frame64×96, width354→364→354/allcoordsrestored, samegraph/source/effects0/natural0job0. Low/page1000/history/hide-show/overflow/longstatus remain separate."
+    },
+    {
+      "CaseId": "f01-vertical-loaded-history-current",
+      "SourceCommit": "a99698f9",
+      "Status": "PASS_SCOPED_PAGE1000_POSITIVE_VIEWPORT_AND_RESIZE_HISTORY",
+      "Artifact": "completion-evidence/F01-vertical-loaded-history-current.json",
+      "Residual": "All14fixedactualresizephases/positivevalidviewport/currentnativeframe/unchangedgraphs+source/effects0/natural0job0 verified. Hide/show,overflow,keyboard,longstatus,Empty/Unavailable remain separate."
+    },
+    {
+      "CaseId": "search-minimum-empty-normal-page-current",
+      "SourceCommit": "c26b2a74",
+      "Status": "PASS_SCOPED_NORMAL_SCROLLBAR_STRICT_RGB_RGBA_MATCH",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-normal-page-current/report/report.html",
+      "Strict": "completion-evidence/Search-Minimum-Empty-normal-page-current/strict-parts-and-lifecycle.json",
+      "Residual": "Entire508×17 normalbar strict0; actual41pixel change onlyPageRight. Wholeclient4578policy differences remain. No full/hover/pressed/disabled/HC/150 acceptance."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",
-  "CurrentProductSourceCommit": "a99698f9"
+  "CurrentProductSourceCommit": "c26b2a74"
 }

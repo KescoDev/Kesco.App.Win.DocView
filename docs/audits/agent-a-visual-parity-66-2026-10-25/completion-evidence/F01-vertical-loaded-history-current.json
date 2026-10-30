@@ -1,0 +1,765 @@
+{
+  "LongStatusPointerEmptyUnavailable": "NOT_COVERED",
+  "Status": "SCOPED_F01_LOADED1000_POSITIVE_VIEWPORT_ACTUAL_RESIZES_AND_HISTORY_INDEPENDENTLY_VERIFIED",
+  "SchemaVersion": 1,
+  "NoC01C03OrFullParityAcceptance": true,
+  "ActualPhases": [
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width464-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        464,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        464,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width464"
+    },
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width465-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        465,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        465,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width465"
+    },
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width466-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        466,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        466,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width466"
+    },
+    {
+      "ActualViewport": [
+        17,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width480-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        480,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        480,
+        300.0
+      ],
+      "PageControl": [
+        34,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width480"
+    },
+    {
+      "ActualViewport": [
+        29,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width492-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        492,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        492,
+        300.0
+      ],
+      "PageControl": [
+        46,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width492"
+    },
+    {
+      "ActualViewport": [
+        17,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width480-return-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        480,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        480,
+        300.0
+      ],
+      "PageControl": [
+        34,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width480-return"
+    },
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width466-return-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        466,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        466,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width466-return"
+    },
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width465-return-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        465,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        465,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width465-return"
+    },
+    {
+      "ActualViewport": [
+        8,
+        72
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width464-return-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        464,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        464,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        89
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width464-return"
+    },
+    {
+      "ActualViewport": [
+        76,
+        118
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width522-height329-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        522,
+        329
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        522,
+        329
+      ],
+      "PageControl": [
+        76,
+        118
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width522-height329"
+    },
+    {
+      "ActualViewport": [
+        76,
+        134
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width522-height345-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        522,
+        345
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        522,
+        345
+      ],
+      "PageControl": [
+        76,
+        134
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width522-height345"
+    },
+    {
+      "ActualViewport": [
+        76,
+        118
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-width522-height329-after345-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        522,
+        329
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        522,
+        329
+      ],
+      "PageControl": [
+        76,
+        118
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "width522-height329-after345"
+    },
+    {
+      "ActualViewport": [
+        1490,
+        854
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-wide-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        1936,
+        1048
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": "Maximized via existing fixed protocol; nativeIsZoomed gate recorded by reviewed workflow, not independently stored here",
+      "PageControl": [
+        1490,
+        854
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "wide"
+    },
+    {
+      "ActualViewport": [
+        8,
+        56
+      ],
+      "LayoutValid": true,
+      "Receipt": "view\\resize-minimum-stable.json",
+      "GraphRevision": 1,
+      "ActualWindow": [
+        300,
+        300
+      ],
+      "DeclaredWindowMinimum": [
+        300,
+        300
+      ],
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "240a47ab-f593-4a82-8c5c-2ef2ef1d3ee6"
+      },
+      "ExpectedNormalWindow": [
+        300.0,
+        300.0
+      ],
+      "PageControl": [
+        25,
+        73
+      ],
+      "GraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+      "EffectsZero": true,
+      "ManualPage": [
+        64,
+        96
+      ],
+      "FrameRevision": 1,
+      "FramePage": "22656694-0ff2-4461-82f9-5fcc2d92b992",
+      "Phase": "minimum"
+    }
+  ],
+  "ActualGeneratedSource": {
+    "OriginalThreeFrameSha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-loaded30-61902b5f80db4fb0a97ec4a58a050064\\view\\local-output-fixture\\input\\DOCVIEW-TEST-v1-A66-1000.tif",
+    "Bytes": 1284008,
+    "Sha256": "72F23CAC630DA7F61D089A40767F05878FA67CAB4C4C56F2587D6BF2F02AC855",
+    "CountMeaning": "Actual native admitted graph1000 plus fixture independentWIC generated1000 metadata; no new reviewer decode",
+    "Pages": 1000
+  },
+  "History": {
+    "DirectSha256": "556E673568692DA5DF547BDF61B5358A331A918EAA875CDDA9543211A31CE6DB",
+    "MeasuredEqual": true,
+    "ReturnSha256": "556E673568692DA5DF547BDF61B5358A331A918EAA875CDDA9543211A31CE6DB",
+    "NoOldHeightConstants": true
+  },
+  "HideShowOverflow": "NOT_RUN_DEFERRED_SEPARATE_CASE",
+  "RuntimePins": {
+    "CoreDll": "2ED600EE10544CA89F7C003E170064D2D489C82200B4E67BBA3FEC188E5AEED6",
+    "FixtureExe": "ACAB579587E68BFD3ECFF9F26E9AD2AC100B3DA567AD4F99751D05E6817CB9E2",
+    "FixtureDll": "113DC5C4713A6418D35A6B3FA21823FEC6B62A47E9090661FBC9C4CBF77AB354",
+    "WpfDll": "37986F81A96781ADE955E4D4BCC9D635397D3147880FCF0B14CC24B7CBE9DC68",
+    "DriverExe": "8AC3DDF11631310EF65A7F640C27E27C1E7C6A56C88836C27C32CAAB59923695",
+    "DriverDll": "BACB3E58A7B583790D30A3B2A7335D14063439B75597A730626192C5B5ED68E5"
+  },
+  "GraphFactsUnchanged": true,
+  "PublicGraphSha256": "41D4B19357CF01A0F52E5BA19BB28ADCF1D2ED4E5FC583C59F1A28A5A8B0964B",
+  "NoGuiBuildGitProductProtectedActionsByReviewer": true,
+  "GraphSampleCountIncludingBeforeClose": 15,
+  "ActualManual100": {
+    "DriverElapsedMs": 2103,
+    "Value": "100%",
+    "Packets": [
+      {
+        "Action": "layout-zoom-select-all",
+        "RequestedEvents": 4,
+        "AcceptedEvents": 4,
+        "LastWin32Error": 0,
+        "Utc": "2026-10-30T05:45:33.8559163Z"
+      },
+      {
+        "Action": "layout-fixed-zoom100",
+        "RequestedEvents": 8,
+        "AcceptedEvents": 8,
+        "LastWin32Error": 0,
+        "Utc": "2026-10-30T05:45:34.1416418Z"
+      },
+      {
+        "Action": "layout-zoom-single-enter",
+        "RequestedEvents": 2,
+        "AcceptedEvents": 2,
+        "LastWin32Error": 0,
+        "Utc": "2026-10-30T05:45:34.4146553Z"
+      }
+    ]
+  },
+  "Cleanup": {
+    "ActiveJob": 0,
+    "OwnerReleaseCalls": 1,
+    "ElapsedMs": 14531,
+    "ObserverDpiRestored": true,
+    "RootExit": 0,
+    "TimedOut": false,
+    "Forced": false,
+    "NaturalDrain": true,
+    "TerminatedByJob": 0,
+    "EffectsZero": true,
+    "FixedRootDeadlineSeconds": 180,
+    "OwnersDisposed": true
+  },
+  "RawPins": [
+    {
+      "RelativePath": "request.json",
+      "Bytes": 706,
+      "Sha256": "A2D3EF722FF7E05F6BA460ACC001C71750E9DF647380776A35B016B44CD3F02D"
+    },
+    {
+      "RelativePath": "supervisor\\owner.json",
+      "Bytes": 1591,
+      "Sha256": "9FDD19F3303FCBBF830CA18FAE830164F6B867DFD2C98364A701A85E545CA4E1"
+    },
+    {
+      "RelativePath": "supervisor\\result.json",
+      "Bytes": 5175,
+      "Sha256": "050BB70C48DF91BD6252E8F65D099FC30E123A4C86A6DAF57D2003207DD96BCA"
+    },
+    {
+      "RelativePath": "workflow-result.json",
+      "Bytes": 1704779,
+      "Sha256": "820DA162590EE64A0D1C0DFC007E7D83C641095DBDCE7E43920D7D8F10B32317"
+    },
+    {
+      "RelativePath": "f01-loaded-validation.json",
+      "Bytes": 31303,
+      "Sha256": "FEAD1DF484B3465FB8FBCF63F80CE049F32577A23E705EAD5AE19A51E89C15DE"
+    },
+    {
+      "RelativePath": "view\\ready.json",
+      "Bytes": 1734954,
+      "Sha256": "50571BD65D8A57265E7F95736FB6E6B67D0B510310B8CC33DA97CEFF665E0FA7"
+    },
+    {
+      "RelativePath": "view\\before-close-observation.json",
+      "Bytes": 948738,
+      "Sha256": "EE5D0A160A995744110DAE24C1CBF797EC9E746C4D6B92F5BA17033B1E028A15"
+    },
+    {
+      "RelativePath": "view\\closed.json",
+      "Bytes": 1837367,
+      "Sha256": "3E6CEC121D2DD6BE09E24DC0700267BE5998DB56B4D3B33C02B6CB34913F3BEB"
+    },
+    {
+      "RelativePath": "01-inspect\\after.json",
+      "Bytes": 112409,
+      "Sha256": "7F347CA5B3A6CE58E1B4807E7063156AE51CCEE5A2C3000421EEB61F214176C7"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\result.json",
+      "Bytes": 4806,
+      "Sha256": "ED724AA7FC196359D78FA3582D0E4F6CA46517AB96739398A8E72C758803283A"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\after-dispatch.json",
+      "Bytes": 475,
+      "Sha256": "0247575D01FE396E64361693271D7B21AA10CC23FC425A89F3001F528EB4EF3D"
+    },
+    {
+      "RelativePath": "02-layout-zoom100\\driver-supervisor.json",
+      "Bytes": 393,
+      "Sha256": "74D6894E1ED385F9A64372FA027332B34BE4F3985FBBECD4E754F669CCE1647B"
+    },
+    {
+      "RelativePath": "03-inspect\\after.json",
+      "Bytes": 104734,
+      "Sha256": "61758CFB41475890FE417E2A408DA50E45BE21CCDECEA197F687EC2DD8249B9D"
+    },
+    {
+      "RelativePath": "observer-thread-dpi-restored.json",
+      "Bytes": 331,
+      "Sha256": "CD2AC2B4D4042E4F308AE89BC01C54DCD98DA5E1EB63074E1552832DC8F9FE17"
+    },
+    {
+      "RelativePath": "view\\resize-width464-stable.json",
+      "Bytes": 1050937,
+      "Sha256": "82643ADD9B287FADBEB5BD518681DBE231CFBFD9B3F3304B3DF3EF8EFE65AD18"
+    },
+    {
+      "RelativePath": "view\\resize-width465-stable.json",
+      "Bytes": 1050938,
+      "Sha256": "C203ABA8A4B713F2DF5762F78B01BB36D8DB24CEC57ACE821A9FB525EFB55634"
+    },
+    {
+      "RelativePath": "view\\resize-width466-stable.json",
+      "Bytes": 1050938,
+      "Sha256": "F65490B8DE248998281C281581241DA4D5A474A690448D565DC0F42ED8F56807"
+    },
+    {
+      "RelativePath": "view\\resize-width480-stable.json",
+      "Bytes": 1052251,
+      "Sha256": "1D2162C8865DD1D97CA53A22B629F8AD0F920B4E7E00EA517CC93D7764235631"
+    },
+    {
+      "RelativePath": "view\\resize-width492-stable.json",
+      "Bytes": 1052264,
+      "Sha256": "127BCC5904984205BA7C2D6D5135609BFC010D963904222EFD071FBF00FAD11D"
+    },
+    {
+      "RelativePath": "view\\resize-width480-return-stable.json",
+      "Bytes": 1052258,
+      "Sha256": "F14645D88A3E7C61D8130C590AC4F7D12B1C70052C091D95F11A910F284EB832"
+    },
+    {
+      "RelativePath": "view\\resize-width466-return-stable.json",
+      "Bytes": 1050945,
+      "Sha256": "9C61DD1DEEC0A35F5474C6698DCEE95582B7AF1CFD108EA8E67150339CCA3E75"
+    },
+    {
+      "RelativePath": "view\\resize-width465-return-stable.json",
+      "Bytes": 1050945,
+      "Sha256": "3F23B5E6FDF0CAE9801B0A1E8115774C7F8307C8115D31A8E8DEBB1AAA0A2325"
+    },
+    {
+      "RelativePath": "view\\resize-width464-return-stable.json",
+      "Bytes": 1050945,
+      "Sha256": "EEFCC96C812DF35365619F4DE2D5922FFDE13FDCB07C83F605FF4A9C5F5CA860"
+    },
+    {
+      "RelativePath": "view\\resize-width522-height329-stable.json",
+      "Bytes": 1052288,
+      "Sha256": "5A1FB4FE9D105054E669CF0BA516970795C8C40A4461428633948ED866157BA0"
+    },
+    {
+      "RelativePath": "view\\resize-width522-height345-stable.json",
+      "Bytes": 1052288,
+      "Sha256": "1BF7C81F551DD37029360F6FD9438F78111273ACABC4E2C77F82CD87617E731F"
+    },
+    {
+      "RelativePath": "view\\resize-width522-height329-after345-stable.json",
+      "Bytes": 1052297,
+      "Sha256": "BC6A0742583920240898A07E7862406A185610BDF2EEFCE629CBBF57DD2E4AAF"
+    },
+    {
+      "RelativePath": "view\\resize-wide-stable.json",
+      "Bytes": 1107547,
+      "Sha256": "0B1A7B00EDB99CF1C1F01163DAABFD5FF4185354D9DEFA33D43E434BDAEE7595"
+    },
+    {
+      "RelativePath": "view\\resize-minimum-stable.json",
+      "Bytes": 1107413,
+      "Sha256": "B6C3E8AE8E23A9E03B7C148347D3A418E67C8F36ED3EDCDA94D92FAF47B932A2"
+    },
+    {
+      "Bytes": 453,
+      "RelativePath": "physical100-before.json",
+      "Sha256": "0D57C6899D7C29AD5E5FF12EC52438582084CFB5EC0D6DF7A22CA4C47DBB450E"
+    },
+    {
+      "Bytes": 372,
+      "RelativePath": "physical100-after.json",
+      "Sha256": "89D8A1A5CAE3367B9BC7B17480BD9F76EEBE1239E00AEBBCEAA2101DA422E1E9"
+    }
+  ],
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-loaded30-61902b5f80db4fb0a97ec4a58a050064",
+  "OriginalSourceAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+  "PhysicalScaleProof": {
+    "ExactReadyPidHwnd": true,
+    "SameMonitor": 65537,
+    "After": 100,
+    "Before": 100
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "NativeThreadId": 4500,
+  "OriginalThreadId": 4500,
+  "RestoreCookie": 2147508241,
+  "BeforeRestoreContext": 34,
+  "RestoreReturnedContext": 34,
+  "RestoredContext": 24593,
+  "RestoredAwareness": 1,
+  "OriginalAwareness": 1,
+  "LastErrorDiagnostic": 0,
+  "RestoredExactCookie": true,
+  "AfterOwnedCleanup": true
+}

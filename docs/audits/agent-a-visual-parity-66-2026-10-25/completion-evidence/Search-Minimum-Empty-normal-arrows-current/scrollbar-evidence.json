@@ -1,0 +1,207 @@
+{
+  "BarBandReferenceUia": {
+    "x": 2,
+    "y": 257,
+    "w": 508,
+    "h": 17
+  },
+  "BarBandChangedPixels": 0,
+  "ConditionsAboveBarInteriorChangedPixels": 186,
+  "NativeColumnAndViewport": {
+    "Status": "READONLY_FIRST_NATIVE_LIST_COLUMN_QUERY",
+    "RootBefore": {
+      "Hwnd": 28901940,
+      "Pid": 9208,
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "Left": 672,
+      "Top": 273,
+      "Width": 528,
+      "Height": 456,
+      "ClientWidth": 512,
+      "ClientHeight": 417,
+      "Dpi": 96,
+      "StyleHex": "16CC0000",
+      "ExStyleHex": "00050100"
+    },
+    "RootAfter": {
+      "Hwnd": 28901940,
+      "Pid": 9208,
+      "ClassName": "WindowsForms10.Window.8.app.0.1a0e24_r7_ad1",
+      "Left": 672,
+      "Top": 273,
+      "Width": 528,
+      "Height": 456,
+      "ClientWidth": 512,
+      "ClientHeight": 417,
+      "Dpi": 96,
+      "StyleHex": "16CC0000",
+      "ExStyleHex": "00050100"
+    },
+    "ListBefore": {
+      "Hwnd": 1311290,
+      "Pid": 9208,
+      "ClassName": "WindowsForms10.SysListView32.app.0.1a0e24_r7_ad1",
+      "Left": 680,
+      "Top": 348,
+      "Width": 512,
+      "Height": 232,
+      "ClientWidth": 508,
+      "ClientHeight": 211,
+      "Dpi": 96,
+      "StyleHex": "56114141",
+      "ExStyleHex": "00000200"
+    },
+    "ListAfter": {
+      "Hwnd": 1311290,
+      "Pid": 9208,
+      "ClassName": "WindowsForms10.SysListView32.app.0.1a0e24_r7_ad1",
+      "Left": 680,
+      "Top": 348,
+      "Width": 512,
+      "Height": 232,
+      "ClientWidth": 508,
+      "ClientHeight": 211,
+      "Dpi": 96,
+      "StyleHex": "56114141",
+      "ExStyleHex": "00000200"
+    },
+    "NativeBoundsDpiPidStylesUnchanged": true,
+    "ColumnMessage": "LVM_GETCOLUMNWIDTH",
+    "ColumnIndex": 0,
+    "LParam": 0,
+    "TimeoutMs": 500,
+    "SendSucceeded": true,
+    "MessageResult": 556,
+    "ColumnWidthObserved": true,
+    "ColumnLastErrorDiagnostic": 0,
+    "ScrollInfoSucceeded": true,
+    "ScrollInfoLastErrorDiagnostic": 0,
+    "ScrollBar": "SB_HORZ",
+    "Minimum": 0,
+    "Maximum": 555,
+    "Page": 508,
+    "Position": 0,
+    "TrackPosition": 0,
+    "NoCrossProcessPointerArgument": true,
+    "NoNativeSettersOrScrollMessages": true
+  },
+  "ActualWpfRow": {
+    "Index": 23,
+    "Parent": 22,
+    "Depth": 2,
+    "AutomationId": "",
+    "Name": "ConditionRow { Name = КодДокумента, Caption = код документа, Selected = False, Editable = True, AutomationId = Found.Option.КодДокумента }",
+    "ClassName": "ListBoxItem",
+    "ControlType": "ListItem",
+    "Enabled": "True",
+    "Offscreen": "False",
+    "BoundsPx": {
+      "X": 2,
+      "Y": 46,
+      "Width": 556,
+      "Height": 17
+    }
+  },
+  "ActualWpfCheckbox": {
+    "Index": 24,
+    "Parent": 23,
+    "Depth": 3,
+    "AutomationId": "Found.Option.КодДокумента",
+    "Name": "код документа",
+    "ClassName": "CheckBox",
+    "ControlType": "CheckBox",
+    "Enabled": "True",
+    "Offscreen": "False",
+    "BoundsPx": {
+      "X": 6,
+      "Y": 46,
+      "Width": 552,
+      "Height": 17
+    }
+  },
+  "ActualWpfScrollViewerViewportExtent": "NOT_RECORDED_IN_EXISTING_POST_RESIZE_EVIDENCE; initial ready geometry is ordinary/stale for this purpose",
+  "WpfControlViewScrollbar": "NOT_EXPOSED_IN_THIS_PASSPORT; actual native PNG visibly contains a real scrollbar",
+  "RepresentativeThumbColumnX200": {
+    "reference": [
+      {
+        "from": 257,
+        "to": 257,
+        "color": "255,255,255,255"
+      },
+      {
+        "from": 258,
+        "to": 264,
+        "color": "240,240,240,255"
+      },
+      {
+        "from": 265,
+        "to": 266,
+        "color": "133,133,133,255"
+      },
+      {
+        "from": 267,
+        "to": 273,
+        "color": "240,240,240,255"
+      }
+    ],
+    "actual": [
+      {
+        "from": 257,
+        "to": 257,
+        "color": "255,255,255,255"
+      },
+      {
+        "from": 258,
+        "to": 264,
+        "color": "240,240,240,255"
+      },
+      {
+        "from": 265,
+        "to": 266,
+        "color": "133,133,133,255"
+      },
+      {
+        "from": 267,
+        "to": 273,
+        "color": "240,240,240,255"
+      }
+    ]
+  },
+  "ReferenceScrollbar": [
+    {
+      "Index": 5,
+      "Parent": 4,
+      "Depth": 2,
+      "AutomationId": "NonClientHorizontalScrollBar",
+      "Name": "По горизонтали",
+      "ClassName": "<unsupported>",
+      "ControlType": "ScrollBar",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 2,
+        "Y": 257,
+        "Width": 508,
+        "Height": 17
+      }
+    },
+    {
+      "Index": 7,
+      "Parent": 5,
+      "Depth": 3,
+      "AutomationId": "ScrollbarThumb",
+      "Name": "Положение",
+      "ClassName": "<unsupported>",
+      "ControlType": "Thumb",
+      "Enabled": "True",
+      "Offscreen": "False",
+      "BoundsPx": {
+        "X": 19,
+        "Y": 257,
+        "Width": 433,
+        "Height": 17
+      }
+    }
+  ],
+  "Claim": "Retained row width and visible affordance established; painted track/thumb style measured below; no overall visual acceptance; exact WPF public viewport/extent not claimed; no masks/resampling"
+}

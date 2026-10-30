@@ -1,0 +1,43 @@
+{
+  "LegacyVsCurrent": {
+    "FullClientPolicyPixels": 4578,
+    "ConditionsPolicyPixels": 186,
+    "ScrollbarBandPolicyPixels": 0,
+    "Parts": [
+      {
+        "name": "left",
+        "changed": 0
+      },
+      {
+        "name": "thumb",
+        "changed": 0
+      },
+      {
+        "name": "page",
+        "changed": 0
+      },
+      {
+        "name": "right",
+        "changed": 0
+      }
+    ],
+    "ThumbStrictNormalCandidate": {
+      "state": 1,
+      "policyChanged": 0,
+      "strictRgbChanged": 0,
+      "strictRgbaChanged": 0
+    }
+  },
+  "PreviousVsCurrent": {
+    "PreviousRaw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-observer100-threadscope30-3ab357670fff4be790a103b4b478b74a\\capture\\client.png",
+    "CurrentRaw": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-search-minimum-empty-arrowcapture100-threadscope30-6496069a7ef643f48bdbcf7a45305867\\capture\\client.png",
+    "PolicyChanged": 8,
+    "StrictRgbaChanged": 80,
+    "StrictChangedOutsideThumbRectangle": 80,
+    "PreviousRawSha256": "5bcb8ddfe2cefd240421d691a2ea960d50e261c08a3b4dd59aeb8c9ed0ccc5c7",
+    "CurrentRawSha256": "e75b17cf5b2c0e2030ffa59fb151fbbc089400528bea602e769f620bacf2e239"
+  },
+  "RawReportActualCopySha256": "e75b17cf5b2c0e2030ffa59fb151fbbc089400528bea602e769f620bacf2e239",
+  "NoRepackingOrMasks": true,
+  "FullVisualOrBehaviorPass": false
+}

@@ -1,0 +1,119 @@
+{
+  "scope": "Normal minimumEmpty physical100 actual capture only; no full visual/hover/drag acceptance",
+  "legacyVsCurrent": [
+    {
+      "name": "left",
+      "rect": {
+        "x": 2,
+        "y": 257,
+        "w": 17,
+        "h": 17
+      },
+      "strictRgb": 0,
+      "strictRgba": 0
+    },
+    {
+      "name": "thumb",
+      "rect": {
+        "x": 19,
+        "y": 257,
+        "w": 433,
+        "h": 17
+      },
+      "strictRgb": 0,
+      "strictRgba": 0
+    },
+    {
+      "name": "page",
+      "rect": {
+        "x": 452,
+        "y": 257,
+        "w": 41,
+        "h": 17
+      },
+      "strictRgb": 41,
+      "strictRgba": 41
+    },
+    {
+      "name": "right",
+      "rect": {
+        "x": 493,
+        "y": 257,
+        "w": 17,
+        "h": 17
+      },
+      "strictRgb": 0,
+      "strictRgba": 0
+    },
+    {
+      "name": "wholeBand",
+      "rect": {
+        "x": 2,
+        "y": 257,
+        "w": 508,
+        "h": 17
+      },
+      "strictRgb": 41,
+      "strictRgba": 41
+    }
+  ],
+  "previous3abVsCurrent": {
+    "strictRgbaChanged": 80,
+    "strictChangedOutsideArrowRectangles": 0
+  },
+  "rawLifecyclePins": [
+    {
+      "file": "workflow-result.json",
+      "sha256": "95e9808db2ae8e95bbc02bb2ef9a1c167779374d465451aee508c80da97522fa",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/closed.json",
+      "sha256": "d8f8d94bf2a8f8ea3ea0e05ffb39022b4eebb5a71b6110200401b3b12f6487f9",
+      "rawUnchanged": true
+    },
+    {
+      "file": "supervisor/result.json",
+      "sha256": "446291bbadcacab05ed2a078be9c018e8b4738331e085502f2eafc38272b3a97",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-before.json",
+      "sha256": "ccd759b29596ab5af41a50bf321ec4eb880e6a7d62e31decaf31de9f0803becf",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-after.json",
+      "sha256": "7bc2b19cbf42b547a31ad55cd38929902d6fd237e4c6a671531758c48cdd8164",
+      "rawUnchanged": true
+    },
+    {
+      "file": "physical100-proof.json",
+      "sha256": "426724526eb6c73aaa05ca8de46edbf9a7179e9518cf6a391cdea4edcb31f136",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-before.json",
+      "sha256": "37ec8aa01e6cd86cc0942540d73dc3478b0c37b72097ed24e9772a78025a96a9",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-entered.json",
+      "sha256": "471042b370a3a2f4238b29c203e5835a27375a74ddb2457129a8c2b83a8247d5",
+      "rawUnchanged": true
+    },
+    {
+      "file": "observer-thread-dpi-restored.json",
+      "sha256": "4f8ed4c5435518d84531d1a8afdafd6be66dc30fd171888852ea97d87a50b4fa",
+      "rawUnchanged": true
+    },
+    {
+      "file": "view/observe-search-layout-1.json",
+      "sha256": "db741e01e7c4f970576c7be07d608d16773f6a25fc8ce8777bac105213cf2629",
+      "rawUnchanged": true
+    }
+  ],
+  "currentRawPngSha256": "e75b17cf5b2c0e2030ffa59fb151fbbc089400528bea602e769f620bacf2e239",
+  "reportActualPngSha256": "e75b17cf5b2c0e2030ffa59fb151fbbc089400528bea602e769f620bacf2e239",
+  "noRepackingResamplingMasks": true
+}

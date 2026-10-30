@@ -1,0 +1,680 @@
+{
+  "NoGuiBuildGitProductActionsByAnalyst": true,
+  "PublicGraphFactsSha256": "CF82E984EA88D3F961B44FB891C955DBAAFC26B360DFFA9E8D4CDEB0477AC71C",
+  "HideShowOverflowLongStatus": "NOT_COVERED_BY_THIS_CASE",
+  "Cleanup": {
+    "OwnerReleaseCalls": 1,
+    "ElapsedMs": 19155,
+    "EffectsZero": true,
+    "SourceAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+    "RootExit": 0,
+    "OwnersDisposed": true,
+    "Forced": false,
+    "TimedOut": false,
+    "TerminatedByJob": 0,
+    "ActiveJob": 0,
+    "DpiRestored": true,
+    "NaturalDrain": true
+  },
+  "GraphsUnchanged": true,
+  "ViewportWidthSequence": [
+    354,
+    354,
+    364,
+    354
+  ],
+  "ActualStages": [
+    {
+      "Inspect": "01-inspect",
+      "Viewport": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 987,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 354,
+          "Height": 379
+        },
+        "X": 987,
+        "Y": 395,
+        "Width": 354,
+        "Height": 379,
+        "Left": 987,
+        "Top": 395,
+        "Right": 1341,
+        "Bottom": 774,
+        "IsEmpty": false
+      },
+      "Page": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 1037,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 253,
+          "Height": 379
+        },
+        "X": 1037,
+        "Y": 395,
+        "Width": 253,
+        "Height": 379,
+        "Left": 1037,
+        "Top": 395,
+        "Right": 1290,
+        "Bottom": 774,
+        "IsEmpty": false
+      },
+      "Dispatch": null,
+      "Mode": "Вся страница",
+      "Splitter": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 983,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 4,
+          "Height": 379
+        },
+        "X": 983,
+        "Y": 395,
+        "Width": 4,
+        "Height": 379,
+        "Left": 983,
+        "Top": 395,
+        "Right": 987,
+        "Bottom": 774,
+        "IsEmpty": false
+      }
+    },
+    {
+      "Inspect": "03-inspect",
+      "Viewport": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 987,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 354,
+          "Height": 379
+        },
+        "X": 987,
+        "Y": 395,
+        "Width": 354,
+        "Height": 379,
+        "Left": 987,
+        "Top": 395,
+        "Right": 1341,
+        "Bottom": 774,
+        "IsEmpty": false
+      },
+      "Page": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 987,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 987,
+        "Y": 395,
+        "Width": 64,
+        "Height": 96,
+        "Left": 987,
+        "Top": 395,
+        "Right": 1051,
+        "Bottom": 491,
+        "IsEmpty": false
+      },
+      "Dispatch": {
+        "DeadlineSeconds": 10,
+        "Packets": [
+          {
+            "Action": "layout-zoom-select-all",
+            "RequestedEvents": 4,
+            "AcceptedEvents": 4,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:25:53.0575468Z"
+          },
+          {
+            "Action": "layout-fixed-zoom100",
+            "RequestedEvents": 8,
+            "AcceptedEvents": 8,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:25:53.3322061Z"
+          },
+          {
+            "Action": "layout-zoom-single-enter",
+            "RequestedEvents": 2,
+            "AcceptedEvents": 2,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:25:53.6156012Z"
+          }
+        ],
+        "Command": "layout-zoom100",
+        "ElapsedMs": 2100
+      },
+      "Mode": "100%",
+      "Splitter": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 983,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 4,
+          "Height": 379
+        },
+        "X": 983,
+        "Y": 395,
+        "Width": 4,
+        "Height": 379,
+        "Left": 983,
+        "Top": 395,
+        "Right": 987,
+        "Bottom": 774,
+        "IsEmpty": false
+      }
+    },
+    {
+      "Inspect": "05-inspect",
+      "Viewport": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 977,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 364,
+          "Height": 379
+        },
+        "X": 977,
+        "Y": 395,
+        "Width": 364,
+        "Height": 379,
+        "Left": 977,
+        "Top": 395,
+        "Right": 1341,
+        "Bottom": 774,
+        "IsEmpty": false
+      },
+      "Page": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 977,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 977,
+        "Y": 395,
+        "Width": 64,
+        "Height": 96,
+        "Left": 977,
+        "Top": 395,
+        "Right": 1041,
+        "Bottom": 491,
+        "IsEmpty": false
+      },
+      "Dispatch": {
+        "DeadlineSeconds": 10,
+        "Packets": [
+          {
+            "Action": "layout-inner-drag-position",
+            "RequestedEvents": 1,
+            "AcceptedEvents": 1,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:25:57.511566Z"
+          },
+          {
+            "Action": "layout-inner-drag-fixed10",
+            "RequestedEvents": 3,
+            "AcceptedEvents": 3,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:25:57.776421Z"
+          }
+        ],
+        "Command": "layout-inner-drag-left10",
+        "ElapsedMs": 1952
+      },
+      "Mode": "100%",
+      "Splitter": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 973,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 4,
+          "Height": 379
+        },
+        "X": 973,
+        "Y": 395,
+        "Width": 4,
+        "Height": 379,
+        "Left": 973,
+        "Top": 395,
+        "Right": 977,
+        "Bottom": 774,
+        "IsEmpty": false
+      }
+    },
+    {
+      "Inspect": "07-inspect",
+      "Viewport": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 987,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 354,
+          "Height": 379
+        },
+        "X": 987,
+        "Y": 395,
+        "Width": 354,
+        "Height": 379,
+        "Left": 987,
+        "Top": 395,
+        "Right": 1341,
+        "Bottom": 774,
+        "IsEmpty": false
+      },
+      "Page": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 987,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 64,
+          "Height": 96
+        },
+        "X": 987,
+        "Y": 395,
+        "Width": 64,
+        "Height": 96,
+        "Left": 987,
+        "Top": 395,
+        "Right": 1051,
+        "Bottom": 491,
+        "IsEmpty": false
+      },
+      "Dispatch": {
+        "DeadlineSeconds": 10,
+        "Packets": [
+          {
+            "Action": "layout-inner-drag-position",
+            "RequestedEvents": 1,
+            "AcceptedEvents": 1,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:26:01.5984383Z"
+          },
+          {
+            "Action": "layout-inner-drag-fixed10",
+            "RequestedEvents": 3,
+            "AcceptedEvents": 3,
+            "LastWin32Error": 0,
+            "Utc": "2026-10-30T05:26:01.8593946Z"
+          }
+        ],
+        "Command": "layout-inner-drag-right10",
+        "ElapsedMs": 1914
+      },
+      "Mode": "100%",
+      "Splitter": {
+        "Location": {
+          "IsEmpty": false,
+          "X": 983,
+          "Y": 395
+        },
+        "Size": {
+          "IsEmpty": false,
+          "Width": 4,
+          "Height": 379
+        },
+        "X": 983,
+        "Y": 395,
+        "Width": 4,
+        "Height": 379,
+        "Left": 983,
+        "Top": 395,
+        "Right": 987,
+        "Bottom": 774,
+        "IsEmpty": false
+      }
+    }
+  ],
+  "ManualExtent": [
+    64,
+    96
+  ],
+  "NoC01C03OrFullParityAcceptance": true,
+  "Status": "SCOPED_F01_NEW_VERTICAL_INPUT_MANUAL100_AND_4PX_INNER_DRAG_PAIR_INDEPENDENTLY_VERIFIED",
+  "NewViewportHeight": 379,
+  "RawPins": [
+    {
+      "Bytes": 268737,
+      "Sha256": "046B590A46DEFE7F4266E1735026962D438D1396C56601E5284AE9A782BBD0F9",
+      "RelativePath": "workflow-result.json"
+    },
+    {
+      "Bytes": 24537,
+      "Sha256": "A5E3367C868D1423DD1D3DBF731AB8D7647EF3027EC8152E50E9659B905937F7",
+      "RelativePath": "targeted-validation.json"
+    },
+    {
+      "Bytes": 709,
+      "Sha256": "27A76364B93DF649AAA59064D67C9295D8C58C86CE7A75B3CE99A78294C9D755",
+      "RelativePath": "request.json"
+    },
+    {
+      "Bytes": 7007,
+      "Sha256": "38C4761A7A3EA1E6F722D079895F4A50E6F86209CB2DA3A5DEC5823DB0D0FE6D",
+      "RelativePath": "supervisor\\result.json"
+    },
+    {
+      "Bytes": 299736,
+      "Sha256": "A8D9A6CADA74186927F6ADCF4EAF7F723FD0A2BC18E27ABD75D20EA0FF846E97",
+      "RelativePath": "view\\ready.json"
+    },
+    {
+      "Bytes": 145735,
+      "Sha256": "77C342DCDA9B62C1C6536F7779F761E1427EF47EBC93B743BBBC3A07D44F56CE",
+      "RelativePath": "view\\before-close-observation.json"
+    },
+    {
+      "Bytes": 283158,
+      "Sha256": "6675D90EFFAF61306B03E5D6884EADB03ACB58F9A86EBE4AE041D98B4F0BD565",
+      "RelativePath": "view\\closed.json"
+    },
+    {
+      "Bytes": 331,
+      "Sha256": "27B8EF9735436C5612AD76C5F1EBC41D5214CAB42D4EBC83A1743321D126A783",
+      "RelativePath": "observer-thread-dpi-restored.json"
+    },
+    {
+      "Bytes": 234524,
+      "Sha256": "BA885A534E5C9A60B4619E3ECEDCD7EA99155E9118310E0EDF510798EFF177D5",
+      "RelativePath": "view\\observe-layout-1.json"
+    },
+    {
+      "Bytes": 251192,
+      "Sha256": "7321F2F45D22E4B19BEAAA74F14C305C7934F9FDB5B6B4A955E42C6266C7FBA9",
+      "RelativePath": "view\\observe-layout-2.json"
+    },
+    {
+      "Bytes": 252666,
+      "Sha256": "C48DF55CD7CFA8B53A50F2303BE541DC2CF9D07B201BAE425DAD50F6A0A9ED91",
+      "RelativePath": "view\\observe-layout-3.json"
+    },
+    {
+      "Bytes": 254091,
+      "Sha256": "6D3EB3104EEBDA4372362DC314914278340FA145745ECEE3F580DE2AFF1B8F4E",
+      "RelativePath": "view\\observe-layout-4.json"
+    },
+    {
+      "Bytes": 112489,
+      "Sha256": "3FEF8A9C1219184163CB133302B702EDE163239F664C1F628DB2E44AE5492748",
+      "RelativePath": "01-inspect\\after.json"
+    },
+    {
+      "Bytes": 112339,
+      "Sha256": "AAE3F1C53A30155EBF32C914103C3F2E086CB5E6B265269B7DEB16BCD1C33D71",
+      "RelativePath": "03-inspect\\after.json"
+    },
+    {
+      "Bytes": 112268,
+      "Sha256": "F2360FBB0E9E1F3256A8C55BE9FA30CC8168ACC502C40128F32453A81940198A",
+      "RelativePath": "05-inspect\\after.json"
+    },
+    {
+      "Bytes": 112267,
+      "Sha256": "2C48822CF03E48B9C41710160227B8B6ACFB0C8F736D012BE2341243575AB820",
+      "RelativePath": "07-inspect\\after.json"
+    },
+    {
+      "Bytes": 4825,
+      "Sha256": "D340E7007CE48F4396CB4CE38B4926C42B1F872CCE395862A07D57640B9552D9",
+      "RelativePath": "02-layout-zoom100\\result.json"
+    },
+    {
+      "Bytes": 472,
+      "Sha256": "F8C81D3E2D98BCC736F0413861263D2C6D4A1722808F7D1025AFFF8D7D5CCBBE",
+      "RelativePath": "02-layout-zoom100\\after-dispatch.json"
+    },
+    {
+      "Bytes": 397,
+      "Sha256": "2D10E69C73B648D870333AAE0DCF56B2E6BE25A425C569A11178B1A2F3B1D2F2",
+      "RelativePath": "02-layout-zoom100\\driver-supervisor.json"
+    },
+    {
+      "Bytes": 3930,
+      "Sha256": "DA1DF244A1F25194B0F721A55A632514EDF7A7B65CD5FF238F64A39C7094497F",
+      "RelativePath": "04-layout-inner-drag-left10\\result.json"
+    },
+    {
+      "Bytes": 472,
+      "Sha256": "E65AB1DC31F59641A4C6617C93D659BBA88A241DEF763DDD5A772F421E299EB8",
+      "RelativePath": "04-layout-inner-drag-left10\\after-dispatch.json"
+    },
+    {
+      "Bytes": 407,
+      "Sha256": "E05DA346835EBDFF796E4C911C83B1892A8B88047EC40A7C44B202D4E22640D0",
+      "RelativePath": "04-layout-inner-drag-left10\\driver-supervisor.json"
+    },
+    {
+      "Bytes": 3930,
+      "Sha256": "01C0D6791A41E82F8EDC12F92BA6AC7B55034D1106FFAB62F0B0A9D5181E6992",
+      "RelativePath": "06-layout-inner-drag-right10\\result.json"
+    },
+    {
+      "Bytes": 473,
+      "Sha256": "1FCB3242C9C9CAE3EE00F287046D047ED0C00054C6AFC3F4F03CE3AB50B3D4E0",
+      "RelativePath": "06-layout-inner-drag-right10\\after-dispatch.json"
+    },
+    {
+      "Bytes": 407,
+      "Sha256": "9BF9EBA65C553B124CE625E1DF1E31B93227168844AD4098E0721794BEE98859",
+      "RelativePath": "06-layout-inner-drag-right10\\driver-supervisor.json"
+    }
+  ],
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477",
+  "GraphSamplesIncludingBeforeClose": 5,
+  "RuntimePins": {
+    "DriverExe": "6E4C41BE51E314C6F4476824D82F3CAB0FAB0F86FD8C0B921A2969BE4C497B7A",
+    "FixtureDll": "4C9F966C066D37825E710F01ACA7873FAFD5FB95F03E367BE540645D3D80DCF0",
+    "DriverDll": "AA68B483C6D01DE27477B7D78F61673B8D91CE7AC0AD9951C498D17FB94AED2E",
+    "CoreDll": "BAD66DFBB8D39F89A5A7E59303910019D9E0E173BBE40AD3547A7FEF669DE530",
+    "FixtureExe": "B0130406800E525F9BCCF4AF16E73146D3660FD0FAB8DFBA84E666F07A5CD1D9",
+    "WpfDll": "E648A7568CB8F07E57D4911B85BB03DBF3879C345C19586555BBE90FB1BFE453"
+  },
+  "Pointer": "NOT_RUN",
+  "SchemaVersion": 1,
+  "PublicLiveSamples": [
+    {
+      "SelectedRow": {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66-local.tif",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66-local.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 1,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": "",
+        "SourceCurrentPageNumber": 1,
+        "PageNumberText": "1",
+        "ActivePageId": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "SelectedPageIds": [
+          "bc1b8484-e156-4e25-8d59-404b946cdff1"
+        ],
+        "SelectedPageCount": 1,
+        "ActiveSourcePageIndex": 0,
+        "CurrentRenderedPage": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "CurrentRenderedRevision": 1,
+        "IsRendering": false,
+        "IsLoadingThumbnails": false,
+        "CurrentFrameMatchesActive": true
+      },
+      "EffectsZero": true,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\observe-layout-1.json",
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+      },
+      "Number": 1
+    },
+    {
+      "SelectedRow": {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66-local.tif",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66-local.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 1,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": "",
+        "SourceCurrentPageNumber": 1,
+        "PageNumberText": "1",
+        "ActivePageId": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "SelectedPageIds": [
+          "bc1b8484-e156-4e25-8d59-404b946cdff1"
+        ],
+        "SelectedPageCount": 1,
+        "ActiveSourcePageIndex": 0,
+        "CurrentRenderedPage": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "CurrentRenderedRevision": 1,
+        "IsRendering": false,
+        "IsLoadingThumbnails": false,
+        "CurrentFrameMatchesActive": true
+      },
+      "EffectsZero": true,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\observe-layout-2.json",
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+      },
+      "Number": 2
+    },
+    {
+      "SelectedRow": {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66-local.tif",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66-local.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 1,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": "",
+        "SourceCurrentPageNumber": 1,
+        "PageNumberText": "1",
+        "ActivePageId": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "SelectedPageIds": [
+          "bc1b8484-e156-4e25-8d59-404b946cdff1"
+        ],
+        "SelectedPageCount": 1,
+        "ActiveSourcePageIndex": 0,
+        "CurrentRenderedPage": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "CurrentRenderedRevision": 1,
+        "IsRendering": false,
+        "IsLoadingThumbnails": false,
+        "CurrentFrameMatchesActive": true
+      },
+      "EffectsZero": true,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\observe-layout-3.json",
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+      },
+      "Number": 3
+    },
+    {
+      "SelectedRow": {
+        "DocumentIdentity": {
+          "ArchiveDocumentId": null,
+          "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+        },
+        "DocumentCaption": "DOCVIEW-TEST-v1-A66-local.tif",
+        "Name": "",
+        "AttachmentCaption": "DOCVIEW-TEST-v1-A66-local.Tiff",
+        "Included": true,
+        "PageCount": 3,
+        "Revision": 1,
+        "Availability": "Available",
+        "PageMode": 0,
+        "Pages": "",
+        "SourceCurrentPageNumber": 1,
+        "PageNumberText": "1",
+        "ActivePageId": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "SelectedPageIds": [
+          "bc1b8484-e156-4e25-8d59-404b946cdff1"
+        ],
+        "SelectedPageCount": 1,
+        "ActiveSourcePageIndex": 0,
+        "CurrentRenderedPage": "bc1b8484-e156-4e25-8d59-404b946cdff1",
+        "CurrentRenderedRevision": 1,
+        "IsRendering": false,
+        "IsLoadingThumbnails": false,
+        "CurrentFrameMatchesActive": true
+      },
+      "EffectsZero": true,
+      "Receipt": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\observe-layout-4.json",
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "e4fa1a9b-8b47-40ca-a074-b97b7040f527"
+      },
+      "Number": 4
+    }
+  ],
+  "ActualOwnSourceChecks": [
+    {
+      "Sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Registration": "eb9f96a1-ee7f-41df-aea5-810a2b2e3c7d",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\local-output-fixture\\input\\a\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Key": "a",
+      "Bytes": 3796
+    },
+    {
+      "Sha256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Registration": "e4fa1a9b-8b47-40ca-a074-b97b7040f527",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\f01-live-vertical-ordinary30-fcf90e81764348ae90109c3b298fa477\\view\\local-output-fixture\\input\\b\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Key": "b",
+      "Bytes": 3796
+    }
+  ],
+  "Scope": "Independent raw-review of current vertical live geometry, actualmanual100/nativeframe/4pxinnerdragout-and-back only. No pointer/hide-show/overflow/longstatus/fullparity claim."
+}
