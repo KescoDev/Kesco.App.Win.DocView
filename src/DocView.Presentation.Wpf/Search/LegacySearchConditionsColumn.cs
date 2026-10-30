@@ -22,6 +22,7 @@ internal static class LegacySearchConditionsColumn
 
     internal static void Attach(ListBox list)
     {
+        LegacySearchHorizontalScrollbarChrome.Attach(list);
         if (list.GetValue(InitializerProperty) is Initializer || !double.IsNaN((double)list.GetValue(ColumnWidthProperty))) return;
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Auto);
         Binding WidthBinding(bool maximum = false)
