@@ -20,6 +20,7 @@ internal static class LegacySearchVisuals
     internal static FrameworkElement ConditionsFrame(ListBox list)
     {
         if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return list;
+        LegacySearchConditionsColumn.Attach(list);
         list.BorderBrush = Brushes.Transparent;
         var frame = new Grid();
         frame.Children.Add(list);
