@@ -16,11 +16,36 @@ internal static class LegacySearchVisuals
 {
     private static readonly DependencyProperty HighContrastProperty = DependencyProperty.RegisterAttached(
         "HighContrast", typeof(bool), typeof(LegacySearchVisuals), new FrameworkPropertyMetadata(false));
+    /// <summary>Uses the native LISTVIEW border palette while retaining the actual conditions ListBox.</summary>
+    internal static FrameworkElement ConditionsFrame(ListBox list)
+    {
+        if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return list;
+        list.BorderBrush = Brushes.Transparent;
+        var frame = new Grid();
+        frame.Children.Add(list);
+        frame.Children.Add(new LegacySearchConditionsBorder { IsHitTestVisible = false, Focusable = false });
+        return frame;
+    }
+    /// <summary>Paints the Search summary's sunken frame without replacing its scrolling or item controls.</summary>
+    internal static FrameworkElement SummaryFrame(ListBox list)
+    {
+        if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy) return list;
+        // The original one-unit border plus one-unit ListBox padding already reserves two units.
+        // Keep that content origin while reserving both frame lines outside the ScrollViewer.
+        list.BorderThickness = new Thickness(2);
+        list.BorderBrush = Brushes.Transparent;
+        list.Padding = new Thickness(0);
+        var frame = new Grid();
+        frame.Children.Add(list);
+        frame.Children.Add(new LegacySearchSummaryFrame { IsHitTestVisible = false, Focusable = false });
+        return frame;
+    }
     /// <summary>Replaces only Search action chrome; the Button retains its layout, content, input and accessibility.</summary>
     internal static Button SearchAction(Button button)
     {
         if (ExperimentalVisualTheme.Current != DocView.Infrastructure.InterfaceVariant.Legacy || SystemParameters.HighContrast) return button;
         var style = new Style(typeof(Button), button.Style ?? System.Windows.Application.Current.TryFindResource(typeof(Button)) as Style);
+        style.Setters.Add(new Setter(HighContrastProperty, new DynamicResourceExtension(SystemParameters.HighContrastKey)));
         var root = new FrameworkElementFactory(typeof(Grid));
         var chrome = new FrameworkElementFactory(typeof(LegacySearchButtonChrome));
         chrome.SetValue(UIElement.IsHitTestVisibleProperty, false);
@@ -45,8 +70,13 @@ internal static class LegacySearchVisuals
         contentFrame.AppendChild(content); root.AppendChild(contentFrame);
         style.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(Button)) { VisualTree = root }));
         var disabled = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        disabled.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.ControlDarkBrushKey)));
         style.Triggers.Add(disabled);
+        var contrast = new MultiTrigger();
+        contrast.Conditions.Add(new Condition(UIElement.IsEnabledProperty, false));
+        contrast.Conditions.Add(new Condition(HighContrastProperty, true));
+        contrast.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(SystemColors.GrayTextBrushKey)));
+        style.Triggers.Add(contrast);
         button.Style = style;
         return button;
     }

@@ -84,7 +84,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
             await controller.SelectCategoryAsync(id); Render(true);
         };
         options = new ListBox { BorderThickness = new Thickness(1), Background = InterfaceBrushes.Window };
-        TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); Grid.SetRow(options, 1); root.Children.Add(options);
+        TypeSelectionWindow.Virtualize(options); CompletedDialogVisuals.WrapRows(options); AutomationProperties.SetAutomationId(options, "Found.Options"); var conditionsFrame = LegacySearchVisuals.ConditionsFrame(options); Grid.SetRow(conditionsFrame, 1); root.Children.Add(conditionsFrame);
         var checkbox = new FrameworkElementFactory(typeof(CheckBox));
         if (LegacySearchVisuals.CheckBoxStyle(conditionRow: true) is { } conditionCheckStyle)
             checkbox.SetValue(FrameworkElement.StyleProperty, conditionCheckStyle);
@@ -124,7 +124,7 @@ internal sealed class SourceSearchWindow : Window, IOwnedLookupWindow
         var description = new DockPanel { Background = InterfaceBrushes.Window }; Grid.SetRow(description, 3); root.Children.Add(description);
         CompletedDialogVisuals.BoundedText(status); AutomationProperties.SetAutomationId(status, "Found.Status"); DockPanel.SetDock(status, Dock.Bottom); description.Children.Add(status);
         summary = new ListBox { Background = InterfaceBrushes.Window, BorderThickness = new Thickness(1) };
-        TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(summary);
+        TypeSelectionWindow.Virtualize(summary); CompletedDialogVisuals.WrapRows(summary); AutomationProperties.SetAutomationId(summary, "Found.Summary"); description.Children.Add(LegacySearchVisuals.SummaryFrame(summary));
         var link = new FrameworkElementFactory(typeof(Button));
         link.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SummaryRow.Caption)));
         link.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(SummaryRow.Caption)));
