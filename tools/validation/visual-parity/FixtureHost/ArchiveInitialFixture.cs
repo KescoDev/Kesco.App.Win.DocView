@@ -4,6 +4,9 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
 using DocView.Application;
 using DocView.Domain;
 using DocView.Infrastructure;
@@ -121,10 +124,78 @@ internal static partial class Program
             ActualTypeId = Model.Input.Values.TypeId, ActualPersonIds = Model.Input.EditablePersonIds,
             NameLength = Model.Input.Values.Name.Length, NumberLength = Model.Input.Values.Number.Length, DescriptionLength = Model.Input.Values.Description.Length,
             ActualValidationStatus = Model.Status,
+            PublicLayoutAncestors = ArchiveRequisiteLayoutFacts(Window),
             PersonDirectoryProvenance = "Type1 is the explicitly confirmed test catalog (not DOCVIEW-TEST marked); person1 is the marked test organization. Values align to root's read-only stand evidence; memory provider and remember remain synthetic, never SQL/actor/rights acceptance",
             ReviewScope = "Authored fixture type/person facts feed real creation validation; only Invalid/Reviewed invokes public ReviewRequisitesCommand. Save/journal/follow-up/archive ports always deny/count; no provider/native acceptance"
         };
     }
+
+    private static object ArchiveRequisiteLayoutFacts(Window window)
+    {
+        // Observation only: no ApplyTemplate, UpdateLayout, Measure, Arrange, property writes or private members.
+        if (!window.IsVisible) return new { Status = "NOT_CAPTURED_WINDOW_NOT_VISIBLE" };
+        string[] ids = ["Save.New.Type", "Save.New.CustomName", "Save.New.Name", "Save.New.Number", "Save.New.NoNumber", "Save.New.Date"];
+        var elements = Descendants(window).OfType<FrameworkElement>().Take(2001).ToArray();
+        if (elements.Length > 2000) return new { Status = "BLOCKED_PUBLIC_TREE_BUDGET", Limit = 2000 };
+        var controls = new List<object>();
+        foreach (string id in ids)
+        {
+            var matches = elements.Where(element => AutomationProperties.GetAutomationId(element) == id).ToArray();
+            if (matches.Length != 1)
+            { controls.Add(new { AutomationId = id, Status = "MISSING_OR_AMBIGUOUS", ActualMatches = matches.Length }); continue; }
+            var ancestors = new List<object>();
+            DependencyObject? current = matches[0];
+            string stop = "ANCESTOR_BUDGET_24";
+            for (int depth = 0; depth < 24 && current is not null; depth++)
+            {
+                if (current is FrameworkElement element) ancestors.Add(PublicLayoutElement(element, window, depth));
+                else ancestors.Add(new { Depth = depth, Type = current.GetType().FullName, FrameworkElement = false });
+                if (current is GroupBox) { stop = "REACHED_GROUPBOX"; break; }
+                if (ReferenceEquals(current, window)) { stop = "REACHED_ACTUAL_WINDOW"; break; }
+                current = VisualTreeHelper.GetParent(current);
+                if (current is null) stop = "VISUAL_PARENT_NULL";
+            }
+            controls.Add(new { AutomationId = id, Status = "PUBLIC_GETTERS_OBSERVED", Stop = stop, Ancestors = ancestors.ToArray() });
+        }
+        return new { Status = "BOUNDED_PUBLIC_LAYOUT_OBSERVATION", ReadOnly = true,
+            CoordinateSpace = "TransformToAncestor(actual Window).TransformBounds(RenderSize); includes RTL bounds", Controls = controls.ToArray() };
+    }
+
+    private static object PublicLayoutElement(FrameworkElement element, Window window, int depth)
+    {
+        Rect? bounds = null;
+        string? boundsError = null;
+        try { bounds = ReferenceEquals(element, window) ? new Rect(new Point(), element.RenderSize) : element.TransformToAncestor(window).TransformBounds(new Rect(new Point(), element.RenderSize)); }
+        catch (InvalidOperationException error) { boundsError = error.GetType().Name; }
+        var control = element as Control;
+        var border = element as Border;
+        var parent = VisualTreeHelper.GetParent(element);
+        return new {
+            Depth = depth, Type = element.GetType().FullName, AutomationId = AutomationProperties.GetAutomationId(element), element.Name,
+            BoundsClientDip = bounds, BoundsError = boundsError, Margin = element.Margin.ToString(),
+            Padding = control?.Padding.ToString() ?? border?.Padding.ToString(),
+            BorderThickness = control?.BorderThickness.ToString() ?? border?.BorderThickness.ToString(),
+            HorizontalAlignment = element.HorizontalAlignment.ToString(), VerticalAlignment = element.VerticalAlignment.ToString(),
+            HorizontalContentAlignment = control?.HorizontalContentAlignment.ToString(), VerticalContentAlignment = control?.VerticalContentAlignment.ToString(),
+            Desired = new { element.DesiredSize.Width, element.DesiredSize.Height }, Render = new { element.RenderSize.Width, element.RenderSize.Height },
+            Actual = new { Width = element.ActualWidth, Height = element.ActualHeight },
+            Width = PublicLayoutNumber(element.Width), Height = PublicLayoutNumber(element.Height),
+            Min = new { Width = PublicLayoutNumber(element.MinWidth), Height = PublicLayoutNumber(element.MinHeight) },
+            Max = new { Width = PublicLayoutNumber(element.MaxWidth), Height = PublicLayoutNumber(element.MaxHeight) },
+            IsMeasureValid = element.IsMeasureValid, IsArrangeValid = element.IsArrangeValid,
+            ParentIsGrid = parent is Grid, GridRow = Grid.GetRow(element), GridRowSpan = Grid.GetRowSpan(element),
+            GridColumn = Grid.GetColumn(element), GridColumnSpan = Grid.GetColumnSpan(element),
+            GridRows = element is Grid grid ? grid.RowDefinitions.Take(65).Select((row, index) => new {
+                Index = index, row.Offset, row.ActualHeight, HeightKind = row.Height.GridUnitType.ToString(),
+                HeightValue = PublicLayoutNumber(row.Height.Value), MinHeight = PublicLayoutNumber(row.MinHeight), MaxHeight = PublicLayoutNumber(row.MaxHeight)
+            }).ToArray() : null,
+            GridRowCount = element is Grid rows ? (int?)rows.RowDefinitions.Count : null,
+            GridRowsTruncated = element is Grid manyRows && manyRows.RowDefinitions.Count > 65
+        };
+    }
+
+    private static object PublicLayoutNumber(double value) => double.IsFinite(value) ? value :
+        value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
 
     private sealed class DeniedArchivePorts : IDocumentSaveAdmission, IDocumentSavePreparation, IDocumentSaveStaging,
         IDocumentSaveJournal, IDocumentSaveServer, IDocumentSaveFinalization, IDocumentSaveFollowUps,

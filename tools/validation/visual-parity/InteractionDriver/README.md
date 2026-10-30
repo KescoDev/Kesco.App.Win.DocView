@@ -1,5 +1,47 @@
 # A66 bounded physical interaction driver — API v1
 
+## Fixed Search capture sizes
+
+`search-size-minimum` and `search-size-wide-client` resize only the exact created
+Search root (`Found.Window` in `FixtureHost`, or genuine `OptionsDialog` in the
+reviewed private legacy fixture). They take `Role="search-window-sizing"`,
+`AutomationId` equal to that root ID, and an empty `Key`. No dimension, position,
+window selector or activation parameter is accepted. Output/child/popup bindings
+are denied. LongTitle remains an ordinary capture; these commands admit only
+the authored Empty/Filled states.
+
+The single `AllowedControls` entry must describe the actual root Window with its
+exact fresh Name and the `ObservationFile` from this driver's immediately prior
+`inspect` (`before.json`/`after.json`, within60seconds). The root runtime ID,
+PID/HWND, class/name and actual source-control signature are verified again.
+The fixed own case's `supervisor/owner.json` must bind the same helper image hash,
+PID/start and runner, job-before-resume membership and kill-on-close policy.
+Legacy uses the existing `activation-ready.json` native metadata adapter with
+its own runtime log and genuine product hash; WPF uses `view/ready.json`.
+
+Every call begins at actual ordinary outer576x485/client560x446, with normal
+visible enabled root, exact foreground, no held modifiers/mouse buttons,
+native/UIA owned hit proof and independent monitor100%/DPI96. Minimum first
+queries only that HWND using `WM_GETMINMAXINFO` and `SendMessageTimeout` (500ms).
+It requires actual min-track528x456 and unchanged native identity/bounds/DPI.
+Unsupported/inconsistent results block before resizing; no source/binary
+equivalence or public getter result is invented.
+
+Exactly one `SetWindowPos` call uses
+`ASYNCWINDOWPOS|NOMOVE|NOZORDER|NOOWNERZORDER|NOACTIVATE`. Minimum requests the
+confirmed528x456 outer size. Wide derives outer size from fresh actual nonclient
+extents for fixed1000x600 client. The rectangle must fit the current work area
+without moving. There is no retry, raise, maximize or focus fallback.
+
+The driver requires three stable source-control/native geometry samples within
+3seconds, exact requested client size and unchanged monitor/work area/root
+identity. Receipts are `minimum-runtime-query.json` (minimum only),
+`resize-dispatch.json`, and `fixed-search-size.json`; partial failures remain
+incomplete. After the exact new geometry is proved, normal snapshot guards use
+that rectangle. This is geometry evidence, not WPF layout-validity, behavior or
+visual acceptance. Root must take a fresh Inspector capture and independent
+physical100 before/after proof, then use the existing owned cleanup protocol.
+
 This is a developer QA tool, with no product references. Only the root coordinator
 runs it after desktop coordination. Building never launches a GUI. It does not
 launch, activate, resize, move, kill, or close an arbitrary application. Its only

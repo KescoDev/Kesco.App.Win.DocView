@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text.Json;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
@@ -42,6 +43,12 @@ internal static partial class Program
             throw new InvalidOperationException("Exact real admitted row/page counts required.");
         if (expected == 2)
         {
+            if (local.TryGetProperty("AlignmentProfile", out var alignment) && alignment.ValueKind == JsonValueKind.String
+                && alignment.GetString() == "LegacyMultipleFitPage")
+            {
+                VerifyAlignedLayoutFixture(fixture, local, rows);
+                return;
+            }
             var identities = rows.Select(row => row.GetProperty("DocumentIdentity").GetProperty("LocalRegistrationId").GetGuid()).ToArray();
             if (identities.Any(id => id == Guid.Empty) || identities.Distinct().Count() != 2
                 || rows.Any(row => row.GetProperty("DocumentIdentity").GetProperty("ArchiveDocumentId").ValueKind != JsonValueKind.Null
@@ -50,6 +57,57 @@ internal static partial class Program
         }
         if (request.Command is "layout-image-first" or "layout-image-second" && expected != 2)
             throw new InvalidOperationException("Image switching only admits the exact two-row Multiple fixture.");
+    }
+
+    private static void VerifyAlignedLayoutFixture(JsonElement fixture, JsonElement local, JsonElement[] rows)
+    {
+        // This separately authored profile admits only the three existing view-only validation actions.
+        if (request.Command is not ("layout-zoom100" or "layout-inner-drag-left10" or "layout-inner-drag-right10"))
+            throw new InvalidOperationException("Aligned profile only admits fixed zoom100 and paired inner viewport drags.");
+        const string caption = "DOCVIEW-TEST-v1-A66-local.tif";
+        const string sourceHash = "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8";
+        var profile = local.GetProperty("AuthoredLegacyAlignment");
+        var sources = profile.GetProperty("Sources").EnumerateArray().ToArray();
+        string expectedRoot = Path.Combine(Path.GetDirectoryName(QaPath(owner.ReadyFile))!, "local-output-fixture");
+        if (!Path.GetFullPath(local.GetProperty("Root").GetString()!).Equals(expectedRoot, StringComparison.OrdinalIgnoreCase)
+            || profile.GetProperty("Profile").GetString() != "LegacyMultipleFitPage" || profile.GetProperty("SelectedKey").GetString() != "b"
+            || profile.GetProperty("DisplayMode").GetString() != "FitPage" || profile.GetProperty("FitModeCommandDispatches").GetInt32() != 1
+            || !profile.GetProperty("PageContentUnchanged").GetBoolean() || !profile.GetProperty("FramePresent").GetBoolean()
+            || profile.GetProperty("ActiveSourcePageIndex").GetInt32() != 0 || profile.GetProperty("CurrentPageNumber").GetInt32() != 1
+            || sources.Length != 2 || sources.Select(source => source.GetProperty("Key").GetString()).Distinct().Count() != 2
+            || fixture.GetProperty("SqlCalls").GetInt32() != 0 || fixture.GetProperty("ActualMailSends").GetInt32() != 0
+            || fixture.GetProperty("ActualArchiveWrites").GetInt32() != 0 || fixture.GetProperty("ActualOwnedLocalDownloads").GetInt32() != 0)
+            throw new InvalidOperationException("Exact authored aligned profile/frame/zero-effect proof required.");
+        var registrations = new HashSet<Guid>();
+        foreach (var source in sources)
+        {
+            string? key = source.GetProperty("Key").GetString();
+            if (key is not ("a" or "b") || source.GetProperty("Caption").GetString() != caption
+                || source.GetProperty("Bytes").GetInt64() != 3796 || source.GetProperty("Sha256").GetString() != sourceHash)
+                throw new InvalidOperationException("Exact public source A/B caption/bytes/hash required.");
+            string expectedPath = Path.Combine(expectedRoot, "input", key, caption);
+            if (!Path.GetFullPath(source.GetProperty("Path").GetString()!).Equals(expectedPath, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Aligned source path differs from its exact new owned fixture binding.");
+            string path = QaPath(expectedPath);
+            using var input = File.OpenRead(path);
+            if (input.Length != 3796 || Convert.ToHexString(SHA256.HashData(input)) != sourceHash)
+                throw new InvalidOperationException("Actual owned aligned source bytes changed.");
+            Guid registration = source.GetProperty("RegistrationId").GetGuid();
+            if (registration == Guid.Empty || !registrations.Add(registration)) throw new InvalidOperationException("Distinct authored registrations required.");
+        }
+        if (rows.Any(row => row.GetProperty("DocumentIdentity").GetProperty("ArchiveDocumentId").ValueKind != JsonValueKind.Null
+            || !registrations.Contains(row.GetProperty("DocumentIdentity").GetProperty("LocalRegistrationId").GetGuid())
+            || row.GetProperty("DocumentCaption").GetString() != caption || !row.GetProperty("Included").GetBoolean())
+            || rows.Select(row => row.GetProperty("DocumentIdentity").GetProperty("LocalRegistrationId").GetGuid()).Distinct().Count() != 2)
+            throw new InvalidOperationException("Two actual checked local rows must match the authored A/B registrations.");
+        Guid selected = sources.Single(source => source.GetProperty("Key").GetString() == "b").GetProperty("RegistrationId").GetGuid();
+        var selectedRow = rows.Single(row => row.GetProperty("DocumentIdentity").GetProperty("LocalRegistrationId").GetGuid() == selected);
+        if (local.GetProperty("SelectedIdentity").GetProperty("LocalRegistrationId").GetGuid() != selected
+            || profile.GetProperty("DocumentIdentity").GetProperty("LocalRegistrationId").GetGuid() != selected
+            || !selectedRow.GetProperty("CurrentFrameMatchesActive").GetBoolean()
+            || selectedRow.GetProperty("ActivePageId").GetGuid() != profile.GetProperty("FramePage").GetGuid()
+            || selectedRow.GetProperty("Revision").GetInt64() != profile.GetProperty("FrameRevision").GetInt64())
+            throw new InvalidOperationException("Initial selected registration B must own the actual current native frame.");
     }
 
     private static bool IsLayoutAnchor(string id, string type) => request.Command switch

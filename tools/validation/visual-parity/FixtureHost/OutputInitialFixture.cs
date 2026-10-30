@@ -23,9 +23,12 @@ internal static partial class Program
     private static OutputInitialFixture CreateOutputInitialFixture(string mode, string? output = null)
     {
         string state = Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_STATE") ?? "Empty";
+        string alignment = Environment.GetEnvironmentVariable("DOCVIEW_QA_OUTPUT_ALIGNMENT") ?? "";
+        if (alignment.Length != 0 && (alignment != "LegacyMultipleFitPage" || mode != "DiskInitial" || state != "Multiple"))
+            throw new ArgumentException("LegacyMultipleFitPage is an explicitly DiskInitial/Multiple-only fixture profile.");
         if (state is not ("Empty" or "Single" or "Multiple" or "MultipleApply" or "LongValues" or "InvalidPages" or "SourceUnavailable" or "OwnedExport" or "OwnedExportRapid" or "OwnedExportEdited" or "PageCount119" or "PageCount1000"))
             throw new ArgumentException("Unknown bounded output fixture state.");
-        if (state != "Empty") return CreateLocalOutputFixture(mode, state, output ?? throw new ArgumentException("Populated local fixture requires the root-owned fresh output directory."));
+        if (state != "Empty") return CreateLocalOutputFixture(mode, state, output ?? throw new ArgumentException("Populated local fixture requires the root-owned fresh output directory."), alignment == "LegacyMultipleFitPage");
         bool email = mode == "EmailInitial"; var transport = email ? OutputTransport.Email : OutputTransport.Download;
         var ports = new DeniedOutputPorts(); DeliveryCoordinator? delivery = null; MailComposeViewModel? mail = null;
         if (email)
@@ -98,7 +101,8 @@ internal static partial class Program
         {
             State, SharedActualWindowClass = typeof(ImageOutputWindow).FullName, Transport = Model.Mode.ToString(), EmptyItems = Model.Items.Count == 0,
             SelectedImageAbsent = Model.Selected is null, Model.IsBusy, Model.IsSealed, Model.CanEdit, Model.AllowLocalFiles, Model.OverwriteFiles,
-            DirectoryEmpty = Model.Directory.Length == 0, ReasonEmpty = Model.Reason.Length == 0, Email,
+            DirectoryEmpty = Model.Directory.Length == 0, ReasonEmpty = Model.Reason.Length == 0,
+            Directory = Model.Directory, Reason = Model.Reason, Email,
             SenderAddress = Model.Mail?.Sender.Address, SenderAuthority = Email ? "Synthetic fixture only; no actual mailbox authorization" : null,
             SenderCount = Model.Mail?.Senders.Length, RecipientsEmpty = Model.Mail is null || Model.Mail.To.Length == 0,
             SubjectEmpty = Model.Mail is null || Model.Mail.Subject.Length == 0, BodyCharacterCount = Model.Mail?.HtmlBody.Length,
@@ -112,7 +116,7 @@ internal static partial class Program
             LocalFixture = Local?.Facts(Model)
         };
     }
-    private static OutputInitialFixture CreateLocalOutputFixture(string mode, string state, string output)
+    private static OutputInitialFixture CreateLocalOutputFixture(string mode, string state, string output, bool legacyAlignment)
     {
         bool email = mode == "EmailInitial";
         if (email && state == "MultipleApply") throw new ArgumentException("MultipleApply is an explicitly Disk-only local graph fixture.");
@@ -132,7 +136,7 @@ internal static partial class Program
         var property = new DocumentPropertyService(ports, logging.CreateLogger<DocumentPropertyService>());
         var admission = new DocumentReleaseAdmission(ports, ports, ports, logging.CreateLogger<DocumentReleaseAdmission>());
         var workspace = new ImageOutputWorkspace(artifacts, ports, property, admission, ports, 1, "A66-OWNED-LOCAL-FIXTURE", logging);
-        var owned = new OwnedLocalOutputFixture(state, root, workspace, artifacts, ports, logging, diagnosticLogs, observedInputHash, pageCountSource);
+        var owned = new OwnedLocalOutputFixture(state, root, workspace, artifacts, ports, logging, diagnosticLogs, observedInputHash, pageCountSource, legacyAlignment);
         var sources = new List<(EditingImportChoice Choice, string Name)>();
         if (state == "SourceUnavailable")
         {
@@ -144,9 +148,12 @@ internal static partial class Program
         {
             foreach (string side in new[] { "a", "b" })
             {
-                string copy = RequireOutputOwnedPath(Path.Combine(root, "input", side, "DOCVIEW-TEST-v1-A66.tif"));
+                string caption = legacyAlignment ? "DOCVIEW-TEST-v1-A66-local.tif" : "DOCVIEW-TEST-v1-A66";
+                string copy = RequireOutputOwnedPath(Path.Combine(root, "input", side, legacyAlignment ? caption : "DOCVIEW-TEST-v1-A66.tif"));
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!); File.Copy(ArchiveFixtureInput, copy, overwrite: false); VerifyOutputFixtureInput(copy);
-                sources.Add((artifacts.RegisterImport(copy), "DOCVIEW-TEST-v1-A66"));
+                var choice = artifacts.RegisterImport(copy);
+                sources.Add((choice, caption));
+                if (legacyAlignment) owned.RegisterAlignmentSource(side, copy, choice.Selection.Id, caption);
             }
         }
         else sources.Add((artifacts.RegisterImport(pageCountSource?.Path ?? ArchiveFixtureInput), "DOCVIEW-TEST-v1-A66"));
@@ -229,7 +236,7 @@ internal static partial class Program
     /// <summary>Capability-reducing QA wrapper around the real local/native workspace; it never fabricates admission, editors, facts or receipts.</summary>
     private sealed partial class OwnedLocalOutputFixture(string state, string root, ImageOutputWorkspace actual,
         ProcessEditingArtifactProvider artifacts, DeniedOutputPorts ports, ILoggerFactory logging,
-        BoundedLocalFixtureLogs diagnosticLogs, string observedInputHash, OwnedPageCountSource? pageCountSource) : IImageOutputWorkspace
+        BoundedLocalFixtureLogs diagnosticLogs, string observedInputHash, OwnedPageCountSource? pageCountSource, bool legacyAlignment) : IImageOutputWorkspace
     {
         internal List<EditingImportChoice> Registrations { get; } = [];
         internal string Destination { get; } = RequireOutputOwnedPath(Path.Combine(root, "export"));
@@ -247,8 +254,18 @@ internal static partial class Program
         private object? actualExportDirectoryObservation;
         private bool observableEditorReadinessSatisfied;
         private object? authoredApplyProfile;
+        private sealed record AlignmentSource(string Key, string Path, Guid RegistrationId, string Caption, long Bytes, string Sha256);
+        private readonly List<AlignmentSource> alignmentSources = [];
+        private object? authoredLegacyAlignmentProfile;
         private string observableEditorReadiness = "NotObserved";
         internal void ObserveModel(ImageOutputViewModel model) => observedModel = model;
+        internal void RegisterAlignmentSource(string key, string path, Guid registrationId, string caption)
+        {
+            if (!legacyAlignment || state != "Multiple" || key is not ("a" or "b") || alignmentSources.Any(item => item.Key == key || item.RegistrationId == registrationId))
+                throw new InvalidOperationException("Unexpected authored alignment source binding.");
+            string hash = VerifyOutputFixtureInput(path);
+            alignmentSources.Add(new(key, path, registrationId, caption, new FileInfo(path).Length, hash));
+        }
         public IReadOnlyList<ImageOutputWorkspaceItem> Items => actual.Items;
         public IReadOnlyList<string> Refusals => actual.Refusals;
         public Task AddArchiveAsync(DocumentReadContext origin, ImmutableArray<int> documents, int? selectedImage, OutputTransport mode, CancellationToken token) => ports.Denied<bool>("ArchiveAdmission");
@@ -425,6 +442,7 @@ internal static partial class Program
                 CaptureStage("RapidBeforeProductMetadataPreparation");
             }
             else await WaitForObservableEditorReadinessAsync(model, window, token);
+            if (legacyAlignment) await PrepareLegacyAlignmentAsync(model, window, email, token);
             token.ThrowIfCancellationRequested();
             if (ports.DeniedCount != 0 || model.Items.Count != expected ||
                 state != "OwnedExportRapid" && model.Items.Any(row => row.Editor?.State?.Graph.Pages.Length != (pageCountSource?.PageCount ?? 3) || row.Editor?.State?.Availability != DocumentEditingAvailability.Available))
@@ -466,6 +484,46 @@ internal static partial class Program
                 ObserveActualExportDirectory();
             }
             token.ThrowIfCancellationRequested(); VerifyOutputFixtureInput(ArchiveFixtureInput); pageCountSource?.Verify(); ready = true;
+        }
+        private async Task PrepareLegacyAlignmentAsync(ImageOutputViewModel model, Window window, bool email, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (email || state != "Multiple" || model.Mode != OutputTransport.Download || model.Items.Count != 2 ||
+                alignmentSources.Count != 2 || alignmentSources.Select(item => item.RegistrationId).Distinct().Count() != 2 ||
+                alignmentSources.Any(item => item.Bytes != 3796 || item.Sha256 != ArchiveFixtureSha || item.Caption != "DOCVIEW-TEST-v1-A66-local.tif") ||
+                model.Items.Any(row => !row.Included || row.DocumentCaption != "DOCVIEW-TEST-v1-A66-local.tif" || row.Editor?.State?.Graph.Pages.Length != 3))
+                throw new InvalidOperationException("Exact two-source legacy alignment profile is unavailable.");
+            foreach (var source in alignmentSources) VerifyOutputFixtureInput(source.Path);
+            var selectedBinding = alignmentSources.Single(item => item.Key == "b");
+            var selected = model.Items.Single(row => row.DocumentIdentity.LocalRegistrationId == selectedBinding.RegistrationId);
+            var editor = selected.Editor ?? throw new InvalidOperationException("Aligned source B has no actual editor.");
+            var graphsBefore = model.Items.ToDictionary(row => row.DocumentIdentity, row => row.Editor!.State!.Graph);
+            CaptureStage("BeforeAuthoredLegacyAlignment");
+            model.Selected = selected;
+            if (model.Selected != selected || !editor.DisplayModeCommand.CanExecute(EditorDisplayMode.FitPage))
+                throw new InvalidOperationException("Public source B selection/FitPage mode is unavailable; no retry or fallback.");
+            await editor.DisplayModeCommand.ExecuteAsync(EditorDisplayMode.FitPage);
+            if (editor.DisplayModeCommand.Error.Length != 0 || editor.DisplayMode != EditorDisplayMode.FitPage)
+                throw new InvalidOperationException("Single public FitPage command did not establish the authored mode.");
+            observableEditorReadinessSatisfied = false;
+            observableEditorReadiness = "AuthoredLegacyAlignmentAwaitingActualSelectedFrame";
+            await WaitForObservableEditorReadinessAsync(model, window, token);
+            if (model.Selected != selected || editor.DisplayMode != EditorDisplayMode.FitPage || editor.ActivePage?.SourcePageIndex != 0 ||
+                model.Items.Any(row => row.Editor?.State?.Graph is not { } graph || !graph.Pages.SequenceEqual(graphsBefore[row.DocumentIdentity].Pages)) ||
+                ports.DeniedCount != 0 || prepareCalls != 0 || sealCalls != 0 || saveCalls != 0 || PublishedCount != 0)
+                throw new InvalidOperationException("Authored view alignment changed page content or crossed the no-publication boundary.");
+            authoredLegacyAlignmentProfile = new {
+                Profile = "LegacyMultipleFitPage", Sources = alignmentSources.ToArray(), SelectedKey = "b", selected.DocumentIdentity,
+                PublicSetup = "model.Selected = unique registration B; DisplayModeCommand.ExecuteAsync(FitPage) once; actual observable editor readiness",
+                DisplayMode = editor.DisplayMode.ToString(), editor.DisplayLayout, editor.DisplayScrollX, editor.DisplayScrollY,
+                ActiveSourcePageIndex = editor.ActivePage?.SourcePageIndex, editor.CurrentPageNumber,
+                FramePresent = editor.CurrentRenderedPage is not null, FramePage = editor.CurrentRenderedPage?.Page,
+                FrameRevision = editor.CurrentRenderedPage?.GraphRevision, GraphRevision = editor.State?.Graph.Revision,
+                PageContentUnchanged = true, MetadataActivationNotContentEdit = true, FitModeCommandDispatches = 1,
+                VisualParity = false, LegacyRuntimeIdentityEquivalence = false,
+                Scope = "Separate authored fixture profile: exact source bytes/captions, distinct own registrations, source B/page1/FitPage. No export/mail/SQL or private callbacks."
+            };
+            CaptureStage("AfterAuthoredLegacyAlignmentActualFrame");
         }
         private async Task PrepareMultipleApplyProfileAsync(ImageOutputViewModel model, Window window, bool email, CancellationToken token)
         {
@@ -548,6 +606,8 @@ internal static partial class Program
             State = state, Root = root, Destination, SourceSha256 = ArchiveFixtureSha, WorkerManifestSha256 = OutputFixtureWorkerManifestSha,
             GeneratedPageCountSource = pageCountSource,
             AuthoredApplyProfile = authoredApplyProfile,
+            AlignmentProfile = legacyAlignment ? "LegacyMultipleFitPage" : null,
+            AuthoredLegacyAlignment = authoredLegacyAlignmentProfile,
             ActualAdmittedSourceSha256 = pageCountSource?.Sha256 ?? ArchiveFixtureSha, ExpectedAdmittedPageCount = pageCountSource?.PageCount ?? 3,
             WorkerConfiguredBackend = "Native", RealWorkspace = typeof(ImageOutputWorkspace).FullName, RealProvider = typeof(ProcessEditingArtifactProvider).FullName,
             SourceRegistrationCount = Registrations.Count, ActualRows = model.Items.Count, prepareCalls, sealCalls, saveCalls, PublishedCount,
