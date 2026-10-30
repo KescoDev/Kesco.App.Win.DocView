@@ -1,0 +1,323 @@
+{
+  "Status": "RUNTIME_CONFIRMED",
+  "Form": "Archive",
+  "State": "Filled actual319x367/native100; genuine legacy actor4 vs WPF syntheticactor1; validity/data/style differences not masked",
+  "Elements": [
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Window",
+        "ControlType": "Window"
+      },
+      "Reference": {
+        "AutomationId": "AddDBDocDialog",
+        "ControlType": "Window"
+      },
+      "SemanticId": "archive.window",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Group",
+        "Name": "Документ"
+      },
+      "Reference": {
+        "AutomationId": "groupDocument",
+        "ControlType": "Group"
+      },
+      "SemanticId": "archive.document-group",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Group",
+        "Name": "Лица-контрагенты"
+      },
+      "Reference": {
+        "AutomationId": "groupPersons",
+        "ControlType": "Group"
+      },
+      "SemanticId": "archive.persons-group",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Type",
+        "ControlType": "ComboBox"
+      },
+      "Reference": {
+        "AutomationId": "text",
+        "ControlType": "Edit"
+      },
+      "SemanticId": "archive.type-input",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.ChooseType",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "ControlType": "Button",
+        "AutomationId": "buttonSelect",
+        "Name": "Выбрать"
+      },
+      "SemanticId": "archive.choose-type",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.CustomName",
+        "ControlType": "CheckBox"
+      },
+      "Reference": {
+        "AutomationId": "checkBoxName",
+        "ControlType": "CheckBox"
+      },
+      "SemanticId": "archive.custom-name",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Name",
+        "ControlType": "Edit"
+      },
+      "Reference": {
+        "AutomationId": "textBox1",
+        "ControlType": "Edit"
+      },
+      "SemanticId": "archive.name",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Number",
+        "ControlType": "Edit"
+      },
+      "Reference": {
+        "AutomationId": "number",
+        "ControlType": "Edit"
+      },
+      "SemanticId": "archive.number",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.NoNumber",
+        "ControlType": "CheckBox"
+      },
+      "Reference": {
+        "AutomationId": "checkBoxNoNumber",
+        "ControlType": "CheckBox"
+      },
+      "SemanticId": "archive.no-number",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Date",
+        "ControlType": "Custom"
+      },
+      "Reference": {
+        "AutomationId": "dateBlock",
+        "ControlType": "Pane"
+      },
+      "SemanticId": "archive.date",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "PART_TextBox",
+        "ControlType": "Edit"
+      },
+      "Reference": {
+        "AutomationId": "date",
+        "ControlType": "Edit"
+      },
+      "SemanticId": "archive.date-input",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "PART_Button",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "AutomationId": "datePicker",
+        "ControlType": "Pane"
+      },
+      "SemanticId": "archive.date-dropdown",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.PersonInput",
+        "ControlType": "Edit"
+      },
+      "Reference": {
+        "AutomationId": "person",
+        "ControlType": "Edit"
+      },
+      "SemanticId": "archive.person-input",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Persons",
+        "ControlType": "List"
+      },
+      "Reference": {
+        "AutomationId": "list",
+        "ControlType": "List"
+      },
+      "SemanticId": "archive.person-list",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "ListItem",
+        "Name": "Тестовая организация DocView"
+      },
+      "Reference": {
+        "ControlType": "ListItem",
+        "AutomationId": "ListViewItem-0",
+        "Name": "Тестовая организация DocView"
+      },
+      "SemanticId": "archive.person-row",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Text",
+        "Name": "Тестовая организация DocView"
+      },
+      "Reference": {
+        "ControlType": "Text",
+        "AutomationId": "ListViewSubItem-0",
+        "Name": "Тестовая организация DocView"
+      },
+      "SemanticId": "archive.person-text",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.ChoosePersons",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "ControlType": "Button",
+        "AutomationId": "buttonSelect",
+        "Name": "Найти..."
+      },
+      "SemanticId": "archive.find-persons",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.RemovePersons",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "AutomationId": "buttonRemove",
+        "ControlType": "Button"
+      },
+      "SemanticId": "archive.remove-persons",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.FindAllPersons",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "AutomationId": "buttonFindAll",
+        "ControlType": "Button"
+      },
+      "SemanticId": "archive.find-all-persons",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Accept",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "AutomationId": "buttonOK",
+        "ControlType": "Button"
+      },
+      "SemanticId": "archive.accept",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "AutomationId": "Save.New.Cancel",
+        "ControlType": "Button"
+      },
+      "Reference": {
+        "AutomationId": "buttonCancel",
+        "ControlType": "Button"
+      },
+      "SemanticId": "archive.cancel",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Button",
+        "AutomationId": "Close",
+        "Name": "Закрыть"
+      },
+      "Reference": {
+        "ControlType": "Button",
+        "AutomationId": "Close",
+        "Name": "Закрыть"
+      },
+      "SemanticId": "archive.nonclient-close",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Text",
+        "Name": "Тип:"
+      },
+      "Reference": {
+        "AutomationId": "label1",
+        "ControlType": "Text"
+      },
+      "SemanticId": "archive.type-label",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Text",
+        "Name": "Номер:"
+      },
+      "Reference": {
+        "AutomationId": "label2",
+        "ControlType": "Text"
+      },
+      "SemanticId": "archive.number-label",
+      "Required": true
+    },
+    {
+      "Actual": {
+        "ControlType": "Text",
+        "Name": "Дата:"
+      },
+      "Reference": {
+        "AutomationId": "label4",
+        "ControlType": "Text"
+      },
+      "SemanticId": "archive.date-label",
+      "Required": true
+    }
+  ],
+  "Provenance": {
+    "ReviewedBy": "Codex actual evidence binding; visual verdict requires root review",
+    "Mapping": "25 exact roles bound uniquely to both fresh actual UIA captures; no source-candidate or positional selector",
+    "ReferencePassportSha256": "b004d093548e6815df0b5f51834120ba4037eb1d47b340cd1101d7f8a0093f10",
+    "Actual": "wpf-archive-filled100-threadscope30-721496ba79994924b1abdfed4fff6074",
+    "Reference": "legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513",
+    "ActualPassportSha256": "328ddf29305ec2321d830a8f296b5b35a51ffd0772fe1872034dda14c9a295ed"
+  },
+  "Purpose": "LegacyWpfRuntimeComparison",
+  "SchemaVersion": 1
+}

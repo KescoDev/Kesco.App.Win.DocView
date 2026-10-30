@@ -1,0 +1,1606 @@
+{
+  "tool": "docview-visual-parity-dev",
+  "version": "1.1.0",
+  "policy": {
+    "threshold": 0.1,
+    "includeAA": false,
+    "geometryToleranceDip": 1,
+    "masks": [],
+    "resampling": false
+  },
+  "referenceSha256": "837991772a311e7c7dd0f7c7c982b210874c9c5e919d61dbfc6a0560eeec1cae",
+  "actualSha256": "3e7e4777cfcc9e2c33ded88cd97191d6d82ce96c80bcebe1372b52121ab3a8e6",
+  "width": 319,
+  "height": 367,
+  "physicalDpi": 96,
+  "authoredCoordinateDpi": null,
+  "targetWindowDpi": {
+    "reference": 96,
+    "actual": 96
+  },
+  "changedPixels": 17325,
+  "elements": [
+    {
+      "id": "archive.window",
+      "status": "different",
+      "expected": {
+        "X": -3,
+        "Y": -26,
+        "Width": 325,
+        "Height": 396
+      },
+      "actual": {
+        "X": -8,
+        "Y": -31,
+        "Width": 335,
+        "Height": 406
+      },
+      "deltaDip": {
+        "X": -5,
+        "Y": -5,
+        "Width": 10,
+        "Height": 10
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 17325,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Сохранение документа в архив",
+          "actual": "Сохранение документа в архив"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Window",
+          "actual": "Window"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.document-group",
+      "status": "different",
+      "expected": {
+        "X": 4,
+        "Y": 0,
+        "Width": 297,
+        "Height": 186
+      },
+      "actual": {
+        "X": 4,
+        "Y": 0,
+        "Width": 297,
+        "Height": 186
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 7426,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Документ",
+          "actual": "Документ"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Group",
+          "actual": "Group"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.persons-group",
+      "status": "different",
+      "expected": {
+        "X": 4,
+        "Y": 186,
+        "Width": 297,
+        "Height": 125
+      },
+      "actual": {
+        "X": 4,
+        "Y": 186,
+        "Width": 297,
+        "Height": 125
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 5703,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Лица-контрагенты",
+          "actual": "Лица-контрагенты"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Group",
+          "actual": "Group"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.type-input",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 15,
+        "Width": 138,
+        "Height": 34
+      },
+      "actual": {
+        "X": 83,
+        "Y": 15,
+        "Width": 138,
+        "Height": 34
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 805,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "",
+          "actual": "Тип документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Edit",
+          "actual": "ComboBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.choose-type",
+      "status": "different",
+      "expected": {
+        "X": 228,
+        "Y": 14,
+        "Width": 66,
+        "Height": 22
+      },
+      "actual": {
+        "X": 228,
+        "Y": 15,
+        "Width": 66,
+        "Height": 22
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1175,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Выбрать",
+          "actual": "Выбрать тип документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.custom-name",
+      "status": "different",
+      "expected": {
+        "X": 35,
+        "Y": 60,
+        "Width": 260,
+        "Height": 18
+      },
+      "actual": {
+        "X": 35,
+        "Y": 60,
+        "Width": 259,
+        "Height": 18
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": -1,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1326,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Документ имеет название, отличное от типа",
+          "actual": "Документ имеет название, отличное от типа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "CheckBox",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.name",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 79,
+        "Width": 211,
+        "Height": 20
+      },
+      "actual": {
+        "X": 83,
+        "Y": 79,
+        "Width": 211,
+        "Height": 20
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 665,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "",
+          "actual": "Название документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Edit",
+          "actual": "Edit"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.number",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 106,
+        "Width": 211,
+        "Height": 20
+      },
+      "actual": {
+        "X": 83,
+        "Y": 106,
+        "Width": 211,
+        "Height": 20
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 743,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Номер:",
+          "actual": "Номер документа"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Edit",
+          "actual": "Edit"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.no-number",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 131,
+        "Width": 152,
+        "Height": 18
+      },
+      "actual": {
+        "X": 83,
+        "Y": 131,
+        "Width": 152,
+        "Height": 18
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 675,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "у документа нет номера",
+          "actual": "у документа нет номера"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "CheckBox",
+          "actual": "CheckBox"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.date",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 153,
+        "Width": 211,
+        "Height": 22
+      },
+      "actual": {
+        "X": 83,
+        "Y": 153,
+        "Width": 211,
+        "Height": 22
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1109,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "25.10.2026",
+          "actual": "Дата"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Pane",
+          "actual": "Custom"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.date-input",
+      "status": "different",
+      "expected": {
+        "X": 83,
+        "Y": 153,
+        "Width": 195,
+        "Height": 20
+      },
+      "actual": {
+        "X": 86,
+        "Y": 156,
+        "Width": 179,
+        "Height": 16
+      },
+      "deltaDip": {
+        "X": 3,
+        "Y": 3,
+        "Width": -16,
+        "Height": -4
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 759,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "",
+          "actual": "Дата"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Edit",
+          "actual": "Edit"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.date-dropdown",
+      "status": "different",
+      "expected": {
+        "X": 272,
+        "Y": 153,
+        "Width": 22,
+        "Height": 20
+      },
+      "actual": {
+        "X": 268,
+        "Y": 156,
+        "Width": 20,
+        "Height": 16
+      },
+      "deltaDip": {
+        "X": -4,
+        "Y": 3,
+        "Width": -2,
+        "Height": -4
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 183,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "25 октября 2026 г.",
+          "actual": "Показать календарь"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Pane",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.person-input",
+      "status": "different",
+      "expected": {
+        "X": 7,
+        "Y": 204,
+        "Width": 211,
+        "Height": 20
+      },
+      "actual": {
+        "X": 7,
+        "Y": 203,
+        "Width": 211,
+        "Height": 20
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 247,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "",
+          "actual": ""
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Edit",
+          "actual": "Edit"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.person-list",
+      "status": "different",
+      "expected": {
+        "X": 7,
+        "Y": 227,
+        "Width": 211,
+        "Height": 77
+      },
+      "actual": {
+        "X": 7,
+        "Y": 226,
+        "Width": 211,
+        "Height": 77
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1571,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "",
+          "actual": "Выбор лиц"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "List",
+          "actual": "List"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.person-row",
+      "status": "different",
+      "expected": {
+        "X": 9,
+        "Y": 229,
+        "Width": 207,
+        "Height": 17
+      },
+      "actual": {
+        "X": 9,
+        "Y": 228,
+        "Width": 207,
+        "Height": 16
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": -1
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 790,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Тестовая организация DocView",
+          "actual": "Тестовая организация DocView"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "ListItem",
+          "actual": "ListItem"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.person-text",
+      "status": "different",
+      "expected": {
+        "X": 9,
+        "Y": 229,
+        "Width": 207,
+        "Height": 17
+      },
+      "actual": {
+        "X": 14,
+        "Y": 230,
+        "Width": 162,
+        "Height": 12
+      },
+      "deltaDip": {
+        "X": 5,
+        "Y": 1,
+        "Width": -45,
+        "Height": -5
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 790,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Тестовая организация DocView",
+          "actual": "Тестовая организация DocView"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Text",
+          "actual": "Text"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.find-persons",
+      "status": "different",
+      "expected": {
+        "X": 222,
+        "Y": 202,
+        "Width": 74,
+        "Height": 22
+      },
+      "actual": {
+        "X": 222,
+        "Y": 201,
+        "Width": 74,
+        "Height": 22
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1277,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_DIFFERENT",
+          "reference": "Найти...",
+          "actual": "Найти…"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.remove-persons",
+      "status": "different",
+      "expected": {
+        "X": 222,
+        "Y": 263,
+        "Width": 74,
+        "Height": 21
+      },
+      "actual": {
+        "X": 222,
+        "Y": 262,
+        "Width": 74,
+        "Height": 21
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 301,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Удалить",
+          "actual": "Удалить"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.find-all-persons",
+      "status": "different",
+      "expected": {
+        "X": 222,
+        "Y": 231,
+        "Width": 74,
+        "Height": 22
+      },
+      "actual": {
+        "X": 222,
+        "Y": 230,
+        "Width": 74,
+        "Height": 22
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -1,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1212,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Найти всех",
+          "actual": "Найти всех"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.accept",
+      "status": "different",
+      "expected": {
+        "X": 141,
+        "Y": 331,
+        "Width": 80,
+        "Height": 25
+      },
+      "actual": {
+        "X": 141,
+        "Y": 331,
+        "Width": 80,
+        "Height": 25
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1783,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "OK",
+          "actual": "OK"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.cancel",
+      "status": "different",
+      "expected": {
+        "X": 230,
+        "Y": 331,
+        "Width": 79,
+        "Height": 25
+      },
+      "actual": {
+        "X": 230,
+        "Y": 331,
+        "Width": 79,
+        "Height": 25
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "geometryChanged": false,
+      "regionChangedPixels": 1707,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Отмена",
+          "actual": "Отмена"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.nonclient-close",
+      "status": "different",
+      "expected": {
+        "X": 286,
+        "Y": -25,
+        "Width": 34,
+        "Height": 25
+      },
+      "actual": {
+        "X": 286,
+        "Y": -30,
+        "Width": 34,
+        "Height": 30
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": -5,
+        "Width": 0,
+        "Height": 5
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 0,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Закрыть",
+          "actual": "Закрыть"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Button",
+          "actual": "Button"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.type-label",
+      "status": "different",
+      "expected": {
+        "X": 13,
+        "Y": 21,
+        "Width": 61,
+        "Height": 17
+      },
+      "actual": {
+        "X": 13,
+        "Y": 21,
+        "Width": 70,
+        "Height": 18
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 9,
+        "Height": 1
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 105,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Тип:",
+          "actual": "Тип:"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Text",
+          "actual": "Text"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.number-label",
+      "status": "different",
+      "expected": {
+        "X": 15,
+        "Y": 109,
+        "Width": 61,
+        "Height": 18
+      },
+      "actual": {
+        "X": 15,
+        "Y": 109,
+        "Width": 68,
+        "Height": 18
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 7,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 197,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Номер:",
+          "actual": "Номер:"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Text",
+          "actual": "Text"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    },
+    {
+      "id": "archive.date-label",
+      "status": "different",
+      "expected": {
+        "X": 15,
+        "Y": 159,
+        "Width": 61,
+        "Height": 18
+      },
+      "actual": {
+        "X": 15,
+        "Y": 159,
+        "Width": 68,
+        "Height": 18
+      },
+      "deltaDip": {
+        "X": 0,
+        "Y": 0,
+        "Width": 7,
+        "Height": 0
+      },
+      "geometryChanged": true,
+      "regionChangedPixels": 147,
+      "facts": {
+        "Name": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Дата:",
+          "actual": "Дата:"
+        },
+        "Enabled": {
+          "status": "MEASURED_EQUAL",
+          "reference": "True",
+          "actual": "True"
+        },
+        "ControlType": {
+          "status": "MEASURED_EQUAL",
+          "reference": "Text",
+          "actual": "Text"
+        },
+        "Offscreen": {
+          "status": "MEASURED_EQUAL",
+          "reference": "False",
+          "actual": "False"
+        },
+        "FontFamily": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontSizeDip": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        },
+        "FontWeight": {
+          "status": "UNSUPPORTED_BOTH",
+          "reference": null,
+          "actual": null
+        }
+      }
+    }
+  ],
+  "identical": false,
+  "comparisonPassed": false,
+  "runtimeComparisonPassed": false,
+  "authoredSemanticSmokePassed": false,
+  "semanticMapping": {
+    "status": "RUNTIME_CONFIRMED",
+    "provenance": {
+      "ReviewedBy": "Codex actual evidence binding; visual verdict requires root review",
+      "Mapping": "Same25 exact roles rebound to fresh Archive geometry runtime; no role/policy/mask changes",
+      "ReferencePassportSha256": "b004d093548e6815df0b5f51834120ba4037eb1d47b340cd1101d7f8a0093f10",
+      "Actual": "Fresh GridTop product5d5377ea/WPF78A542 actual Archive capture; C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-archive-filled100-threadscope30-3901222d7dd6490d8de8eb26b1005067",
+      "Reference": "legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513",
+      "ActualPassportSha256": "5802e9ffa137c0ccf8155b3790fac0c40b56031bd94cda9a398263f167c85cc2"
+    },
+    "sha256": "0d896f58375971a187f6e99cb12af36c3cf1d04d2626d5fd72a25ee996162ef6",
+    "unmappedActionable": {
+      "reference": [
+        {
+          "index": 1,
+          "AutomationId": "checkBoxOpenDoc",
+          "Name": "Открыть в новом окне",
+          "ControlType": "CheckBox",
+          "Enabled": "True",
+          "Offscreen": "False"
+        },
+        {
+          "index": 11,
+          "AutomationId": "comboPerson",
+          "Name": "",
+          "ControlType": "ComboBox",
+          "Enabled": "True",
+          "Offscreen": "False"
+        },
+        {
+          "index": 13,
+          "AutomationId": "<unsupported>",
+          "Name": "Открыть",
+          "ControlType": "Button",
+          "Enabled": "True",
+          "Offscreen": "False"
+        }
+      ],
+      "actual": [
+        {
+          "index": 3,
+          "AutomationId": "<unsupported>",
+          "Name": "Система",
+          "ControlType": "MenuItem",
+          "Enabled": "True",
+          "Offscreen": "False"
+        }
+      ],
+      "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+    }
+  },
+  "fullVisualAcceptance": false,
+  "acceptance": "Diagnostic comparison only; not full legacy visual/behavior acceptance"
+}

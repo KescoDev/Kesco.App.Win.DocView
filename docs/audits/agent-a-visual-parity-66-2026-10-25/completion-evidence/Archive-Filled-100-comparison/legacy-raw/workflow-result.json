@@ -1,0 +1,132 @@
+{
+  "SchemaVersion": 1,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513",
+  "Status": "GENUINE_ARCHIVE_FILLED100_CAPTURE_REQUIRES_ROOT_REVIEW",
+  "CaptureStatus": "ACTUAL_PHYSICAL_PIXELS_AND_UIA_RETAINED_REQUIRES_ROOT_REVIEW",
+  "RequestedScalePercent": 100,
+  "State": "Filled",
+  "ExpectedTitle": "Сохранение документа в архив",
+  "ExpectedConstructor": "AddDBDocDialog SaveAll real model/public control staging",
+  "NormalApplicationBaseline": false,
+  "GenuineBinaryForm": true,
+  "SourceBinaryEquivalence": "UNKNOWN",
+  "FullVisualAcceptance": false,
+  "OnlyOneReviewedCaptionActivation": true,
+  "NoOtherInput": true,
+  "NoBusinessInputByWorkflow": true,
+  "StartupSql0Claimed": false,
+  "ExpectedHelperEffect": "actor4ActivityUpdate plus session-temp/provider reads",
+  "HelperOwnQaProfileEffectsRemainDeclared": true,
+  "NoResample": true,
+  "FreshPreflight": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\read-only-preparation-summary.json",
+  "StandStartupEffectsDeclared": "Genuine legacy activity4 timestamp/session-temp/provider calls; no zero-SQL or whole-DB-diff claim",
+  "ActualAuthoredStateLine": [
+    "2026-10-30T01:53:26.0885807Z ACTUAL_AUTHORED_STATE; state=Filled; typeID=1; typeCaption=Тестовый договор; personIDs=1; personCount=1; actualPersonValid=False; nameLength=13; numberLength=6; date=2026-10-25; nameEnabled=true; rawSuggestionsNotRecorded=true"
+  ],
+  "ValidityNotForced": true,
+  "ActivationAttempted": true,
+  "Activation": {
+    "OnlyExistingCaptionProtocol": true,
+    "DeadlineSeconds": 10,
+    "NoRetryOrHtCaptionFallback": true,
+    "Request": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\activation-request.json",
+    "Evidence": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\activation"
+  },
+  "ClientPx": {
+    "Width": 319,
+    "Height": 367
+  },
+  "Capture": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\capture",
+  "Supervisor": {
+    "SchemaVersion": 1,
+    "Status": "OWNED_TREE_EXITED_REQUIRES_REVIEW",
+    "Error": null,
+    "RootPid": 18224,
+    "RootProcessStartedUtc": "2026-10-30T01:53:24.9101468Z",
+    "Executable": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-v10-accessibility-source30-1294277983e54b458755eea57ff8858c\\build\\LegacyArchiveFixture.exe",
+    "FixtureSha256": "5401182CD1E146E2641C4C5D9007228FC2DAAC6A3B8A07E4FC7C357A7EDD2968",
+    "Arguments": [
+      "C:\\Dev\\StandRecovery-2026-10-25\\legacy-reference\\Kesco.App.Win.DocView\\bin\\Debug\\DocView.exe",
+      "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\view"
+    ],
+    "TargetKind": "Fixture",
+    "NativeValidation": null,
+    "PrimaryUiBinding": null,
+    "JobAssignedBeforeResume": true,
+    "Resumed": true,
+    "KillOnJobClose": true,
+    "RootNaturalExitObserved": true,
+    "RootExitCode": 0,
+    "TimedOut": false,
+    "CleanupForced": false,
+    "CleanupReason": "None",
+    "NaturalTreeDrainCompleted": true,
+    "FinalJob": {
+      "TotalProcesses": 1,
+      "ActiveProcesses": 0,
+      "TotalTerminatedProcesses": 0,
+      "Pids": [],
+      "ActiveChildrenPids": []
+    },
+    "ObservedJobPids": [
+      18224
+    ],
+    "PidInventoryComplete": true,
+    "Observations": [
+      {
+        "Phase": "AfterResume",
+        "ElapsedMs": 2490,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            18224
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "Running",
+        "ElapsedMs": 2611,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 1,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [
+            18224
+          ],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "NaturalRootExitDrain",
+        "ElapsedMs": 63847,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      },
+      {
+        "Phase": "BeforeJobClose",
+        "ElapsedMs": 63847,
+        "Job": {
+          "TotalProcesses": 1,
+          "ActiveProcesses": 0,
+          "TotalTerminatedProcesses": 0,
+          "Pids": [],
+          "ActiveChildrenPids": []
+        }
+      }
+    ],
+    "ElapsedMs": 63848,
+    "BehavioralAcceptance": "OPEN; lifecycle evidence is not GUI/native pipeline PASS",
+    "FinishedUtc": "2026-10-30T01:54:26.2880581Z"
+  },
+  "OwnedNaturalExit0Job0": true,
+  "GenuineCancelCloseObserved": true,
+  "ObserverThreadDpiRestored": true
+}

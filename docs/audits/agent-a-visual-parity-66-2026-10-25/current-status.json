@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "asOf": "2026-10-30T04:42:35.3697246+03:00",
+  "asOf": "2026-10-30T06:26:52.7638265+03:00",
   "task": "A66",
   "status": "F01_F02_SCOPED_LIVE_VERIFIED_FULL_PILOT_ACCEPTANCE_ACTIVE",
   "branch": "codex/docview-rewrite",
@@ -8,8 +8,8 @@
     "instructionsHead": "d91da85d",
     "coordinatorTask": "7d578a5d",
     "coordinatorReview": "fbe95d80",
-    "committedProduct": "5b601020",
-    "workingTree": "A66 active. Native Save entry/requisites Cancel/Menu.Exit natural0/job0 scoped verified on unchanged7df Save implementation, profile restoredF246. Current Search5b601020 geometry observer validated GDI+132/46/9 at exactlegacyorigins after92adc271 frame regression fix; Filled/Empty Default physical100 captures natural0/job0 retained, fresh final comparator pending. Conditions border nativepalette and summaryFixed3D measured previously fixed except2corners nowcorrected; disabled textControlDark matched. Full min/wide/150/Archive/Disk/realEmail matrix OPEN. LegacyArchive v8 firstChance guard stopped benign-accessibility candidate; exactclassification pending, no PASS.",
+    "committedProduct": "7426608c",
+    "workingTree": "A66 ACTIVE. ArchiveGridTopactual160/exactY verified; remainingstyles/data/caret gaps open. Search100 ordinary/min/wide/LongTitle captured; retainedcolumn/hscrollreal, minimumthumbstyle still differs. CenteredalignedDisk actualcenterΔ0/natural0job0, otherviewport/tree/header/status gapsopen. Tool-only pointer/fit/manual and native scrollbar diagnostic inprogress. Full150/reallegacyEmailexternalinputs unresolved; nofullPASS. OriginalA65 GUI deferred; all boundaries preserved.",
     "priorMetadataAndNativePipelineProduct": "e2207dfc850c19b79c36a84c83fd666b3757d7fb"
   },
   "a65Gui": "DEFERRED_BY_USER; preserved IDs/receipts/pins; not PASS and not resumed",

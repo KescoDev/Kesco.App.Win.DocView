@@ -1,0 +1,33 @@
+{
+  "RawPreserved": true,
+  "Inputs": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\archive-filled100-comparison-inputs30-c57bfd118baf44a19e8df43ff4ce380a",
+  "NoMasks": true,
+  "Pins": [
+    {
+      "DerivedPassportSha256": "B004D093548E6815DF0B5F51834120BA4037EB1D47B340CD1101D7F8A0093F10",
+      "RawPassportSha256": "357D206001F97B13F685ECEE05933FD1E168BF00A16418AFCE4760B4B05138BD",
+      "LifecycleStatus": "GENUINE_ARCHIVE_FILLED100_CAPTURE_REQUIRES_ROOT_REVIEW",
+      "NaturalExit0Job0": true,
+      "PngSha256": "837991772A311E7C7DD0F7C7C982B210874C9C5E919D61DBFC6A0560EEEC1CAE",
+      "ObserverRestore": true,
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513\\capture\\passport.json",
+      "Side": "Reference"
+    },
+    {
+      "DerivedPassportSha256": "328DDF29305EC2321D830A8F296B5B35A51FFD0772FE1872034DDA14C9A295ED",
+      "RawPassportSha256": "36CBD914A980E288CC982458022642BFCAAFFC8AEC1071DF84C7856A266D8C46",
+      "LifecycleStatus": "WPF_ARCHIVE_FILLED_DEFAULT100_CAPTURE_REQUIRES_REVIEW",
+      "NaturalExit0Job0": true,
+      "PngSha256": "203F66C4A34EF3DE356C1DC29976BF305A4B9B1956DFBADDA23D46BE15C90ACC",
+      "ObserverRestore": true,
+      "RawPassport": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-archive-filled100-threadscope30-721496ba79994924b1abdfed4fff6074\\capture\\passport.json",
+      "Side": "Actual"
+    }
+  ],
+  "NoResample": true,
+  "Cases": {
+    "Actual": "wpf-archive-filled100-threadscope30-721496ba79994924b1abdfed4fff6074",
+    "Reference": "legacy-archive-filled100-v10-threadscope30-90b3861303f342eea6dd81c6b05fc513"
+  },
+  "Report": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\archive-filled100-comparison30-77c6aa5220d942f0ad01040cd0e052d0"
+}

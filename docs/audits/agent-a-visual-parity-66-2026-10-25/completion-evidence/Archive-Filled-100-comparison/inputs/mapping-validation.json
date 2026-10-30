@@ -1,0 +1,131 @@
+{
+  "FullAccounting": [
+    {
+      "Side": "reference",
+      "EntirelyOutsideClient": true,
+      "UnmappedNotOmitted": true,
+      "Classification": "Actual native checkbox lies entirely outside client; provider nevertheless reports Offscreen=False. No WPF counterpart observed; retained discrepancy.",
+      "Node": {
+        "index": 1,
+        "AutomationId": "checkBoxOpenDoc",
+        "Name": "Открыть в новом окне",
+        "ControlType": "CheckBox",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ActualBounds": {
+        "X": 364,
+        "Y": 358,
+        "Width": 237,
+        "Height": 18
+      },
+      "ActualParent": 0
+    },
+    {
+      "Side": "reference",
+      "EntirelyOutsideClient": false,
+      "UnmappedNotOmitted": true,
+      "Classification": "Actual native ComboBox overlaps the person edit; no WPF ComboBox counterpart observed. Retained structural/actionable difference.",
+      "Node": {
+        "index": 11,
+        "AutomationId": "comboPerson",
+        "Name": "",
+        "ControlType": "ComboBox",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ActualBounds": {
+        "X": 7,
+        "Y": 204,
+        "Width": 211,
+        "Height": 21
+      },
+      "ActualParent": 3
+    },
+    {
+      "Side": "reference",
+      "EntirelyOutsideClient": false,
+      "UnmappedNotOmitted": true,
+      "Classification": "Actual native comboPerson dropdown button; parent association observed, no WPF counterpart. Retained discrepancy.",
+      "Node": {
+        "index": 13,
+        "AutomationId": "<unsupported>",
+        "Name": "Открыть",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ActualBounds": {
+        "X": 202,
+        "Y": 205,
+        "Width": 15,
+        "Height": 19
+      },
+      "ActualParent": 11
+    },
+    {
+      "Side": "actual",
+      "EntirelyOutsideClient": true,
+      "UnmappedNotOmitted": true,
+      "Classification": "Actual WPF nonclient system-menu item, absent from this legacy UIA capture. Not mapped to a different action.",
+      "Node": {
+        "index": 3,
+        "AutomationId": "<unsupported>",
+        "Name": "Система",
+        "ControlType": "MenuItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      "ActualBounds": {
+        "X": 0,
+        "Y": -23,
+        "Width": 22,
+        "Height": 22
+      },
+      "ActualParent": 2
+    }
+  ],
+  "PairCount": 25,
+  "MappingSha256": "513623B53BCD97329E52D187AB4B337D44D2A385B0950D918DA88639C12314DC",
+  "ComparatorSha256": "F860CCBB550DA6D11F59641CCAED19E09CAE797E6B5950D1D008B94FD552DD60",
+  "Status": "ALL25_EXACT_RUNTIME_SELECTORS_VALIDATED_NOT_VISUAL_PASS",
+  "UnmappedActionable": {
+    "reference": [
+      {
+        "index": 1,
+        "AutomationId": "checkBoxOpenDoc",
+        "Name": "Открыть в новом окне",
+        "ControlType": "CheckBox",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 11,
+        "AutomationId": "comboPerson",
+        "Name": "",
+        "ControlType": "ComboBox",
+        "Enabled": "True",
+        "Offscreen": "False"
+      },
+      {
+        "index": 13,
+        "AutomationId": "<unsupported>",
+        "Name": "Открыть",
+        "ControlType": "Button",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "actual": [
+      {
+        "index": 3,
+        "AutomationId": "<unsupported>",
+        "Name": "Система",
+        "ControlType": "MenuItem",
+        "Enabled": "True",
+        "Offscreen": "False"
+      }
+    ],
+    "policy": "Common actionable UIA control types for review; unmapped nodes do not imply one-to-one technical tree failure"
+  }
+}
