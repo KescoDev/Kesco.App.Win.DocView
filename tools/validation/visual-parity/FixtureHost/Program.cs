@@ -112,6 +112,8 @@ internal static partial class Program
             {
                 while (window.IsVisible && !File.Exists(Path.Combine(output, "close.request")))
                 {
+                    if (searchFixture is not null)
+                        await ObserveSearchConditionsRequestsAsync(window, output, searchFixture.State, limit.Token);
                     if (!renderDiagnosticCaptured && outputFixture is not null
                         && Environment.GetEnvironmentVariable("DOCVIEW_QA_CAPTURE_RENDER_TREE") == "1")
                     {
@@ -216,16 +218,21 @@ internal static partial class Program
                 {
                     await (Task)type.GetMethod("CloseOwnedAsync", flags)!.Invoke(window, null)!;
                     if (archiveFixture is not null) await archiveFixture.ReleaseAsync();
+                    if (searchFixture is not null)
+                    {
+                        Exception? searchCleanupFailure = null;
+                        try { await searchFixture.DrainObservationsAsync(); }
+                        catch (Exception error) { searchCleanupFailure = error; }
+                        try { await searchFixture.Controller.DisposeAsync(); }
+                        catch (Exception error)
+                        { searchCleanupFailure = searchCleanupFailure is null ? error : new AggregateException("Search drain and dispose both failed.", searchCleanupFailure, error); }
+                        if (searchCleanupFailure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(searchCleanupFailure).Throw();
+                    }
                 }
                 catch (Exception cleanupFailure) when (observationFailure is not null)
                 { throw new AggregateException("Output observation and mandatory owned cleanup both failed.", observationFailure.SourceException, cleanupFailure); }
             }
             observationFailure?.Throw(); // Failed observation never proceeds to a successful closed receipt.
-            if (searchFixture is not null)
-            {
-                await searchFixture.DrainObservationsAsync();
-                await searchFixture.Controller.DisposeAsync();
-            }
             File.WriteAllText(Path.Combine(output, "closed.json"), JsonSerializer.Serialize(new { Pid = Environment.ProcessId, FixtureMode = mode, SourceWindowClosed = !window.IsVisible,
                 SearchFixture = searchFixture?.Facts(), OutputFixture = outputFixture?.Facts(), LocalFixture = outputFixture?.LocalFacts(), ArchiveFixture = archiveFixture?.Facts(), SqlCalls = 0, ActualSqlWrites = 0, ActualArchiveWrites = 0, ActualMailSends = 0, ActualWrites = (int?)null,
                 WriteAccounting = "Local private artifacts and explicitly owned local exports are reported in LocalFixture; no global zero-filesystem-write claim", DeadlineExpired = limit.IsCancellationRequested }, new JsonSerializerOptions { WriteIndented = true }));
