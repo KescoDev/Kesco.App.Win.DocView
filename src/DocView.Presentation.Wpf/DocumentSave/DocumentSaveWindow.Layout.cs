@@ -28,14 +28,17 @@ internal sealed partial class DocumentSaveWindow
         chooseType.VerticalAlignment = VerticalAlignment.Top; chooseType.Height = 22;
         chooseType.Margin = new Thickness(7, 0, 0, 0); chooseType.FontSize = FontSize;
         back.MinWidth = 66; back.MinHeight = 22; back.VerticalAlignment = VerticalAlignment.Top;
-        var typeLine = new DockPanel(); DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));
+        var typeLine = new DockPanel { Height = 34, MinHeight = 0, MaxHeight = 34, VerticalAlignment = VerticalAlignment.Top }; DockPanel.SetDock(back, Dock.Right); typeLine.Children.Add(back); typeLine.Children.Add(DirectoryField(type, chooseType));
         PlaceRequisite(fields, "Тип:", typeLine, 0, 6, 0);
         customName.FlowDirection = FlowDirection.RightToLeft; // source CheckAlign=MiddleRight
         customName.Margin = new Thickness(22, 0, 0, 0);
+        customName.Height = customName.MaxHeight = 18; customName.MinHeight = 0; customName.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetRow(customName, 2); Grid.SetColumnSpan(customName, 2); fields.Children.Add(customName);
-        foreach (var text in new[] { name, number }) { text.MinHeight = 20; text.VerticalContentAlignment = VerticalAlignment.Center; }
+        foreach (var text in new[] { name, number }) { text.Height = text.MinHeight = text.MaxHeight = 20; text.VerticalAlignment = VerticalAlignment.Top; text.VerticalContentAlignment = VerticalAlignment.Center; }
         PlaceRequisite(fields, null, name, 4);
         PlaceRequisite(fields, "Номер:", number, 6, 3, 2);
+        noNumber.Height = noNumber.MaxHeight = 18; noNumber.MinHeight = 0; noNumber.VerticalAlignment = VerticalAlignment.Top;
+        noNumber.Width = 152; noNumber.HorizontalAlignment = HorizontalAlignment.Left;
         PlaceRequisite(fields, null, noNumber, 8);
         date.MinHeight = 0; date.Height = 22; date.FontSize = FontSize;
         // The Calendar consumes Enter after its own selection processing; it must not invoke the owner's default save.
