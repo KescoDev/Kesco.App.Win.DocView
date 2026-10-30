@@ -1,0 +1,60 @@
+{
+  "ActualThumbRectangle": {
+    "X": 19,
+    "Y": 257,
+    "Width": 433,
+    "Height": 17
+  },
+  "CandidateStates": [
+    {
+      "state": 1,
+      "policyChanged": 862,
+      "strictRgbChanged": 866,
+      "strictRgbaChanged": 866
+    },
+    {
+      "state": 2,
+      "policyChanged": 2578,
+      "strictRgbChanged": 2594,
+      "strictRgbaChanged": 2594
+    },
+    {
+      "state": 3,
+      "policyChanged": 2578,
+      "strictRgbChanged": 2594,
+      "strictRgbaChanged": 2594
+    },
+    {
+      "state": 4,
+      "policyChanged": 0,
+      "strictRgbChanged": 0,
+      "strictRgbaChanged": 0
+    },
+    {
+      "state": 5,
+      "policyChanged": 2578,
+      "strictRgbChanged": 2594,
+      "strictRgbaChanged": 2594
+    }
+  ],
+  "LegacyVsCurrentParts": [
+    {
+      "name": "left",
+      "changed": 3
+    },
+    {
+      "name": "thumb",
+      "changed": 862
+    },
+    {
+      "name": "page",
+      "changed": 0
+    },
+    {
+      "name": "right",
+      "changed": 5
+    }
+  ],
+  "Classification": "Raster matches candidate state, not direct private renderer-state observation; use fresh public enabled/hover/range observer to establish cause",
+  "NoProductChanges": true
+}

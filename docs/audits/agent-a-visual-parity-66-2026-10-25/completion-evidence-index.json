@@ -6730,6 +6730,15 @@
       "Status": "DIFFERENCES_MEASURED_NOT_ACCEPTED",
       "Artifact": "completion-evidence/Search-100-matrix-min-wide-longtitle/summary.json",
       "Residual": "Product30025669 history; actual minimum/wide/LongTitle at physical100. Full150 and parity OPEN; does not validate later3795877c chrome."
+    },
+    {
+      "CaseId": "search-minimum-empty-native-chrome-current",
+      "Status": "REMAINING_DISABLED_THUMB_RASTER_DIFFERENCE",
+      "SourceCommit": "3795877c",
+      "Artifact": "completion-evidence/Search-Minimum-Empty-native-chrome-current/report/report.html",
+      "Measured": "completion-evidence/Search-Minimum-Empty-native-chrome-current/measured-evidence.json",
+      "Candidate": "completion-evidence/Search-Minimum-Empty-native-chrome-current/native-state-candidate.json",
+      "Residual": "Whole5448, scrollbar870. Current thumb exactly matches native DISABLED raster; actual control/binding cause pending runtime observation. Not parity PASS."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",
