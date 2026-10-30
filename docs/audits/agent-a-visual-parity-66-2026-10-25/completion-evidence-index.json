@@ -6739,6 +6739,12 @@
       "Measured": "completion-evidence/Search-Minimum-Empty-native-chrome-current/measured-evidence.json",
       "Candidate": "completion-evidence/Search-Minimum-Empty-native-chrome-current/native-state-candidate.json",
       "Residual": "Whole5448, scrollbar870. Current thumb exactly matches native DISABLED raster; actual control/binding cause pending runtime observation. Not parity PASS."
+    },
+    {
+      "CaseId": "disk-centered-pointer-current",
+      "Status": "PASS_ONE_SCOPED_PUBLIC_POINTER_WITNESS",
+      "Artifact": "completion-evidence/Disk-centered-pointer-current.json",
+      "Residual": "One actual right-button coordinate witness only; no annotation drag or broad pointer/full parity acceptance. Identity/frame/graph preserved; naturalExit0/job0 and zero effects."
     }
   ],
   "Status": "F01_F02_SCOPED_LIVE_PROOFS_PILOT_MATRIX_ACTIVE",

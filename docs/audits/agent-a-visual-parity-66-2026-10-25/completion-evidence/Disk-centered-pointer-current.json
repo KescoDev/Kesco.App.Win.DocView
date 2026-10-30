@@ -1,0 +1,368 @@
+{
+  "LiveSelectedFrameAndEffectChecks": [
+    {
+      "BothRowsIncluded": true,
+      "FrameRevision": 1,
+      "Revision": 1,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "a0819b07-2189-4ff4-a99a-96ea12b2135c"
+      },
+      "EffectsZero": true,
+      "ActivePage": "ca6d76f3-6d5e-4b59-aa76-b6bb40f8cc15"
+    },
+    {
+      "BothRowsIncluded": true,
+      "FrameRevision": 1,
+      "Revision": 1,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "a0819b07-2189-4ff4-a99a-96ea12b2135c"
+      },
+      "EffectsZero": true,
+      "ActivePage": "ca6d76f3-6d5e-4b59-aa76-b6bb40f8cc15"
+    },
+    {
+      "BothRowsIncluded": true,
+      "FrameRevision": 1,
+      "Revision": 1,
+      "SelectedIdentity": {
+        "ArchiveDocumentId": null,
+        "LocalRegistrationId": "a0819b07-2189-4ff4-a99a-96ea12b2135c"
+      },
+      "EffectsZero": true,
+      "ActivePage": "ca6d76f3-6d5e-4b59-aa76-b6bb40f8cc15"
+    }
+  ],
+  "SourceChecks": [
+    {
+      "Bytes": 3796,
+      "RegistrationId": "602ce5ff-0c63-4a64-9a19-c9568e853cff",
+      "SHA256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-555708b50f854fa68f34f2b1e5e936f4\\view\\local-output-fixture\\input\\a\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Key": "a"
+    },
+    {
+      "Bytes": 3796,
+      "RegistrationId": "a0819b07-2189-4ff4-a99a-96ea12b2135c",
+      "SHA256": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8",
+      "Path": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-555708b50f854fa68f34f2b1e5e936f4\\view\\local-output-fixture\\input\\b\\DOCVIEW-TEST-v1-A66-local.tif",
+      "Key": "b"
+    }
+  ],
+  "NoBroadPointerAcceptance": true,
+  "RawEvidencePins": [
+    {
+      "Bytes": 705,
+      "Sha256": "4A290695EA2BE3F8CE5E82F5DE29B9AE01FABD7FDF703A9F7C17B0FB3A80B6B6",
+      "RelativePath": "request.json"
+    },
+    {
+      "Bytes": 1592,
+      "Sha256": "1D11F719825CBE2906EB263174668E3C26985D1AEAD3299F23BD4D2D0C1F16E9",
+      "RelativePath": "supervisor\\owner.json"
+    },
+    {
+      "Bytes": 6973,
+      "Sha256": "3D728A5A98A90B7E2A994E3544AC3E37D2EC50AF1AA84EF9D344CFC399C460DB",
+      "RelativePath": "supervisor\\result.json"
+    },
+    {
+      "Bytes": 297387,
+      "Sha256": "AB8E912A92FAF27E948C0596FDE29BE3E1E6A8F02BC6E88031304B8B4A0AE12D",
+      "RelativePath": "view\\ready.json"
+    },
+    {
+      "Bytes": 233252,
+      "Sha256": "8F0237C919215A4851796DF7828D0A389AEA18E02037027A9146859D1487B0DF",
+      "RelativePath": "view\\observe-layout-1.json"
+    },
+    {
+      "Bytes": 237456,
+      "Sha256": "D579A606EFDDD0DD3626AEE5B6AF1CC658A363D8D2F15AB55F1E2B17D0518356",
+      "RelativePath": "view\\observe-layout-2.json"
+    },
+    {
+      "Bytes": 130001,
+      "Sha256": "EA106128F355EA43D7D95EC5C7CB5BE3F1F453E59F6A78A48B16E21CFCC08605",
+      "RelativePath": "view\\before-close-observation.json"
+    },
+    {
+      "Bytes": 252620,
+      "Sha256": "F891E0AE38044CC969F01F68784B700970897642430DD4CFE1451E0545603C26",
+      "RelativePath": "view\\closed.json"
+    },
+    {
+      "Bytes": 112498,
+      "Sha256": "10407D30BE3E44E8204FA9BD93368D952C1DC1AE6F5715060656EFB02C89784C",
+      "RelativePath": "01-pointer-inspect\\after.json"
+    },
+    {
+      "Bytes": 395,
+      "Sha256": "2CC955DA5431386CB99F6E9D390927064CD5E2D456726977721683533BB86643",
+      "RelativePath": "01-pointer-inspect\\driver-supervisor.json"
+    },
+    {
+      "Bytes": 112498,
+      "Sha256": "ADF0CE5931C436449FA2C6B475D3C10B77BF5789A5F8726F7900DC179557CE6F",
+      "RelativePath": "02-pointer-context-menu\\before.json"
+    },
+    {
+      "Bytes": 1848,
+      "Sha256": "8DCD157430B99DCDD98C53A96D52E279CEC69904693BE5553E90BA10BFA27684",
+      "RelativePath": "02-pointer-context-menu\\result.json"
+    },
+    {
+      "Bytes": 475,
+      "Sha256": "0730D16135AB6CEF4DE88ABB4A7D503985B86D8BD7EF9F7EE616C83971CC0C60",
+      "RelativePath": "02-pointer-context-menu\\after-dispatch.json"
+    },
+    {
+      "Bytes": 396,
+      "Sha256": "44E7961D6AE9F13F85B88FD2E95596269602CF619CB56CF9A92AC3DDC919DA31",
+      "RelativePath": "02-pointer-context-menu\\driver-supervisor.json"
+    },
+    {
+      "Bytes": 10965,
+      "Sha256": "C1570A23F10C1D89C5204D528279AB7976C917EADE574FDA9781DED2E2B40030",
+      "RelativePath": "pointer-witness-validation.json"
+    },
+    {
+      "Bytes": 259523,
+      "Sha256": "8C5288A69C6100535EAC5F62D7756EBC698304A7D25637D1E523D0120FCFABAF",
+      "RelativePath": "workflow-result.json"
+    },
+    {
+      "Bytes": 454,
+      "Sha256": "D6244D10120A11533DA727431B9610EA295CA427213E7DDF8398F195D17EAC33",
+      "RelativePath": "physical100-before.json"
+    },
+    {
+      "Bytes": 428,
+      "Sha256": "3054602032D8EFD286D87CE548FB66B362F55252646487741B05C2059D52B130",
+      "RelativePath": "physical100-after.json"
+    },
+    {
+      "Bytes": 333,
+      "Sha256": "56327DBB7C5A905E29CEE35ADD6DB8446B8F8A5A76FBA6A1148FED74074C87D8",
+      "RelativePath": "observer-thread-dpi-restored.json"
+    }
+  ],
+  "Cleanup": {
+    "FinalPointerCount": 1,
+    "PointerObserverDetached": true,
+    "OwnersDisposed": true,
+    "Disposed": true,
+    "ObserverDpiRestored": true,
+    "Forced": false,
+    "TimedOut": false,
+    "RootDeadlineSeconds": 90,
+    "RootExit": 0,
+    "ElapsedMs": 8555,
+    "OwnerReleaseCalls": 1,
+    "ExtraPointerEvents": 0,
+    "TerminatedByJob": 0,
+    "NaturalDrain": true,
+    "ActiveJob": 0,
+    "SourceAfterCleanup": "E179408078971D1F4FCDFE58821D3589DCB122CF97F892CB7216B63697E98AF8"
+  },
+  "BinaryPins": {
+    "DriverExe": "8B4C98B748F93A85F6267BFFE11D16D3505E582C9BCA1DDECC4C8458BE81C150",
+    "FixtureExe": "882D9EFC6D3BAF196D0593D529C042ADC0F9CC3EDCEFCF36E695002917A5B7F2",
+    "CoreDll": "9969F3A2DE2A3243B689DBCDB8727A403648BC6DB55165A2CCCCC170124C6ED6",
+    "DriverDll": "A13AF7119FCF234E5706B4345093A720CE35824E43D35EE6A65580F7C75B0D43",
+    "WpfDll": "C3EB93E0DACA7FA4400B3DB3C0F912FC52292DA4733CF78525555BCBA25F75FE",
+    "FixtureDll": "95C8DA7FD63D921A13D45CBB50288DBC1611E64005761D41072C38D8E8E8D33D"
+  },
+  "GraphSamplesIncludingBeforeClose": 3,
+  "Case": "C:\\Dev\\StandRecovery-2026-10-27\\a66-final-92952bb863044a559c55d2c8a9d93e3e\\wpf-disk-pointer-witness30-555708b50f854fa68f34f2b1e5e936f4",
+  "Dispatch": {
+    "NoPopupFollowupInput": true,
+    "NoRetry": true,
+    "NoTimeout": true,
+    "DeadlineSeconds": 10,
+    "Command": "context-menu",
+    "ElapsedMs": 1414,
+    "Status": "INPUT_DISPATCHED_REQUIRES_FRESH_OWNED_INSPECTION",
+    "Packets": [
+      {
+        "Action": "mouse-move",
+        "RequestedEvents": 1,
+        "AcceptedEvents": 1,
+        "LastWin32Error": 0,
+        "Utc": "2026-10-30T04:21:46.9809809Z"
+      },
+      {
+        "Action": "mouse-right-click",
+        "RequestedEvents": 2,
+        "AcceptedEvents": 2,
+        "LastWin32Error": 0,
+        "Utc": "2026-10-30T04:21:47.1127692Z"
+      }
+    ]
+  },
+  "Status": "ONE_SCOPED_CENTERED_PAGE_POINTER_COORDINATE_WITNESS_VERIFIED_BY_INDEPENDENT_RECEIPT_REVIEW",
+  "ActualWitness": {
+    "Status": "ACTUAL_PUBLIC_RIGHT_BUTTON_COORDINATE_WITNESS_REQUIRES_REVIEW",
+    "Pid": 12616,
+    "WindowHandle": 11141248,
+    "ObservedUtc": "2026-10-30T07:21:47.1141127+03:00",
+    "Timestamp": 411835000,
+    "RoutedEvent": "PreviewMouseRightButtonDown",
+    "ChangedButton": "Right",
+    "ButtonState": "Pressed",
+    "PageAutomationId": "Editor.Page",
+    "PageType": "DocView.Presentation.Wpf.EditorPageCanvas",
+    "PageBoundsClientDip": {
+      "IsEmpty": false,
+      "Location": {
+        "X": 469,
+        "Y": 142
+      },
+      "Size": {
+        "IsEmpty": false,
+        "Width": 255,
+        "Height": 383
+      },
+      "X": 469,
+      "Y": 142,
+      "Width": 255,
+      "Height": 383,
+      "Left": 469,
+      "Top": 142,
+      "Right": 724,
+      "Bottom": 525,
+      "TopLeft": {
+        "X": 469,
+        "Y": 142
+      },
+      "TopRight": {
+        "X": 724,
+        "Y": 142
+      },
+      "BottomLeft": {
+        "X": 469,
+        "Y": 525
+      },
+      "BottomRight": {
+        "X": 724,
+        "Y": 525
+      }
+    },
+    "PageRenderSize": {
+      "IsEmpty": false,
+      "Width": 255,
+      "Height": 383
+    },
+    "PageLocalPoint": {
+      "X": 127,
+      "Y": 191
+    },
+    "ScreenPoint": {
+      "X": 1164,
+      "Y": 580
+    },
+    "PageLocalRoundTrip": {
+      "X": 127,
+      "Y": 191
+    },
+    "DisplayedNativePoint": {
+      "X": 31.83289817232376,
+      "Y": 47.87467362924282
+    },
+    "DisplayGeometry": {
+      "Width": 64,
+      "Height": 96,
+      "DpiX": 300,
+      "DpiY": 300,
+      "Space": 0,
+      "Bounds": {
+        "X": 0,
+        "Y": 0,
+        "Width": 64,
+        "Height": 96,
+        "Right": 64,
+        "Bottom": 96,
+        "IsFinite": true
+      }
+    },
+    "Width": 255.33333333333334,
+    "Height": 383,
+    "DisplayMode": "FitPage",
+    "DisplayScale": 1,
+    "DisplayScrollX": 0,
+    "DisplayScrollY": 0,
+    "SelectedIdentity": {
+      "ArchiveDocumentId": null,
+      "LocalRegistrationId": "a0819b07-2189-4ff4-a99a-96ea12b2135c"
+    },
+    "ExpectedRegistrationB": "a0819b07-2189-4ff4-a99a-96ea12b2135c",
+    "ActivePage": "ca6d76f3-6d5e-4b59-aa76-b6bb40f8cc15",
+    "SourcePageIndex": 0,
+    "Crop": {
+      "X": 0,
+      "Y": 0,
+      "Width": 64,
+      "Height": 96,
+      "Right": 64,
+      "Bottom": 96,
+      "IsFinite": true
+    },
+    "Transform": {
+      "QuarterTurns": 0,
+      "FlipX": false,
+      "FlipY": false
+    },
+    "FramePage": "ca6d76f3-6d5e-4b59-aa76-b6bb40f8cc15",
+    "FrameRevision": 1,
+    "GraphRevision": 1,
+    "FrameMatchesCurrent": true,
+    "HandledBeforeObserver": false,
+    "HandledAfterObserver": false,
+    "NoHandledMutation": true,
+    "PublicGettersOnly": true,
+    "Scope": "Actual public event.GetPosition(page), PointToScreen/PointFromScreen and current DisplayLayout.ToDisplayedNative. No private canvas callback or source inverse invoked."
+  },
+  "PublicGraphFactsSha256": "BC78A953279375F134822D924313C64C40EF2C59384DE408A076A67313EA61E5",
+  "NoGuiBuildGitProductActionsByReviewer": true,
+  "NoFullVisualAcceptance": true,
+  "ReviewedBy": "Codex read-only crosschecks of original input/public-event/graph/source/lifetime receipts, independent of workflow status text",
+  "IndependentCoordinateChecks": {
+    "ActualScreenPoint": {
+      "X": 1164,
+      "Y": 580
+    },
+    "ExactLocalScreenRoundTrip": true,
+    "ActualGuardedClickCenter": {
+      "Y": 580.0,
+      "X": 1164.0
+    },
+    "EventBracketedByBeforeAfterSamples": true,
+    "IndependentDisplayedNativeProjection": {
+      "Y": 47.87467362924282,
+      "X": 31.83289817232376
+    },
+    "ProjectionMatchesTolerance1eMinus9": true
+  },
+  "SchemaVersion": 1,
+  "PublicGraphFactsUnchanged": true,
+  "Scope": "Exactly one guarded right-button event on selected local sourceB/page1/full crop/identity transform/FitPage/native100, mapping page-local↔screen→displayed-native64x96. No annotation/left-drag/pan/other transforms/general pointer or full parity acceptance.",
+  "FinalEffectCounters": {
+    "Save": 0,
+    "Forbidden": 0,
+    "ActualArchiveWrites": 0,
+    "Published": 0,
+    "ActualOwnedDownloads": 0,
+    "Seal": 0,
+    "Prepare": 0,
+    "ActualSqlWrites": 0,
+    "ActualMailSends": 0
+  },
+  "IndependentPhysicalProof": {
+    "MonitorAfter": 65537,
+    "ScalePercent": 100,
+    "NoScaleMutation": true,
+    "ExactPidWindowStartMatched": true,
+    "MonitorBefore": 65537
+  }
+}
